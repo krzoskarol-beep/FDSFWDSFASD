@@ -15,6 +15,9 @@ Stawka domyślna: **$34.00/h** (można zmienić).
   (w zakończonej zmianie przesuwają koniec, w trwającej — początek). Trwającej zmianie
   można też ustawić koniec, co ją kończy. „+ Dodaj wpis ręcznie” dodaje zapomnianą zmianę. Aplikacja nie pozwala
   zapisać wpisów nakładających się na siebie, dłuższych niż 24 h ani w przyszłości.
+- **Layover** — „+ Layover”: dzień bez pracy płatny stałą kwotą (domyślnie **$150**, zmiana w
+  Ustawieniach; kwotę pojedynczego dnia można poprawić). Nie dodaje godzin; w raportach osobna linia
+  „Layover: N dni $…”, w CSV kolumna `layover_usd`. Najwyżej jeden layover na dzień.
 - **Usuwanie całego dnia** — dotknij datę dnia na liście: podgląd wpisów i sumy, „Usuń dzień”
   albo „Dodaj” wpis w tym dniu. Po usunięciu (dnia lub wpisu) przez 15 s działa „Cofnij”.
 - **Przerwa bezpłatna** (0/15/30/45/60 min) przy każdym wpisie — odejmowana od czasu.
@@ -39,7 +42,8 @@ Reguły, ich podstawy i sposób weryfikacji opisuje
 [docs/ZRODLA-I-WERYFIKACJA.md](docs/ZRODLA-I-WERYFIKACJA.md). W skrócie:
 
 - czas wpisu w pełnych minutach, minus przerwa; bez zaokrąglania,
-- wypłata = Σ minuty × stawka wpisu / 60 — **bez nadgodzin** (każda godzina po tej samej stawce),
+- wypłata = Σ minuty × stawka wpisu / 60 — **bez nadgodzin** (każda godzina po tej samej stawce)
+  + kwoty layover (dni bez pracy, stała kwota),
 - zmiana przez północ należy do dnia, w którym się zaczęła,
 - zmiana krótsza niż minuta (przypadkowe Clock In → Clock Out) nie jest zapisywana,
 - kwoty są brutto (bez podatków).

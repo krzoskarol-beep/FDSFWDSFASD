@@ -101,6 +101,8 @@ button:disabled { opacity: .35; cursor: default; }
 .undo span { flex: 1; }
 .link[hidden], [hidden] { display: none !important; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.addrow { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin: 10px 8px 0; }
+.row .range.lay { font-weight: 600; }
 
 dialog { border: 0; border-radius: 22px; padding: 22px; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); overflow: auto; background: var(--panel); color: var(--ink); }
 dialog.wide { width: min(640px, calc(100vw - 16px)); }

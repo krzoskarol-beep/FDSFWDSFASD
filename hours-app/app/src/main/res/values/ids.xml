@@ -2,4 +2,6 @@
 <resources>
     <!-- Tekst raportu miesięcznego (widok tworzony w kodzie; id dla testów). -->
     <item name="monthReportText" type="id" />
+    <item name="layoverDate" type="id" />
+    <item name="layoverAmount" type="id" />
 </resources>

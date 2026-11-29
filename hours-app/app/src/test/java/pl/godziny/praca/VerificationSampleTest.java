@@ -19,7 +19,7 @@ import java.util.TimeZone;
 
 /**
  * Próbka do niezależnej weryfikacji: ~12 tygodni losowych (ale powtarzalnych) zmian z różnymi
- * stawkami, przerwami, zmianami przez północ i tygodniami ponad 40 h. Zapisuje eksport CSV oraz sumy
+ * stawkami, przerwami, zmianami przez północ, tygodniami ponad 40 h i dniami layover. Zapisuje eksport CSV oraz sumy
  * tygodni policzone przez aplikację; skrypt tools/sprawdz_csv.py przelicza CSV po swojemu
  * i porównuje (w CI krok „Niezależne przeliczenie”).
  */
@@ -44,6 +44,10 @@ public class VerificationSampleTest {
                 long rate = rates[rnd.nextInt(rates.length)];
                 boolean manual = rnd.nextInt(5) == 0;
                 all.add(new Entry(id++, s, s + len, brk, rate, s, s + len, manual));
+            }
+            if (week % 3 != 1) {   // layover w 2 z 3 tygodni, różne kwoty
+                long[] amounts = {15000, 15000, 17500};
+                all.add(Entry.layover(id++, WorkMath.addDays(ws, days, tz), 3400, amounts[week % 3]));
             }
         }
 

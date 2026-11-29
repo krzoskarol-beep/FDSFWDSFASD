@@ -190,4 +190,30 @@ public class EditEntryTest {
         assertTrue(t.getText().toString().contains("Miesiąc: " + thisMonth));
         assertTrue(t.getText().toString().contains("4:00 h"));
     }
+
+    @Test public void addLayoverThroughDialog() {
+        long now = System.currentTimeMillis();
+        TimeZone tz = TimeZone.getDefault();
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        a.findViewById(R.id.addLayover).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        AlertDialog dlg = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("150", ((android.widget.EditText) dlg.findViewById(R.id.layoverAmount)).getText().toString());
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+
+        Entry e = store.all().get(0);
+        assertTrue(e.isLayover());
+        assertEquals(15000, e.flatCents);
+        assertEquals(WorkMath.dayStart(now, tz), e.start);
+        assertEquals("$150.00", ((android.widget.TextView) a.findViewById(R.id.weekPay)).getText().toString());
+
+        // drugi layover tego samego dnia jest odrzucany
+        a.findViewById(R.id.addLayover).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        AlertDialog again = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+        again.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals(1, store.all().size());
+        assertTrue(again.isShowing());
+    }
 }

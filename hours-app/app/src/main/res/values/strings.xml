@@ -12,7 +12,7 @@
     <string name="pay_label">DO WYPŁATY</string>
     <string name="entries_title">WPISY</string>
     <string name="no_entries">Brak wpisów w tym tygodniu. Naciśnij Clock In albo dodaj wpis ręcznie.</string>
-    <string name="add_entry">+ Dodaj wpis ręcznie</string>
+    <string name="add_entry">+ Wpis ręcznie</string>
     <string name="report">Raport tygodnia</string>
     <string name="prev_week">Poprzedni tydzień</string>
     <string name="next_week">Następny tydzień</string>
@@ -42,4 +42,6 @@
     <string name="month_report">Raport miesiąca</string>
     <string name="prev_month">Poprzedni miesiąc</string>
     <string name="next_month">Następny miesiąc</string>
+    <string name="add_layover">+ Layover</string>
+    <string name="layover_label">Layover (USD za dzień bez pracy)</string>
 </resources>

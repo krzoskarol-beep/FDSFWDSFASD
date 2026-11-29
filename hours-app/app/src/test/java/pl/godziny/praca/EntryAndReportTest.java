@@ -116,4 +116,42 @@ public class EntryAndReportTest {
         assertTrue(Report.buildMonth(all, Report.addMonths(m, -5, tz), java.util.Calendar.MONDAY, 0, tz)
                 .contains("Brak wpisów w tym miesiącu."));
     }
+
+    @Test public void layoverInSummaryReportAndCodec() {
+        java.util.TimeZone tz = WorkMathTest.WAW;
+        long w = WorkMathTest.t(tz, 2026, 11, 23, 0, 0);
+        long h = WorkMath.HOUR;
+        java.util.List<Entry> week = Arrays.asList(
+                new Entry(1, w + 8 * h, w + 16 * h),                                   // Pn 8 h
+                Entry.layover(2, WorkMath.addDays(w, 2, tz), 3400, 15000),           // Śr layover
+                Entry.layover(3, WorkMath.addDays(w, 3, tz), 3400, 17500));          // Cz layover $175
+        WorkMath.Summary s = WorkMath.summarize(week, 0, tz);
+        assertEquals(8 * 60, s.minutes);               // layover nie dodaje godzin
+        assertEquals(27200, s.hourlyCents);
+        assertEquals(2, s.layoverDays);
+        assertEquals(32500, s.layoverCents);
+        assertEquals(59700, s.payCents);
+        assertEquals(1, s.days);                       // dni pracy bez layover
+        assertEquals(0, WorkMath.minutes(week.get(1), 0));
+        assertTrue(!week.get(1).isEdited() && !week.get(1).isRunning());
+
+        String r = Report.build(week, w, 0, tz);
+        assertTrue(r, r.contains("Śr 25.11  layover                  $150.00\n"));
+        assertTrue(r, r.contains("Za godziny:  $272.00\nLayover:     2 dni  $325.00\nDO WYPŁATY:  $597.00 brutto"));
+        assertTrue(r, Report.build(week.subList(0, 2), w, 0, tz).contains("Layover:     1 dzień  $150.00"));
+        assertTrue(Report.build(week.subList(0, 1), w, 0, tz).indexOf("Layover") < 0);   // bez layover: jak dawniej
+
+        Entry back = Entry.decode(Entry.encode(week), 1).get(1);
+        assertEquals(15000, back.flatCents);
+        assertTrue(back.isLayover());
+        assertEquals(0, Entry.decode("1,5,9,0,3400,5,9,0\n", 1).get(0).flatCents);   // format 1.3–1.7
+
+        assertTrue(WorkMath.validateLayover(week, -1, WorkMath.addDays(w, 2, tz) + h, w + 9 * 24 * h, tz)
+                .contains("już layover"));
+        assertTrue(WorkMath.validateLayover(week, -1, w + 8 * 24 * h, w, tz).contains("przyszłości"));
+        assertEquals(null, WorkMath.validateLayover(week, 2, WorkMath.addDays(w, 2, tz), w + 9 * 24 * h, tz));
+        // layover nie blokuje zwykłego wpisu tego samego dnia
+        assertEquals(null, WorkMath.validate(week, -1, WorkMath.addDays(w, 2, tz) + 8 * h,
+                WorkMath.addDays(w, 2, tz) + 9 * h, w + 9 * 24 * h, tz));
+    }
 }

@@ -14,11 +14,12 @@ Adres (po włączeniu GitHub Pages, patrz niżej): **https://krzoskarol-beep.git
 
 ## Co potrafi
 
-Wszystko co wersja na Androida 1.7: Clock In / Clock Out z licznikiem, tydzień (godziny i
+Wszystko co wersja na Androida 1.8: Clock In / Clock Out z licznikiem, tydzień (godziny i
 wypłata brutto, stawka domyślnie $34/h, bez nadgodzin), edycja wpisów (data, godziny,
 −1 h / −15 min / +15 min / +1 h, przerwa), dodawanie ręczne, usuwanie dnia z „Cofnij”,
 **raport tygodnia i raport miesiąca** (kopiuj / udostępnij), ustawienia (stawka, początek
-tygodnia, wygląd jasny / ciemny), kopia CSV.
+tygodnia, wygląd jasny / ciemny, domyślna kwota layover), kopia CSV, **layover** (dzień bez
+pracy płatny stałą kwotą, domyślnie $150).
 
 ## Dane
 

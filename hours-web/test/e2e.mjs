@@ -86,13 +86,42 @@ try {
   await page.click('#repClose');
   ok('raport miesiąca: wiersz wpisu i suma $263.50');
 
+  // Layover: $150 za dzień bez pracy (przedwczoraj, jeśli w tym tygodniu; inaczej wczoraj w tygodniu wpisu)
+  const ld = C.weekStart(C.addDays(y, -1), 1) === C.weekStart(y, 1) ? C.addDays(y, -1) : y;
+  await page.click('#addLayover');
+  assert.equal(await page.inputValue('#lAmount'), '150');
+  await set('#lDate', C.fmtISO(ld));
+  await page.click('#lSave');
+  let lays = (await db()).entries.filter(C.isLayover);
+  assert.equal(lays.length, 1);
+  assert.equal(lays[0].flatCents, 15000);
+  if (ld === y) {   // ten sam dzień co wpis: drugi layover tego dnia odrzucony
+    await page.click('#addLayover'); await set('#lDate', C.fmtISO(ld)); await page.click('#lSave');
+    assert.match(await page.textContent('#lError'), /już layover/);
+    await page.click('#lCancel');
+  }
+  assert.equal(await page.textContent('#weekPay'), '$413.50');                 // 263.50 + 150
+  await page.click('#monthReportBtn');
+  if ((await page.textContent('#repLabel')) !== C.monthLabel(C.monthStart(y))) await page.click('#repPrev');
+  if (C.monthStart(ld) === C.monthStart(y)) {
+    assert.match(await page.textContent('#reportText'), /Layover: {5}1 dzień {2}\$150\.00\nDO WYPŁATY: {2}\$413\.50 brutto/);
+  }
+  await page.click('#repClose');
+  await page.click(`#entryList .row[data-id="${lays[0].id}"]`);
+  await page.click('#lDelete');
+  assert.equal((await db()).entries.filter(C.isLayover).length, 0);
+  await page.click('#undoBtn');
+  assert.equal((await db()).entries.filter(C.isLayover).length, 1);
+  ok('layover $150: suma tygodnia, raport miesiąca, usunięcie i Cofnij');
+
   // Usunięcie dnia i „Cofnij”
-  await page.click('#entryList .dayhead');
+  const before = (await db()).entries.length;
+  await page.click(`#entryList .dayhead[data-day="${C.dayStart(y)}"]`);
   await page.click('#dayDelete');
-  assert.equal((await db()).entries.length, 0);
+  assert.ok((await db()).entries.length < before);
   assert.equal(await page.isVisible('#undoBar'), true);
   await page.click('#undoBtn');
-  assert.equal((await db()).entries.length, 1);
+  assert.equal((await db()).entries.length, before);
   ok('usuń dzień → Cofnij przywraca wpis');
 
   // Kopia CSV: eksport (pobranie w Chromium) i przywrócenie z tego samego pliku
@@ -101,11 +130,12 @@ try {
   const csvPath = join(SHOTS, 'kopia.csv');
   await dl.saveAs(csvPath);
   const parsed = C.csvParse(await readFile(csvPath, 'utf8'));
-  assert.equal(parsed.entries.length, 1);
-  assert.equal(parsed.entries[0].breakMin, 30);
+  assert.equal(parsed.entries.length, 2);
+  assert.equal(parsed.entries.find(x => !C.isLayover(x)).breakMin, 30);
+  assert.equal(parsed.entries.find(C.isLayover).flatCents, 15000);
   await page.setInputFiles('#sFile', csvPath);          // „Przywróć” w tym samym oknie
   await page.click('#askYes');
-  assert.equal((await db()).entries.length, 1);
+  assert.equal((await db()).entries.length, 2);
   ok('eksport CSV i przywrócenie z pliku');
 
   // Ustawienia: stawka $40 tylko od bieżącego tygodnia, motyw ciemny
@@ -116,7 +146,7 @@ try {
   assert.equal(await page.textContent('#rateBtn'), '$40.00/h  ✎');
   assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
   const expectRate = C.weekStart(y, 1) === C.weekStart(now, 1) ? 4000 : 3400;
-  assert.equal((await db()).entries[0].rateCents, expectRate);
+  assert.equal((await db()).entries.find(x => !C.isLayover(x)).rateCents, expectRate);
   ok('zmiana stawki nie rusza poprzednich tygodni; motyw ciemny');
 
   // Trwająca zmiana do zrzutu ekranu
@@ -138,7 +168,7 @@ try {
   await ctx.setOffline(true);
   await page.reload();
   assert.equal(await page.title(), 'Godziny Pracy');
-  assert.equal((await db()).entries.length, 2);
+  assert.equal((await db()).entries.length, 3);
   await ctx.setOffline(false);
   ok('działa offline i dane zostają po ponownym uruchomieniu');
 

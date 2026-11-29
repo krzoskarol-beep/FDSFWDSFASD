@@ -1,7 +1,7 @@
 // Godziny Pracy (web/iPhone) — ekran. Logika obliczeń jest w core.js (wspólna z testami).
 import * as C from './core.js';
 
-const VERSION = '1.7';
+const VERSION = '1.8';
 const KEY = 'godziny-pracy-v1';
 const FORGOTTEN_AFTER = 12 * C.HOUR;
 const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];   // kolejność na liście (od poniedziałku), wartości Date.getDay()
@@ -16,11 +16,11 @@ function el(tag, cls, text) {
 
 // ------------------------------------------------------------ dane (tylko w tym telefonie)
 
-let db = { entries: [], nextId: 1, rateCents: C.DEFAULT_RATE_CENTS, firstDay: 1, theme: 'system' };
+let db = { entries: [], nextId: 1, rateCents: C.DEFAULT_RATE_CENTS, layoverCents: C.DEFAULT_LAYOVER_CENTS, firstDay: 1, theme: 'system' };
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) db = { ...db, ...JSON.parse(raw) };
-  db.entries = (db.entries || []).filter(C.isValid);
+  db.entries = (db.entries || []).map(e => ({ flatCents: 0, ...e })).filter(C.isValid);
 } catch { /* brak pamięci — działa do zamknięcia */ }
 navigator.storage?.persist?.().catch(() => {});
 
@@ -30,6 +30,10 @@ function save() {
 const all = () => db.entries.slice();
 function add(start, end, breakMin, manual) {
   const e = C.entry(db.nextId++, start, end, breakMin, db.rateCents, start, end, manual);
+  db.entries.push(e); save(); return e;
+}
+function addLayover(day, cents) {
+  const e = C.layover(db.nextId++, day, db.rateCents, cents);
   db.entries.push(e); save(); return e;
 }
 function update(e) { db.entries = db.entries.map(o => (o.id === e.id ? e : o)); save(); }
@@ -95,7 +99,7 @@ function render() {
   $('weekHours').textContent = `${C.formatHm(s.minutes)} h`;
   $('weekHoursDec').textContent = `= ${C.formatDecimalHours(s.minutes)} h`;
   $('weekPay').textContent = C.formatMoney(s.payCents);
-  $('weekDays').textContent = `brutto · dni pracy: ${s.days}`;
+  $('weekDays').textContent = `brutto · dni pracy: ${s.days}` + (s.layoverDays ? ` · layover: ${s.layoverDays}` : '');
 
   const box = $('entryList');
   box.replaceChildren();
@@ -108,13 +112,24 @@ function render() {
       day = d;
       const dayEntries = week.filter(o => C.dayStart(o.start) === d);
       let dm = 0, dp = 0;
-      for (const o of dayEntries) { const m = C.minutes(o, now); dm += m; dp += C.payCents(m, o.rateCents); }
+      for (const o of dayEntries) { dm += C.minutes(o, now); dp += C.entryPayCents(o, now); }
       const h = el('button', 'dayhead');
       h.dataset.day = String(d);
       h.setAttribute('aria-label', `Dzień ${C.dayShort(e.start)} ${C.fmtDM(e.start)}: usuń albo dodaj wpis`);
-      h.append(el('b', null, `${C.dayShort(e.start)} ${C.fmtDM(e.start)}  ⋯`), el('span', null, `${C.formatHm(dm)} h · ${C.formatMoney(dp)}`));
+      const onlyLay = dayEntries.every(C.isLayover);
+      h.append(el('b', null, `${C.dayShort(e.start)} ${C.fmtDM(e.start)}  ⋯`), el('span', null, `${onlyLay ? 'layover' : `${C.formatHm(dm)} h`} · ${C.formatMoney(dp)}`));
       h.onclick = () => openDay(d);
       box.append(h);
+    }
+    if (C.isLayover(e)) {
+      const row = el('button', 'row');
+      row.dataset.id = String(e.id);
+      const left = el('span');
+      left.append(el('span', 'range lay', 'Layover'), el('span', 'note', 'dzień bez pracy'));
+      row.append(left, el('span', 'dur', '—'), el('span', 'pay', C.formatMoney(e.flatCents)));
+      row.onclick = () => openLayover(e);
+      box.append(row);
+      continue;
     }
     const m = C.minutes(e, now);
     let range = `${C.fmtHM(e.start)} – ${C.isRunning(e) ? 'teraz' : C.fmtHM(e.end)}`;
@@ -322,6 +337,43 @@ $('fDelete').onclick = async () => {
   }
 };
 
+// ------------------------------------------------------------ layover
+
+const lay = {};
+function openLayover(entry, presetDay = -1) {
+  const now = Date.now();
+  const we = C.addWeeks(weekStart, 1);
+  lay.entry = entry;
+  lay.day = entry ? entry.start : presetDay >= 0 ? presetDay : (now >= weekStart && now < we ? C.dayStart(now) : weekStart);
+  $('layoverTitle').textContent = entry ? 'Layover' : 'Nowy layover';
+  $('lDate').value = C.fmtISO(lay.day);
+  $('lDate').max = C.fmtISO(now);
+  $('lAmount').value = C.rateForInput(entry ? entry.flatCents : db.layoverCents);
+  $('lDelete').hidden = !entry;
+  $('lError').hidden = true;
+  show($('layoverDlg'));
+}
+$('lCancel').onclick = () => hide($('layoverDlg'));
+$('layoverForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const cents = C.parseRate($('lAmount').value);
+  const [y, mo, d] = ($('lDate').value || '').split('-').map(Number);
+  const day = y ? new Date(y, mo - 1, d).getTime() : NaN;
+  const err = !y ? 'Wybierz dzień.' : cents <= 0 ? 'Wpisz kwotę, np. 150'
+    : C.validateLayover(db.entries, lay.entry ? lay.entry.id : -1, day, Date.now());
+  if (err) { $('lError').textContent = err; $('lError').hidden = false; return; }
+  if (lay.entry) update({ ...lay.entry, start: day, end: day, origStart: day, origEnd: day, flatCents: cents });
+  else addLayover(day, cents);
+  weekStart = C.weekStart(day, db.firstDay);
+  hide($('layoverDlg'));
+  render();
+});
+$('lDelete').onclick = () => {
+  const e = lay.entry;
+  hide($('layoverDlg'));
+  if (e) deleteWithUndo([e], `Usunięto layover ${C.dayShort(e.start)} ${C.fmtDM(e.start)}`);
+};
+
 // ------------------------------------------------------------ dzień i „Cofnij”
 
 let dayOpen = -1;
@@ -333,7 +385,8 @@ function openDay(day) {
   let m = 0, p = 0, text = '';
   for (const e of list) {
     const x = C.minutes(e, now);
-    m += x; p += C.payCents(x, e.rateCents);
+    m += x; p += C.entryPayCents(e, now);
+    if (C.isLayover(e)) { text += `• layover   ${C.formatMoney(e.flatCents)}\n`; continue; }
     text += `• ${C.fmtHM(e.start)} – ${C.isRunning(e) ? 'teraz (trwa)' : C.fmtHM(e.end)}   ${C.formatHm(x)} h\n`;
   }
   text += `\nRazem: ${C.formatHm(m)} h · ${C.formatMoney(p)}`;
@@ -429,6 +482,7 @@ function openSettings() {
   $('version').textContent = `· wersja ${VERSION}`;
   $('sRate').value = C.rateForInput(db.rateCents);
   $('sRateWeek').checked = true;
+  $('sLayover').value = C.rateForInput(db.layoverCents);
   $('sError').hidden = true;
   const sel = $('sWeek');
   sel.replaceChildren(...WEEK_DAYS.map(d => {
@@ -445,6 +499,9 @@ $('settingsForm').addEventListener('submit', ev => {
   ev.preventDefault();
   const cents = C.parseRate($('sRate').value);
   if (cents <= 0) { $('sError').textContent = 'Wpisz stawkę, np. 34 albo 34.50'; $('sError').hidden = false; return; }
+  const layCents = C.parseRate($('sLayover').value);
+  if (layCents <= 0) { $('sError').textContent = 'Wpisz kwotę layover, np. 150'; $('sError').hidden = false; return; }
+  db.layoverCents = layCents;   // dla nowych layoverów; zapisane mają swoją kwotę
   if (cents !== db.rateCents) {
     // Historia zostaje przy starej stawce; bieżący tydzień — według wyboru.
     const from = $('sRateWeek').checked ? currentWeek() : Infinity;
@@ -501,6 +558,7 @@ $('prevWeek').onclick = () => { weekStart = C.addWeeks(weekStart, -1); render();
 $('nextWeek').onclick = () => { const t = C.addWeeks(weekStart, 1); if (t <= currentWeek()) { weekStart = t; render(); } };
 $('thisWeek').onclick = () => { weekStart = currentWeek(); render(); };
 $('addEntry').onclick = () => openEntry(null);
+$('addLayover').onclick = () => openLayover(null);
 $('weekReportBtn').onclick = () => openReport('week');
 $('monthReportBtn').onclick = () => openReport('month');
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastMinute = -1; render(); } });

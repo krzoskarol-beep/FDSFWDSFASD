@@ -18,6 +18,9 @@ public final class EntryStore {
     private static final String K_NEXT_ID = "next_id";
     private static final String K_RATE = "rate_cents";
     private static final String K_FIRST_DAY = "first_day";
+    private static final String K_LAYOVER = "layover_cents";
+
+    public static final long DEFAULT_LAYOVER_CENTS = 15000; // $150 za dzień
 
     private final SharedPreferences sp;
 
@@ -56,6 +59,23 @@ public final class EntryStore {
         list.add(e);
         save(list);
         return e;
+    }
+
+    /** Layover: dzień bez pracy płatny stałą kwotą (dodawany ręcznie). */
+    public Entry addLayover(long day, long cents) {
+        Entry e = Entry.layover(nextId(), day, rateCents(), cents);
+        List<Entry> list = all();
+        list.add(e);
+        save(list);
+        return e;
+    }
+
+    public long layoverCents() {
+        return sp.getLong(K_LAYOVER, DEFAULT_LAYOVER_CENTS);
+    }
+
+    public void setLayoverCents(long cents) {
+        sp.edit().putLong(K_LAYOVER, cents).apply();
     }
 
     public void update(Entry changed) {

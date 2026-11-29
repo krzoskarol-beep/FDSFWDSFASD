@@ -53,7 +53,10 @@
     <div id="undoBar" class="undo" hidden><span id="undoText"></span><button id="undoBtn" class="link">Cofnij</button></div>
     <p id="emptyMsg" class="dim pad">Brak wpisów w tym tygodniu. Naciśnij Clock In albo dodaj wpis ręcznie.</p>
     <div id="entryList"></div>
-    <button id="addEntry" class="ghost wide">+ Dodaj wpis ręcznie</button>
+    <div class="addrow">
+      <button id="addEntry" class="ghost">+ Wpis ręcznie</button>
+      <button id="addLayover" class="ghost">+ Layover</button>
+    </div>
   </section>
 
   <div class="two">
@@ -101,6 +104,25 @@
   </form>
 </dialog>
 
+<!-- Layover -->
+<dialog id="layoverDlg">
+  <form method="dialog" id="layoverForm">
+    <h3 id="layoverTitle">Nowy layover</h3>
+    <p class="dim small">Dzień bez pracy płatny stałą kwotą. Nie dodaje godzin.</p>
+    <label class="eyebrow" for="lDate">Dzień</label>
+    <input type="date" id="lDate" required>
+    <label class="eyebrow" for="lAmount">Kwota (USD)</label>
+    <input id="lAmount" inputmode="decimal" autocomplete="off" class="num biginput">
+    <p id="lError" class="error" hidden></p>
+    <div class="actions">
+      <button type="button" id="lDelete" class="link danger">Usuń</button>
+      <span class="grow"></span>
+      <button type="button" id="lCancel" class="link">Anuluj</button>
+      <button type="submit" id="lSave" class="link strong">Zapisz</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Dzień -->
 <dialog id="dayDlg">
   <h3 id="dayTitle"></h3>
@@ -138,6 +160,8 @@
     <input id="sRate" inputmode="decimal" autocomplete="off" class="num biginput">
     <label class="check"><input type="checkbox" id="sRateWeek" checked> Nowa stawka także dla wpisów z bieżącego tygodnia</label>
     <p id="sError" class="error" hidden></p>
+    <label class="eyebrow" for="sLayover">Layover (USD za dzień bez pracy)</label>
+    <input id="sLayover" inputmode="decimal" autocomplete="off" class="num">
     <label class="eyebrow" for="sWeek">Tydzień roboczy zaczyna się (jak u pracodawcy)</label>
     <select id="sWeek"></select>
     <span class="eyebrow">Wygląd</span>

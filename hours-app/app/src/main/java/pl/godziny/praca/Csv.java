@@ -25,11 +25,12 @@ public final class Csv {
     static final String[] HEADER = {"data", "dzien", "poczatek", "koniec", "przerwa_min",
             "minuty_platne", "godziny_dziesietnie", "stawka_usd", "kwota_usd", "zrodlo",
             "zegar_poczatek", "zegar_koniec", "id", "start_ms", "end_ms", "zegar_start_ms",
-            "zegar_koniec_ms"};
+            "zegar_koniec_ms", "layover_usd"};
 
     static final String SRC_CLOCK = "zegar";
     static final String SRC_EDITED = "zegar+poprawka";
     static final String SRC_MANUAL = "reczny";
+    static final String SRC_LAYOVER = "layover";
 
     private Csv() {}
 
@@ -43,16 +44,16 @@ public final class Csv {
         sb.append('\n');   // (String.join jest dopiero od Androida 8)
         for (Entry e : list) {
             long min = WorkMath.minutes(e, now);
-            String src = e.manual ? SRC_MANUAL : e.isEdited() ? SRC_EDITED : SRC_CLOCK;
+            String src = e.isLayover() ? SRC_LAYOVER : e.manual ? SRC_MANUAL : e.isEdited() ? SRC_EDITED : SRC_CLOCK;
             sb.append(date.format(e.start)).append(',')
                     .append(Report.dayShort(e.start, tz)).append(',')
-                    .append(hm.format(e.start)).append(',')
-                    .append(e.isRunning() ? "" : hm.format(e.end)).append(',')
+                    .append(e.isLayover() ? "" : hm.format(e.start)).append(',')
+                    .append(e.isRunning() || e.isLayover() ? "" : hm.format(e.end)).append(',')
                     .append(e.breakMin).append(',')
                     .append(min).append(',')
                     .append(WorkMath.formatDecimalHours(min)).append(',')
                     .append(plain(e.rateCents)).append(',')
-                    .append(plain(WorkMath.payCents(min, e.rateCents))).append(',')
+                    .append(plain(WorkMath.entryPayCents(e, now))).append(',')
                     .append(src).append(',')
                     .append(e.manual ? "" : hm.format(e.origStart)).append(',')
                     .append(e.manual || e.origEnd == 0 ? "" : hm.format(e.origEnd)).append(',')
@@ -60,7 +61,8 @@ public final class Csv {
                     .append(e.start).append(',')
                     .append(e.end).append(',')
                     .append(e.origStart).append(',')
-                    .append(e.origEnd).append('\n');
+                    .append(e.origEnd).append(',')
+                    .append(plain(e.flatCents)).append('\n');
         }
         return sb.toString();
     }
@@ -108,7 +110,8 @@ public final class Csv {
                         Integer.parseInt(p[col.get("przerwa_min")].trim()), rate,
                         Long.parseLong(p[col.get("zegar_start_ms")].trim()),
                         Long.parseLong(p[col.get("zegar_koniec_ms")].trim()),
-                        SRC_MANUAL.equals(p[col.get("zrodlo")].trim()));
+                        !SRC_CLOCK.equals(p[col.get("zrodlo")].trim()) && !SRC_EDITED.equals(p[col.get("zrodlo")].trim()),
+                        layover(p, col));
                 if (!Entry.isValid(e)) return fail(where + "błędne godziny.");
                 if (end != 0 && end - start > WorkMath.MAX_ENTRY) return fail(where + "wpis dłuższy niż 24 h.");
                 if (!ids.add(e.id)) return fail(where + "powtórzony identyfikator.");
@@ -119,6 +122,15 @@ public final class Csv {
             }
         }
         return new Result(out, null);
+    }
+
+    /** Kolumna layover_usd (od wersji 1.8; w starszych plikach jej nie ma = 0). */
+    private static long layover(String[] p, Map<String, Integer> col) {
+        Integer i = col.get("layover_usd");
+        if (i == null || i >= p.length || p[i].trim().isEmpty() || "0.00".equals(p[i].trim())) return 0;
+        long c = WorkMath.parseRate(p[i]);
+        if (c <= 0) throw new NumberFormatException("layover");
+        return c;
     }
 
     private static Result fail(String msg) {

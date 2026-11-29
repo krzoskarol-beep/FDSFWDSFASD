@@ -9,6 +9,7 @@ według stawki zapisanej przy wpisie (domyślnie $34/h). Kwoty są **brutto** (b
 | Bezpłatna przerwa na posiłek nie jest czasem pracy | 29 CFR 785.19 („Bona fide meal periods are not worktime”) |
 | Brak zaokrąglania — czas co do minuty | 29 CFR 785.48(b): zaokrąglanie dopuszczalne tylko, gdy „averages out” |
 | Stawka zapisana przy wpisie — zmiana stawki nie przelicza wstecz | zasada aplikacji |
+| Layover: dzień bez pracy płatny stałą kwotą (domyślnie $150), bez godzin, max 1 na dzień | ustalenie użytkownika |
 
 Teksty przepisów pobrano z eCFR (https://www.ecfr.gov/current/title-29, stan na 20.11.2026).
 Nadgodziny (np. federalne ×1.5 ponad 40 h) zostały celowo usunięte z aplikacji.
@@ -16,7 +17,8 @@ Nadgodziny (np. federalne ×1.5 ponad 40 h) zostały celowo usunięte z aplikacj
 ## Jak liczy aplikacja (bez liczb zmiennoprzecinkowych)
 
 - minuty wpisu = ⌊(koniec − początek) / 1 min⌋ − przerwa,
-- do wypłaty = Σ minuty × stawka wpisu / 60, zaokrąglone raz, do centa,
+- za godziny = Σ minuty × stawka wpisu / 60, zaokrąglone raz, do centa,
+- do wypłaty = za godziny + Σ kwot layover,
 - średnia stawka (przy kilku stawkach w tygodniu) = do wypłaty / godziny.
 
 ## Dowody jakości (poza samym kodem)

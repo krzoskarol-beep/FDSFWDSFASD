@@ -99,6 +99,13 @@ public class ScreenshotTest {
         saveDialog(a, org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog(), "raport-miesiac.png");
     }
 
+    @Test public void layoverDialog() throws Exception {
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        a.findViewById(R.id.addLayover).performClick();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        saveDialog(a, org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog(), "layover.png");
+    }
+
     private void renderDialog(String fileName) throws Exception {
         Context ctx = ApplicationProvider.getApplicationContext();
         long now = System.currentTimeMillis();
@@ -149,6 +156,8 @@ public class ScreenshotTest {
                 if (d == 2) store.update(e.withTimes(e.start - 12 * m, e.end));
             }
         }
+        long yesterday = WorkMath.addDays(WorkMath.dayStart(now, tz), -1, tz);
+        if (yesterday >= w) store.addLayover(yesterday, 15000);   // dzień bez pracy
         store.add(now - 2 * h - 14 * m - 9_000, 0);
 
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();

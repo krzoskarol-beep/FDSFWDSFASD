@@ -7,6 +7,7 @@ export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const MAX_ENTRY = 24 * HOUR;
 export const DEFAULT_RATE_CENTS = 3400;
+export const DEFAULT_LAYOVER_CENTS = 15000;   // $150 za dzień bez pracy
 
 export const DAYS = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'];                 // indeks = Date.getDay()
 export const DAYS_FULL = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
@@ -17,16 +18,22 @@ const p2 = n => String(n).padStart(2, '0');
 
 // ------------------------------------------------------------ wpis
 
-/** Wpis: end === 0 to zmiana w trakcie. origStart/origEnd — godziny z zegara. */
+/** Wpis: end === 0 to zmiana w trakcie. origStart/origEnd — godziny z zegara.
+ *  flatCents > 0 — layover: dzień bez pracy płatny stałą kwotą (start = end = północ). */
 export function entry(id, start, end, breakMin = 0, rateCents = DEFAULT_RATE_CENTS,
-                      origStart = start, origEnd = end, manual = false) {
-  return { id, start, end, breakMin: Math.max(0, breakMin | 0), rateCents, origStart, origEnd, manual: !!manual };
+                      origStart = start, origEnd = end, manual = false, flatCents = 0) {
+  return { id, start, end, breakMin: Math.max(0, breakMin | 0), rateCents, origStart, origEnd, manual: !!manual,
+    flatCents: Math.max(0, flatCents || 0) };
 }
+
+export const layover = (id, day, rateCents, flatCents) => entry(id, day, day, 0, rateCents, day, day, true, flatCents);
+export const isLayover = e => (e.flatCents || 0) > 0;
 
 export const isRunning = e => e.end === 0;
 export const endOr = (e, now) => (isRunning(e) ? Math.max(now, e.start) : e.end);
 
 export function isEdited(e) {
+  if (isLayover(e)) return false;
   if (e.manual) return true;
   if (e.start !== e.origStart) return true;
   return !isRunning(e) && e.end !== e.origEnd;
@@ -103,26 +110,34 @@ export const running = all => all.find(isRunning) || null;
 
 // ------------------------------------------------------------ czas i pieniądze
 
-export const grossMinutes = (e, now) => Math.floor(Math.max(0, endOr(e, now) - e.start) / MINUTE);
+export const grossMinutes = (e, now) => (isLayover(e) ? 0 : Math.floor(Math.max(0, endOr(e, now) - e.start) / MINUTE));
 export const minutes = (e, now) => Math.max(0, grossMinutes(e, now) - e.breakMin);
 
 /** Dzielenie z zaokrągleniem połówek w górę (liczby nieujemne, całkowite). */
 export const divRound = (a, b) => Math.floor((a + Math.floor(b / 2)) / b);
 export const payCents = (min, rate) => divRound(min * rate, 60);
 
+/** Kwota wpisu: layover — stała kwota, zwykły — minuty × stawka. */
+export const entryPayCents = (e, now) => (isLayover(e) ? e.flatCents : payCents(minutes(e, now), e.rateCents));
+
 export function summarize(list, now) {
-  let total = 0, centMinutes = 0;
+  let total = 0, centMinutes = 0, layoverDays = 0, layoverCents = 0;
   const days = new Set(), rates = new Set();
   for (const e of list) {
+    if (isLayover(e)) { layoverDays++; layoverCents += e.flatCents; continue; }
     const m = minutes(e, now);
     total += m;
     centMinutes += m * e.rateCents;
     days.add(dayStart(e.start));
     rates.add(e.rateCents);
   }
+  const hourlyCents = divRound(centMinutes, 60);
   return {
     minutes: total,
-    payCents: divRound(centMinutes, 60),
+    hourlyCents,
+    layoverDays,
+    layoverCents,
+    payCents: hourlyCents + layoverCents,
     averageRateCents: total === 0 ? 0 : divRound(centMinutes, total),
     mixedRates: rates.size > 1,
     days: days.size,
@@ -178,7 +193,7 @@ export function validate(all, selfId, start, end, breakMin, now) {
     return 'Przerwa nie może być dłuższa niż cały wpis.';
   }
   for (const o of all) {
-    if (o.id === selfId) continue;
+    if (o.id === selfId || isLayover(o)) continue;   // layover nie ma godzin
     const oEnd = endOr(o, now);
     if (start < oEnd && o.start < realEnd) {
       const f = t => `${fmtDM(t)} ${fmtHM(t)}`;
@@ -188,11 +203,19 @@ export function validate(all, selfId, start, end, breakMin, now) {
   return null;
 }
 
+/** Layover: nie w przyszłości i najwyżej jeden na dzień. */
+export function validateLayover(all, selfId, day, now) {
+  if (day > now) return 'Layover nie może być w przyszłości.';
+  if (all.some(o => o.id !== selfId && isLayover(o) && dayStart(o.start) === dayStart(day))) return 'Ten dzień ma już layover.';
+  return null;
+}
+
 // ------------------------------------------------------------ raporty (tekst jak na Androidzie)
 
 const padL = (s, w) => s.padStart(w, ' ');
 
 export function notes(e) {
+  if (isLayover(e)) return '';
   const parts = [];
   if (e.breakMin > 0) parts.push(`przerwa ${formatHm(e.breakMin)}`);
   if (e.manual) parts.push('dodano ręcznie');
@@ -208,6 +231,10 @@ function rows(list, now) {
     const d = dayStart(e.start);
     const label = d === lastDay ? '        ' : `${dayShort(e.start)} ${fmtDM(e.start)}`;
     lastDay = d;
+    if (isLayover(e)) {
+      out += `${label}  ${'layover'.padEnd(11)}${' '.repeat(10)}  ${padL(formatMoney(e.flatCents), 9)}\n`;   // kolumny jak w wierszu z godzinami
+      continue;
+    }
     const m = minutes(e, now);
     out += `${label}  ${fmtHM(e.start)}–${isRunning(e) ? 'teraz' : fmtHM(e.end)}`
       + `  ${padL(formatHm(m) + ' h', 8)}  ${padL(formatMoney(payCents(m, e.rateCents)), 9)}`;
@@ -224,9 +251,13 @@ function totals(list, now) {
   let out = '\n';
   out += `Dni pracy:   ${s.days}\n`;
   out += `Razem:       ${formatHm(s.minutes)} h (${formatDecimalHours(s.minutes)} h)\n`;
-  if (list.length) {
+  if (s.minutes > 0 || s.days > 0) {
     out += `${s.mixedRates ? 'Śr. stawka:  ' : 'Stawka:      '}${formatMoney(s.averageRateCents)}/h`
       + (s.mixedRates ? ' (różne stawki)\n' : '\n');
+  }
+  if (s.layoverDays > 0) {
+    out += `Za godziny:  ${formatMoney(s.hourlyCents)}\n`;
+    out += `Layover:     ${s.layoverDays}${s.layoverDays === 1 ? ' dzień  ' : ' dni  '}${formatMoney(s.layoverCents)}\n`;
   }
   out += `DO WYPŁATY:  ${formatMoney(s.payCents)} brutto\n`;
   return out;
@@ -262,18 +293,19 @@ export function monthReport(all, ms, firstDay, now) {
 
 export const CSV_HEADER = ['data', 'dzien', 'poczatek', 'koniec', 'przerwa_min', 'minuty_platne',
   'godziny_dziesietnie', 'stawka_usd', 'kwota_usd', 'zrodlo', 'zegar_poczatek', 'zegar_koniec',
-  'id', 'start_ms', 'end_ms', 'zegar_start_ms', 'zegar_koniec_ms'];
+  'id', 'start_ms', 'end_ms', 'zegar_start_ms', 'zegar_koniec_ms', 'layover_usd'];
 
 export function csvExport(all, now) {
   const list = [...all].sort((a, b) => a.start - b.start);
   let out = CSV_HEADER.join(',') + '\n';
   for (const e of list) {
     const m = minutes(e, now);
-    const src = e.manual ? 'reczny' : isEdited(e) ? 'zegar+poprawka' : 'zegar';
-    out += [fmtISO(e.start), dayShort(e.start), fmtHM(e.start), isRunning(e) ? '' : fmtHM(e.end),
-      e.breakMin, m, formatDecimalHours(m), plainMoney(e.rateCents), plainMoney(payCents(m, e.rateCents)),
+    const lay = isLayover(e);
+    const src = lay ? 'layover' : e.manual ? 'reczny' : isEdited(e) ? 'zegar+poprawka' : 'zegar';
+    out += [fmtISO(e.start), dayShort(e.start), lay ? '' : fmtHM(e.start), isRunning(e) || lay ? '' : fmtHM(e.end),
+      e.breakMin, m, formatDecimalHours(m), plainMoney(e.rateCents), plainMoney(entryPayCents(e, now)),
       src, e.manual ? '' : fmtHM(e.origStart), e.manual || e.origEnd === 0 ? '' : fmtHM(e.origEnd),
-      e.id, e.start, e.end, e.origStart, e.origEnd].join(',') + '\n';
+      e.id, e.start, e.end, e.origStart, e.origEnd, plainMoney(e.flatCents || 0)].join(',') + '\n';
   }
   return out;
 }
@@ -299,8 +331,12 @@ export function csvParse(text) {
     try {
       const rate = parseRate(p[col.stawka_usd]);
       if (rate <= 0) return { error: where + 'błędna stawka.' };
+      const src = String(p[col.zrodlo]).trim();
+      const layRaw = 'layover_usd' in col ? String(p[col.layover_usd] ?? '').trim() : '';
+      let lay = 0;
+      if (layRaw && layRaw !== '0.00') { lay = parseRate(layRaw); if (lay <= 0) throw new Error(); }
       e = entry(int(p[col.id]), int(p[col.start_ms]), int(p[col.end_ms]), int(p[col.przerwa_min]), rate,
-        int(p[col.zegar_start_ms]), int(p[col.zegar_koniec_ms]), String(p[col.zrodlo]).trim() === 'reczny');
+        int(p[col.zegar_start_ms]), int(p[col.zegar_koniec_ms]), src !== 'zegar' && src !== 'zegar+poprawka', lay);
     } catch {
       return { error: where + 'nie da się odczytać.' };
     }

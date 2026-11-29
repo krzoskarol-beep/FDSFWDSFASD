@@ -5,7 +5,8 @@ Tydzień 01.10 – 04.10
 Cz 01.10  06:35–13:22    6:47 h    $230.63  [dodano ręcznie]
 Pt 02.10  21:16–04:09    6:22 h    $232.38  [przerwa 0:30]
 Sb 03.10  06:17–17:56   11:38 h    $334.46
-          razem tygodnia: 24:47 h  $797.48
+Nd 04.10  layover                  $150.00
+          razem tygodnia: 24:47 h  $947.48
 
 Tydzień 05.10 – 11.10
 Pn 05.10  21:15–03:34    6:18 h    $229.95  [dodano ręcznie]
@@ -21,7 +22,8 @@ Pn 12.10  06:30–18:11   11:41 h    $397.23  [dodano ręcznie]
 Wt 13.10  06:59–15:52    8:38 h    $293.53  [przerwa 0:15]
 Śr 14.10  21:26–07:48    9:51 h    $359.53  [przerwa 0:30]
 Cz 15.10  21:41–06:44    8:18 h    $282.20  [przerwa 0:45; dodano ręcznie]
-          razem tygodnia: 38:28 h  $1,332.49
+Pt 16.10  layover                  $175.00
+          razem tygodnia: 38:28 h  $1,507.49
 
 Tydzień 19.10 – 25.10
 Pn 19.10  06:37–17:10    9:47 h    $332.63  [przerwa 0:45]
@@ -30,7 +32,8 @@ Wt 20.10  06:28–17:02   10:04 h    $367.43  [przerwa 0:30; dodano ręcznie]
 Cz 22.10  06:25–14:24    7:58 h    $270.87
 Pt 23.10  06:31–16:12    9:10 h    $263.54  [przerwa 0:30]
 Sb 24.10  06:11–17:40   11:28 h    $418.53
-          razem tygodnia: 59:23 h  $2,024.74
+Nd 25.10  layover                  $150.00
+          razem tygodnia: 59:23 h  $2,174.74
 
 Tydzień 26.10 – 31.10
 Pn 26.10  21:53–08:28   10:20 h    $351.33  [przerwa 0:15; dodano ręcznie]
@@ -44,4 +47,6 @@ Sb 31.10  06:22–15:23    8:31 h    $289.57  [przerwa 0:30]
 Dni pracy:   25
 Razem:       223:03 h (223.05 h)
 Śr. stawka:  $33.74/h (różne stawki)
-DO WYPŁATY:  $7,525.03 brutto
+Za godziny:  $7,525.03
+Layover:     3 dni  $475.00
+DO WYPŁATY:  $8,000.03 brutto

@@ -32,6 +32,7 @@ public final class Report {
 
     /** Krótki opis szczegółów wpisu: przerwa i ślad poprawek; pusty, gdy nic do dodania. */
     public static String notes(Entry e, TimeZone tz) {
+        if (e.isLayover()) return "";
         SimpleDateFormat hm = fmt("HH:mm", tz);
         StringBuilder sb = new StringBuilder();
         if (e.breakMin > 0) sb.append("przerwa ").append(WorkMath.formatHm(e.breakMin));
@@ -127,6 +128,11 @@ public final class Report {
             long d = WorkMath.dayStart(e.start, tz);
             String label = d == lastDay ? "        " : dayShort(e.start, tz) + " " + day.format(e.start);
             lastDay = d;
+            if (e.isLayover()) {
+                sb.append(label).append("  layover    ").append("          ")
+                        .append("  ").append(pad(WorkMath.formatMoney(e.flatCents), 9)).append('\n');
+                continue;
+            }
             long min = WorkMath.minutes(e, now);
             sb.append(label).append("  ")
                     .append(hm.format(e.start)).append("–")
@@ -146,10 +152,15 @@ public final class Report {
         sb.append("Dni pracy:   ").append(s.days).append('\n');
         sb.append("Razem:       ").append(WorkMath.formatHm(s.minutes)).append(" h (")
                 .append(WorkMath.formatDecimalHours(s.minutes)).append(" h)\n");
-        if (!entries.isEmpty()) {
+        if (s.minutes > 0 || s.days > 0) {
             sb.append(s.mixedRates ? "Śr. stawka:  " : "Stawka:      ")
                     .append(WorkMath.formatMoney(s.averageRateCents)).append("/h")
                     .append(s.mixedRates ? " (różne stawki)\n" : "\n");
+        }
+        if (s.layoverDays > 0) {
+            sb.append("Za godziny:  ").append(WorkMath.formatMoney(s.hourlyCents)).append('\n');
+            sb.append("Layover:     ").append(s.layoverDays).append(s.layoverDays == 1 ? " dzień  " : " dni  ")
+                    .append(WorkMath.formatMoney(s.layoverCents)).append('\n');
         }
         sb.append("DO WYPŁATY:  ").append(WorkMath.formatMoney(s.payCents)).append(" brutto\n");
     }

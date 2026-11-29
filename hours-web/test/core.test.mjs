@@ -129,3 +129,20 @@ test('raport miesiąca: przycięcie do miesiąca i grupy tygodni', () => {
   assert.doesNotMatch(r, /30\.10|01\.12/);
   assert.match(r, /DO WYPŁATY: {2}\$476\.00 brutto/);               // 14 h × $34
 });
+
+test('layover: kwota bez godzin, raport, walidacja', () => {
+  const w = t(2026, 11, 23, 0, 0);
+  const week = [C.entry(1, t(2026, 11, 23, 8, 0), t(2026, 11, 23, 16, 0)),
+    C.layover(2, t(2026, 11, 25, 0, 0), 3400, 15000), C.layover(3, t(2026, 11, 26, 0, 0), 3400, 17500)];
+  const s = C.summarize(week, 0);
+  assert.deepEqual([s.minutes, s.hourlyCents, s.layoverDays, s.layoverCents, s.payCents, s.days],
+    [480, 27200, 2, 32500, 59700, 1]);
+  const r = C.weekReport(week, w, 0);
+  assert.match(r, /Śr 25\.11  layover {18}\$150\.00\n/);
+  assert.match(r, /Za godziny: {2}\$272\.00\nLayover: {5}2 dni {2}\$325\.00\nDO WYPŁATY: {2}\$597\.00 brutto/);
+  assert.match(C.validateLayover(week, -1, t(2026, 11, 25, 9, 0), t(2026, 12, 1, 0, 0)), /już layover/);
+  assert.match(C.validateLayover(week, -1, t(2026, 12, 2, 0, 0), t(2026, 12, 1, 0, 0)), /przyszłości/);
+  assert.equal(C.validate(week, -1, t(2026, 11, 25, 8, 0), t(2026, 11, 25, 9, 0), 0, t(2026, 12, 1, 0, 0)), null);
+  const old = C.csvExport(week, 0).split('\n').filter(l => l && !l.includes(',layover,')).map(l => l.slice(0, l.lastIndexOf(','))).join('\n');
+  assert.equal(C.csvParse(old).entries.filter(C.isLayover).length, 0);   // pliki sprzed 1.8
+});

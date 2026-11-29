@@ -117,6 +117,7 @@ public class MainActivity extends Activity {
         nextWeek.setOnClickListener(v -> moveWeek(1));
         thisWeek.setOnClickListener(v -> { weekStart = currentWeekStart(); refresh(); });
         findViewById(R.id.addEntry).setOnClickListener(v -> showEntryDialog(null));
+        findViewById(R.id.addLayover).setOnClickListener(v -> showLayoverDialog(null, -1));
         findViewById(R.id.reportBtn).setOnClickListener(v -> showReport());
         findViewById(R.id.monthReportBtn).setOnClickListener(v -> showMonthReport());
         findViewById(R.id.undoBtn).setOnClickListener(v -> undoDelete());
@@ -215,7 +216,8 @@ public class MainActivity extends Activity {
         weekHours.setText(WorkMath.formatHm(s.minutes) + " h");
         weekHoursDec.setText("= " + WorkMath.formatDecimalHours(s.minutes) + " h");
         weekPay.setText(WorkMath.formatMoney(s.payCents));
-        weekDays.setText("brutto · dni pracy: " + s.days);
+        weekDays.setText("brutto · dni pracy: " + s.days
+                + (s.layoverDays > 0 ? " · layover: " + s.layoverDays : ""));
 
         buildList(week, now);
     }
@@ -235,14 +237,20 @@ public class MainActivity extends Activity {
                 day = d;
                 // Suma dnia (wpisy, które zaczęły się tego dnia).
                 long dayMin = 0, dayPay = 0;
+                boolean onlyLayover = true;
                 for (Entry o : week) {
                     if (WorkMath.dayStart(o.start, tz) != d) continue;
-                    long m = WorkMath.minutes(o, now);
-                    dayMin += m;
-                    dayPay += WorkMath.payCents(m, o.rateCents);
+                    dayMin += WorkMath.minutes(o, now);
+                    dayPay += WorkMath.entryPayCents(o, now);
+                    onlyLayover &= o.isLayover();
                 }
                 entryList.addView(dayHeader(d, Report.dayShort(e.start, tz) + " " + dm.format(e.start),
-                        WorkMath.formatHm(dayMin) + " h · " + WorkMath.formatMoney(dayPay)));
+                        (onlyLayover ? "layover" : WorkMath.formatHm(dayMin) + " h") + " · " + WorkMath.formatMoney(dayPay)));
+            }
+            if (e.isLayover()) {
+                entryList.addView(entryRow(e, "Layover", "dzień bez pracy", "—",
+                        WorkMath.formatMoney(e.flatCents)));
+                continue;
             }
             long min = WorkMath.minutes(e, now);
             String range = hm.format(e.start) + " – " + (e.isRunning() ? "teraz" : hm.format(e.end));
@@ -277,7 +285,10 @@ public class MainActivity extends Activity {
         row.setMinimumHeight(dp(48));
         row.setPadding(dp(8), dp(6), dp(8), dp(6));
         row.setBackgroundResource(R.drawable.row_bg);
-        row.setOnClickListener(v -> showEntryDialog(e));
+        row.setOnClickListener(v -> {
+            if (e.isLayover()) showLayoverDialog(e, -1);
+            else showEntryDialog(e);
+        });
         row.setContentDescription("Edytuj wpis " + range);
 
         LinearLayout left = new LinearLayout(this);
@@ -523,6 +534,93 @@ public class MainActivity extends Activity {
         dlg.show();
     }
 
+    // ------------------------------------------------------------ layover
+
+    /** Dodanie (entry == null) albo edycja layover: dzień i kwota. */
+    private void showLayoverDialog(Entry entry, long presetDay) {
+        long now = System.currentTimeMillis();
+        long weekEnd = WorkMath.addWeeks(weekStart, 1, tz);
+        final long[] day = {entry != null ? entry.start
+                : presetDay >= 0 ? presetDay
+                : (now >= weekStart && now < weekEnd) ? WorkMath.dayStart(now, tz) : weekStart};
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(8), dp(24), 0);
+        TextView info = text("Dzień bez pracy płatny stałą kwotą. Nie dodaje godzin.", 13, R.color.ink_dim);
+        box.addView(info);
+        Button dateBtn = new Button(this, null, 0, R.style.Btn_Ghost);
+        dateBtn.setId(R.id.layoverDate);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(12);
+        box.addView(dateBtn, lp);
+        TextView amountLabel = text("KWOTA (USD)", 12, R.color.ink_dim);
+        amountLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        amountLabel.setPadding(0, dp(14), 0, 0);
+        box.addView(amountLabel);
+        EditText amount = new EditText(this);
+        amount.setId(R.id.layoverAmount);
+        amount.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        amount.setTextSize(22);
+        amount.setText(WorkMath.rateForInput(entry != null ? entry.flatCents : store.layoverCents()));
+        box.addView(amount);
+        TextView error = text("", 14, R.color.red);
+        error.setVisibility(View.GONE);
+        box.addView(error);
+
+        Runnable update = () -> dateBtn.setText(Report.dayShort(day[0], tz) + " "
+                + fmt("dd.MM.yyyy").format(day[0]));
+        update.run();
+        dateBtn.setOnClickListener(b -> {
+            Calendar c = cal(day[0]);
+            DatePickerDialog dp = new DatePickerDialog(this, (picker, y, m, d) -> {
+                Calendar s = cal(day[0]);
+                s.set(y, m, d);
+                day[0] = WorkMath.dayStart(s.getTimeInMillis(), tz);
+                update.run();
+            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+            dp.getDatePicker().setMaxDate(System.currentTimeMillis());
+            dp.getDatePicker().setFirstDayOfWeek(store.firstDay());
+            dp.show();
+        });
+
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle(entry == null ? "Nowy layover" : "Layover")
+                .setView(box)
+                .setPositiveButton("Zapisz", null)
+                .setNegativeButton("Anuluj", null);
+        if (entry != null) b.setNeutralButton("Usuń", null);
+        AlertDialog dlg = b.create();
+        dlg.setOnShowListener(d -> {
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x -> {
+                long cents = WorkMath.parseRate(amount.getText().toString());
+                String err = cents <= 0 ? "Wpisz kwotę, np. 150"
+                        : WorkMath.validateLayover(store.all(), entry == null ? -1 : entry.id, day[0],
+                        System.currentTimeMillis(), tz);
+                if (err != null) {
+                    error.setText(err);
+                    error.setVisibility(View.VISIBLE);
+                    return;
+                }
+                if (entry == null) store.addLayover(day[0], cents);
+                else store.update(new Entry(entry.id, day[0], day[0], 0, entry.rateCents, day[0], day[0], true, cents));
+                weekStart = WorkMath.weekStart(day[0], store.firstDay(), tz);
+                dlg.dismiss();
+                refresh();
+            });
+            if (entry != null) {
+                dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(getColor(R.color.red));
+                dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(x -> {
+                    dlg.dismiss();
+                    deleteWithUndo(java.util.Collections.singletonList(entry),
+                            "Usunięto layover " + Report.dayShort(entry.start, tz) + " " + fmt("dd.MM").format(entry.start));
+                });
+            }
+        });
+        dlg.show();
+    }
+
     // ------------------------------------------------------------ cały dzień i „Cofnij”
 
     /** Okno dnia: lista wpisów z sumą, usunięcie całego dnia albo dodanie wpisu w tym dniu. */
@@ -536,7 +634,11 @@ public class MainActivity extends Activity {
         for (Entry e : entries) {
             long m = WorkMath.minutes(e, now);
             min += m;
-            pay += WorkMath.payCents(m, e.rateCents);
+            pay += WorkMath.entryPayCents(e, now);
+            if (e.isLayover()) {
+                sb.append("• layover   ").append(WorkMath.formatMoney(e.flatCents)).append('\n');
+                continue;
+            }
             sb.append("• ").append(hm.format(e.start)).append(" – ")
                     .append(e.isRunning() ? "teraz (trwa)" : hm.format(e.end))
                     .append("   ").append(WorkMath.formatHm(m)).append(" h\n");
@@ -603,6 +705,8 @@ public class MainActivity extends Activity {
         View v = getLayoutInflater().inflate(R.layout.dialog_settings, null);
         EditText input = v.findViewById(R.id.rateInput);
         CheckBox rateThisWeek = v.findViewById(R.id.rateThisWeek);
+        EditText layoverInput = v.findViewById(R.id.layoverInput);
+        layoverInput.setText(WorkMath.rateForInput(store.layoverCents()));
         Spinner weekDay = v.findViewById(R.id.weekStart);
         TextView err = v.findViewById(R.id.rateError);
         input.setText(WorkMath.rateForInput(store.rateCents()));
@@ -645,6 +749,13 @@ public class MainActivity extends Activity {
                 err.setVisibility(View.VISIBLE);
                 return;
             }
+            long layover = WorkMath.parseRate(layoverInput.getText().toString());
+            if (layover <= 0) {
+                err.setText("Wpisz kwotę layover, np. 150");
+                err.setVisibility(View.VISIBLE);
+                return;
+            }
+            store.setLayoverCents(layover);   // dotyczy nowych layoverów; zapisane mają swoją kwotę
             if (cents != store.rateCents()) {
                 // Historia zostaje przy starej stawce; bieżący tydzień — według wyboru.
                 store.setRateCents(cents, rateThisWeek.isChecked() ? currentWeekStart() : Long.MAX_VALUE);

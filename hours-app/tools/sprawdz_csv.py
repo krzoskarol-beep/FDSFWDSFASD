@@ -5,7 +5,8 @@ Nie używa kodu aplikacji. Liczy od surowych znaczników czasu (start_ms, end_ms
 przerwy i stawki każdego wpisu, arytmetyką dziesiętną (Decimal):
   * tydzień roboczy: stałe 7 dni od wybranego dnia, 00:00 (29 CFR 778.105),
   * minuty wpisu = pełne minuty od początku do końca − bezpłatna przerwa (29 CFR 785.19),
-  * wypłata tygodnia = Σ minuty × stawka wpisu / 60, bez nadgodzin.
+  * wypłata tygodnia = Σ minuty × stawka wpisu / 60 (zaokrąglone raz) + kwoty layover
+    (kolumna layover_usd; dzień bez pracy, bez godzin), bez nadgodzin.
 
 Użycie:
   python3 sprawdz_csv.py godziny.csv [--tydzien-od pn|wt|sr|cz|pt|sb|nd]
@@ -32,16 +33,20 @@ def przelicz(sciezka, od):
             start, koniec = int(w["start_ms"]), int(w["end_ms"])
             if koniec == 0:                      # trwająca zmiana: pomijamy (nie jest zamknięta)
                 continue
+            t = tydzien(dt.date.fromisoformat(w["data"]), od)
+            m, kwota, layover = tygodnie.get(t, (0, Decimal(0), Decimal(0)))
+            lay = Decimal(w.get("layover_usd") or 0)
+            if lay > 0:                          # dzień bez pracy: stała kwota, bez godzin
+                tygodnie[t] = (m, kwota, layover + lay)
+                continue
             minuty = (koniec - start) // 60000 - int(w["przerwa_min"])
             stawka = Decimal(w["stawka_usd"])
-            t = tydzien(dt.date.fromisoformat(w["data"]), od)
-            m, kwota = tygodnie.get(t, (0, Decimal(0)))
-            tygodnie[t] = (m + minuty, kwota + Decimal(minuty) * stawka / 60)
+            tygodnie[t] = (m + minuty, kwota + Decimal(minuty) * stawka / 60, layover)
     wynik = {}
-    for t, (m, kwota) in sorted(tygodnie.items()):
+    for t, (m, kwota, layover) in sorted(tygodnie.items()):
         srednia = kwota * 60 / m if m else Decimal(0)
-        wynik[t] = dict(minuty=m, stawka=srednia.quantize(CENT, ROUND_HALF_UP),
-                        razem=kwota.quantize(CENT, ROUND_HALF_UP))
+        wynik[t] = dict(minuty=m, stawka=srednia.quantize(CENT, ROUND_HALF_UP), layover=layover,
+                        razem=kwota.quantize(CENT, ROUND_HALF_UP) + layover)
     return wynik
 
 
@@ -55,7 +60,7 @@ def main():
 
     for t, w in wynik.items():
         print(f"{t}  {w['minuty'] // 60}:{w['minuty'] % 60:02d} h  śr. stawka ${w['stawka']}  "
-              f"RAZEM ${w['razem']}")
+              f"layover ${w['layover']:.2f}  RAZEM ${w['razem']}")
 
     if a.porownaj:
         bledy = 0
