@@ -1,7 +1,7 @@
 // Godziny Pracy (web/iPhone) — ekran. Logika obliczeń jest w core.js (wspólna z testami).
 import * as C from './core.js';
 
-const VERSION = '1.9';
+const VERSION = '1.10';
 const KEY = 'godziny-pracy-v1';
 const FORGOTTEN_AFTER = 12 * C.HOUR;
 const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];   // kolejność na liście (od poniedziałku), wartości Date.getDay()
@@ -16,11 +16,14 @@ function el(tag, cls, text) {
 
 // ------------------------------------------------------------ dane (tylko w tym telefonie)
 
-let db = { entries: [], nextId: 1, rateCents: C.DEFAULT_RATE_CENTS, layoverCents: C.DEFAULT_LAYOVER_CENTS, firstDay: 1, theme: 'system' };
+let db = { entries: [], nextId: 1, rateCents: C.DEFAULT_RATE_CENTS, layoverCents: C.DEFAULT_LAYOVER_CENTS, firstDay: 0, theme: 'system' };
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) db = { ...db, ...JSON.parse(raw) };
   db.entries = (db.entries || []).map(e => ({ flatCents: 0, ...e })).filter(C.isValid);
+  // Do 1.9 domyślny był poniedziałek; tydzień pracy w USA to zwykle niedziela–sobota.
+  // Jednorazowo przestaw zapisany poniedziałek na niedzielę, potem szanuj wybór.
+  if (!db.weekMigrated) { if (db.firstDay === 1) db.firstDay = 0; db.weekMigrated = true; }
 } catch { /* brak pamięci — działa do zamknięcia */ }
 navigator.storage?.persist?.().catch(() => {});
 

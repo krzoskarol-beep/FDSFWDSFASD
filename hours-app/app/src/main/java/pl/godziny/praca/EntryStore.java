@@ -19,6 +19,7 @@ public final class EntryStore {
     private static final String K_RATE = "rate_cents";
     private static final String K_FIRST_DAY = "first_day";
     private static final String K_LAYOVER = "layover_cents";
+    private static final String K_WEEK_MIGRATED = "week_sunday_v1_10";
 
     public static final long DEFAULT_LAYOVER_CENTS = 15000; // $150 za dzień
 
@@ -157,9 +158,19 @@ public final class EntryStore {
         sp.edit().putLong(K_RATE, cents).apply();
     }
 
-    /** Pierwszy dzień tygodnia roboczego: Calendar.MONDAY (domyślnie) … Calendar.SATURDAY. */
+    /**
+     * Pierwszy dzień tygodnia roboczego (Calendar.SUNDAY … SATURDAY). Domyślnie niedziela —
+     * w USA tydzień pracy to zwykle niedziela–sobota, więc zmiana zaczęta w niedzielę należy
+     * do nowego tygodnia. Do wersji 1.9 domyślny był poniedziałek: zapisany poniedziałek jest
+     * jednorazowo przestawiany na niedzielę (na prośbę użytkownika), potem wybór jest szanowany.
+     */
     public int firstDay() {
-        return sp.getInt(K_FIRST_DAY, Calendar.MONDAY);
+        if (!sp.getBoolean(K_WEEK_MIGRATED, false)) {
+            SharedPreferences.Editor ed = sp.edit().putBoolean(K_WEEK_MIGRATED, true);
+            if (sp.getInt(K_FIRST_DAY, Calendar.SUNDAY) == Calendar.MONDAY) ed.putInt(K_FIRST_DAY, Calendar.SUNDAY);
+            ed.apply();
+        }
+        return sp.getInt(K_FIRST_DAY, Calendar.SUNDAY);
     }
 
     public void setFirstDay(int day) {

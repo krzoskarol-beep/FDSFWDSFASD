@@ -1,6 +1,6 @@
 {
   "name": "godziny-pracy-web",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "private": true,
   "type": "module",
   "description": "Godziny Pracy — wersja webowa (PWA) na iPhone'a",

@@ -1,6 +1,6 @@
 // Tryb offline: aplikacja (kilka plików) jest w pamięci telefonu. Nowa wersja = nowa nazwa
 // pamięci; stara jest usuwana po aktywacji. Dane użytkownika są w localStorage, nie tutaj.
-const CACHE = 'godziny-pracy-1.9';
+const CACHE = 'godziny-pracy-1.10';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'core.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

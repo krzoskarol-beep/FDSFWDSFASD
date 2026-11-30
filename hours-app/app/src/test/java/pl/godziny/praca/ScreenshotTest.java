@@ -63,7 +63,7 @@ public class ScreenshotTest {
         store.add(day + 7 * WorkMath.HOUR, day + 11 * WorkMath.HOUR + 30 * WorkMath.MINUTE);
         store.add(day + 12 * WorkMath.HOUR, day + 16 * WorkMath.HOUR);
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
-        if (day < WorkMath.weekStart(now, java.util.Calendar.MONDAY, tz)) a.findViewById(R.id.prevWeek).performClick();
+        if (day < WorkMath.weekStart(now, java.util.Calendar.SUNDAY, tz)) a.findViewById(R.id.prevWeek).performClick();
         android.view.ViewGroup list = a.findViewById(R.id.entryList);
         list.getChildAt(0).performClick();
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
@@ -113,7 +113,7 @@ public class ScreenshotTest {
         long day = WorkMath.addDays(WorkMath.dayStart(now, tz), -2, tz);
         Entry e = new EntryStore(ctx).add(day + 23 * WorkMath.HOUR, WorkMath.addDays(day, 1, tz) + 7 * WorkMath.HOUR);
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
-        if (e.start < WorkMath.weekStart(now, java.util.Calendar.MONDAY, tz)) a.findViewById(R.id.prevWeek).performClick();
+        if (e.start < WorkMath.weekStart(now, java.util.Calendar.SUNDAY, tz)) a.findViewById(R.id.prevWeek).performClick();
         android.view.ViewGroup list = a.findViewById(R.id.entryList);
         for (int i = 0; i < list.getChildCount(); i++) {
             CharSequence cd = list.getChildAt(i).getContentDescription();
@@ -129,7 +129,7 @@ public class ScreenshotTest {
         long s = now - now % WorkMath.MINUTE - 10 * WorkMath.HOUR;
         new EntryStore(ctx).add(s, s + 8 * WorkMath.HOUR + 30 * WorkMath.MINUTE);
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
-        long week = WorkMath.weekStart(now, java.util.Calendar.MONDAY, TimeZone.getDefault());
+        long week = WorkMath.weekStart(now, java.util.Calendar.SUNDAY, TimeZone.getDefault());
         if (s < week) a.findViewById(R.id.prevWeek).performClick();
         ((android.view.ViewGroup) a.findViewById(R.id.entryList)).getChildAt(1).performClick();
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
@@ -161,7 +161,7 @@ public class ScreenshotTest {
         Context ctx = ApplicationProvider.getApplicationContext();
         TimeZone tz = TimeZone.getDefault();
         long now = System.currentTimeMillis();
-        long w = WorkMath.weekStart(now, java.util.Calendar.MONDAY, tz);
+        long w = WorkMath.weekStart(now, java.util.Calendar.SUNDAY, tz);
         EntryStore store = new EntryStore(ctx);
         long h = WorkMath.HOUR, m = WorkMath.MINUTE;
         // Kilka zmian z poprzednich dni tygodnia (o ile już minęły) i trwająca od 2 h 14 min.

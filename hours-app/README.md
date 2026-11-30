@@ -36,7 +36,9 @@ Stawka domyślna: **$34.00/h** (można zmienić).
 - **Raport tygodnia** — czytelne zestawienie dzień po dniu z sumą godzin i wypłatą;
   można je skopiować albo udostępnić (SMS, e-mail, WhatsApp…).
 - **Ustawienia** (przycisk ze stawką): stawka godzinowa, dzień początku
-  tygodnia roboczego (dowolny, jak u pracodawcy), wygląd, kopia CSV.
+  tygodnia roboczego (domyślnie **niedziela**, jak zwykle w USA; dowolny, jak u pracodawcy),
+  kwota layover, wygląd, kopia CSV. Od 1.10 zapisany wcześniej poniedziałek (stary domyślny)
+  jest jednorazowo przestawiany na niedzielę.
 - **Tryb ciemny** — domyślnie aplikacja jest jasna albo ciemna tak jak telefon;
   w Ustawieniach można wymusić motyw jasny lub ciemny.
 

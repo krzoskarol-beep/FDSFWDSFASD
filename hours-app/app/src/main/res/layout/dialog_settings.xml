@@ -45,6 +45,10 @@
     <Spinner android:id="@+id/weekStart" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:minHeight="48dp" />
 
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/week_start_help" android:textColor="@color/ink_dim"
+        android:textSize="12sp" />
+
     <TextView style="@style/Text.Title" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:layout_marginTop="16dp"
         android:text="@string/theme_label" />

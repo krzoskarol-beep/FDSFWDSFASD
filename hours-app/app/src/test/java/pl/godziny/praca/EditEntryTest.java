@@ -43,7 +43,7 @@ public class EditEntryTest {
     private AlertDialog openEditor(long entryStart) {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         last = a;
-        long week = WorkMath.weekStart(System.currentTimeMillis(), Calendar.MONDAY, TimeZone.getDefault());
+        long week = WorkMath.weekStart(System.currentTimeMillis(), Calendar.SUNDAY, TimeZone.getDefault());
         if (entryStart < week) a.findViewById(R.id.prevWeek).performClick();
         ViewGroup list = a.findViewById(R.id.entryList);
         list.getChildAt(1).performClick();          // 0 = nagłówek dnia, 1 = wpis
@@ -152,7 +152,7 @@ public class EditEntryTest {
         store.add(other + 6 * H, other + 9 * H);                 // inny dzień zostaje
 
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
-        long week = WorkMath.weekStart(now, Calendar.MONDAY, tz);
+        long week = WorkMath.weekStart(now, Calendar.SUNDAY, tz);
         if (day < week) a.findViewById(R.id.prevWeek).performClick();
         java.text.SimpleDateFormat dm = new java.text.SimpleDateFormat("dd.MM", java.util.Locale.US);
         dm.setTimeZone(tz);
@@ -270,5 +270,25 @@ public class EditEntryTest {
         a.findViewById(R.id.undoBtn).performClick();                            // Cofnij → jedna zmiana
         assertEquals(1, store.all().size());
         assertEquals(s, WorkMath.running(store.all()).start);
+    }
+
+    /** Domyślny tydzień od niedzieli: zmiana zaczęta w niedzielę 23:00 jest w tym samym tygodniu co poniedziałek. */
+    @Test public void weekStartsOnSundayByDefault() {
+        TimeZone tz = TimeZone.getDefault();
+        assertEquals(Calendar.SUNDAY, store.firstDay());
+        long sun23 = WorkMath.weekStart(System.currentTimeMillis(), Calendar.SUNDAY, tz) + 23 * H;
+        long mon = WorkMath.addDays(sun23, 1, tz);
+        assertEquals(WorkMath.weekStart(sun23, store.firstDay(), tz), WorkMath.weekStart(mon, store.firstDay(), tz));
+    }
+
+    /** Aktualizacja z 1.9: zapisany poniedziałek jest jednorazowo przestawiany na niedzielę, potem wybór zostaje. */
+    @Test public void savedMondayMigratesOnceToSunday() {
+        Context ctx = ApplicationProvider.getApplicationContext();
+        ctx.getSharedPreferences(EntryStore.PREFS, Context.MODE_PRIVATE).edit()
+                .putInt("first_day", Calendar.MONDAY).commit();          // jak po zapisaniu Ustawień w 1.9
+        EntryStore s = new EntryStore(ctx);
+        assertEquals(Calendar.SUNDAY, s.firstDay());
+        s.setFirstDay(Calendar.MONDAY);                                    // świadomy wybór po aktualizacji
+        assertEquals(Calendar.MONDAY, new EntryStore(ctx).firstDay());
     }
 }

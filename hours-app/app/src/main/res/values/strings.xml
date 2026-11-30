@@ -44,4 +44,5 @@
     <string name="next_month">Następny miesiąc</string>
     <string name="add_layover">+ Layover</string>
     <string name="layover_label">Layover (USD za dzień bez pracy)</string>
+    <string name="week_start_help">W USA zwykle niedziela (tydzień niedziela–sobota): zmiana zaczęta w niedzielę liczy się wtedy do nowego tygodnia.</string>
 </resources>

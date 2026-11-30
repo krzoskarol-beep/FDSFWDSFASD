@@ -41,7 +41,8 @@ try {
   await page.goto(URL0);
   assert.equal(await page.title(), 'Godziny Pracy');
   assert.equal(await page.textContent('#rateBtn'), '$34.00/h  ✎');
-  ok('start: tytuł i stawka $34');
+  assert.equal((await db()).firstDay, 0);                     // tydzień od niedzieli (USA)
+  ok('start: tytuł, stawka $34, tydzień od niedzieli');
 
   await page.click('#clockBtn');
   assert.equal(await page.textContent('#clockBtn'), 'Clock Out');
@@ -87,7 +88,7 @@ try {
   ok('raport miesiąca: wiersz wpisu i suma $263.50');
 
   // Layover: $150 za dzień bez pracy (przedwczoraj, jeśli w tym tygodniu; inaczej wczoraj w tygodniu wpisu)
-  const ld = C.weekStart(C.addDays(y, -1), 1) === C.weekStart(y, 1) ? C.addDays(y, -1) : y;
+  const ld = C.weekStart(C.addDays(y, -1), 0) === C.weekStart(y, 0) ? C.addDays(y, -1) : y;
   await page.click('#addLayover');
   assert.equal(await page.inputValue('#lAmount'), '150');
   await set('#lDate', C.fmtISO(ld));
@@ -174,7 +175,7 @@ try {
   await page.click('#settingsForm button[type="submit"]');
   assert.equal(await page.textContent('#rateBtn'), '$40.00/h  ✎');
   assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
-  const expectRate = C.weekStart(y, 1) === C.weekStart(now, 1) ? 4000 : 3400;
+  const expectRate = C.weekStart(y, 0) === C.weekStart(now, 0) ? 4000 : 3400;
   assert.equal((await db()).entries.find(x => !C.isLayover(x)).rateCents, expectRate);
   ok('zmiana stawki nie rusza poprzednich tygodni; motyw ciemny');
 
@@ -200,6 +201,16 @@ try {
   assert.equal((await db()).entries.length, 3);
   await ctx.setOffline(false);
   ok('działa offline i dane zostają po ponownym uruchomieniu');
+
+  // Aktualizacja z 1.9: zapisany poniedziałek → jednorazowo niedziela
+  await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('godziny-pracy-v1'));
+    raw.firstDay = 1; delete raw.weekMigrated;
+    localStorage.setItem('godziny-pracy-v1', JSON.stringify(raw));
+  });
+  await page.reload();
+  assert.equal((await db()).firstDay, 0);
+  ok('aktualizacja: zapisany poniedziałek przestawiony na niedzielę');
 
   assert.deepEqual(errors, []);
   ok('brak błędów JavaScript');
