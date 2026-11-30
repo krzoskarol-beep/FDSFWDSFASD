@@ -202,6 +202,24 @@ try {
   await ctx.setOffline(false);
   ok('działa offline i dane zostają po ponownym uruchomieniu');
 
+  // Za późny Clock In: nowy wpis nachodzący na trwającą zmianę → „Zacznij trwającą zmianę od …”
+  {
+    const run = (await db()).entries.find(x => x.end === 0);
+    await page.click('#addEntry');
+    const s0 = run.start - 2 * 3600e3 - 9 * 60e3;               // 2:09 h przed Clock In
+    await set('#fDate', C.fmtISO(s0));
+    await set('#fStart', C.fmtHM(s0));
+    await set('#fEnd', C.fmtHM(Date.now()));
+    await page.click('#fSave');
+    assert.match(await page.textContent('#fError'), /^Nakłada się/);
+    assert.match(await page.textContent('#fFix'), /^Zacznij trwającą zmianę od /);
+    await page.click('#fFix');
+    const moved = (await db()).entries.find(x => x.end === 0);
+    assert.equal(moved.start, s0 - (s0 % 60e3));
+    assert.equal(moved.origStart, run.origStart);
+  }
+  ok('za późny Clock In: przesunięcie początku trwającej zmiany z „Nowego wpisu”');
+
   // Aktualizacja z 1.9: zapisany poniedziałek → jednorazowo niedziela
   await page.evaluate(() => {
     const raw = JSON.parse(localStorage.getItem('godziny-pracy-v1'));

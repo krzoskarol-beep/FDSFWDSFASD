@@ -166,3 +166,15 @@ test('podział o północy: Nd 23:00 → Pn 07:00 dzieli się między tygodnie',
   assert.equal(d2.start, t(2026, 11, 1, 0, 0));
   assert.equal(C.minutes(d1, 0) + C.minutes(d2, 0), C.minutes(C.entry(1, sat, sun6), 0));
 });
+
+test('za późny Clock In (00:51), zmiana od Nd 23:00, jest 01:50', () => {
+  const run0 = t(2026, 11, 30, 0, 51), now = t(2026, 11, 30, 1, 50), sun23 = t(2026, 11, 29, 23, 0);
+  assert.equal(C.runningStartAt(run0, 23, 0, now), sun23);
+  assert.equal(C.runningStartAt(run0, 0, 30, now), t(2026, 11, 30, 0, 30));
+  const all = [C.entry(3, run0, 0, 0, 3400, run0, 0, false)];
+  assert.match(C.validate(all, -1, sun23, now, 0, now), /^Nakłada się/);
+  const ext = C.extendRunning(all, sun23, now, now);
+  assert.deepEqual([ext.start, ext.end, ext.origStart, C.isEdited(ext), C.minutes(ext, now)], [sun23, 0, run0, true, 170]);
+  assert.equal(C.extendRunning(all, sun23 - 5 * H, sun23 - 4 * H, now), null);
+  assert.equal(C.extendRunning(all, run0 + M, now, now), null);
+});

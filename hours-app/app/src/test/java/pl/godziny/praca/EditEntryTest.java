@@ -291,4 +291,26 @@ public class EditEntryTest {
         s.setFirstDay(Calendar.MONDAY);                                    // świadomy wybór po aktualizacji
         assertEquals(Calendar.MONDAY, new EntryStore(ctx).firstDay());
     }
+
+    /** „Nowy wpis” nachodzący na trwającą zmianę: przycisk przesuwa jej początek. */
+    @Test public void newEntryOverlappingRunningOffersToMoveItsStart() {
+        TimeZone tz = TimeZone.getDefault();
+        long now = System.currentTimeMillis();
+        org.junit.Assume.assumeTrue(now - WorkMath.dayStart(now, tz) > 3 * H);  // domyślny nowy wpis zaczyna się przed zmianą
+        Entry run = store.add(now - 30 * M, 0);
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        a.findViewById(R.id.addEntry).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        AlertDialog dlg = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).performClick();      // nachodzi ⇒ błąd + propozycja
+        assertEquals(1, store.all().size());
+        View fix = dlg.findViewById(R.id.fixBtn);
+        assertEquals(View.VISIBLE, fix.getVisibility());
+        fix.performClick();
+        assertEquals(1, store.all().size());
+        Entry moved = store.all().get(0);
+        assertTrue(moved.isRunning());
+        assertTrue(moved.start < run.start);
+        assertEquals(run.origStart, moved.origStart);
+    }
 }

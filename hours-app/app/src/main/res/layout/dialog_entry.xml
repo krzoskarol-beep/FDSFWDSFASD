@@ -99,5 +99,9 @@
     <TextView android:id="@+id/error" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="6dp"
         android:textColor="@color/red" android:textSize="14sp" android:visibility="gone" />
+
+    <Button android:id="@+id/fixBtn" style="@style/Btn.Ghost"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:visibility="gone" />
 </LinearLayout>
 </ScrollView>

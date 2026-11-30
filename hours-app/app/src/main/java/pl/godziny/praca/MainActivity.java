@@ -471,6 +471,10 @@ public class MainActivity extends Activity {
                 s.set(Calendar.SECOND, 0);
                 s.set(Calendar.MILLISECOND, 0);
                 start[0] = s.getTimeInMillis();
+                if (running[0]) {
+                    // Trwająca zmiana: godzina „po teraz” to poprzedni dzień (23:00 wybrane o 01:50).
+                    start[0] = WorkMath.runningStartAt(start[0], h, m, System.currentTimeMillis(), tz);
+                }
                 if (!running[0]) end[0] = WorkMath.endAfter(start[0], oldEnd.get(Calendar.HOUR_OF_DAY),
                         oldEnd.get(Calendar.MINUTE), oldEnd.get(Calendar.SECOND), tz);
                 update.run();
@@ -530,6 +534,24 @@ public class MainActivity extends Activity {
                 if (err != null) {
                     error.setText(err);
                     error.setVisibility(View.VISIBLE);
+                    // Nowy wpis nachodzi na trwającą zmianę zaczętą później: zaproponuj przesunięcie
+                    // jej początku (Clock In naciśnięty za późno) zamiast drugiego wpisu.
+                    Entry ext = entry == null ? WorkMath.extendRunning(store.all(), start[0], e, n, tz) : null;
+                    Button fix = v.findViewById(R.id.fixBtn);
+                    fix.setVisibility(ext == null ? View.GONE : View.VISIBLE);
+                    if (ext != null) {
+                        fix.setText("Zacznij trwającą zmianę od " + Report.dayShort(ext.start, tz) + " "
+                                + fmt("HH:mm").format(ext.start));
+                        fix.setOnClickListener(y -> {
+                            store.update(ext);
+                            weekStart = WorkMath.weekStart(ext.start, store.firstDay(), tz);
+                            dlg.dismiss();
+                            lastTickMinute = -1;
+                            refresh();
+                            toast("Trwająca zmiana zaczyna się od " + Report.dayShort(ext.start, tz) + " "
+                                    + fmt("dd.MM HH:mm").format(ext.start) + ".");
+                        });
+                    }
                     return;
                 }
                 if (entry == null) store.addManual(start[0], e, brk[0]);

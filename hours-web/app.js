@@ -1,7 +1,7 @@
 // Godziny Pracy (web/iPhone) — ekran. Logika obliczeń jest w core.js (wspólna z testami).
 import * as C from './core.js';
 
-const VERSION = '1.10';
+const VERSION = '1.11';
 const KEY = 'godziny-pracy-v1';
 const FORGOTTEN_AFTER = 12 * C.HOUR;
 const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];   // kolejność na liście (od poniedziałku), wartości Date.getDay()
@@ -280,6 +280,7 @@ function fillEntry() {
     hint.hidden = false;
   } else hint.hidden = true;
   $('fError').hidden = true;
+  $('fFix').hidden = true;
 }
 
 function entryError(msg) { $('fError').textContent = msg; $('fError').hidden = false; }
@@ -298,6 +299,8 @@ $('fStart').addEventListener('change', () => {
   const s = new Date(ed.start);
   s.setHours(h, m, 0, 0);
   ed.start = s.getTime();
+  // Trwająca zmiana: godzina „po teraz” to poprzedni dzień (23:00 wybrane o 01:50).
+  if (ed.running) ed.start = C.runningStartAt(ed.start, h, m, Date.now());
   keepEnd(); fillEntry();
 });
 $('fEnd').addEventListener('change', () => {
@@ -332,7 +335,24 @@ $('entryForm').addEventListener('submit', ev => {
   ev.preventDefault();
   const end = ed.running ? 0 : ed.end;
   const err = C.validate(db.entries, ed.entry ? ed.entry.id : -1, ed.start, end, ed.brk, Date.now());
-  if (err) { entryError(err); return; }
+  if (err) {
+    entryError(err);
+    // Nowy wpis nachodzi na trwającą zmianę zaczętą później: zaproponuj przesunięcie jej początku.
+    const ext = ed.entry ? null : C.extendRunning(db.entries, ed.start, end, Date.now());
+    $('fFix').hidden = !ext;
+    if (ext) {
+      $('fFix').textContent = `Zacznij trwającą zmianę od ${C.dayShort(ext.start)} ${C.fmtHM(ext.start)}`;
+      $('fFix').onclick = () => {
+        update(ext);
+        weekStart = C.weekStart(ext.start, db.firstDay);
+        hide($('entryDlg'));
+        lastMinute = -1;
+        render();
+        toast(`Trwająca zmiana zaczyna się od ${C.dayShort(ext.start)} ${C.fmtDM(ext.start)} ${C.fmtHM(ext.start)}.`);
+      };
+    }
+    return;
+  }
   if (ed.entry) update({ ...ed.entry, start: ed.start, end, breakMin: ed.brk });
   else add(ed.start, end, ed.brk, true);
   weekStart = C.weekStart(ed.start, db.firstDay);

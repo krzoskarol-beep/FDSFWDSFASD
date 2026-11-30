@@ -185,6 +185,31 @@ public final class WorkMath {
         return new Entry[]{first, second};
     }
 
+    /**
+     * Nowy początek trwającej zmiany o h:m: tego samego dnia co dotąd, a gdy wypadłby w
+     * przyszłości — dzień wcześniej (np. o 01:50 wybór 23:00 oznacza wczoraj 23:00).
+     */
+    public static long runningStartAt(long oldStart, int h, int m, long now, TimeZone tz) {
+        long s = atTime(oldStart, h, m, tz);
+        if (s > now) s = atTime(addDays(dayStart(now, tz), -1, tz), h, m, tz);
+        if (s > now) s = addDays(s, -1, tz);
+        return s;
+    }
+
+    /**
+     * Nowy wpis [start, end) nachodzi na trwającą zmianę, która zaczęła się później — zwykle to
+     * ta sama zmiana z za późno naciśniętym Clock In. Zwraca trwającą zmianę z początkiem
+     * przesuniętym na {@code start} (gdy taki zapis jest poprawny), inaczej null.
+     */
+    public static Entry extendRunning(List<Entry> all, long start, long end, long now, TimeZone tz) {
+        Entry run = running(all);
+        if (run == null || start >= run.start) return null;
+        long realEnd = end == 0 ? now : end;
+        if (realEnd < run.start) return null;                    // nie styka się z trwającą zmianą
+        if (validate(all, run.id, start, 0, run.breakMin, now, tz) != null) return null;
+        return run.withTimes(start, 0);
+    }
+
     /** Layover: nie w przyszłości i najwyżej jeden na dzień. Zwraca błąd albo null. */
     public static String validateLayover(List<Entry> all, long selfId, long day, long now, TimeZone tz) {
         if (day > now) return "Layover nie może być w przyszłości.";

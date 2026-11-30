@@ -221,6 +221,24 @@ export function splitAtMidnight(e, newId, now) {
   ];
 }
 
+/** Nowy początek trwającej zmiany o h:m; gdy wypadłby w przyszłości — dzień wcześniej. */
+export function runningStartAt(oldStart, h, m, now) {
+  let s = atTime(oldStart, h, m);
+  if (s > now) s = atTime(addDays(dayStart(now), -1), h, m);
+  if (s > now) s = addDays(s, -1);
+  return s;
+}
+
+/** Nowy wpis nachodzi na trwającą zmianę zaczętą później (za późny Clock In):
+ *  trwająca zmiana z początkiem przesuniętym na start albo null. */
+export function extendRunning(all, start, end, now) {
+  const run = running(all);
+  if (!run || start >= run.start) return null;
+  if ((end === 0 ? now : end) < run.start) return null;
+  if (validate(all, run.id, start, 0, run.breakMin, now) !== null) return null;
+  return { ...run, start };
+}
+
 /** Layover: nie w przyszłości i najwyżej jeden na dzień. */
 export function validateLayover(all, selfId, day, now) {
   if (day > now) return 'Layover nie może być w przyszłości.';

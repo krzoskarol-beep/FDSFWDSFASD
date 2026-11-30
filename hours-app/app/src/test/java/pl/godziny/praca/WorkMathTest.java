@@ -254,4 +254,25 @@ public class WorkMathTest {
         assertEquals(t(NY, 2026, 11, 1, 0, 0), d[1].start);
         assertEquals(WorkMath.minutes(new Entry(1, sat, sun6), 0), WorkMath.minutes(d[0], 0) + WorkMath.minutes(d[1], 0));
     }
+
+    /** Zrzut użytkownika: Clock In o 00:51, zmiana zaczęła się w niedzielę o 23:00, jest 01:50. */
+    @Test public void lateClockInFixes() {
+        long run0 = t(WAW, 2026, 11, 30, 0, 51), now = t(WAW, 2026, 11, 30, 1, 50);
+        long sun23 = t(WAW, 2026, 11, 29, 23, 0);
+        // edycja trwającej zmiany: 23:00 „po teraz” ⇒ poprzedni dzień
+        assertEquals(sun23, WorkMath.runningStartAt(run0, 23, 0, now, WAW));
+        assertEquals(t(WAW, 2026, 11, 30, 0, 30), WorkMath.runningStartAt(run0, 0, 30, now, WAW));
+        // nowy wpis Nd 23:00–01:50 nachodzi na trwającą: zamiast tego przesuń jej początek
+        List<Entry> all = Collections.singletonList(new Entry(3, run0, 0, 0, 3400, run0, 0, false, 0));
+        assertTrue(WorkMath.validate(all, -1, sun23, now, now, WAW).startsWith("Nakłada się"));
+        Entry ext = WorkMath.extendRunning(all, sun23, now, now, WAW);
+        assertEquals(sun23, ext.start);
+        assertTrue(ext.isRunning());
+        assertEquals(run0, ext.origStart);                 // zostaje ślad: zegar 00:51
+        assertTrue(ext.isEdited());
+        assertEquals(170, WorkMath.minutes(ext, now));      // 2:50 h
+        // wpis, który nie dotyka trwającej zmiany albo zaczyna się po niej — bez propozycji
+        assertNull(WorkMath.extendRunning(all, sun23 - 5 * WorkMath.HOUR, sun23 - 4 * WorkMath.HOUR, now, WAW));
+        assertNull(WorkMath.extendRunning(all, run0 + WorkMath.MINUTE, now, now, WAW));
+    }
 }
