@@ -203,6 +203,24 @@ export function validate(all, selfId, start, end, breakMin, now) {
   return null;
 }
 
+/**
+ * Podział zmiany przez północ: [start, północ) i [północ, koniec). Zmiana należy do dnia
+ * rozpoczęcia, więc np. Nd 23:00 → Pn 07:00 trafiłaby w całości do poprzedniego tygodnia.
+ * Obie części zachowują godziny z zegara; przerwa zostaje przy dłuższej części; trwająca
+ * zmiana — druga część trwa dalej. null, gdy nie ma ≥ 1 min po obu stronach północy.
+ */
+export function splitAtMidnight(e, newId, now) {
+  if (isLayover(e)) return null;
+  const mid = addDays(dayStart(e.start), 1);
+  const end = endOr(e, now);
+  if (mid - e.start < MINUTE || end - mid < MINUTE) return null;
+  const firstLonger = mid - e.start >= end - mid;
+  return [
+    entry(e.id, e.start, mid, firstLonger ? e.breakMin : 0, e.rateCents, e.origStart, e.origEnd, e.manual, 0),
+    entry(newId, mid, e.end, firstLonger ? 0 : e.breakMin, e.rateCents, e.origStart, e.origEnd, e.manual, 0),
+  ];
+}
+
 /** Layover: nie w przyszłości i najwyżej jeden na dzień. */
 export function validateLayover(all, selfId, day, now) {
   if (day > now) return 'Layover nie może być w przyszłości.';

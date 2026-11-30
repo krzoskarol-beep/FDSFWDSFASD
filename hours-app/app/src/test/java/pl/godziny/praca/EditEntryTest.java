@@ -38,8 +38,11 @@ public class EditEntryTest {
     }
 
     /** Otwiera okno edycji pierwszego wpisu (w razie potrzeby w poprzednim tygodniu). */
+    private MainActivity last;
+
     private AlertDialog openEditor(long entryStart) {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        last = a;
         long week = WorkMath.weekStart(System.currentTimeMillis(), Calendar.MONDAY, TimeZone.getDefault());
         if (entryStart < week) a.findViewById(R.id.prevWeek).performClick();
         ViewGroup list = a.findViewById(R.id.entryList);
@@ -215,5 +218,57 @@ public class EditEntryTest {
         again.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         assertEquals(1, store.all().size());
         assertTrue(again.isShowing());
+    }
+
+    @Test public void splitOvernightShiftFromEditorAndUndo() {
+        TimeZone tz = TimeZone.getDefault();
+        long now = System.currentTimeMillis();
+        long day = WorkMath.addDays(WorkMath.dayStart(now, tz), -2, tz);
+        long s = day + 23 * H, e = WorkMath.addDays(day, 1, tz) + 7 * H;   // 23:00 → 07:00 następnego dnia
+        Entry orig = store.add(s, e);
+
+        AlertDialog dlg = openEditor(s);
+        View split = dlg.findViewById(R.id.splitBtn);
+        assertEquals(View.VISIBLE, split.getVisibility());
+        split.performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+
+        assertEquals(2, store.all().size());
+        long mid = WorkMath.addDays(day, 1, tz);
+        Entry a = null, b = null;
+        for (Entry x : store.all()) { if (x.id == orig.id) a = x; else b = x; }
+        assertEquals(mid, a.end);
+        assertEquals(mid, b.start);
+        assertEquals(e, b.end);
+        assertEquals(8 * 60, WorkMath.minutes(a, 0) + WorkMath.minutes(b, 0));
+
+        assertEquals(View.VISIBLE, last.findViewById(R.id.undoBar).getVisibility());
+        last.findViewById(R.id.undoBtn).performClick();                           // Cofnij → scalenie
+        assertEquals(1, store.all().size());
+        assertEquals(s, store.all().get(0).start);
+        assertEquals(e, store.all().get(0).end);
+        assertTrue(!store.all().get(0).isEdited());
+    }
+
+    @Test public void tapTimerEditsRunningShiftFromPreviousWeek() {
+        TimeZone tz = TimeZone.getDefault();
+        long now = System.currentTimeMillis();
+        org.junit.Assume.assumeTrue(now - WorkMath.dayStart(now, tz) > 2 * M);   // nie tuż po północy
+        long s = WorkMath.dayStart(now, tz) - H;                                // wczoraj 23:00, trwa
+        store.add(s, 0);
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        a.findViewById(R.id.timer).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        AlertDialog dlg = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(dlg.isShowing());
+        dlg.findViewById(R.id.splitBtn).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2, store.all().size());
+        Entry run = WorkMath.running(store.all());
+        assertEquals(WorkMath.dayStart(now, tz), run.start);                    // trwa dalej od północy
+        assertEquals(View.VISIBLE, a.findViewById(R.id.undoBar).getVisibility());
+        a.findViewById(R.id.undoBtn).performClick();                            // Cofnij → jedna zmiana
+        assertEquals(1, store.all().size());
+        assertEquals(s, WorkMath.running(store.all()).start);
     }
 }

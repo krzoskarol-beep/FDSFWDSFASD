@@ -114,6 +114,35 @@ try {
   assert.equal((await db()).entries.filter(C.isLayover).length, 1);
   ok('layover $150: suma tygodnia, raport miesiąca, usunięcie i Cofnij');
 
+  // Zmiana przez północ (dwa dni temu 23:00 → wczoraj 05:00): podział i Cofnij
+  {
+    const label0 = await page.textContent('#weekLabel');            // tydzień oglądany przed krokiem
+    const d2 = C.addDays(y, -1), from = d2 + 23 * 3600e3, to = C.atTime(y, 5, 0);
+    await page.evaluate(([f, t]) => {
+      const d = window.__godziny.db();
+      d.entries.push({ id: 900, start: f, end: t, breakMin: 0, rateCents: 3400, origStart: f, origEnd: t, manual: false, flatCents: 0 });
+    }, [from, to]);
+    await page.click('#prevWeek'); await page.click('#nextWeek').catch(() => {});
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    if (!(await page.isVisible('#entryList .row[data-id="900"]'))) await page.click('#prevWeek');
+    await page.click('#entryList .row[data-id="900"]');
+    assert.match(await page.textContent('#fSplit'), /^Podziel o północy: /);
+    await page.click('#fSplit');
+    const parts = (await db()).entries.filter(x => x.origStart === from);
+    assert.equal(parts.length, 2);
+    assert.deepEqual(parts.map(x => [x.start, x.end]).sort((a, b) => a[0] - b[0]), [[from, y], [y, to]]);
+    await page.click('#undoBtn');
+    const merged = (await db()).entries.filter(x => x.origStart === from);
+    assert.deepEqual(merged.map(x => [x.start, x.end]), [[from, to]]);
+    await page.evaluate(() => { const d = window.__godziny.db(); d.entries = d.entries.filter(x => x.id !== 900); });
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    for (let i = 0; i < 3 && (await page.textContent('#weekLabel')) !== label0; i++) {
+      await page.click(i === 0 && !(await page.isDisabled('#nextWeek')) ? '#nextWeek' : '#prevWeek');
+    }
+    assert.equal(await page.textContent('#weekLabel'), label0);
+  }
+  ok('zmiana przez północ: „Podziel o północy” i Cofnij');
+
   // Usunięcie dnia i „Cofnij”
   const before = (await db()).entries.length;
   await page.click(`#entryList .dayhead[data-day="${C.dayStart(y)}"]`);

@@ -146,3 +146,23 @@ test('layover: kwota bez godzin, raport, walidacja', () => {
   const old = C.csvExport(week, 0).split('\n').filter(l => l && !l.includes(',layover,')).map(l => l.slice(0, l.lastIndexOf(','))).join('\n');
   assert.equal(C.csvParse(old).entries.filter(C.isLayover).length, 0);   // pliki sprzed 1.8
 });
+
+test('podział o północy: Nd 23:00 → Pn 07:00 dzieli się między tygodnie', () => {
+  const sun = t(2026, 11, 29, 23, 0), mon7 = t(2026, 11, 30, 7, 0), mid = t(2026, 11, 30, 0, 0);
+  const e = C.entry(5, sun, mon7, 30, 3400, sun, mon7, false);
+  const [a, b] = C.splitAtMidnight(e, 6, mon7 + H);
+  assert.deepEqual([a.start, a.end, a.breakMin, b.id, b.start, b.end, b.breakMin], [sun, mid, 0, 6, mid, mon7, 30]);
+  assert.ok(C.isEdited(a) && C.isEdited(b));
+  const oldW = C.weekStart(sun, 1), newW = C.weekStart(mon7, 1);
+  assert.equal(C.summarize(C.inRange([a, b], oldW, newW), 0).minutes, 60);
+  assert.equal(C.summarize(C.inRange([a, b], newW, C.addWeeks(newW, 1)), 0).minutes, 390);
+  const [r1, r2] = C.splitAtMidnight(C.entry(5, sun, 0, 0, 3400, sun, 0), 6, t(2026, 11, 30, 2, 15));
+  assert.ok(!C.isRunning(r1) && C.isRunning(r2));
+  assert.equal(C.splitAtMidnight(C.entry(1, sun - 5 * H, sun), 2, mon7), null);
+  assert.equal(C.splitAtMidnight(C.entry(1, sun, mid + 30_000), 2, mon7), null);
+  // zmiana czasu w USA: sobota 22:00 → niedziela 06:00
+  const sat = t(2026, 10, 31, 22, 0), sun6 = t(2026, 11, 1, 6, 0);
+  const [d1, d2] = C.splitAtMidnight(C.entry(1, sat, sun6), 2, sun6);
+  assert.equal(d2.start, t(2026, 11, 1, 0, 0));
+  assert.equal(C.minutes(d1, 0) + C.minutes(d2, 0), C.minutes(C.entry(1, sat, sun6), 0));
+});

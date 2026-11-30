@@ -67,6 +67,7 @@ button:disabled { opacity: .35; cursor: default; }
 
 .clock { text-align: center; padding-top: 22px; }
 .status { color: var(--dim); }
+#timer, #status { cursor: pointer; }
 .status.on { color: var(--green); }
 .status.warn { color: var(--red); }
 .timer { font-size: clamp(44px, 15vw, 60px); font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.1; }

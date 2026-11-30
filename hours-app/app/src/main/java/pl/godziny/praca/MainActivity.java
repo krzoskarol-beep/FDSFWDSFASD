@@ -119,6 +119,13 @@ public class MainActivity extends Activity {
         findViewById(R.id.addEntry).setOnClickListener(v -> showEntryDialog(null));
         findViewById(R.id.addLayover).setOnClickListener(v -> showLayoverDialog(null, -1));
         findViewById(R.id.reportBtn).setOnClickListener(v -> showReport());
+        // Dotknięcie licznika: edycja trwającej zmiany, nawet gdy zaczęła się w innym tygodniu.
+        View.OnClickListener editRunning = v -> {
+            Entry run = WorkMath.running(store.all());
+            if (run != null) showEntryDialog(run);
+        };
+        findViewById(R.id.timer).setOnClickListener(editRunning);
+        findViewById(R.id.status).setOnClickListener(editRunning);
         findViewById(R.id.monthReportBtn).setOnClickListener(v -> showMonthReport());
         findViewById(R.id.undoBtn).setOnClickListener(v -> undoDelete());
     }
@@ -178,7 +185,8 @@ public class MainActivity extends Activity {
         if (run != null) {
             status.setText("W pracy od " + fmt("HH:mm").format(run.start)
                     + (WorkMath.dayStart(run.start, tz) == WorkMath.dayStart(now, tz)
-                    ? "" : " (" + Report.dayShort(run.start, tz) + " " + fmt("dd.MM").format(run.start) + ")"));
+                    ? "" : " (" + Report.dayShort(run.start, tz) + " " + fmt("dd.MM").format(run.start) + ")")
+                    + (run.start < currentWeekStart() ? " · poprzedni tydzień — dotknij, aby podzielić" : ""));
             status.setTextColor(getColor(R.color.green));
             if (now - run.start > FORGOTTEN_AFTER) {
                 // Zapomniany Clock Out zawyża godziny: ostrzeż, zamiast liczyć po cichu.
@@ -395,6 +403,21 @@ public class MainActivity extends Activity {
                     : fmt("HH:mm").format(entry.origEnd)) + "  (zachowane w raporcie)");
             clockInfo.setVisibility(View.VISIBLE);
         }
+        // Zmiana przez północ: podział, żeby godziny po północy liczyły się do następnego dnia/tygodnia.
+        Button splitBtn = v.findViewById(R.id.splitBtn);
+        final AlertDialog[] dlgRef = new AlertDialog[1];
+        if (entry != null && WorkMath.splitAtMidnight(entry, -1, now, tz) != null) {
+            long mid = WorkMath.addDays(WorkMath.dayStart(entry.start, tz), 1, tz);
+            boolean newWeek = WorkMath.weekStart(mid, store.firstDay(), tz)
+                    != WorkMath.weekStart(entry.start, store.firstDay(), tz);
+            splitBtn.setText("Podziel o północy: " + Report.dayShort(entry.start, tz) + " / "
+                    + Report.dayShort(mid, tz) + (newWeek ? " (nowy tydzień)" : ""));
+            splitBtn.setVisibility(View.VISIBLE);
+            splitBtn.setOnClickListener(b -> {
+                if (dlgRef[0] != null) dlgRef[0].dismiss();
+                splitWithUndo(entry);
+            });
+        }
 
         Runnable update = () -> {
             long n = System.currentTimeMillis();
@@ -497,6 +520,7 @@ public class MainActivity extends Activity {
                 .setNegativeButton("Anuluj", null);
         if (entry != null) b.setNeutralButton("Usuń", null);
         AlertDialog dlg = b.create();
+        dlgRef[0] = dlg;
         dlg.setOnShowListener(d -> {
             dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x -> {
                 long n = System.currentTimeMillis();
@@ -663,8 +687,10 @@ public class MainActivity extends Activity {
     }
 
     private List<Entry> lastDeleted;
+    private Runnable pendingUndo;   // „Cofnij” dla operacji innej niż usunięcie (np. podział)
     private final Runnable hideUndo = () -> {
         lastDeleted = null;
+        pendingUndo = null;
         findViewById(R.id.undoBar).setVisibility(View.GONE);
     };
 
@@ -673,6 +699,7 @@ public class MainActivity extends Activity {
         java.util.List<Long> ids = new java.util.ArrayList<>();
         for (Entry e : entries) ids.add(e.id);
         store.deleteAll(ids);
+        pendingUndo = null;
         lastDeleted = new java.util.ArrayList<>(entries);
         ((TextView) findViewById(R.id.undoText)).setText(message);
         findViewById(R.id.undoBar).setVisibility(View.VISIBLE);
@@ -682,8 +709,42 @@ public class MainActivity extends Activity {
         refresh();
     }
 
+    /** Dzieli zmianę o północy; „Cofnij” scala ją z powrotem. */
+    private void splitWithUndo(Entry original) {
+        long now = System.currentTimeMillis();
+        Entry[] parts = store.split(original, now, tz);
+        if (parts == null) {
+            toast("Tej zmiany nie da się podzielić o północy.");
+            return;
+        }
+        lastDeleted = null;
+        pendingUndo = () -> {
+            // Scal z powrotem; jeśli druga (trwająca) część została już zakończona — z jej końcem.
+            Entry second = null;
+            for (Entry x : store.all()) if (x.id == parts[1].id) second = x;
+            long end = second != null ? second.end : original.end;
+            long origEnd = second != null ? second.origEnd : original.origEnd;
+            store.deleteAll(java.util.Collections.singletonList(parts[1].id));
+            store.update(new Entry(original.id, original.start, end, original.breakMin, original.rateCents,
+                    original.origStart, origEnd, original.manual, 0));
+        };
+        weekStart = WorkMath.weekStart(parts[1].start, store.firstDay(), tz);
+        ((TextView) findViewById(R.id.undoText)).setText("Podzielono: "
+                + Report.dayShort(parts[0].start, tz) + " " + WorkMath.formatHm(WorkMath.minutes(parts[0], now))
+                + " h + " + Report.dayShort(parts[1].start, tz) + " "
+                + WorkMath.formatHm(WorkMath.minutes(parts[1], now)) + " h");
+        findViewById(R.id.undoBar).setVisibility(View.VISIBLE);
+        handler.removeCallbacks(hideUndo);
+        handler.postDelayed(hideUndo, 15_000);
+        lastTickMinute = -1;
+        refresh();
+    }
+
     private void undoDelete() {
-        if (lastDeleted != null) {
+        if (pendingUndo != null) {
+            pendingUndo.run();
+            toast("Cofnięto podział.");
+        } else if (lastDeleted != null) {
             int n = store.restore(lastDeleted);
             toast(n == lastDeleted.size() ? "Przywrócono (" + n + ")."
                     : "Przywrócono " + n + " z " + lastDeleted.size()

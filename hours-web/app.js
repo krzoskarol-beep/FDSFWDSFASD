@@ -1,7 +1,7 @@
 // Godziny Pracy (web/iPhone) — ekran. Logika obliczeń jest w core.js (wspólna z testami).
 import * as C from './core.js';
 
-const VERSION = '1.8';
+const VERSION = '1.9';
 const KEY = 'godziny-pracy-v1';
 const FORGOTTEN_AFTER = 12 * C.HOUR;
 const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];   // kolejność na liście (od poniedziałku), wartości Date.getDay()
@@ -68,7 +68,8 @@ function render() {
   status.className = 'status';
   if (run) {
     status.textContent = `W pracy od ${C.fmtHM(run.start)}`
-      + (C.dayStart(run.start) === C.dayStart(now) ? '' : ` (${C.dayShort(run.start)} ${C.fmtDM(run.start)})`);
+      + (C.dayStart(run.start) === C.dayStart(now) ? '' : ` (${C.dayShort(run.start)} ${C.fmtDM(run.start)})`)
+      + (run.start < currentWeek() ? ' · poprzedni tydzień — dotknij, aby podzielić' : '');
     status.classList.add('on');
     if (now - run.start > FORGOTTEN_AFTER) {
       status.textContent = `Ponad 12 h od Clock In (${C.fmtHM(run.start)}). Zapomniany Clock Out? Dotknij wpis, aby ustawić koniec.`;
@@ -238,6 +239,14 @@ function openEntry(entry, presetDay = -1) {
   if (entry && !entry.manual) {
     c.textContent = `Z zegara: ${C.fmtHM(entry.origStart)} – ${entry.origEnd === 0 ? (C.isRunning(entry) ? 'trwa' : 'brak Clock Out') : C.fmtHM(entry.origEnd)}  (zachowane w raporcie)`;
   }
+  // Zmiana przez północ: podział, żeby godziny po północy liczyły się do następnego dnia/tygodnia.
+  const sp = $('fSplit');
+  sp.hidden = !(entry && C.splitAtMidnight(entry, -1, now));
+  if (!sp.hidden) {
+    const mid = C.addDays(C.dayStart(entry.start), 1);
+    const newWeek = C.weekStart(mid, db.firstDay) !== C.weekStart(entry.start, db.firstDay);
+    sp.textContent = `Podziel o północy: ${C.dayShort(entry.start)} / ${C.dayShort(mid)}${newWeek ? ' (nowy tydzień)' : ''}`;
+  }
   fillEntry();
   show($('entryDlg'));
 }
@@ -402,9 +411,10 @@ $('dayDelete').onclick = () => {
   deleteWithUndo(list, `Usunięto ${C.dayShort(dayOpen)} ${C.fmtDM(dayOpen)}: ${C.formatHm(C.summarize(list, Date.now()).minutes)} h`);
 };
 
-let lastDeleted = null, undoTimer;
+let lastDeleted = null, pendingUndo = null, undoTimer;
 function deleteWithUndo(list, msg) {
   removeIds(list.map(e => e.id));
+  pendingUndo = null;
   lastDeleted = list;
   $('undoText').textContent = msg;
   $('undoBar').hidden = false;
@@ -413,9 +423,39 @@ function deleteWithUndo(list, msg) {
   lastMinute = -1;
   render();
 }
-function hideUndo() { lastDeleted = null; $('undoBar').hidden = true; }
+function hideUndo() { lastDeleted = null; pendingUndo = null; $('undoBar').hidden = true; }
+
+/** Podział o północy; „Cofnij” scala z powrotem (z końcem drugiej części, jeśli już się skończyła). */
+function splitWithUndo(original) {
+  const now = Date.now();
+  const parts = C.splitAtMidnight(original, db.nextId, now);
+  if (!parts) { toast('Tej zmiany nie da się podzielić o północy.'); return; }
+  db.nextId++;
+  db.entries = db.entries.map(e => (e.id === original.id ? parts[0] : e));
+  db.entries.push(parts[1]);
+  save();
+  lastDeleted = null;
+  pendingUndo = () => {
+    const second = db.entries.find(e => e.id === parts[1].id);
+    removeIds([parts[1].id]);
+    update({ ...original, end: second ? second.end : original.end, origEnd: second ? second.origEnd : original.origEnd });
+  };
+  weekStart = C.weekStart(parts[1].start, db.firstDay);
+  $('undoText').textContent = `Podzielono: ${C.dayShort(parts[0].start)} ${C.formatHm(C.minutes(parts[0], now))} h`
+    + ` + ${C.dayShort(parts[1].start)} ${C.formatHm(C.minutes(parts[1], now))} h`;
+  $('undoBar').hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideUndo, 15_000);
+  lastMinute = -1;
+  render();
+}
+$('fSplit').onclick = () => { const e = ed.entry; hide($('entryDlg')); if (e) splitWithUndo(e); };
+
 $('undoBtn').onclick = () => {
-  if (lastDeleted) {
+  if (pendingUndo) {
+    pendingUndo();
+    toast('Cofnięto podział.');
+  } else if (lastDeleted) {
     const n = restore(lastDeleted);
     toast(n === lastDeleted.length ? `Przywrócono (${n}).` : `Przywrócono ${n} z ${lastDeleted.length} — trwającej zmiany nie, bo trwa już nowa.`);
   }
@@ -553,6 +593,10 @@ $('sFile').addEventListener('change', async () => {
 // ------------------------------------------------------------ start
 
 $('clockBtn').onclick = toggleClock;
+// Dotknięcie licznika: edycja trwającej zmiany, nawet gdy zaczęła się w innym tygodniu.
+const editRunning = () => { const r = C.running(db.entries); if (r) openEntry(r); };
+$('timer').onclick = editRunning;
+$('status').onclick = editRunning;
 $('rateBtn').onclick = openSettings;
 $('prevWeek').onclick = () => { weekStart = C.addWeeks(weekStart, -1); render(); };
 $('nextWeek').onclick = () => { const t = C.addWeeks(weekStart, 1); if (t <= currentWeek()) { weekStart = t; render(); } };

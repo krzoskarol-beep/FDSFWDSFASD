@@ -211,4 +211,47 @@ public class WorkMathTest {
         assertNotNull(WorkMath.validate(Collections.emptyList(), -1, s, s + 20 * WorkMath.MINUTE, 30, now, WAW));
         assertNull(WorkMath.validate(Collections.emptyList(), -1, s, s + 9 * WorkMath.HOUR, 30, now, WAW));
     }
+
+    /** Nd 29.11 23:00 → Pn 30.11 07:00: po podziale 1 h zostaje w starym tygodniu, 7 h w nowym. */
+    @Test public void splitSundayNightShiftAcrossWeek() {
+        long sun = t(WAW, 2026, 11, 29, 23, 0), mon7 = t(WAW, 2026, 11, 30, 7, 0);
+        Entry e = new Entry(5, sun, mon7, 30, 3400, sun, mon7, false, 0);
+        Entry[] p = WorkMath.splitAtMidnight(e, 6, mon7 + WorkMath.HOUR, WAW);
+        long mid = t(WAW, 2026, 11, 30, 0, 0);
+        assertEquals(sun, p[0].start);
+        assertEquals(mid, p[0].end);
+        assertEquals(0, p[0].breakMin);                      // przerwa przy dłuższej części
+        assertEquals(6, p[1].id);
+        assertEquals(mid, p[1].start);
+        assertEquals(mon7, p[1].end);
+        assertEquals(30, p[1].breakMin);
+        assertTrue(p[0].isEdited() && p[1].isEdited());      // obie pokazują godziny z zegara
+        assertEquals(sun, p[1].origStart);
+        long oldWeek = WorkMath.weekStart(sun, Calendar.MONDAY, WAW);
+        long newWeek = WorkMath.weekStart(mon7, Calendar.MONDAY, WAW);
+        List<Entry> both = Arrays.asList(p);
+        assertEquals(60, WorkMath.summarize(WorkMath.inRange(both, oldWeek, newWeek), 0, WAW).minutes);
+        assertEquals(6 * 60 + 30, WorkMath.summarize(WorkMath.inRange(both, newWeek,
+                WorkMath.addWeeks(newWeek, 1, WAW)), 0, WAW).minutes);
+        // suma minut i kwoty bez zmian
+        assertEquals(WorkMath.minutes(e, 0), WorkMath.minutes(p[0], 0) + WorkMath.minutes(p[1], 0));
+    }
+
+    @Test public void splitRunningShiftAndEdgeCases() {
+        long sun = t(WAW, 2026, 11, 29, 23, 0), now = t(WAW, 2026, 11, 30, 2, 15);
+        Entry run = new Entry(5, sun, 0, 0, 3400, sun, 0, false, 0);
+        Entry[] p = WorkMath.splitAtMidnight(run, 6, now, WAW);
+        assertTrue(!p[0].isRunning() && p[1].isRunning());
+        assertEquals(t(WAW, 2026, 11, 30, 0, 0), p[1].start);
+        assertEquals(135, WorkMath.minutes(p[1], now));
+        // bez przejścia przez północ, za krótko po północy, layover — brak podziału
+        assertNull(WorkMath.splitAtMidnight(new Entry(1, sun - 5 * WorkMath.HOUR, sun), 2, now, WAW));
+        assertNull(WorkMath.splitAtMidnight(new Entry(1, sun, t(WAW, 2026, 11, 30, 0, 0) + 30_000), 2, now, WAW));
+        assertNull(WorkMath.splitAtMidnight(Entry.layover(1, t(WAW, 2026, 11, 29, 0, 0), 3400, 15000), 2, now, WAW));
+        // zmiana czasu w USA (1.11.2026): sobota 22:00 → niedziela 06:00, podział o lokalnej północy
+        long sat = t(NY, 2026, 10, 31, 22, 0), sun6 = t(NY, 2026, 11, 1, 6, 0);
+        Entry[] d = WorkMath.splitAtMidnight(new Entry(1, sat, sun6), 2, sun6, NY);
+        assertEquals(t(NY, 2026, 11, 1, 0, 0), d[1].start);
+        assertEquals(WorkMath.minutes(new Entry(1, sat, sun6), 0), WorkMath.minutes(d[0], 0) + WorkMath.minutes(d[1], 0));
+    }
 }

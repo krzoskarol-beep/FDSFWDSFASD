@@ -164,6 +164,27 @@ public final class WorkMath {
                 rates.size() > 1, days.size());
     }
 
+    /**
+     * Podział zmiany przez północ na dwie części: [start, północ) i [północ, koniec).
+     * Zmiana należy do dnia (i tygodnia) rozpoczęcia, więc godziny po północy — np. zmiana
+     * Nd 23:00 → Pn 07:00 — trafiłyby do poprzedniego tygodnia; po podziale każda część
+     * liczy się do swojego dnia. Obie części zachowują godziny z zegara (ślad zmian), przerwa
+     * zostaje przy dłuższej części. Trwająca zmiana: druga część trwa dalej.
+     * Zwraca {pierwsza, druga} albo null, gdy zmiana nie przechodzi przez północ (≥ 1 min po obu stronach).
+     */
+    public static Entry[] splitAtMidnight(Entry e, long newId, long now, TimeZone tz) {
+        if (e.isLayover()) return null;
+        long mid = addDays(dayStart(e.start, tz), 1, tz);
+        long end = e.endOr(now);
+        if (mid - e.start < MINUTE || end - mid < MINUTE) return null;
+        boolean firstLonger = mid - e.start >= end - mid;
+        Entry first = new Entry(e.id, e.start, mid, firstLonger ? e.breakMin : 0, e.rateCents,
+                e.origStart, e.origEnd, e.manual, 0);
+        Entry second = new Entry(newId, mid, e.end, firstLonger ? 0 : e.breakMin, e.rateCents,
+                e.origStart, e.origEnd, e.manual, 0);
+        return new Entry[]{first, second};
+    }
+
     /** Layover: nie w przyszłości i najwyżej jeden na dzień. Zwraca błąd albo null. */
     public static String validateLayover(List<Entry> all, long selfId, long day, long now, TimeZone tz) {
         if (day > now) return "Layover nie może być w przyszłości.";

@@ -78,6 +78,18 @@ public final class EntryStore {
         sp.edit().putLong(K_LAYOVER, cents).apply();
     }
 
+    /** Dzieli zmianę o północy (patrz WorkMath.splitAtMidnight); zwraca obie części albo null. */
+    public Entry[] split(Entry e, long now, java.util.TimeZone tz) {
+        Entry[] parts = WorkMath.splitAtMidnight(e, sp.getLong(K_NEXT_ID, 1), now, tz);
+        if (parts == null) return null;
+        nextId();
+        List<Entry> list = all();
+        for (int i = 0; i < list.size(); i++) if (list.get(i).id == e.id) list.set(i, parts[0]);
+        list.add(parts[1]);
+        save(list);
+        return parts;
+    }
+
     public void update(Entry changed) {
         List<Entry> list = all();
         for (int i = 0; i < list.size(); i++) {

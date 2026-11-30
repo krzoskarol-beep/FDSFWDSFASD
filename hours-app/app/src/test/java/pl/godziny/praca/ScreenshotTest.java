@@ -106,6 +106,23 @@ public class ScreenshotTest {
         saveDialog(a, org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog(), "layover.png");
     }
 
+    @Test public void splitDialog() throws Exception {
+        Context ctx = ApplicationProvider.getApplicationContext();
+        TimeZone tz = TimeZone.getDefault();
+        long now = System.currentTimeMillis();
+        long day = WorkMath.addDays(WorkMath.dayStart(now, tz), -2, tz);
+        Entry e = new EntryStore(ctx).add(day + 23 * WorkMath.HOUR, WorkMath.addDays(day, 1, tz) + 7 * WorkMath.HOUR);
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        if (e.start < WorkMath.weekStart(now, java.util.Calendar.MONDAY, tz)) a.findViewById(R.id.prevWeek).performClick();
+        android.view.ViewGroup list = a.findViewById(R.id.entryList);
+        for (int i = 0; i < list.getChildCount(); i++) {
+            CharSequence cd = list.getChildAt(i).getContentDescription();
+            if (cd != null && cd.toString().startsWith("Edytuj wpis")) { list.getChildAt(i).performClick(); break; }
+        }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        saveDialog(a, org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog(), "podzial.png");
+    }
+
     private void renderDialog(String fileName) throws Exception {
         Context ctx = ApplicationProvider.getApplicationContext();
         long now = System.currentTimeMillis();
