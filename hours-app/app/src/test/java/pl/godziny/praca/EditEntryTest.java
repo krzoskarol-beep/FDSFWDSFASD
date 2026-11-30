@@ -250,26 +250,32 @@ public class EditEntryTest {
         assertTrue(!store.all().get(0).isEdited());
     }
 
-    @Test public void tapTimerEditsRunningShiftFromPreviousWeek() {
+    /** Dotknięcie licznika: zegar z początkiem; wybór godziny „po teraz” = wczoraj; zmiana trwa dalej. */
+    @Test public void tapTimerChangesStartAndShiftContinues() {
         TimeZone tz = TimeZone.getDefault();
         long now = System.currentTimeMillis();
-        org.junit.Assume.assumeTrue(now - WorkMath.dayStart(now, tz) > 2 * M);   // nie tuż po północy
-        long s = WorkMath.dayStart(now, tz) - H;                                // wczoraj 23:00, trwa
-        store.add(s, 0);
+        long today = WorkMath.dayStart(now, tz);
+        org.junit.Assume.assumeTrue(now - today > 2 * H && now - today < 22 * H);
+        Entry run = store.add(now - 30 * M, 0);
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         a.findViewById(R.id.timer).performClick();
         shadowOf(Looper.getMainLooper()).idle();
-        AlertDialog dlg = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
-        assertTrue(dlg.isShowing());
-        dlg.findViewById(R.id.splitBtn).performClick();
+        android.app.TimePickerDialog tp = (android.app.TimePickerDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        java.util.Calendar later = java.util.Calendar.getInstance(tz);
+        later.setTimeInMillis(now + H);                       // godzina „po teraz” ⇒ wczoraj
+        tp.updateTime(later.get(java.util.Calendar.HOUR_OF_DAY), later.get(java.util.Calendar.MINUTE));
+        tp.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(2, store.all().size());
-        Entry run = WorkMath.running(store.all());
-        assertEquals(WorkMath.dayStart(now, tz), run.start);                    // trwa dalej od północy
-        assertEquals(View.VISIBLE, a.findViewById(R.id.undoBar).getVisibility());
-        a.findViewById(R.id.undoBtn).performClick();                            // Cofnij → jedna zmiana
+
+        Entry moved = WorkMath.running(store.all());
         assertEquals(1, store.all().size());
-        assertEquals(s, WorkMath.running(store.all()).start);
+        assertTrue(moved.isRunning());                        // trwa dalej
+        assertEquals(WorkMath.atTime(WorkMath.addDays(today, -1, tz), later.get(java.util.Calendar.HOUR_OF_DAY),
+                later.get(java.util.Calendar.MINUTE), tz), moved.start);
+        assertEquals(run.origStart, moved.origStart);         // zegar zostaje w śladzie
+        assertEquals(View.VISIBLE, a.findViewById(R.id.undoBar).getVisibility());
+        a.findViewById(R.id.undoBtn).performClick();          // Cofnij → poprzedni początek
+        assertEquals(run.start, WorkMath.running(store.all()).start);
     }
 
     /** Domyślny tydzień od niedzieli: zmiana zaczęta w niedzielę 23:00 jest w tym samym tygodniu co poniedziałek. */

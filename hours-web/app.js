@@ -1,7 +1,7 @@
 // Godziny Pracy (web/iPhone) — ekran. Logika obliczeń jest w core.js (wspólna z testami).
 import * as C from './core.js';
 
-const VERSION = '1.11';
+const VERSION = '1.12';
 const KEY = 'godziny-pracy-v1';
 const FORGOTTEN_AFTER = 12 * C.HOUR;
 const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];   // kolejność na liście (od poniedziałku), wartości Date.getDay()
@@ -72,7 +72,7 @@ function render() {
   if (run) {
     status.textContent = `W pracy od ${C.fmtHM(run.start)}`
       + (C.dayStart(run.start) === C.dayStart(now) ? '' : ` (${C.dayShort(run.start)} ${C.fmtDM(run.start)})`)
-      + (run.start < currentWeek() ? ' · poprzedni tydzień — dotknij, aby podzielić' : '');
+      + '  ✎';
     status.classList.add('on');
     if (now - run.start > FORGOTTEN_AFTER) {
       status.textContent = `Ponad 12 h od Clock In (${C.fmtHM(run.start)}). Zapomniany Clock Out? Dotknij wpis, aby ustawić koniec.`;
@@ -477,7 +477,7 @@ $('fSplit').onclick = () => { const e = ed.entry; hide($('entryDlg')); if (e) sp
 $('undoBtn').onclick = () => {
   if (pendingUndo) {
     pendingUndo();
-    toast('Cofnięto podział.');
+    toast('Cofnięto.');
   } else if (lastDeleted) {
     const n = restore(lastDeleted);
     toast(n === lastDeleted.length ? `Przywrócono (${n}).` : `Przywrócono ${n} z ${lastDeleted.length} — trwającej zmiany nie, bo trwa już nowa.`);
@@ -616,8 +616,38 @@ $('sFile').addEventListener('change', async () => {
 // ------------------------------------------------------------ start
 
 $('clockBtn').onclick = toggleClock;
-// Dotknięcie licznika: edycja trwającej zmiany, nawet gdy zaczęła się w innym tygodniu.
-const editRunning = () => { const r = C.running(db.entries); if (r) openEntry(r); };
+// Dotknięcie licznika: od razu zmiana godziny rozpoczęcia trwającej zmiany (trwa dalej).
+function openRunningStart() {
+  const r = C.running(db.entries);
+  if (!r) return;
+  $('rsTime').value = C.fmtHM(r.start);
+  $('rsInfo').textContent = `Teraz: od ${C.dayShort(r.start)} ${C.fmtDM(r.start)} ${C.fmtHM(r.start)}`;
+  $('rsError').hidden = true;
+  show($('startDlg'));
+}
+const editRunning = openRunningStart;
+$('rsCancel').onclick = () => hide($('startDlg'));
+$('rsMore').onclick = () => { hide($('startDlg')); const r = C.running(db.entries); if (r) openEntry(r); };
+$('startForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const cur = C.running(db.entries);
+  if (!cur || !$('rsTime').value) { hide($('startDlg')); return; }
+  const now = Date.now();
+  const [h, m] = parseHM($('rsTime').value);
+  const s = C.runningStartAt(cur.start, h, m, now);
+  const err = C.validate(db.entries, cur.id, s, 0, cur.breakMin, now);
+  if (err) { $('rsError').textContent = err; $('rsError').hidden = false; return; }
+  update({ ...cur, start: s });
+  hide($('startDlg'));
+  lastDeleted = null;
+  pendingUndo = () => { const again = C.running(db.entries); if (again && again.id === cur.id) update({ ...again, start: cur.start }); };
+  $('undoText').textContent = `Początek zmiany: ${C.dayShort(s)} ${C.fmtHM(s)} · trwa dalej`;
+  $('undoBar').hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideUndo, 15_000);
+  lastMinute = -1;
+  render();
+});
 $('timer').onclick = editRunning;
 $('status').onclick = editRunning;
 $('rateBtn').onclick = openSettings;

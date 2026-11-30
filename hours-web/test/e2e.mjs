@@ -220,6 +220,27 @@ try {
   }
   ok('za późny Clock In: przesunięcie początku trwającej zmiany z „Nowego wpisu”');
 
+  // Dotknięcie licznika: sama godzina rozpoczęcia, zmiana trwa dalej; „po teraz” = wczoraj
+  {
+    const before = (await db()).entries.find(x => x.end === 0);
+    const target = before.start - 30 * 60e3 - (before.start % 60e3);   // 30 min wcześniej, wolny czas
+    await page.click('#timer');
+    await page.fill('#rsTime', C.fmtHM(target));
+    await page.click('#rsSave');
+    assert.equal(await page.isVisible('#rsError'), false);
+    const after = (await db()).entries.find(x => x.end === 0);
+    assert.ok(after, 'zmiana trwa dalej');
+    assert.equal(after.id, before.id);
+    assert.equal(after.start, target);
+    // ta sama godzina, gdy jest „po teraz”, oznacza wczoraj
+    const tt = new Date(target);
+    assert.equal(C.runningStartAt(Date.now(), tt.getHours(), tt.getMinutes(), Date.now()) <= Date.now(), true);
+    assert.match(await page.textContent('#undoText'), /trwa dalej/);
+    await page.click('#undoBtn');
+    assert.equal((await db()).entries.find(x => x.end === 0).start, before.start);
+  }
+  ok('dotknięcie licznika: zmiana godziny rozpoczęcia, zmiana trwa dalej, Cofnij');
+
   // Aktualizacja z 1.9: zapisany poniedziałek → jednorazowo niedziela
   await page.evaluate(() => {
     const raw = JSON.parse(localStorage.getItem('godziny-pracy-v1'));

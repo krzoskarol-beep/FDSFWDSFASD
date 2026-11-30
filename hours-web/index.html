@@ -106,6 +106,24 @@
   </form>
 </dialog>
 
+<!-- Początek trwającej zmiany (dotknięcie licznika) -->
+<dialog id="startDlg">
+  <form method="dialog" id="startForm">
+    <h3>Początek trwającej zmiany</h3>
+    <p class="dim small">Zmiana trwa dalej. Godzina późniejsza niż teraz oznacza wczoraj.</p>
+    <label class="eyebrow" for="rsTime">Początek</label>
+    <input type="time" id="rsTime" required class="biginput">
+    <p id="rsInfo" class="dim small"></p>
+    <p id="rsError" class="error" hidden></p>
+    <div class="actions">
+      <button type="button" id="rsMore" class="link">Więcej…</button>
+      <span class="grow"></span>
+      <button type="button" id="rsCancel" class="link">Anuluj</button>
+      <button type="submit" id="rsSave" class="link strong">Zapisz</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Layover -->
 <dialog id="layoverDlg">
   <form method="dialog" id="layoverForm">

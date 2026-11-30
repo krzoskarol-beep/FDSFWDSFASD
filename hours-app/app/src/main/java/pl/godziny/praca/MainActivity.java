@@ -7,6 +7,7 @@ import android.app.TimePickerDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.graphics.Typeface;
@@ -120,9 +121,10 @@ public class MainActivity extends Activity {
         findViewById(R.id.addLayover).setOnClickListener(v -> showLayoverDialog(null, -1));
         findViewById(R.id.reportBtn).setOnClickListener(v -> showReport());
         // Dotknięcie licznika: edycja trwającej zmiany, nawet gdy zaczęła się w innym tygodniu.
+        // Dotknięcie licznika: od razu zmiana godziny rozpoczęcia trwającej zmiany (trwa dalej).
         View.OnClickListener editRunning = v -> {
             Entry run = WorkMath.running(store.all());
-            if (run != null) showEntryDialog(run);
+            if (run != null) showRunningStartPicker(run);
         };
         findViewById(R.id.timer).setOnClickListener(editRunning);
         findViewById(R.id.status).setOnClickListener(editRunning);
@@ -186,7 +188,8 @@ public class MainActivity extends Activity {
             status.setText("W pracy od " + fmt("HH:mm").format(run.start)
                     + (WorkMath.dayStart(run.start, tz) == WorkMath.dayStart(now, tz)
                     ? "" : " (" + Report.dayShort(run.start, tz) + " " + fmt("dd.MM").format(run.start) + ")")
-                    + (run.start < currentWeekStart() ? " · poprzedni tydzień — dotknij, aby podzielić" : ""));
+                    + "  ✎");
+            status.setContentDescription("Zmień godzinę rozpoczęcia trwającej zmiany");
             status.setTextColor(getColor(R.color.green));
             if (now - run.start > FORGOTTEN_AFTER) {
                 // Zapomniany Clock Out zawyża godziny: ostrzeż, zamiast liczyć po cichu.
@@ -731,6 +734,41 @@ public class MainActivity extends Activity {
         refresh();
     }
 
+    /**
+     * Szybka zmiana początku trwającej zmiany: sam zegar, zmiana trwa dalej. Godzina „po teraz”
+     * oznacza poprzedni dzień (23:00 wybrane o 01:50). „Cofnij” przywraca poprzedni początek.
+     */
+    private void showRunningStartPicker(Entry run) {
+        Calendar c = cal(run.start);
+        TimePickerDialog tp = new TimePickerDialog(this, (picker, h, m) -> {
+            long now = System.currentTimeMillis();
+            Entry cur = WorkMath.running(store.all());
+            if (cur == null || cur.id != run.id) return;              // w międzyczasie Clock Out
+            long s = WorkMath.runningStartAt(cur.start, h, m, now, tz);
+            String err = WorkMath.validate(store.all(), cur.id, s, 0, cur.breakMin, now, tz);
+            if (err != null) {
+                toast(err);
+                return;
+            }
+            store.update(cur.withTimes(s, 0));
+            lastDeleted = null;
+            pendingUndo = () -> {
+                Entry again = WorkMath.running(store.all());
+                if (again != null && again.id == cur.id) store.update(again.withTimes(cur.start, 0));
+            };
+            ((TextView) findViewById(R.id.undoText)).setText("Początek zmiany: "
+                    + Report.dayShort(s, tz) + " " + fmt("HH:mm").format(s) + " · trwa dalej");
+            findViewById(R.id.undoBar).setVisibility(View.VISIBLE);
+            handler.removeCallbacks(hideUndo);
+            handler.postDelayed(hideUndo, 15_000);
+            lastTickMinute = -1;
+            refresh();
+        }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true);
+        tp.setTitle("Początek trwającej zmiany");
+        tp.setButton(DialogInterface.BUTTON_NEUTRAL, "Więcej…", (d, w) -> showEntryDialog(run));
+        tp.show();
+    }
+
     /** Dzieli zmianę o północy; „Cofnij” scala ją z powrotem. */
     private void splitWithUndo(Entry original) {
         long now = System.currentTimeMillis();
@@ -765,7 +803,7 @@ public class MainActivity extends Activity {
     private void undoDelete() {
         if (pendingUndo != null) {
             pendingUndo.run();
-            toast("Cofnięto podział.");
+            toast("Cofnięto.");
         } else if (lastDeleted != null) {
             int n = store.restore(lastDeleted);
             toast(n == lastDeleted.size() ? "Przywrócono (" + n + ")."
