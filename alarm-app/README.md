@@ -11,13 +11,19 @@ Budzik na Androida zrobiony po to, żeby naprawdę obudzić.
 - **Dźwięki zaprojektowane na głośność.** Zamiast plików audio aplikacja sama
   generuje fale prostokątne w pełnej skali (największa moc przy danym szczycie,
   ok. 1,4 raza więcej niż sinus) w paśmie 2–4 kHz, gdzie ucho jest najczulsze,
-  a głośnik telefonu gra najgłośniej (jak czujniki dymu). Do wyboru: Syrena,
-  Pulsujący, Dwutonowy.
+  a głośnik telefonu gra najgłośniej (jak czujniki dymu). Domyślny **Ekstremalny**
+  to bardzo szybkie „wycie” 2,3 → 4 kHz (7 przelotów na sekundę, bez przerw), które
+  cały czas trafia w rezonans głośnika. Do wyboru też Syrena, Dwutonowy, Pulsujący.
+- Więcej niż maksimum głośnika nie da żadna aplikacja. Pomaga twardy blat albo pusty
+  kubek (działa jak tuba); poduszka tłumi dźwięk.
 - **Przebija tryb cichy i „Nie przeszkadzać”.** Gra jako alarm (`USAGE_ALARM`),
   a muzyka i inne dźwięki są na ten czas pauzowane.
 - **Wibracje na maksimum i miganie latarką** (oba można wyłączyć).
-- **Zadanie z matematyki** (np. `7 × 14 + 36`) przed wyłączeniem, żeby się rozbudzić.
-  Zła odpowiedź = nowe zadanie. Drzemka (5/10/15 min) zawsze jednym dotknięciem.
+- **Wyłączanie potrząsaniem** (domyślnie): 15, 30 albo 50 mocnych szarpnięć (powyżej
+  1,8 g). Kto przestanie na dłużej niż 2,5 s, traci postęp, więc nie da się tego zrobić
+  przez sen. Do wyboru też zadanie z matematyki (np. `7 × 14 + 36`) albo zwykły przycisk.
+  Telefon bez akcelerometru dostaje zadanie zamiast potrząsania.
+  Drzemka (5/10/15 min) zawsze jednym dotknięciem.
 - Bez reakcji przez 20 minut alarm sam przechodzi w drzemkę.
 
 ## Niezawodność

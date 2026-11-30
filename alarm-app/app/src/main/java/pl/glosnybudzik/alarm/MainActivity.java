@@ -38,9 +38,13 @@ public class MainActivity extends Activity {
     private TextView nextText, emptyText, permText;
     private View permPanel;
     private Button permBtn, cancelSnooze, testBtn;
-    private LinearLayout alarmList, soundRow, snoozeRow;
+    private LinearLayout alarmList, soundRow, snoozeRow, dismissRow, shakeRow;
+    private View shakeSettings;
+    private TextView dismissHint;
     private final List<Button> soundChips = new ArrayList<>();
     private final List<Button> snoozeChips = new ArrayList<>();
+    private final List<Button> dismissChips = new ArrayList<>();
+    private final List<Button> shakeChips = new ArrayList<>();
 
     private LoudPlayer testPlayer;
     private final Runnable stopTest = this::stopTest;
@@ -69,6 +73,10 @@ public class MainActivity extends Activity {
         soundRow = findViewById(R.id.soundRow);
         snoozeRow = findViewById(R.id.snoozeRow);
         testBtn = findViewById(R.id.testBtn);
+        dismissRow = findViewById(R.id.dismissRow);
+        shakeRow = findViewById(R.id.shakeRow);
+        shakeSettings = findViewById(R.id.shakeSettings);
+        dismissHint = findViewById(R.id.dismissHint);
 
         findViewById(R.id.addBtn).setOnClickListener(v -> editAlarm(null));
         cancelSnooze.setOnClickListener(v -> {
@@ -83,7 +91,6 @@ public class MainActivity extends Activity {
         buildChips();
         bindSwitch(R.id.vibrateSwitch, store.vibrate(), store::setVibrate);
         bindSwitch(R.id.flashSwitch, store.flash(), store::setFlash);
-        bindSwitch(R.id.challengeSwitch, store.challenge(), store::setChallenge);
 
         if (Build.VERSION.SDK_INT >= 33 && !store.askedNotifications()
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -181,6 +188,11 @@ public class MainActivity extends Activity {
         return "";
     }
 
+    private static final String[] DISMISS_HINTS = {
+            "Potrząsaj mocno, aż licznik dojdzie do zera. Gdy przestaniesz, licznik wraca, więc nie da się tego zrobić przez sen.",
+            "Trzeba policzyć proste działanie, np. 7 × 14 + 36.",
+            "Wyłącza zwykły przycisk. Najłatwiej, ale też najłatwiej zasnąć dalej."};
+
     private static final String[] FULL_DAYS = {"Poniedziałek", "Wtorek", "Środa", "Czwartek",
             "Piątek", "Sobota", "Niedziela"};
 
@@ -256,9 +268,9 @@ public class MainActivity extends Activity {
     }
 
     private void buildChips() {
-        for (int i = 0; i < LoudTone.NAMES.length; i++) {
-            final int kind = i;
-            Button chip = makeChip(LoudTone.NAMES[i]);
+        for (int kind : LoudTone.ORDER) {
+            Button chip = makeChip(LoudTone.NAMES[kind]);
+            chip.setTag(kind);
             chip.setOnClickListener(v -> {
                 store.setSound(kind);
                 selectChips();
@@ -279,11 +291,37 @@ public class MainActivity extends Activity {
             snoozeRow.addView(chip);
             snoozeChips.add(chip);
         }
+        for (int i = 0; i < AlarmStore.DISMISS_NAMES.length; i++) {
+            final int mode = i;
+            Button chip = makeChip(AlarmStore.DISMISS_NAMES[i]);
+            chip.setOnClickListener(v -> {
+                store.setDismissMode(mode);
+                selectChips();
+            });
+            dismissRow.addView(chip);
+            dismissChips.add(chip);
+        }
+        for (int n : AlarmStore.SHAKE_CHOICES) {
+            Button chip = makeChip(String.valueOf(n));
+            chip.setOnClickListener(v -> {
+                store.setShakes(n);
+                selectChips();
+            });
+            shakeRow.addView(chip);
+            shakeChips.add(chip);
+        }
         selectChips();
     }
 
     private void selectChips() {
-        for (int i = 0; i < soundChips.size(); i++) soundChips.get(i).setSelected(i == store.sound());
+        for (Button chip : soundChips) chip.setSelected((int) chip.getTag() == store.sound());
+        int mode = store.dismissMode();
+        for (int i = 0; i < dismissChips.size(); i++) dismissChips.get(i).setSelected(i == mode);
+        for (int i = 0; i < shakeChips.size(); i++) {
+            shakeChips.get(i).setSelected(AlarmStore.SHAKE_CHOICES[i] == store.shakes());
+        }
+        shakeSettings.setVisibility(mode == AlarmStore.DISMISS_SHAKE ? View.VISIBLE : View.GONE);
+        dismissHint.setText(DISMISS_HINTS[mode]);
         for (int i = 0; i < snoozeChips.size(); i++) {
             snoozeChips.get(i).setSelected(AlarmStore.SNOOZE_CHOICES[i] == store.snoozeMinutes());
         }

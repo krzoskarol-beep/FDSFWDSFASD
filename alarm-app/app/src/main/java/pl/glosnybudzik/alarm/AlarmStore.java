@@ -14,13 +14,20 @@ public final class AlarmStore {
     private static final String K_SOUND = "sound";
     private static final String K_VIBRATE = "vibrate";
     private static final String K_FLASH = "flash";
-    private static final String K_CHALLENGE = "challenge";
+    private static final String K_CHALLENGE = "challenge";   // wersja 1.0: tylko matematyka tak/nie
+    private static final String K_DISMISS = "dismiss_mode";
+    private static final String K_SHAKES = "shakes";
     private static final String K_SNOOZE_MIN = "snooze_min";
     private static final String K_SNOOZE_AT = "snooze_at";
     private static final String K_SNOOZE_LABEL = "snooze_label";
     private static final String K_ASKED_NOTIF = "asked_notifications";
 
     public static final int[] SNOOZE_CHOICES = {5, 10, 15};
+
+    /** Jak wyłączyć dzwoniący budzik. Numery są zapisane w ustawieniach: nie zmieniać. */
+    public static final int DISMISS_SHAKE = 0, DISMISS_MATH = 1, DISMISS_BUTTON = 2;
+    public static final String[] DISMISS_NAMES = {"Potrząsanie", "Matematyka", "Przycisk"};
+    public static final int[] SHAKE_CHOICES = {15, 30, 50};
 
     private final SharedPreferences sp;
 
@@ -90,8 +97,8 @@ public final class AlarmStore {
     // ------------------------------------------------------------------ ustawienia
 
     public int sound() {
-        int s = sp.getInt(K_SOUND, LoudTone.SIREN);
-        return s >= 0 && s < LoudTone.NAMES.length ? s : LoudTone.SIREN;
+        int s = sp.getInt(K_SOUND, LoudTone.EXTREME);
+        return s >= 0 && s < LoudTone.NAMES.length ? s : LoudTone.EXTREME;
     }
 
     public void setSound(int s) {
@@ -114,12 +121,23 @@ public final class AlarmStore {
         sp.edit().putBoolean(K_FLASH, v).apply();
     }
 
-    public boolean challenge() {
-        return sp.getBoolean(K_CHALLENGE, true);
+    /** Domyślnie potrząsanie; kto w wersji 1.0 wyłączył zadanie, ma zwykły przycisk. */
+    public int dismissMode() {
+        if (!sp.contains(K_DISMISS) && !sp.getBoolean(K_CHALLENGE, true)) return DISMISS_BUTTON;
+        int m = sp.getInt(K_DISMISS, DISMISS_SHAKE);
+        return m >= 0 && m < DISMISS_NAMES.length ? m : DISMISS_SHAKE;
     }
 
-    public void setChallenge(boolean v) {
-        sp.edit().putBoolean(K_CHALLENGE, v).apply();
+    public void setDismissMode(int m) {
+        sp.edit().putInt(K_DISMISS, m).remove(K_CHALLENGE).apply();
+    }
+
+    public int shakes() {
+        return sp.getInt(K_SHAKES, 30);
+    }
+
+    public void setShakes(int n) {
+        sp.edit().putInt(K_SHAKES, n).apply();
     }
 
     public int snoozeMinutes() {

@@ -43,6 +43,17 @@ public class ScreenshotTest {
         ((TextView) a.findViewById(R.id.clock)).setText("6:30");
         save(a.findViewById(R.id.ringRoot), a, "budzik-dzwoni.png");
 
+        // Potrząsanie (Robolectric nie ma akcelerometru, więc panel pokazujemy ręcznie).
+        a.findViewById(R.id.shakePanel).setVisibility(View.VISIBLE);
+        a.findViewById(R.id.dismiss).setVisibility(View.GONE);
+        ((TextView) a.findViewById(R.id.shakeCount)).setText("12");
+        android.widget.ProgressBar p = a.findViewById(R.id.shakeProgress);
+        p.setMax(30);
+        p.setProgress(18);
+        save(a.findViewById(R.id.ringRoot), a, "budzik-potrzasanie.png");
+        a.findViewById(R.id.shakePanel).setVisibility(View.GONE);
+        a.findViewById(R.id.dismiss).setVisibility(View.VISIBLE);
+
         a.findViewById(R.id.buttons).setVisibility(View.GONE);
         a.findViewById(R.id.challengePanel).setVisibility(View.VISIBLE);
         ((TextView) a.findViewById(R.id.question)).setText(new Challenge(7, 14, 36).question());

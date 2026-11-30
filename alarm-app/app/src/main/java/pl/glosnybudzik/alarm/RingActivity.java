@@ -3,10 +3,15 @@ package pl.glosnybudzik.alarm;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -14,6 +19,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
 
@@ -22,16 +28,21 @@ import java.util.Calendar;
 
 /**
  * Ekran dzwonienia, także na zablokowanym telefonie. Przyciski głośności i „Wstecz” nie
- * działają (nie da się przyciszyć budzika). Wyłączenie wymaga rozwiązania zadania, jeśli
- * użytkownik tak ustawił; drzemka jest zawsze jednym dotknięciem.
+ * działają (nie da się przyciszyć budzika). Wyłączenie wymaga potrząsania telefonem albo
+ * zadania z matematyki, jeśli użytkownik tak ustawił; drzemka jest zawsze jednym dotknięciem.
  */
-public class RingActivity extends Activity {
+public class RingActivity extends Activity implements SensorEventListener {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final SecureRandom random = new SecureRandom();
 
     private TextView clock, label, question, wrong;
-    private View challengePanel, buttons;
+    private View challengePanel, buttons, shakePanel, dismissBtn;
+    private TextView shakeCount;
+    private ProgressBar shakeProgress;
+    private SensorManager sensors;
+    private Sensor accelerometer;
+    private ShakeMeter shake;
     private EditText answer;
     private Challenge challenge;
     private ValueAnimator pulse;
@@ -43,7 +54,11 @@ public class RingActivity extends Activity {
                 return;
             }
             updateClock();
-            handler.postDelayed(this, 1000);
+            if (shake != null) {
+                shake.decay(SystemClock.elapsedRealtime());
+                showShake();
+            }
+            handler.postDelayed(this, 500);
         }
     };
 
@@ -61,17 +76,32 @@ public class RingActivity extends Activity {
         challengePanel = findViewById(R.id.challengePanel);
         buttons = findViewById(R.id.buttons);
         answer = findViewById(R.id.answer);
+        shakePanel = findViewById(R.id.shakePanel);
+        shakeCount = findViewById(R.id.shakeCount);
+        shakeProgress = findViewById(R.id.shakeProgress);
+        dismissBtn = findViewById(R.id.dismiss);
 
         AlarmStore store = new AlarmStore(this);
+        int mode = store.dismissMode();
+        sensors = getSystemService(SensorManager.class);
+        accelerometer = sensors != null ? sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) : null;
+        if (mode == AlarmStore.DISMISS_SHAKE && accelerometer != null) {
+            shake = new ShakeMeter(store.shakes());
+            shakeProgress.setMax(shake.target());
+            shakePanel.setVisibility(View.VISIBLE);
+            dismissBtn.setVisibility(View.GONE);
+            showShake();
+        }
         Button snooze = findViewById(R.id.snooze);
         snooze.setText("Drzemka " + store.snoozeMinutes() + " min");
         snooze.setOnClickListener(v -> {
             RingService.snooze(this);
             finish();
         });
-        findViewById(R.id.dismiss).setOnClickListener(v -> {
-            if (new AlarmStore(this).challenge()) showChallenge();
-            else dismissAlarm();
+        // Bez akcelerometru tryb „potrząsanie” zamienia się w zadanie z matematyki.
+        dismissBtn.setOnClickListener(v -> {
+            if (mode == AlarmStore.DISMISS_BUTTON) dismissAlarm();
+            else showChallenge();
         });
         findViewById(R.id.check).setOnClickListener(v -> checkAnswer());
         answer.setOnEditorActionListener((v, actionId, e) -> {
@@ -105,6 +135,7 @@ public class RingActivity extends Activity {
         label.setText(RingService.label().isEmpty() ? "Pobudka!" : RingService.label());
         handler.post(tick);
         pulse.start();
+        if (shake != null) sensors.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME);
     }
 
     @Override
@@ -112,6 +143,29 @@ public class RingActivity extends Activity {
         super.onPause();
         handler.removeCallbacks(tick);
         pulse.cancel();
+        if (shake != null) sensors.unregisterListener(this);
+    }
+
+    // ------------------------------------------------------------------ potrząsanie
+
+    @Override
+    public void onSensorChanged(SensorEvent e) {
+        if (shake == null || shake.done()) return;
+        if (shake.onSample(SystemClock.elapsedRealtime(), e.values[0], e.values[1], e.values[2])) {
+            showShake();
+            if (shake.done()) dismissAlarm();
+        }
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        // nieistotne
+    }
+
+    private void showShake() {
+        int left = shake.target() - shake.count();
+        shakeCount.setText(left > 0 ? String.valueOf(left) : "0");
+        shakeProgress.setProgress(shake.count());
     }
 
     private void showOverLockScreen() {

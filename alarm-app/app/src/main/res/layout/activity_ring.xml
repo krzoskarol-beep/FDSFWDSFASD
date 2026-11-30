@@ -41,6 +41,49 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
+    <!-- Wyłączanie potrząsaniem -->
+    <LinearLayout
+        android:id="@+id/shakePanel"
+        style="@style/Panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:gravity="center_horizontal"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Potrząsaj telefonem, żeby wyłączyć"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/shakeCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/accent"
+            android:textSize="64sp"
+            android:textStyle="bold" />
+
+        <ProgressBar
+            android:id="@+id/shakeProgress"
+            style="@android:style/Widget.Material.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="14dp"
+            android:progressDrawable="@drawable/shake_progress" />
+
+        <TextView
+            style="@style/Text.Dim"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Mocno, bez przerw. Gdy przestaniesz, licznik wraca." />
+    </LinearLayout>
+
     <!-- Drzemka i wyłączanie -->
     <LinearLayout
         android:id="@+id/buttons"

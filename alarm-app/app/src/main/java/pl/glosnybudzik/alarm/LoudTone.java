@@ -18,8 +18,11 @@ public final class LoudTone {
     /** Krótkie wygaszenie na brzegach dźwięku (2 ms): chroni głośnik przed trzaskami. */
     private static final int RAMP = SAMPLE_RATE / 500;
 
-    public static final int SIREN = 0, PULSE = 1, TWO_TONE = 2;
-    public static final String[] NAMES = {"Syrena", "Pulsujący", "Dwutonowy"};
+    public static final int SIREN = 0, PULSE = 1, TWO_TONE = 2, EXTREME = 3;
+    /** Nazwy według numeru dźwięku (numer jest zapisany w ustawieniach, więc się nie zmienia). */
+    public static final String[] NAMES = {"Syrena", "Pulsujący", "Dwutonowy", "Ekstremalny"};
+    /** Kolejność na ekranie: najgłośniejszy pierwszy. */
+    public static final int[] ORDER = {EXTREME, SIREN, TWO_TONE, PULSE};
 
     private LoudTone() {}
 
@@ -27,6 +30,7 @@ public final class LoudTone {
         switch (kind) {
             case PULSE: return pulse();
             case TWO_TONE: return twoTone();
+            case EXTREME: return extreme();
             case SIREN:
             default: return siren();
         }
@@ -41,6 +45,27 @@ public final class LoudTone {
             double t = (double) i / n;                       // 0..1 w jednym cyklu
             double tri = t < 0.5 ? t * 2 : (1 - t) * 2;      // 0 → 1 → 0
             double freq = 1800 + 1800 * tri;
+            phase += freq / SAMPLE_RATE;
+            phase -= Math.floor(phase);
+            out[i] = phase < 0.5 ? PEAK : (short) -PEAK;
+        }
+        return out;
+    }
+
+    /**
+     * Ekstremalny: bardzo szybkie „wycie” (jak syreny ewakuacyjne typu yelp), 7 przelotów
+     * 2,3 → 4 kHz na sekundę, bez żadnej przerwy. Szybka zmiana tonu jest dla ucha bardziej
+     * przenikliwa niż stały ton o tej samej mocy, a cały czas trafia w rezonans głośnika
+     * (każdy telefon ma go gdzieś w tym paśmie).
+     */
+    static short[] extreme() {
+        int sweep = SAMPLE_RATE / 7;
+        int n = sweep * 7;
+        short[] out = new short[n];
+        double phase = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) (i % sweep) / sweep;          // 0..1 w jednym przelocie
+            double freq = 2300 + 1700 * t;
             phase += freq / SAMPLE_RATE;
             phase -= Math.floor(phase);
             out[i] = phase < 0.5 ? PEAK : (short) -PEAK;

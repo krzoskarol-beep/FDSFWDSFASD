@@ -144,7 +144,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:textSize="13sp"
-                android:text="Budzik zawsze gra na maksymalnej głośności alarmu, przebija tryb cichy, a przyciski głośności go nie ściszą. Nie trzymaj telefonu przy uchu." />
+                android:text="Budzik zawsze gra na maksymalnej głośności alarmu, przebija tryb cichy, a przyciski głośności go nie ściszą. Nie trzymaj telefonu przy uchu.\n\nJeszcze głośniej: połóż telefon na twardym blacie albo w pustym kubku lub szklance, głośnikiem do środka. Nie kładź go na miękkiej poduszce ani pod nią, bo to tłumi dźwięk." />
 
             <View
                 android:layout_width="match_parent"
@@ -163,10 +163,48 @@
                 style="@style/SettingSwitch"
                 android:text="Miganie latarką" />
 
-            <Switch
-                android:id="@+id/challengeSwitch"
-                style="@style/SettingSwitch"
-                android:text="Zadanie z matematyki, żeby wyłączyć" />
+            <TextView
+                style="@style/Text.Dim"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Jak wyłączyć" />
+
+            <LinearLayout
+                android:id="@+id/dismissRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:id="@+id/shakeSettings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.Dim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Ile potrząśnięć" />
+
+                <LinearLayout
+                    android:id="@+id/shakeRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/dismissHint"
+                style="@style/Text.Dim"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="13sp" />
 
             <TextView
                 style="@style/Text.Dim"

@@ -284,7 +284,7 @@ public class RingService extends Service {
                 .setFullScreenIntent(screenPi, true)
                 .addAction(new Notification.Action.Builder(null,
                         "Drzemka " + new AlarmStore(this).snoozeMinutes() + " min", snoozePi).build());
-        if (!new AlarmStore(this).challenge()) {
+        if (new AlarmStore(this).dismissMode() == AlarmStore.DISMISS_BUTTON) {
             PendingIntent dismissPi = PendingIntent.getService(this, 2,
                     new Intent(this, RingService.class).setAction(ACTION_DISMISS), flags);
             b.addAction(new Notification.Action.Builder(null, "Wyłącz", dismissPi).build());
