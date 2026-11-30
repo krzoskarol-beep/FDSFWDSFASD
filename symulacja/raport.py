@@ -2,7 +2,7 @@ import json, html
 d = json.load(open("wyniki.json"))
 W = d["wagi"]; C = d["kryteria"]
 def panel(scen, rows):
-    bw, rh, lw = 260, 26, 190
+    bw, rh, lw = 260, 26, 230
     out = [f'<section class="panel"><h3>{html.escape(scen)}</h3>']
     wts = W[scen]
     if wts: out.append('<p class="w">' + ", ".join(f"{c} {int(round(w*100))}%" for c, w in zip(C, wts) if w >= .08) + '</p>')
