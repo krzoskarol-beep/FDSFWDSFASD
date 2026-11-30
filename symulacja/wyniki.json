@@ -1,0 +1,523 @@
+{
+ "N": 200000,
+ "kryteria": [
+  "celność",
+  "odrzut",
+  "niezawodność",
+  "magazynek",
+  "cena",
+  "styl",
+  "dostępność",
+  "noszenie",
+  "rdza"
+ ],
+ "wagi": {
+  "Zawody / celność": [
+   0.28,
+   0.2,
+   0.15,
+   0.1,
+   0.1,
+   0.05,
+   0.05,
+   0.02,
+   0.05
+  ],
+  "Noszenie na co dzień": [
+   0.05,
+   0.1,
+   0.25,
+   0.02,
+   0.1,
+   0.05,
+   0.08,
+   0.3,
+   0.05
+  ],
+  "Jeden do wszystkiego": [
+   0.15,
+   0.15,
+   0.2,
+   0.05,
+   0.1,
+   0.08,
+   0.07,
+   0.15,
+   0.05
+  ],
+  "Twój profil (z rozmowy)": [
+   0.22,
+   0.18,
+   0.15,
+   0.05,
+   0.08,
+   0.1,
+   0.05,
+   0.1,
+   0.07
+  ],
+  "Losowy kupujący": null
+ },
+ "wyniki": {
+  "Zawody / celność": [
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.380125,
+    "srednie_zadowolenie": 7.870067671042388,
+    "p10": 7.098675931061091,
+    "p90": 8.702146368285169
+   },
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.264065,
+    "srednie_zadowolenie": 7.6688772881797505,
+    "p10": 6.82629242921131,
+    "p90": 8.51172293890388
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.119385,
+    "srednie_zadowolenie": 7.396770489865644,
+    "p10": 6.551109515242196,
+    "p90": 8.291790800915015
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.095865,
+    "srednie_zadowolenie": 7.373576152086566,
+    "p10": 6.80934050704361,
+    "p90": 8.147509547313339
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.09121,
+    "srednie_zadowolenie": 7.470530840116714,
+    "p10": 6.625250367750972,
+    "p90": 8.345846118896251
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.049,
+    "srednie_zadowolenie": 7.30967794269003,
+    "p10": 6.620068163848069,
+    "p90": 8.03555785298661
+   },
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production",
+    "p_najlepszy": 0.000165,
+    "srednie_zadowolenie": 5.546215357100809,
+    "p10": 4.170580665751984,
+    "p90": 6.42829669188652
+   },
+   {
+    "model": "SIG P232 SL",
+    "kaliber": ".380",
+    "uwaga": "używany; waga EST, rama niepotwierdzona",
+    "p_najlepszy": 0.000165,
+    "srednie_zadowolenie": 4.444815429433869,
+    "p10": 2.7712402440524753,
+    "p90": 6.509991347194685
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 2e-05,
+    "srednie_zadowolenie": 5.110157450354165,
+    "p10": 4.019814876601171,
+    "p90": 6.053160204594584
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.0,
+    "srednie_zadowolenie": 4.609953058187183,
+    "p10": 3.196411160319254,
+    "p90": 5.6222181466692405
+   }
+  ],
+  "Noszenie na co dzień": [
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production",
+    "p_najlepszy": 0.455345,
+    "srednie_zadowolenie": 7.12847719572765,
+    "p10": 5.594363918314252,
+    "p90": 8.071955054309665
+   },
+   {
+    "model": "SIG P232 SL",
+    "kaliber": ".380",
+    "uwaga": "używany; waga EST, rama niepotwierdzona",
+    "p_najlepszy": 0.268515,
+    "srednie_zadowolenie": 5.5748769603369395,
+    "p10": 3.585444237302561,
+    "p90": 8.002897329581621
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.112875,
+    "srednie_zadowolenie": 6.53045874116917,
+    "p10": 4.394641277047342,
+    "p90": 7.637853665718934
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.09669,
+    "srednie_zadowolenie": 6.628279437275324,
+    "p10": 5.615391776031116,
+    "p90": 7.551995093947055
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.037425,
+    "srednie_zadowolenie": 6.129033323753233,
+    "p10": 5.2286209925827,
+    "p90": 7.026584553988419
+   },
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.015965,
+    "srednie_zadowolenie": 5.6430568333912525,
+    "p10": 4.390924109141762,
+    "p90": 6.706800498085095
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.00671,
+    "srednie_zadowolenie": 5.774678825970155,
+    "p10": 4.952780658913273,
+    "p90": 6.623202356290413
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.00314,
+    "srednie_zadowolenie": 5.316387782530054,
+    "p10": 4.079707807159879,
+    "p90": 6.39458089562827
+   },
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.003065,
+    "srednie_zadowolenie": 5.1240830207935835,
+    "p10": 4.034030143121442,
+    "p90": 6.173705908410062
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.00027,
+    "srednie_zadowolenie": 4.69382506899732,
+    "p10": 3.5599947323976435,
+    "p90": 5.744336251774465
+   }
+  ],
+  "Jeden do wszystkiego": [
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.24367,
+    "srednie_zadowolenie": 6.748638959887175,
+    "p10": 5.637555922350364,
+    "p90": 7.7245509580876766
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.216785,
+    "srednie_zadowolenie": 6.80457660629475,
+    "p10": 6.095010186240316,
+    "p90": 7.623666302641093
+   },
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production",
+    "p_najlepszy": 0.13748,
+    "srednie_zadowolenie": 6.3902522511406525,
+    "p10": 4.807687095780053,
+    "p90": 7.300352987052002
+   },
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.107465,
+    "srednie_zadowolenie": 6.516152770716031,
+    "p10": 5.524003724576189,
+    "p90": 7.495204818013191
+   },
+   {
+    "model": "SIG P232 SL",
+    "kaliber": ".380",
+    "uwaga": "używany; waga EST, rama niepotwierdzona",
+    "p_najlepszy": 0.10141,
+    "srednie_zadowolenie": 5.044173516370831,
+    "p10": 3.212937039804621,
+    "p90": 7.2852649080950656
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.075155,
+    "srednie_zadowolenie": 6.599792942807851,
+    "p10": 5.830966499378223,
+    "p90": 7.393687901461989
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.073695,
+    "srednie_zadowolenie": 6.431497705025103,
+    "p10": 5.32064856086062,
+    "p90": 7.443217710937882
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.02036,
+    "srednie_zadowolenie": 6.12371844660576,
+    "p10": 5.060295011347701,
+    "p90": 7.1275596526427405
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.013795,
+    "srednie_zadowolenie": 5.82755702558272,
+    "p10": 4.77018418879821,
+    "p90": 6.756973521932819
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.010185,
+    "srednie_zadowolenie": 5.542079267271914,
+    "p10": 3.789705041962546,
+    "p90": 6.608878750385919
+   }
+  ],
+  "Twój profil (z rozmowy)": [
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.288465,
+    "srednie_zadowolenie": 7.146607321696243,
+    "p10": 6.214630316620373,
+    "p90": 8.033827187115866
+   },
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.24122,
+    "srednie_zadowolenie": 7.145111508622544,
+    "p10": 6.268415192047127,
+    "p90": 8.038512987145854
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.138755,
+    "srednie_zadowolenie": 6.971471674509456,
+    "p10": 6.349790536424347,
+    "p90": 7.760231223444259
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.110795,
+    "srednie_zadowolenie": 6.8836979285982345,
+    "p10": 5.93622769869483,
+    "p90": 7.817495082550621
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.089265,
+    "srednie_zadowolenie": 6.968847535275576,
+    "p10": 6.290530649347325,
+    "p90": 7.692913458432521
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.07548,
+    "srednie_zadowolenie": 6.847223888335501,
+    "p10": 5.884090363538599,
+    "p90": 7.782235454214168
+   },
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production",
+    "p_najlepszy": 0.032905,
+    "srednie_zadowolenie": 6.125899900670824,
+    "p10": 4.467494258184361,
+    "p90": 6.996159198696928
+   },
+   {
+    "model": "SIG P232 SL",
+    "kaliber": ".380",
+    "uwaga": "używany; waga EST, rama niepotwierdzona",
+    "p_najlepszy": 0.021175,
+    "srednie_zadowolenie": 4.784343291891362,
+    "p10": 3.0218902755187167,
+    "p90": 6.940922196390741
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.001335,
+    "srednie_zadowolenie": 5.411440576834658,
+    "p10": 4.3747026889001965,
+    "p90": 6.317188418216762
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.000605,
+    "srednie_zadowolenie": 5.033909687418963,
+    "p10": 3.482774604900806,
+    "p90": 6.037890461562119
+   }
+  ],
+  "Losowy kupujący": [
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.35371,
+    "srednie_zadowolenie": 7.1744049139605055,
+    "p10": 5.169009759058077,
+    "p90": 8.451131292563199
+   },
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.164485,
+    "srednie_zadowolenie": 6.711263441436058,
+    "p10": 4.80362434660384,
+    "p90": 8.210279469843199
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.11865,
+    "srednie_zadowolenie": 6.908562037517367,
+    "p10": 5.491016235111965,
+    "p90": 7.953604997665769
+   },
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production",
+    "p_najlepszy": 0.11342,
+    "srednie_zadowolenie": 6.297318864428602,
+    "p10": 4.6476112033815165,
+    "p90": 7.502733478099549
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.05362,
+    "srednie_zadowolenie": 6.554737745652065,
+    "p10": 5.172364069026927,
+    "p90": 7.76083975856141
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.048935,
+    "srednie_zadowolenie": 6.470643712823815,
+    "p10": 4.532391983951162,
+    "p90": 7.830946872826245
+   },
+   {
+    "model": "SIG P232 SL",
+    "kaliber": ".380",
+    "uwaga": "używany; waga EST, rama niepotwierdzona",
+    "p_najlepszy": 0.04432,
+    "srednie_zadowolenie": 4.843022749175603,
+    "p10": 2.9339722372907118,
+    "p90": 7.220347407284594
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.041995,
+    "srednie_zadowolenie": 5.732743205643671,
+    "p10": 3.872449172446809,
+    "p90": 7.272057284860728
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.037575,
+    "srednie_zadowolenie": 6.242253541280003,
+    "p10": 4.33176678310923,
+    "p90": 7.813373426407528
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.02329,
+    "srednie_zadowolenie": 5.855415384074543,
+    "p10": 4.193897119131638,
+    "p90": 7.202787812136918
+   }
+  ]
+ }
+}
