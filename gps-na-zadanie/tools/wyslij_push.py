@@ -200,6 +200,16 @@ class FcmClient:
 
 # ------------------------------------------------------------------------------ log serwera
 
+def as_message(msg: dict) -> dict:
+    """Wiadomość z linii JSONL. Serwer czasem owija ją w klucz "payload"."""
+    inner = msg.get("payload")
+    if not isinstance(inner, dict):
+        return msg
+    merged = {k: v for k, v in msg.items() if k != "payload"}
+    merged.update(inner)
+    return merged
+
+
 class LogWatcher:
     """Czyta nowe linie z pliku JSONL od chwili utworzenia (wcześniejsze wpisy są pomijane)."""
 
@@ -228,7 +238,7 @@ class LogWatcher:
             except ValueError:
                 continue
             if isinstance(msg, dict):
-                messages.append(msg)
+                messages.append(as_message(msg))
         return messages
 
 
@@ -240,8 +250,8 @@ class Config:
     secret: str
     log: str = DEFAULT_LOG
     request_id: Optional[str] = None
-    ack_timeout: float = 20.0
-    location_timeout: float = 60.0
+    ack_timeout: float = 120.0
+    location_timeout: float = 180.0
     max_retries: int = 2
     poll_interval: float = 0.5
 

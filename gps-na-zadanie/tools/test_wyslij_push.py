@@ -99,7 +99,7 @@ class RunTest(unittest.TestCase):
         self.assertEqual(wp.EXIT_NO_ACK, code)
         self.assertEqual(3, len(phone.calls))  # pierwszy + 2 ponowienia
         self.assertTrue(text.endswith(wp.MSG_NO_ACK))
-        self.assertGreaterEqual(phone.now, 60)  # 3 × 20 s czekania na ack
+        self.assertGreaterEqual(phone.now, 360)  # 3 × 120 s czekania na ack
         ids = {c[2]["message"]["data"]["request_id"] for c in phone.calls}
         self.assertEqual(1, len(ids))  # ponowienia z tym samym request_id
 
@@ -115,7 +115,7 @@ class RunTest(unittest.TestCase):
         self.assertEqual(wp.EXIT_NO_LOCATION, code)
         self.assertEqual(1, len(phone.calls))
         self.assertTrue(text.endswith(wp.MSG_NO_LOCATION))
-        self.assertGreaterEqual(phone.now, 61)  # ack po 1 s + 60 s czekania na location
+        self.assertGreaterEqual(phone.now, 181)  # ack po 1 s + 180 s czekania na location
 
     def test_token_niewazny_unregistered(self):
         phone = Phone(self.log, [])
@@ -154,6 +154,13 @@ class RunTest(unittest.TestCase):
         phone = Phone(self.log, [[(1.0, dict(ACK, request_id="inne"))]])
         code, _ = self.run_with(phone, request_id="r1", max_retries=0)
         self.assertEqual(wp.EXIT_NO_ACK, code)
+
+
+    def test_wiadomosc_w_payload(self):
+        phone = Phone(self.log, [[(1.0, {"payload": dict(ACK)}), (2.0, {"payload": dict(LOC)})]])
+        code, text = self.run_with(phone)
+        self.assertEqual(wp.EXIT_OK, code)
+        self.assertIn("Pozycja: 52.1, 21.0", text)
 
 
 class LogWatcherTest(unittest.TestCase):

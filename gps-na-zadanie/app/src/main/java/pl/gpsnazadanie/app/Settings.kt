@@ -25,7 +25,9 @@ class Settings private constructor(private val prefs: SharedPreferences) {
         set(value) = prefs.edit { putString(K_URL, UrlRules.normalize(value)) }
 
     var secret: String
-        get() = prefs.getString(K_SECRET, "") ?: ""
+        // trim także przy odczycie: ten sam klucz idzie w Bearer i do porównania z pushem,
+        // także gdy został zapisany ze spacją na końcu przez starszą wersję.
+        get() = (prefs.getString(K_SECRET, "") ?: "").trim()
         set(value) = prefs.edit { putString(K_SECRET, value.trim()) }
 
     var fcmToken: String

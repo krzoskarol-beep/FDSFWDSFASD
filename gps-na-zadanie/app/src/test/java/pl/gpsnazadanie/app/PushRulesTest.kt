@@ -29,7 +29,37 @@ class PushRulesTest {
     fun zlyKluczJestIgnorowany() {
         val d = decide("cmd" to "get_location", "secret" to "zly")
         assertTrue(d is PushDecision.Ignore)
-        assertEquals("zły klucz", (d as PushDecision.Ignore).reason)
+        val reason = (d as PushDecision.Ignore).reason
+        assertTrue(reason.startsWith("zły klucz"))
+        assertFalse(reason.contains("zly"))
+        assertTrue(reason.contains("len=3 sha256="))
+        assertTrue(reason.contains("len=${secret.length} sha256="))
+        assertEquals(PushRules.fingerprint("zly"), reason.substringAfter("odebrany ").substringBefore(","))
+    }
+
+    @Test
+    fun spacjeNaKoncachIPlusZamienionyNaSpacjeNadalPasuja() {
+        val key = "ab+cd/ef=="
+        val trimmed = PushRules.decide(
+            mapOf("cmd" to "get_location", "secret" to "  $key\n"),
+            " $key ",
+        )
+        assertTrue(trimmed is PushDecision.GetLocation)
+        val plusAsSpace = PushRules.decide(
+            mapOf("cmd" to "get_location", "secret" to "ab cd/ef=="),
+            key,
+        )
+        assertTrue(plusAsSpace is PushDecision.GetLocation)
+        val encoded = PushRules.decide(
+            mapOf("cmd" to "get_location", "secret" to "ab%2Bcd%2Fef%3D%3D"),
+            key,
+        )
+        assertTrue(encoded is PushDecision.GetLocation)
+        val unpadded = PushRules.decide(
+            mapOf("cmd" to "get_location", "secret" to "ab+cd/ef"),
+            key,
+        )
+        assertTrue(unpadded is PushDecision.GetLocation)
     }
 
     @Test
