@@ -36,6 +36,15 @@ object Permissions {
         context.getSystemService(PowerManager::class.java)
             ?.isIgnoringBatteryOptimizations(context.packageName) == true
 
+    fun snapshot(context: Context) = PermissionSnapshot(
+        fineLocation = hasFine(context),
+        anyLocation = hasLocation(context),
+        backgroundLocation = hasBackgroundLocation(context),
+        notifications = hasNotifications(context),
+        batteryUnrestricted = isIgnoringBatteryOptimizations(context),
+        locationEnabled = isLocationEnabled(context),
+    )
+
     fun isLocationEnabled(context: Context): Boolean {
         val lm = context.getSystemService(LocationManager::class.java) ?: return false
         return LocationManagerCompat.isLocationEnabled(lm)

@@ -14,8 +14,12 @@ import java.util.Locale
  */
 class LocationTask(private val context: Context) {
 
-    /** [deadline] to czas SystemClock.elapsedRealtime(), po którym usługa musi się zakończyć. */
-    suspend fun run(requestId: String, origin: Origin, deadline: Long) {
+    /**
+     * [deadline] to czas SystemClock.elapsedRealtime(), po którym usługa musi się zakończyć.
+     * [receivedAtMs] to chwila odebrania pusha (dla wiadomości ack).
+     */
+    @Suppress("UNUSED_PARAMETER") // receivedAtMs: wykorzystywane przez ack (zadanie 5)
+    suspend fun run(requestId: String, origin: Origin, deadline: Long, receivedAtMs: Long = System.currentTimeMillis()) {
         val settings = Settings.get(context)
         if (!settings.isConfigured) {
             EventLog.error(context, "[$requestId] Pominięto: uzupełnij URL bota i klucz")
@@ -81,18 +85,6 @@ class LocationTask(private val context: Context) {
                 is BotClient.SendResult.ConfigError -> EventLog.error(context, "$label: ${BotClient.describe(result)}")
             }
             return result
-        }
-
-        /** Gdy usługi nie da się uruchomić: sam raport o błędzie, wysłany przez kolejkę. */
-        fun queueErrorReport(context: Context, requestId: String, message: String) {
-            val settings = Settings.get(context)
-            EventLog.error(context, "[$requestId] Błąd: $message")
-            if (!settings.isConfigured) return
-            val report = LocationReport.error(
-                settings.deviceId, requestId, message,
-                Device.batteryPercent(context), System.currentTimeMillis(),
-            )
-            UploadWorker.enqueue(context, report.toJson())
         }
 
         fun fromLocation(deviceId: String, requestId: String, loc: Location, stale: Boolean, battery: Int?) =

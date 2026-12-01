@@ -3,7 +3,7 @@ package pl.gpsnazadanie.app
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
-/** Odbiór FCM. Polecenie wykonujemy tylko dla cmd == "get_location" z poprawnym kluczem. */
+/** Odbiór FCM. Logika jest w [PushHandler] i [PushRules]. */
 class PushService : FirebaseMessagingService() {
 
     /**
@@ -14,41 +14,18 @@ class PushService : FirebaseMessagingService() {
      */
     @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
     override fun onNewToken(token: String) {
-        val settings = Settings.get(this)
-        settings.fcmToken = token
+        Settings.get(this).fcmToken = token
         AppState.fcmToken.value = token
         EventLog.add(this, "Nowy token FCM")
         Registration.enqueue(this, token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val decision = PushRules.decide(message.data, Settings.get(this).secret)
-        when (decision) {
-            is PushDecision.Ignore -> EventLog.add(this, "Push zignorowany: ${decision.reason}")
-            is PushDecision.GetLocation -> handleGetLocation(decision.requestId, message)
-        }
-    }
-
-    private fun handleGetLocation(requestId: String, message: RemoteMessage) {
-        val priority = when (message.priority) {
-            RemoteMessage.PRIORITY_HIGH -> "high"
-            RemoteMessage.PRIORITY_NORMAL -> "normal"
-            else -> "?"
-        }
-        val downgraded = message.priority != message.originalPriority
-        EventLog.add(
-            this,
-            "[$requestId] Push get_location (priorytet $priority${if (downgraded) ", obniżony przez FCM" else ""})",
+        PushHandler.handle(
+            context = this,
+            data = message.data,
+            highPriority = message.priority == RemoteMessage.PRIORITY_HIGH,
+            downgraded = message.priority != message.originalPriority,
         )
-
-        // Bez „Zezwalaj zawsze” Android 14+ i tak nie da pozycji w tle — od razu raport o błędzie.
-        if (!Permissions.hasBackgroundLocation(this)) {
-            LocationTask.queueErrorReport(this, requestId, "brak uprawnienia lokalizacji „Zezwalaj zawsze”")
-            return
-        }
-        if (!LocationService.start(this, requestId, Origin.PUSH)) {
-            EventLog.add(this, "[$requestId] Usługa niedostępna — tryb awaryjny (WorkManager expedited)")
-            FallbackLocationWorker.enqueue(this, requestId)
-        }
     }
 }

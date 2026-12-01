@@ -31,6 +31,7 @@ class LocationService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val requestId = intent?.getStringExtra(EXTRA_REQUEST_ID) ?: "brak-id"
+        val receivedAt = intent?.getLongExtra(EXTRA_RECEIVED_AT, 0L)?.takeIf { it > 0 } ?: System.currentTimeMillis()
         val origin = intent?.getStringExtra(EXTRA_ORIGIN)?.let { runCatching { Origin.valueOf(it) }.getOrNull() }
             ?: Origin.PUSH
 
@@ -44,7 +45,8 @@ class LocationService : Service() {
             ServiceCompat.startForeground(this, Notifications.ID_SERVICE, Notifications.fetching(this), type)
         } catch (e: Exception) {
             // Android 14+: SecurityException, gdy brak uprawnień do lokalizacji w tym stanie aplikacji.
-            LocationTask.queueErrorReport(this, requestId, "system nie pozwolił uruchomić usługi: ${e.javaClass.simpleName}")
+            EventLog.error(this, "[$requestId] Usługa odrzucona przez system (${e.javaClass.simpleName}) — tryb awaryjny")
+            if (origin == Origin.PUSH) FallbackLocationWorker.enqueue(this, requestId, receivedAt)
             if (running == 0) stopSelf()
             return START_NOT_STICKY
         }
@@ -54,7 +56,7 @@ class LocationService : Service() {
             val deadline = SystemClock.elapsedRealtime() + MAX_RUN_MS
             try {
                 val done = withTimeoutOrNull(MAX_RUN_MS) {
-                    LocationTask(this@LocationService).run(requestId, origin, deadline)
+                    LocationTask(this@LocationService).run(requestId, origin, deadline, receivedAt)
                 }
                 if (done == null) EventLog.add(this@LocationService, "[$requestId] Przerwano po 30 s")
             } catch (e: Exception) {
@@ -82,15 +84,22 @@ class LocationService : Service() {
         const val MAX_RUN_MS = 30_000L
         private const val EXTRA_REQUEST_ID = "request_id"
         private const val EXTRA_ORIGIN = "origin"
+        private const val EXTRA_RECEIVED_AT = "received_at"
 
         /**
          * Uruchamia usługę. Zwraca false, gdy Android nie pozwolił jej uruchomić z tła
          * (np. push dotarł z obniżonym priorytetem) — wtedy trzeba użyć ścieżki awaryjnej.
          */
-        fun start(context: Context, requestId: String, origin: Origin): Boolean {
+        fun start(
+            context: Context,
+            requestId: String,
+            origin: Origin,
+            receivedAtMs: Long = System.currentTimeMillis(),
+        ): Boolean {
             val intent = Intent(context, LocationService::class.java)
                 .putExtra(EXTRA_REQUEST_ID, requestId)
                 .putExtra(EXTRA_ORIGIN, origin.name)
+                .putExtra(EXTRA_RECEIVED_AT, receivedAtMs)
             return try {
                 ContextCompat.startForegroundService(context, intent)
                 true

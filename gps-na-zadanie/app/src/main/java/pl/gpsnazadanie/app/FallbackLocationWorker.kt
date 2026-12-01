@@ -32,9 +32,10 @@ class FallbackLocationWorker(context: Context, params: WorkerParameters) : Corou
 
     override suspend fun doWork(): Result {
         val requestId = inputData.getString(KEY_REQUEST_ID) ?: "brak-id"
+        val receivedAt = inputData.getLong(KEY_RECEIVED_AT, System.currentTimeMillis())
         val deadline = SystemClock.elapsedRealtime() + LocationService.MAX_RUN_MS
         val done = withTimeoutOrNull(LocationService.MAX_RUN_MS) {
-            LocationTask(applicationContext).run(requestId, Origin.PUSH, deadline)
+            LocationTask(applicationContext).run(requestId, Origin.PUSH, deadline, receivedAt)
         }
         if (done == null) EventLog.add(applicationContext, "[$requestId] Tryb awaryjny przerwany po 30 s")
         return Result.success()
@@ -42,11 +43,12 @@ class FallbackLocationWorker(context: Context, params: WorkerParameters) : Corou
 
     companion object {
         private const val KEY_REQUEST_ID = "request_id"
+        private const val KEY_RECEIVED_AT = "received_at"
 
-        fun enqueue(context: Context, requestId: String) {
+        fun enqueue(context: Context, requestId: String, receivedAtMs: Long) {
             val request = OneTimeWorkRequestBuilder<FallbackLocationWorker>()
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .setInputData(workDataOf(KEY_REQUEST_ID to requestId))
+                .setInputData(workDataOf(KEY_REQUEST_ID to requestId, KEY_RECEIVED_AT to receivedAtMs))
                 .build()
             WorkManager.getInstance(context).enqueue(request)
         }
