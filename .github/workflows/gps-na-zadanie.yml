@@ -170,12 +170,14 @@ jobs:
         if: always()
         run: |
           # Liczba wykonanych testów w logu; zero oznacza, że testy się nie uruchomiły.
-          files=$(find app/build/outputs/androidTest-results -name '*.xml' 2>/dev/null)
-          [ -n "$files" ] || { echo "::error::Brak wyników testów z emulatora"; exit 1; }
-          grep -ho '<testsuite [^>]*' $files | grep -o 'tests="[0-9]*" failures="[0-9]*" errors="[0-9]*" skipped="[0-9]*"'
-          grep -ho '<testcase name="[^"]*" classname="[^"]*"' $files
-          total=$(grep -ho '<testsuite [^>]*' $files | grep -o 'tests="[0-9]*"' | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
-          [ "${total:-0}" -gt 0 ] || { echo "::error::Na emulatorze wykonano 0 testów"; exit 1; }
+          # Nazwy plików mają spacje („TEST-test(AVD) - 14.xml”), więc czytamy je przez find -exec.
+          results=$(find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} + 2>/dev/null || true)
+          [ -n "$results" ] || { echo "::error::Brak wyników testów z emulatora"; exit 1; }
+          echo "$results" | grep -o '<testsuite [^>]*' | grep -o 'tests="[0-9]*" failures="[0-9]*" errors="[0-9]*" skipped="[0-9]*"'
+          echo "$results" | grep -o '<testcase name="[^"]*" classname="[^"]*"' || true
+          total=$(echo "$results" | grep -o '<testsuite [^>]*' | grep -o 'tests="[0-9]*"' | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+          echo "Wykonane testy: $total"
+          [ "$total" -gt 0 ] || { echo "::error::Na emulatorze wykonano 0 testów"; exit 1; }
 
       - name: Raporty z emulatora
         if: always()
