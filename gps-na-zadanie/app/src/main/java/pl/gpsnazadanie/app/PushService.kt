@@ -18,7 +18,7 @@ class PushService : FirebaseMessagingService() {
         settings.fcmToken = token
         AppState.fcmToken.value = token
         EventLog.add(this, "Nowy token FCM")
-        if (settings.registerToken) UploadWorker.enqueueRegister(this, token)
+        Registration.enqueue(this, token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {

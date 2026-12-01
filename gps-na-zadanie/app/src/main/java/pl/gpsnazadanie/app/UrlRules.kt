@@ -3,7 +3,7 @@ package pl.gpsnazadanie.app
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** Sprawdzanie adresu bota. Dozwolony jest wyłącznie HTTPS. */
+/** Sprawdzanie adresu bota. Dozwolony jest wyłącznie HTTPS; adres jest używany bez zmian. */
 object UrlRules {
 
     /** Zwraca opis błędu albo null, gdy adres jest poprawny. */
@@ -18,7 +18,4 @@ object UrlRules {
 
     fun parse(raw: String): HttpUrl? =
         raw.trim().takeIf { validateBotUrl(it) == null }?.toHttpUrlOrNull()
-
-    /** Endpoint rejestracji tokenu: ten sam serwer, ścieżka /register. */
-    fun registerUrl(botUrl: String): HttpUrl? = parse(botUrl)?.resolve("/register")
 }

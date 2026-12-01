@@ -23,11 +23,10 @@ class UrlRulesTest {
     }
 
     @Test
-    fun adresRejestracjiToRegisterNaTymSamymSerwerze() {
+    fun adresJestUzywanyBezZmian() {
         assertEquals(
-            "https://bot.example.com:8443/register",
-            UrlRules.registerUrl("https://bot.example.com:8443/api/location?x=1").toString(),
+            "https://api2.cursor.sh/automations/webhook/9c007b28",
+            UrlRules.parse("  https://api2.cursor.sh/automations/webhook/9c007b28 ").toString(),
         )
-        assertNull(UrlRules.registerUrl("http://bot.example.com/location"))
     }
 }

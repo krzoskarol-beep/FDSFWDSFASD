@@ -5,8 +5,8 @@ import java.time.Instant
 import kotlin.math.roundToLong
 
 /**
- * Raport wysyłany do bota. Pola opcjonalne trafiają do JSON-a jako null,
- * dzięki czemu bot zawsze dostaje ten sam zestaw kluczy.
+ * Raport o pozycji (wiadomość typu "location"). Zestaw kluczy jest zawsze ten sam,
+ * brakujące wartości trafiają do JSON-a jako null.
  */
 data class LocationReport(
     val deviceId: String,
@@ -16,29 +16,22 @@ data class LocationReport(
     val lat: Double? = null,
     val lon: Double? = null,
     val accuracyM: Float? = null,
-    val altitude: Double? = null,
-    val speed: Float? = null,
-    val bearing: Float? = null,
-    val provider: String? = null,
     val stale: Boolean = false,
     val battery: Int? = null,
     val error: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
+        put("type", Messages.TYPE_LOCATION)
         put("device_id", deviceId)
         put("request_id", requestId)
         put("lat", lat.orNull())
         put("lon", lon.orNull())
         put("accuracy_m", accuracyM?.let { round1(it.toDouble()) }.orNull())
-        put("altitude", altitude?.let { round1(it) }.orNull())
-        put("speed", speed?.let { round1(it.toDouble()) }.orNull())
-        put("bearing", bearing?.let { round1(it.toDouble()) }.orNull())
-        put("provider", provider.orNull())
-        put("timestamp", iso(timestampMs))
+        put("timestamp", Messages.iso(timestampMs))
         put("stale", stale)
         put("battery", battery.orNull())
         put("status", status)
-        if (error != null) put("error", error)
+        put("error", error.orNull())
     }
 
     companion object {
@@ -55,12 +48,35 @@ data class LocationReport(
                 error = message,
             )
 
-        /** ISO 8601 w UTC, np. 2026-12-01T10:15:30.123Z */
-        fun iso(ms: Long): String = Instant.ofEpochMilli(ms).toString()
-
         private fun round1(v: Double): Double = (v * 10).roundToLong() / 10.0
         private fun Any?.orNull(): Any = this ?: JSONObject.NULL
     }
+}
+
+/**
+ * Pozostałe wiadomości do bota (kontrakt: jeden URL, rozróżnienie polem "type").
+ * Czysta logika, testowana na JVM.
+ */
+object Messages {
+    const val TYPE_ACK = "ack"
+    const val TYPE_LOCATION = "location"
+    const val TYPE_REGISTER = "register"
+
+    /** Potwierdzenie odebrania i zweryfikowania pusha, wysyłane przed pobraniem GPS. */
+    fun ack(deviceId: String, requestId: String, receivedAtMs: Long): JSONObject = JSONObject()
+        .put("type", TYPE_ACK)
+        .put("device_id", deviceId)
+        .put("request_id", requestId)
+        .put("received_at", iso(receivedAtMs))
+
+    /** Rejestracja tokenu FCM, żeby bot wiedział, dokąd wysyłać pushe. */
+    fun register(deviceId: String, fcmToken: String): JSONObject = JSONObject()
+        .put("type", TYPE_REGISTER)
+        .put("device_id", deviceId)
+        .put("fcm_token", fcmToken)
+
+    /** ISO 8601 w UTC, np. 2026-12-01T10:15:30.123Z */
+    fun iso(ms: Long): String = Instant.ofEpochMilli(ms).toString()
 }
 
 /** Kiedy ostatnia znana pozycja jest jeszcze użyteczna jako zapas. */

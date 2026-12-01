@@ -17,16 +17,19 @@ class EventLogTest {
     @Test
     fun zapisIOdczytSaZgodne() {
         val list = listOf(
-            EventLog.Entry(2, "druga\nlinia\tz tabem"),
+            EventLog.Entry(2, "druga\nlinia\tz tabem", isError = true),
             EventLog.Entry(1, "pierwsza ✓"),
         )
         val back = EventLog.decode(EventLog.encode(list))
-        assertEquals(listOf(EventLog.Entry(2, "druga linia z tabem"), EventLog.Entry(1, "pierwsza ✓")), back)
+        assertEquals(
+            listOf(EventLog.Entry(2, "druga linia z tabem", isError = true), EventLog.Entry(1, "pierwsza ✓")),
+            back,
+        )
     }
 
     @Test
     fun uszkodzoneLinieSaPomijane() {
-        assertEquals(listOf(EventLog.Entry(5, "ok")), EventLog.decode("śmieci\nabc\tx\n5\tok\n"))
+        assertEquals(listOf(EventLog.Entry(5, "ok")), EventLog.decode("śmieci\nabc\tI\tx\n5\tI\tok\n7\tX\tzły poziom\n"))
         assertEquals(emptyList<EventLog.Entry>(), EventLog.decode(""))
     }
 }

@@ -42,11 +42,12 @@ Ekran główny (jedna przewijana strona):
 
 1. **Uprawnienia**: status i przyciski w kolejności opisanej w kroku 3.
 2. **Token FCM**: tekst tokenu (można zaznaczyć), przyciski „Kopiuj”, „Odśwież” i „Rejestruj”
-   (wysyła token na `/register`).
-3. **Bot**: URL (tylko `https://`), sekretny klucz (ukryty, „Pokaż”, „Generuj” losuje 256-bitowy
-   klucz, „Kopiuj”), opcja wysyłania tokenu na `/register`, „Zapisz”. Ustawienia są w
+   (wiadomość `register`).
+3. **Bot**: URL (tylko `https://`, bez wartości domyślnej), sekretny klucz (ukryty, „Pokaż”,
+   „Generuj” losuje 256-bitowy klucz, „Kopiuj”), „Zapisz”. Ustawienia są w
    EncryptedSharedPreferences. Klucz szyfrujący leży w Android Keystore.
-4. **Test**: przycisk „Test – wyślij lokalizację teraz”.
+4. **Test**: „Wyślij test” (połączenie z botem, pokazuje kod HTTP) oraz
+   „Test – wyślij lokalizację teraz” (pełna ścieżka z GPS).
 5. **Dziennik**: 20 ostatnich zdarzeń, przycisk „Wyczyść”.
 
 Otwieranie w Android Studio: *File → Open* → katalog `gps-na-zadanie`.
@@ -73,20 +74,32 @@ Wtyczka `com.google.gms.google-services` jest włączana w `app/build.gradle.kts
 istnieje. Bez niego aplikacja buduje się i działa (przycisk testowy wysyła raporty), ale nie odbiera
 pushy, a ekran pokazuje **„Brak konfiguracji Firebase – zobacz README”**.
 
-### PushService
+## Kontrakt z serwerem bota
 
-- `onNewToken`: zapisuje token, pokazuje go na ekranie i dopisuje zdarzenie do dziennika.
-  Jeśli zaznaczono „Wysyłaj token FCM na /register”, wysyła go przez kolejkę na
-  `https://<serwer bota>/register` z tym samym nagłówkiem `Authorization: Bearer <klucz>`:
-  ```json
-  {"device_id":"…","fcm_token":"…","app_version":"1.0","sent_at":"2026-12-01T10:00:00Z"}
-  ```
-- `onMessageReceived`: opisany w kroku 4.
+Jeden adres URL (wpisany w aplikacji, używany bez zmian, bez doklejania ścieżek), metoda `POST`,
+nagłówki `Content-Type: application/json` i `Authorization: Bearer <sekret>`. Serwer odpowiada
+`200 {"ok":true}`. Sekret to klucz wpisany w aplikacji. Ten sam klucz weryfikuje pushe.
 
-Google oznaczyło `getToken()`/`onNewToken()` jako przestarzałe (firebase-messaging 25.1+) na rzecz
-`register()`/`onRegistered()` z identyfikatorem instalacji (FID). Nowe API trzeba włączyć w
-manifeście i obsłużyć po stronie serwera. Klasyczny token działa z każdą biblioteką serwerową,
-więc aplikacja przy nim zostaje.
+| `type` | Kiedy | Pola |
+|---|---|---|
+| `ack` | od razu po odebraniu i zweryfikowaniu pusha, przed pobraniem GPS | `type, device_id, request_id, received_at` |
+| `location` | po pomiarze albo po błędzie | `type, device_id, request_id, lat, lon, accuracy_m, timestamp, stale, battery, status, error` |
+| `register` | przy starcie aplikacji, po zapisaniu ustawień i w `onNewToken` | `type, device_id, fcm_token` |
+
+```json
+{"type":"ack","device_id":"7edac219-…","request_id":"abc123","received_at":"2026-12-01T10:15:28.402Z"}
+{"type":"location","device_id":"7edac219-…","request_id":"abc123","lat":52.2296756,"lon":21.0122287,"accuracy_m":8.3,"timestamp":"2026-12-01T10:15:30.123Z","stale":false,"battery":87,"status":"ok","error":null}
+{"type":"location","device_id":"7edac219-…","request_id":"abc123","lat":null,"lon":null,"accuracy_m":null,"timestamp":"2026-12-01T10:15:50.000Z","stale":false,"battery":87,"status":"error","error":"lokalizacja (GPS) wyłączona w telefonie"}
+{"type":"register","device_id":"7edac219-…","fcm_token":"…"}
+```
+
+- Czasy są w ISO 8601 (UTC). `timestamp` to czas pomiaru (przy błędzie czas zdarzenia).
+- `device_id` to losowy UUID tej instalacji (nie IMEI ani ANDROID_ID).
+- Odpowiedź 2xx oznacza sukces. 5xx i 429 powodują ponowienie, inne 4xx (np. 401 przy złym kluczu) nie.
+
+Token FCM jest klasyczny (`onNewToken`). Google oznaczyło go jako przestarzały (firebase-messaging 25.1+)
+na rzecz `register()`/`onRegistered()` z identyfikatorem instalacji (FID), ale to wymaga zmian po
+stronie serwera. Klasyczny token działa z każdą biblioteką serwerową.
 
 ### Push, który ma wysłać bot (FCM HTTP v1)
 
@@ -172,37 +185,10 @@ nie wznawia jej po zabiciu procesu.
    jest zegarem od startu telefonu. Taki raport ma `"stale": true`.
 3. W przeciwnym razie raport `"status":"error"` z opisem timeoutu.
 
-Zbierane pola: `lat`, `lon`, `accuracy_m`, `altitude`, `speed`, `bearing`, `provider`,
-`timestamp` (czas pomiaru), `battery`, `request_id` z pusha i `device_id` (losowy UUID tej
-instalacji, nie IMEI ani ANDROID_ID).
-
 ## Krok 6: wysyłka HTTP
 
-`POST` na zapisany URL, `Content-Type: application/json`, `Authorization: Bearer <klucz>`,
-limit 15 s. Przekierowania są wyłączone, więc klucz nie trafi pod inny adres, a HTTPS nie
-zamieni się w HTTP.
-
-```json
-{"device_id":"7edac219-…","request_id":"abc123","lat":52.2296756,"lon":21.0122287,
- "accuracy_m":8.3,"altitude":112.1,"speed":0.0,"bearing":271.6,"provider":"fused",
- "timestamp":"2026-12-01T10:15:30.123Z","stale":false,"battery":87,"status":"ok",
- "sent_at":"2026-12-01T10:15:31.002Z"}
-```
-
-Błąd:
-
-```json
-{"device_id":"…","request_id":"abc123","lat":null,"lon":null,"accuracy_m":null,"altitude":null,
- "speed":null,"bearing":null,"provider":null,"timestamp":"2026-12-01T10:15:50.000Z",
- "stale":false,"battery":87,"status":"error","error":"lokalizacja (GPS) wyłączona w telefonie",
- "sent_at":"…"}
-```
-
-- Czasy są w ISO 8601 (UTC). `timestamp` to czas pomiaru (przy błędzie czas zdarzenia),
-  a `sent_at` to czas tej konkretnej wysyłki.
-- Raport wysłany z kolejki ma dodatkowo `"queued": true` i `"attempt": n`.
-- Bot powinien odpowiedzieć kodem 2xx. 5xx i 429 powodują ponowienie, inne 4xx (np. 401 przy
-  złym kluczu) nie.
+OkHttp, limit 15 s na całe zapytanie. Przekierowania są wyłączone, więc klucz nie trafi pod inny
+adres, a HTTPS nie zamieni się w HTTP. Format wiadomości opisuje sekcja „Kontrakt z serwerem bota”.
 
 ## Krok 7: obsługa błędów
 
@@ -217,8 +203,7 @@ Błąd:
 Kolejka (`UploadWorker`) czeka na sieć, ponawia z wykładniczym odstępem (30 s, 60 s, …), robi
 najwyżej **3 próby** i porzuca raport starszy niż **10 min**. Klucz nie jest zapisywany w kolejce,
 tylko czytany z zaszyfrowanych ustawień przy wysyłce. Przy braku internetu nie da się nic wysłać
-od razu: raport (także `"status":"error"`) wychodzi, gdy sieć wróci, z `queued` i
-późniejszym `sent_at`.
+od razu: raport (także `"status":"error"`) wychodzi, gdy sieć wróci.
 
 Dziennik na ekranie pokazuje 20 ostatnich zdarzeń. Te same wpisy są w
 `adb logcat -s GpsNaZadanie`.
@@ -235,7 +220,7 @@ cd gps-na-zadanie
 ```
 
 Testy JVM obejmują zasady pusha (klucz, polecenie, `request_id`), walidację HTTPS i adres
-`/register`, format JSON (ok i error), próg 5 min dla `lastLocation` i dziennik 20 zdarzeń.
+format trzech typów wiadomości i nagłówki (także na serwerze HTTPS), przycisk „Wyślij test”, próg 5 min dla `lastLocation` i dziennik 20 zdarzeń.
 CI: `.github/workflows/gps-na-zadanie.yml`.
 
 ### Odbiornik testowy

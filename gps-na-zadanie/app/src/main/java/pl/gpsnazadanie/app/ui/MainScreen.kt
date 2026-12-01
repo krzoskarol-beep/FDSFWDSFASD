@@ -29,7 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -41,9 +40,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,16 +59,15 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.firebase.FirebaseApp
-import com.google.firebase.messaging.FirebaseMessaging
-import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.launch
 import pl.gpsnazadanie.app.AppState
+import pl.gpsnazadanie.app.ConnectionTest
 import pl.gpsnazadanie.app.EventLog
 import pl.gpsnazadanie.app.LocationService
 import pl.gpsnazadanie.app.Origin
 import pl.gpsnazadanie.app.Permissions
 import pl.gpsnazadanie.app.Settings
-import pl.gpsnazadanie.app.UploadWorker
+import pl.gpsnazadanie.app.Registration
 import pl.gpsnazadanie.app.UrlRules
 import java.security.SecureRandom
 import java.time.Instant
@@ -253,22 +251,12 @@ private fun StatusRow(title: String, status: Status, note: String? = null) {
 @Composable
 private fun TokenCard() {
     val context = LocalContext.current
-    val firebaseReady = remember { FirebaseApp.getApps(context).isNotEmpty() }
+    val scope = rememberCoroutineScope()
+    val firebaseReady = remember { Registration.isFirebaseConfigured(context) }
     val token by AppState.fcmToken.collectAsStateWithLifecycle()
-    var refreshKey by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(refreshKey) {
+    LaunchedEffect(Unit) {
         if (AppState.fcmToken.value.isEmpty()) AppState.fcmToken.value = Settings.get(context).fcmToken
-        if (!firebaseReady) return@LaunchedEffect
-        try {
-            // Klasyczny token FCM (wyjaśnienie w PushService.onNewToken).
-            @Suppress("DEPRECATION")
-            val fresh = FirebaseMessaging.getInstance().token.await()
-            if (fresh != Settings.get(context).fcmToken) Settings.get(context).fcmToken = fresh
-            AppState.fcmToken.value = fresh
-        } catch (e: Exception) {
-            EventLog.add(context, "Nie udało się pobrać tokenu FCM: ${e.message}")
-        }
     }
 
     SectionCard("Token FCM") {
@@ -278,7 +266,7 @@ private fun TokenCard() {
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.testTag("firebase_missing"),
             )
-            Hint("Bez pliku app/google-services.json aplikacja nie odbiera pushy (przycisk testowy działa).")
+            Hint("Bez pliku app/google-services.json aplikacja nie odbiera pushy („Wyślij test” działa).")
         }
         SelectionContainer {
             Text(
@@ -291,11 +279,14 @@ private fun TokenCard() {
             Button(enabled = token.isNotEmpty(), onClick = { copyToClipboard(context, "Token FCM", token) }) {
                 Text("Kopiuj")
             }
-            OutlinedButton(enabled = firebaseReady, onClick = { refreshKey++ }) { Text("Odśwież") }
-            OutlinedButton(enabled = token.isNotEmpty(), onClick = { UploadWorker.enqueueRegister(context, token) }) {
+            OutlinedButton(enabled = firebaseReady, onClick = {
+                scope.launch { Registration.refreshAndRegister(context) }
+            }) { Text("Odśwież") }
+            OutlinedButton(enabled = token.isNotEmpty(), onClick = { Registration.enqueue(context, token) }) {
                 Text("Rejestruj")
             }
         }
+        Hint("Token jest wysyłany do bota (wiadomość register) przy starcie aplikacji i przy każdej zmianie.")
     }
 }
 
@@ -307,7 +298,6 @@ private fun SettingsCard() {
     val settings = remember { Settings.get(context) }
     var url by remember { mutableStateOf(settings.botUrl) }
     val secret = rememberTextFieldState(settings.secret)
-    var register by remember { mutableStateOf(settings.registerToken) }
     var showSecret by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val urlError = if (url.isEmpty()) null else UrlRules.validateBotUrl(url)
@@ -339,28 +329,21 @@ private fun SettingsCard() {
                 Text("Kopiuj")
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = register, onCheckedChange = { register = it })
-            Text("Wysyłaj token FCM na /register przy zmianie")
-        }
         Button(onClick = {
             val key = secret.text.toString()
             val error = UrlRules.validateBotUrl(url) ?: if (key.isBlank()) "Podaj klucz" else null
             if (error != null) {
                 message = error
             } else {
-                val changed = settings.botUrl != url.trim() || settings.secret != key.trim()
                 settings.botUrl = url
                 settings.secret = key
-                settings.registerToken = register
                 message = "Zapisano (zaszyfrowane)"
                 EventLog.add(context, "Zapisano ustawienia bota")
-                if (register && changed && settings.fcmToken.isNotEmpty()) {
-                    UploadWorker.enqueueRegister(context, settings.fcmToken)
-                }
+                Registration.enqueue(context, settings.fcmToken)
             }
         }) { Text("Zapisz") }
         message?.let { Hint(it) }
+        Hint("Wszystkie wiadomości (ack, location, register) idą na ten jeden adres.")
         Hint("device_id: ${settings.deviceId}")
     }
 }
@@ -370,20 +353,46 @@ private fun SettingsCard() {
 @Composable
 private fun TestCard(perms: PermState) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var sending by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+
     SectionCard("Test") {
         Button(
+            enabled = !sending,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                sending = true
+                result = null
+                scope.launch {
+                    result = ConnectionTest.send(context)
+                    sending = false
+                }
+            },
+        ) { Text(if (sending) "Wysyłam…" else "Wyślij test") }
+        result?.let {
+            Text(
+                it,
+                fontWeight = FontWeight.Bold,
+                color = if (it.startsWith("HTTP 2")) Status.OK.color else MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("test_result"),
+            )
+        }
+        Hint("Sprawdza połączenie z botem: wysyła ostatnią znaną pozycję ze \"stale\":true i pokazuje kod HTTP.")
+
+        OutlinedButton(
             enabled = perms.location,
             modifier = Modifier.fillMaxWidth(),
             onClick = {
                 val requestId = "test-" + System.currentTimeMillis()
                 if (!Settings.get(context).isConfigured) {
-                    EventLog.add(context, "Test: najpierw zapisz URL bota i klucz")
+                    EventLog.error(context, "Test: najpierw zapisz URL bota i klucz")
                 } else if (!LocationService.start(context, requestId, Origin.TEST)) {
-                    EventLog.add(context, "Test: nie udało się uruchomić usługi")
+                    EventLog.error(context, "Test: nie udało się uruchomić usługi")
                 }
             },
         ) { Text("Test – wyślij lokalizację teraz") }
-        Hint("Wynik pojawi się w dzienniku poniżej (zwykle w kilka sekund).")
+        Hint("Pełna ścieżka jak po pushu: pobiera GPS i wysyła raport. Wynik w dzienniku poniżej.")
     }
 }
 
@@ -406,7 +415,12 @@ private fun LogCard() {
                     fontSize = 12.sp,
                     modifier = Modifier.width(112.dp),
                 )
-                Text(e.text, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    e.text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (e.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    fontWeight = if (e.isError) FontWeight.Bold else FontWeight.Normal,
+                )
             }
         }
         if (entries.isNotEmpty()) TextButton(onClick = { EventLog.clear(context) }) { Text("Wyczyść") }

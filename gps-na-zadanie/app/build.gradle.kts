@@ -113,6 +113,9 @@ dependencies {
     // Prawdziwa implementacja org.json w testach JVM (w android.jar są tylko atrapy).
     testImplementation(libs.org.json)
     testImplementation(libs.robolectric)
+    // Serwer HTTPS do testów wysyłki (nagłówki, kody odpowiedzi)
+    testImplementation(libs.mockwebserver)
+    testImplementation(libs.okhttp.tls)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(platform(libs.compose.bom))

@@ -14,6 +14,11 @@ import java.util.UUID
  */
 class Settings private constructor(private val prefs: SharedPreferences) {
 
+    /**
+     * Jeden adres bota dla wszystkich wiadomości (ack, location, register), tylko HTTPS.
+     * Brak wartości domyślnej: użytkownik wpisuje go na ekranie.
+     */
+    // Przykład: https://api2.cursor.sh/automations/webhook/9c007b28-4f06-53d7-b70c-1694ea1fe99e
     var botUrl: String
         get() = prefs.getString(K_URL, "") ?: ""
         set(value) = prefs.edit { putString(K_URL, value.trim()) }
@@ -21,11 +26,6 @@ class Settings private constructor(private val prefs: SharedPreferences) {
     var secret: String
         get() = prefs.getString(K_SECRET, "") ?: ""
         set(value) = prefs.edit { putString(K_SECRET, value.trim()) }
-
-    /** Czy wysyłać token FCM na <serwer bota>/register przy każdej zmianie. */
-    var registerToken: Boolean
-        get() = prefs.getBoolean(K_REGISTER, false)
-        set(value) = prefs.edit { putBoolean(K_REGISTER, value) }
 
     var fcmToken: String
         get() = prefs.getString(K_TOKEN, "") ?: ""
@@ -48,7 +48,6 @@ class Settings private constructor(private val prefs: SharedPreferences) {
         private const val FILE = "secure_settings"
         private const val K_URL = "bot_url"
         private const val K_SECRET = "secret"
-        private const val K_REGISTER = "register_token"
         private const val K_TOKEN = "fcm_token"
         private const val K_DEVICE = "device_id"
 

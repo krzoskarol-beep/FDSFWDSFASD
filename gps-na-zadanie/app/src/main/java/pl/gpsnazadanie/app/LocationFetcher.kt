@@ -47,19 +47,23 @@ class LocationFetcher(context: Context) {
         }
         if (fresh != null) return Result.Fix(fresh, stale = false)
 
-        val last = try {
-            withTimeoutOrNull(LAST_TIMEOUT_MS) { client.lastLocation.await() }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null
-        }
+        val last = lastKnown()
         if (last != null && Freshness.isUsableLastLocation(ageMs(last))) {
             return Result.Fix(last, stale = true)
         }
         return Result.Failure(
             "timeout: brak pomiaru GPS w ${timeoutMs / 1000} s i brak pozycji młodszej niż 5 min",
         )
+    }
+
+    /** Ostatnia znana pozycja bez uruchamiania GPS (null, gdy jej nie ma). */
+    @SuppressLint("MissingPermission")
+    suspend fun lastKnown(): Location? = try {
+        withTimeoutOrNull(LAST_TIMEOUT_MS) { client.lastLocation.await() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     companion object {

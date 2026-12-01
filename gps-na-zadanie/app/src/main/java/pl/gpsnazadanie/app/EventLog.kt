@@ -17,7 +17,7 @@ object EventLog {
     private const val FILE = "event_log"
     private const val KEY = "entries"
 
-    data class Entry(val timeMs: Long, val text: String)
+    data class Entry(val timeMs: Long, val text: String, val isError: Boolean = false)
 
     private val state = MutableStateFlow<List<Entry>>(emptyList())
     val entries: StateFlow<List<Entry>> = state.asStateFlow()
@@ -33,11 +33,16 @@ object EventLog {
         }
     }
 
-    fun add(context: Context, text: String) {
-        Log.i(TAG, text) // widoczne też w: adb logcat -s GpsNaZadanie
+    fun add(context: Context, text: String) = append(context, text, isError = false)
+
+    /** Błąd: na ekranie wyróżniony kolorem. */
+    fun error(context: Context, text: String) = append(context, text, isError = true)
+
+    private fun append(context: Context, text: String, isError: Boolean) {
+        if (isError) Log.w(TAG, text) else Log.i(TAG, text) // też w: adb logcat -s GpsNaZadanie
         init(context)
         synchronized(this) {
-            val updated = prepend(state.value, Entry(System.currentTimeMillis(), text))
+            val updated = prepend(state.value, Entry(System.currentTimeMillis(), text, isError))
             prefs(context).edit { putString(KEY, encode(updated)) }
             state.value = updated
         }
@@ -59,17 +64,19 @@ object EventLog {
     internal fun prepend(list: List<Entry>, entry: Entry): List<Entry> =
         (listOf(entry) + list).take(MAX_ENTRIES)
 
-    /** Format zapisu: jedna linia na zdarzenie, „czas<TAB>tekst”. */
+    /** Format zapisu: jedna linia na zdarzenie, „czas<TAB>E|I<TAB>tekst”. */
     internal fun encode(list: List<Entry>): String =
-        list.joinToString("\n") { "${it.timeMs}\t" + it.text.replace('\n', ' ').replace('\t', ' ') }
+        list.joinToString("\n") {
+            "${it.timeMs}\t${if (it.isError) "E" else "I"}\t" + it.text.replace('\n', ' ').replace('\t', ' ')
+        }
 
     internal fun decode(raw: String): List<Entry> =
         raw.lineSequence()
             .mapNotNull { line ->
-                val tab = line.indexOf('\t')
-                if (tab <= 0) return@mapNotNull null
-                val time = line.substring(0, tab).toLongOrNull() ?: return@mapNotNull null
-                Entry(time, line.substring(tab + 1))
+                val parts = line.split('\t', limit = 3)
+                if (parts.size != 3 || parts[1] !in setOf("E", "I")) return@mapNotNull null
+                val time = parts[0].toLongOrNull() ?: return@mapNotNull null
+                Entry(time, parts[2], parts[1] == "E")
             }
             .take(MAX_ENTRIES)
             .toList()
