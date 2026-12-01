@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import pl.gpsnazadanie.app.BatteryTips
 import pl.gpsnazadanie.app.ItemState
 import pl.gpsnazadanie.app.PermissionSnapshot
 import pl.gpsnazadanie.app.SetupItem
@@ -96,6 +98,7 @@ internal fun SetupCard(
 
         Hint("Telefon")
         SetupRow(items.getValue(SetupStatus.BATTERY)) { requestIgnoreBatteryOptimizations(context) }
+        VendorTips()
         SetupRow(items.getValue(SetupStatus.GPS)) { openLocationSourceSettings(context) }
     }
 }
@@ -176,4 +179,23 @@ internal tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
+}
+
+/** Dodatkowe kroki u producentów, którzy usypiają aplikacje mimo wyłączonej optymalizacji. */
+@Composable
+private fun VendorTips() {
+    val context = LocalContext.current
+    Column(modifier = Modifier.testTag("vendor_tips")) {
+        BatteryTips.forManufacturer(Build.MANUFACTURER).forEach { tip ->
+            Text(
+                tip.maker + if (tip.forThisPhone) " (Twój telefon)" else "",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Hint(tip.text)
+        }
+        TextButton(onClick = { openUrl(context, BatteryTips.dontKillMyAppUrl(Build.MANUFACTURER)) }) {
+            Text("Inne telefony: dontkillmyapp.com")
+        }
+    }
 }

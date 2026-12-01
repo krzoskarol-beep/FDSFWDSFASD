@@ -135,9 +135,14 @@ Kolejność na ekranie (każdy krok odblokowuje następny):
    Android 11+ nie pokazuje tu okna, tylko od razu otwiera stronę ustawień lokalizacji aplikacji.
    Jeśli system nic nie pokaże (wcześniejsza odmowa), aplikacja otwiera jej ustawienia.
 3. **Powiadomienia** (Android 13+).
-4. **Optymalizacja baterii**: przycisk otwiera `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
-   Link prowadzi do <https://dontkillmyapp.com> (od razu na stronę producenta telefonu, jeśli
-   jest znany). Na Xiaomi, Huawei czy Samsungu to często warunek działania w tle.
+4. **Optymalizacja baterii**: status z `PowerManager.isIgnoringBatteryOptimizations`. „Napraw”
+   otwiera `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, a gdy telefon go nie obsługuje, ustawienia
+   aplikacji. Po powrocie z okna systemowego status zmienia się na OK bez restartu aplikacji.
+   Pod spodem są wskazówki dla nakładek producentów (wskazówka dla Twojego telefonu jest pierwsza):
+   - **Samsung**: Ustawienia → Bateria → Limity użycia w tle → „Aplikacje nigdy nieusypiane” → dodaj aplikację,
+   - **Xiaomi / Redmi / POCO**: Ustawienia → Aplikacje → Zarządzaj aplikacjami → GPS na żądanie:
+     „Autostart” włączony, „Oszczędzanie baterii” → „Bez ograniczeń”,
+   - inne telefony: <https://dontkillmyapp.com> (link prowadzi od razu na stronę producenta, jeśli jest).
 
 > Google Play ogranicza `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Przy instalacji z pliku APK
 > nie ma to znaczenia.
