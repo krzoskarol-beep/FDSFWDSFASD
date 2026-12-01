@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ekran rysuje Compose; motyw okna tylko ustawia tło przed startem. -->
+    <style name="Theme.GpsNaZadanie" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

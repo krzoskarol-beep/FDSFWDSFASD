@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- targetSdk 35 jest wymaganiem projektu (zachowanie Androida 15). compileSdk jest nowszy. -->
+    <issue id="OldTargetApi" severity="ignore" />
+</lint>

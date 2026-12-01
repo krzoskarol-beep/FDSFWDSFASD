@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GPS na żądanie</string>
+    <string name="channel_id" translatable="false">location_request</string>
+    <string name="channel_name">Pobieranie lokalizacji</string>
+    <string name="channel_desc">Krótkie powiadomienie, gdy bot poprosi o pozycję</string>
+    <string name="notif_fetching">Pobieram lokalizację…</string>
+    <string name="notif_fetching_text">Na prośbę bota. Zniknie po wysłaniu (maks. 30 s).</string>
+</resources>
