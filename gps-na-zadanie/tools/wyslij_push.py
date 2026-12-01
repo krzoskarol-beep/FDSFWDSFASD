@@ -143,7 +143,10 @@ def google_token_provider(sa_path: str) -> Callable[[], str]:
         from google.oauth2 import service_account
     except ImportError:
         raise ScriptError("Brak biblioteki google-auth: pip install google-auth requests") from None
-    creds = service_account.Credentials.from_service_account_file(sa_path, scopes=[FCM_SCOPE])
+    try:
+        creds = service_account.Credentials.from_service_account_file(sa_path, scopes=[FCM_SCOPE])
+    except Exception:  # np. uszkodzony klucz prywatny; bez szczegółów, żeby nie wypisać fragmentu klucza
+        raise ScriptError(f"Nie da się wczytać klucza z pliku konta usługi: {sa_path}") from None
 
     def provider() -> str:
         if not creds.valid:

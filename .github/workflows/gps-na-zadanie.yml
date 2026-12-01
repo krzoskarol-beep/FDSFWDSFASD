@@ -125,6 +125,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: google-auth (jak na serwerze bota)
+        run: python3 -m pip install --quiet google-auth requests
+
       - name: Testy wyslij_push.py i odbiornik.py (bez sieci, makieta FCM)
         run: python3 -m unittest discover -s tools -v
 
