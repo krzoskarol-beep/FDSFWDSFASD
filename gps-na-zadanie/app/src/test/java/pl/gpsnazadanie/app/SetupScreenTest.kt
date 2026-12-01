@@ -59,6 +59,12 @@ class SetupScreenTest {
             compose.onNodeWithTag("fix_background").performScrollTo().performClick()
             compose.onNodeWithTag("background_disclosure").assertIsDisplayed()
             compose.onNodeWithTag("disclosure_main").assertTextEquals(DISCLOSURE_MAIN)
+            // Elementy wymagane przez zasady Google Play (prominent disclosure): dane, kiedy, dokąd, jak cofnąć.
+            for (heading in listOf("Jakie dane", "Kiedy", "Dokąd", "Jak cofnąć zgodę")) {
+                compose.onNodeWithText(heading).performScrollTo().assertIsDisplayed()
+            }
+            compose.onNodeWithText("dokładna pozycja", substring = true).assertExists()
+            compose.onNodeWithText("wyłącznie na adres bota", substring = true).assertExists()
             compose.onNodeWithText("Przejdź do ustawień").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Nie teraz").performScrollTo().performClick()
             compose.onNodeWithTag("setup_summary").assertIsDisplayed()

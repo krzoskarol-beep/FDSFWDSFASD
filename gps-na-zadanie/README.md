@@ -262,10 +262,11 @@ python3 -m unittest discover -s tools -v                # skrypt bota i serwer (
 
 - **JVM/Robolectric**: zasady pusha, format trzech wiadomości i nagłówki (także na serwerze HTTPS),
   przycisk „Wyślij test”, kolejność ack → location, kolejka bez sieci, statusy konfiguracji
-  (OK / częściowo / brak), ekran wyjaśnienia, zmiana statusu baterii bez restartu, start
+  (OK / częściowo / brak), ekran wyjaśnienia (treść wymagana przez Google Play), zmiana statusu baterii bez restartu, start
   aplikacji z konfiguracją Firebase i bez niej.
 - **Skrypt bota**: ack + location, brak ack (3 pushe), ack bez location, nieważny token
-  (`UNREGISTERED`, `INVALID_ARGUMENT`), błąd zgłoszony przez telefon, niedokończone linie logu.
+  (`UNREGISTERED`, `INVALID_ARGUMENT`), błąd zgłoszony przez telefon, niedokończone linie logu,
+  błędy pliku konta usługi bez stack trace i bez wypisywania klucza, przykładowy serwer.
 - **Emulator** (CI: Android 14 i 15, obraz Google APIs): ekran wyłączony, pozycja z trybu mock
   Fused Location Provider, push podany do `PushHandler`. Test sprawdza, że na serwer HTTPS
   przychodzi najpierw ack, potem location z tą pozycją.
