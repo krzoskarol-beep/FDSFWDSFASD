@@ -139,6 +139,17 @@ jobs:
           working-directory: gps-na-zadanie
           script: ./gradlew connectedDebugAndroidTest
 
+      - name: Podsumowanie testów z emulatora
+        if: always()
+        run: |
+          # Liczba wykonanych testów w logu; zero oznacza, że testy się nie uruchomiły.
+          files=$(find app/build/outputs/androidTest-results -name '*.xml' 2>/dev/null)
+          [ -n "$files" ] || { echo "::error::Brak wyników testów z emulatora"; exit 1; }
+          grep -ho '<testsuite [^>]*' $files | grep -o 'tests="[0-9]*" failures="[0-9]*" errors="[0-9]*" skipped="[0-9]*"'
+          grep -ho '<testcase name="[^"]*" classname="[^"]*"' $files
+          total=$(grep -ho '<testsuite [^>]*' $files | grep -o 'tests="[0-9]*"' | grep -o '[0-9]*' | paste -sd+ | bc)
+          [ "${total:-0}" -gt 0 ] || { echo "::error::Na emulatorze wykonano 0 testów"; exit 1; }
+
       - name: Raporty z emulatora
         if: always()
         uses: actions/upload-artifact@v7
