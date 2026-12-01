@@ -350,6 +350,7 @@ Workflow `.github/workflows/gps-na-zadanie.yml`. Sekrety ustawia się w GitHubie
 | `GPSNZ_KEY_ALIAS` | alias klucza (`gpsnazadanie`). |
 
 Bez sekretów powstaje APK debug bez Firebase i bez podpisu, a log ma ostrzeżenie zamiast błędu.
+Podpis wymaga kompletu czterech sekretów `GPSNZ_KEY*`; przy niepełnym zestawie ostrzeżenie wymienia brakujące.
 Z sekretami artefaktem `GpsNaZadanie-release` jest podpisany APK release sprawdzony przez
 `apksigner verify`. Pliki odtworzone z sekretów są usuwane po buildzie, a ich zawartość nie trafia do logu.
 

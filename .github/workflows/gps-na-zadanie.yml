@@ -37,7 +37,12 @@ jobs:
     timeout-minutes: 30
     env:
       HAS_FIREBASE: ${{ secrets.GPSNZ_GOOGLE_SERVICES_JSON_BASE64 != '' }}
-      HAS_SIGNING: ${{ secrets.GPSNZ_KEYSTORE_BASE64 != '' }}
+      # Podpis tylko przy komplecie czterech sekretów; niepełny zestaw = ostrzeżenie, nie czerwony build.
+      HAS_SIGNING: ${{ secrets.GPSNZ_KEYSTORE_BASE64 != '' && secrets.GPSNZ_KEYSTORE_PASSWORD != '' && secrets.GPSNZ_KEY_PASSWORD != '' && secrets.GPSNZ_KEY_ALIAS != '' }}
+      HAS_KEYSTORE: ${{ secrets.GPSNZ_KEYSTORE_BASE64 != '' }}
+      HAS_KEYSTORE_PASSWORD: ${{ secrets.GPSNZ_KEYSTORE_PASSWORD != '' }}
+      HAS_KEY_PASSWORD: ${{ secrets.GPSNZ_KEY_PASSWORD != '' }}
+      HAS_KEY_ALIAS: ${{ secrets.GPSNZ_KEY_ALIAS != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -54,7 +59,12 @@ jobs:
             echo "::warning::Brak GPSNZ_GOOGLE_SERVICES_JSON_BASE64 — build debug bez Firebase."
           fi
           if [ "$HAS_SIGNING" != "true" ]; then
-            echo "::warning::Brak sekretów podpisu GPSNZ_KEYSTORE_BASE64 / GPSNZ_KEYSTORE_PASSWORD / GPSNZ_KEY_PASSWORD / GPSNZ_KEY_ALIAS — bez podpisanego APK release."
+            missing=""
+            [ "$HAS_KEYSTORE" = "true" ] || missing="$missing GPSNZ_KEYSTORE_BASE64"
+            [ "$HAS_KEYSTORE_PASSWORD" = "true" ] || missing="$missing GPSNZ_KEYSTORE_PASSWORD"
+            [ "$HAS_KEY_PASSWORD" = "true" ] || missing="$missing GPSNZ_KEY_PASSWORD"
+            [ "$HAS_KEY_ALIAS" = "true" ] || missing="$missing GPSNZ_KEY_ALIAS"
+            echo "::warning::Brak sekretów podpisu:$missing — powstaje tylko APK debug, bez podpisanego release."
           fi
 
       - name: Konfiguracja Firebase z sekretów
