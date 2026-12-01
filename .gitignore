@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 data/
 logs/
+
+# Klucz konta usługi Firebase (GPS na żądanie) — tylko na serwerze bota
+*-sa.json
+firebase-sa*.json

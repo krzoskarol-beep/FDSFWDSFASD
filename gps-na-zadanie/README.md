@@ -143,9 +143,51 @@ Kolejność na ekranie (każdy krok odblokowuje następny):
    - **Xiaomi / Redmi / POCO**: Ustawienia → Aplikacje → Zarządzaj aplikacjami → GPS na żądanie:
      „Autostart” włączony, „Oszczędzanie baterii” → „Bez ograniczeń”,
    - inne telefony: <https://dontkillmyapp.com> (link prowadzi od razu na stronę producenta, jeśli jest).
+   Zbiorczy status **częściowo** wymienia dokładnie brakujące zgody. Wskazówki producenta
+   nie wchodzą do tego statusu, bo system ich nie zgłasza.
 
-> Google Play ogranicza `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Przy instalacji z pliku APK
-> nie ma to znaczenia.
+## Konto serwisowe
+
+Wysyłka pushy przez bota używa klucza konta usługi, nie pliku z telefonu.
+
+1. Firebase Console → **Ustawienia projektu** → **Konta usługi** → **Wygeneruj nowy klucz prywatny**.
+2. Plik trzymaj tylko na serwerze bota, na przykład `/workspace/bazy/lokalizacja/firebase-sa.json`, z uprawnieniami `600` (`chmod 600`).
+3. Nie wkładaj go do repozytorium ani na telefon. `.gitignore` ma `*-sa.json` i `firebase-sa*.json`.
+
+`tools/wyslij_push.py` czyta ścieżkę z `--sa` albo ze zmiennej `GOOGLE_APPLICATION_CREDENTIALS`.
+Token OAuth bierze przez google-auth, zakres `https://www.googleapis.com/auth/firebase.messaging`, a `project_id` z pliku.
+Wysyła przez FCM HTTP v1 z priorytetem high (treść pusha jest w kontrakcie wyżej). Brak pliku kończy się czytelnym komunikatem, bez zrzutu stosu. Skrypt nie wypisuje klucza prywatnego ani tokenu OAuth.
+
+Po wysłaniu czyta log serwera (`--log`, domyślnie `/workspace/bazy/lokalizacja/pozycje.jsonl`, jedna linia JSON na wiadomość). Token FCM bierze z `--token` albo z `/workspace/bazy/lokalizacja/fcm_token.json`.
+
+- do 20 s czeka na `ack` z tym `request_id`; gdy go nie ma, ponawia push (maks. 2 razy), a potem wypisuje „push nie dotarł do telefonu”,
+- po `ack` czeka do 60 s na `location`; gdy nie przyjdzie: „telefon odebrał push, ale nie wysłał pozycji”,
+- odpowiedź FCM `UNREGISTERED` lub `INVALID_ARGUMENT`: „token nieważny – otwórz aplikację”.
+
+```bash
+pip install google-auth requests
+python3 tools/wyslij_push.py --sa /workspace/bazy/lokalizacja/firebase-sa.json --secret '<KLUCZ>'
+python3 tools/test_wyslij_push.py
+```
+
+## Sekrety CI
+
+| Sekret | Znaczenie |
+|---|---|
+| `GPSNZ_GOOGLE_SERVICES_JSON_BASE64` | `google-services.json` zakodowany base64 (`base64 -w0`). CI odtwarza go do `app/`. |
+| `GPSNZ_KEYSTORE_BASE64` | plik `.jks` zakodowany base64, do podpisu release. |
+| `GPSNZ_KEYSTORE_PASSWORD` | hasło do pliku keystore. |
+| `GPSNZ_KEY_PASSWORD` | hasło do klucza w keystore. |
+| `GPSNZ_KEY_ALIAS` | alias klucza (`gpsnazadanie`). |
+
+Wszystkie są opcjonalne. Brak sekretów oznacza build debug bez Firebase i bez podpisu oraz ostrzeżenie w logu, nie błąd. Gdy sekrety są, artefaktem jest podpisany APK release sprawdzony przez `apksigner verify`. Pliki odtworzone z sekretów są usuwane po buildzie i ich zawartość nie jest wypisywana. Lokalny `keystore.properties` jest opisany przy podpisie release.
+
+## Publikacja w Sklepie Play
+
+- `ACCESS_BACKGROUND_LOCATION` wymaga deklaracji w Play Console (**Treść aplikacji → Uprawnienia do lokalizacji**). Główna funkcja to „lokalizacja na żądanie właściciela, bez ciągłego śledzenia”. Do deklaracji dołącza się film z ujawnieniem zgody.
+- Przed prośbą o lokalizację w tle aplikacja pokazuje osobny ekran wyjaśnienia. Jest nim ekran „Dostęp do lokalizacji w tle”: jakie dane, że tylko na żądanie, że także przy zamkniętej aplikacji, i że pozycja idzie na serwer właściciela. Przycisk „Przejdź do ustawień” jest zgodą.
+- Formularz bezpieczeństwa danych musi uwzględniać dokładną lokalizację wysyłaną na serwer właściciela.
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` może zostać odrzucone w recenzji. Przy instalacji z pliku APK tych wymogów nie ma.
 
 ## Krok 4: odbiór pusha w tle, czyli dlaczego usługa pierwszoplanowa
 
@@ -235,7 +277,7 @@ python3 tools/odbiornik.py --secret '<KLUCZ>'           # nasłuch na 127.0.0.1:
 cloudflared tunnel --url http://localhost:8080          # albo: ngrok http 8080
 ```
 
-W aplikacji wpisz URL `https://<adres-tunelu>/location` i ten sam klucz, potem „Zapisz”.
+W aplikacji wpisz sam URL `https://<adres-tunelu>` (bez doklejania ścieżki) i ten sam klucz, potem „Zapisz”.
 
 ### Przycisk testowy
 
@@ -245,13 +287,8 @@ Test działa bez Firebase. Wymaga tylko kroku 1 uprawnień.
 
 ### Push z wyłączonym ekranem
 
-```bash
-pip install google-auth requests
-python3 tools/wyslij_push.py --sa konto-uslugi.json --token '<TOKEN>' --secret '<KLUCZ>'
-```
-
-Zablokuj telefon, odczekaj minutę i wyślij push. Powinno mignąć powiadomienie, a odbiornik
-dostanie raport z tym samym `request_id`.
+Zablokuj telefon, odczekaj minutę i wyślij push skryptem z sekcji „Konto serwisowe”.
+Powinno mignąć powiadomienie, a w logu serwera pojawi się `ack`, potem `location` z tym samym `request_id`.
 
 ### Tryb Doze (telefon na USB, włączone debugowanie)
 
@@ -259,7 +296,7 @@ dostanie raport z tym samym `request_id`.
 adb shell dumpsys battery unplug                # udawaj odłączoną ładowarkę
 adb shell dumpsys deviceidle force-idle         # wymuś głęboki Doze
 adb shell dumpsys deviceidle get deep           # powinno być: IDLE
-python3 tools/wyslij_push.py --sa … --token … --secret …
+# potem tools/wyslij_push.py, jak w sekcji „Konto serwisowe”
 adb logcat -s GpsNaZadanie                      # „Push get_location (priorytet high)”, „Wysłano…”
 adb shell dumpsys deviceidle unforce
 adb shell dumpsys battery reset
@@ -301,8 +338,8 @@ $ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs app/build/output
 ```
 
 Wynik: `app/build/outputs/apk/release/app-release.apk`. W Android Studio to samo robi
-*Build → Generate Signed App Bundle or APK… → APK*. W CI ustaw sekrety `GPSNZ_*` (opis na
-górze workflow), a podpisany APK pojawi się jako artefakt.
+*Build → Generate Signed App Bundle or APK… → APK*. W CI sekrety z tabeli „Sekrety CI”
+dają podpisany APK jako artefakt.
 
 ### Instalacja z pliku
 
