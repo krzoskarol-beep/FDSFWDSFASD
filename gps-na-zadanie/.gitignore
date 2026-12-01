@@ -1,0 +1,18 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+
+# Klucz podpisu: nigdy do repozytorium
+keystore.properties
+*.jks
+*.keystore
+screenshots/
+
+# Plik z konsoli Firebase: każdy ma własny (dodaj go lokalnie do app/)
+app/google-services.json
+
+# Klucz konta usługi Firebase: tylko na serwerze bota, nigdy w repozytorium
+*-sa.json
+firebase-sa*.json

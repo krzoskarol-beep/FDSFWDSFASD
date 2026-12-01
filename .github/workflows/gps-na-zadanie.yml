@@ -1,0 +1,205 @@
+# Buduje i testuje aplikację Android „GPS na żądanie” (katalog gps-na-zadanie/).
+#
+# Sekrety (Settings → Secrets and variables → Actions) są opcjonalne.
+# Brak sekretów oznacza build debug bez Firebase i bez podpisu oraz ostrzeżenie w logu.
+# Gdy sekrety są, powstaje podpisany APK release. Zawartość sekretów nie trafia do logu.
+#   GPSNZ_GOOGLE_SERVICES_JSON_BASE64 – app/google-services.json w base64
+#   GPSNZ_KEYSTORE_BASE64             – plik .jks w base64
+#   GPSNZ_KEYSTORE_PASSWORD, GPSNZ_KEY_PASSWORD, GPSNZ_KEY_ALIAS
+name: Android – GPS na żądanie
+
+on:
+  push:
+    paths:
+      - "gps-na-zadanie/**"
+      - ".github/workflows/gps-na-zadanie.yml"
+  pull_request:
+    paths:
+      - "gps-na-zadanie/**"
+      - ".github/workflows/gps-na-zadanie.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: gps-na-zadanie-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: gps-na-zadanie
+
+jobs:
+  build:
+    name: Testy, lint i APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_FIREBASE: ${{ secrets.GPSNZ_GOOGLE_SERVICES_JSON_BASE64 != '' }}
+      # Podpis tylko przy komplecie czterech sekretów; niepełny zestaw = ostrzeżenie, nie czerwony build.
+      HAS_SIGNING: ${{ secrets.GPSNZ_KEYSTORE_BASE64 != '' && secrets.GPSNZ_KEYSTORE_PASSWORD != '' && secrets.GPSNZ_KEY_PASSWORD != '' && secrets.GPSNZ_KEY_ALIAS != '' }}
+      HAS_KEYSTORE: ${{ secrets.GPSNZ_KEYSTORE_BASE64 != '' }}
+      HAS_KEYSTORE_PASSWORD: ${{ secrets.GPSNZ_KEYSTORE_PASSWORD != '' }}
+      HAS_KEY_PASSWORD: ${{ secrets.GPSNZ_KEY_PASSWORD != '' }}
+      HAS_KEY_ALIAS: ${{ secrets.GPSNZ_KEY_ALIAS != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Ostrzeżenie, gdy brak sekretów
+        run: |
+          if [ "$HAS_FIREBASE" != "true" ]; then
+            echo "::warning::Brak GPSNZ_GOOGLE_SERVICES_JSON_BASE64 — build debug bez Firebase."
+          fi
+          if [ "$HAS_SIGNING" != "true" ]; then
+            missing=""
+            [ "$HAS_KEYSTORE" = "true" ] || missing="$missing GPSNZ_KEYSTORE_BASE64"
+            [ "$HAS_KEYSTORE_PASSWORD" = "true" ] || missing="$missing GPSNZ_KEYSTORE_PASSWORD"
+            [ "$HAS_KEY_PASSWORD" = "true" ] || missing="$missing GPSNZ_KEY_PASSWORD"
+            [ "$HAS_KEY_ALIAS" = "true" ] || missing="$missing GPSNZ_KEY_ALIAS"
+            echo "::warning::Brak sekretów podpisu:$missing — powstaje tylko APK debug, bez podpisanego release."
+          fi
+
+      - name: Konfiguracja Firebase z sekretów
+        if: env.HAS_FIREBASE == 'true'
+        env:
+          GS_BASE64: ${{ secrets.GPSNZ_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          python3 -c 'import os,base64,pathlib; pathlib.Path("app/google-services.json").write_bytes(base64.b64decode(os.environ["GS_BASE64"]))'
+          echo "Zapisano app/google-services.json (zawartość nie jest logowana)."
+
+      - name: Testy jednostkowe, lint, APK debug
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+
+      - name: Klucz podpisu z sekretów
+        if: env.HAS_SIGNING == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.GPSNZ_KEYSTORE_BASE64 }}
+          JKS: ${{ runner.temp }}/release.jks
+        run: |
+          python3 -c 'import os,base64,pathlib; pathlib.Path(os.environ["JKS"]).write_bytes(base64.b64decode(os.environ["KEYSTORE_BASE64"]))'
+          echo "Zapisano plik klucza poza repozytorium (zawartość nie jest logowana)."
+
+      - name: APK release (podpisany)
+        if: env.HAS_SIGNING == 'true'
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.GPSNZ_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.GPSNZ_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.GPSNZ_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease
+          BT="$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify app/build/outputs/apk/release/app-release.apk
+          echo "apksigner verify: podpis poprawny"
+
+      - name: Usuń klucz i konfigurację Firebase
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" app/google-services.json
+
+      - name: APK release (do instalacji)
+        if: env.HAS_SIGNING == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: GpsNaZadanie-release
+          path: gps-na-zadanie/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: APK debug (do testów)
+        uses: actions/upload-artifact@v7
+        with:
+          name: GpsNaZadanie-debug
+          path: gps-na-zadanie/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Raporty testów i lintu
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: raporty-gps-na-zadanie
+          path: |
+            gps-na-zadanie/app/build/reports/
+            gps-na-zadanie/app/build/test-results/
+          if-no-files-found: ignore
+
+  bot:
+    name: Skrypty bota (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: google-auth (jak na serwerze bota)
+        run: python3 -m pip install --quiet google-auth requests
+
+      - name: Testy wyslij_push.py i odbiornik.py (bez sieci, makieta FCM)
+        run: python3 -m unittest discover -s tools -v
+
+  emulator:
+    name: Emulator Android ${{ matrix.api-level }} (zablokowany ekran)
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [34, 35]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Włącz KVM (przyspieszenie emulatora)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Zbuduj aplikację i testy
+        run: ./gradlew assembleDebug assembleDebugAndroidTest
+
+      - name: Testy na emulatorze (Google APIs, z Google Play Services)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          working-directory: gps-na-zadanie
+          script: ./gradlew connectedDebugAndroidTest
+
+      - name: Podsumowanie testów z emulatora
+        if: always()
+        run: |
+          # Nazwy plików mają spacje, a AGP rozbija atrybuty <testsuite> na wiele linii.
+          # Liczymy znaczniki <testcase>, nie atrybut tests=.
+          results=$(find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} + 2>/dev/null || true)
+          [ -n "$results" ] || { echo "::error::Brak wyników testów z emulatora"; exit 1; }
+          total=$(echo "$results" | grep -o '<testcase' | wc -l | tr -d ' ')
+          failures=$(echo "$results" | grep -o '<failure[ >]' | wc -l | tr -d ' ')
+          errors=$(echo "$results" | grep -o '<error[ >]' | wc -l | tr -d ' ')
+          echo "testcase=${total:-0} failure=${failures:-0} error=${errors:-0}"
+          echo "$results" | grep -o '<testcase[^>]*name="[^"]*"' || true
+          [ "${total:-0}" -gt 0 ] || { echo "::error::Na emulatorze wykonano 0 testów"; exit 1; }
+          [ "${failures:-0}" -eq 0 ] && [ "${errors:-0}" -eq 0 ] || { echo "::error::Testy na emulatorze mają błędy"; exit 1; }
+
+      - name: Raporty z emulatora
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: raporty-emulator-api${{ matrix.api-level }}
+          path: |
+            gps-na-zadanie/app/build/reports/androidTests/
+            gps-na-zadanie/app/build/outputs/androidTest-results/
+          if-no-files-found: ignore
