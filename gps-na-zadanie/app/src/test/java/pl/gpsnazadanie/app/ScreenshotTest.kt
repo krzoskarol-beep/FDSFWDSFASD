@@ -7,8 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
-import org.junit.After
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -23,20 +21,10 @@ import java.io.File
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "pl-rPL-w411dp-h2400dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "pl-rPL-w411dp-h2400dp-xxhdpi", application = TestApp::class)
 class ScreenshotTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
-
-    @Before
-    fun setUp() {
-        // W Robolectric nie ma Android Keystore: zwykłe SharedPreferences zamiast szyfrowanych.
-        Settings.prefsFactory = { it.getSharedPreferences("test_settings", Context.MODE_PRIVATE) }
-        Settings.resetForTests()
-    }
-
-    @After
-    fun tearDown() = Settings.resetForTests()
 
     private fun shoot(name: String) {
         ActivityScenario.launch(MainActivity::class.java).use { s ->

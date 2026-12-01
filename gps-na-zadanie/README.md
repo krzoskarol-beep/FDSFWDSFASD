@@ -55,28 +55,23 @@ Otwieranie w Android Studio: *File → Open* → katalog `gps-na-zadanie`.
 > działa i jest jedynym gotowym rozwiązaniem w AndroidX. Kopia zapasowa jest wyłączona
 > (`allowBackup=false`), bo przywrócony plik nie pasowałby do klucza z Keystore.
 
-## Krok 2: Firebase (plan Spark, za darmo)
+## Konfiguracja Firebase
 
-1. Wejdź na <https://console.firebase.google.com> i zaloguj się kontem Google.
-2. **Utwórz projekt** (*Create a project*), np. o nazwie `GpsNaZadanie`. Google Analytics nie
-   jest potrzebne, możesz je wyłączyć. Nowy projekt ma plan **Spark**, a FCM jest w nim darmowe.
-   Nie podawaj karty płatniczej.
-3. Na stronie projektu kliknij ikonę **Android** (*Dodaj aplikację*):
-   - nazwa pakietu: **`pl.gpsnazadanie.app`** (musi być identyczna z `applicationId` w
-     `app/build.gradle.kts`, wielkość liter ma znaczenie),
-   - pseudonim: dowolny, a SHA-1 możesz pominąć, bo FCM go nie wymaga,
-   - kliknij **Zarejestruj aplikację**.
-4. Pobierz **`google-services.json`** i zapisz go jako `gps-na-zadanie/app/google-services.json`.
-   Plik jest w `.gitignore`. Kolejne kroki kreatora („dodaj SDK”) pomiń, bo projekt już je ma:
-   - wtyczka `com.google.gms.google-services` jest w `gradle/libs.versions.toml` i w głównym
-     `build.gradle.kts`,
-   - `app/build.gradle.kts` włącza ją tylko wtedy, gdy plik istnieje. Bez niego aplikacja się
-     buduje, ale nie odbiera pushy, a ekran pokazuje czerwone ostrzeżenie.
-5. Dla bota: **Ustawienia projektu → Konta usługi → Wygeneruj nowy klucz prywatny**. Plik JSON
-   trzymaj tylko na serwerze bota. Daje pełny dostęp do wysyłki pushy w Twoim projekcie.
-   W **Ustawieniach projektu → Cloud Messaging** sprawdź, czy *Firebase Cloud Messaging API (V1)*
-   jest włączone (w nowych projektach jest domyślnie).
-6. Przebuduj i zainstaluj aplikację. Token FCM pojawi się na ekranie.
+Pushe docierają przez Firebase Cloud Messaging (FCM). Aplikacja potrzebuje pliku
+`app/google-services.json` z Twojego projektu Firebase. Plik jest w `.gitignore` i nie trafia do repo.
+
+1. Wejdź na <https://console.firebase.google.com> i kliknij **Utwórz projekt** (np. `GpsNaZadanie`).
+   Google Analytics nie jest potrzebne. Nowy projekt ma darmowy plan **Spark**, a FCM jest w nim bezpłatne.
+2. Na stronie projektu kliknij ikonę **Android** (*Dodaj aplikację*). Jako nazwę pakietu wpisz
+   dokładnie `applicationId` z `app/build.gradle.kts`: **`pl.gpsnazadanie.app`**. Pseudonim jest
+   dowolny, a SHA-1 można pominąć. Kliknij **Zarejestruj aplikację**.
+3. Pobierz **`google-services.json`** i zapisz jako `gps-na-zadanie/app/google-services.json`.
+   Kolejne kroki kreatora („dodaj SDK”) pomiń, bo projekt już je ma.
+4. Przebuduj aplikację. Na ekranie pojawi się token FCM.
+
+Wtyczka `com.google.gms.google-services` jest włączana w `app/build.gradle.kts` tylko wtedy, gdy plik
+istnieje. Bez niego aplikacja buduje się i działa (przycisk testowy wysyła raporty), ale nie odbiera
+pushy, a ekran pokazuje **„Brak konfiguracji Firebase – zobacz README”**.
 
 ### PushService
 

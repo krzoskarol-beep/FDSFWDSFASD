@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.input.TextObfuscationMode
@@ -273,10 +274,11 @@ private fun TokenCard() {
     SectionCard("Token FCM") {
         if (!firebaseReady) {
             Text(
-                "Brak konfiguracji Firebase (app/google-services.json). Aplikacja nie odbierze pushy — " +
-                    "zobacz README, krok 2.",
+                "Brak konfiguracji Firebase – zobacz README",
                 color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("firebase_missing"),
             )
+            Hint("Bez pliku app/google-services.json aplikacja nie odbiera pushy (przycisk testowy działa).")
         }
         SelectionContainer {
             Text(
