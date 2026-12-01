@@ -61,6 +61,12 @@ object BotClient {
             .post(body.toString().toByteArray(Charsets.UTF_8).toRequestBody(JSON))
             .build()
 
+    /**
+     * Pełny adres, na który faktycznie idzie POST (do dziennika; nie zawiera klucza).
+     * To ten sam obiekt, którego używa [post], więc dziennik pokazuje dokładnie wysłany adres.
+     */
+    fun targetUrl(url: String): String = UrlRules.parse(url)?.toString() ?: url.trim()
+
     suspend fun post(url: String, secret: String, body: JSONObject): SendResult {
         val httpUrl = UrlRules.parse(url)
             ?: return SendResult.ConfigError(UrlRules.validateBotUrl(url) ?: "zły URL")

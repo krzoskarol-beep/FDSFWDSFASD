@@ -41,14 +41,14 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
         return when (val r = BotClient.post(settings.botUrl, settings.secret, body)) {
             is BotClient.SendResult.Ok -> {
-                EventLog.add(ctx, "Kolejka: wysłano $label (próba $attempt, HTTP ${r.code})")
+                EventLog.add(ctx, "Kolejka: wysłano $label (próba $attempt) POST ${BotClient.targetUrl(settings.botUrl)} → HTTP ${r.code}")
                 Result.success()
             }
             is BotClient.SendResult.HttpError ->
                 if (r.retryable) {
                     retryOrGiveUp(label, attempt, policy, BotClient.describe(r))
                 } else {
-                    EventLog.error(ctx, "Kolejka: bot odrzucił $label: ${BotClient.describe(r)}")
+                    EventLog.error(ctx, "Kolejka: bot odrzucił $label: POST ${BotClient.targetUrl(settings.botUrl)} → ${BotClient.describe(r)}")
                     Result.failure()
                 }
             is BotClient.SendResult.NetworkError -> retryOrGiveUp(label, attempt, policy, r.message)
@@ -69,8 +69,8 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         }
 
     companion object {
-        private const val KEY_BODY = "body"
-        private const val KEY_CREATED = "created_at"
+        internal const val KEY_BODY = "body"
+        internal const val KEY_CREATED = "created_at"
 
         /**
          * Dodaje wiadomość do kolejki. Rejestracja jest unikalna (nowsza zastępuje starszą),

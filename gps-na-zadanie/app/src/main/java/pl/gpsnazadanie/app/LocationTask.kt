@@ -87,17 +87,18 @@ class LocationTask(private val context: Context) {
                     EventLog.error(context, "$label: nie zdążono wysłać — w kolejce")
                     UploadWorker.enqueue(context, body)
                 }
-                is BotClient.SendResult.Ok -> EventLog.add(context, "$label: wysłano ✓ (HTTP ${result.code})")
+                is BotClient.SendResult.Ok ->
+                    EventLog.add(context, "$label: wysłano ✓ POST ${BotClient.targetUrl(settings.botUrl)} → HTTP ${result.code}")
                 is BotClient.SendResult.NetworkError -> {
                     EventLog.error(context, "$label: ${BotClient.describe(result)} — w kolejce")
                     UploadWorker.enqueue(context, body)
                 }
                 is BotClient.SendResult.HttpError ->
                     if (result.retryable) {
-                        EventLog.error(context, "$label: ${BotClient.describe(result)} — w kolejce")
+                        EventLog.error(context, "$label: POST ${BotClient.targetUrl(settings.botUrl)} → ${BotClient.describe(result)} — w kolejce")
                         UploadWorker.enqueue(context, body)
                     } else {
-                        EventLog.error(context, "$label: ${BotClient.describe(result)}")
+                        EventLog.error(context, "$label: POST ${BotClient.targetUrl(settings.botUrl)} → ${BotClient.describe(result)}")
                     }
                 is BotClient.SendResult.ConfigError -> EventLog.error(context, "$label: ${BotClient.describe(result)}")
             }

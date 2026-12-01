@@ -45,7 +45,8 @@ class SendTestButtonTest {
             .sslSocketFactory(trust.sslSocketFactory(), trust.trustManager)
             .build()
         Settings.get(context).apply {
-            botUrl = server.url("/hook").toString().replace("127.0.0.1", "localhost")
+            // Zapis jak z ekranu: spacje i końcowy „/” są obcinane.
+            botUrl = "  " + server.url("/hook/").toString().replace("127.0.0.1", "localhost") + "  "
             secret = "sekret-testowy"
         }
     }
@@ -60,7 +61,7 @@ class SendTestButtonTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.onNodeWithText("Wyślij test").performScrollTo().performClick()
             compose.waitUntil(10_000) {
-                compose.onAllNodes(hasTestTag("test_result") and hasText(expected)).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(hasTestTag("test_result") and hasText(expected, substring = true)).fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("test_result").performScrollTo()
         }
@@ -72,7 +73,11 @@ class SendTestButtonTest {
         clickAndWaitFor("HTTP 200 – OK")
 
         val recorded = server.takeRequest()
+        assertEquals("/hook", recorded.url.encodedPath) // dokładnie zapisany URL, nic nie dopisane
         assertEquals("Bearer sekret-testowy", recorded.headers["Authorization"])
+        // Dziennik pokazuje pełny adres POST (bez klucza).
+        val saved = Settings.get(context).botUrl
+        assertEquals(true, EventLog.entries.value.any { it.text.contains("POST $saved") && !it.text.contains("sekret-testowy") })
         val json = JSONObject(recorded.body!!.utf8())
         assertEquals("location", json.getString("type"))
         assertEquals(true, json.getBoolean("stale"))

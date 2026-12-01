@@ -177,6 +177,7 @@ private fun SettingsCard() {
                 message = error
             } else {
                 settings.botUrl = url
+                url = settings.botUrl // pokaż postać zapisaną (bez spacji i końcowego „/”)
                 settings.secret = key
                 message = "Zapisano (zaszyfrowane)"
                 EventLog.add(context, "Zapisano ustawienia bota")
@@ -184,7 +185,7 @@ private fun SettingsCard() {
             }
         }) { Text("Zapisz") }
         message?.let { Hint(it) }
-        Hint("Wszystkie wiadomości (ack, location, register) idą na ten jeden adres.")
+        Hint("Wszystkie wiadomości (ack, location, register) idą dokładnie na ten adres, bez dopisywania ścieżek ani końcowego „/”.")
         Hint("device_id: ${settings.deviceId}")
     }
 }

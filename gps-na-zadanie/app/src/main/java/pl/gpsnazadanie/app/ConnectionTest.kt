@@ -24,11 +24,11 @@ object ConnectionTest {
             ).copy(stale = true)
         }
         val result = BotClient.post(settings.botUrl, settings.secret, report.toJson())
-        val text = BotClient.describe(result)
+        val text = BotClient.describe(result) + "\nPOST " + BotClient.targetUrl(settings.botUrl)
         if (result is BotClient.SendResult.Ok) {
-            EventLog.add(context, "Wyślij test [$requestId]: $text")
+            EventLog.add(context, "Wyślij test [$requestId]: ${text.replace('\n', ' ')}")
         } else {
-            EventLog.error(context, "Wyślij test [$requestId]: $text")
+            EventLog.error(context, "Wyślij test [$requestId]: ${text.replace('\n', ' ')}")
         }
         return text
     }

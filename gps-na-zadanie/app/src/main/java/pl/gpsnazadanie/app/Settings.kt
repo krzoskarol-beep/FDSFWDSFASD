@@ -20,8 +20,9 @@ class Settings private constructor(private val prefs: SharedPreferences) {
      */
     // Przykład: https://api2.cursor.sh/automations/webhook/9c007b28-4f06-53d7-b70c-1694ea1fe99e
     var botUrl: String
-        get() = prefs.getString(K_URL, "") ?: ""
-        set(value) = prefs.edit { putString(K_URL, value.trim()) }
+        // normalize także przy odczycie: adres zapisany wcześniej z końcowym „/” działa bez ponownego zapisu
+        get() = UrlRules.normalize(prefs.getString(K_URL, "") ?: "")
+        set(value) = prefs.edit { putString(K_URL, UrlRules.normalize(value)) }
 
     var secret: String
         get() = prefs.getString(K_SECRET, "") ?: ""

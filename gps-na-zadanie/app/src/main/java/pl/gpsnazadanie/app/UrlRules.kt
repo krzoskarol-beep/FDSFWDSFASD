@@ -3,8 +3,18 @@ package pl.gpsnazadanie.app
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** Sprawdzanie adresu bota. Dozwolony jest wyłącznie HTTPS; adres jest używany bez zmian. */
+/**
+ * Adres bota. Dozwolony jest wyłącznie HTTPS. Wiadomości idą DOKŁADNIE na zapisany adres:
+ * aplikacja niczego do niego nie dopisuje (ani ścieżek, ani końcowego „/”).
+ */
 object UrlRules {
+
+    /** Postać zapisywana w ustawieniach: bez spacji na brzegach i bez końcowych „/”. */
+    fun normalize(raw: String): String {
+        var url = raw.trim()
+        while (url.endsWith("/") && !url.endsWith("://")) url = url.dropLast(1)
+        return url
+    }
 
     /** Zwraca opis błędu albo null, gdy adres jest poprawny. */
     fun validateBotUrl(raw: String): String? {
@@ -17,5 +27,5 @@ object UrlRules {
     }
 
     fun parse(raw: String): HttpUrl? =
-        raw.trim().takeIf { validateBotUrl(it) == null }?.toHttpUrlOrNull()
+        normalize(raw).takeIf { validateBotUrl(it) == null }?.toHttpUrlOrNull()
 }

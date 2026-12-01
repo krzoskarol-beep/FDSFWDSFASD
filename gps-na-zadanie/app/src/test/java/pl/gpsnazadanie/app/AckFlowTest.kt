@@ -6,7 +6,10 @@ import android.net.NetworkCapabilities
 import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.ListenableWorker
 import androidx.work.WorkManager
+import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.workDataOf
 import androidx.work.testing.WorkManagerTestInitHelper
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
@@ -77,12 +80,16 @@ class AckFlowTest {
 
         LocationTask(context).run("req-9", Origin.PUSH, SystemClock.elapsedRealtime() + 30_000, receivedAt)
 
-        val first = JSONObject(server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8())
+        val firstRequest = server.takeRequest(5, TimeUnit.SECONDS)!!
+        assertEquals("/hook", firstRequest.url.encodedPath)
+        val first = JSONObject(firstRequest.body!!.utf8())
         assertEquals("ack", first.getString("type"))
         assertEquals("req-9", first.getString("request_id"))
         assertEquals("2026-12-01T10:15:30.123Z", first.getString("received_at"))
 
-        val second = JSONObject(server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8())
+        val secondRequest = server.takeRequest(5, TimeUnit.SECONDS)!!
+        assertEquals("/hook", secondRequest.url.encodedPath)
+        val second = JSONObject(secondRequest.body!!.utf8())
         assertEquals("location", second.getString("type"))
         assertEquals("error", second.getString("status"))
         assertEquals("brak uprawnienia do lokalizacji", second.getString("error"))
@@ -98,6 +105,23 @@ class AckFlowTest {
         val only = JSONObject(server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8())
         assertEquals("location", only.getString("type"))
         assertNull(server.takeRequest(300, TimeUnit.MILLISECONDS))
+    }
+
+    @Test
+    fun registerZKolejkiIdzieNaDokladnyUrl() = runBlocking {
+        server.enqueue(MockResponse.Builder().code(200).body("""{"ok":true}""").build())
+        val worker = TestListenableWorkerBuilder<UploadWorker>(context)
+            .setInputData(
+                workDataOf(
+                    UploadWorker.KEY_BODY to Messages.register("dev", "tok").toString(),
+                    UploadWorker.KEY_CREATED to System.currentTimeMillis(),
+                ),
+            )
+            .build()
+        assertEquals(ListenableWorker.Result.success(), worker.doWork())
+        val recorded = server.takeRequest(5, TimeUnit.SECONDS)!!
+        assertEquals("/hook", recorded.url.encodedPath)
+        assertEquals("register", JSONObject(recorded.body!!.utf8()).getString("type"))
     }
 
     @Test

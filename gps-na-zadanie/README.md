@@ -41,8 +41,10 @@ bot (wyslij_push.py): czeka w logu serwera na ack (20 s, do 2 ponowień pusha), 
 
 ## Kontrakt z serwerem bota
 
-Jeden adres URL (wpisany w aplikacji, używany bez zmian, bez doklejania ścieżek), metoda `POST`,
-nagłówki `Content-Type: application/json` i `Authorization: Bearer <sekret>`. Serwer odpowiada
+Jeden adres URL, metoda `POST` **dokładnie na zapisany adres**: aplikacja nie dopisuje `/location`,
+`/register` ani końcowego `/`. Przy zapisie obcina tylko spacje i końcowe `/` (także w adresie
+zapisanym wcześniej). Dziennik pokazuje pełny URL każdego POST-a (bez klucza).
+Nagłówki: `Content-Type: application/json` i `Authorization: Bearer <sekret>`. Serwer odpowiada
 `200 {"ok":true}`. Sekret to klucz wpisany w aplikacji. Ten sam klucz weryfikuje pushe.
 
 | `type` | Kiedy | Pola |

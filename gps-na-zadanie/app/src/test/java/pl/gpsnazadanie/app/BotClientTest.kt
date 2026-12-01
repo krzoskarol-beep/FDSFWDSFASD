@@ -71,6 +71,31 @@ class BotClientTest {
     }
 
     @Test
+    fun zapytanieIdzieDokladnieNaZapisanyUrl() {
+        val saved = UrlRulesTest.WEBHOOK
+        val request = BotClient.buildRequest(UrlRules.parse(saved)!!, "s", Messages.ack("d", "r", 0L))
+        assertEquals(saved, request.url.toString())
+    }
+
+    @Test
+    fun ackLocationIRegisterBezDopisanejSciezki() = runBlocking {
+        val target = url()
+        val bodies = listOf(
+            Messages.ack("d", "r", 0L),
+            LocationReport("d", "r", "ok", 0L, lat = 1.0, lon = 2.0).toJson(),
+            Messages.register("d", "t"),
+        )
+        for (body in bodies) {
+            server.enqueue(MockResponse.Builder().code(200).body("""{"ok":true}""").build())
+            assertEquals(BotClient.SendResult.Ok(200), BotClient.post(target, "s", body))
+            val recorded = server.takeRequest()
+            // Ścieżka i całe żądanie dokładnie jak w zapisanym URL — bez /location, /register ani „/”.
+            assertEquals(body.getString("type"), "/automations/webhook/abc", recorded.url.encodedPath)
+            assertEquals(target, recorded.url.toString())
+        }
+    }
+
+    @Test
     fun kodyBleduIOpisy() = runBlocking {
         server.enqueue(MockResponse.Builder().code(401).build())
         val r401 = BotClient.post(url(), "zly", Messages.ack("d", "r", 0L))
