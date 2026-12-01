@@ -1,7 +1,7 @@
 # GPS na żądanie (GpsNaZadanie)
 
-Aplikacja Android (Kotlin, Jetpack Compose). Bot wysyła push FCM, a telefon pobiera jedną
-pozycję GPS i odsyła JSON przez HTTPS POST na endpoint bota.
+Aplikacja Android (Kotlin, Jetpack Compose). Bot wysyła push FCM, a telefon potwierdza odbiór,
+pobiera jedną pozycję GPS i odsyła ją przez HTTPS POST na adres bota.
 
 - Lokalizacja jest pobierana **tylko na żądanie**. Nie ma ciągłego śledzenia ani historii tras.
 - Każde pobranie pokazuje powiadomienie „Pobieram lokalizację…”, które znika po wysłaniu.
@@ -15,64 +15,29 @@ pozycję GPS i odsyła JSON przez HTTPS POST na endpoint bota.
 | Budowanie | AGP 9.5 (wbudowany Kotlin 2.4), Gradle 9.9, JDK 17+ |
 | Biblioteki | Firebase BOM + messaging, play-services-location, OkHttp 5, kotlinx-coroutines-play-services, WorkManager, security-crypto, Compose BOM |
 
-## Struktura
+**Co musisz zrobić ręcznie:** projekt Firebase i `google-services.json` („Konfiguracja Firebase”),
+klucz konta usługi na serwerze bota („Konto serwisowe”) i opcjonalnie sekrety CI („Sekrety CI”).
+Żaden z tych plików nie trafia do repozytorium.
+
+## Jak to działa
 
 ```
-app/src/main/java/pl/gpsnazadanie/app/
-  PushService.kt          FCM: onNewToken, onMessageReceived (sprawdza cmd i klucz)
-  PushRules.kt            czysta logika: czy wykonać polecenie, czyszczenie request_id
-  LocationService.kt      krótka usługa pierwszoplanowa typu location (maks. 30 s)
-  FallbackLocationWorker  awaryjnie: expedited WorkManager, gdy usługi nie da się uruchomić
-  LocationTask.kt         warunki → pomiar → wysyłka; każdy błąd daje raport "status":"error"
-  LocationFetcher.kt      getCurrentLocation(HIGH_ACCURACY, 20 s) + lastLocation do 5 min
-  BotClient.kt            OkHttp: POST JSON, Authorization: Bearer, limit 15 s, bez przekierowań
-  UploadWorker.kt         kolejka: czeka na sieć, backoff, maks. 3 próby, ważność 10 min
-  LocationReport.kt       format JSON
-  Settings.kt             EncryptedSharedPreferences: URL, klucz, token, device_id
-  EventLog.kt             lokalny dziennik ostatnich 20 zdarzeń
-  ui/MainScreen.kt        ekran główny (Compose)
-app/src/test/             testy JVM + zrzuty ekranu (Robolectric)
-tools/wyslij_push.py      wysyłka polecenia przez FCM HTTP v1 (do testów i jako wzór dla bota)
-tools/odbiornik.py        minimalny odbiornik raportów do testów
+bot ──push FCM (data, high): cmd=get_location, secret, request_id──▶ telefon
+telefon: sprawdza cmd i klucz ──▶ POST ack ──▶ GPS (maks. 20 s) ──▶ POST location
+bot (wyslij_push.py): czeka w logu serwera na ack (20 s, do 2 ponowień pusha), potem na location (60 s)
 ```
 
-## Krok 1: projekt i ekran
-
-Ekran główny (jedna przewijana strona):
-
-1. **Uprawnienia**: status i przyciski w kolejności opisanej w kroku 3.
-2. **Token FCM**: tekst tokenu (można zaznaczyć), przyciski „Kopiuj”, „Odśwież” i „Rejestruj”
-   (wiadomość `register`).
-3. **Bot**: URL (tylko `https://`, bez wartości domyślnej), sekretny klucz (ukryty, „Pokaż”,
-   „Generuj” losuje 256-bitowy klucz, „Kopiuj”), „Zapisz”. Ustawienia są w
-   EncryptedSharedPreferences. Klucz szyfrujący leży w Android Keystore.
-4. **Test**: „Wyślij test” (połączenie z botem, pokazuje kod HTTP) oraz
-   „Test – wyślij lokalizację teraz” (pełna ścieżka z GPS).
-5. **Dziennik**: 20 ostatnich zdarzeń, przycisk „Wyczyść”.
-
-Otwieranie w Android Studio: *File → Open* → katalog `gps-na-zadanie`.
-
-> `EncryptedSharedPreferences` jest od security-crypto 1.1.0 oznaczone jako przestarzałe, ale
-> działa i jest jedynym gotowym rozwiązaniem w AndroidX. Kopia zapasowa jest wyłączona
-> (`allowBackup=false`), bo przywrócony plik nie pasowałby do klucza z Keystore.
-
-## Konfiguracja Firebase
-
-Pushe docierają przez Firebase Cloud Messaging (FCM). Aplikacja potrzebuje pliku
-`app/google-services.json` z Twojego projektu Firebase. Plik jest w `.gitignore` i nie trafia do repo.
-
-1. Wejdź na <https://console.firebase.google.com> i kliknij **Utwórz projekt** (np. `GpsNaZadanie`).
-   Google Analytics nie jest potrzebne. Nowy projekt ma darmowy plan **Spark**, a FCM jest w nim bezpłatne.
-2. Na stronie projektu kliknij ikonę **Android** (*Dodaj aplikację*). Jako nazwę pakietu wpisz
-   dokładnie `applicationId` z `app/build.gradle.kts`: **`pl.gpsnazadanie.app`**. Pseudonim jest
-   dowolny, a SHA-1 można pominąć. Kliknij **Zarejestruj aplikację**.
-3. Pobierz **`google-services.json`** i zapisz jako `gps-na-zadanie/app/google-services.json`.
-   Kolejne kroki kreatora („dodaj SDK”) pomiń, bo projekt już je ma.
-4. Przebuduj aplikację. Na ekranie pojawi się token FCM.
-
-Wtyczka `com.google.gms.google-services` jest włączana w `app/build.gradle.kts` tylko wtedy, gdy plik
-istnieje. Bez niego aplikacja buduje się i działa (przycisk testowy wysyła raporty), ale nie odbiera
-pushy, a ekran pokazuje **„Brak konfiguracji Firebase – zobacz README”**.
+1. `PushService.onMessageReceived` → `PushHandler`: polecenie jest wykonywane tylko, gdy
+   `cmd == "get_location"` i `secret` jest równy kluczowi zapisanemu w aplikacji (porównanie w
+   stałym czasie; pusty klucz w aplikacji oznacza, że nic się nie wykonuje). Każdy inny push jest
+   ignorowany, a do dziennika trafia tylko powód.
+2. Start `LocationService`, czyli krótkiej usługi pierwszoplanowej typu `location` (patrz „Działanie w tle”).
+3. Od razu wiadomość `ack`, równolegle z uruchomieniem GPS.
+4. `getCurrentLocation(PRIORITY_HIGH_ACCURACY)` z limitem 20 s. Bez pomiaru: `lastLocation`, ale
+   tylko młodsza niż 5 min (wiek liczony zegarem od startu telefonu), z `"stale": true`. Bez niej:
+   `"status":"error"` z powodem.
+5. Wiadomość `location`, wysyłana dopiero po ack, więc u bota ack jest zawsze pierwszy. Usługa
+   kończy się sama po wysłaniu, najpóźniej po 30 s.
 
 ## Kontrakt z serwerem bota
 
@@ -97,16 +62,9 @@ nagłówki `Content-Type: application/json` i `Authorization: Bearer <sekret>`. 
 - `device_id` to losowy UUID tej instalacji (nie IMEI ani ANDROID_ID).
 - Odpowiedź 2xx oznacza sukces. 5xx i 429 powodują ponowienie, inne 4xx (np. 401 przy złym kluczu) nie.
 
-Token FCM jest klasyczny (`onNewToken`). Google oznaczyło go jako przestarzały (firebase-messaging 25.1+)
-na rzecz `register()`/`onRegistered()` z identyfikatorem instalacji (FID), ale to wymaga zmian po
-stronie serwera. Klasyczny token działa z każdą biblioteką serwerową.
+Push, który wysyła bot (FCM HTTP v1, gotowy przykład: `tools/wyslij_push.py`):
 
-### Push, który ma wysłać bot (FCM HTTP v1)
-
-```http
-POST https://fcm.googleapis.com/v1/projects/<PROJECT_ID>/messages:send
-Authorization: Bearer <token OAuth z konta usługi>
-
+```json
 {"message": {
   "token": "<TOKEN_FCM_Z_APLIKACJI>",
   "data": {"cmd": "get_location", "secret": "<KLUCZ>", "request_id": "abc123"},
@@ -114,167 +72,213 @@ Authorization: Bearer <token OAuth z konta usługi>
 }}
 ```
 
-- Wysyłaj **tylko `data`**, bez `notification`. Inaczej, gdy aplikacja jest w tle, system sam
-  pokaże powiadomienie i `onMessageReceived` się nie wywoła.
-- `priority: high` budzi telefon z trybu Doze. `ttl: 60s` sprawia, że polecenie dostarczone
-  później przepada, bo i tak byłoby nieaktualne.
-- Gotowy przykład w Pythonie: `tools/wyslij_push.py`.
+Wysyłaj **tylko `data`**, bez `notification`. Inaczej, gdy aplikacja jest w tle, system sam pokaże
+powiadomienie i `onMessageReceived` się nie wywoła. `priority: high` budzi telefon z trybu Doze,
+a `ttl: 60s` sprawia, że spóźnione polecenie przepada.
 
-## Krok 3: uprawnienia
+Token FCM jest klasyczny (`onNewToken`). Google oznaczyło go jako przestarzały (firebase-messaging 25.1+)
+na rzecz `register()`/`onRegistered()` z identyfikatorem instalacji (FID), ale to wymaga zmian po
+stronie serwera. Klasyczny token działa z każdą biblioteką serwerową.
 
-Manifest: `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`,
+## Konfiguracja Firebase
+
+Pushe docierają przez Firebase Cloud Messaging (FCM). Aplikacja potrzebuje pliku
+`app/google-services.json` z Twojego projektu Firebase. Plik jest w `.gitignore` i nie trafia do repo.
+
+1. Wejdź na <https://console.firebase.google.com> i kliknij **Utwórz projekt** (np. `GpsNaZadanie`).
+   Google Analytics nie jest potrzebne. Nowy projekt ma darmowy plan **Spark**, a FCM jest w nim bezpłatne.
+2. Na stronie projektu kliknij ikonę **Android** (*Dodaj aplikację*). Jako nazwę pakietu wpisz
+   dokładnie `applicationId` z `app/build.gradle.kts`: **`pl.gpsnazadanie.app`**. Pseudonim jest
+   dowolny, a SHA-1 można pominąć. Kliknij **Zarejestruj aplikację**.
+3. Pobierz **`google-services.json`** i zapisz jako `gps-na-zadanie/app/google-services.json`.
+   Kolejne kroki kreatora („dodaj SDK”) pomiń, bo projekt już je ma.
+4. Przebuduj aplikację. Na ekranie pojawi się token FCM.
+
+Wtyczka `com.google.gms.google-services` jest włączana w `app/build.gradle.kts` tylko wtedy, gdy plik
+istnieje. Bez niego aplikacja buduje się i działa („Wyślij test” wysyła raporty), ale nie odbiera
+pushy, a ekran pokazuje **„Brak konfiguracji Firebase – zobacz README”**.
+
+## Aplikacja na telefonie
+
+Ekran główny (jedna przewijana strona):
+
+1. **Konfiguracja**: podsumowanie gotowości i wiersze ze statusem **OK / częściowo / brak** oraz
+   przyciskiem **„Napraw”** (opis niżej). Statusy odświeżają się przy każdym powrocie do aplikacji,
+   bez restartu.
+2. **Token FCM**: tekst tokenu (można zaznaczyć), przyciski „Kopiuj”, „Odśwież” i „Rejestruj”
+   (wiadomość `register`).
+3. **Bot**: URL (tylko `https://`, bez wartości domyślnej), sekretny klucz (ukryty, „Pokaż”,
+   „Generuj” losuje 256-bitowy klucz, „Kopiuj”), „Zapisz”. Ustawienia są w
+   EncryptedSharedPreferences, a klucz szyfrujący leży w Android Keystore.
+4. **Test**:
+   - **„Wyślij test”** sprawdza połączenie z botem: wysyła `location` z ostatnią znaną pozycją i
+     `"stale":true`, bez uruchamiania GPS, i pokazuje wynik, np. `HTTP 200 – OK`,
+     `HTTP 401 – serwer odrzucił klucz` albo `Błąd połączenia: …`,
+   - **„Test – wyślij lokalizację teraz”** przechodzi pełną ścieżkę jak po pushu (GPS, usługa,
+     powiadomienie), ale bez ack.
+5. **Dziennik**: 20 ostatnich zdarzeń, błędy na czerwono. Te same wpisy są w
+   `adb logcat -s GpsNaZadanie`.
+
+> `EncryptedSharedPreferences` jest od security-crypto 1.1.0 oznaczone jako przestarzałe, ale
+> działa i jest jedynym gotowym rozwiązaniem w AndroidX. Kopia zapasowa jest wyłączona
+> (`allowBackup=false`), bo przywrócony plik nie pasowałby do klucza z Keystore.
+
+### Uprawnienia
+
+Manifest: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`,
 `ACCESS_BACKGROUND_LOCATION`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`,
-`FOREGROUND_SERVICE_LOCATION`. Do tego `ACCESS_NETWORK_STATE` (sprawdzenie sieci przed wysyłką)
-i `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (systemowe okno wyłączenia optymalizacji baterii).
+`FOREGROUND_SERVICE_LOCATION`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
 
-Kolejność na ekranie (każdy krok odblokowuje następny):
+Konfiguracja przebiega w kolejności wymaganej przez Androida:
 
-1. **Dokładna lokalizacja „podczas używania”**: okno systemowe z FINE i COARSE. Jeśli użytkownik
-   wybierze „Przybliżona”, status pokaże ostrzeżenie.
-2. **„Zezwalaj zawsze”**: najpierw wyjaśnienie, potem prośba o `ACCESS_BACKGROUND_LOCATION`.
-   Android 11+ nie pokazuje tu okna, tylko od razu otwiera stronę ustawień lokalizacji aplikacji.
-   Jeśli system nic nie pokaże (wcześniejsza odmowa), aplikacja otwiera jej ustawienia.
-3. **Powiadomienia** (Android 13+).
-4. **Optymalizacja baterii**: status z `PowerManager.isIgnoringBatteryOptimizations`. „Napraw”
-   otwiera `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, a gdy telefon go nie obsługuje, ustawienia
-   aplikacji. Po powrocie z okna systemowego status zmienia się na OK bez restartu aplikacji.
-   Pod spodem są wskazówki dla nakładek producentów (wskazówka dla Twojego telefonu jest pierwsza):
-   - **Samsung**: Ustawienia → Bateria → Limity użycia w tle → „Aplikacje nigdy nieusypiane” → dodaj aplikację,
-   - **Xiaomi / Redmi / POCO**: Ustawienia → Aplikacje → Zarządzaj aplikacjami → GPS na żądanie:
-     „Autostart” włączony, „Oszczędzanie baterii” → „Bez ograniczeń”,
-   - inne telefony: <https://dontkillmyapp.com> (link prowadzi od razu na stronę producenta, jeśli jest).
+1. **Etap 1: dokładna lokalizacja i powiadomienia.** „Napraw” pokazuje okna systemowe
+   (FINE + COARSE, a na Androidzie 13+ także powiadomienia). Gdy włączona jest tylko lokalizacja
+   przybliżona, status to „częściowo” z ostrzeżeniem. Po odmowie „na stałe” przycisk otwiera
+   ustawienia aplikacji.
+2. **Etap 2: „Zezwalaj zawsze”.** Przycisk jest aktywny dopiero po etapie 1 i otwiera osobny
+   **ekran wyjaśnienia**: jakie dane, kiedy, dokąd trafiają, jak cofnąć zgodę, oraz zdanie
+   „…nawet gdy aplikacja jest zamknięta lub nieużywana”. Dopiero „Przejdź do ustawień” prosi o
+   `ACCESS_BACKGROUND_LOCATION`. Android 11+ otwiera wtedy ustawienia lokalizacji aplikacji, gdzie
+   użytkownik wybiera „Zezwalaj zawsze”. Gdy system nic nie pokaże (wcześniejsza odmowa), aplikacja
+   otwiera ustawienia aplikacji.
+3. **Telefon**: optymalizacja baterii (niżej) i włączona lokalizacja (przycisk otwiera ustawienia lokalizacji).
 
-> Google Play ogranicza `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Przy instalacji z pliku APK
-> nie ma to znaczenia.
+Podsumowanie wymienia dokładnie, czego brakuje, np.
+`częściowo – brakuje: brak zgody na lokalizację w tle; optymalizacja baterii jest włączona`.
 
-## Krok 4: odbiór pusha w tle, czyli dlaczego usługa pierwszoplanowa
+### Optymalizacja baterii
 
-`onMessageReceived` po kolei:
+Status pochodzi z `PowerManager.isIgnoringBatteryOptimizations`. „Napraw” otwiera
+`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, a gdy telefon go nie obsługuje, ustawienia
+aplikacji. Pod spodem są wskazówki dla nakładek producentów (wskazówka dla Twojego telefonu jest pierwsza):
 
-1. Sprawdza `data["cmd"] == "get_location"`.
-2. Sprawdza, czy `data["secret"]` jest równy zapisanemu kluczowi (porównanie w stałym czasie).
-   Pusty klucz w aplikacji oznacza, że nic się nie wykonuje. W każdym innym przypadku push jest
-   ignorowany, a do dziennika trafia tylko powód.
-3. Bez „Zezwalaj zawsze” od razu wysyła raport `"status":"error"`.
-4. Uruchamia `LocationService`, czyli usługę pierwszoplanową typu `location` z powiadomieniem
-   „Pobieram lokalizację…”.
-5. Jeśli Android odmówi startu usługi, uruchamia awaryjnie `FallbackLocationWorker`
-   (expedited WorkManager).
+- **Samsung**: Ustawienia → Bateria → Limity użycia w tle → „Aplikacje nigdy nieusypiane” → dodaj aplikację,
+- **Xiaomi / Redmi / POCO**: Ustawienia → Aplikacje → Zarządzaj aplikacjami → GPS na żądanie:
+  „Autostart” włączony, „Oszczędzanie baterii” → „Bez ograniczeń”,
+- inne telefony: <https://dontkillmyapp.com> (link prowadzi od razu na stronę producenta, jeśli jest).
 
-**Dlaczego usługa pierwszoplanowa, a nie expedited WorkManager:**
+### Działanie w tle: dlaczego usługa pierwszoplanowa
 
-- **Android 12+** zabrania startu usług pierwszoplanowych z tła. Wyjątkiem jest właśnie
-  **push FCM o wysokim priorytecie**: przez krótki czas po nim start jest dozwolony.
+- **Android 12+** zabrania startu usług pierwszoplanowych z tła. Wyjątkiem jest **push FCM o
+  wysokim priorytecie**: przez krótki czas po nim start jest dozwolony.
 - **Android 14** wymaga typu usługi (`foregroundServiceType="location"`) i uprawnienia
   `FOREGROUND_SERVICE_LOCATION`. Usługa uruchomiona z tła ma dostęp do lokalizacji tylko z
-  „Zezwalaj zawsze”, dlatego aplikacja sprawdza to przed startem.
-- **Android 15** wprowadził limity czasu dla typów `dataSync` i `mediaProcessing` oraz zakaz
-  startu niektórych typów po `BOOT_COMPLETED`. Typu `location` uruchamianego z FCM to nie
-  dotyczy, a usługa i tak działa najwyżej 30 s.
+  „Zezwalaj zawsze”, dlatego bez niego aplikacja od razu przechodzi na tryb awaryjny.
+- **Android 15** wprowadził limity czasu dla typów `dataSync` i `mediaProcessing`. Typu `location`
+  uruchamianego z FCM to nie dotyczy, a usługa i tak działa najwyżej 30 s.
 - **Expedited WorkManager** na Androidzie 12+ jest zwykłym zadaniem JobScheduler, nie usługą
-  pierwszoplanową. Aplikacja zostaje wtedy „w tle”, a lokalizacja w tle jest dławiona (aktualizacje
-  kilka razy na godzinę), więc `getCurrentLocation` często zwraca starą pozycję albo nic. Do tego
-  dochodzi limit (quota) expedited jobów i brak widocznego powiadomienia na Androidzie 12+.
-  Dlatego WorkManager jest tylko planem B: gdy FCM obniży priorytet pusha, start usługi kończy się
-  `ForegroundServiceStartNotAllowedException`.
+  pierwszoplanową. Aplikacja zostaje wtedy „w tle”, a lokalizacja w tle jest dławiona, więc
+  `getCurrentLocation` często zwraca starą pozycję albo nic. Dlatego `FallbackLocationWorker`
+  (expedited WorkManager) jest tylko planem B: gdy start usługi kończy się
+  `ForegroundServiceStartNotAllowedException` (np. FCM obniżył priorytet pusha), `SecurityException`
+  albo brakuje „Zezwalaj zawsze”. Plan B też wysyła ack i raport (z pozycją albo z opisem błędu).
 
-Usługa kończy się sama po wysłaniu albo najpóźniej po 30 s (`withTimeoutOrNull`). Kilka pushy
-naraz obsługuje równolegle i zatrzymuje się po ostatnim. Zwraca `START_NOT_STICKY`, więc system
-nie wznawia jej po zabiciu procesu.
+Usługa obsługuje kilka pushy naraz i zatrzymuje się po ostatnim. Zwraca `START_NOT_STICKY`, więc
+system nie wznawia jej po zabiciu procesu.
 
-## Krok 5: pobranie GPS
+## Błędy i ponowienia
 
-1. `getCurrentLocation(PRIORITY_HIGH_ACCURACY)` z limitem 20 s i `maxUpdateAge = 0` (tylko nowy
-   pomiar).
-2. Jeśli w tym czasie nie ma pomiaru: `lastLocation`, ale tylko młodsza niż 5 min. Wiek liczony
-   jest zegarem od startu telefonu. Taki raport ma `"stale": true`.
-3. W przeciwnym razie raport `"status":"error"` z opisem timeoutu.
-
-## Krok 6: wysyłka HTTP
-
-OkHttp, limit 15 s na całe zapytanie. Przekierowania są wyłączone, więc klucz nie trafi pod inny
-adres, a HTTPS nie zamieni się w HTTP. Format wiadomości opisuje sekcja „Kontrakt z serwerem bota”.
-
-## Krok 7: obsługa błędów
-
-| Sytuacja | Co się dzieje |
+| Sytuacja | Co dostaje bot |
 |---|---|
-| brak uprawnień | raport `"error":"brak uprawnienia do lokalizacji"` albo `… „Zezwalaj zawsze”` |
+| brak uprawnień | `location` z `"error":"brak uprawnienia do lokalizacji"` albo `… „Zezwalaj zawsze”` |
 | GPS wyłączony | `"error":"lokalizacja (GPS) wyłączona w telefonie"` |
-| brak pomiaru w 20 s i brak pozycji < 5 min | `"error":"timeout: …"` |
-| usługa zablokowana przez system | tryb awaryjny WorkManager, a gdy i to zawiedzie: raport błędu |
-| brak internetu / błąd sieci / 5xx / 30 s minęło | raport trafia do kolejki WorkManager |
+| brak pomiaru w 20 s | `lastLocation` z `"stale":true`, a gdy jej nie ma: `"error":"timeout: …"` |
+| brak internetu, błąd sieci, 5xx/429, koniec 30 s | wiadomość czeka w kolejce i wychodzi, gdy sieć wróci |
 
-Kolejka (`UploadWorker`) czeka na sieć, ponawia z wykładniczym odstępem (30 s, 60 s, …), robi
-najwyżej **3 próby** i porzuca raport starszy niż **10 min**. Klucz nie jest zapisywany w kolejce,
-tylko czytany z zaszyfrowanych ustawień przy wysyłce. Przy braku internetu nie da się nic wysłać
-od razu: raport (także `"status":"error"`) wychodzi, gdy sieć wróci.
+Kolejka (`UploadWorker`, WorkManager) czeka na sieć i ponawia z wykładniczym odstępem (30 s,
+60 s, 120 s). Dla `ack` i `location` robi **do 3 ponowień w ciągu 10 minut**, potem porzuca
+wiadomość, bo pozycja byłaby nieaktualna. `register` ma 5 prób w ciągu doby i jest i tak
+ponawiany przy każdym starcie aplikacji. Każde zapytanie ma limit 15 s. Klucz nie jest
+zapisywany w kolejce, tylko czytany z zaszyfrowanych ustawień przy wysyłce. Każdy błąd trafia do
+dziennika na ekranie (na czerwono).
 
-Dziennik na ekranie pokazuje 20 ostatnich zdarzeń. Te same wpisy są w
-`adb logcat -s GpsNaZadanie`.
-
-## Krok 8: testy i build
-
-### Testy automatyczne
-
-```bash
-cd gps-na-zadanie
-./gradlew testDebugUnitTest lintDebug assembleDebug
-# zrzuty ekranu bez emulatora → screenshots/*.png
-./gradlew testDebugUnitTest -Pscreenshots --tests '*ScreenshotTest*'
-```
-
-Testy JVM obejmują zasady pusha (klucz, polecenie, `request_id`), walidację HTTPS i adres
-format trzech typów wiadomości i nagłówki (także na serwerze HTTPS), przycisk „Wyślij test”, próg 5 min dla `lastLocation` i dziennik 20 zdarzeń.
-CI: `.github/workflows/gps-na-zadanie.yml`.
-
-### Odbiornik testowy
-
-```bash
-python3 tools/odbiornik.py --secret '<KLUCZ>'           # nasłuch na 127.0.0.1:8080
-cloudflared tunnel --url http://localhost:8080          # albo: ngrok http 8080
-```
-
-W aplikacji wpisz URL `https://<adres-tunelu>/location` i ten sam klucz, potem „Zapisz”.
-
-### Przycisk testowy
-
-„Test – wyślij lokalizację teraz” → na chwilę pojawia się powiadomienie → w dzienniku pojawiają
-się wpisy „Pozycja: …” i „Wysłano do bota ✓”, a odbiornik wypisuje JSON z linkiem do mapy.
-Test działa bez Firebase. Wymaga tylko kroku 1 uprawnień.
-
-### Push z wyłączonym ekranem
+## Skrypt bota: `tools/wyslij_push.py`
 
 ```bash
 pip install google-auth requests
-python3 tools/wyslij_push.py --sa konto-uslugi.json --token '<TOKEN>' --secret '<KLUCZ>'
+export GOOGLE_APPLICATION_CREDENTIALS=/workspace/bazy/lokalizacja/firebase-sa.json
+python3 tools/wyslij_push.py --secret '<KLUCZ>'        # albo zmienna GPSNZ_SECRET
 ```
 
-Zablokuj telefon, odczekaj minutę i wyślij push. Powinno mignąć powiadomienie, a odbiornik
-dostanie raport z tym samym `request_id`.
+1. Wysyła push z nowym `request_id`. Token FCM bierze z `--token` albo z
+   `/workspace/bazy/lokalizacja/fcm_token.json` (pole `fcm_token`, zapisywane przez serwer przy `register`).
+2. Czyta log serwera (`--log`, domyślnie `/workspace/bazy/lokalizacja/pozycje.jsonl`, jedna wiadomość
+   JSON na linię). Liczą się tylko wpisy dopisane po wysłaniu pusha, z tym samym `request_id`.
+3. Do 20 s czeka na `ack`. Bez niego ponawia push (maks. 2 razy), a potem kończy komunikatem
+   **„push nie dotarł do telefonu”**.
+4. Po ack czeka do 60 s na `location`. Bez niej: **„telefon odebrał push, ale nie wysłał pozycji”**.
+5. Odpowiedź FCM `UNREGISTERED` albo `INVALID_ARGUMENT` daje **„token nieważny – otwórz aplikację”**.
 
-### Tryb Doze (telefon na USB, włączone debugowanie)
+| Kod wyjścia | Znaczenie |
+|---|---|
+| 0 | pozycja odebrana (wypisuje ją z linkiem do mapy) |
+| 1 | błąd konfiguracji (brak klucza, pliku konta usługi, tokenu) |
+| 2 | push nie dotarł do telefonu |
+| 3 | telefon odebrał push, ale nie wysłał pozycji |
+| 4 | token nieważny – otwórz aplikację |
+| 5 | telefon zgłosił błąd (`"status":"error"`, wypisuje powód) |
+| 6 | inny błąd FCM |
+
+Skrypt nigdy nie wypisuje klucza, tokenu OAuth ani zawartości pliku konta usługi. Token FCM
+pokazuje skrócony.
+
+`tools/odbiornik.py` to przykładowy serwer bota zgodny z kontraktem (sama biblioteka standardowa):
+sprawdza klucz, dopisuje każdą wiadomość do logu JSONL, przy `register` zapisuje
+`fcm_token.json` (uprawnienia 600) i odpowiada `200 {"ok":true}`. Nasłuchuje na `127.0.0.1:8080`.
+Aplikacja wymaga HTTPS, więc wystaw go tunelem:
 
 ```bash
-adb shell dumpsys battery unplug                # udawaj odłączoną ładowarkę
-adb shell dumpsys deviceidle force-idle         # wymuś głęboki Doze
-adb shell dumpsys deviceidle get deep           # powinno być: IDLE
-python3 tools/wyslij_push.py --sa … --token … --secret …
-adb logcat -s GpsNaZadanie                      # „Push get_location (priorytet high)”, „Wysłano…”
-adb shell dumpsys deviceidle unforce
-adb shell dumpsys battery reset
+python3 tools/odbiornik.py --secret '<KLUCZ>'
+cloudflared tunnel --url http://localhost:8080          # albo: ngrok http 8080
 ```
 
-Push `high` przechodzi przez Doze i daje aplikacji chwilowy dostęp do sieci. Wpis
-„priorytet normal, obniżony przez FCM” oznacza, że Google obniżył priorytet (na przykład gdy
-pushe high nie kończą się widocznym powiadomieniem). Wtedy działa tryb awaryjny.
+W aplikacji wpisz adres tunelu jako URL bota i ten sam klucz, potem „Zapisz”.
 
-Inne przypadki do sprawdzenia:
-- **tryb samolotowy** + przycisk testowy → „Brak internetu — raport w kolejce”, a po włączeniu
-  Wi-Fi „Kolejka: wysłano”,
-- **GPS wyłączony** → raport `status: error`,
-- **zły klucz w pushu** → „Push zignorowany: zły klucz”, bez żadnej wysyłki,
-- kolejka WorkManager: `adb shell dumpsys jobscheduler | grep -A3 pl.gpsnazadanie`.
+## Testy
+
+```bash
+cd gps-na-zadanie
+./gradlew testDebugUnitTest lintDebug assembleDebug     # testy JVM i Robolectric
+python3 -m unittest discover -s tools -v                # skrypt bota i serwer (makieta FCM)
+./gradlew connectedDebugAndroidTest                     # na emulatorze/telefonie
+./gradlew testDebugUnitTest -Pscreenshots --tests '*ScreenshotTest*'   # zrzuty → screenshots/
+```
+
+- **JVM/Robolectric**: zasady pusha, format trzech wiadomości i nagłówki (także na serwerze HTTPS),
+  przycisk „Wyślij test”, kolejność ack → location, kolejka bez sieci, statusy konfiguracji
+  (OK / częściowo / brak), ekran wyjaśnienia, zmiana statusu baterii bez restartu, start
+  aplikacji z konfiguracją Firebase i bez niej.
+- **Skrypt bota**: ack + location, brak ack (3 pushe), ack bez location, nieważny token
+  (`UNREGISTERED`, `INVALID_ARGUMENT`), błąd zgłoszony przez telefon, niedokończone linie logu.
+- **Emulator** (CI: Android 14 i 15, obraz Google APIs): ekran wyłączony, pozycja z trybu mock
+  Fused Location Provider, push podany do `PushHandler`. Test sprawdza, że na serwer HTTPS
+  przychodzi najpierw ack, potem location z tą pozycją.
+
+### Ręcznie na telefonie
+
+1. Uruchom `odbiornik.py` z tunelem, wpisz URL i klucz, „Wyślij test” → `HTTP 200 – OK`.
+2. **Zablokowany ekran**: zablokuj telefon, odczekaj minutę i uruchom `wyslij_push.py`. Powinno
+   mignąć powiadomienie, a skrypt wypisze pozycję.
+3. **Doze** (telefon na USB, włączone debugowanie):
+   ```bash
+   adb shell dumpsys battery unplug                # udawaj odłączoną ładowarkę
+   adb shell dumpsys deviceidle force-idle         # wymuś głęboki Doze
+   adb shell dumpsys deviceidle get deep           # powinno być: IDLE
+   python3 tools/wyslij_push.py --secret '<KLUCZ>'
+   adb logcat -s GpsNaZadanie                      # „Push get_location (priorytet high)”
+   adb shell dumpsys deviceidle unforce
+   adb shell dumpsys battery reset
+   ```
+   Push `high` przechodzi przez Doze i daje aplikacji chwilowy dostęp do sieci. Wpis
+   „priorytet normal, obniżony przez FCM” oznacza, że Google obniżył priorytet. Wtedy działa tryb awaryjny.
+4. **Tryb samolotowy** + push wysłany wcześniej / przycisk testowy → w dzienniku „brak internetu —
+   w kolejce”, a po włączeniu sieci „Kolejka: wysłano”.
+5. **GPS wyłączony** → `location` ze `"status":"error"`. **Zły klucz w pushu** → „Push zignorowany:
+   zły klucz”, bez żadnej wysyłki.
+
+Kolejkę WorkManager widać w `adb shell dumpsys jobscheduler | grep -A3 pl.gpsnazadanie`.
+
+## Build i instalacja
 
 ### Podpisany release APK
 
@@ -301,8 +305,7 @@ $ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs app/build/output
 ```
 
 Wynik: `app/build/outputs/apk/release/app-release.apk`. W Android Studio to samo robi
-*Build → Generate Signed App Bundle or APK… → APK*. W CI ustaw sekrety `GPSNZ_*` (opis na
-górze workflow), a podpisany APK pojawi się jako artefakt.
+*Build → Generate Signed App Bundle or APK… → APK*.
 
 ### Instalacja z pliku
 
@@ -314,6 +317,28 @@ górze workflow), a podpisany APK pojawi się jako artefakt.
 4. Albo przez USB: `adb install -r app-release.apk`.
 
 Wersja debug i release mają różne podpisy. Przy zmianie jednej na drugą najpierw odinstaluj
-poprzednią.
+poprzednią. Po instalacji przejdź „Konfigurację” (wszystkie wiersze OK), wpisz URL i klucz,
+„Zapisz”, potem „Wyślij test”.
 
-Po instalacji: przejdź kroki uprawnień 1–4, wpisz URL i klucz, „Zapisz”, potem „Test”.
+## Struktura projektu
+
+```
+app/src/main/java/pl/gpsnazadanie/app/
+  PushService.kt / PushHandler.kt   FCM: token, odbiór pusha, start usługi albo trybu awaryjnego
+  PushRules.kt                      czysta logika: czy wykonać polecenie, czyszczenie request_id
+  LocationService.kt                krótka usługa pierwszoplanowa typu location (maks. 30 s)
+  FallbackLocationWorker.kt         plan B: expedited WorkManager
+  LocationTask.kt                   ack → pomiar → location; wysyłka albo kolejka
+  LocationFetcher.kt                getCurrentLocation(HIGH_ACCURACY, 20 s) + lastLocation do 5 min
+  LocationReport.kt                 format wiadomości ack / location / register
+  BotClient.kt                      OkHttp: POST, Bearer, limit 15 s, bez przekierowań
+  UploadWorker.kt                   kolejka z ponowieniami (RetryPolicy)
+  Registration.kt                   token FCM i wiadomość register
+  ConnectionTest.kt                 przycisk „Wyślij test”
+  SetupStatus.kt / BatteryTips.kt   statusy konfiguracji, wskazówki producentów
+  Settings.kt / EventLog.kt         zaszyfrowane ustawienia, dziennik 20 zdarzeń
+  ui/                               ekrany Compose (główny, konfiguracja, wyjaśnienie lokalizacji w tle)
+app/src/test/                       testy JVM i Robolectric
+app/src/androidTest/                testy na emulatorze (zablokowany ekran)
+tools/                              wyslij_push.py, odbiornik.py i ich testy
+```

@@ -3,12 +3,17 @@ package pl.gpsnazadanie.app
 import android.content.Context
 import android.location.Location
 import android.os.SystemClock
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.util.Locale
 
 /**
- * Jedno wykonanie polecenia: sprawdź warunki → pobierz pozycję → wyślij "location".
+ * Jedno wykonanie polecenia:
+ * 1. (push) od razu "ack" — równolegle z uruchomieniem GPS, żeby bot wiedział, że push dotarł,
+ * 2. pomiar pozycji (albo opis błędu),
+ * 3. "location" — dopiero po wysłaniu ack, więc u bota ack jest zawsze pierwszy.
  * Każdy błąd kończy się raportem "status":"error" (o ile w ustawieniach jest URL i klucz).
  * Wywoływane z [LocationService] albo z [FallbackLocationWorker].
  */
@@ -16,17 +21,29 @@ class LocationTask(private val context: Context) {
 
     /**
      * [deadline] to czas SystemClock.elapsedRealtime(), po którym usługa musi się zakończyć.
-     * [receivedAtMs] to chwila odebrania pusha (dla wiadomości ack).
+     * [receivedAtMs] to chwila odebrania pusha (pole received_at w ack).
      */
-    @Suppress("UNUSED_PARAMETER") // receivedAtMs: wykorzystywane przez ack (zadanie 5)
-    suspend fun run(requestId: String, origin: Origin, deadline: Long, receivedAtMs: Long = System.currentTimeMillis()) {
+    suspend fun run(
+        requestId: String,
+        origin: Origin,
+        deadline: Long,
+        receivedAtMs: Long = System.currentTimeMillis(),
+    ): Unit = coroutineScope {
         val settings = Settings.get(context)
         if (!settings.isConfigured) {
             EventLog.error(context, "[$requestId] Pominięto: uzupełnij URL bota i klucz")
-            return
+            return@coroutineScope
+        }
+        val ack = if (origin == Origin.PUSH) {
+            val ackDeadline = minOf(deadline, SystemClock.elapsedRealtime() + BotClient.TIMEOUT_SECONDS * 1000)
+            launch { sendOrQueue(context, Messages.ack(settings.deviceId, requestId, receivedAtMs), ackDeadline) }
+        } else {
+            null
         }
         val report = buildReport(settings.deviceId, requestId, origin)
+        ack?.join()
         sendOrQueue(context, report.toJson(), deadline)
+        Unit
     }
 
     private suspend fun buildReport(deviceId: String, requestId: String, origin: Origin): LocationReport {

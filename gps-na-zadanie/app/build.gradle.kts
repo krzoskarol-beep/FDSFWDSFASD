@@ -118,6 +118,7 @@ dependencies {
     // Serwer HTTPS do testów wysyłki (nagłówki, kody odpowiedzi)
     testImplementation(libs.mockwebserver)
     testImplementation(libs.okhttp.tls)
+    testImplementation(libs.work.testing)
     testImplementation(libs.androidx.test.core)
 
     // Testy na emulatorze (CI: Android 14 i 15)

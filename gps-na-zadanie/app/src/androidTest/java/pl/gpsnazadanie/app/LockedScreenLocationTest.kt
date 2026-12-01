@@ -31,7 +31,7 @@ import kotlin.concurrent.thread
 
 /**
  * Pełna ścieżka po pushu przy wyłączonym (zablokowanym) ekranie, na emulatorze z Google Play Services:
- * PushHandler → usługa pierwszoplanowa albo tryb awaryjny → pozycja → POST na serwer HTTPS.
+ * PushHandler → usługa pierwszoplanowa albo tryb awaryjny → ack → pozycja → location na serwer HTTPS.
  * Pozycję podaje tryb mock lokalizacji (Fused Location Provider), push jest podawany bezpośrednio
  * do PushHandler (prawdziwego pusha FCM test nie wyśle).
  */
@@ -133,6 +133,11 @@ class LockedScreenLocationTest {
             }
             assertNotNull("brak wiadomości location w 50 s; odebrane: $messages${diagnostics()}", location)
             assertFalse("ekran włączył się w trakcie", power.isInteractive)
+
+            // Kontrakt: ack (odebrano push) przychodzi przed raportem z pozycją.
+            val ack = messages.first()
+            assertEquals("pierwsza wiadomość powinna być ack: $messages${diagnostics()}", "ack", ack.getString("type"))
+            assertEquals(REQUEST_ID, ack.getString("request_id"))
 
             val json = JSONObject(location!!.body!!.utf8())
             assertEquals("Bearer $SECRET", location.headers["Authorization"])

@@ -101,6 +101,16 @@ jobs:
             gps-na-zadanie/app/build/test-results/
           if-no-files-found: ignore
 
+  bot:
+    name: Skrypty bota (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Testy wyslij_push.py i odbiornik.py (bez sieci, makieta FCM)
+        run: python3 -m unittest discover -s tools -v
+
   emulator:
     name: Emulator Android ${{ matrix.api-level }} (zablokowany ekran)
     runs-on: ubuntu-latest
