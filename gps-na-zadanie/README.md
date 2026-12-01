@@ -98,6 +98,22 @@ Wtyczka `com.google.gms.google-services` jest włączana w `app/build.gradle.kts
 istnieje. Bez niego aplikacja buduje się i działa („Wyślij test” wysyła raporty), ale nie odbiera
 pushy, a ekran pokazuje **„Brak konfiguracji Firebase – zobacz README”**.
 
+## Konto serwisowe
+
+Bot wysyła pushe kluczem konta usługi Firebase (nie plikiem `google-services.json` z telefonu).
+
+1. Firebase Console → **Ustawienia projektu** → **Konta usługi** → **Wygeneruj nowy klucz prywatny**.
+2. Plik trzymaj **tylko na serwerze bota**, np. `/workspace/bazy/lokalizacja/firebase-sa.json`, z
+   uprawnieniami 600: `chmod 600 /workspace/bazy/lokalizacja/firebase-sa.json`.
+3. Nigdy nie wrzucaj go do repozytorium ani na telefon. `.gitignore` blokuje `*-sa.json` i `firebase-sa*.json`.
+
+`tools/wyslij_push.py` bierze ścieżkę z `--sa` albo ze zmiennej `GOOGLE_APPLICATION_CREDENTIALS`,
+a `project_id` z samego pliku. Token OAuth pobiera przez google-auth (zakres
+`https://www.googleapis.com/auth/firebase.messaging`) i wysyła przez FCM HTTP v1 z priorytetem high.
+Brak pliku, zły JSON albo plik, który nie jest kluczem konta usługi, daje czytelny komunikat i kod 1,
+bez stack trace. Gdy plik ma uprawnienia szersze niż 600, skrypt ostrzega. Klucza prywatnego ani
+tokenu OAuth nigdy nie wypisuje.
+
 ## Aplikacja na telefonie
 
 Ekran główny (jedna przewijana strona):
@@ -305,7 +321,7 @@ $ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs app/build/output
 ```
 
 Wynik: `app/build/outputs/apk/release/app-release.apk`. W Android Studio to samo robi
-*Build → Generate Signed App Bundle or APK… → APK*.
+*Build → Generate Signed App Bundle or APK… → APK*. Podpisany APK z CI: sekcja „Sekrety CI”.
 
 ### Instalacja z pliku
 
@@ -319,6 +335,37 @@ Wynik: `app/build/outputs/apk/release/app-release.apk`. W Android Studio to samo
 Wersja debug i release mają różne podpisy. Przy zmianie jednej na drugą najpierw odinstaluj
 poprzednią. Po instalacji przejdź „Konfigurację” (wszystkie wiersze OK), wpisz URL i klucz,
 „Zapisz”, potem „Wyślij test”.
+
+## Sekrety CI
+
+Workflow `.github/workflows/gps-na-zadanie.yml`. Sekrety ustawia się w GitHubie:
+*Settings → Secrets and variables → Actions → New repository secret*. Wszystkie są opcjonalne.
+
+| Sekret | Znaczenie |
+|---|---|
+| `GPSNZ_GOOGLE_SERVICES_JSON_BASE64` | `google-services.json` zakodowany base64 (`base64 -w0 google-services.json`). CI odtwarza go do `app/`. |
+| `GPSNZ_KEYSTORE_BASE64` | plik `.jks` zakodowany base64 (`base64 -w0 gps-na-zadanie-release.jks`), do podpisu release. |
+| `GPSNZ_KEYSTORE_PASSWORD` | hasło do pliku keystore. |
+| `GPSNZ_KEY_PASSWORD` | hasło do klucza w keystore. |
+| `GPSNZ_KEY_ALIAS` | alias klucza (`gpsnazadanie`). |
+
+Bez sekretów powstaje APK debug bez Firebase i bez podpisu, a log ma ostrzeżenie zamiast błędu.
+Z sekretami artefaktem `GpsNaZadanie-release` jest podpisany APK release sprawdzony przez
+`apksigner verify`. Pliki odtworzone z sekretów są usuwane po buildzie, a ich zawartość nie trafia do logu.
+
+## Publikacja w Sklepie Play
+
+- `ACCESS_BACKGROUND_LOCATION` wymaga deklaracji w Play Console (**Treść aplikacji → Uprawnienia
+  do lokalizacji**). Główna funkcja: „lokalizacja na żądanie właściciela, bez ciągłego śledzenia”.
+  Do deklaracji dołącza się film pokazujący ekran ujawnienia i prośbę o zgodę.
+- Przed prośbą o lokalizację w tle aplikacja musi pokazać ekran wyjaśnienia (*prominent disclosure*).
+  Spełnia to ekran „Dostęp do lokalizacji w tle” (etap 2 konfiguracji): jakie dane, po co, że także
+  gdy aplikacja jest zamknięta lub nieużywana, dokąd trafiają i jak cofnąć zgodę. Prośba systemowa
+  pada dopiero po „Przejdź do ustawień”.
+- Formularz bezpieczeństwa danych musi uwzględniać **dokładną lokalizację** wysyłaną na serwer
+  właściciela (cel: funkcja aplikacji; bez udostępniania stronom trzecim).
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` może zostać odrzucone w recenzji Google Play.
+- Przy instalacji z pliku APK żadne z tych wymogów nie obowiązują.
 
 ## Struktura projektu
 
