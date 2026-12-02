@@ -303,7 +303,8 @@ public class EditEntryTest {
         TimeZone tz = TimeZone.getDefault();
         long now = System.currentTimeMillis();
         org.junit.Assume.assumeTrue(now - WorkMath.dayStart(now, tz) > 3 * H);  // domyślny nowy wpis zaczyna się przed zmianą
-        Entry run = store.add(now - 30 * M, 0);
+        // trwająca zmiana zawsze wewnątrz domyślnego okna nowego wpisu (08:00–16:00 albo do „teraz”)
+        Entry run = store.add(Math.min(WorkMath.atTime(now, 12, 0, tz), now - 30 * M), 0);
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         a.findViewById(R.id.addEntry).performClick();
         shadowOf(Looper.getMainLooper()).idle();
@@ -318,5 +319,38 @@ public class EditEntryTest {
         assertTrue(moved.isRunning());
         assertTrue(moved.start < run.start);
         assertEquals(run.origStart, moved.origStart);
+    }
+
+    @Test public void addTollAndDeductionThroughDialog() {
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        a.findViewById(R.id.addExpense).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        AlertDialog dlg = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).performClick();                // pusto ⇒ błąd
+        assertEquals(0, store.all().size());
+        ((android.widget.EditText) dlg.findViewById(R.id.expenseLabel)).setText("Autostrada (toll)");
+        ((android.widget.EditText) dlg.findViewById(R.id.expenseAmount)).setText("12.50");
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(1, store.all().size());
+        assertEquals(1250, store.all().get(0).expenseCents);
+        assertEquals("$12.50", ((android.widget.TextView) a.findViewById(R.id.weekPay)).getText().toString());
+
+        a.findViewById(R.id.addExpense).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        AlertDialog d2 = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+        ((android.widget.EditText) d2.findViewById(R.id.expenseLabel)).setText("Drug test");
+        ((android.widget.EditText) d2.findViewById(R.id.expenseAmount)).setText("abc");     // błędna kwota
+        ((android.widget.RadioButton) d2.findViewById(R.id.expenseDeduct)).setChecked(true);
+        d2.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals(1, store.all().size());                                     // nie zapisano −$0.01
+        ((android.widget.EditText) d2.findViewById(R.id.expenseAmount)).setText("45");
+        d2.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2, store.all().size());
+        long sum = 0;
+        for (Entry e : store.all()) sum += e.expenseCents;
+        assertEquals(1250 - 4500, sum);
+        assertEquals("-$32.50", ((android.widget.TextView) a.findViewById(R.id.weekPay)).getText().toString());
     }
 }

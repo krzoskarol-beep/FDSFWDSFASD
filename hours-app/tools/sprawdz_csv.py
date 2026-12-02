@@ -6,7 +6,8 @@ przerwy i stawki każdego wpisu, arytmetyką dziesiętną (Decimal):
   * tydzień roboczy: stałe 7 dni od wybranego dnia, 00:00 (29 CFR 778.105),
   * minuty wpisu = pełne minuty od początku do końca − bezpłatna przerwa (29 CFR 785.19),
   * wypłata tygodnia = Σ minuty × stawka wpisu / 60 (zaokrąglone raz) + kwoty layover
-    (kolumna layover_usd; dzień bez pracy, bez godzin), bez nadgodzin.
+    (kolumna layover_usd; dzień bez pracy, bez godzin) + koszty ze znakiem (koszt_usd:
+    zwrot +, potrącenie −), bez nadgodzin.
 
 Użycie:
   python3 sprawdz_csv.py godziny.csv [--tydzien-od pn|wt|sr|cz|pt|sb|nd]
@@ -35,6 +36,10 @@ def przelicz(sciezka, od):
                 continue
             t = tydzien(dt.date.fromisoformat(w["data"]), od)
             m, kwota, layover = tygodnie.get(t, (0, Decimal(0), Decimal(0)))
+            koszt = Decimal(w.get("koszt_usd") or 0)
+            if koszt != 0:                       # koszt: zwrot (+) albo potrącenie (−), bez godzin
+                tygodnie[t] = (m, kwota, layover + koszt)
+                continue
             lay = Decimal(w.get("layover_usd") or 0)
             if lay > 0:                          # dzień bez pracy: stała kwota, bez godzin
                 tygodnie[t] = (m, kwota, layover + lay)
@@ -60,7 +65,7 @@ def main():
 
     for t, w in wynik.items():
         print(f"{t}  {w['minuty'] // 60}:{w['minuty'] % 60:02d} h  śr. stawka ${w['stawka']}  "
-              f"layover ${w['layover']:.2f}  RAZEM ${w['razem']}")
+              f"layover+koszty ${w['layover']:.2f}  RAZEM ${w['razem']}")
 
     if a.porownaj:
         bledy = 0

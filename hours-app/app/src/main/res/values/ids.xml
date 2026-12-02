@@ -4,4 +4,8 @@
     <item name="monthReportText" type="id" />
     <item name="layoverDate" type="id" />
     <item name="layoverAmount" type="id" />
+    <item name="expenseDate" type="id" />
+    <item name="expenseLabel" type="id" />
+    <item name="expenseAmount" type="id" />
+    <item name="expenseDeduct" type="id" />
 </resources>

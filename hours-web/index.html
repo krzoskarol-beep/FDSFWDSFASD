@@ -54,8 +54,9 @@
     <p id="emptyMsg" class="dim pad">Brak wpisów w tym tygodniu. Naciśnij Clock In albo dodaj wpis ręcznie.</p>
     <div id="entryList"></div>
     <div class="addrow">
-      <button id="addEntry" class="ghost">+ Wpis ręcznie</button>
+      <button id="addEntry" class="ghost">+ Wpis</button>
       <button id="addLayover" class="ghost">+ Layover</button>
+      <button id="addExpense" class="ghost">+ Koszt</button>
     </div>
   </section>
 
@@ -139,6 +140,32 @@
       <span class="grow"></span>
       <button type="button" id="lCancel" class="link">Anuluj</button>
       <button type="submit" id="lSave" class="link strong">Zapisz</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Koszt -->
+<dialog id="expenseDlg">
+  <form method="dialog" id="expenseForm">
+    <h3 id="expenseTitle">Nowy koszt</h3>
+    <p class="dim small">Np. autostrada, drug test. Zwrot dodaje kwotę do wypłaty, potrącenie ją odejmuje.</p>
+    <label class="eyebrow" for="xDate">Dzień</label>
+    <input type="date" id="xDate" required>
+    <label class="eyebrow" for="xLabel">Opis</label>
+    <input id="xLabel" autocomplete="off" placeholder="Autostrada (toll)">
+    <div class="presets" id="xPresets"></div>
+    <label class="eyebrow" for="xAmount">Kwota (USD)</label>
+    <input id="xAmount" inputmode="decimal" autocomplete="off" class="num biginput">
+    <div class="radios">
+      <label><input type="radio" name="xKind" value="plus" checked> Zwrot — dodaj do wypłaty (+)</label>
+      <label><input type="radio" name="xKind" value="minus" id="xDeduct"> Potrącenie — odejmij od wypłaty (−)</label>
+    </div>
+    <p id="xError" class="error" hidden></p>
+    <div class="actions">
+      <button type="button" id="xDelete" class="link danger">Usuń</button>
+      <span class="grow"></span>
+      <button type="button" id="xCancel" class="link">Anuluj</button>
+      <button type="submit" id="xSave" class="link strong">Zapisz</button>
     </div>
   </form>
 </dialog>

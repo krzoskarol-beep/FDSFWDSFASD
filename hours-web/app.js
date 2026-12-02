@@ -1,7 +1,7 @@
 // Godziny Pracy (web/iPhone) — ekran. Logika obliczeń jest w core.js (wspólna z testami).
 import * as C from './core.js';
 
-const VERSION = '1.12';
+const VERSION = '1.13';
 const KEY = 'godziny-pracy-v1';
 const FORGOTTEN_AFTER = 12 * C.HOUR;
 const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];   // kolejność na liście (od poniedziałku), wartości Date.getDay()
@@ -20,7 +20,7 @@ let db = { entries: [], nextId: 1, rateCents: C.DEFAULT_RATE_CENTS, layoverCents
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) db = { ...db, ...JSON.parse(raw) };
-  db.entries = (db.entries || []).map(e => ({ flatCents: 0, ...e })).filter(C.isValid);
+  db.entries = (db.entries || []).map(e => ({ flatCents: 0, expenseCents: 0, label: '', ...e })).filter(C.isValid);
   // Do 1.9 domyślny był poniedziałek; tydzień pracy w USA to zwykle niedziela–sobota.
   // Jednorazowo przestaw zapisany poniedziałek na niedzielę, potem szanuj wybór.
   if (!db.weekMigrated) { if (db.firstDay === 1) db.firstDay = 0; db.weekMigrated = true; }
@@ -37,6 +37,10 @@ function add(start, end, breakMin, manual) {
 }
 function addLayover(day, cents) {
   const e = C.layover(db.nextId++, day, db.rateCents, cents);
+  db.entries.push(e); save(); return e;
+}
+function addExpense(day, cents, label) {
+  const e = C.expense(db.nextId++, day, db.rateCents, cents, label);
   db.entries.push(e); save(); return e;
 }
 function update(e) { db.entries = db.entries.map(o => (o.id === e.id ? e : o)); save(); }
@@ -121,7 +125,8 @@ function render() {
       h.dataset.day = String(d);
       h.setAttribute('aria-label', `Dzień ${C.dayShort(e.start)} ${C.fmtDM(e.start)}: usuń albo dodaj wpis`);
       const onlyLay = dayEntries.every(C.isLayover);
-      h.append(el('b', null, `${C.dayShort(e.start)} ${C.fmtDM(e.start)}  ⋯`), el('span', null, `${onlyLay ? 'layover' : `${C.formatHm(dm)} h`} · ${C.formatMoney(dp)}`));
+      const noWork = dayEntries.every(C.isFlat);
+      h.append(el('b', null, `${C.dayShort(e.start)} ${C.fmtDM(e.start)}  ⋯`), el('span', null, `${onlyLay ? 'layover' : noWork ? 'koszty' : `${C.formatHm(dm)} h`} · ${C.formatMoney(dp)}`));
       h.onclick = () => openDay(d);
       box.append(h);
     }
@@ -132,6 +137,16 @@ function render() {
       left.append(el('span', 'range lay', 'Layover'), el('span', 'note', 'dzień bez pracy'));
       row.append(left, el('span', 'dur', '—'), el('span', 'pay', C.formatMoney(e.flatCents)));
       row.onclick = () => openLayover(e);
+      box.append(row);
+      continue;
+    }
+    if (C.isExpense(e)) {
+      const row = el('button', 'row');
+      row.dataset.id = String(e.id);
+      const left = el('span');
+      left.append(el('span', 'range lay', e.label), el('span', 'note', e.expenseCents > 0 ? 'koszt · zwrot' : 'potrącenie'));
+      row.append(left, el('span', 'dur', '—'), el('span', 'pay' + (e.expenseCents < 0 ? ' neg' : ''), C.formatSignedMoney(e.expenseCents)));
+      row.onclick = () => openExpense(e);
       box.append(row);
       continue;
     }
@@ -406,6 +421,53 @@ $('lDelete').onclick = () => {
   if (e) deleteWithUndo([e], `Usunięto layover ${C.dayShort(e.start)} ${C.fmtDM(e.start)}`);
 };
 
+// ------------------------------------------------------------ koszty
+
+const EXPENSE_PRESETS = ['Autostrada (toll)', 'Drug test', 'Paliwo', 'Parking', 'Hotel', 'Naprawa', 'Jedzenie', 'Inne'];
+$('xPresets').replaceChildren(...EXPENSE_PRESETS.map(p => {
+  const b = el('button', null, p);
+  b.type = 'button';
+  b.onclick = () => { $('xLabel').value = p; };
+  return b;
+}));
+const xp = {};
+function openExpense(entry, presetDay = -1) {
+  const now = Date.now();
+  const we = C.addWeeks(weekStart, 1);
+  xp.entry = entry;
+  const day = entry ? entry.start : presetDay >= 0 ? presetDay : (now >= weekStart && now < we ? C.dayStart(now) : weekStart);
+  $('expenseTitle').textContent = entry ? 'Koszt' : 'Nowy koszt';
+  $('xDate').value = C.fmtISO(day);
+  $('xDate').max = C.fmtISO(now);
+  $('xLabel').value = entry ? entry.label : '';
+  $('xAmount').value = entry ? C.rateForInput(Math.abs(entry.expenseCents)) : '';
+  for (const r of document.querySelectorAll('input[name=xKind]')) r.checked = (r.value === 'minus') === !!(entry && entry.expenseCents < 0);
+  $('xDelete').hidden = !entry;
+  $('xError').hidden = true;
+  show($('expenseDlg'));
+}
+$('xCancel').onclick = () => hide($('expenseDlg'));
+$('expenseForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const abs = C.parseRate($('xAmount').value);                 // -1 = błędna kwota
+  const cents = abs <= 0 ? 0 : ($('xDeduct').checked ? -abs : abs);
+  const label = $('xLabel').value.trim();
+  const [y, mo, d] = ($('xDate').value || '').split('-').map(Number);
+  const day = y ? new Date(y, mo - 1, d).getTime() : NaN;
+  const err = !y ? 'Wybierz dzień.' : C.validateExpense(day, cents, label, Date.now());
+  if (err) { $('xError').textContent = err; $('xError').hidden = false; return; }
+  if (xp.entry) update({ ...xp.entry, start: day, end: day, origStart: day, origEnd: day, expenseCents: cents, label });
+  else addExpense(day, cents, label);
+  weekStart = C.weekStart(day, db.firstDay);
+  hide($('expenseDlg'));
+  render();
+});
+$('xDelete').onclick = () => {
+  const e = xp.entry;
+  hide($('expenseDlg'));
+  if (e) deleteWithUndo([e], `Usunięto koszt ${e.label}`);
+};
+
 // ------------------------------------------------------------ dzień i „Cofnij”
 
 let dayOpen = -1;
@@ -419,6 +481,7 @@ function openDay(day) {
     const x = C.minutes(e, now);
     m += x; p += C.entryPayCents(e, now);
     if (C.isLayover(e)) { text += `• layover   ${C.formatMoney(e.flatCents)}\n`; continue; }
+    if (C.isExpense(e)) { text += `• ${e.label}   ${C.formatSignedMoney(e.expenseCents)}\n`; continue; }
     text += `• ${C.fmtHM(e.start)} – ${C.isRunning(e) ? 'teraz (trwa)' : C.fmtHM(e.end)}   ${C.formatHm(x)} h\n`;
   }
   text += `\nRazem: ${C.formatHm(m)} h · ${C.formatMoney(p)}`;
@@ -656,6 +719,7 @@ $('nextWeek').onclick = () => { const t = C.addWeeks(weekStart, 1); if (t <= cur
 $('thisWeek').onclick = () => { weekStart = currentWeek(); render(); };
 $('addEntry').onclick = () => openEntry(null);
 $('addLayover').onclick = () => openLayover(null);
+$('addExpense').onclick = () => openExpense(null);
 $('weekReportBtn').onclick = () => openReport('week');
 $('monthReportBtn').onclick = () => openReport('month');
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastMinute = -1; render(); } });

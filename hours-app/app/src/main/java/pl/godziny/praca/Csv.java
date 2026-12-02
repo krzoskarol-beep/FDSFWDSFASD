@@ -25,12 +25,13 @@ public final class Csv {
     static final String[] HEADER = {"data", "dzien", "poczatek", "koniec", "przerwa_min",
             "minuty_platne", "godziny_dziesietnie", "stawka_usd", "kwota_usd", "zrodlo",
             "zegar_poczatek", "zegar_koniec", "id", "start_ms", "end_ms", "zegar_start_ms",
-            "zegar_koniec_ms", "layover_usd"};
+            "zegar_koniec_ms", "layover_usd", "koszt_usd", "opis"};
 
     static final String SRC_CLOCK = "zegar";
     static final String SRC_EDITED = "zegar+poprawka";
     static final String SRC_MANUAL = "reczny";
     static final String SRC_LAYOVER = "layover";
+    static final String SRC_EXPENSE = "koszt";
 
     private Csv() {}
 
@@ -44,11 +45,12 @@ public final class Csv {
         sb.append('\n');   // (String.join jest dopiero od Androida 8)
         for (Entry e : list) {
             long min = WorkMath.minutes(e, now);
-            String src = e.isLayover() ? SRC_LAYOVER : e.manual ? SRC_MANUAL : e.isEdited() ? SRC_EDITED : SRC_CLOCK;
+            String src = e.isExpense() ? SRC_EXPENSE : e.isLayover() ? SRC_LAYOVER
+                    : e.manual ? SRC_MANUAL : e.isEdited() ? SRC_EDITED : SRC_CLOCK;
             sb.append(date.format(e.start)).append(',')
                     .append(Report.dayShort(e.start, tz)).append(',')
-                    .append(e.isLayover() ? "" : hm.format(e.start)).append(',')
-                    .append(e.isRunning() || e.isLayover() ? "" : hm.format(e.end)).append(',')
+                    .append(e.isFlat() ? "" : hm.format(e.start)).append(',')
+                    .append(e.isRunning() || e.isFlat() ? "" : hm.format(e.end)).append(',')
                     .append(e.breakMin).append(',')
                     .append(min).append(',')
                     .append(WorkMath.formatDecimalHours(min)).append(',')
@@ -62,14 +64,43 @@ public final class Csv {
                     .append(e.end).append(',')
                     .append(e.origStart).append(',')
                     .append(e.origEnd).append(',')
-                    .append(plain(e.flatCents)).append('\n');
+                    .append(plain(e.flatCents)).append(',')
+                    .append(plain(e.expenseCents)).append(',')
+                    .append(quote(e.label)).append('\n');
         }
         return sb.toString();
     }
 
     /** "1096.50" — kwota bez znaku dolara i separatorów tysięcy (dla arkuszy). */
     static String plain(long cents) {
-        return String.format(Locale.US, "%d.%02d", cents / 100, cents % 100);
+        long c = Math.abs(cents);
+        return (cents < 0 ? "-" : "") + String.format(Locale.US, "%d.%02d", c / 100, c % 100);
+    }
+
+    /** Pole CSV w cudzysłowie, gdy zawiera przecinek, cudzysłów albo nową linię (RFC 4180). */
+    static String quote(String s) {
+        String t = s.replace("\r", " ").replace("\n", " ");
+        if (t.indexOf(',') < 0 && t.indexOf('"') < 0) return t;
+        return '"' + t.replace("\"", "\"\"") + '"';
+    }
+
+    /** Podział linii CSV z obsługą pól w cudzysłowie. */
+    static String[] split(String line) {
+        List<String> out = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        boolean q = false;
+        for (int i = 0; i < line.length(); i++) {
+            char ch = line.charAt(i);
+            if (q) {
+                if (ch == '"' && i + 1 < line.length() && line.charAt(i + 1) == '"') { cur.append('"'); i++; }
+                else if (ch == '"') q = false;
+                else cur.append(ch);
+            } else if (ch == '"') q = true;
+            else if (ch == ',') { out.add(cur.toString()); cur.setLength(0); }
+            else cur.append(ch);
+        }
+        out.add(cur.toString());
+        return out.toArray(new String[0]);
     }
 
     /** Wynik importu: wpisy albo opis pierwszego błędu. */
@@ -99,7 +130,7 @@ public final class Csv {
         int running = 0;
         for (int n = 1; n < lines.length; n++) {
             if (lines[n].trim().isEmpty()) continue;
-            String[] p = lines[n].split(",", -1);
+            String[] p = split(lines[n]);
             String where = "Wiersz " + (n + 1) + ": ";
             try {
                 long rate = WorkMath.parseRate(p[col.get("stawka_usd")]);
@@ -111,7 +142,7 @@ public final class Csv {
                         Long.parseLong(p[col.get("zegar_start_ms")].trim()),
                         Long.parseLong(p[col.get("zegar_koniec_ms")].trim()),
                         !SRC_CLOCK.equals(p[col.get("zrodlo")].trim()) && !SRC_EDITED.equals(p[col.get("zrodlo")].trim()),
-                        layover(p, col));
+                        layover(p, col), money(p, col, "koszt_usd"), text(p, col, "opis"));
                 if (!Entry.isValid(e)) return fail(where + "błędne godziny.");
                 if (end != 0 && end - start > WorkMath.MAX_ENTRY) return fail(where + "wpis dłuższy niż 24 h.");
                 if (!ids.add(e.id)) return fail(where + "powtórzony identyfikator.");
@@ -122,6 +153,23 @@ public final class Csv {
             }
         }
         return new Result(out, null);
+    }
+
+    /** Kwota ze znakiem z kolumny (od 1.13; w starszych plikach jej nie ma = 0). */
+    private static long money(String[] p, Map<String, Integer> col, String name) {
+        Integer i = col.get(name);
+        if (i == null || i >= p.length) return 0;
+        String t = p[i].trim();
+        if (t.isEmpty() || "0.00".equals(t)) return 0;
+        boolean neg = t.startsWith("-");
+        long c = WorkMath.parseRate(neg ? t.substring(1) : t);
+        if (c <= 0) throw new NumberFormatException(name);
+        return neg ? -c : c;
+    }
+
+    private static String text(String[] p, Map<String, Integer> col, String name) {
+        Integer i = col.get(name);
+        return i == null || i >= p.length ? "" : p[i];
     }
 
     /** Kolumna layover_usd (od wersji 1.8; w starszych plikach jej nie ma = 0). */

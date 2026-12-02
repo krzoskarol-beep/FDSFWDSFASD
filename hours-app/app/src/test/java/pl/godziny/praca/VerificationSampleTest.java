@@ -45,6 +45,10 @@ public class VerificationSampleTest {
                 boolean manual = rnd.nextInt(5) == 0;
                 all.add(new Entry(id++, s, s + len, brk, rate, s, s + len, manual));
             }
+            // koszty: autostrada (z przecinkiem w opisie), drug test, potrącenie
+            all.add(Entry.expense(id++, WorkMath.addDays(ws, 1, tz), 3400, 375 + 125 * (week % 5), "Autostrada (toll), I-" + (80 + week)));
+            if (week % 4 == 0) all.add(Entry.expense(id++, WorkMath.addDays(ws, 2, tz), 3400, 4500, "Drug test"));
+            if (week % 5 == 2) all.add(Entry.expense(id++, WorkMath.addDays(ws, 3, tz), 3400, -2500, "Potrącenie \"sprzęt\""));
             if (week % 3 != 1) {   // layover w 2 z 3 tygodni, różne kwoty
                 long[] amounts = {15000, 15000, 17500};
                 all.add(Entry.layover(id++, WorkMath.addDays(ws, days, tz), 3400, amounts[week % 3]));

@@ -71,6 +71,15 @@ public final class EntryStore {
         return e;
     }
 
+    /** Koszt (np. autostrada, drug test): &gt; 0 zwrot do wypłaty, &lt; 0 potrącenie. */
+    public Entry addExpense(long day, long cents, String label) {
+        Entry e = Entry.expense(nextId(), day, rateCents(), cents, label);
+        List<Entry> list = all();
+        list.add(e);
+        save(list);
+        return e;
+    }
+
     public long layoverCents() {
         return sp.getLong(K_LAYOVER, DEFAULT_LAYOVER_CENTS);
     }

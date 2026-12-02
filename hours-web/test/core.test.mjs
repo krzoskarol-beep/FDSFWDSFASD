@@ -178,3 +178,23 @@ test('za późny Clock In (00:51), zmiana od Nd 23:00, jest 01:50', () => {
   assert.equal(C.extendRunning(all, sun23 - 5 * H, sun23 - 4 * H, now), null);
   assert.equal(C.extendRunning(all, run0 + M, now, now), null);
 });
+
+test('koszty: zwroty i potrącenia, raport, CSV z przecinkiem i cudzysłowem', () => {
+  const w = t(2026, 11, 23, 0, 0), tue = t(2026, 11, 24, 0, 0);
+  const week = [C.entry(1, t(2026, 11, 23, 8, 0), t(2026, 11, 23, 16, 0)),
+    C.expense(2, tue, 3400, 1250, 'Autostrada (toll), I-80'), C.expense(3, tue, 3400, 4500, 'Drug test'),
+    C.expense(4, tue, 3400, -5000, 'Potrącenie: "kaucja"')];
+  const s = C.summarize(week, 0);
+  assert.deepEqual([s.minutes, s.days, s.reimburseCents, s.reimburseCount, s.deductCents, s.deductCount, s.payCents],
+    [480, 1, 5750, 2, -5000, 1, 27950]);
+  const r = C.weekReport(week, w, 0);
+  assert.ok(r.includes('Wt 24.11  zwrot                    +$12.50  [Autostrada (toll), I-80]\n'), r);
+  assert.ok(r.includes('Za godziny:  $272.00\nZwroty:      +$57.50 (2 poz.)\nPotrącenia:  -$50.00 (1 poz.)\nDO WYPŁATY:  $279.50 brutto'), r);
+  const back = C.csvParse(C.csvExport(week, 0)).entries;
+  assert.equal(back.find(e => e.id === 2).label, 'Autostrada (toll), I-80');
+  assert.equal(back.find(e => e.id === 4).label, 'Potrącenie: "kaucja"');
+  assert.equal(back.find(e => e.id === 4).expenseCents, -5000);
+  assert.equal(C.validateExpense(tue, 0, 'x', tue), 'Wpisz kwotę, np. 12.50');
+  assert.equal(C.validateExpense(tue, 100, ' ', tue), 'Wpisz opis, np. Autostrada');
+  assert.equal(C.splitAtMidnight(week[1], 9, tue + 30 * H), null);
+});

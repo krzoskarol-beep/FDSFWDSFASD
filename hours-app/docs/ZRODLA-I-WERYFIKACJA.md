@@ -10,6 +10,7 @@ według stawki zapisanej przy wpisie (domyślnie $34/h). Kwoty są **brutto** (b
 | Brak zaokrąglania — czas co do minuty | 29 CFR 785.48(b): zaokrąglanie dopuszczalne tylko, gdy „averages out” |
 | Stawka zapisana przy wpisie — zmiana stawki nie przelicza wstecz | zasada aplikacji |
 | Layover: dzień bez pracy płatny stałą kwotą (domyślnie $150), bez godzin, max 1 na dzień | ustalenie użytkownika |
+| Koszty: zwrot (+) albo potrącenie (−) z opisem, bez godzin, dowolnie wiele na dzień | ustalenie użytkownika |
 
 Teksty przepisów pobrano z eCFR (https://www.ecfr.gov/current/title-29, stan na 20.11.2026).
 Nadgodziny (np. federalne ×1.5 ponad 40 h) zostały celowo usunięte z aplikacji.
@@ -18,7 +19,7 @@ Nadgodziny (np. federalne ×1.5 ponad 40 h) zostały celowo usunięte z aplikacj
 
 - minuty wpisu = ⌊(koniec − początek) / 1 min⌋ − przerwa,
 - za godziny = Σ minuty × stawka wpisu / 60, zaokrąglone raz, do centa,
-- do wypłaty = za godziny + Σ kwot layover,
+- do wypłaty = za godziny + Σ kwot layover + Σ zwrotów − Σ potrąceń,
 - średnia stawka (przy kilku stawkach w tygodniu) = do wypłaty / godziny.
 
 ## Dowody jakości (poza samym kodem)

@@ -18,6 +18,9 @@ Stawka domyślna: **$34.00/h** (można zmienić).
 - **Layover** — „+ Layover”: dzień bez pracy płatny stałą kwotą (domyślnie **$150**, zmiana w
   Ustawieniach; kwotę pojedynczego dnia można poprawić). Nie dodaje godzin; w raportach osobna linia
   „Layover: N dni $…”, w CSV kolumna `layover_usd`. Najwyżej jeden layover na dzień.
+- **Koszty** — „+ Koszt”: np. autostrada (toll), drug test, paliwo, parking (szybkie opisy albo
+  własny), kwota jako **zwrot** (dodaje do wypłaty) albo **potrącenie** (odejmuje). Bez godzin, wiele
+  dziennie; w raportach linie „Zwroty” i „Potrącenia”, w CSV kolumny `koszt_usd` i `opis`.
 - **Podział o północy** — zmiana przez północ (np. Nd 23:00 → Pn 07:00) liczy się do dnia
   rozpoczęcia; w edycji „Podziel o północy” robi z niej dwie części (Nd 23:00–24:00 i
   Pn 00:00–07:00), także trwającą zmianę. Obie zachowują godziny z zegara; „Cofnij” scala.

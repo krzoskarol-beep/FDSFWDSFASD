@@ -123,6 +123,38 @@ public class ScreenshotTest {
         saveDialog(a, org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog(), "podzial.png");
     }
 
+    @Test public void expenseDialog() throws Exception {
+        Context ctx = ApplicationProvider.getApplicationContext();
+        long now = System.currentTimeMillis();
+        EntryStore store = new EntryStore(ctx);
+        long today = WorkMath.dayStart(now, TimeZone.getDefault());
+        store.addExpense(today, 1250, "Autostrada (toll)");
+        store.addExpense(today, -5000, "Kaucja, sprzęt");
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        View root = a.findViewById(R.id.root);
+        View content = ((android.view.ViewGroup) root).getChildAt(0);
+        int width = root.getWidth();
+        content.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        content.layout(0, 0, width, content.getMeasuredHeight());
+        Bitmap bmp = Bitmap.createBitmap(width, content.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        c.drawColor(a.getColor(R.color.bg));
+        content.draw(c);
+        File shots = new File(System.getProperty("screenshots.dir", "screenshots"));
+        //noinspection ResultOfMethodCallIgnored
+        shots.mkdirs();
+        try (FileOutputStream out = new FileOutputStream(new File(shots, "koszty-lista.png"))) {
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+        a.findViewById(R.id.addExpense).performClick();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        android.app.AlertDialog dlg = (android.app.AlertDialog) org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        ((android.widget.EditText) dlg.findViewById(R.id.expenseLabel)).setText("Drug test");
+        ((android.widget.EditText) dlg.findViewById(R.id.expenseAmount)).setText("45");
+        saveDialog(a, dlg, "koszt.png");
+    }
+
     private void renderDialog(String fileName) throws Exception {
         Context ctx = ApplicationProvider.getApplicationContext();
         long now = System.currentTimeMillis();

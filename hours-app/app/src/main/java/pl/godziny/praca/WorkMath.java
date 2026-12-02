@@ -87,7 +87,7 @@ public final class WorkMath {
 
     /** Czas zmiany od początku do końca (bez odejmowania przerwy), w pełnych minutach. */
     public static long grossMinutes(Entry e, long now) {
-        if (e.isLayover()) return 0;
+        if (e.isFlat()) return 0;   // layover i koszty nie mają godzin
         return Math.max(0, e.endOr(now) - e.start) / MINUTE;
     }
 
@@ -103,6 +103,7 @@ public final class WorkMath {
 
     /** Kwota jednego wpisu: layover — stała kwota, zwykły — minuty × stawka. */
     public static long entryPayCents(Entry e, long now) {
+        if (e.isExpense()) return e.expenseCents;
         return e.isLayover() ? e.flatCents : payCents(minutes(e, now), e.rateCents);
     }
 
@@ -114,7 +115,10 @@ public final class WorkMath {
         /** Layover: liczba dni i suma kwot. */
         public final int layoverDays;
         public final long layoverCents;
-        /** Do wypłaty brutto = za godziny + layover. */
+        /** Koszty: zwroty (&gt; 0) i potrącenia (&lt; 0, kwota ujemna) oraz ich liczba. */
+        public final long reimburseCents, deductCents;
+        public final int reimburseCount, deductCount;
+        /** Do wypłaty brutto = za godziny + layover + zwroty + potrącenia. */
         public final long payCents;
         /** Średnia stawka godzinowa (ważona godzinami), centy/h; przy jednej stawce = ta stawka. */
         public final long averageRateCents;
@@ -124,12 +128,17 @@ public final class WorkMath {
         public final int days;
 
         Summary(long minutes, long hourlyCents, int layoverDays, long layoverCents,
+                long reimburseCents, int reimburseCount, long deductCents, int deductCount,
                 long averageRateCents, boolean mixedRates, int days) {
             this.minutes = minutes;
             this.hourlyCents = hourlyCents;
             this.layoverDays = layoverDays;
             this.layoverCents = layoverCents;
-            this.payCents = hourlyCents + layoverCents;
+            this.reimburseCents = reimburseCents;
+            this.reimburseCount = reimburseCount;
+            this.deductCents = deductCents;
+            this.deductCount = deductCount;
+            this.payCents = hourlyCents + layoverCents + reimburseCents + deductCents;
             this.averageRateCents = averageRateCents;
             this.mixedRates = mixedRates;
             this.days = days;
@@ -143,11 +152,16 @@ public final class WorkMath {
     public static Summary summarize(List<Entry> week, long now, TimeZone tz) {
         long total = 0;
         long centMinutes = 0;   // Σ minuty × centy/h
-        int layoverDays = 0;
-        long layoverCents = 0;
+        int layoverDays = 0, reimburseCount = 0, deductCount = 0;
+        long layoverCents = 0, reimburseCents = 0, deductCents = 0;
         java.util.Set<Long> days = new java.util.HashSet<>();
         java.util.Set<Long> rates = new java.util.HashSet<>();
         for (Entry e : week) {
+            if (e.isExpense()) {
+                if (e.expenseCents > 0) { reimburseCents += e.expenseCents; reimburseCount++; }
+                else { deductCents += e.expenseCents; deductCount++; }
+                continue;
+            }
             if (e.isLayover()) {
                 layoverDays++;
                 layoverCents += e.flatCents;
@@ -160,8 +174,8 @@ public final class WorkMath {
             rates.add(e.rateCents);
         }
         long avg = total == 0 ? 0 : divRound(centMinutes, total);
-        return new Summary(total, divRound(centMinutes, 60), layoverDays, layoverCents, avg,
-                rates.size() > 1, days.size());
+        return new Summary(total, divRound(centMinutes, 60), layoverDays, layoverCents,
+                reimburseCents, reimburseCount, deductCents, deductCount, avg, rates.size() > 1, days.size());
     }
 
     /**
@@ -173,7 +187,7 @@ public final class WorkMath {
      * Zwraca {pierwsza, druga} albo null, gdy zmiana nie przechodzi przez północ (≥ 1 min po obu stronach).
      */
     public static Entry[] splitAtMidnight(Entry e, long newId, long now, TimeZone tz) {
-        if (e.isLayover()) return null;
+        if (e.isFlat()) return null;
         long mid = addDays(dayStart(e.start, tz), 1, tz);
         long end = e.endOr(now);
         if (mid - e.start < MINUTE || end - mid < MINUTE) return null;
@@ -210,6 +224,14 @@ public final class WorkMath {
         return run.withTimes(start, 0);
     }
 
+    /** Koszt: kwota ≠ 0, opis, nie w przyszłości. Zwraca błąd albo null. */
+    public static String validateExpense(long day, long cents, String label, long now) {
+        if (cents == 0) return "Wpisz kwotę, np. 12.50";
+        if (label == null || label.trim().isEmpty()) return "Wpisz opis, np. Autostrada";
+        if (day > now) return "Koszt nie może być w przyszłości.";
+        return null;
+    }
+
     /** Layover: nie w przyszłości i najwyżej jeden na dzień. Zwraca błąd albo null. */
     public static String validateLayover(List<Entry> all, long selfId, long day, long now, TimeZone tz) {
         if (day > now) return "Layover nie może być w przyszłości.";
@@ -244,6 +266,11 @@ public final class WorkMath {
     }
 
     /** "$1,096.50" */
+    /** "+$12.50" / "-$50.00" — kwota ze znakiem (koszty). */
+    public static String formatSignedMoney(long cents) {
+        return (cents > 0 ? "+" : "") + formatMoney(cents);
+    }
+
     public static String formatMoney(long cents) {
         String sign = cents < 0 ? "-" : "";
         long c = Math.abs(cents);
@@ -324,7 +351,7 @@ public final class WorkMath {
             return "Przerwa nie może być dłuższa niż cały wpis.";
         }
         for (Entry o : all) {
-            if (o.id == selfId || o.isLayover()) continue;   // layover nie ma godzin
+            if (o.id == selfId || o.isFlat()) continue;   // layover i koszty nie mają godzin
             long oEnd = o.endOr(now);
             if (start < oEnd && o.start < realEnd) {
                 java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd.MM HH:mm", Locale.US);

@@ -102,7 +102,11 @@ button:disabled { opacity: .35; cursor: default; }
 .undo span { flex: 1; }
 .link[hidden], [hidden] { display: none !important; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.addrow { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin: 10px 8px 0; }
+.addrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 8px 0; }
+.addrow button { padding: 0 4px; white-space: nowrap; font-size: 15px; }
+.presets { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 2px; }
+.presets button { flex: none; background: var(--chip); font-size: 14px; font-weight: 600; padding: 0 12px; min-height: 38px; border-radius: 19px; }
+.row .pay.neg { color: var(--red); }
 .row .range.lay { font-weight: 600; }
 
 dialog { border: 0; border-radius: 22px; padding: 22px; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); overflow: auto; background: var(--panel); color: var(--ink); }

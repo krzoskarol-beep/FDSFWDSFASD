@@ -119,6 +119,7 @@ public class MainActivity extends Activity {
         thisWeek.setOnClickListener(v -> { weekStart = currentWeekStart(); refresh(); });
         findViewById(R.id.addEntry).setOnClickListener(v -> showEntryDialog(null));
         findViewById(R.id.addLayover).setOnClickListener(v -> showLayoverDialog(null, -1));
+        findViewById(R.id.addExpense).setOnClickListener(v -> showExpenseDialog(null, -1));
         findViewById(R.id.reportBtn).setOnClickListener(v -> showReport());
         // Dotknięcie licznika: edycja trwającej zmiany, nawet gdy zaczęła się w innym tygodniu.
         // Dotknięcie licznika: od razu zmiana godziny rozpoczęcia trwającej zmiany (trwa dalej).
@@ -248,19 +249,26 @@ public class MainActivity extends Activity {
                 day = d;
                 // Suma dnia (wpisy, które zaczęły się tego dnia).
                 long dayMin = 0, dayPay = 0;
-                boolean onlyLayover = true;
+                boolean onlyLayover = true, noWork = true;
                 for (Entry o : week) {
                     if (WorkMath.dayStart(o.start, tz) != d) continue;
                     dayMin += WorkMath.minutes(o, now);
                     dayPay += WorkMath.entryPayCents(o, now);
                     onlyLayover &= o.isLayover();
+                    noWork &= o.isFlat();
                 }
                 entryList.addView(dayHeader(d, Report.dayShort(e.start, tz) + " " + dm.format(e.start),
-                        (onlyLayover ? "layover" : WorkMath.formatHm(dayMin) + " h") + " · " + WorkMath.formatMoney(dayPay)));
+                        (onlyLayover ? "layover" : noWork ? "koszty" : WorkMath.formatHm(dayMin) + " h")
+                                + " · " + WorkMath.formatMoney(dayPay)));
             }
             if (e.isLayover()) {
                 entryList.addView(entryRow(e, "Layover", "dzień bez pracy", "—",
                         WorkMath.formatMoney(e.flatCents)));
+                continue;
+            }
+            if (e.isExpense()) {
+                entryList.addView(entryRow(e, e.label, e.expenseCents > 0 ? "koszt · zwrot" : "potrącenie", "—",
+                        WorkMath.formatSignedMoney(e.expenseCents)));
                 continue;
             }
             long min = WorkMath.minutes(e, now);
@@ -298,6 +306,7 @@ public class MainActivity extends Activity {
         row.setBackgroundResource(R.drawable.row_bg);
         row.setOnClickListener(v -> {
             if (e.isLayover()) showLayoverDialog(e, -1);
+            else if (e.isExpense()) showExpenseDialog(e, -1);
             else showEntryDialog(e);
         });
         row.setContentDescription("Edytuj wpis " + range);
@@ -319,7 +328,7 @@ public class MainActivity extends Activity {
         dv.setGravity(Gravity.END);
         row.addView(dv, new LinearLayout.LayoutParams(dp(64), ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView pv = text(pay, 15, R.color.green);
+        TextView pv = text(pay, 15, e.isExpense() && e.expenseCents < 0 ? R.color.red : R.color.green);
         pv.setFontFeatureSettings("tnum");
         pv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         pv.setGravity(Gravity.END);
@@ -670,6 +679,143 @@ public class MainActivity extends Activity {
         dlg.show();
     }
 
+    // ------------------------------------------------------------ koszty
+
+    /** Szybkie opisy kosztów (dotknięcie wpisuje opis; można go zmienić). */
+    static final String[] EXPENSE_PRESETS = {"Autostrada (toll)", "Drug test", "Paliwo", "Parking",
+            "Hotel", "Naprawa", "Jedzenie", "Inne"};
+
+    /** Dodanie (entry == null) albo edycja kosztu: dzień, opis, kwota, zwrot / potrącenie. */
+    private void showExpenseDialog(Entry entry, long presetDay) {
+        long now = System.currentTimeMillis();
+        long weekEnd = WorkMath.addWeeks(weekStart, 1, tz);
+        final long[] day = {entry != null ? entry.start
+                : presetDay >= 0 ? presetDay
+                : (now >= weekStart && now < weekEnd) ? WorkMath.dayStart(now, tz) : weekStart};
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(8), dp(24), 0);
+        box.addView(text("Np. autostrada, drug test. Zwrot dodaje kwotę do wypłaty, potrącenie ją odejmuje.",
+                13, R.color.ink_dim));
+        Button dateBtn = new Button(this, null, 0, R.style.Btn_Ghost);
+        dateBtn.setId(R.id.expenseDate);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(12);
+        box.addView(dateBtn, lp);
+
+        TextView l1 = text("OPIS", 12, R.color.ink_dim);
+        l1.setTypeface(Typeface.DEFAULT_BOLD);
+        l1.setPadding(0, dp(14), 0, 0);
+        box.addView(l1);
+        EditText label = new EditText(this);
+        label.setId(R.id.expenseLabel);
+        label.setSingleLine(true);
+        label.setText(entry != null ? entry.label : "");
+        label.setHint("Autostrada (toll)");
+        box.addView(label);
+        android.widget.HorizontalScrollView presetsScroll = new android.widget.HorizontalScrollView(this);
+        presetsScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout presets = new LinearLayout(this);
+        for (String p : EXPENSE_PRESETS) {
+            Button chip = new Button(this, null, 0, R.style.Btn_Ghost_Small);
+            chip.setText(p);
+            chip.setPadding(dp(12), 0, dp(12), 0);
+            chip.setOnClickListener(x -> {
+                label.setText(p);
+                label.setSelection(p.length());
+            });
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            cl.rightMargin = dp(6);
+            presets.addView(chip, cl);
+        }
+        presetsScroll.addView(presets);
+        box.addView(presetsScroll);
+
+        TextView l2 = text("KWOTA (USD)", 12, R.color.ink_dim);
+        l2.setTypeface(Typeface.DEFAULT_BOLD);
+        l2.setPadding(0, dp(14), 0, 0);
+        box.addView(l2);
+        EditText amount = new EditText(this);
+        amount.setId(R.id.expenseAmount);
+        amount.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        amount.setTextSize(22);
+        if (entry != null) amount.setText(WorkMath.rateForInput(Math.abs(entry.expenseCents)));
+        box.addView(amount);
+
+        RadioGroup kind = new RadioGroup(this);
+        android.widget.RadioButton plus = new android.widget.RadioButton(this);
+        plus.setText("Zwrot — dodaj do wypłaty (+)");
+        plus.setId(View.generateViewId());
+        android.widget.RadioButton minus = new android.widget.RadioButton(this);
+        minus.setText("Potrącenie — odejmij od wypłaty (−)");
+        minus.setId(R.id.expenseDeduct);
+        kind.addView(plus);
+        kind.addView(minus);
+        kind.check(entry != null && entry.expenseCents < 0 ? minus.getId() : plus.getId());
+        box.addView(kind);
+
+        TextView error = text("", 14, R.color.red);
+        error.setVisibility(View.GONE);
+        box.addView(error);
+
+        Runnable update = () -> dateBtn.setText(Report.dayShort(day[0], tz) + " "
+                + fmt("dd.MM.yyyy").format(day[0]));
+        update.run();
+        dateBtn.setOnClickListener(b -> {
+            Calendar c = cal(day[0]);
+            DatePickerDialog dp = new DatePickerDialog(this, (picker, y, m, d) -> {
+                Calendar s = cal(day[0]);
+                s.set(y, m, d);
+                day[0] = WorkMath.dayStart(s.getTimeInMillis(), tz);
+                update.run();
+            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+            dp.getDatePicker().setMaxDate(System.currentTimeMillis());
+            dp.getDatePicker().setFirstDayOfWeek(store.firstDay());
+            dp.show();
+        });
+
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle(entry == null ? "Nowy koszt" : "Koszt")
+                .setView(sv)
+                .setPositiveButton("Zapisz", null)
+                .setNegativeButton("Anuluj", null);
+        if (entry != null) b.setNeutralButton("Usuń", null);
+        AlertDialog dlg = b.create();
+        dlg.setOnShowListener(d -> {
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x -> {
+                long abs = WorkMath.parseRate(amount.getText().toString());   // -1 = błędna kwota
+                long cents = abs <= 0 ? 0 : kind.getCheckedRadioButtonId() == R.id.expenseDeduct ? -abs : abs;
+                String text = label.getText().toString().trim();
+                String err = WorkMath.validateExpense(day[0], cents, text, System.currentTimeMillis());
+                if (err != null) {
+                    error.setText(err);
+                    error.setVisibility(View.VISIBLE);
+                    return;
+                }
+                if (entry == null) store.addExpense(day[0], cents, text);
+                else store.update(new Entry(entry.id, day[0], day[0], 0, entry.rateCents, day[0], day[0],
+                        true, 0, cents, text));
+                weekStart = WorkMath.weekStart(day[0], store.firstDay(), tz);
+                dlg.dismiss();
+                refresh();
+            });
+            if (entry != null) {
+                dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(getColor(R.color.red));
+                dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(x -> {
+                    dlg.dismiss();
+                    deleteWithUndo(java.util.Collections.singletonList(entry),
+                            "Usunięto koszt " + entry.label);
+                });
+            }
+        });
+        dlg.show();
+    }
+
     // ------------------------------------------------------------ cały dzień i „Cofnij”
 
     /** Okno dnia: lista wpisów z sumą, usunięcie całego dnia albo dodanie wpisu w tym dniu. */
@@ -686,6 +832,10 @@ public class MainActivity extends Activity {
             pay += WorkMath.entryPayCents(e, now);
             if (e.isLayover()) {
                 sb.append("• layover   ").append(WorkMath.formatMoney(e.flatCents)).append('\n');
+                continue;
+            }
+            if (e.isExpense()) {
+                sb.append("• ").append(e.label).append("   ").append(WorkMath.formatSignedMoney(e.expenseCents)).append('\n');
                 continue;
             }
             sb.append("• ").append(hm.format(e.start)).append(" – ")

@@ -32,7 +32,7 @@ public final class Report {
 
     /** Krótki opis szczegółów wpisu: przerwa i ślad poprawek; pusty, gdy nic do dodania. */
     public static String notes(Entry e, TimeZone tz) {
-        if (e.isLayover()) return "";
+        if (e.isFlat()) return "";
         SimpleDateFormat hm = fmt("HH:mm", tz);
         StringBuilder sb = new StringBuilder();
         if (e.breakMin > 0) sb.append("przerwa ").append(WorkMath.formatHm(e.breakMin));
@@ -133,6 +133,12 @@ public final class Report {
                         .append("  ").append(pad(WorkMath.formatMoney(e.flatCents), 9)).append('\n');
                 continue;
             }
+            if (e.isExpense()) {
+                sb.append(label).append("  ").append(e.expenseCents > 0 ? "zwrot      " : "potrącenie ")
+                        .append("          ").append("  ").append(pad(WorkMath.formatSignedMoney(e.expenseCents), 9))
+                        .append("  [").append(e.label).append("]\n");
+                continue;
+            }
             long min = WorkMath.minutes(e, now);
             sb.append(label).append("  ")
                     .append(hm.format(e.start)).append("–")
@@ -157,10 +163,20 @@ public final class Report {
                     .append(WorkMath.formatMoney(s.averageRateCents)).append("/h")
                     .append(s.mixedRates ? " (różne stawki)\n" : "\n");
         }
-        if (s.layoverDays > 0) {
+        if (s.layoverDays > 0 || s.reimburseCount > 0 || s.deductCount > 0) {
             sb.append("Za godziny:  ").append(WorkMath.formatMoney(s.hourlyCents)).append('\n');
+        }
+        if (s.layoverDays > 0) {
             sb.append("Layover:     ").append(s.layoverDays).append(s.layoverDays == 1 ? " dzień  " : " dni  ")
                     .append(WorkMath.formatMoney(s.layoverCents)).append('\n');
+        }
+        if (s.reimburseCount > 0) {
+            sb.append("Zwroty:      ").append(WorkMath.formatSignedMoney(s.reimburseCents))
+                    .append(" (").append(s.reimburseCount).append(" poz.)\n");
+        }
+        if (s.deductCount > 0) {
+            sb.append("Potrącenia:  ").append(WorkMath.formatSignedMoney(s.deductCents))
+                    .append(" (").append(s.deductCount).append(" poz.)\n");
         }
         sb.append("DO WYPŁATY:  ").append(WorkMath.formatMoney(s.payCents)).append(" brutto\n");
     }

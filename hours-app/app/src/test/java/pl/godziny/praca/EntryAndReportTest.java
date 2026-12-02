@@ -154,4 +154,43 @@ public class EntryAndReportTest {
         assertEquals(null, WorkMath.validate(week, -1, WorkMath.addDays(w, 2, tz) + 8 * h,
                 WorkMath.addDays(w, 2, tz) + 9 * h, w + 9 * 24 * h, tz));
     }
+
+    @Test public void expensesInSummaryReportAndCodec() {
+        java.util.TimeZone tz = WorkMathTest.WAW;
+        long w = WorkMathTest.t(tz, 2026, 11, 23, 0, 0);
+        long h = WorkMath.HOUR;
+        long tue = WorkMath.addDays(w, 1, tz);
+        java.util.List<Entry> week = Arrays.asList(
+                new Entry(1, w + 8 * h, w + 16 * h),                                    // 8 h = $272
+                Entry.expense(2, tue, 3400, 1250, "Autostrada (toll), I-80"),           // +$12.50
+                Entry.expense(3, tue, 3400, 4500, "Drug test"),                         // +$45.00
+                Entry.expense(4, tue, 3400, -5000, "Potrącenie: \"kaucja\""));          // −$50.00
+        WorkMath.Summary s = WorkMath.summarize(week, 0, tz);
+        assertEquals(8 * 60, s.minutes);
+        assertEquals(1, s.days);                       // koszty nie są dniami pracy
+        assertEquals(5750, s.reimburseCents);
+        assertEquals(2, s.reimburseCount);
+        assertEquals(-5000, s.deductCents);
+        assertEquals(1, s.deductCount);
+        assertEquals(27200 + 5750 - 5000, s.payCents); // $279.50
+        assertTrue(week.get(1).isFlat() && !week.get(1).isEdited());
+
+        String r = Report.build(week, w, 0, tz);
+        assertTrue(r, r.contains("Wt 24.11  zwrot                    +$12.50  [Autostrada (toll), I-80]\n"));
+        assertTrue(r, r.contains("          potrącenie               -$50.00  [Potrącenie: \"kaucja\"]\n"));
+        assertTrue(r, r.contains("Za godziny:  $272.00\nZwroty:      +$57.50 (2 poz.)\nPotrącenia:  -$50.00 (1 poz.)\nDO WYPŁATY:  $279.50 brutto"));
+
+        java.util.List<Entry> back = Entry.decode(Entry.encode(week), 1);
+        assertEquals("Autostrada (toll), I-80", back.get(1).label);       // przecinek w opisie
+        assertEquals("Potrącenie: \"kaucja\"", back.get(3).label);
+        assertEquals(-5000, back.get(3).expenseCents);
+        assertEquals(15000, Entry.decode("1,5,5,0,3400,5,5,1,15000\n", 1).get(0).flatCents);   // format 1.8–1.12
+        assertEquals("", Entry.decode(Entry.encode(Arrays.asList(new Entry(9, 5, 9))), 1).get(0).label);
+
+        assertTrue(WorkMath.validateExpense(tue, 0, "x", tue).startsWith("Wpisz kwotę"));
+        assertTrue(WorkMath.validateExpense(tue, 100, " ", tue).startsWith("Wpisz opis"));
+        assertTrue(WorkMath.validateExpense(tue + 24 * h, 100, "x", tue).contains("przyszłości"));
+        assertEquals(null, WorkMath.validateExpense(tue, -100, "x", tue));
+        assertEquals(null, WorkMath.splitAtMidnight(week.get(1), 9, tue + 30 * h, tz));
+    }
 }

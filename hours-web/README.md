@@ -14,7 +14,7 @@ Adres (po włączeniu GitHub Pages, patrz niżej): **https://krzoskarol-beep.git
 
 ## Co potrafi
 
-Wszystko co wersja na Androida 1.9 (w tym „Podziel o północy” dla zmiany przechodzącej na nowy dzień/tydzień): Clock In / Clock Out z licznikiem, tydzień (godziny i
+Wszystko co wersja na Androida 1.13 (w tym koszty: zwroty i potrącenia) (w tym „Podziel o północy” dla zmiany przechodzącej na nowy dzień/tydzień): Clock In / Clock Out z licznikiem, tydzień (godziny i
 wypłata brutto, stawka domyślnie $34/h, bez nadgodzin), edycja wpisów (data, godziny,
 −1 h / −15 min / +15 min / +1 h, przerwa), dodawanie ręczne, usuwanie dnia z „Cofnij”,
 **raport tygodnia i raport miesiąca** (kopiuj / udostępnij), ustawienia (stawka, początek

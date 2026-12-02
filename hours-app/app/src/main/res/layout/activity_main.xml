@@ -332,7 +332,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
-                    android:layout_weight="3"
+                    android:layout_weight="1"
                     android:text="@string/add_entry" />
 
                 <Button
@@ -340,8 +340,17 @@
                     style="@style/Btn.Ghost"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="2"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
                     android:text="@string/add_layover" />
+
+                <Button
+                    android:id="@+id/addExpense"
+                    style="@style/Btn.Ghost"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/add_expense" />
             </LinearLayout>
         </LinearLayout>
 

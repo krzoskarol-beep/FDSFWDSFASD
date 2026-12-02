@@ -12,7 +12,7 @@
     <string name="pay_label">DO WYPŁATY</string>
     <string name="entries_title">WPISY</string>
     <string name="no_entries">Brak wpisów w tym tygodniu. Naciśnij Clock In albo dodaj wpis ręcznie.</string>
-    <string name="add_entry">+ Wpis ręcznie</string>
+    <string name="add_entry">+ Wpis</string>
     <string name="report">Raport tygodnia</string>
     <string name="prev_week">Poprzedni tydzień</string>
     <string name="next_week">Następny tydzień</string>
@@ -45,4 +45,5 @@
     <string name="add_layover">+ Layover</string>
     <string name="layover_label">Layover (USD za dzień bez pracy)</string>
     <string name="week_start_help">W USA zwykle niedziela (tydzień niedziela–sobota): zmiana zaczęta w niedzielę liczy się wtedy do nowego tygodnia.</string>
+    <string name="add_expense">+ Koszt</string>
 </resources>

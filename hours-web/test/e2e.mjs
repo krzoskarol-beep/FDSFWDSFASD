@@ -241,6 +241,34 @@ try {
   }
   ok('dotknięcie licznika: zmiana godziny rozpoczęcia, zmiana trwa dalej, Cofnij');
 
+  // Koszty: autostrada (zwrot) z szybkiego opisu i potrącenie
+  {
+    const pay0 = await page.textContent('#weekPay');
+    const toCents = t => Math.round(Number(t.replace(/[$,]/g, '')) * 100);
+    await page.click('#addExpense');
+    await page.click('#xSave');
+    assert.match(await page.textContent('#xError'), /Wpisz kwotę/);
+    await page.click('#xPresets button:first-child');
+    assert.equal(await page.inputValue('#xLabel'), 'Autostrada (toll)');
+    await page.fill('#xAmount', '12.50');
+    await page.click('#xSave');
+    await page.click('#addExpense');
+    await page.fill('#xLabel', 'Kaucja, sprzęt');
+    await page.fill('#xAmount', 'abc');
+    await page.check('#xDeduct');
+    await page.click('#xSave');
+    assert.match(await page.textContent('#xError'), /Wpisz kwotę/);       // nie zapisano −$0.01
+    await page.fill('#xAmount', '50');
+    await page.click('#xSave');
+    const costs = (await db()).entries.filter(C.isExpense);
+    assert.deepEqual(costs.map(e => [e.label, e.expenseCents]), [['Autostrada (toll)', 1250], ['Kaucja, sprzęt', -5000]]);
+    assert.equal(toCents(await page.textContent('#weekPay')), toCents(pay0) + 1250 - 5000);
+    await page.click('#weekReportBtn');
+    assert.match(await page.textContent('#reportText'), /Zwroty: {6}\+\$12\.50 \(1 poz\.\)\nPotrącenia: {2}-\$50\.00 \(1 poz\.\)/);
+    await page.click('#repClose');
+  }
+  ok('koszty: autostrada (zwrot) i potrącenie, suma tygodnia i raport');
+
   // Aktualizacja z 1.9: zapisany poniedziałek → jednorazowo niedziela
   await page.evaluate(() => {
     const raw = JSON.parse(localStorage.getItem('godziny-pracy-v1'));
