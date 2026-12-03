@@ -1,0 +1,106 @@
+# 04. Montaż, ustawienie i kalibracja
+
+Wymiary i otwory: `docs/08_lista_ciecia.md`, rysunki `docs/img/plaska_*.png`, DXF `cad/dxf/`,
+szablony 1:1 `cad/out/szablony_1do1.pdf` (druk 100 %, sprawdź linijką kontrolną 100 mm),
+model `cad/out/grawerka.step`. Układ: początek w środku ramy na posadzce, X wzdłuż belki, Y wzdłuż szyn,
+przód = −Y (strona silników Y i operatora).
+
+## A. Montaż mechaniczny
+
+1. **Cięcie**: profile wg planu cięcia (docs/08). Końce szyn i poprzeczek planować do 90° (kątownik
+   stolarski, pilnik) – od tego zależy prostopadłość ramy. Rurę belki uciąć na 682,2 mm i splanować
+   końce prostopadle (±0,1 mm na wysokości 50,8 mm).
+2. **Płyty**: przykleić szablon 1:1, napunktować, wiercić Ø3, potem docelowo. Otwory „TRASUJ” wiercić
+   dopiero po przyłożeniu dostarczonej części (stół Z, uchwyt silnika, obejma).
+3. **Rama**: poprzeczki na płytach narożnych (M5 + nakrętki T), szyny na poprzeczkach (kątowniki narożne,
+   2 na złącze). Przekątne ramy wyrównać do ±0,5 mm. Stopki M10 z nakrętką kontrującą.
+4. **Wózki Y**: kółka dolne na stałych tulejkach, górne na mimośrodowych. Docisk: obracać mimośród,
+   aż wózek nie ma luzu, a kółko da się jeszcze obrócić palcem z lekkim oporem. Za mocno = płaskie
+   miejsca na kółkach POM.
+5. **Belka**: rura między płytami wózków Y, dwa pręty M8 wewnątrz rury, nakrętki z podkładkami
+   dokręcić po wyrównaniu bramy prostopadle do szyn (bloki 1-2-3 przy szynie). Tor X (2040) na nitonakrętkach M5.
+6. **Śruby Y**: KP08 na płytach narożnych, śruba 985 mm, sprzęgło 5–8 do silnika (przód). Nakrętka
+   antyluzowa na kątowniku przykręconym do płyty wózka Y. Śruba nie może się uginać przy przesuwaniu
+   bramy ręką – jeśli „bije”, wypoziomować KP08 podkładkami.
+7. **Oś X**: KFL08 na lewej płycie, silnik na prawej (piasta w otworze Ø22,5), śruba 720 mm za belką,
+   nakrętka w jarzmie nad belką do płyty wózka X.
+8. **Oś Z i frezarka**: stół SFU1605 na płycie X (otwory trasowane), płytka dystansowa 15 mm, obejma 65 mm,
+   osłona odciągu z króćcem w górę (wynik kontroli kolizji `cad/out/kolizje.md`).
+9. **Sonda**: wspornik przy obejmie (+X), oś Ø6, ramię z tulejką, zatrzask kulkowy M8, blok trzpienia
+   z 2 tulejkami, trzpień Ø6 z nakrętką kołpakową M6 (stopka), sprężyna ~3 N, łącznik NC nad trzpieniem.
+   Łączniki S_dep (rozłożona) i S_stow (schowana) ustawić tak, by przełączały w ostatnim 1 mm ruchu ramienia,
+   gdy zatrzask już „wskoczył”.
+10. **Balast**: 2 worki 25 lb na poprzeczkach (nie na szynach – ugięcie).
+
+## B. Elektryka
+
+| sygnał | SKR Pico (grblHAL) | uwagi |
+|---|---|---|
+| X, Y, Z | sterowniki X, Y, Z | |
+| Y2 (drugi silnik Y) | sterownik E (M3) jako oś Y ganged | kierunek odwrócony, jeśli śruby są lustrzane |
+| krańcówki X, Y1, Z | X-STOP, Y-STOP, Z-STOP | NC do GND (przerwa w przewodzie = alarm) |
+| krańcówka Y2 (auto-squaring) | E0-STOP (M3_LIMIT, GPIO16) | |
+| sonda | wejście probe (GPIO22) | łańcuch: łącznik trzpienia NC + S_dep (zamknięty gdy rozłożona) szeregowo do GND |
+| E-stop (styk 1) | RESET/E-stop (GPIO29) | wejście bez zabezpieczenia na płytce – tylko suchy styk do GND, przewód ekranowany, krótki |
+| wrzeciono ON | wyjście FAN1 (GPIO17) jako spindle enable | steruje przekaźnikiem IoT przez łańcuch niżej |
+
+**Łańcuch sprzętowy zasilania frezarki** (niezależny od programu):
+`+24 V → E-stop (styk 2, NC) → S_stow (zamknięty tylko, gdy sonda schowana) → wejście „+” IoT Relay;
+„−” IoT Relay → FAN1 (klucz do masy)`. Frezarka (wyłącznik w pozycji ON, pokrętło obrotów ustawione ręcznie)
+wpięta w gniazdo „normally OFF” przekaźnika. E-stop musi mieć **dwa styki NC** (dokupić blok stykowy,
+jeśli model ma jeden).
+
+Stany sondy (wejście probe, `$6=1` – odwrócone): rozłożona i wolna → obwód zamknięty → **nie wyzwolona**;
+dotyk (trzpień wciśnięty) → otwarty → wyzwolona; **schowana** → S_dep otwarty → **wyzwolona**. Dzięki temu
+G38.2 przy schowanej sondzie kończy się ALARM 4 (program sondy nie ruszy), a `G38.5` (test w pliku
+korekty) przy rozłożonej – ALARM 4 (frezowanie nie ruszy). **[DO WERYFIKACJI T-E3 na sprzęcie]**
+
+## C. Firmware i ustawienia grblHAL
+
+Firmware: grblHAL Web Builder → płyta BTT SKR Pico, sterowniki Trinamic (UART), oś Y ganged
+z auto-squaring (Y2 na M3), wejście E-stop, sonda. Wartości startowe (numery ustawień sprawdzić `$$`
+– zależą od wersji i wtyczek):
+
+| ustawienie | wartość | skąd |
+|---|---|---|
+| `$100`, `$101` kroki/mm X, Y | 400 | 200 kroków × 16 mikrokroków / 8 mm skoku |
+| `$102` kroki/mm Z | 640 | 3200 / 5 mm (SFU1605) |
+| `$110`, `$111` maks. posuw X, Y | 3000 mm/min | 375 obr/min – 29 % prędkości krytycznej śruby (docs/02) |
+| `$112` maks. posuw Z | 600 mm/min | |
+| `$120`, `$121`, `$122` przyspieszenie | 200, 200, 100 mm/s² | założenie obliczeń momentu |
+| `$130`, `$131`, `$132` skok | 480, 620, 100 mm | parametry.SKOK_* |
+| `$20` / `$21` / `$22` | 1 / 1 / 1 | miękkie i twarde krańcówki, bazowanie |
+| `$6` | 1 | sonda: wyzwolona = obwód otwarty |
+| prąd TMC X, Z (`$140`, `$142`) | 1200 mA | zapas momentu ≥ 2 |
+| prąd TMC Y i Y2 (`$141`, Y2 wg `$$`) | **470 mA** | silnik utknie przed poślizgiem ramy (docs/02 rozdz. 9); podnieść dopiero po T-B1 |
+
+G54 po bazowaniu: X0 Y0 = narożnik pola, tak by zakres narzędzia G54 X −70…410, Y −10…610
+(sonda 60 mm w +X sięga X −10…470). Z0 ustawiany na betonie dowolnie – korekta i tak przywraca
+G54 z chwili skanu.
+
+## D. Kalibracja (kolejność)
+
+1. **Kroki/mm**: ruch 400 mm w X i 600 mm w Y, pomiar taśmą stalową/suwmiarką od rysy; korekta `$10x`.
+2. **Prostopadłość bramy**: bazowanie z auto-squaring, potem przekątne prostokąta narysowanego
+   pisakiem w uchwycie (T-G1) – różnica przekątnych ≤ 0,5 mm; korekta: przesunięcie krańcówki Y2.
+3. **Luz**: czujnik zegarowy na bloku 1-2-3, ruch ±1 mm w każdej osi (T-M3) – jeśli > 0,1 mm,
+   dokręcić docisk nakrętki/KP08.
+4. **Offset XY sondy** (dx, dy): blok 1-2-3 na posadzce. (a) frez (wyłączony) dosunąć do krawędzi bloku
+   z bibułką z obu stron w X → środek bloku w X dla frezu; (b) sonda: seria G38.2 co 0,5 mm w poprzek
+   krawędzi → położenie krawędzi dla sondy; różnica = dx (to samo w Y). Wpisać do `config.json`
+   (`sonda_dx`, `sonda_dy`), tolerancja 0,2 mm (wpływ na Z przy nachyleniu 1 %: 0,002 mm).
+5. **Powtarzalność sondy** (T-S1): 30 pomiarów tego samego punktu, σ ≤ 0,01 mm; 10 rozłożeń–schowań,
+   rozrzut Z ≤ 0,03 mm.
+6. **Kalibracja frezu** po każdej wymianie lub przesunięciu w tulejce: `program-kalibracji` +
+   `kalibracja-narzedzia` (3 punkty, rozrzut ≤ 0,10 mm, sprawdzenie zakresu dz = −15 ± 5 mm).
+
+## E. Zadanie – lista kontrolna operatora
+
+1. Posadzka odkurzona, rama ustawiona, stopki wypoziomowane (zgrubnie: 4 narożniki sondą,
+   zakres ≤ 3 mm), położenie stopek oznaczone taśmą, balast na poprzeczkach.
+2. Bazowanie (`$H`). Odciąg włączony do testu ciągu.
+3. Skan: podnieś Z → rozłóż sondę → `$#` → program sondy → `wczytaj-log` → poprawki → schowaj sondę.
+4. Kalibracja frezu (sonda schowana).
+5. Weryfikacja: rozłóż → punkty kontrolne → `weryfikacja-sprawdz` → **schowaj**.
+6. `koryguj`, plik w ioSender **bez** mapy wysokości; odciąg ON; półmaska P100; start.
+7. Po zadaniu: weryfikacja ponownie (czy rama się nie ruszyła), pomiar głębokości w 4 punktach.

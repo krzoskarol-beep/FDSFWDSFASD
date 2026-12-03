@@ -1,0 +1,117 @@
+"""Jedno źródło prawdy dla geometrii, materiałów i założeń prototypu.
+
+Wszystkie wymiary w milimetrach, siły w niutonach, masy w kilogramach.
+Z tego pliku korzystają: obliczenia (calc/), model CAD (cad/), lista cięcia
+i domyślna konfiguracja modułu autolevel. Zmiana wartości tutaj i ponowne
+uruchomienie `make wszystko` odświeża raporty, rysunki, DXF i STEP.
+
+Układ osi maszyny:
+  X – wzdłuż bramy (krótszy bok pola, 400 mm),
+  Y – wzdłuż szyn bocznych (dłuższy bok pola, 600 mm),
+  Z – w górę, Z = 0 na powierzchni posadzki.
+"""
+
+# ---------------------------------------------------------------- pole pracy
+POLE_X = 400.0          # wymagane pole graweru (narzędzie)
+POLE_Y = 600.0
+MARGINES = 10.0         # zapas ruchu za polem po każdej stronie
+
+# ---------------------------------------------------------------- sonda
+# Sonda jest po stronie +X frezu. Pozycja sondy = pozycja narzędzia + offset.
+SONDA_DX = 60.0
+SONDA_DY = 0.0
+SONDA_DZ_NOM = -15.0    # stopka sondy rozłożonej 15 mm poniżej końca frezu (kalibrowane)
+SONDA_NADSKOK = 15.0    # ugięcie trzpienia sondy na sprężynie zanim się zablokuje
+# Reguła bezpieczeństwa: zakres szukania G38.2 <= |DZ| - 1 mm i < NADSKOK.
+# Sondowanie zaczyna się ze stopką nad betonem, więc frez ma do betonu > |DZ|:
+# nawet przy zaciętym czujniku (brak wyzwolenia) frez nie dotknie betonu,
+# a trzpień nie dojdzie do oporu – sterownik zgłosi ALARM 5 po końcu zakresu.
+SONDA_ZAKRES_SZUKANIA = min(abs(SONDA_DZ_NOM), SONDA_NADSKOK) - 1.0   # 14 mm
+SONDA_STOPKA_D = 10.0   # kopułka (nakrętka kołpakowa M6) uśrednia fakturę betonu
+
+# Zakres ruchu narzędzia musi objąć: pole + przesunięcie sondy (żeby sonda sięgnęła
+# całego pola) + marginesy.
+SKOK_X = POLE_X + abs(SONDA_DX) + 2 * MARGINES      # 480
+SKOK_Y = POLE_Y + abs(SONDA_DY) + 2 * MARGINES      # 620
+SKOK_Z = 100.0                                      # stół Z SFU1605 100 mm
+
+# ---------------------------------------------------------------- rama
+ROZSTAW_SZYN = 660.0    # odległość osi szyn Y (w X); daje >=20 mm luzu dla osłony frezu
+# Długość szyn Y wynika z geometrii (sprawdzane w cad/model.py: kolizje w skrajnych
+# położeniach): frez jest wysunięty ~120 mm przed belkę, a osłona frezu nie może
+# najechać na poprzeczkę -> 860 mm dawało tylko ~540 mm skoku Y; 950 mm daje 620 mm z zapasem 2+ mm.
+SZYNA_Y_L = 950.0       # 2040 stojąca (40 w pionie)
+POPRZECZKA_L = ROZSTAW_SZYN + 20.0   # 2040 leżąca pod końcami szyn
+DYSTANS_KOLA = 6.0                   # tulejka między kółkiem a płytą
+TOR_X_L = ROZSTAW_SZYN               # 2040 przykręcona do czoła rury (tor kółek X)
+PRZESTRZEN_PODPOR_Y = SZYNA_Y_L - 40.0  # rozpiętość szyny między podporami (osie poprzeczek)
+
+H_STOPA = 35.0          # wysokość od posadzki do spodu ramy (regulacja 25..60)
+Z_POPRZECZKA = (H_STOPA, H_STOPA + 20.0)
+Z_SZYNA = (H_STOPA + 20.0, H_STOPA + 60.0)
+# Kółka V (standard, OD 24,4 x 10,2) jadą po górnej i dolnej ściance stojącej szyny 2040.
+KOLO_D = 24.4
+KOLO_W = 10.2
+KOLO_OS_OD_SCIANKI = 10.6     # oś kółka od ścianki profilu (V wchodzi ~1,6 mm w rowek)
+# Belka musi przejść NAD górnymi kółkami wózków Y (inaczej kolizja w X = +-ROZSTAW/2).
+Z_KOLO_GORNE_TOP = Z_SZYNA[1] + KOLO_OS_OD_SCIANKI + KOLO_D / 2
+Z_BELKA = (Z_KOLO_GORNE_TOP + 4.0, Z_KOLO_GORNE_TOP + 4.0 + 50.8)
+# rura stalowa 1"x2" 14 ga między wewnętrznymi ścianami płyt wózków Y
+BELKA_L = ROZSTAW_SZYN + KOLO_W + 2 * DYSTANS_KOLA
+RAMIE_H = (Z_BELKA[0] + Z_BELKA[1]) / 2.0   # ramię siły: koniec frezu (Z=0) -> oś belki
+
+# ---------------------------------------------------------------- płyty (6061, 1/4")
+GRUBOSC_PLYTY = 6.35
+PLYTA_Y = (150.0, 150.0)      # wózek Y (szer. wzdłuż Y, wys.)
+BAZA_KOL_Y = 120.0            # rozstaw kółek wzdłuż Y
+PLYTA_X = (150.0, 150.0)      # wózek X (wzdłuż X, wys.)
+BAZA_KOL_X = 100.0
+PLYTA_NAROZNA = (100.0, 75.0)  # X x Y; niesie poprzeczkę, stopkę M10, łożysko KP08 i (z przodu) silnik Y
+Z_SRUBA_Y = H_STOPA + 15.0     # oś śruby Y = wysokość osi KP08 nad płytą narożną
+
+# ---------------------------------------------------------------- materiały
+E_STAL = 200e3          # MPa = N/mm2
+G_STAL = 79e3
+E_AL = 69e3
+G_AL = 26e3
+RHO_STAL = 7.85e-6      # kg/mm3
+RHO_AL = 2.70e-6
+
+# Przekrój 2040 V-slot. Producenci rzadko publikują dokładne wartości; przyjęto
+# oszacowanie z masy (0,97 kg/m) i rozkładu materiału. Zakres +-20 %, do
+# sprawdzenia testem ugięcia (docs/06_plan_testow.md, T-M2).
+P2040_A = 359.0
+P2040_I_MOCNA = 6.5e4   # mm4, oś mocna (40 mm w kierunku zginania)
+P2040_I_SLABA = 1.7e4
+P2040_J = 1.0e4         # skręcanie, oszacowanie 0,5..1,5e4
+P2040_KG_M = 0.97
+
+# Rura stalowa 1" x 2" x 14 ga (A500, ścianka 0,083" = 2,1 mm)
+RURA_B = 25.4
+RURA_H = 50.8
+RURA_T = 2.1
+
+# ---------------------------------------------------------------- napęd
+SRUBA_SKOK_XY = 8.0     # Tr8x8 (4 zwoje) – wybrane w obliczeniach zamiast paska GT2
+SRUBA_D_RDZEN = 6.2
+SRUBA_SPRAWNOSC = 0.55  # nakrętka POM antyluzowa, smar suchy (zakres 0,45..0,65)
+SRUBA_Z_SKOK = 5.0      # SFU1605 w stole Z
+SRUBA_Z_SPRAWNOSC = 0.85
+SILNIK_T_TRZYM = 0.59   # 17HS19-2004S1, N*m przy 2,0 A
+SILNIK_I_NOM = 2.0
+SILNIK_J_WIRNIK = 82e-7  # kg*m2
+
+# Sztywności zakładane (do weryfikacji fizycznej – T-M1)
+K_KOLKO_POM = 1000.0    # N/mm, promieniowa sztywność kółka V z POM (zakres 500..2000)
+K_NAKRETKA_POM = 600.0  # N/mm, osiowa sztywność nakrętki antyluzowej + łożyska KP08
+EA_PASEK_GT2_6 = 9.0e3  # N, pasek GT2 6 mm z włóknem szklanym (zakres 7..12 kN)
+
+# ---------------------------------------------------------------- posadzka i baza
+MI_GUMA_BETON_CZYSTY = 0.6
+MI_GUMA_BETON_PYL = 0.35   # zapylona posadzka – wartość projektowa
+BALAST_KG = 22.7           # 2 worki piasku po 25 lb
+
+# ---------------------------------------------------------------- tolerancje celu
+TOL_GLEBOKOSC = 0.30    # mm, różnica średniej głębokości: płyta płaska vs pochyła
+TOL_GLEBOKOSC_PP = 0.50 # mm, zakres (max-min) głębokości wzdłuż jednej litery
+TOL_BOK = 0.50          # mm, błąd położenia w XY

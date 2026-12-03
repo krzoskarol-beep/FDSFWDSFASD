@@ -1,0 +1,53 @@
+# Obliczenia, BOM, symulacja i testy modułu autolevel grawerki do betonu (katalog cnc-beton/).
+name: Grawerka do betonu
+
+on:
+  push:
+    paths:
+      - "cnc-beton/**"
+      - ".github/workflows/cnc-beton.yml"
+  pull_request:
+    paths:
+      - "cnc-beton/**"
+      - ".github/workflows/cnc-beton.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cnc-beton-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: cnc-beton
+
+jobs:
+  testy:
+    name: Obliczenia, BOM, symulacja, pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: make obliczenia bom symulacja
+      - run: make testy
+      - name: Wygenerowane pliki zgodne z repozytorium
+        run: git diff --stat --exit-code -- docs/02_obliczenia.md bom/BOM.md docs/07_symulacja.md
+
+  cad:
+    name: Model 3D (CadQuery) – STEP, DXF, kolizje
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - run: make cad
+      - run: "! grep -q KOLIZJA cad/out/kolizje.md"

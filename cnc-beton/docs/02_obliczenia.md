@@ -1,0 +1,188 @@
+# 02. Obliczenia mechaniczne (wygenerowane)
+
+> Plik generuje `python calc/mechanika.py`. Nie edytuj ręcznie – zmień `parametry.py`.
+> **Status:** wszystkie liczby poniżej to obliczenia na modelach uproszczonych. Żadna nie została jeszcze potwierdzona pomiarem na maszynie. Założenia oznaczone **[DO WERYFIKACJI]** mają przypisany test w `docs/06_plan_testow.md`.
+
+## 1. Siły skrawania – warianty jawne
+
+Brak wiarygodnych danych katalogowych dla frezu diamentowego fi 6 mm w betonie, dlatego przyjęto trzy warianty i wszystkie dalsze obliczenia robiono dla każdego. **[DO WERYFIKACJI: T-F1 pomiar mocy frezarki i siły na wadze hakowej]**
+
+| Wariant | Fxy [N] | Fz [N] | Kiedy |
+|---|---:|---:|---|
+| A lekki | 10 | 5 | płytki przejazd 0,3 mm, ostre narzędzie, gładki beton |
+| B nominalny | 30 | 30 | przejazd 0,5 mm, fi 6 mm, 600 mm/min, typowy beton |
+| C ciężki | 80 | 60 | trafienie w twarde kruszywo / tępe narzędzie / zbyt głęboki przejazd |
+
+Sprawdzenie rzędu wielkości z energii właściwej (przejazd 0,5 x 6 mm, 600 mm/min, frez fi 6 mm, 25 000 obr/min, Fr/Ft = 1):
+
+| u [J/mm³] | MRR [mm³/s] | v_c [m/s] | moc na narzędziu [W] | Ft [N] | Fxy [N] |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 30,0 | 7,85 | 60 | 7,6 | 10,8 |
+| 8 | 30,0 | 7,85 | 240 | 30,6 | 43,2 |
+| 25 | 30,0 | 7,85 | 750 | 95,5 | 135,0 |
+
+Wniosek: wariant B odpowiada u ≈ 8 J/mm³ (szlifowanie małym frezem). Wariant C (u = 25 J/mm³) wymagałby ~750 W na narzędziu – więcej, niż odda frezarka 710 W (wejście). Parametry przejazdu dobiera się tak, by moc mieściła się w ~250 W: przejazdy 0,3–0,5 mm, posuw 400–600 mm/min, ostatni przejazd wykańczający 0,1–0,2 mm.
+
+## 2. Masy
+
+| Zespół bramy | kg |
+|---|---:|
+| rura belki | 1,62 |
+| tor X (2040) | 0,64 |
+| płyty wózków Y (2 szt.) | 0,77 |
+| płyta wózka X | 0,39 |
+| kółka, kątowniki, śruby | 0,80 |
+| stół Z SFU1605 100 mm | 1,70 |
+| silniki X i Z | 0,72 |
+| śruba X Tr8 + nakrętka | 0,35 |
+| frezarka Makita RT0701C (bez podstawy) | 1,60 |
+| uchwyt 65 mm + osłona z odciągiem | 0,60 |
+| sonda | 0,15 |
+| **brama razem** | **9,34** |
+| (rama) szyny Y 2040 (2 szt.) | 1,84 |
+| (rama) poprzeczki 2040 (2 szt.) | 1,32 |
+| (rama) płyty narożne (4 szt.) | 0,51 |
+| (rama) śruby Y + silniki Y + KP08 | 1,62 |
+| (rama) stopki M10 (4 szt.) | 0,48 |
+| (rama) skrzynka elektroniki | 1,40 |
+| **maszyna razem (bez balastu)** | **16,5** |
+
+## 3. Belka bramy – ugięcie końca frezu w Y przy sile nominalnej
+
+Siła Fy = 30 N działa na końcu frezu, 147 mm pod osią belki, więc skręca belkę momentem 4416 N·mm. Belka jest utwierdzona przeciw obrotowi przez wózki Y, a te przez pary kółek POM o rozstawie 120 mm (k = 1000 N/mm na kółko **[DO WERYFIKACJI T-M1]**).
+
+| Belka | GJ [N·mm²] | EI poziome [N·mm²] | skręcanie [mm] | zginanie [mm] | wózki Y [mm] | **suma [mm]** |
+|---|---:|---:|---:|---:|---:|---:|
+| 2040 sama | 2.60e+08 | 1.17e+09 | 0,426 | 0,169 | 0,045 | **0,641** |
+| 2080 (oszacowanie) | 5.72e+08 | 2.35e+09 | 0,194 | 0,085 | 0,045 | **0,324** |
+| rura stal 1x2 14ga + 2040 | 6.19e+09 | 7.65e+09 | 0,018 | 0,026 | 0,045 | **0,089** |
+
+Wybór: **rura stalowa 1"x2" 14 ga (J = 7.51e+04 mm⁴) z przykręconym torem 2040**. Profil otwarty 2040 skręca się kilkanaście razy łatwiej niż rura zamknięta; rura kosztuje ~10–25 USD i jest w sklepach budowlanych. Po tej zmianie dominuje podatność kółek POM – dlatego wózki Y mają własne płyty z rozstawem kółek 120 mm zamiast gotowych płytek ~60 mm.
+
+## 4. Sztywność w Z (bezpośrednio wpływa na głębokość)
+
+| Element | k [N/mm] | ugięcie przy Fz = 30 N [mm] |
+|---|---:|---:|
+| belka (zginanie pionowe) | 3663 | 0,008 |
+| szyny Y 2040 (2 szt., rozpiętość 820) | 571 | 0,053 |
+| kółka wózków Y | 4000 | 0,007 |
+| kółka wózka X | 2000 | 0,015 |
+| oś Z (śruba kulowa, prowadnice) | 50000 | 0,001 |
+| uchwyt frezarki i jej łożyska | 3000 | 0,010 |
+| **łącznie (szeregowo)** | **320** | **0,094** |
+
+Konsekwencja: sonda mierzy przy ~3 N, frez tnie przy Fz 5–60 N. Różnica sił daje systematycznie płytszy grawer o 0,016–0,188 mm (wariant A–C). Kompensacja: ostatni przejazd wykańczający z małą siłą (0,1–0,2 mm) i korekta głębokości po teście T-G2 (pomiar rzeczywistej głębokości vs zadana).
+
+## 5. Napęd XY: pasek GT2 czy śruba Tr8x8
+
+Pasek GT2 6 mm: EA ≈ 9000 N **[DO WERYFIKACJI – zakres 7–12 kN]**, sztywność k = EA(1/L1 + 1/L2), najgorzej w środku osi. Śruba: rdzeń fi 6,2 mm szeregowo z nakrętką POM i łożyskiem (k_nakrętki ≈ 600 N/mm **[DO WERYFIKACJI T-M1]**).
+
+| Oś | Wariant | F [N] | pasek k [N/mm] | pasek ugięcie [mm] | śruba k [N/mm] | śruba ugięcie [mm] |
+|---|---|---:|---:|---:|---:|---:|
+| Y (2 napędy) | A lekki | 10 | 94 | 0,107 | 1115 | 0,009 |
+| Y (2 napędy) | B nominalny | 30 | 94 | 0,321 | 1115 | 0,027 |
+| Y (2 napędy) | C ciężki | 80 | 94 | 0,856 | 1115 | 0,072 |
+| X (1 napęd) | A lekki | 10 | 62 | 0,161 | 567 | 0,018 |
+| X (1 napęd) | B nominalny | 30 | 62 | 0,483 | 567 | 0,053 |
+| X (1 napęd) | C ciężki | 80 | 62 | 1,289 | 567 | 0,141 |
+
+Wniosek: przy sile nominalnej pasek ugina się 0,3–0,6 mm, czyli więcej niż cała tolerancja boczna (0,5 mm), a pod siłą ciężką ponad 1 mm. Śruba Tr8x8 ugina się kilkanaście razy mniej i daje przełożenie, które pozwala zostać przy NEMA 17 (rozdz. 6). Prędkość nie jest tu ograniczeniem – grawer w betonie idzie 300–600 mm/min. **Wybór: śruba Tr8x8 + nakrętka antyluzowa POM w X i Y (Y – dwie śruby, dwa silniki), śruba kulowa 1605 w Z.** Wada śruby: pył krzemionkowy ściera nakrętkę POM – nakrętki to część eksploatacyjna (~3 USD/szt.), osłonięte szczotką/mieszkiem.
+
+Budżet luzów (wartości typowe):
+
+| Element | luz min [mm] | luz max [mm] |
+|---|---:|---:|
+| nakrętka Tr8 antyluzowa (sprężyna) | 0,02 | 0,05 |
+| nakrętka Tr8 mosiężna bez kasowania | 0,10 | 0,25 |
+| łożysko KP08 bez docisku osiowego | 0,03 | 0,10 |
+| KP08 + 2 pierścienie zaciskowe (docisk) | 0,00 | 0,02 |
+| sprzęgło kłowe/spiralne 5x8 | 0,00 | 0,03 |
+| pasek GT2 + koło 20T (luz zęba) | 0,05 | 0,10 |
+| SFU1605 (oś Z, klasa C7) | 0,01 | 0,03 |
+
+Przyjęta konfiguracja (nakrętka antyluzowa + KP08 dociśnięte pierścieniami + sprzęgło) daje luz 0,02–0,10 mm na oś – poniżej tolerancji bocznej. **[DO WERYFIKACJI T-M3: czujnik zegarowy, zmiana kierunku]**
+
+## 6. Momenty silników (NEMA 17 17HS19-2004S1 sprawdzony, nie założony)
+
+Dostępny moment z przybliżonej krzywej T(n) = 0,85·0,59/(1+n/600) N·m przy 24 V **[DO WERYFIKACJI T-M4]**. Wymagany: T = F·p/(2π·η), p = 8 mm, η = 0,55 (Z: p = 5 mm, η = 0,85). F zawiera siłę skrawania, opór kółek 5 N i bezwładność przy 200 mm/s².
+
+| Oś | Przypadek | F na silnik [N] | obr/min | T wymagany [N·m] | T dostępny [N·m] | zapas |
+|---|---|---:|---:|---:|---:|---:|
+| X | A lekki | 16,0 | 75 | 0,037 | 0,446 | 12,0 |
+| X | B nominalny | 36,0 | 75 | 0,083 | 0,446 | 5,3 |
+| X | C ciężki | 86,0 | 75 | 0,199 | 0,446 | 2,2 |
+| X | przejazd 3000 mm/min | 6,0 | 375 | 0,014 | 0,309 | 22,2 |
+| Y | A lekki | 8,4 | 75 | 0,020 | 0,446 | 22,8 |
+| Y | B nominalny | 18,4 | 75 | 0,043 | 0,446 | 10,4 |
+| Y | C ciężki | 43,4 | 75 | 0,101 | 0,446 | 4,4 |
+| Y | przejazd 3000 mm/min | 3,4 | 375 | 0,008 | 0,309 | 38,8 |
+| Z | A lekki | 33,9 | 60 | 0,032 | 0,456 | 14,3 |
+| Z | B nominalny | 58,9 | 60 | 0,055 | 0,456 | 8,3 |
+| Z | C ciężki | 88,9 | 60 | 0,083 | 0,456 | 5,5 |
+
+Dla porównania: NEMA 17 z paskiem GT2/20T w Y przy wariancie C potrzebuje 0,271 N·m na silnik przy dostępnych 0,489 N·m (zapas 1,8) – działałby, ale ugięcie paska (rozdz. 5) i tak go dyskwalifikuje.
+
+Prędkość krytyczna śruby Y (fi rdzenia 6,2 mm, 760 mm, podparcie–podparcie): **1277 obr/min**; przy 80 % to 8170 mm/min. Ustawienie `$110/$111` max 3000 mm/min (375 obr/min) jest bezpieczne.
+
+## 7. Przekoszenie bramy
+
+Wózek X przy jednej szynie: 90 % siły Fy idzie na bliższy napęd.
+
+| Napęd | przesunięcie bliższej strony [mm] | dalszej [mm] | kąt [mm/m] |
+|---|---:|---:|---:|
+| śruba Tr8x8 | 0,048 | 0,005 | 0,065 |
+| pasek GT2 6 mm | 0,578 | 0,064 | 0,778 |
+
+Prostokątność po bazowaniu (dwie krańcówki Y, auto-squaring grblHAL, powtarzalność 0,05 mm): odchyłka 0,045 mm na 600 mm. Stosunek bazy kółek do rozstawu szyn = 0,18 (< 1/3) – przy jednym napędzie brama by się klinowała; dlatego Y ma dwa silniki. Ryzyko: jeśli jeden silnik zgubi kroki, brama się przekosi i zaklinuje. Ochrona: zapas momentu (rozdz. 6), bazowanie przed każdym zadaniem i kontrola pozycji po zadaniu.
+
+## 8. Szyny Y i wpływ przesunięcia sondy
+
+- ugięcie szyny pod ciężarem bramy (46 N na szynę): 0,160 mm – stałe dla danej pozycji Y, więc mapa wysokości je mierzy i kompensuje (sonda ma DY = 0, brama jest w tym samym Y przy pomiarze i frezowaniu);
+- zmiana od Fz = 30 N: 0,053 mm (nie jest kompensowana, wchodzi do budżetu Z);
+- ugięcie boczne obu szyn od Fx = 30 N: 0,201 mm (oś słaba 2040) – mieści się w tolerancji bocznej 0,5 mm; to największy składnik błędu w X;
+- przesunięcie sondy o 60 mm w X zmienia ugięcie belki pod wózkiem X o 0,0008 mm – pomijalne.
+
+## 9. Przyczepność podstawy (bez wiercenia)
+
+Masa maszyny 16,5 kg. Siła tarcia = μ·(m·g − Fz). μ gumy na betonie: 0,60 czysty, 0,35 zapylony **[DO WERYFIKACJI T-B1: ciągnięcie ramy wagą hakową]**.
+
+| Balast [kg] | Posadzka | Wariant | Tarcie [N] | Fxy [N] | Zapas |
+|---:|---|---|---:|---:|---:|
+| 0,0 | czysta | A lekki | 94 | 10 | 9,42 |
+| 0,0 | czysta | B nominalny | 79 | 30 | 2,64 |
+| 0,0 | czysta | C ciężki | 61 | 80 | 0,76 |
+| 0,0 | zapylona | A lekki | 55 | 10 | 5,49 |
+| 0,0 | zapylona | B nominalny | 46 | 30 | 1,54 |
+| 0,0 | zapylona | C ciężki | 36 | 80 | 0,45 |
+| 22,7 | czysta | A lekki | 228 | 10 | 22,78 |
+| 22,7 | czysta | B nominalny | 213 | 30 | 7,09 |
+| 22,7 | czysta | C ciężki | 195 | 80 | 2,44 |
+| 22,7 | zapylona | A lekki | 133 | 10 | 13,29 |
+| 22,7 | zapylona | B nominalny | 124 | 30 | 4,14 |
+| 22,7 | zapylona | C ciężki | 114 | 80 | 1,42 |
+
+Masa całkowita potrzebna do zapasu 2 na zapylonej posadzce:
+
+| Wariant | masa min [kg] | balast ponad maszynę [kg] |
+|---|---:|---:|
+| A lekki | 6,3 | 0,0 |
+| B nominalny | 20,5 | 4,0 |
+| C ciężki | 52,7 | 36,2 |
+
+Rozwiązanie: stopki z gumą + **2 worki piasku po 25 lb (22,7 kg)** na poprzeczkach. Pełny zapas 2 dla wariantu C wymagałby ~50 kg balastu – zamiast tego druga linia obrony:
+
+**Reguła „silnik utknie, zanim rama się przesunie”.** Z balastem rama ślizga się przy 114 N (wariant C, zapylona). Dwa silniki Y przy pełnym prądzie pchają 385 N – przy zakleszczeniu frezu ruszyłaby rama, a tego nie da się potem odtworzyć. Ograniczenie prądu silników Y do ~0,47 A (24 % nominalnego) daje maks. 91 N (80 % progu poślizgu) i nadal zapas 2,6 dla wariantu B oraz 1,1 dla C. Zgubione kroki da się naprawić ponownym bazowaniem; przesuniętej ramy – nie. Ustawienie prądu TMC2209 w grblHAL: `$140`/`$141` (mA) – patrz `docs/04_montaz_ustawienie_kalibracja.md`.
+
+## 10. Co musi potwierdzić test fizyczny
+
+| Założenie | Wartość przyjęta | Test |
+|---|---|---|
+| siły skrawania (warianty A/B/C) | 10/30/80 N | T-F1 |
+| sztywność kółka POM | 1000 N/mm | T-M1 |
+| sztywność nakrętki POM + KP08 | 600 N/mm | T-M1 |
+| przekrój 2040 (I, J) | ±20 % | T-M2 |
+| luz osi | 0,02–0,10 mm | T-M3 |
+| krzywa momentu silnika | model 0,85·T/(1+n/600) | T-M4 |
+| μ guma–beton zapylony | 0,35 | T-B1 |
+| podatność w Z (głębokość) | 320 N/mm | T-G2 |
+

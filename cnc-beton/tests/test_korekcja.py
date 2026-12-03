@@ -1,0 +1,153 @@
+"""Reguły korekcji Z (autolevel.correct) na sztucznych mapach – bez symulatora."""
+import re
+
+import pytest
+
+from autolevel import MARKER
+from autolevel.correct import BladKorekcji, Korektor, PodwojnaKorekta, koryguj, obszar_skrawania
+from autolevel.gcode import slowa
+from autolevel.heightmap import Mapa
+
+OZ = 15.0
+
+
+def mapa(f, x1=400, y1=600, nx=5, ny=7):
+    m = Mapa.siatka(0, x1, nx, 0, y1, ny, sonda_dx=60, wco_g54=[100, 50, -80])
+    for i, j, x, y in m.punkty():
+        m.z_wyzw[j][i] = OZ + f(x, y)
+    return m
+
+
+PLASKA = lambda x, y: 0.0            # noqa: E731
+POCHYLONA = lambda x, y: 0.01 * x - 0.005 * y + 1.0  # noqa: E731
+NIEROWNA = lambda x, y: 0.3 * ((x - 200) / 200) ** 2 - 0.2 * (y / 600) + 0.0004 * x * y / 100  # noqa: E731
+
+ZADANIE = ["G21 G90 G17", "G0 Z5", "G0 X50 Y50", "M3 S20000", "G1 Z-0.8 F100",
+           "G1 X350 Y50 F600", "G1 X350 Y550", "G2 X250 Y450 I-100 J0", "G1 X50 Y550 Z-1.2",
+           "G0 Z5", "M5", "M30"]
+
+
+def ruchy(wy):
+    """(G, X, Y, Z) każdego ruchu wyjścia z pełną pozycją."""
+    x = y = z = None
+    out = []
+    for l in wy:
+        ws = dict(slowa(l)) if slowa(l) else {}
+        if "G" in ws and ws["G"] in (0, 1) and ("X" in ws or "Y" in ws or "Z" in ws):
+            x, y, z = ws.get("X", x), ws.get("Y", y), ws.get("Z", z)
+            out.append((int(ws["G"]), x, y, z))
+    return out
+
+
+@pytest.mark.parametrize("f", [PLASKA, POCHYLONA, NIEROWNA], ids=["plaska", "pochylona", "nierowna"])
+def test_glebokosc_wzgledem_mapy_stala(f, cfg):
+    m = mapa(f)
+    wy, r = koryguj(ZADANIE, m, OZ, cfg)
+    ciecia = [(x, y, z) for g, x, y, z in ruchy(wy) if g == 1]
+    assert ciecia, "brak ruchów G1"
+    for x, y, z in ciecia:
+        zin = z - (m.z_interp(x, y) - OZ)   # głębokość względem MAPY (błąd mapy vs beton: test_symulacja)
+        assert -1.2 - 1e-3 <= zin <= -0.8 + 1e-3 or zin > 0, (x, y, zin)
+    assert r.ruchy_skrawania > 100      # segmentacja co 3 mm
+    # segmenty G1 nie dłuższe niż dlugosc_segmentu
+    pop = None
+    for g, x, y, z in ruchy(wy):
+        if g == 1 and pop:
+            assert ((x - pop[0]) ** 2 + (y - pop[1]) ** 2) ** 0.5 <= cfg.dlugosc_segmentu + 1e-6
+        pop = (x, y)
+
+
+def test_przejazdy_g0_nad_maksimum_mapy(cfg):
+    m = mapa(POCHYLONA)
+    wy, r = koryguj(ZADANIE, m, OZ, cfg)
+    h_max = max(m.wartosci()) - OZ
+    poprz = None
+    for g, x, y, z in ruchy(wy):
+        if g == 0 and poprz and (x, y) != poprz[:2]:
+            assert z >= h_max + cfg.min_wysokosc_przejazdu - 1e-9
+            assert poprz[2] >= h_max + cfg.min_wysokosc_przejazdu - 1e-9, "podniesienie przed ruchem w bok"
+        poprz = (x, y, z)
+
+
+def test_przejazd_ponizej_min_wysokosci_to_blad(cfg):
+    with pytest.raises(BladKorekcji, match="przejazd G0"):
+        koryguj(["G0 Z5", "G0 X10 Y10", "G0 Z1", "G0 X20 Y20"], mapa(PLASKA), OZ, cfg)
+    with pytest.raises(BladKorekcji, match="niski Z"):
+        koryguj(["G0 Z1"], mapa(PLASKA), OZ, cfg)
+    with pytest.raises(BladKorekcji, match="G0 w materiał"):
+        koryguj(["G0 Z5", "G0 X10 Y10", "G0 Z-0.5"], mapa(PLASKA), OZ, cfg)
+
+
+def test_ciecie_poza_mapa_blad_przejazd_poza_mapa_ok(cfg):
+    m = mapa(POCHYLONA)
+    with pytest.raises(BladKorekcji, match="poza mapą"):
+        koryguj(["G0 Z5", "G0 X390 Y10", "G1 Z-0.5 F100", "G1 X420 Y10"], m, OZ, cfg)
+    wy, _ = koryguj(["G0 Z5", "G0 X-20 Y-20", "G0 Z3", "G0 X10 Y10"], m, OZ, cfg)
+    h_max = max(m.wartosci()) - OZ
+    assert all(z >= h_max + 3 - 1e-9 for g, x, y, z in ruchy(wy) if x is not None and x < 0)
+
+
+def test_podwojna_korekta_odrzucona(cfg):
+    wy, _ = koryguj(ZADANIE, mapa(PLASKA), OZ, cfg)
+    assert MARKER in wy[0]
+    with pytest.raises(PodwojnaKorekta):
+        koryguj(wy, mapa(PLASKA), OZ, cfg)
+
+
+def test_naglowek_kasuje_offsety_i_przywraca_g54(cfg):
+    wy, _ = koryguj(ZADANIE, mapa(PLASKA), OZ, cfg)
+    glowa = "\n".join(wy[:10])
+    assert "G49" in glowa and "G10 L2 P1 X100 Y50 Z-80" in glowa and "M5" in glowa
+
+
+def test_blokada_sondy_przed_kazdym_m3_m4(cfg):
+    zad = ["G0 Z5", "G0 X10 Y10", "M3 S10000", "G1 Z-0.5 F100", "G0 Z5", "M5", "M4", "G1 Z-0.5", "M30"]
+    wy, r = koryguj(zad, mapa(PLASKA), OZ, cfg)
+    assert r.blokady_sondy == 3          # start pliku + 2x wrzeciono
+    for k, l in enumerate(wy):
+        if re.match(r"^M[34](\s|$)", l):
+            assert wy[k - 2].startswith("G91 G38.5 Z1") and wy[k - 1] == "G90"
+            assert wy[k + 1].startswith("G4 P")
+    # F z blokady nie może zostać jako posuw skrawania: kolejny G1 musi mieć własne F
+    pierwszy_g1 = next(l for l in wy if re.match(r"^G1\s", l))
+    assert " F" in pierwszy_g1
+
+
+@pytest.mark.parametrize("kod", ["G20", "G91", "G92 X0", "G10 L20 P1 Z0", "G28", "G30", "G53 G0 Z0",
+                                 "G43 H1", "G43.1 Z1", "G38.2 Z-5", "G18", "G19", "G55", "G59", "G93",
+                                 "G81 Z-1 R1", "M6 T2", "M98", "G1 X1 K2", "$H", "G64.1"])
+def test_kody_zabronione(kod, cfg):
+    with pytest.raises(BladKorekcji):
+        koryguj(["G0 Z5", "G0 X10 Y10", kod], mapa(PLASKA), OZ, cfg)
+
+
+def test_ruch_roboczy_przed_pozycjonowaniem(cfg):
+    with pytest.raises(BladKorekcji, match="przed ustaleniem"):
+        koryguj(["G1 X10 Y10 Z-1 F100"], mapa(PLASKA), OZ, cfg)
+
+
+def test_z_max(cfg):
+    m = mapa(lambda x, y: 50.0)
+    with pytest.raises(BladKorekcji, match="z_max"):
+        koryguj(["G0 Z15", "G0 X10 Y10"], m, OZ, cfg)
+
+
+def test_luk_skorygowany_segmentami(cfg):
+    m = mapa(POCHYLONA)
+    wy, _ = koryguj(["G0 Z5", "G0 X300 Y300", "G1 Z-1 F100", "G2 X300 Y300 I-50 J0"], m, OZ, cfg)
+    assert not any(re.match(r"^G[23](\s|$)", l) for l in wy)
+    for g, x, y, z in ruchy(wy)[-50:]:
+        if g == 1:
+            assert z - POCHYLONA(x, y) == pytest.approx(-1.0, abs=1e-4)  # zaokrąglenie wyjścia 0,0001 mm
+            assert ((x - 250) ** 2 + (y - 300) ** 2) ** 0.5 == pytest.approx(50, abs=0.011)
+
+
+def test_mapa_niekompletna(cfg):
+    m = mapa(PLASKA)
+    m.z_wyzw[0][0] = None
+    with pytest.raises(BladKorekcji, match="niekompletna"):
+        Korektor(m, OZ, cfg)
+
+
+def test_obszar_skrawania():
+    assert obszar_skrawania(ZADANIE) == pytest.approx((50, 350, 50, 550))
