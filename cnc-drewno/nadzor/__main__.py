@@ -14,8 +14,8 @@ import time
 from pathlib import Path
 
 from .analiza import prompt_dla_ai
-from .nadzorca import Nadzorca, Ustawienia
-from .scenariusze import SCENARIUSZE, uruchom
+from .nadzorca import Nadzorca
+from .scenariusze import SCENARIUSZE, uruchom, ustawienia
 
 ROOT = Path(__file__).resolve().parents[1]
 KONTEKST = ("rama 2040, belka stalowa, napęd śrubowy Tr8x8, Makita RT0701C 24000 obr/min, frez 1/4\" 2 ostrza, "
@@ -111,7 +111,7 @@ def main(argv=None):
             print("Czujnik mocy: podłącz własny odczyt (obiekt z metodą odczyt(t) -> (t, W)) w kodzie – "
                   "albo --bez-czujnika (działają reguły alarm/błąd/sonda).", file=sys.stderr)
             return 2
-        n = Nadzorca(TransportSzeregowy(a.port), None, Ustawienia.z_obliczen())
+        n = Nadzorca(TransportSzeregowy(a.port), None, ustawienia())
         w = n.wykonaj(Path(a.plik).read_text().splitlines())
         print(w.koniec)
         for e in w.zdarzenia:

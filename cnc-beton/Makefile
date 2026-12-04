@@ -1,12 +1,20 @@
 # Grawerka do betonu – regeneracja wyników. Uruchamiać z katalogu cnc-beton/.
 PY ?= python
 
-.PHONY: wszystko obliczenia testy symulacja cad bom czysc
+.PHONY: wszystko obliczenia weryfikacja nadzor testy symulacja cad bom czysc
 
-wszystko: obliczenia bom symulacja testy
+wszystko: obliczenia weryfikacja bom symulacja nadzor testy
 
 obliczenia:
 	$(PY) calc/mechanika.py
+
+# docs/09 – niezależna weryfikacja (pełny łańcuch, bryły sztywne, MES, Monte Carlo, ulepszenia)
+weryfikacja:
+	$(PY) calc/weryfikacja.py
+
+# docs/11 – nadzór pracy grblHAL na wirtualnym sterowniku (docs/10)
+nadzor:
+	$(PY) -m nadzor raport
 
 bom:
 	$(PY) bom/bom.py

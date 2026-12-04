@@ -5,7 +5,9 @@
 | zakres | wynik | status |
 |---|---|---|
 | obliczenia mechaniczne (docs/02) | ugięcia, momenty, przyczepność policzone dla wariantów A/B/C | **obliczenia – NIE pomiar** |
-| moduł autolevel – testy jednostkowe i symulacja (`pytest tests/`) | 92 testy przechodzą | **symulacja – NIE pomiar** |
+| moduł autolevel, weryfikacja, nadzór – testy (`pytest tests/`) | 123 testy przechodzą | **symulacja – NIE pomiar** |
+| niezależna weryfikacja (docs/09) | pełny łańcuch, bryły sztywne, MES, Monte Carlo; F_dop 28 N (B = 30 N: X poza 0,5 mm o 0,03) | **obliczenia – NIE pomiar** |
+| nadzór pracy (docs/10, docs/11) | 11 scenariuszy na wirtualnym grblHAL | **symulacja** |
 | symulacja przebiegu (docs/07) | błąd głębokości ≤ 0,005 mm (płaska/pochylona, model bez ugięć) | **symulacja** |
 | kontrola kolizji modelu (cad/out/kolizje.md) | brak kolizji w 10 skrajnych położeniach | **model uproszczony** |
 | wszystko poniżej (T-…) | – | **nie wykonano – brak maszyny** |
@@ -21,13 +23,16 @@ Każdy test ma kryterium; niespełnione kryterium blokuje kolejne kroki.
 | **T-E1** | E-stop | wciśnięcie w ruchu: stop osi + zanik napięcia na przekaźniku (lampka w gnieździe zamiast frezarki) | oba w < 0,5 s |
 | **T-E2** | stany sondy | `?` w konsoli: schowana → `Pn:P`; rozłożona → brak P; wciśnięty trzpień → P | 3/3 |
 | **T-E3** | blokada sondy | (a) plik z `koryguj` uruchomiony przy rozłożonej sondzie → ALARM 4 zaraz po podniesieniu Z; (b) `M3` ręcznie przy rozłożonej sondzie → lampka w gnieździe przekaźnika **nie** świeci | (a) i (b) |
-| **T-M1** | sztywność wózków/nakrętek | czujnik zegarowy na końcu frezu, siła 30 N wagą hakową w X, Y, Z | ugięcie ≤ 0,15 mm w X/Y, ≤ 0,10 mm w Z |
-| **T-M2** | belka | jw., wózek X w środku belki, siła 30 N w Y | ≤ 0,10 mm |
+| **T-M1** | sztywność na końcu frezu | czujnik zegarowy na końcu frezu (podstawa magnetyczna na posadzce), siła 30 N wagą hakową w X, Y, Z; osobno czujnik na wózku X i na szynie Y, żeby rozdzielić składniki łańcucha | przewidywane (docs/09): X 0,49, Y 0,38, Z 0,27 mm. Ugięcie + ½ luzu (T-M3) ≤ 0,50 mm w X/Y, ≤ 0,30 mm w Z. Zmierzone sztywności → `weryfikacja.py` (ZAL) → nowe F_dop. Jeśli X > 0,45 – U2 (stopki środkowe); Y lub Z za duże – U1 (tor 2080) |
+| **T-M2** | belka i szyny Y | jw., wózek X w środku belki, siła 30 N w Y (czujnik na belce) i w X (czujnik na środku szyny Y) | belka ≤ 0,10 mm; szyna Y bocznie przewidywana 0,20 mm – jeśli > 0,25, U2 |
 | **T-M3** | luz | czujnik, ruch +1/−1 mm każdej osi | ≤ 0,10 mm |
-| **T-M4** | moment / prąd | waga hakowa na bramie, powolny ruch Y – siła utknięcia przy ustawionym prądzie | 60–100 N (prąd Y), < siła poślizgu z T-B1 |
+| **T-M4** | moment / prąd | waga hakowa na bramie: (a) powolny ruch Y, (b) **postój** (silniki trzymają) – siła utknięcia przy `$141` = 350 mA | (a) i (b) 60–95 N, obie < 0,8 × siła poślizgu z T-B1 (docs/09 rozdz. 4) |
 | **T-S1** | powtarzalność sondy | 30× ten sam punkt; 10× rozłóż–schowaj | σ ≤ 0,01 mm; rozrzut ≤ 0,03 mm |
 | **T-S2** | offset XY sondy | metoda krawędzi bloku 1-2-3 (docs/04 D.4) | powtarzalność dx, dy ≤ 0,2 mm |
 | **T-P1** | odciąg | przepływ na króćcu na starcie i po 20 min; obserwacja pyłu latarką | ≥ 90 CFM, spadek ≤ 30 %, brak widocznego pyłu spod szczotki |
+| **T-N1** | kalibracja nadzoru | watomierz/przekładnik 10 Hz: bieg jałowy (P_jałowy), przejazd B w płycie chodnikowej → η i u z dziennika (`nadzor.analiza`) | u w zakresie 2–25 J/mm³; siła z mocy vs T-F1 w ±30 % |
+| **T-N2** | reguły nadzoru na sprzęcie | lampka zamiast frezarki: `--bez-czujnika`, ręczne opuszczenie sondy → `!`; potem przejazdy B z czujnikiem (docs/10 rozdz. 7) | wstrzymanie < 0,5 s; nadpisanie jak S3 (docs/11) |
+| **T-N3** | wzorzec poślizgu ramy | kostka ze skosami 45° przyklejona do posadzki; 10× pomiar bez ruchu ramy; rama przesunięta o 0,5 mm (czujnik zegarowy) | rozrzut ≤ 0,03 mm; przesunięcie odczytane ±0,05 mm |
 | **T-G1** | ruch bez frezarki | pisak na sprężynie w obejmie zamiast frezarki, papier na posadzce; skan, korekta, „grawer” napisu testowego | brak alarmów poza zamierzonymi, przejazdy nad mapą, przekątne prostokąta różnią się ≤ 0,5 mm |
 | **T-G2** | grawer – płyta płaska | płyta chodnikowa 40×40 cm na posadzce; napis z `autolevel.sim.zadanie_tekstowe` przeskalowany do płyty, 0,8 mm w 2 przejazdach + wykańczający 0,1 mm | pomiar niżej |
 | **T-G3** | grawer – płyta pochylona | ta sama płyta podłożona z jednej strony 4 mm (1 %), nowy skan, ten sam plik CAM | pomiar niżej |

@@ -196,7 +196,7 @@ def sztywnosc_z():
     k_uchwyt = 3000.0                      # uchwyt 65 mm + łożyska frezarki (oszacowanie)
     elementy = {
         "belka (zginanie pionowe)": k_belka,
-        "szyny Y 2040 (2 szt., rozpiętość 820)": k_szyny,
+        f"szyny Y 2040 (2 szt., rozpiętość {P.PRZESTRZEN_PODPOR_Y:.0f})": k_szyny,
         "kółka wózków Y": k_kolka_y,
         "kółka wózka X": k_kolka_x,
         "oś Z (śruba kulowa, prowadnice)": k_z_os,
@@ -343,9 +343,12 @@ def przyczepnosc():
     m = m_masz + P.BALAST_KG
     F_slizg = P.MI_GUMA_BETON_PYL * (m * G - WARIANTY[2].fz)
     T_pelny = moment_silnika_dostepny(75.0)
-    F_y_pelny = 2 * sila_ze_sruby(T_pelny * 1000, P.SRUBA_SKOK_XY, P.SRUBA_SPRAWNOSC)
+    F_y_dyn = 2 * sila_ze_sruby(T_pelny * 1000, P.SRUBA_SKOK_XY, P.SRUBA_SPRAWNOSC)
+    # przy postoju / bardzo wolnym ruchu silnik trzyma pełnym momentem trzymającym (docs/09 rozdz. 4)
+    F_y_stat = 2 * sila_ze_sruby(P.SILNIK_T_TRZYM * 1000, P.SRUBA_SKOK_XY, P.SRUBA_SPRAWNOSC)
+    F_y_pelny = max(F_y_dyn, F_y_stat)
     frac = 0.8 * F_slizg / F_y_pelny
-    regula = {"m_maszyny": m_masz, "F_slizg": F_slizg, "F_Y_pelny_prad": F_y_pelny,
+    regula = {"m_maszyny": m_masz, "F_slizg": F_slizg, "F_Y_pelny_prad": F_y_pelny, "F_Y_dyn": F_y_dyn,
               "prad_frac": frac, "prad_A": frac * P.SILNIK_I_NOM,
               "F_Y_ograniczony": F_y_pelny * frac}
     # czy przy ograniczonym prądzie oś Y nadal ma zapas na wariant B i C?
@@ -571,11 +574,15 @@ def raport() -> str:
     w("")
     w(f"**Reguła „silnik utknie, zanim rama się przesunie”.** Z balastem rama ślizga się przy "
       f"{f(reg['F_slizg'],0)} N (wariant C, zapylona). Dwa silniki Y przy pełnym prądzie pchają "
-      f"{f(reg['F_Y_pelny_prad'],0)} N – przy zakleszczeniu frezu ruszyłaby rama, a tego nie da się "
+      f"{f(reg['F_Y_pelny_prad'],0)} N przy postoju (moment trzymający; w ruchu 75 obr/min "
+      f"{f(reg['F_Y_dyn'],0)} N) – przy zakleszczeniu frezu ruszyłaby rama, a tego nie da się "
       f"potem odtworzyć. Ograniczenie prądu silników Y do ~{f(reg['prad_A'],2)} A "
       f"({f(100*reg['prad_frac'],0)} % nominalnego) daje maks. {f(reg['F_Y_ograniczony'],0)} N "
       f"(80 % progu poślizgu) i nadal zapas {f(reg['SF_B'],1)} dla wariantu B oraz "
-      f"{f(reg['SF_C'],1)} dla C. Zgubione kroki da się naprawić ponownym bazowaniem; "
+      f"{f(reg['SF_C'],1)} dla C"
+      + (" – **wariant C w osi Y silnik zatrzyma** (utknięcie zamiast poślizgu), więc C tylko z mniejszym "
+         "posuwem / głębokością albo z nadzorem siły (docs/10)" if reg["SF_C"] < 1 else "")
+      + ". Zgubione kroki da się naprawić ponownym bazowaniem; "
       "przesuniętej ramy – nie. Ustawienie prądu TMC2209 w grblHAL: `$140`/`$141` (mA) – "
       "patrz `docs/04_montaz_ustawienie_kalibracja.md`.")
     w("")

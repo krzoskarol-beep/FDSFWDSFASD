@@ -72,7 +72,7 @@ z auto-squaring (Y2 na M3), wejście E-stop, sonda. Wartości startowe (numery u
 | `$20` / `$21` / `$22` | 1 / 1 / 1 | miękkie i twarde krańcówki, bazowanie |
 | `$6` | 1 | sonda: wyzwolona = obwód otwarty |
 | prąd TMC X, Z (`$140`, `$142`) | 1200 mA | zapas momentu ≥ 2 |
-| prąd TMC Y i Y2 (`$141`, Y2 wg `$$`) | **470 mA** | silnik utknie przed poślizgiem ramy (docs/02 rozdz. 9); podnieść dopiero po T-B1 |
+| prąd TMC Y i Y2 (`$141`, Y2 wg `$$`) | **350 mA** | silnik utknie przed poślizgiem ramy także przy postoju (docs/02 rozdz. 9: 0,8 × poślizg / siła z momentu trzymającego = 357 mA, w dół; było 470 mA – poprawka z docs/09 rozdz. 4); podnieść dopiero po T-B1 |
 
 G54 po bazowaniu: X0 Y0 = narożnik pola, tak by zakres narzędzia G54 X −70…410, Y −10…610
 (sonda 60 mm w +X sięga X −10…470). Z0 ustawiany na betonie dowolnie – korekta i tak przywraca

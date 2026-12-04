@@ -284,6 +284,17 @@ class WirtualnyGrbl:
             return max(0.0, dt - L / v)
         return 0.0
 
+    def uzbroj(self, usterki):
+        """Dodaje usterki liczone od bieżącej linii (np. po pomiarach odniesienia przed zadaniem):
+        „po linii n” znaczy wtedy n-tą linię zadania, nie n-tą linię od włączenia sterownika."""
+        o = self.wykonane
+        for k, v in usterki.items():
+            if k in ("alarm_linia", "sonda_od_linii", "frez_zlamany_od_linii"):
+                v = v + o
+            elif k in ("zgubione_kroki", "poslizg_ramy"):
+                v = (v[0] + o, *v[1:])
+            self.u[k] = v
+
     def _usterki_po_linii(self):
         n = self.wykonane
         if n == self.u.get("alarm_linia"):

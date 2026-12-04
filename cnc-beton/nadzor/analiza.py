@@ -50,8 +50,8 @@ def propozycje(pods):
         p.append(f"CAM: posuw dla tego materiału {nowy} mm/min zamiast {pods['posuw_programu']:g} "
                  f"(nadzór trzymał {ov:g} % przez większość skrawania).")
     if pods["u_mediana_J_mm3"]:
-        p.append(f"T-4: zmierzona energia skrawania u ≈ {pods['u_mediana_J_mm3']:.3f} J/mm³ – wpisać do "
-                 "parametrów tego gatunku i przeliczyć `make obliczenia` (docs/02, docs/10).")
+        p.append(f"Pomiar: energia skrawania u ≈ {pods['u_mediana_J_mm3']:.3f} J/mm³ z dziennika – wpisać do "
+                 "parametrów tego materiału i przeliczyć obliczenia (`make wszystko`).")
     if pods["czas_ponad_F_dop_s"] > 1.0:
         p.append(f"Siła ponad F_dop przez {pods['czas_ponad_F_dop_s']:g} s – zacząć od niższego posuwu "
                  "albo mniejszej głębokości przejazdu.")
@@ -60,9 +60,9 @@ def propozycje(pods):
     return p
 
 
-def prompt_dla_ai(pods, props, kontekst=""):
+def prompt_dla_ai(pods, props, kontekst="", maszyna="małej frezarki CNC do drewna"):
     return (
-        "Jesteś asystentem operatora małej frezarki CNC do drewna (grblHAL). Poniżej podsumowanie dziennika "
+        f"Jesteś asystentem operatora {maszyna} (grblHAL). Poniżej podsumowanie dziennika "
         "jednego zadania i wnioski reguł deterministycznych. Zaproponuj zmiany parametrów CAM (posuw, głębokość, "
         "obroty, kolejność przejść) albo czynności obsługowe. Zasady: (1) tylko propozycje – nie wydajesz "
         "poleceń maszynie; (2) nie proponujesz wyłączania E-stopu, osłony, odciągu, blokad sondy ani limitu "

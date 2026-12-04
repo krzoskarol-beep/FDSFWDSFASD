@@ -10,6 +10,18 @@ from .wirtualny import CzujnikMocy, Material, WirtualnyGrbl
 POSUW = 1500.0
 
 
+def ustawienia(**kw):
+    """F_dop i współczynniki z calc/mechanika_drewno.py (to samo źródło co docs/02)."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from calc import mechanika_drewno as M
+    o = M.ocena(M.REK, None)
+    w = M.WB
+    return Ustawienia(f_dop=o["f_dop"], f_stop=2 * o["f_dop"], d_narz=w.d_narz, obroty=w.obroty,
+                      k_szczyt=w.k_szczyt, k_r=w.k_r, **kw)
+
+
 def program_rowki(n=4, dl=300.0, gleb=2.0, posuw=POSUW):
     """Wariant B: n rowków frezem 1/4\" na głębokość gleb, co 20 mm w Y."""
     L = ["G21 G90", "M3 S24000", "G4 P1", "G0 Z5"]
@@ -39,13 +51,14 @@ SCENARIUSZE = [
 def uruchom(sid, ust=None):
     sc = next(s for s in SCENARIUSZE if s[0] == sid)
     _, opis, mat, ust_usterki, okres, adapt = sc
-    ust = replace(ust or Ustawienia.z_obliczen(), adaptacja=adapt)
-    m = WirtualnyGrbl(Material(**mat), usterki=ust_usterki)
+    ust = replace(ust or ustawienia(), adaptacja=adapt)
+    m = WirtualnyGrbl(Material(**mat), usterki={} if sid == "S10" else ust_usterki)
     cz = CzujnikMocy(m, p_jalowy=ust.p_jalowy, sprawnosc=ust.sprawnosc, szum=ust.szum, okres=okres)
     n = Nadzorca(m, cz, ust)
     kontrola = None
     if sid == "S10":
         przed = {"X": n.punkt_krancowki("X"), "Z": n.punkt_krazka()}
+        m.uzbroj(ust_usterki)                 # usterka liczona od początku zadania
     w = n.wykonaj(program_rowki())
     if sid == "S10":
         po = {"X": n.punkt_krancowki("X"), "Z": n.punkt_krazka()}

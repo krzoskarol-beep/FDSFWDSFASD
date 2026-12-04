@@ -4,7 +4,7 @@ import pytest
 from nadzor import protokol as PR
 from nadzor.analiza import prompt_dla_ai
 from nadzor.nadzorca import Nadzorca, Ustawienia
-from nadzor.scenariusze import program_rowki, uruchom
+from nadzor.scenariusze import program_rowki, uruchom, ustawienia
 from nadzor.strumien import Strumien
 from nadzor.wirtualny import CzujnikMocy, Material, WirtualnyGrbl
 
@@ -96,7 +96,7 @@ class Rejestrator:
 def test_nadzor_tylko_zwalnia_i_wstrzymuje(u, sek):
     m = WirtualnyGrbl(Material(u=u, sek=sek))
     r = Rejestrator(m)
-    ust = Ustawienia.z_obliczen()
+    ust = ustawienia()
     Nadzorca(r, CzujnikMocy(m, p_jalowy=ust.p_jalowy, sprawnosc=ust.sprawnosc), ust).wykonaj(program_rowki())
     dozwolone = {PR.RT_STATUS, PR.RT_WSTRZYMAJ, PR.RT_POSUW_MINUS_10, PR.RT_POSUW_PLUS_10}
     assert set(r.rt) <= dozwolone            # nigdy '~' (wznowienie), reset, 0x90, nadpisania szybkich/wrzeciona

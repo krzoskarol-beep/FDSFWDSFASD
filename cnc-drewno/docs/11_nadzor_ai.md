@@ -9,8 +9,8 @@
 
 Modelu językowego **nie ma w pętli sterowania**, a E-stop i blokady sprzętowe zostają bez zmian.
 
-Kod: `nadzor/` (parser raportu grblHAL, strumień z liczeniem znaków, reguły, wirtualny grblHAL z usterkami,
-analiza dziennika). Symulacja 10 scenariuszy: `docs/12_nadzor_symulacja.md`. Testy: `tests/test_nadzor.py`.
+Kod: `nadzor/` – scenariusze i CLI drewna; moduły wspólne z wersją do betonu (parser raportu grblHAL,
+strumień z liczeniem znaków, reguły, wirtualny grblHAL z usterkami, analiza dziennika) w `../cnc-beton/nadzor/`. Symulacja 10 scenariuszy: `docs/12_nadzor_symulacja.md`. Testy: `tests/test_nadzor.py`.
 **Nic nie było uruchomione na prawdziwym sterowniku.**
 
 ## 1. Dlaczego nie „AI steruje maszyną”
@@ -39,7 +39,7 @@ i bajty czasu rzeczywistego. Nadzór dokłada zabezpieczenie, ale niczego istnie
 | R6 czujnik | brak odczytu > 1 s | — | adaptacja wyłączona, posuw nie rośnie, reszta reguł działa | S9 |
 
 **Skąd siła.** F = (P − P_jałowy)·η / v_c · k_szczyt · √(1 + k_r²) – ten sam model co w docs/02.
-F_dop = 14,5 N również pochodzi z docs/02 (`Ustawienia.z_obliczen()`).
+F_dop = 14,5 N również pochodzi z docs/02 (`nadzor/scenariusze.py: ustawienia()`).
 
 - P_jałowy i η trzeba **skalibrować** (T-4: watomierz, bieg jałowy i rowek w znanym drewnie).
   Bez kalibracji reguła R3 jest tylko przybliżona.

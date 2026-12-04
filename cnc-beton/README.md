@@ -26,10 +26,30 @@ ze śrubą kulową (sztywność Z = głębokość), belka z rury stalowej (2040 
 sprzętowa blokada frezarki (przekaźnik + E-stop 2 NC) i frezarka z korpusem Ø65. Rozbicie: `bom/BOM.md`,
 rozdział „Dlaczego ponad cel”.
 
+**Zalecane ulepszenia z weryfikacji (`docs/09`, poza powyższą sumą, ceny szacowane):** tor X 2080 zamiast 2040
+(~+41) i 2 stopki środkowe pod szynami Y (~+12) → razem **~+53 USD**; opcjonalny nadzór mocy (przekładnik
+10 Hz + Pico + adapter, wzorzec na posadzce) ~40–50 USD (`docs/10` rozdz. 6).
+
 ## Wyniki
 
-**Testy programowe**: `make testy` → **92 passed** (moduł autolevel, korekcja G-code, sonda, mapa,
-symulacja przebiegu, spójność obliczeń mechanicznych).
+**Testy programowe**: `make testy` → **123 passed** (moduł autolevel, korekcja G-code, sonda, mapa,
+symulacja przebiegu, spójność obliczeń mechanicznych, niezależna weryfikacja, nadzór pracy).
+
+**Niezależna weryfikacja** (`docs/09_weryfikacja.md`, obliczenia – nie pomiar): pełny łańcuch podatności od
+końca frezu do posadzki + model brył sztywnych 3D + MES + Monte Carlo. docs/02 liczyło składniki osobno
+i pominęło największe: przechył wózka X na torze 2040 (Y), przechył od Fz × 128 mm wysięgu (Z), obrót wózka X
+i ścinanie gumy stopek (X), silnik i łożysko w napędzie. Przy 30 N: **X 0,49 / Y 0,38 / Z 0,27 mm** (docs/02:
+0,25 / 0,12 / 0,09); X + ½ luzu = 0,53 mm > 0,5 → **F_dop = 28 N**, czyli 7 % mniej niż wariant B. Monte Carlo
+(siła 15–60 N, sztywności ×½…×2): XY w tolerancji 44 %, Z 76 %. Po U1 + U2 (tor 2080 + stopki środkowe):
+F_dop 42 N, XY 72 %, Z 99 %. **Poprawiony błąd bezpieczeństwa:** reguła „silnik Y utknie przed poślizgiem
+ramy” liczyła tylko moment w ruchu; przy postoju silnik trzymał 120 N > poślizg 114 N. Prąd Y
+470 → **350 mA** (docs/02 rozdz. 9, docs/04).
+
+**Nadzór pracy grblHAL** (`docs/10_nadzor_ai.md`, symulacja `docs/11`): reguły w pętli (moc frezarki → siła →
+nadpisanie posuwu/wstrzymanie, alarm, sonda w trakcie pracy, frez wysunięty, czujnik martwy) i model
+językowy **tylko po pracy, tylko propozycje**. Typowy beton u 8 przy 600 mm/min = 44 N: bez nadzoru 60 s
+poza tolerancją, z nadzorem 2 s. Poślizg ramy wykrywa wyłącznie wzorzec ze skosami 45° na posadzce
+(krańcówki jadą razem z ramą): 0,40 mm wstrzyknięte → 0,400 odczytane.
 
 **Symulacja** (`docs/07_symulacja.md`, napis „BETON” + okrąg, głębokość 0,8 mm) – max |błąd głębokości|:
 
@@ -54,7 +74,9 @@ Model symulacji nie obejmuje ugięć, luzów, zużycia diamentu ani drgań – t
 **Rzeczywiste siły i moc skrawania diamentem w twardym kruszywie.** Wszystkie wymiary są dobrane do
 siły 30 N (wariant B). W wariancie C (80 N) zapas na poślizg ramy spada do 1,41, ugięcia rosną ~2,7×,
 a moc przekracza możliwości frezarki 710 W; zużycie diamentu zmienia głębokość w trakcie zadania.
-Tego nie da się policzyć – trzeba zmierzyć.
+Tego nie da się policzyć – trzeba zmierzyć. Pełny łańcuch (docs/09) pokazuje, że już wariant B jest na
+granicy tolerancji XY, a typowy beton (u ≈ 8) daje ~44 N – bez U1 + U2 albo nadzoru siły (posuw ~350 mm/min)
+rowek wyjdzie poza 0,5 mm. Drugie ryzyko: niezauważony poślizg ramy – prąd Y 350 mA + wzorzec na posadzce.
 
 ## Pierwszy krok budowy
 
@@ -63,7 +85,7 @@ diamentowe, osłona ze szczotką, półmaska P100 – razem 273 USD, wszystkie i
 pożyczyć odciąg HEPA, wagę hakową i watomierz. Frezarka w obejmie na sztywnym stojaku
 nad płytą chodnikową: przejazdy 0,3/0,5 mm przy 300/600 mm/min → siła boczna, moc, zużycie frezu,
 pył spod szczotki. Ten sam dzień: tarcie stopki z gumą o docelową posadzkę (czystą i zapyloną).
-Jeśli Fxy ≤ 30 N i μ ≥ 0,35 – kupować resztę wg BOM; jeśli nie – zmienić parametry przejazdu albo
+Z tego samego przejazdu energia skrawania u z mocy (T-N1) – od niej zależy F_dop (docs/09). Jeśli Fxy ≤ 28 N (F_dop z pełnego łańcucha; z U1 + U2 – 42 N) i μ ≥ 0,35 – kupować resztę wg BOM razem z U1 + U2; jeśli nie – zmienić parametry przejazdu albo
 balast/wymiary (wejścia w `parametry.py`, przeliczenie `make wszystko`).
 
 ## Mapa plików
@@ -73,7 +95,9 @@ balast/wymiary (wejścia w `parametry.py`, przeliczenie `make wszystko`).
 | `parametry.py` | wszystkie wymiary i założenia – jedno źródło dla obliczeń, CAD i testów |
 | `calc/mechanika.py` → `docs/02_obliczenia.md` | siły, masy, ugięcia, pasek vs śruba, momenty, przekoszenie, przyczepność |
 | `autolevel/` | brakujący moduł: siatka, program sondy, log, walidacja mapy, kalibracja frezu, weryfikacja, korekcja Z, symulator |
-| `tests/` | 92 testy pytest |
+| `calc/weryfikacja.py` → `docs/09_weryfikacja.md` | niezależna weryfikacja: pełny łańcuch, bryły sztywne, MES, Monte Carlo, ulepszenia z kosztem |
+| `nadzor/` → `docs/10`, `docs/11` | nadzór pracy grblHAL (moduły wspólne z `cnc-drewno`), wirtualny sterownik, wzorzec poślizgu ramy |
+| `tests/` | 123 testy pytest |
 | `scripts/sim_raport.py` → `docs/07_symulacja.md` | symulacja przebiegu na powierzchniach płaskiej/pochylonej/nierównej |
 | `cad/model.py` | edytowalny model parametryczny (CadQuery) → `cad/out/*.step`, kontrola kolizji |
 | `cad/plaskie.py` | płyty: DXF (`cad/dxf/`), rysunki z wymiarami, szablony 1:1 PDF, lista cięcia (`docs/08`) |
@@ -89,7 +113,8 @@ balast/wymiary (wejścia w `parametry.py`, przeliczenie `make wszystko`).
 ```bash
 cd cnc-beton
 pip install -r requirements.txt      # numpy, matplotlib, ezdxf, pytest
-make wszystko                        # obliczenia, BOM, symulacja, testy
+make wszystko                        # obliczenia, weryfikacja, BOM, symulacja, nadzór, testy
 pip install cadquery && make cad     # model 3D, STEP, DXF, rysunki, kolizje
 python -m autolevel --help           # narzędzie autolevel (przebieg: docs/03)
+python -m nadzor prompt S3           # tekst dla modelu językowego z dziennika (tylko propozycje, docs/10)
 ```

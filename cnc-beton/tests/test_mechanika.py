@@ -69,8 +69,10 @@ def test_przyczepnosc_z_balastem_i_regula_pradu():
     assert c["SF"] > 1.3
     bez = [r for r in out if r["balast"] == 0 and r["posadzka"] == "zapylona" and r["wariant"] == "C ciężki"][0]
     assert bez["SF"] < 1.0                    # bez balastu rama ślizga się w wariancie C
-    # przy ograniczonym prądzie silniki Y „utkną” przed poślizgiem ramy, a B ma zapas
-    assert reg["F_Y_ograniczony"] < reg["F_slizg"] and reg["SF_B"] > 2
+    # przy ograniczonym prądzie silniki Y „utkną” przed poślizgiem ramy – także przy postoju (moment
+    # trzymający, docs/09 rozdz. 4) – a B ma zapas momentu ~2 (było > 2 przy regule tylko dynamicznej)
+    assert reg["F_Y_pelny_prad"] >= reg["F_Y_dyn"]
+    assert reg["F_Y_ograniczony"] <= 0.8 * reg["F_slizg"] + 1e-9 and reg["SF_B"] > 1.9
 
 
 def test_zakres_sondy_bezpieczny():

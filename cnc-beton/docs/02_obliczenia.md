@@ -64,7 +64,7 @@ Wybór: **rura stalowa 1"x2" 14 ga (J = 7.51e+04 mm⁴) z przykręconym torem 20
 | Element | k [N/mm] | ugięcie przy Fz = 30 N [mm] |
 |---|---:|---:|
 | belka (zginanie pionowe) | 3663 | 0,008 |
-| szyny Y 2040 (2 szt., rozpiętość 820) | 571 | 0,053 |
+| szyny Y 2040 (2 szt., rozpiętość 910) | 571 | 0,053 |
 | kółka wózków Y | 4000 | 0,007 |
 | kółka wózka X | 2000 | 0,015 |
 | oś Z (śruba kulowa, prowadnice) | 50000 | 0,001 |
@@ -171,7 +171,7 @@ Masa całkowita potrzebna do zapasu 2 na zapylonej posadzce:
 
 Rozwiązanie: stopki z gumą + **2 worki piasku po 25 lb (22,7 kg)** na poprzeczkach. Pełny zapas 2 dla wariantu C wymagałby ~50 kg balastu – zamiast tego druga linia obrony:
 
-**Reguła „silnik utknie, zanim rama się przesunie”.** Z balastem rama ślizga się przy 114 N (wariant C, zapylona). Dwa silniki Y przy pełnym prądzie pchają 385 N – przy zakleszczeniu frezu ruszyłaby rama, a tego nie da się potem odtworzyć. Ograniczenie prądu silników Y do ~0,47 A (24 % nominalnego) daje maks. 91 N (80 % progu poślizgu) i nadal zapas 2,6 dla wariantu B oraz 1,1 dla C. Zgubione kroki da się naprawić ponownym bazowaniem; przesuniętej ramy – nie. Ustawienie prądu TMC2209 w grblHAL: `$140`/`$141` (mA) – patrz `docs/04_montaz_ustawienie_kalibracja.md`.
+**Reguła „silnik utknie, zanim rama się przesunie”.** Z balastem rama ślizga się przy 114 N (wariant C, zapylona). Dwa silniki Y przy pełnym prądzie pchają 510 N przy postoju (moment trzymający; w ruchu 75 obr/min 385 N) – przy zakleszczeniu frezu ruszyłaby rama, a tego nie da się potem odtworzyć. Ograniczenie prądu silników Y do ~0,36 A (18 % nominalnego) daje maks. 91 N (80 % progu poślizgu) i nadal zapas 2,0 dla wariantu B oraz 0,8 dla C – **wariant C w osi Y silnik zatrzyma** (utknięcie zamiast poślizgu), więc C tylko z mniejszym posuwem / głębokością albo z nadzorem siły (docs/10). Zgubione kroki da się naprawić ponownym bazowaniem; przesuniętej ramy – nie. Ustawienie prądu TMC2209 w grblHAL: `$140`/`$141` (mA) – patrz `docs/04_montaz_ustawienie_kalibracja.md`.
 
 ## 10. Co musi potwierdzić test fizyczny
 

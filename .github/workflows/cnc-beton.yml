@@ -1,4 +1,4 @@
-# Obliczenia, BOM, symulacja i testy modułu autolevel grawerki do betonu (katalog cnc-beton/).
+# Obliczenia, weryfikacja, BOM, symulacja, nadzór i testy grawerki do betonu (katalog cnc-beton/).
 name: Grawerka do betonu
 
 on:
@@ -25,7 +25,7 @@ defaults:
 
 jobs:
   testy:
-    name: Obliczenia, BOM, symulacja, pytest
+    name: Obliczenia, weryfikacja, BOM, symulacja, nadzór, pytest
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -34,10 +34,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: make obliczenia bom symulacja
+      - run: make obliczenia weryfikacja bom symulacja nadzor
       - run: make testy
       - name: Wygenerowane pliki zgodne z repozytorium
-        run: git diff --stat --exit-code -- docs/02_obliczenia.md bom/BOM.md docs/07_symulacja.md
+        run: >-
+          git diff --stat --exit-code --
+          docs/02_obliczenia.md docs/09_weryfikacja.md docs/11_nadzor_symulacja.md bom/BOM.md docs/07_symulacja.md
 
   cad:
     name: Model 3D (CadQuery) – STEP, DXF, kolizje

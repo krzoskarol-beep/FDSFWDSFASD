@@ -1,11 +1,13 @@
 """Nadzór pracy grblHAL: strumień + deterministyczne reguły w pętli czasu rzeczywistego.
 
-Zasady (docs/11):
+Moduł wspólny dla cnc-beton i cnc-drewno (drewno importuje go z cnc-beton/nadzor).
+Ustawienia (F_dop, narzędzie, obroty) podaje każdy projekt ze swoich obliczeń – domyślne poniżej to
+wariant B drewna. Zasady (cnc-beton/docs/10, cnc-drewno/docs/11):
 - reguły są proste, sprawdzalne i działają lokalnie; żaden model językowy nie jest w tej pętli,
 - nadzór może tylko ZWOLNIĆ (nadpisanie posuwu ≤ 100 %), WSTRZYMAĆ ('!') albo przestać wysyłać –
   nigdy nie przyspiesza ponad program, nie wznawia sam po wstrzymaniu, nie wysyła własnych ruchów
   w trakcie zadania,
-- E-stop, pętla zezwolenia frezarki (GX16) i blokady G38.5 działają bez komputera; awaria nadzoru
+- E-stop, pętla zezwolenia frezarki i blokady sondy działają bez komputera; awaria nadzoru
   = zwykła praca grblHAL bez nadzoru, nie mniej bezpieczna.
 """
 from __future__ import annotations
@@ -22,6 +24,7 @@ from .strumien import Strumien
 
 @dataclass
 class Ustawienia:
+    """Wartości domyślne = drewno, wariant B; projekt nadpisuje je funkcją `ustawienia()` w scenariusze.py."""
     f_dop: float = 14.5            # N – z docs/02 (ocena('sruba').f_dop); siła szczytowa Fxy w tolerancji
     f_stop: float = 29.0           # N – powyżej: wstrzymanie (2 × f_dop; wariant C to 56 N)
     d_narz: float = 6.35           # mm
@@ -40,18 +43,6 @@ class Ustawienia:
     okres_statusu: float = 0.1     # s
     szybki: float = 3000.0         # mm/min – `$110`, rozróżnia G0 od G1 w raporcie
     adaptacja: bool = True         # False = tylko zapis mocy/siły (porównanie „bez nadzoru”)
-
-    @classmethod
-    def z_obliczen(cls, **kw):
-        """F_dop i współczynniki z calc/mechanika_drewno.py (to samo źródło co docs/02)."""
-        import sys
-        from pathlib import Path
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from calc import mechanika_drewno as M
-        o = M.ocena(M.REK, None)
-        w = M.WB
-        return cls(f_dop=o["f_dop"], f_stop=2 * o["f_dop"], d_narz=w.d_narz, obroty=w.obroty,
-                   k_szczyt=w.k_szczyt, k_r=w.k_r, **kw)
 
 
 @dataclass
