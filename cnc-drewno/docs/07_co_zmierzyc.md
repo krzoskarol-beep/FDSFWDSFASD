@@ -15,7 +15,7 @@ pomiarów, które zamieniają założenia na dane (każdy wpisuje się do `param
 | przyczepność ramy bez zacisków | poślizg przy 53 N (μ 0,3) | μ podkładek (T-2) |
 | prąd trybu bez zacisków | Y 13 %, X 26 % | liniowość momentu przy małym prądzie (T-1b / P-2) |
 | zwis szyn pod bramą ze stopkami środkowymi | 0,017 mm (bez: 0,180) | stopki dokręcone do kontaktu (T-3c) |
-| koszt części maszyny | 1070,29 USD (52 USD szacunków) | ceny z 2026-12-03/04; wysyłka 15–40 USD niesprawdzona |
+| koszt części maszyny | 1097,28 USD (52 USD szacunków) | ceny z 2026-12-03/04; wysyłka 15–40 USD niesprawdzona |
 
 ## Sprawdzone drugą metodą (`calc/weryfikacja.py` → docs/10)
 
@@ -33,8 +33,12 @@ pomiarów, które zamieniają założenia na dane (każdy wpisuje się do `param
 - tryb płaski: błąd głębokości 0,007 mm na płaskiej płycie (bez ugięć), decyzja testu 5 punktów;
 - mapa: garb między węzłami 0,392 → 0,067 mm po teście; 0/20 fałszywych alarmów przy szumie 0,01 mm;
 - granica wykrywalności: zalecana siatka 25 mm + test nad zadaniem; garb h 0,4/σ 8 mm zostaje niewykryty;
-- CAD: pole 400 × 600 z sondą i osłoną osiągalne, 0 kolizji w 36 położeniach (model uproszczony:
-  bryły prostopadłościenne, bez przewodów i łańcucha).
+- CAD: pole 400 × 600 z sondą i osłoną osiągalne, 0 kolizji w 42 położeniach (model uproszczony:
+  bryły prostopadłościenne, bez przewodów i łańcucha);
+- ruch w Blenderze (`make blender` → `cad/out/kolizje_blender.md`): 5079 położeń trajektorii (obwód
+  okna, raster, ruch Z, sonda; materiał 0/19/40 mm), BVH + Boolean EXACT. Znalazł kolizję schowanej sondy
+  ze wspornikiem stopki środkowej przy ramie na materiale (460 mm³) i śrubę Y 985 mm z listy cięcia
+  wchodzącą w silnik – obie poprawione; po poprawce 0 kolizji, 7 par z prześwitem 1–2 mm (UWAGA, T-K1).
 
 ## Do zmierzenia (kolejność = kolejność budowy)
 
@@ -54,6 +58,7 @@ pomiarów, które zamieniają założenia na dane (każdy wpisuje się do `param
 | **P-5b** | obrót wózka X wokół pionu | nowy człon łańcucha X (docs/10) | docs/06 | 1 |
 | T-5 | odciąg | docs/09 | przepływ na króćcu (anemometr na wylocie albo test worka), obserwacja pyłu latarką | 3 |
 | T-6 | blokady sprzętowe | docs/04 rozdz. 1 | lampka w gnieździe przekaźnika zamiast frezarki: krążek / sonda / wtyk pracy / puste gniazdo / E-stop | 2 |
+| **T-K1** | prześwity par ruchomych z listy UWAGA (`cad/out/kolizje_blender.md`) | kolizje: model ma 1,1–1,8 mm | po złożeniu bramy, silniki odłączone, ruch ręczny do granic okna; szczelinomierz: płyta wózka X – tor 2080 (1,1), poprzeczka tylna – płyty wózka Y przy Y max (1,2), płyta narożna tylna – płyta wózka Y (1,4), płyta wózka X – pion wspornika stopki przy X ±240 (1,8), kółka Y nad półką wspornika (4,0) | 2 |
 | T-7 | napis próbny | całość | V-bit 60°, napis 1 mm w sklejce, 24 punkty głębokości (metoda jak w betonie, docs/06 PR #17) | 3 |
 
 Etap 1 = próba jednej osi (docs/06), etap 2 = rama + brama bez frezarki, etap 3 = z frezarką.

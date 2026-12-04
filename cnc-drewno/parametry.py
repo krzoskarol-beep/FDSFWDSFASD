@@ -69,7 +69,7 @@ PASEK_Y_L = B.SZYNA_Y_L - 40.0 - 2 * 15.0                               # 880 mm
 PASEK_X_L = 2 * (B.ROZSTAW_SZYN / 2 + B.KOLO_W / 2 + B.DYSTANS_KOLA) - 2 * 10.0   # 662 mm
 K_STEP_KAT = 50.0          # k_theta = 50 * T_trzym [N·m/rad] (silnik hybrydowy 1,8°, 50 par biegunów)
 PRAD_ROBOCZY_FRAC = 0.7    # prąd TMC jako ułamek nominalnego (zapas ciepła)
-SRUBA_Y_L = 985.0
+SRUBA_Y_L = 940.0      # = cnc-beton cad/model.py SRUBA_Y_L (939,5; było 985 – błąd znaku w liście cięcia)
 SRUBA_X_L = 720.0
 K_LOZYSKO_KP08 = 2000.0    # N/mm, KP08 z pierścieniami (oszacowanie)
 

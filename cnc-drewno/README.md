@@ -57,7 +57,16 @@ MDF 4'×4' na macie; rama dociśnięta 2 ściskami do płyty → pełny prąd. B
 arkuszu) – prąd Y 13 %, X 26 %: oś utknie przy ~43 N, zanim rama zsunie się (53 N przy μ 0,3).
 
 **Pole** (`cad/out/kolizje.md`): narożniki 400 × 600 osiągalne dla frezu i sondy, **0 kolizji w
-36 położeniach** (materiał 0/19/40 mm, osłona, sonda, stopki środkowe, jarzmo nad torem 2080).
+42 położeniach** (materiał 0/19/40 mm, osłona, sonda, stopki środkowe, jarzmo nad torem 2080).
+
+**Test kolizji w Blenderze** (`make blender` → `cad/out/kolizje_blender.md`, animacja
+`cad/out/blender/cnc-drewno_ruch.blend`, rendery `docs/img/blender_*.png`): cały ruch po trajektorii –
+5079 położeń, BVH + objętość wspólna Boolean EXACT, 3 klatki kontrolne z kolizją celową (wszystkie
+wykryte). Znalazł 2 błędy, których nie widziała kontrola narożników: **schowana sonda wjeżdżała we
+wspornik stopki środkowej** (rama na materiale, frez X +240, Y 0: 460 mm³) i **śruba Y 985 mm z listy
+cięcia wchodziła 45 mm w silnik** (model miał 900 mm). Poprawki: stopka pod osią szyny (kątownik 2",
++26,99 USD), śruba 940 mm. Po poprawce: 0 kolizji, 7 par ruchomych z prześwitem 1,1–1,8 mm do sprawdzenia
+szczelinomierzem przy montażu (T-K1, docs/07).
 
 **Ustawienie Z** (`docs/04`, `docs/05`): krążek NC → Z0, test płaskości 5 punktów → tryb płaski z
 blokadami. Mapa opcjonalnie: siatka 25 mm + test między węzłami nad obszarem zadania (garb między
@@ -69,24 +78,24 @@ węzłami: błąd 0,392 → 0,067 mm; 0/20 fałszywych alarmów).
 
 | pozycja | USD |
 |---|---:|
-| **części maszyny – rekomendacja** | **1070,29** (w tym 52,39 szacowane/niejednoznaczne) |
+| **części maszyny – rekomendacja** | **1097,28** (w tym 52,39 szacowane/niejednoznaczne) |
 | opcja: sonda do mapy | +60,39 |
 | pomocnicze (bloki 1-2-3, MDF, mata, ściski, taśma + CA) | 93,00 (szacunki) |
 | bezpieczeństwo (półmaska P100) | 27,99 |
 | **wysyłka** – osobno, szacunek niesprawdzony | 15–40 |
 | **odciąg** – osobno: filtr HEPA do odkurzacza 5 gal (+ odkurzacz, jeśli brak ~70) | 22,99 |
 
-**Cel 600–750 USD się nie spina** (+320 USD). Konkretne pozycje zamiast naciągania kosztorysu
+**Cel 600–750 USD się nie spina** (+347 USD). Konkretne pozycje zamiast naciągania kosztorysu
 (`bom/BOM.md`): tańsza frezarka Ø65 (−100,52), pręty i rura lokalnie (−39), bez PETG (−13) →
-**917 USD** bez utraty tolerancji; tor 2040 z zapasowej sztaby i bez łańcucha (−55) → 862 USD tylko
-dla napisów; pasek (−83) → 779 USD przy ~½ wydajności B. E-stop, przekaźnik, osłona i odciąg nie są
+**944 USD** bez utraty tolerancji; tor 2040 z zapasowej sztaby i bez łańcucha (−55) → 889 USD tylko
+dla napisów; pasek (−83) → 806 USD przy ~½ wydajności B. E-stop, przekaźnik, osłona i odciąg nie są
 na liście cięć. 750 USD wymaga części już posiadanych (frezarka, zasilacz, silniki).
 
 ## Pierwszy krok budowy – próba jednej osi (X) bez skrawania
 
 `docs/06`: tor 2080 na rurze na dwóch klockach, wózek X, śruba Tr8x8, jeden silnik, SKR Pico, E-stop.
 Pomiar tarcia, siły utknięcia vs prąd, luzu, sztywności napędu i wózka. Koszt **389 USD** części,
-które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy kupować resztę (681 USD).
+które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy kupować resztę (708 USD).
 
 ## Pliki
 
@@ -108,6 +117,7 @@ które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy
 | `bom/bom.csv`, `bom/BOM.md` | BOM z linkami, sumy, cięcia, zakup etapu 1 |
 | `cad/model.py` | edytowalny model CadQuery (wczytuje model betonu, lista `ZMIANY`) |
 | `cad/out/*.step` | STEP: praca na desce 19 mm, ustawianie Z krążkiem, sonda rozłożona |
+| `cad/out/kolizje_blender.md`, `cad/out/blender/*.blend` | test kolizji w Blenderze: cały ruch, prześwity, animacja (skrypty w `../cnc-beton/cad/blender/`) |
 | `cad/dxf/*.dxf`, `cad/out/szablony_1do1.pdf`, `docs/img/plaska_*.png` | części płaskie: DXF, szablony wiercenia 1:1, rysunki |
 | `calc/mechanika_drewno.py` | obliczenia |
 | `calc/weryfikacja.py` | druga metoda + Monte Carlo → docs/10 |
@@ -118,4 +128,5 @@ które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy
 ```
 make wszystko     # obliczenia, BOM, symulacja, weryfikacja, nadzór, testy (numpy, matplotlib, ezdxf, pytest)
 make cad          # + cadquery: STEP, DXF, kolizje, rysunki
+make blender      # + Blender jako moduł (Python 3.11: pip install bpy): kolizje w całym ruchu, BPY=ścieżka do pythona
 ```

@@ -248,7 +248,7 @@ def lista_ciecia() -> str:
                     s.append((nazwa, L)); break
             else:
                 sztaby.append([(nazwa, L)])
-    L_y = 2 * (M.POP_Y - M.KP08_DY) + 45
+    L_y = M.SRUBA_Y_L                    # z modelu: od sprzęgła do tylnego KP08
     L_x = 2 * (M.PY_X_IN + P.GRUBOSC_PLYTY) + 25
     L_pret = 2 * (M.PY_X_IN + P.GRUBOSC_PLYTY) + 2 * 12
     T = ["# 08. Lista cięcia i wiercenia (generowana: `python cad/plaskie.py`)", "",

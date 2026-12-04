@@ -13,10 +13,10 @@ Macierz sztywności 12×12, rozwiązanie numpy. Belka, szyny, podkładki, frez, 
 | oś | położenie frezu X | elementy zastąpione: docs/02 [N/mm] | model brył [N/mm] | ugięcie końca frezu docs/02 [mm] | model brył [mm] |
 |---|---:|---:|---:|---:|---:|
 | X | środek | 140 | 137 | 0,148 | **0,150** |
-| Y | środek | 197 | 273 | 0,116 | **0,096** |
+| Y | środek | 197 | 274 | 0,116 | **0,096** |
 | Z | środek | 288 | 496 | 0,032 | **0,022** |
 | X | brzeg pola (+200) | 140 | 137 | 0,148 | **0,150** |
-| Y | brzeg pola (+200) | 197 | 254 | 0,116 | **0,100** |
+| Y | brzeg pola (+200) | 197 | 255 | 0,116 | **0,100** |
 | Z | brzeg pola (+200) | 288 | 485 | 0,032 | **0,022** |
 
 **Rozbieżność 1 – oś X (błąd w docs/02, poprawiony):** siła Fx działa na końcu frezu 158,3 mm przed
@@ -69,7 +69,7 @@ w Monte Carlo, a nie jedna wartość. Pomiar T-4 (watomierz) zamienia to na licz
 | siła utknięcia F = 2π·T·I/Inom·η/p, prąd 50 % | 127 N | zgodne z P-2 w docs/06 |
 | siła utknięcia F = 2π·T·I/Inom·η/p, prąd 70 % | 178 N | zgodne z P-2 w docs/06 |
 | prędkość krytyczna śruby X (720 mm, podparcie–podparcie) | 1422 obr/min = 9103 mm/min przy 80 % | `$110/$111` ≤ 3000 mm/min bezpieczne |
-| prędkość krytyczna śruby Y (985 mm, podparcie–podparcie) | 760 obr/min = 4864 mm/min przy 80 % | `$110/$111` ≤ 3000 mm/min bezpieczne |
+| prędkość krytyczna śruby Y (940 mm, podparcie–podparcie) | 835 obr/min = 5341 mm/min przy 80 % | `$110/$111` ≤ 3000 mm/min bezpieczne |
 
 ## 5. Monte Carlo – czy się sprawdza przy niepewnych założeniach
 
@@ -97,7 +97,7 @@ Kryterium (jak docs/02): ugięcie + ½ luzu ≤ 0,20 mm i luz ≤ 0,10 mm w X i 
 | ugięcie Y [mm] | 0,063 | 0,122 | 0,241 |
 | ugięcie Z [mm] | 0,016 | 0,034 | 0,071 |
 | luz X [mm] | 0,048 | 0,070 | 0,094 |
-| luz Y [mm] | 0,049 | 0,071 | 0,095 |
+| luz Y [mm] | 0,049 | 0,071 | 0,094 |
 
 | model | P(XY w tolerancji) | P(XY i Z) |
 |---|---:|---:|

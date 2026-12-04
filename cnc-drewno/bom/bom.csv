@@ -3,7 +3,8 @@ R1;rama;;Profil 2040 V-slot 1000 mm (5 szt.);4;5;1;59.99;sprawdzona;Amazon;https
 R1b;rama;;Profil 2080 V-slot 1000 mm (tor X 620 mm);1;1;1;41.23;sprawdzona;Amazon;https://www.amazon.com/dp/B0C6FH2F18;2026-12-04;NOWA (drewno);zamiast toru 2040: rozstaw rzędów kółek X 101 mm (docs/02 rozdz. 4)
 R2;rama;;Rura stal A500 1"×2"×14 ga (belka 682 mm);1;1;3;9.13;niejednoznaczna;metals4uonline;https://www.metals4uonline.com/steel-square-tube-a500-1x2x14ga_083wall/;2026-12-03;PR#17 R2;3 × 1 ft jako górny szacunek – potwierdzić w koszyku albo kupić lokalnie
 R3;rama;;Płyta Al 6061 12"×12"×1/4" (2 szt.);2;2;1;35.99;sprawdzona;Amazon;https://www.amazon.com/dp/B098BNB68Z;2026-12-03;PR#17 R3;płyty z cad/dxf (wózki Y z otworami silnika i rolek paska)
-R4;rama;;Kątownik Al 1,5"×1/8"×36";1;1;1;20.15;sprawdzona;Amazon;https://www.amazon.com/dp/B0DF19BW1P;2026-12-03;PR#17 R4;wsporniki stopek środkowych, uchwyty krańcówek
+R4;rama;;Kątownik Al 1,5"×1/8"×36";1;1;1;20.15;sprawdzona;Amazon;https://www.amazon.com/dp/B0DF19BW1P;2026-12-03;PR#17 R4;uchwyty krańcówek, kątowniki jarzma
+R4b;rama;;Kątownik Al 2"×2"×1/8"×12" (4 szt.);1;4;1;26.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0DKJXM9PX;2026-12-04;NOWA (drewno);wsporniki stopek środkowych pod szynami Y (2 × 38 mm) – poprawka po teście kolizji w Blenderze
 R5;rama;;Stopki poziomujące M10 (4 szt.);6;4;2;9.39;sprawdzona;Amazon;https://www.amazon.com/dp/B0BMV2K8V3;2026-12-03;PR#17 R5;6 stopek: 4 narożne + 2 w połowie szyn Y
 R6;rama;;Nakrętki T M5 + śruby (zestaw);1;1;1;12.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0DMCS8KW4;2026-12-03;PR#17 R6;
 R7;rama;;Nitonakrętki M5 (100 szt.);6;100;1;6.99;sprawdzona;Amazon;https://www.amazon.com/dp/B091L1ZVJ7;2026-12-03;PR#17 R7;tor X do rury

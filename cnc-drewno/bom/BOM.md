@@ -10,7 +10,8 @@ Konstrukcja rekomendowana: **napęd sruba** (docs/02 rozdz. 4), tor X 2080, 6 st
 | R1b | rama | Profil 2080 V-slot 1000 mm (tor X 620 mm) | 1 | 1× op. 1 | 41.23 | 41.23 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0C6FH2F18) | NOWA (drewno) | zamiast toru 2040: rozstaw rzędów kółek X 101 mm (docs/02 rozdz. 4) |
 | R2 | rama | Rura stal A500 1"×2"×14 ga (belka 682 mm) | 1 | 3× op. 1 | 9.13 | 27.39 | niejednoznaczna | [metals4uonline](https://www.metals4uonline.com/steel-square-tube-a500-1x2x14ga_083wall/) | PR#17 R2 | 3 × 1 ft jako górny szacunek – potwierdzić w koszyku albo kupić lokalnie |
 | R3 | rama | Płyta Al 6061 12"×12"×1/4" (2 szt.) | 2 | 1× op. 2 | 35.99 | 35.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B098BNB68Z) | PR#17 R3 | płyty z cad/dxf (wózki Y z otworami silnika i rolek paska) |
-| R4 | rama | Kątownik Al 1,5"×1/8"×36" | 1 | 1× op. 1 | 20.15 | 20.15 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DF19BW1P) | PR#17 R4 | wsporniki stopek środkowych, uchwyty krańcówek |
+| R4 | rama | Kątownik Al 1,5"×1/8"×36" | 1 | 1× op. 1 | 20.15 | 20.15 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DF19BW1P) | PR#17 R4 | uchwyty krańcówek, kątowniki jarzma |
+| R4b | rama | Kątownik Al 2"×2"×1/8"×12" (4 szt.) | 1 | 1× op. 4 | 26.99 | 26.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DKJXM9PX) | NOWA (drewno) | wsporniki stopek środkowych pod szynami Y (2 × 38 mm) – poprawka po teście kolizji w Blenderze |
 | R5 | rama | Stopki poziomujące M10 (4 szt.) | 6 | 2× op. 4 | 9.39 | 18.78 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BMV2K8V3) | PR#17 R5 | 6 stopek: 4 narożne + 2 w połowie szyn Y |
 | R6 | rama | Nakrętki T M5 + śruby (zestaw) | 1 | 1× op. 1 | 12.99 | 12.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DMCS8KW4) | PR#17 R6 |  |
 | R7 | rama | Nitonakrętki M5 (100 szt.) | 6 | 1× op. 100 | 6.99 | 6.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B091L1ZVJ7) | PR#17 R7 | tor X do rury |
@@ -70,12 +71,12 @@ Pozycje tylko dla napędu paskowego (alternatywa, nie kupować przy rekomendacji
 
 | część | USD |
 |---|---:|
-| rama | 288.00 |
+| rama | 314.99 |
 | napęd | 292.88 |
 | wrzeciono | 245.68 |
 | elektronika | 207.74 |
 | ustawienie Z | 35.99 |
-| **części maszyny (rekomendacja)** | **1070.29** |
+| **części maszyny (rekomendacja)** | **1097.28** |
 | w tym pozycje szacowane / niejednoznaczne | 52.39 |
 | opcja: sonda wychylna do mapy (płyty nierówne) | +60.39 |
 | pomocnicze (bloki 1-2-3, MDF 4×4 ft, mata, ściski, taśma + CA) | 93.00 |
@@ -84,29 +85,29 @@ Pozycje tylko dla napędu paskowego (alternatywa, nie kupować przy rekomendacji
 | odciąg: filtr HEPA do posiadanego odkurzacza 5 gal | 22.99 |
 | odciąg: odkurzacz 5 gal, jeśli brak (szacunek) | +70.00 |
 
-Wariant z paskiem GT2 10 mm: części maszyny **987.02 USD** – nie spełnia tolerancji w B (docs/02 rozdz. 4), pokazany tylko do porównania.
+Wariant z paskiem GT2 10 mm: części maszyny **1014.01 USD** – nie spełnia tolerancji w B (docs/02 rozdz. 4), pokazany tylko do porównania.
 
 ## Cel 600–750 USD – nie spina się
 
-Części maszyny w konstrukcji rekomendowanej: **1070 USD**, czyli **320 USD ponad górną granicę**. Nie naciągam kosztorysu – poniżej konkretne pozycje, każda z konsekwencją:
+Części maszyny w konstrukcji rekomendowanej: **1097 USD**, czyli **347 USD ponad górną granicę**. Nie naciągam kosztorysu – poniżej konkretne pozycje, każda z konsekwencją:
 
 | cięcie | oszczędność [USD] | zmiana | konsekwencja | zalecenie |
 |---|---:|---|---|---|
 | C1 | 100.52 | frezarka AVID POWER 1,25 KM (69,99, B07CQK4ZL4) zamiast Makity | korpus Ø65 i bicie nie są potwierdzone; łożyska tańszej frezarki – trwałość nieznana. Przed zakupem: zmierzyć korpus suwmiarką w sklepie / zdjęcie z wymiarem; po zakupie bicie ≤ 0,03 mm (T-3) | TAK, jeśli korpus = 65 mm |
 | C2 | 83.27 | pasek GT2 10 mm zamiast śrub Tr8x8 | ugięcie X na końcu frezu w B 0,29 mm (śruba 0,15); dopuszczalna siła 6.5 N zamiast 14.5 N → posuw/głębokość ×0.46 B; luz X do 0,13 mm | tylko jeśli maszyna ma robić wyłącznie napisy V-bitem (A) przy ~½ wydajności B |
-| C3 | 41.23 | tor X z 5. sztuki 2040 (jest w R1) zamiast kupnego 2080 | ugięcie Y na końcu frezu w B 0,170 mm + ½ luzu > 0,20 mm; dopuszczalna siła 12.7 N (B = 14.1 N); w A bez znaczenia | możliwe przy pracy głównie A; wymaga rysunków płyty X z PR #17 (rozstaw kółek 61,2) |
+| C3 | 41.23 | tor X z 5. sztuki 2040 (jest w R1) zamiast kupnego 2080 | ugięcie Y na końcu frezu w B 0,169 mm + ½ luzu > 0,20 mm; dopuszczalna siła 12.7 N (B = 14.1 N); w A bez znaczenia | możliwe przy pracy głównie A; wymaga rysunków płyty X z PR #17 (rozstaw kółek 61,2) |
 | C4 | 39.33 | pręty M8 i rura 1×2" z lokalnego składu zamiast wysyłkowych | brak wpływu na konstrukcję; ceny lokalne NIESPRAWDZONE – przyjęto 20 USD za oba (2 pręty ~4 USD, rura 3 ft ~12 USD) | TAK |
 | C5 | 13.99 | bez łańcucha przewodów osi Y (przewody na klipsach i pętli) | zużycie przewodów przy częstym ruchu Y; ryzyko zaczepienia o materiał | nie zalecane |
 | C6 | 12.99 | bez filamentu PETG (klipsy z opasek, obudowa wtyku z puszki) | brak wpływu na dokładność | TAK, jeśli brak drukarki |
 | C7 | 29.99 | krążek Z własnej roboty (płytka Al + krokodylek, obwód NO) | utrata blokady wrzeciona przez gniazdo GX16 (krążek NO zamiast NC) i kontroli zerwanego przewodu – jedyne zabezpieczenie przed ustawieniem Z0 bez krążka znika | NIE |
 
-- Cięcia bez utraty tolerancji (C1 + C4 + C6; C1 po sprawdzeniu korpusu): **917 USD**.
-- + C3 i C5 (tolerancja tylko dla napisów A, krótsza trwałość przewodów): **862 USD**.
-- + C2 (pasek; wydajność ~½ B, luz do 0,13 mm): **779 USD** – nadal ponad 750.
+- Cięcia bez utraty tolerancji (C1 + C4 + C6; C1 po sprawdzeniu korpusu): **944 USD**.
+- + C3 i C5 (tolerancja tylko dla napisów A, krótsza trwałość przewodów): **889 USD**.
+- + C2 (pasek; wydajność ~½ B, luz do 0,13 mm): **806 USD** – nadal ponad 750.
 - C7 (krążek DIY) odrzucony: usuwa blokadę bezpieczeństwa.
 - Największe pozycje: napęd śrubowy + silniki + stół Z 293, elektronika z E-stopem i przekaźnikiem 208, frezarka 171 USD. Przekaźnik, E-stop, osłona i odciąg nie podlegają cięciom (wymaganie).
 
-**Wniosek:** z zachowaniem tolerancji B, E-stopu, osłony i odciągu realne minimum to ok. 917 USD. Nawet po wszystkich dopuszczalnych cięciach (779 USD) cel 750 nie jest osiągalny z nowych części. Do 750 USD da się zejść tylko, gdy część pozycji już jest w warsztacie: frezarka (171 lub 70 USD), zasilacz 24 V (23), przewody (28), silniki NEMA17 (42).
+**Wniosek:** z zachowaniem tolerancji B, E-stopu, osłony i odciągu realne minimum to ok. 944 USD. Nawet po wszystkich dopuszczalnych cięciach (806 USD) cel 750 nie jest osiągalny z nowych części. Do 750 USD da się zejść tylko, gdy część pozycji już jest w warsztacie: frezarka (171 lub 70 USD), zasilacz 24 V (23), przewody (28), silniki NEMA17 (42).
 
 ## Najtańsza próba jednej osi (X) bez skrawania – zakup etapu 1
 
@@ -137,4 +138,4 @@ Plan: `docs/06_proba_jednej_osi.md`. Same pozycje z BOM maszyny (po próbie idą
 | | waga hakowa (bagażowa) 0–50 kg, odczyt 10 g – narzędzie pomiarowe | 10.00 | szacunek, NIE sprawdzone |
 | | **razem etap 1 z narzędziami** | **424.00** | |
 
-Udział etapu 1 w częściach maszyny: 36 %. Jeśli próba wypadnie źle (luz, przechył wózka X), wycofujemy się przed zakupem frezarki, osi Y i stołu Z (681 USD).
+Udział etapu 1 w częściach maszyny: 35 %. Jeśli próba wypadnie źle (luz, przechył wózka X), wycofujemy się przed zakupem frezarki, osi Y i stołu Z (708 USD).

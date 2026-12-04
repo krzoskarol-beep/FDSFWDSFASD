@@ -1,0 +1,4 @@
+# test kolizji w Blenderze: dane pośrednie i kopie zapasowe Blendera
+cad/out/blender/manifest.json
+cad/out/blender/siatki.npz
+*.blend1

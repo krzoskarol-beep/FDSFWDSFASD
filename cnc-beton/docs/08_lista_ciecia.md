@@ -9,7 +9,7 @@
 | tor X | 2040 V-slot | 660 | 1 | 6× Ø5,5 na wylot przez rdzeń w osi rowka przedniego, rozstaw 120 mm od środka |
 | belka | rura stal 1"×2"×14 ga (A500) | 682.2 | 1 | końce planować prostopadle (±0,1 mm – od tego zależy prostopadłość bramy); 6× Ø7,0 w ścianie przedniej pod nitonakrętki M5 (współosiowo z otworami toru X) |
 | pręty ściągające | pręt gwintowany M8 ocynk | 719 | 2 | + 4 nakrętki M8 + 4 podkładki |
-| śruba Y | Tr8x8 | 985 | 2 | czop Ø8 pod KP08 i sprzęgło 5–8 – zamówić cięcie na wymiar |
+| śruba Y | Tr8x8 | 940 | 2 | czop Ø8 pod KP08 i sprzęgło 5–8 – zamówić cięcie na wymiar |
 | śruba X | Tr8x8 | 720 | 1 | z pręta 800 mm |
 | oś sondy | pręt stal Ø6 h6 | 40 | 1 | |
 | trzpień sondy | pręt stal Ø6 h6 | 70 | 1 | koniec M6 pod nakrętkę kołpakową (stopka Ø10) |
@@ -38,6 +38,6 @@ Rysunki: `docs/img/plaska_*.png`; DXF: `cad/dxf/*.dxf`; szablony 1:1: `cad/out/s
 | wspornik_sondy | 60 × 100 | 1 | 6 | 2 |
 | ramie_sondy | 120 × 40 | 1 | 5 | 0 |
 
-Łączna powierzchnia płyt 11 cm² – mieści się na 2 arkuszach 12"×12" (2 × 929 cm²) przy cięciu ręcznym; zalecane rozmieszczenie: arkusz 1 – 3 płyty wózków; arkusz 2 – 4 płyty narożne + wspornik i ramię sondy.
+Łączna powierzchnia płyt 1083 cm² – mieści się na 2 arkuszach 12"×12" (2 × 929 cm²) przy cięciu ręcznym; zalecane rozmieszczenie: arkusz 1 – 3 płyty wózków; arkusz 2 – 4 płyty narożne + wspornik i ramię sondy.
 
 Wiercenie: otwór nakiełkiem przez szablon 1:1 (przyklejony), wiertło Ø3 na wiertarce stołowej, potem docelowe. Otwory pod tulejki mimośrodowe Ø7,2 i tulejki brąz Ø10 – rozwiertak lub wiertło o 0,1 mm mniejsze + rozwiercanie. Gwint M8 zatrzasku: wiertło 6,8.

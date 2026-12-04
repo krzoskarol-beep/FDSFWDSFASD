@@ -66,9 +66,18 @@ Okno osi frezu (rama): X −240…240, Y −388…232 = 480 × 620 mm. Budżet: 
 | (400, 600) | (230, 222) | TAK | TAK |
 | (0, 600) | (−170, 222) | TAK | TAK |
 
-Kontrola kolizji (36 położeń: frez w 4 narożnikach okna na głębokości −1 mm i na 35 mm nad
-materiałem, sonda rozłożona nad narożnikami pola ± 10 mm, materiał 0 / 19 / 40 mm): **brak
-kolizji** – w tym osłony R45 ze szczotką z poprzeczkami, wspornikami stopek środkowych i deską.
+Kontrola kolizji (42 położenia: frez w 4 narożnikach okna na głębokości −1 mm i na 35 mm nad
+materiałem, frez na skraju X przy stopkach środkowych, sonda rozłożona nad narożnikami pola ± 10 mm,
+materiał 0 / 19 / 40 mm): **brak kolizji** – w tym osłony R45 ze szczotką z poprzeczkami, wspornikami
+stopek środkowych i deską. Pełny ruch (5079 położeń) sprawdza test w Blenderze: `cad/out/kolizje_blender.md`.
+
+**Poprawka po teście w Blenderze.** Dawna stopka środkowa (|X| 306, półka wspornika do wewnątrz na Z 35)
+leżała w drodze schowanej sondy, gdy rama stoi na materiale (t = 0) i frez jest przy X +240, Y ≈ 0:
+przenikanie wspornika i sondy 460 mm³ (Blender i CadQuery dały tę samą objętość), a podkładka była 0,5 mm
+od osłony. Kontrola narożników tego nie widziała – stopka jest w połowie szyny. Teraz stopka stoi pod osią
+szyny Y (|X| 330): pion kątownika 2"×2" (R4b) na wewnętrznej ścianie szyny (rowek Z 65), półka pod szyną na
+Z 25–28,2, trzpień stopki wkręcony w półkę równo z jej górą (kontra pod półką); dolne kółka Y przejeżdżają
+4 mm nad półką. Koszt +26,99 USD.
 
 Co zabiera miejsce i ile:
 
@@ -77,5 +86,5 @@ Co zabiera miejsce i ile:
 | sonda wychylna (opcja) | 60 mm w +X od frezu | nie – wliczona w skok X (480 = 400 + 60 + 20) |
 | osłona ze szczotką R45 | wokół frezu | nie – długość szyn 950 dobrana tak, by osłona nie najechała na poprzeczkę |
 | krążek NC Ø40 | leży na materiale tylko przy Z0 | nie – wyjmowany przed pracą (blokada GX16) |
-| stopki środkowe (podkładki X 286…326) | przy szynach, Y −20…20 | nie – narożnik pola w ramie X ≤ 230, osłona X ≤ 285 |
-| deska wewnątrz ramy | — | maks. ok. 570 × 890 mm (między podkładkami stopek środkowych i narożnych); większy arkusz → ustawienie 2/3 |
+| stopki środkowe (podkładki X 309,5…350,5) | pod szynami, Y −20…20 | nie – osłona X ≤ 285, schowana sonda X ≤ 305 (frez X +240) |
+| deska wewnątrz ramy | — | maks. ok. 615 × 890 mm (między podkładkami stopek środkowych i narożnych; deska grubsza niż 24 mm nie wejdzie pod półkę wspornika); większy arkusz → ustawienie 2/3 |

@@ -49,10 +49,18 @@ WYSIEG_FREZU = 20.0                               # od nakrętki tulejki do koń
 Z_NAKRETKA = 25.0                                 # nakrętka+tulejka nad końcem frezu
 OSLONA_R = 45.0                                   # promień osłony z odciągiem (65 mm + szczotka)
 SRUBA_Y_X = PY_X_IN + P.GRUBOSC_PLYTY + 28.0     # oś śruby Y: KP08 (55 mm) mija koniec poprzeczki i szyny
-KP08_DY = -15.0                                   # KP08 bliżej środka niż oś poprzeczki
+KP08_DY = -10.0                                   # KP08 bliżej środka niż oś poprzeczki; było −15: płyta wózka Y
+                                                  # przy Y max wchodziła 1,2 mm na długość KP08 z prześwitem 0,5 mm
+                                                  # (test w Blenderze, cad/out/kolizje_blender.md)
 STOPKA_X = RAIL_X - 20 + P.PLYTA_NAROZNA[0] - 12  # stopka przy zewnętrznej krawędzi płyty narożnej
 STOPKA_DY = 12.0
 SILNIK_Y_DY = 45.0                                # silnik Y przed końcem ramy (strona -Y)
+SPRZEGLO = (19.0, 25.0)                           # sprzęgło spiralne 5×8 (BOM N7): średnica, długość
+SRUBA_Y_W_SPRZEGLE = 10.0                         # czop śruby w sprzęgle (z 25 mm; reszta – wał silnika)
+SRUBA_Y_ZA_KP08 = 3.0                             # śruba wystaje za tylne KP08 (pierścień ustalający)
+SRUBA_Y_KONIEC_PRZOD = -POP_Y - SILNIK_Y_DY + SPRZEGLO[1] - SRUBA_Y_W_SPRZEGLE
+SRUBA_Y_KONIEC_TYL = POP_Y + KP08_DY + 6.5 + SRUBA_Y_ZA_KP08
+SRUBA_Y_L = SRUBA_Y_KONIEC_TYL - SRUBA_Y_KONIEC_PRZOD   # długość cięcia śruby Y (docs/08)
 SRUBA_X_DY = P.RURA_B / 2 + 18.0                  # śruba X za tylną ścianą rury (silnik mija nakrętki prętów M8)
 PRET_DZ = 12.0                                    # 2 pręty M8 wewnątrz rury ściągają płyty wózków Y
 
@@ -121,8 +129,10 @@ def rama():
     for s in (-1, 1):
         xs = s * SRUBA_Y_X
         c.append(Czesc(f"sruba_Y_{'L' if s < 0 else 'R'}",
-                       cyl_y(-POP_Y - KP08_DY - 10, POP_Y + KP08_DY + 10, xs, P.Z_SRUBA_Y, 4), "silver", "kupne"))
+                       cyl_y(SRUBA_Y_KONIEC_PRZOD, SRUBA_Y_KONIEC_TYL, xs, P.Z_SRUBA_Y, 4), "silver", "kupne"))
         ym = -POP_Y - SILNIK_Y_DY
+        c.append(Czesc(f"sprzeglo_Y_{'L' if s < 0 else 'R'}", cyl_y(ym, ym + SPRZEGLO[1], xs, P.Z_SRUBA_Y, SPRZEGLO[0] / 2),
+                       "silver", "kupne"))
         c.append(Czesc(f"silnik_Y_{'L' if s < 0 else 'R'}", box(xs - 21, xs + 21, ym - 48, ym, P.Z_SRUBA_Y - 21,
                                                               P.Z_SRUBA_Y + 21), "dimgray", "kupne"))
     return c
@@ -244,7 +254,7 @@ PARY_DOZWOLONE = {("kolo", "szyna"), ("kolo", "tor"), ("nakretka", "sruba"), ("s
                   ("sonda", "sonda"), ("uchwyt", "stol_Z"), ("silnik_Z", "stol_Z"), ("plyta_wozka_X", "stol_Z"),
                   ("plyta_narozna", "poprzeczka"), ("poprzeczka", "szyna"), ("belka", "plyta_wozka_Y"),
                   ("belka", "tor"), ("belka", "sruba_X"), ("silnik_X", "sruba_X"), ("belka", "silnik_X"),
-                  ("silnik_Y", "sruba_Y"), ("silnik_X", "plyta_wozka_Y"), ("sruba_X", "plyta_wozka_Y"), ("nakretka_X", "sruba_X"), ("nakretka_X", "belka"), ("jarzmo", "plyta_wozka_X"), ("jarzmo", "nakretka_X"), ("pret", "plyta_wozka_Y"), ("pret", "belka"), ("lozysko", "sruba_Y"), ("lozysko", "plyta_narozna"), ("sruba_X", "silnik_X"),
+                  ("sprzeglo_Y", "sruba_Y"), ("sprzeglo_Y", "silnik_Y"), ("silnik_X", "plyta_wozka_Y"), ("sruba_X", "plyta_wozka_Y"), ("nakretka_X", "sruba_X"), ("nakretka_X", "belka"), ("jarzmo", "plyta_wozka_X"), ("jarzmo", "nakretka_X"), ("pret", "plyta_wozka_Y"), ("pret", "belka"), ("lozysko", "sruba_Y"), ("lozysko", "plyta_narozna"), ("sruba_X", "silnik_X"),
                   ("kolo", "plyta"), ("frezarka", "krociec"), ("uchwyt", "krociec")}
 
 

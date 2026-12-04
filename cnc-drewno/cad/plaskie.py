@@ -7,7 +7,7 @@ Tutaj są tylko części zmienione albo nowe, liczone z tych samych stałych co 
   - plyta_wozka_X_2080  – kółka na ściankach toru 2080 (± 50,6 mm od osi belki), gniazdo GX16,
                           otwory kątownika jarzma nad torem,
   - jarzmo_X_poziome / jarzmo_X_pionowe – jarzmo nakrętki X nad torem 2080,
-  - wspornik_stopki_srodkowej – z kątownika 1,5" (półki rozwinięte jako dwie płaskie części).
+  - wspornik_stopki_srodkowej – z kątownika 2"×2" (R4b; półki rozwinięte jako dwie płaskie części).
 """
 from __future__ import annotations
 
@@ -38,6 +38,7 @@ DXF_DIR = M.ROOT / "cad" / "dxf"
 IMG = M.ROOT / "docs" / "img"
 AL = "Al 6061 1/4\""
 KAT = "kątownik Al 1,5\"×1/8\" (R4)"
+KAT2 = "kątownik Al 2\"×2\"×1/8\" (R4b)"
 
 
 def plyta_wozka_x_2080() -> Czesc:
@@ -109,13 +110,15 @@ def kat_jarzma() -> Czesc:
 def wspornik_stopki() -> Czesc:
     lx = M.WSP_X[1] - M.WSP_X[0]
     hz = M.WSP_Z[1] - M.WSP_Z[0]
-    c = Czesc("wspornik_stopki_srodkowej", 38.1, lx + hz, 2, KAT, os_x="Y maszyny (19,05 = połowa szyny Y)",
+    c = Czesc("wspornik_stopki_srodkowej", 38.1, lx + hz, 2, KAT2, os_x="Y maszyny (19,05 = połowa szyny Y)",
               os_y="rozwinięcie półek",
-              uwagi=f"odcinek 38 mm kątownika 1,5\"; półka pozioma przycięta do {lx:g} mm (stopka M10), "
-                    f"pionowa pełna {hz:g} mm na wewnętrznej ścianie szyny Y (rowek Z 65). "
-                    f"v 0–{lx:g}: półka pozioma (v = 0 to wolna krawędź, |X| {M.WSP_X[0]:g}); "
-                    f"v {lx:g}–{lx + hz:g}: półka pionowa (od spodu, Z {M.WSP_Z[0]:g}).")
-    c.otwory.append(Otwor(19.05, M.STOPKA_SR_X - M.WSP_X[0], 10.5, "stopka M10 + nakrętka i kontra"))
+              uwagi=f"odcinek 38 mm kątownika 2\"; półka pozioma przycięta do {lx:g} mm – pod szyną Y, na zewnątrz "
+                    f"(stopka M10 w osi szyny), pionowa przycięta do {hz:g} mm na wewnętrznej ścianie szyny (rowek Z 65). "
+                    f"v 0–{lx:g}: półka pozioma (v = 0 to wolna krawędź pod zewnętrzną ścianą szyny, |X| "
+                    f"{M.WSP_X[1]:g}); v {lx:g}–{lx + hz:g}: półka pionowa (od spodu, Z {M.WSP_Z[0]:g}). "
+                    "Trzpień stopki równo z górą półki: dolne kółka Y przejeżdżają 4 mm wyżej.")
+    c.otwory.append(Otwor(19.05, M.WSP_X[1] - M.STOPKA_SR_X, 8.5,
+                          "gwint M10 w półce (trzyma stopkę przy podnoszeniu ramy) + kontra pod półką (przenosi nacisk)"))
     for du in (-10, 10):
         c.otwory.append(Otwor(19.05 + du, lx + (65.0 - M.WSP_Z[0]), 5.5, "M5 + nakrętka T, rowek Z 65"))
     return c
@@ -139,7 +142,8 @@ def lista_ciecia() -> str:
                     break
             else:
                 sztaby.append([(nazwa, L)])
-    L_y = 2 * (MB.POP_Y - MB.KP08_DY) + 45
+    L_y = MB.SRUBA_Y_L                    # z modelu: od sprzęgła do tylnego KP08
+    assert abs(P.SRUBA_Y_L - L_y) < 1.0, f"parametry.SRUBA_Y_L {P.SRUBA_Y_L} ≠ model {L_y}"
     L_x = 2 * (MB.PY_X_IN + P.GRUBOSC_PLYTY) + 25
     L_pret = 2 * (MB.PY_X_IN + P.GRUBOSC_PLYTY) + 2 * 12
     T = ["# 08. Lista cięcia i wiercenia – wariant do drewna (generowana: `python cad/plaskie.py`)", "",
@@ -157,8 +161,9 @@ def lista_ciecia() -> str:
          f"| śruba Y | Tr8x8 | {L_y:.0f} | 2 | czop Ø8 pod KP08 i sprzęgło | bez zmian |",
          f"| śruba X | Tr8x8 | {L_x:.0f} | 1 | z pręta 800 mm | bez zmian |",
          "| kątownik jarzma | kątownik Al 1,5\" | 30 | 2 | półka pionowa przyciąć do 25 mm | nowe |",
-         f"| wspornik stopki | kątownik Al 1,5\" | 38 | 2 | półkę poziomą przyciąć do "
-         f"{M.WSP_X[1] - M.WSP_X[0]:g} mm | nowe |", "",
+         f"| wspornik stopki | kątownik Al 2\"×2\" (R4b) | 38 | 2 | półkę poziomą przyciąć do "
+         f"{M.WSP_X[1] - M.WSP_X[0]:.1f} mm, pionową do {M.WSP_Z[1] - M.WSP_Z[0]:.0f} mm; stopka pod osią szyny Y "
+         "(test kolizji w Blenderze) | zmienione |", "",
          "### Plan cięcia sztab 2040 × 1000 mm (rzaz 3 mm)", ""]
     for k, s in enumerate(sztaby, 1):
         reszta = 1000 - sum(x[1] + kerf for x in s)

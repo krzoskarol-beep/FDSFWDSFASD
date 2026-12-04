@@ -67,6 +67,14 @@ poza tolerancją, z nadzorem 2 s. Poślizg ramy wykrywa wyłącznie wzorzec ze s
 326 N/mm (0,092 mm), zapas momentu NEMA 17 ≥ 2,2, zapas na poślizg ramy z balastem 1,41
 (wariant ciężki C, posadzka zapylona). Kolizje modelu: brak w 10 skrajnych położeniach (`cad/out/kolizje.md`).
 
+**Test kolizji w Blenderze** (`make blender` → `cad/out/kolizje_blender.md`, animacja
+`cad/out/blender/cnc-beton_ruch.blend`, rendery `docs/img/blender_*.png`): cały ruch po trajektorii –
+1783 położenia (obwód okna na dwóch wysokościach Z, raster X/Y, ruch Z, sonda), BVH + objętość wspólna
+Boolean EXACT, 4 klatki kontrolne z kolizją celową (wszystkie wykryte). Znalazł **śrubę Y 985 mm na liście
+cięcia (docs/08), która wchodziła 45 mm w silnik Y** – model miał 900 mm, a para silnik–śruba była
+pominięta; teraz 940 mm ze sprzęgłem w modelu. **KP08 – płyta wózka Y przy Y max: 0,5 mm** → KP08 przesunięte
+(3,9 mm). Po poprawkach: 0 kolizji, 4 pary ruchome z prześwitem 1,2–1,4 mm (UWAGA – szczelinomierz, T-K1).
+
 Model symulacji nie obejmuje ugięć, luzów, zużycia diamentu ani drgań – to sprawdzają testy fizyczne.
 
 ## Największe ryzyko
@@ -100,6 +108,7 @@ balast/wymiary (wejścia w `parametry.py`, przeliczenie `make wszystko`).
 | `tests/` | 123 testy pytest |
 | `scripts/sim_raport.py` → `docs/07_symulacja.md` | symulacja przebiegu na powierzchniach płaskiej/pochylonej/nierównej |
 | `cad/model.py` | edytowalny model parametryczny (CadQuery) → `cad/out/*.step`, kontrola kolizji |
+| `cad/blender/` → `cad/out/kolizje_blender.md` | test kolizji w Blenderze: eksport siatek i kinematyki z modelu, cały ruch, prześwity, animacja `.blend` (też dla `cnc-drewno`) |
 | `cad/plaskie.py` | płyty: DXF (`cad/dxf/`), rysunki z wymiarami, szablony 1:1 PDF, lista cięcia (`docs/08`) |
 | `bom/bom.csv` → `bom/BOM.md` | BOM: cena, ilość, link, data, status ceny, zamienniki |
 | `docs/01` | koncepcja i decyzje |
@@ -115,6 +124,7 @@ cd cnc-beton
 pip install -r requirements.txt      # numpy, matplotlib, ezdxf, pytest
 make wszystko                        # obliczenia, weryfikacja, BOM, symulacja, nadzór, testy
 pip install cadquery && make cad     # model 3D, STEP, DXF, rysunki, kolizje
+make blender BPY=python3.11          # Blender jako moduł (pip install bpy): kolizje w całym ruchu
 python -m autolevel --help           # narzędzie autolevel (przebieg: docs/03)
 python -m nadzor prompt S3           # tekst dla modelu językowego z dziennika (tylko propozycje, docs/10)
 ```

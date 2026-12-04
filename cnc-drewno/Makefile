@@ -1,8 +1,10 @@
 # Grawerka do drewna – regeneracja wyników. Uruchamiać z katalogu cnc-drewno/.
 # Wersja do betonu (../cnc-beton) jest importowana, nie kopiowana – musi leżeć obok.
 PY ?= python
+# Python z modułem bpy (Blender 5.x jako moduł: Python 3.11 + pip install bpy)
+BPY ?= python3.11
 
-.PHONY: wszystko obliczenia testy symulacja weryfikacja nadzor cad bom czysc
+.PHONY: wszystko obliczenia testy symulacja weryfikacja nadzor cad bom blender blender-eksport blender-test czysc
 
 wszystko: obliczenia bom symulacja weryfikacja nadzor testy
 
@@ -31,6 +33,16 @@ cad:
 	$(PY) cad/model.py
 	$(PY) cad/plaskie.py
 	$(PY) cad/podglad.py
+
+# test kolizji w Blenderze -> cad/out/kolizje_blender.md, cad/out/blender/*.blend, docs/img/blender_*.png
+# eksport siatek i kinematyki: cadquery ($(PY)); test: bpy ($(BPY)); BLENDER_OPCJE=--bez-obrazow bez renderów
+blender: blender-eksport blender-test
+
+blender-eksport:
+	$(PY) ../cnc-beton/cad/blender/eksport.py drewno
+
+blender-test:
+	$(BPY) ../cnc-beton/cad/blender/kolizje.py cad/out/blender $(BLENDER_OPCJE)
 
 czysc:
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +

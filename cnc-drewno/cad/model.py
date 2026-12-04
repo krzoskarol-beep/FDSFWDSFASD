@@ -42,7 +42,7 @@ ZMIANY = [
     "tor X: 2080 × 620 mm zamiast 2040 × 660 (rzędy kółek X co 101,2 mm – docs/02 rozdz. 3a)",
     "kółka wózka X: na górnej i dolnej ściance 2080 (Z = oś belki ± 50,6)",
     "jarzmo nakrętki X nad torem 2080 i pionowo za nakrętką (w PR #17 nad rurą – kolizja z wyższym torem)",
-    "2 stopki środkowe na wspornikach z kątownika od wewnętrznej ściany szyn Y (zwis szyn, docs/02 rozdz. 6)",
+    "2 stopki środkowe pod osią szyn Y na wspornikach z kątownika 2\" od wewnętrznej ściany szyny (zwis szyn, docs/02 rozdz. 6)",
     "podkładki antypoślizgowe pod 6 stopkami (nie rysują blatu)",
     "gniazdo czujnika GX16 na płycie wózka X (krążek / sonda / wtyk pracy)",
     "krążek NC na materiale (tylko w ustawieniu Z0), materiał i płyta ofiarna w scenariuszach",
@@ -51,10 +51,16 @@ ZMIANY = [
 # ------------------------------------------------------------------ geometria różnic
 Z_KOLO_X_GORA = MB.BELKA_ZC + P.TOR_X_WYS / 2 + P.KOLO_OS_OD_SCIANKI
 Z_KOLO_X_DOL = MB.BELKA_ZC - P.TOR_X_WYS / 2 - P.KOLO_OS_OD_SCIANKI
-STOPKA_SR_X = 306.0          # oś stopki środkowej (|X|): poza osłoną frezu (X ≤ 285) i sondą (X ≤ 245);
-                             # 10 mm od pionowej półki wspornika – miejsce na nakrętkę M10 (17 mm)
-WSP_X = (296.0, MB.RAIL_X - 10.0)   # wspornik z kątownika 1,5": półka pozioma skrócona do 24 mm
-WSP_Z = (35.0, 35.0 + 38.1)          # pion (pełna półka 1,5") na wewn. ścianie szyny x 316,8–320, rowek Z 65; płyta X kończy się na 315
+# Stopka środkowa pod osią szyny Y. Test kolizji w Blenderze (cad/out/kolizje_blender.md) pokazał, że dawna stopka
+# (|X| 306, półka wspornika do wewnątrz od |X| 296 na Z 35) leżała w drodze schowanej sondy (X do frez + 65,
+# dół 35 mm nad końcem frezu) przy ramie stojącej na materiale (t = 0) i 0,5 mm od osłony – przenikanie do 460 mm³.
+# Teraz: pion kątownika 2"×2"×1/8" na wewnętrznej ścianie szyny (rowek Z 65), półka pozioma na zewnątrz pod szyną,
+# poniżej dolnych kółek Y (dół kółka Z 32,2); trzpień stopki wkręcony w półkę równo z jej górą, kontra pod półką.
+STOPKA_SR_X = MB.RAIL_X                        # oś stopki = oś szyny Y (|X| 330)
+WSP_X = (MB.RAIL_X - 10.0 - 3.2, MB.RAIL_X + 10.0)   # |X| 316,8 (pion na ścianie szyny) … 340 (zewn. ściana szyny)
+WSP_Z = (25.0, 73.0)                           # półka Z 25–28,2; pion do Z 73 (otwór M5 Z 65, 5 mm od krawędzi)
+WSP_T = 3.2                                    # 1/8"
+STOPKA_NAKRETKA_H = 8.0                        # kontra M10 pod półką
 PODKLADKA_T = P.PODKLADKA_T
 JARZMO_Z0 = MB.BELKA_ZC - 22.0       # dół pionowej płytki jarzma (oś śruby X 22 mm wyżej)
 KAT_JARZMA = (38.0, 25.0)            # kątownik jarzma: półka pozioma, półka pionowa (przycięta)
@@ -70,11 +76,13 @@ def rama():
     c = MB.rama()
     for s in (-1, 1):
         x = s * STOPKA_SR_X
+        z_n = WSP_Z[0] - STOPKA_NAKRETKA_H
         c.append(Czesc(f"stopka_srodkowa_{s:+d}",
-                       cyl_z(0, 8, x, 0, P.PODKLADKA_D / 2).union(cyl_z(8, WSP_Z[0], x, 0, 5)), "black", "rama"))
+                       cyl_z(0, 8, x, 0, P.PODKLADKA_D / 2).union(cyl_z(8, WSP_Z[0], x, 0, 5))
+                       .union(cyl_z(z_n, WSP_Z[0], x, 0, 9.8)), "black", "rama"))
         x0, x1 = sorted((s * WSP_X[0], s * WSP_X[1]))
-        xi0, xi1 = sorted((s * (WSP_X[1] - 3.2), s * WSP_X[1]))
-        wsp = box(x0, x1, -19, 19, WSP_Z[0], WSP_Z[0] + 3.2).union(box(xi0, xi1, -19, 19, *WSP_Z))
+        xi0, xi1 = sorted((s * WSP_X[0], s * (WSP_X[0] + WSP_T)))
+        wsp = box(x0, x1, -19, 19, WSP_Z[0], WSP_Z[0] + WSP_T).union(box(xi0, xi1, -19, 19, *WSP_Z))
         c.append(Czesc(f"wspornik_stopki_{s:+d}", wsp, "lightsteelblue", "rama"))
     # podkładki pod wszystkimi stopkami (dolne 3 mm talerza)
     for cz in list(c):
@@ -180,7 +188,8 @@ def polozenia(grubosci=(0.0, 19.0, 40.0)):
 
     Frez: 4 narożniki okna narzędzia, na głębokości 1 mm i na z_max = 35 mm nad materiałem.
     Sonda: tylko tam, gdzie jest potrzebna – nad narożnikami pola 400 × 600 ± 10 mm
-    (narzędzie na X − 60), na wysokości przejazdu sondy 20 mm nad materiałem."""
+    (narzędzie na X − 60), na wysokości przejazdu sondy 20 mm nad materiałem.
+    Frez na skraju X przy stopkach środkowych (Y 0). Pełny ruch po trajektorii: test w Blenderze (make blender)."""
     xs, ys = MB.X_OKNO, MB.Y_OKNO
     x0, y0 = g54_zero()
     out = []
@@ -191,6 +200,8 @@ def polozenia(grubosci=(0.0, 19.0, 40.0)):
                 out.append(("frez", x, y, t + 35.0, False, t))
         for (gx, gy) in ((-10, -10), (410, -10), (410, 610), (-10, 610)):
             out.append(("sonda", x0 + gx - P.SONDA_DX, y0 + gy, t + 20.0, True, t))
+        for x in xs:    # skraj X na wysokości stopek środkowych (Y 0) – tu test w Blenderze znalazł kolizję sondy
+            out.append(("frez przy stopce środkowej", x, 0.0, t - 1.0, False, t))
     return out
 
 

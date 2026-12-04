@@ -27,6 +27,7 @@ Każdy test ma kryterium; niespełnione kryterium blokuje kolejne kroki.
 | **T-M2** | belka i szyny Y | jw., wózek X w środku belki, siła 30 N w Y (czujnik na belce) i w X (czujnik na środku szyny Y) | belka ≤ 0,10 mm; szyna Y bocznie przewidywana 0,20 mm – jeśli > 0,25, U2 |
 | **T-M3** | luz | czujnik, ruch +1/−1 mm każdej osi | ≤ 0,10 mm |
 | **T-M4** | moment / prąd | waga hakowa na bramie: (a) powolny ruch Y, (b) **postój** (silniki trzymają) – siła utknięcia przy `$141` = 350 mA | (a) i (b) 60–95 N, obie < 0,8 × siła poślizgu z T-B1 (docs/09 rozdz. 4) |
+| **T-K1** | prześwity par ruchomych (`cad/out/kolizje_blender.md`, lista UWAGA) | po złożeniu bramy, silniki odłączone, ruch ręczny do granic okna; szczelinomierz: poprzeczka tylna – płyty wózka Y przy Y max (model 1,2 mm), płyta narożna tylna – płyta wózka Y (1,4), KP08 tylne – płyta wózka Y (3,9), osłona – poprzeczka przednia przy Y min (2,0) | ≥ 1 mm wszędzie; mniej → zmniejszyć skok Y (`$131`) o brak + 1 mm – pole potrzebuje Y do 222, okno kończy się na 232, więc do 9 mm zapasu |
 | **T-S1** | powtarzalność sondy | 30× ten sam punkt; 10× rozłóż–schowaj | σ ≤ 0,01 mm; rozrzut ≤ 0,03 mm |
 | **T-S2** | offset XY sondy | metoda krawędzi bloku 1-2-3 (docs/04 D.4) | powtarzalność dx, dy ≤ 0,2 mm |
 | **T-P1** | odciąg | przepływ na króćcu na starcie i po 20 min; obserwacja pyłu latarką | ≥ 90 CFM, spadek ≤ 30 %, brak widocznego pyłu spod szczotki |

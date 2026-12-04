@@ -19,7 +19,7 @@ przód = −Y (strona silników Y i operatora).
    miejsca na kółkach POM.
 5. **Belka**: rura między płytami wózków Y, dwa pręty M8 wewnątrz rury, nakrętki z podkładkami
    dokręcić po wyrównaniu bramy prostopadle do szyn (bloki 1-2-3 przy szynie). Tor X (2040) na nitonakrętkach M5.
-6. **Śruby Y**: KP08 na płytach narożnych, śruba 985 mm, sprzęgło 5–8 do silnika (przód). Nakrętka
+6. **Śruby Y**: KP08 na płytach narożnych, śruba 940 mm (docs/08; czop 10 mm w sprzęgle, 3 mm za tylnym KP08), sprzęgło 5–8 do silnika (przód). Nakrętka
    antyluzowa na kątowniku przykręconym do płyty wózka Y. Śruba nie może się uginać przy przesuwaniu
    bramy ręką – jeśli „bije”, wypoziomować KP08 podkładkami.
 7. **Oś X**: KFL08 na lewej płycie, silnik na prawej (piasta w otworze Ø22,5), śruba 720 mm za belką,

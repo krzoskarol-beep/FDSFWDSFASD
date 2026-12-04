@@ -53,3 +53,28 @@ jobs:
       - run: pip install -r requirements.txt cadquery
       - run: make cad
       - run: "! grep -q KOLIZJA cad/out/kolizje.md"
+
+  blender:
+    name: Test kolizji w Blenderze – cały ruch (bpy 5.0, bez renderów)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py312
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - name: Eksport siatek i kinematyki z modelu CadQuery
+        run: make blender-eksport PY=${{ steps.py312.outputs.python-path }}
+      - uses: actions/setup-python@v5
+        id: py311
+        with:
+          python-version: "3.11"
+      - name: Blender jako moduł Pythona
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6
+          ${{ steps.py311.outputs.python-path }} -m pip install bpy==5.0.1
+      - name: Test kolizji (kod wyjścia 1 = kolizja, prześwit < 1 mm albo detektor nie wykrył klatki kontrolnej)
+        run: make blender-test BPY=${{ steps.py311.outputs.python-path }} BLENDER_OPCJE=--bez-obrazow
