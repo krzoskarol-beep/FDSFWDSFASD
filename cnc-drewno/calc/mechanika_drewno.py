@@ -679,8 +679,9 @@ def raport() -> str:
     w(f"- X: {bp['X']} mm skoku narzędzia; Y: {bp['Y']} mm.")
     w(f"- {bp['oslona']}.")
     w("- Geometria ramy i głowicy jest ta sama co w PR #17, więc pole 400 × 600 jest osiągalne "
-      "dla frezu i dla sondy; sprawdzenie modelem 3D z torem 2080, napędem paskowym, stopkami "
-      "środkowymi i osłoną: `cad/out/kolizje.md` i `docs/03_mocowanie_i_pole.md`.")
+      "dla frezu i dla sondy; sprawdzenie modelem 3D z torem 2080, napędem śrubowym, stopkami "
+      "środkowymi, osłoną i sondą (36 położeń, bez kolizji): `cad/out/kolizje.md` i "
+      "`docs/03_mocowanie_i_pole.md`.")
     w("")
     return "\n".join(L) + "\n"
 

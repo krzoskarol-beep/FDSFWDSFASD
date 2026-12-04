@@ -200,5 +200,5 @@ Tolerancja Z = 0,10 mm. Bez stopek środkowych samo ugięcie ramy przekracza tol
 
 - X: 400 pole + 60 offset sondy + 2×10 = 480 mm skoku narzędzia; Y: 600 pole + 0 + 2×10 = 620 mm.
 - osłona R45 nie może najechać na poprzeczkę – to ona wyznacza długość szyn 950 mm (CAD, cad/out/kolizje.md).
-- Geometria ramy i głowicy jest ta sama co w PR #17, więc pole 400 × 600 jest osiągalne dla frezu i dla sondy; sprawdzenie modelem 3D z torem 2080, napędem paskowym, stopkami środkowymi i osłoną: `cad/out/kolizje.md` i `docs/03_mocowanie_i_pole.md`.
+- Geometria ramy i głowicy jest ta sama co w PR #17, więc pole 400 × 600 jest osiągalne dla frezu i dla sondy; sprawdzenie modelem 3D z torem 2080, napędem śrubowym, stopkami środkowymi, osłoną i sondą (36 położeń, bez kolizji): `cad/out/kolizje.md` i `docs/03_mocowanie_i_pole.md`.
 

@@ -48,7 +48,9 @@ Konstrukcja rekomendowana: **napęd sruba** (docs/02 rozdz. 4), tor X 2080, 6 st
 | S4 | opcja: mapa | Sprężyny (zestaw) | 1 | 1× op. 1 | 7.39 | 7.39 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BVTDP29W) | PR#17 S4 |  |
 | S5 | opcja: mapa | Mikrołącznik SS-5GL | 3 | 3× op. 1 | 8.99 | 26.97 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07FZBZGZD) | PR#17 S5 | górny szacunek (3 × cena oferty) |
 | P1 | pomocnicze | Bloki 1-2-3 (para) | 1 | 1× op. 1 | 19.00 | 19.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0000AY61E) | PR#17 P1 | prostopadłość, offset sondy |
-| P2 | pomocnicze | Płyta ofiarna MDF 1/2" 2'×4' | 1 | 1× op. 1 | 15.00 | 15.00 | szacunek | sklep budowlany | NOWA (drewno) | NIE sprawdzone |
+| P2 | pomocnicze | Płyta ofiarna MDF 1/2" 4'×4' (rama 836 × 976 mm po stopkach stoi na niej) | 1 | 1× op. 1 | 30.00 | 30.00 | szacunek | sklep budowlany | NOWA (drewno) | NIE sprawdzone |
+| P4 | pomocnicze | Mata antypoślizgowa pod płytę ofiarną (chroni blat) | 1 | 1× op. 1 | 10.00 | 10.00 | szacunek | sklep budowlany | NOWA (drewno) | NIE sprawdzone |
+| P5 | pomocnicze | Ściski stolarskie F 12" (2 szt.) + nakładki z filcu | 2 | 2× op. 1 | 10.00 | 20.00 | szacunek | sklep budowlany | NOWA (drewno) | NIE sprawdzone |
 | P3 | pomocnicze | Taśma malarska 2" + klej CA z aktywatorem | 1 | 1× op. 1 | 14.00 | 14.00 | szacunek | sklep budowlany | NOWA (drewno) | NIE sprawdzone |
 | B1 | bezpieczeństwo | Półmaska 3M 6291 z filtrami P100 (2091) | 1 | 1× op. 1 | 27.99 | 27.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B000FTEDMM) | PR#17 B1 | pył drewna twardego (IARC gr. 1) – mimo odciągu |
 | X1 | odciąg | Filtr kartridżowy HEPA do odkurzacza Shop-Vac 5 gal (90304) | 1 | 1× op. 1 | 22.99 | 22.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BRXRSZWN) | NOWA (drewno) | do posiadanego odkurzacza warsztatowego |
@@ -76,7 +78,7 @@ Pozycje tylko dla napędu paskowego (alternatywa, nie kupować przy rekomendacji
 | **części maszyny (rekomendacja)** | **1070.29** |
 | w tym pozycje szacowane / niejednoznaczne | 52.39 |
 | opcja: sonda wychylna do mapy (płyty nierówne) | +60.39 |
-| pomocnicze (bloki 1-2-3, MDF, taśma + CA) | 48.00 |
+| pomocnicze (bloki 1-2-3, MDF 4×4 ft, mata, ściski, taśma + CA) | 93.00 |
 | bezpieczeństwo (półmaska P100) | 27.99 |
 | wysyłka (Amazon Prime / ≥ 35 USD: 0; StepperOnline, metals4uonline, Walmart – szacunek) | 15–40 |
 | odciąg: filtr HEPA do posiadanego odkurzacza 5 gal | 22.99 |
@@ -105,3 +107,34 @@ Części maszyny w konstrukcji rekomendowanej: **1070 USD**, czyli **320 USD pon
 - Największe pozycje: napęd śrubowy + silniki + stół Z 293, elektronika z E-stopem i przekaźnikiem 208, frezarka 171 USD. Przekaźnik, E-stop, osłona i odciąg nie podlegają cięciom (wymaganie).
 
 **Wniosek:** z zachowaniem tolerancji B, E-stopu, osłony i odciągu realne minimum to ok. 917 USD. Nawet po wszystkich dopuszczalnych cięciach (779 USD) cel 750 nie jest osiągalny z nowych części. Do 750 USD da się zejść tylko, gdy część pozycji już jest w warsztacie: frezarka (171 lub 70 USD), zasilacz 24 V (23), przewody (28), silniki NEMA17 (42).
+
+## Najtańsza próba jednej osi (X) bez skrawania – zakup etapu 1
+
+Plan: `docs/06_proba_jednej_osi.md`. Same pozycje z BOM maszyny (po próbie idą do budowy), bez frezarki, stołu Z, osi Y i odciągu.
+
+| id | pozycja | koszt [USD] | status |
+|---|---|---:|---|
+| R1b | Profil 2080 V-slot 1000 mm (tor X 620 mm) | 41.23 | sprawdzona |
+| R2 | Rura stal A500 1"×2"×14 ga (belka 682 mm) | 27.39 | niejednoznaczna |
+| R3 | Płyta Al 6061 12"×12"×1/4" (2 szt.) | 35.99 | sprawdzona |
+| R4 | Kątownik Al 1,5"×1/8"×36" | 20.15 | sprawdzona |
+| R6 | Nakrętki T M5 + śruby (zestaw) | 12.99 | sprawdzona |
+| R7 | Nitonakrętki M5 (100 szt.) | 6.99 | sprawdzona |
+| N1 | Kółka V z łożyskami + tulejki (10 szt.) – 1 op. | 18.99 | sprawdzona |
+| N9 | Silnik NEMA17 17HS19-2004S1 0,59 N·m (5 szt.) | 41.90 | sprawdzona |
+| NS2 | Śruba Tr8x8 800 mm + nakrętka (oś X) | 24.99 | sprawdzona |
+| NS3 | Nakrętka antyluzowa POM Tr8x8 (4 szt.) | 12.49 | sprawdzona |
+| NS5 | Łożysko kołnierzowe KFL08 (6 szt.) | 9.99 | sprawdzona |
+| NS6 | Sprzęgło 5–8 mm (4 szt.) | 11.99 | sprawdzona |
+| NS7 | Uchwyt silnika NEMA17 (6 szt.) | 16.99 | sprawdzona |
+| E1 | BTT SKR Pico (RP2040, 4× TMC2209) | 35.99 | sprawdzona |
+| E2 | Zasilacz Mean Well LRS-150-24 | 22.95 | sprawdzona |
+| E4 | Wyłącznik awaryjny grzybkowy NC | 11.99 | sprawdzona |
+| E5 | Krańcówki mechaniczne (6 szt.) | 10.99 | sprawdzona |
+| E7 | Drobne: przewód zasilający, bezpiecznik, puszka, złączki, opaski | 25.00 | szacunek |
+| | **razem części (zostają w maszynie)** | **389.00** | |
+| | czujnik zegarowy 0,01 mm + statyw magnetyczny – narzędzie pomiarowe | 25.00 | szacunek, NIE sprawdzone |
+| | waga hakowa (bagażowa) 0–50 kg, odczyt 10 g – narzędzie pomiarowe | 10.00 | szacunek, NIE sprawdzone |
+| | **razem etap 1 z narzędziami** | **424.00** | |
+
+Udział etapu 1 w częściach maszyny: 36 %. Jeśli próba wypadnie źle (luz, przechył wózka X), wycofujemy się przed zakupem frezarki, osi Y i stołu Z (681 USD).

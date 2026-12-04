@@ -45,7 +45,9 @@ S3;opcja: mapa;;Zatrzask kulkowy M8 (20 szt.);1;20;1;10.09;sprawdzona;Amazon;htt
 S4;opcja: mapa;;Sprężyny (zestaw);1;1;1;7.39;sprawdzona;Amazon;https://www.amazon.com/dp/B0BVTDP29W;2026-12-03;PR#17 S4;
 S5;opcja: mapa;;Mikrołącznik SS-5GL;3;1;3;8.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07FZBZGZD;2026-12-03;PR#17 S5;górny szacunek (3 × cena oferty)
 P1;pomocnicze;;Bloki 1-2-3 (para);1;1;1;19.00;sprawdzona;Amazon;https://www.amazon.com/dp/B0000AY61E;2026-12-03;PR#17 P1;prostopadłość, offset sondy
-P2;pomocnicze;;Płyta ofiarna MDF 1/2" 2'×4';1;1;1;15.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone; chroni blat pod mniejszym materiałem
+P2;pomocnicze;;Płyta ofiarna MDF 1/2" 4'×4' (rama 836 × 976 mm po stopkach stoi na niej);1;1;1;30.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone; 2'×4' za mała (610 < 836 mm)
+P4;pomocnicze;;Mata antypoślizgowa pod płytę ofiarną (chroni blat);1;1;1;10.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone
+P5;pomocnicze;;Ściski stolarskie F 12" (2 szt.) + nakładki z filcu;2;1;2;10.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone; poprzeczka ramy do krawędzi płyty ofiarnej
 P3;pomocnicze;;Taśma malarska 2" + klej CA z aktywatorem;1;1;1;14.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone; mocowanie materiału bez śrub
 B1;bezpieczeństwo;;Półmaska 3M 6291 z filtrami P100 (2091);1;1;1;27.99;sprawdzona;Amazon;https://www.amazon.com/dp/B000FTEDMM;2026-12-03;PR#17 B1;pył drewna twardego (IARC gr. 1) – mimo odciągu
 X1;odciąg;;Filtr kartridżowy HEPA do odkurzacza Shop-Vac 5 gal (90304);1;1;1;22.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0BRXRSZWN;2026-12-04;NOWA (drewno);do posiadanego odkurzacza warsztatowego

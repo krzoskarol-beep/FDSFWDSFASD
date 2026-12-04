@@ -16,7 +16,13 @@ import mechanika_drewno as MD  # noqa: E402
 CEL = (600.0, 750.0)
 KAT_MASZYNA = ("rama", "napęd", "wrzeciono", "elektronika", "ustawienie Z")
 LOKALNIE = {"R8": 8.0, "R2": 12.0}   # USD, szacunek niesprawdzony (skład budowlany)
-WYSYLKA = (15.0, 40.0)      # szacunek niesprawdzony: sklepy poza Amazon Prime
+WYSYLKA = (15.0, 40.0)
+# Próba jednej osi (X) bez skrawania i bez frezarki – tylko części z docelowego BOM (nic się nie marnuje)
+PROBA_X = ("R1b", "R2", "R3", "R4", "R6", "R7", "N1", "N9", "NS2", "NS3", "NS5", "NS6", "NS7",
+           "E1", "E2", "E4", "E5", "E7")
+PROBA_OPAK = {"N1": 1}      # w próbie wystarczy 1 opakowanie kółek (4 szt. na wózek X); drugie przy osi Y
+PROBA_NARZEDZIA = (("czujnik zegarowy 0,01 mm + statyw magnetyczny", 25.0),
+                   ("waga hakowa (bagażowa) 0–50 kg, odczyt 10 g", 10.0))      # szacunek niesprawdzony: sklepy poza Amazon Prime
 
 
 def wczytaj():
@@ -117,7 +123,7 @@ def raport():
     L += [f"| **części maszyny (rekomendacja)** | **{maszyna:.2f}** |",
           f"| w tym pozycje szacowane / niejednoznaczne | {szac:.2f} |",
           f"| opcja: sonda wychylna do mapy (płyty nierówne) | +{opcja:.2f} |",
-          f"| pomocnicze (bloki 1-2-3, MDF, taśma + CA) | {pomoc:.2f} |",
+          f"| pomocnicze (bloki 1-2-3, MDF 4×4 ft, mata, ściski, taśma + CA) | {pomoc:.2f} |",
           f"| bezpieczeństwo (półmaska P100) | {bhp:.2f} |",
           f"| wysyłka (Amazon Prime / ≥ 35 USD: 0; StepperOnline, metals4uonline, Walmart – szacunek) | "
           f"{WYSYLKA[0]:.0f}–{WYSYLKA[1]:.0f} |",
@@ -149,6 +155,26 @@ def raport():
           "osiągalny z nowych części. Do 750 USD da się zejść tylko, gdy część pozycji już jest w warsztacie: "
           f"frezarka ({koszt_id(w, 'W1'):.0f} lub 70 USD), zasilacz 24 V ({koszt_id(w, 'E2'):.0f}), "
           f"przewody ({koszt_id(w, 'E6'):.0f}), silniki NEMA17 ({koszt_id(w, 'N9'):.0f}).", ""]
+    pr = [dict(r) for r in w if r["id"] in PROBA_X]
+    for r in pr:
+        if r["id"] in PROBA_OPAK:
+            r["koszt"] = float(r["cena_opak_usd"]) * PROBA_OPAK[r["id"]]
+            r["pozycja"] += f" – {PROBA_OPAK[r['id']]} op."
+    L += ["## Najtańsza próba jednej osi (X) bez skrawania – zakup etapu 1", "",
+          "Plan: `docs/06_proba_jednej_osi.md`. Same pozycje z BOM maszyny (po próbie idą do budowy), bez frezarki, "
+          "stołu Z, osi Y i odciągu.", "",
+          "| id | pozycja | koszt [USD] | status |", "|---|---|---:|---|"]
+    for r in pr:
+        L.append(f"| {r['id']} | {r['pozycja']} | {r['koszt']:.2f} | {r['status_ceny']} |")
+    s_pr = sum(r["koszt"] for r in pr)
+    s_nz = sum(c for _, c in PROBA_NARZEDZIA)
+    L += [f"| | **razem części (zostają w maszynie)** | **{s_pr:.2f}** | |"]
+    for n, c in PROBA_NARZEDZIA:
+        L.append(f"| | {n} – narzędzie pomiarowe | {c:.2f} | szacunek, NIE sprawdzone |")
+    L += [f"| | **razem etap 1 z narzędziami** | **{s_pr + s_nz:.2f}** | |", "",
+          f"Udział etapu 1 w częściach maszyny: {100 * s_pr / maszyna:.0f} %. Jeśli próba wypadnie źle (luz, "
+          "przechył wózka X), wycofujemy się przed zakupem frezarki, osi Y i stołu Z "
+          f"({maszyna - s_pr:.0f} USD).", ""]
     return "\n".join(L).replace(" 0.", " 0,"), maszyna, maszyna_pasek, po_bez
 
 

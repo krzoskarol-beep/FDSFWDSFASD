@@ -1,0 +1,57 @@
+# Obliczenia, BOM, symulacja i testy wariantu do drewna (katalog cnc-drewno/).
+# Wariant importuje moduły wersji do betonu, dlatego reaguje też na zmiany w cnc-beton/.
+name: Grawerka do drewna
+
+on:
+  push:
+    paths:
+      - "cnc-drewno/**"
+      - "cnc-beton/**"
+      - ".github/workflows/cnc-drewno.yml"
+  pull_request:
+    paths:
+      - "cnc-drewno/**"
+      - "cnc-beton/**"
+      - ".github/workflows/cnc-drewno.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cnc-drewno-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: cnc-drewno
+
+jobs:
+  testy:
+    name: Obliczenia, BOM, symulacja, pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: make obliczenia bom symulacja
+      - run: make testy
+      - name: Wygenerowane pliki zgodne z repozytorium
+        run: git diff --stat --exit-code -- docs/02_obliczenia.md bom/BOM.md docs/05_symulacja.md
+
+  cad:
+    name: Model 3D (CadQuery) – STEP, DXF, kolizje, pole
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - run: make cad
+      - run: "! grep -q KOLIZJA cad/out/kolizje.md"
+      - run: "! grep -q '| NIE |' cad/out/kolizje.md"
