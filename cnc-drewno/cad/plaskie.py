@@ -76,8 +76,8 @@ def jarzmo_poziome() -> Czesc:
               uwagi=f"leży {zj - MB.BELKA_ZC - P.TOR_X_WYS / 2:.0f} mm nad torem 2080; kątownik 1 przykręcony "
                     "od góry przy płycie X, kątownik 2 od spodu przy płytce pionowej")
     for v in (8, 22):
-        c.otwory.append(Otwor(M.KAT_JARZMA[0] / 2 + 3, v, 4.5, "kątownik jarzma 1 (M4)"))
-        c.otwory.append(Otwor(L - P.GRUBOSC_PLYTY - M.KAT_JARZMA[0] / 2 - 3, v, 4.5, "kątownik jarzma 2 (M4)"))
+        c.otwory.append(Otwor(M.JARZMO_K1_DY, v, 4.5, "kątownik jarzma 1 (M4; nakrętka pod płytką – za torem, nad rurą)"))
+        c.otwory.append(Otwor(L - P.GRUBOSC_PLYTY - M.JARZMO_K2_DY, v, 4.5, "kątownik jarzma 2 (M4)"))
     return c
 
 
@@ -86,13 +86,14 @@ def jarzmo_pionowe() -> Czesc:
     H = zj - M.JARZMO_Z0
     vs = MB.BELKA_ZC - M.JARZMO_Z0
     c = Czesc("jarzmo_X_pionowe", 30, H, 1, AL, os_x="X maszyny", os_y="Z (0 = dół płytki)",
-              uwagi="nakrętka antyluzowa Tr8x8 kołnierzem od przodu (-Y); otwory M3 kołnierza TRASOWAĆ z nakrętki")
-    c.otwory.append(Otwor(15, vs, 10.5, "przelot nakrętki Tr8 (Ø10,2 – SPRAWDŹ)"))
-    for du, dv in ((-5.66, -5.66), (5.66, -5.66), (-5.66, 5.66), (5.66, 5.66)):
-        c.otwory.append(Otwor(15 + du, vs + dv, 3.4, "kołnierz nakrętki M3 (PCD 16) – TRASUJ", trasuj=True))
+              uwagi="płytka prostopadła do Y – kołnierz nakrętki (prostopadły do X) nie da się na niej osadzić; "
+                    "nakrętka na kątowniku nakrętki X (rysunek katownik_nakretki_X, jak w ../cnc-beton) przykręconym "
+                    "od przodu 2 × M5 (model 1:1)")
+    for (dx, z) in MB.KNX_OTW:
+        c.otwory.append(Otwor(15 + dx, z - M.JARZMO_Z0, 5.5, "kątownik nakrętki X (M5)"))
     v_kat = H - (M.KAT_JARZMA[1] - 3.2) / 2 - 3.2
     for u in (8, 22):
-        c.otwory.append(Otwor(u, v_kat, 4.5, "kątownik jarzma 2 (M4)"))
+        c.otwory.append(Otwor(u, v_kat, 4.5, "kątownik jarzma 2 (M4, łeb od przodu)"))
     return c
 
 
@@ -102,7 +103,7 @@ def kat_jarzma() -> Czesc:
               uwagi=f"odcinek 30 mm kątownika 1,5\"; półka pionowa przycięta do {b:g} mm. "
                     f"Rozwinięcie: v 0–{a:g} półka pozioma, v {a:g}–{a + b:g} pionowa (gięcie = krawędź kątownika)")
     for u in (8, 22):
-        c.otwory.append(Otwor(u, a / 2 + 3, 4.5, "M4 – półka pozioma (do jarzma poziomego)"))
+        c.otwory.append(Otwor(u, a - M.JARZMO_K1_DY, 4.5, "M4 – półka pozioma (do jarzma poziomego)"))
         c.otwory.append(Otwor(u, a + 3.2 + (b - 3.2) / 2, 4.5, "M4 – półka pionowa"))
     return c
 
@@ -116,7 +117,8 @@ def wspornik_stopki() -> Czesc:
                     f"(stopka M10 w osi szyny), pionowa przycięta do {hz:g} mm na wewnętrznej ścianie szyny (rowek Z 65). "
                     f"v 0–{lx:g}: półka pozioma (v = 0 to wolna krawędź pod zewnętrzną ścianą szyny, |X| "
                     f"{M.WSP_X[1]:g}); v {lx:g}–{lx + hz:g}: półka pionowa (od spodu, Z {M.WSP_Z[0]:g}). "
-                    "Trzpień stopki równo z górą półki: dolne kółka Y przejeżdżają 4 mm wyżej.")
+                    "Trzpień stopki równo z górą półki: dolne kółka Y przejeżdżają 4 mm wyżej. Pion odsunięty od szyny "
+                    f"o {M.WSP_DYST:g} mm 2 tulejkami Al Ø10 × {M.WSP_DYST:g} (model 1:1: koniec śruby dolnego kółka Y).")
     c.otwory.append(Otwor(19.05, M.WSP_X[1] - M.STOPKA_SR_X, 8.5,
                           "gwint M10 w półce (trzyma stopkę przy podnoszeniu ramy) + kontra pod półką (przenosi nacisk)"))
     for du in (-10, 10):
@@ -125,9 +127,11 @@ def wspornik_stopki() -> Czesc:
 
 
 CZESCI = [plyta_wozka_x_2080(), jarzmo_poziome(), jarzmo_pionowe(), kat_jarzma(), wspornik_stopki(),
-          PB.plyta_wozka_y("R"), PB.plyta_wozka_y("L"), PB.plyta_narozna()]
+          PB.plyta_wozka_y("R"), PB.plyta_wozka_y("L"), PB.plyta_narozna(), PB.katownik_nakretki_Y(),
+          PB.katownik_nakretki_X(), PB.wspornik_krancowki_X(), PB.podkladka_krancowki_Y()]
 CZESCI_OPCJA_MAPA = [PB.wspornik_sondy(), PB.ramie_sondy()]
-ZE_ZRODLA = {"plyta_wozka_Y_R", "plyta_wozka_Y_L", "plyta_narozna", "wspornik_sondy", "ramie_sondy"}
+ZE_ZRODLA = {"plyta_wozka_Y_R", "plyta_wozka_Y_L", "plyta_narozna", "wspornik_sondy", "ramie_sondy",
+             "katownik_nakretki_Y", "katownik_nakretki_X", "wspornik_krancowki_X", "podkladka_krancowki_Y"}
 
 
 def lista_ciecia() -> str:
@@ -144,7 +148,8 @@ def lista_ciecia() -> str:
                 sztaby.append([(nazwa, L)])
     L_y = MB.SRUBA_Y_L                    # z modelu: od sprzęgła do tylnego KP08
     assert abs(P.SRUBA_Y_L - L_y) < 1.0, f"parametry.SRUBA_Y_L {P.SRUBA_Y_L} ≠ model {L_y}"
-    L_x = 2 * (MB.PY_X_IN + P.GRUBOSC_PLYTY) + 25
+    L_x = MB.SRUBA_X_L                    # z modelu 1:1
+    assert abs(P.SRUBA_X_L - L_x) < 1.0, f"parametry.SRUBA_X_L {P.SRUBA_X_L} ≠ model {L_x}"
     L_pret = 2 * (MB.PY_X_IN + P.GRUBOSC_PLYTY) + 2 * 12
     T = ["# 08. Lista cięcia i wiercenia – wariant do drewna (generowana: `python cad/plaskie.py`)", "",
          "Części niezmienione względem PR #17 mają te same rysunki co w `../cnc-beton` (tu wygenerowane "
@@ -158,8 +163,8 @@ def lista_ciecia() -> str:
          f"| belka | rura stal 1\"×2\"×14 ga | {P.BELKA_L:.1f} | 1 | końce prostopadle ±0,1 mm; 6× Ø7,0 pod "
          "nitonakrętki M5 współosiowo z torem | bez zmian |",
          f"| pręty ściągające | M8 ocynk | {L_pret:.0f} | 2 | + 4 nakrętki, 4 podkładki | bez zmian |",
-         f"| śruba Y | Tr8x8 | {L_y:.0f} | 2 | czop Ø8 pod KP08 i sprzęgło | bez zmian |",
-         f"| śruba X | Tr8x8 | {L_x:.0f} | 1 | z pręta 800 mm | bez zmian |",
+         f"| śruba Y | Tr8x8 | {L_y:.0f} | 2 | czop Ø8 pod KP08 i sprzęgło (12 mm w sprzęgle) | jak PR #17 (model 1:1) |",
+         f"| śruba X | Tr8x8 | {L_x:.0f} | 1 | z pręta 800 mm; sprzęgło wewnątrz prawej płyty | jak PR #17 (model 1:1) |",
          "| kątownik jarzma | kątownik Al 1,5\" | 30 | 2 | półka pionowa przyciąć do 25 mm | nowe |",
          f"| wspornik stopki | kątownik Al 2\"×2\" (R4b) | 38 | 2 | półkę poziomą przyciąć do "
          f"{M.WSP_X[1] - M.WSP_X[0]:.1f} mm, pionową do {M.WSP_Z[1] - M.WSP_Z[0]:.0f} mm; stopka pod osią szyny Y "

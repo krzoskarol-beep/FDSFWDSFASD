@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461379.718136574
+2461379.9392708335
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461379.718136574
+2461379.9392708335
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-1C9
+23E
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{11DD8558-DD3A-42B8-8A04-872E12686E70}
+{8D9C07CF-7871-4DBF-BB2B-ECAA1B0B7F15}
   9
 $VERSIONGUID
   2
-{886BECA6-10D0-4099-9957-FDCEE8DB3D64}
+{221D7F45-88D3-4222-B21F-1B34ECE42D21}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -3205,7 +3205,7 @@ ACAD
   0
 APPID
   5
-1C6
+23B
 330
 3
 100
@@ -3219,7 +3219,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-1C7
+23C
 330
 3
 100
@@ -4921,7 +4921,7 @@ BLOCK_RECORD
 100
 AcDbSymbolTable
  70
-23
+30
   0
 BLOCK_RECORD
   5
@@ -5025,7 +5025,7 @@ _CLOSEDBLANK
   0
 BLOCK_RECORD
   5
-B8
+C4
 330
 9
 100
@@ -5045,7 +5045,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-C7
+D3
 330
 9
 100
@@ -5065,7 +5065,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-D6
+E2
 330
 9
 100
@@ -5085,7 +5085,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-E5
+F1
 330
 9
 100
@@ -5105,7 +5105,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-F4
+100
 330
 9
 100
@@ -5125,7 +5125,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-103
+10F
 330
 9
 100
@@ -5145,7 +5145,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-112
+11E
 330
 9
 100
@@ -5165,7 +5165,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-121
+12D
 330
 9
 100
@@ -5185,7 +5185,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-130
+13C
 330
 9
 100
@@ -5205,7 +5205,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-13F
+14B
 330
 9
 100
@@ -5225,7 +5225,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-14E
+15A
 330
 9
 100
@@ -5245,7 +5245,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-15D
+169
 330
 9
 100
@@ -5265,7 +5265,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-16C
+178
 330
 9
 100
@@ -5285,7 +5285,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-17B
+187
 330
 9
 100
@@ -5305,7 +5305,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-18A
+196
 330
 9
 100
@@ -5325,7 +5325,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-199
+1A5
 330
 9
 100
@@ -5345,7 +5345,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-1A8
+1B4
 330
 9
 100
@@ -5365,7 +5365,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-1B7
+1C3
 330
 9
 100
@@ -5374,6 +5374,146 @@ AcDbSymbolTableRecord
 AcDbBlockTableRecord
   2
 *D18
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1D2
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*D19
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1E1
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*D20
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1F0
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*D21
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1FF
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*D22
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+20E
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*D23
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+21D
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*D24
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+22C
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*D25
 340
 0
  70
@@ -5685,9 +5825,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-B9
+C5
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5711,9 +5851,9 @@ AcDbBlockBegin
   0
 LINE
   5
-BB
+C7
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5735,9 +5875,9 @@ AcDbLine
   0
 LINE
   5
-BC
+C8
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5759,9 +5899,9 @@ AcDbLine
   0
 INSERT
   5
-BD
+C9
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5785,9 +5925,9 @@ _ARCHTICK
   0
 INSERT
   5
-BF
+CB
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5809,9 +5949,9 @@ _ARCHTICK
   0
 LINE
   5
-C1
+CD
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5833,9 +5973,9 @@ AcDbLine
   0
 MTEXT
   5
-C2
+CE
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5859,9 +5999,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-C3
+CF
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5877,9 +6017,9 @@ AcDbPoint
   0
 POINT
   5
-C4
+D0
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5895,9 +6035,9 @@ AcDbPoint
   0
 POINT
   5
-C5
+D1
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5913,9 +6053,9 @@ AcDbPoint
   0
 ENDBLK
   5
-BA
+C6
 330
-B8
+C4
 100
 AcDbEntity
   8
@@ -5925,9 +6065,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-C8
+D4
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -5951,9 +6091,9 @@ AcDbBlockBegin
   0
 LINE
   5
-CA
+D6
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -5975,9 +6115,9 @@ AcDbLine
   0
 LINE
   5
-CB
+D7
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -5999,9 +6139,9 @@ AcDbLine
   0
 INSERT
   5
-CC
+D8
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -6025,9 +6165,9 @@ _ARCHTICK
   0
 INSERT
   5
-CE
+DA
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -6051,9 +6191,9 @@ _ARCHTICK
   0
 LINE
   5
-D0
+DC
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -6075,9 +6215,9 @@ AcDbLine
   0
 MTEXT
   5
-D1
+DD
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -6103,9 +6243,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-D2
+DE
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -6121,9 +6261,9 @@ AcDbPoint
   0
 POINT
   5
-D3
+DF
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -6139,9 +6279,9 @@ AcDbPoint
   0
 POINT
   5
-D4
+E0
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -6157,9 +6297,9 @@ AcDbPoint
   0
 ENDBLK
   5
-C9
+D5
 330
-C7
+D3
 100
 AcDbEntity
   8
@@ -6169,9 +6309,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-D7
+E3
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6195,9 +6335,9 @@ AcDbBlockBegin
   0
 LINE
   5
-D9
+E5
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6219,9 +6359,9 @@ AcDbLine
   0
 LINE
   5
-DA
+E6
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6243,9 +6383,9 @@ AcDbLine
   0
 INSERT
   5
-DB
+E7
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6269,9 +6409,9 @@ _ARCHTICK
   0
 INSERT
   5
-DD
+E9
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6293,9 +6433,9 @@ _ARCHTICK
   0
 LINE
   5
-DF
+EB
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6317,9 +6457,9 @@ AcDbLine
   0
 MTEXT
   5
-E0
+EC
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6343,9 +6483,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-E1
+ED
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6361,9 +6501,9 @@ AcDbPoint
   0
 POINT
   5
-E2
+EE
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6379,9 +6519,9 @@ AcDbPoint
   0
 POINT
   5
-E3
+EF
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6397,9 +6537,9 @@ AcDbPoint
   0
 ENDBLK
   5
-D8
+E4
 330
-D6
+E2
 100
 AcDbEntity
   8
@@ -6409,9 +6549,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-E6
+F2
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6435,9 +6575,9 @@ AcDbBlockBegin
   0
 LINE
   5
-E8
+F4
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6459,9 +6599,9 @@ AcDbLine
   0
 LINE
   5
-E9
+F5
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6469,13 +6609,13 @@ AcDbEntity
 100
 AcDbLine
  10
-60.0
+65.0
  20
 151.0
  30
 0.0
  11
-60.0
+65.0
  21
 167.0
  31
@@ -6483,9 +6623,9 @@ AcDbLine
   0
 INSERT
   5
-EA
+F6
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6509,9 +6649,9 @@ _ARCHTICK
   0
 INSERT
   5
-EC
+F8
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6521,7 +6661,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-60.0
+65.0
  20
 166.0
  30
@@ -6533,9 +6673,9 @@ _ARCHTICK
   0
 LINE
   5
-EE
+FA
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6549,7 +6689,7 @@ AcDbLine
  30
 0.0
  11
-60.0
+65.0
  21
 166.0
  31
@@ -6557,9 +6697,9 @@ AcDbLine
   0
 MTEXT
   5
-EF
+FB
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6567,7 +6707,7 @@ WYMIARY
 100
 AcDbMText
  10
-30.0
+32.5
  20
 168.1
  30
@@ -6577,15 +6717,15 @@ AcDbMText
  71
 5
   1
-60
+65
   7
 OpenSansCondensed-Light
   0
 POINT
   5
-F0
+FC
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6601,9 +6741,9 @@ AcDbPoint
   0
 POINT
   5
-F1
+FD
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6619,9 +6759,9 @@ AcDbPoint
   0
 POINT
   5
-F2
+FE
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6629,7 +6769,7 @@ Defpoints
 100
 AcDbPoint
  10
-60.0
+65.0
  20
 150.0
  30
@@ -6637,9 +6777,9 @@ AcDbPoint
   0
 ENDBLK
   5
-E7
+F3
 330
-E5
+F1
 100
 AcDbEntity
   8
@@ -6649,9 +6789,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-F5
+101
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6675,9 +6815,9 @@ AcDbBlockBegin
   0
 LINE
   5
-F7
+103
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6699,9 +6839,9 @@ AcDbLine
   0
 LINE
   5
-F8
+104
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6723,9 +6863,9 @@ AcDbLine
   0
 INSERT
   5
-F9
+105
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6749,9 +6889,9 @@ _ARCHTICK
   0
 INSERT
   5
-FB
+107
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6773,9 +6913,9 @@ _ARCHTICK
   0
 LINE
   5
-FD
+109
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6797,9 +6937,9 @@ AcDbLine
   0
 MTEXT
   5
-FE
+10A
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6823,9 +6963,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-FF
+10B
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6841,9 +6981,9 @@ AcDbPoint
   0
 POINT
   5
-100
+10C
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6859,9 +6999,9 @@ AcDbPoint
   0
 POINT
   5
-101
+10D
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6877,9 +7017,9 @@ AcDbPoint
   0
 ENDBLK
   5
-F6
+102
 330
-F4
+100
 100
 AcDbEntity
   8
@@ -6889,9 +7029,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-104
+110
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -6915,9 +7055,9 @@ AcDbBlockBegin
   0
 LINE
   5
-106
+112
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -6939,9 +7079,9 @@ AcDbLine
   0
 LINE
   5
-107
+113
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -6949,13 +7089,13 @@ AcDbEntity
 100
 AcDbLine
  10
-90.0
+79.0
  20
 151.0
  30
 0.0
  11
-90.0
+79.0
  21
 183.0
  31
@@ -6963,9 +7103,9 @@ AcDbLine
   0
 INSERT
   5
-108
+114
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -6989,9 +7129,9 @@ _ARCHTICK
   0
 INSERT
   5
-10A
+116
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -7001,7 +7141,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-90.0
+79.0
  20
 182.0
  30
@@ -7013,9 +7153,9 @@ _ARCHTICK
   0
 LINE
   5
-10C
+118
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -7029,7 +7169,7 @@ AcDbLine
  30
 0.0
  11
-90.0
+79.0
  21
 182.0
  31
@@ -7037,9 +7177,9 @@ AcDbLine
   0
 MTEXT
   5
-10D
+119
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -7047,7 +7187,7 @@ WYMIARY
 100
 AcDbMText
  10
-45.0
+39.5
  20
 184.1
  30
@@ -7057,15 +7197,15 @@ AcDbMText
  71
 5
   1
-90
+79
   7
 OpenSansCondensed-Light
   0
 POINT
   5
-10E
+11A
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -7081,9 +7221,9 @@ AcDbPoint
   0
 POINT
   5
-10F
+11B
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -7099,9 +7239,9 @@ AcDbPoint
   0
 POINT
   5
-110
+11C
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -7109,7 +7249,7 @@ Defpoints
 100
 AcDbPoint
  10
-90.0
+79.0
  20
 150.0
  30
@@ -7117,9 +7257,9 @@ AcDbPoint
   0
 ENDBLK
   5
-105
+111
 330
-103
+10F
 100
 AcDbEntity
   8
@@ -7129,9 +7269,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-113
+11F
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7155,9 +7295,9 @@ AcDbBlockBegin
   0
 LINE
   5
-115
+121
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7179,9 +7319,9 @@ AcDbLine
   0
 LINE
   5
-116
+122
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7203,9 +7343,9 @@ AcDbLine
   0
 INSERT
   5
-117
+123
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7229,9 +7369,9 @@ _ARCHTICK
   0
 INSERT
   5
-119
+125
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7253,9 +7393,9 @@ _ARCHTICK
   0
 LINE
   5
-11B
+127
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7277,9 +7417,9 @@ AcDbLine
   0
 MTEXT
   5
-11C
+128
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7303,9 +7443,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-11D
+129
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7321,9 +7461,9 @@ AcDbPoint
   0
 POINT
   5
-11E
+12A
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7339,9 +7479,9 @@ AcDbPoint
   0
 POINT
   5
-11F
+12B
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7357,9 +7497,9 @@ AcDbPoint
   0
 ENDBLK
   5
-114
+120
 330
-112
+11E
 100
 AcDbEntity
   8
@@ -7369,9 +7509,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-122
+12E
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7395,9 +7535,9 @@ AcDbBlockBegin
   0
 LINE
   5
-124
+130
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7419,9 +7559,9 @@ AcDbLine
   0
 LINE
   5
-125
+131
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7443,9 +7583,9 @@ AcDbLine
   0
 INSERT
   5
-126
+132
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7469,9 +7609,9 @@ _ARCHTICK
   0
 INSERT
   5
-128
+134
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7493,9 +7633,9 @@ _ARCHTICK
   0
 LINE
   5
-12A
+136
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7517,9 +7657,9 @@ AcDbLine
   0
 MTEXT
   5
-12B
+137
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7543,9 +7683,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-12C
+138
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7561,9 +7701,9 @@ AcDbPoint
   0
 POINT
   5
-12D
+139
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7579,9 +7719,9 @@ AcDbPoint
   0
 POINT
   5
-12E
+13A
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7597,9 +7737,9 @@ AcDbPoint
   0
 ENDBLK
   5
-123
+12F
 330
-121
+12D
 100
 AcDbEntity
   8
@@ -7609,9 +7749,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-131
+13D
 330
-130
+13C
 100
 AcDbEntity
   8
@@ -7635,9 +7775,9 @@ AcDbBlockBegin
   0
 LINE
   5
-133
+13F
 330
-130
+13C
 100
 AcDbEntity
   8
@@ -7659,9 +7799,9 @@ AcDbLine
   0
 LINE
   5
-134
+140
 330
-130
+13C
 100
 AcDbEntity
   8
@@ -7669,13 +7809,13 @@ AcDbEntity
 100
 AcDbLine
  10
-121.2
+119.7
  20
 151.0
  30
 0.0
  11
-121.2
+119.7
  21
 207.0
  31
@@ -7683,9 +7823,9 @@ AcDbLine
   0
 INSERT
   5
-135
+141
 330
-130
+13C
 100
 AcDbEntity
   8
@@ -7709,9 +7849,9 @@ _ARCHTICK
   0
 INSERT
   5
-137
+143
 330
-130
+13C
 100
 AcDbEntity
   8
@@ -7721,7 +7861,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-121.2
+119.7
  20
 206.0
  30
@@ -7733,9 +7873,9 @@ _ARCHTICK
   0
 LINE
   5
-139
+145
 330
-130
+13C
 100
 AcDbEntity
   8
@@ -7749,7 +7889,7 @@ AcDbLine
  30
 0.0
  11
-121.2
+119.7
  21
 206.0
  31
@@ -7757,9 +7897,249 @@ AcDbLine
   0
 MTEXT
   5
-13A
+146
 330
-130
+13C
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbMText
+ 10
+59.85
+ 20
+208.1
+ 30
+0.0
+ 40
+4.0
+ 71
+5
+  1
+119,7
+  7
+OpenSansCondensed-Light
+  0
+POINT
+  5
+147
+330
+13C
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+0.0
+ 20
+206.0
+ 30
+0.0
+  0
+POINT
+  5
+148
+330
+13C
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+0.0
+ 20
+150.0
+ 30
+0.0
+  0
+POINT
+  5
+149
+330
+13C
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+119.7
+ 20
+150.0
+ 30
+0.0
+  0
+ENDBLK
+  5
+13E
+330
+13C
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+14C
+330
+14B
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*D10
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*D10
+  1
+
+  0
+LINE
+  5
+14E
+330
+14B
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+151.0
+ 30
+0.0
+ 11
+0.0
+ 21
+215.0
+ 31
+0.0
+  0
+LINE
+  5
+14F
+330
+14B
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+121.2
+ 20
+151.0
+ 30
+0.0
+ 11
+121.2
+ 21
+215.0
+ 31
+0.0
+  0
+INSERT
+  5
+150
+330
+14B
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+0.0
+ 20
+214.0
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+180.0
+  0
+INSERT
+  5
+152
+330
+14B
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+121.2
+ 20
+214.0
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+  0
+LINE
+  5
+154
+330
+14B
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+214.0
+ 30
+0.0
+ 11
+121.2
+ 21
+214.0
+ 31
+0.0
+  0
+MTEXT
+  5
+155
+330
+14B
 100
 AcDbEntity
   8
@@ -7769,7 +8149,7 @@ AcDbMText
  10
 60.6
  20
-208.1
+216.1
  30
 0.0
  40
@@ -7783,9 +8163,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-13B
+156
 330
-130
+14B
 100
 AcDbEntity
   8
@@ -7795,15 +8175,15 @@ AcDbPoint
  10
 0.0
  20
-206.0
+214.0
  30
 0.0
   0
 POINT
   5
-13C
+157
 330
-130
+14B
 100
 AcDbEntity
   8
@@ -7819,9 +8199,9 @@ AcDbPoint
   0
 POINT
   5
-13D
+158
 330
-130
+14B
 100
 AcDbEntity
   8
@@ -7837,9 +8217,9 @@ AcDbPoint
   0
 ENDBLK
   5
-132
+14D
 330
-130
+14B
 100
 AcDbEntity
   8
@@ -7849,9 +8229,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-140
+15B
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -7859,7 +8239,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-*D10
+*D11
  70
 1
  10
@@ -7869,15 +8249,15 @@ AcDbBlockBegin
  30
 0.0
   3
-*D10
+*D11
   1
 
   0
 LINE
   5
-142
+15D
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -7893,15 +8273,15 @@ AcDbLine
  11
 0.0
  21
-215.0
+223.0
  31
 0.0
   0
 LINE
   5
-143
+15E
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -7917,15 +8297,15 @@ AcDbLine
  11
 135.0
  21
-215.0
+223.0
  31
 0.0
   0
 INSERT
   5
-144
+15F
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -7937,7 +8317,7 @@ _ARCHTICK
  10
 0.0
  20
-214.0
+222.0
  30
 0.0
  41
@@ -7949,9 +8329,9 @@ _ARCHTICK
   0
 INSERT
   5
-146
+161
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -7963,7 +8343,7 @@ _ARCHTICK
  10
 135.0
  20
-214.0
+222.0
  30
 0.0
  41
@@ -7973,9 +8353,9 @@ _ARCHTICK
   0
 LINE
   5
-148
+163
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -7985,21 +8365,21 @@ AcDbLine
  10
 0.0
  20
-214.0
+222.0
  30
 0.0
  11
 135.0
  21
-214.0
+222.0
  31
 0.0
   0
 MTEXT
   5
-149
+164
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -8009,7 +8389,7 @@ AcDbMText
  10
 67.5
  20
-216.1
+224.1
  30
 0.0
  40
@@ -8023,9 +8403,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-14A
+165
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -8035,15 +8415,15 @@ AcDbPoint
  10
 0.0
  20
-214.0
+222.0
  30
 0.0
   0
 POINT
   5
-14B
+166
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -8059,9 +8439,9 @@ AcDbPoint
   0
 POINT
   5
-14C
+167
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -8077,9 +8457,9 @@ AcDbPoint
   0
 ENDBLK
   5
-141
+15C
 330
-13F
+15A
 100
 AcDbEntity
   8
@@ -8089,9 +8469,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-14F
+16A
 330
-14E
+169
 100
 AcDbEntity
   8
@@ -8099,7 +8479,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-*D11
+*D12
  70
 1
  10
@@ -8109,15 +8489,255 @@ AcDbBlockBegin
  30
 0.0
   3
-*D11
+*D12
   1
 
   0
 LINE
   5
-151
+16C
 330
-14E
+169
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+151.0
+ 30
+0.0
+ 11
+0.0
+ 21
+231.0
+ 31
+0.0
+  0
+LINE
+  5
+16D
+330
+169
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+140.85
+ 20
+151.0
+ 30
+0.0
+ 11
+140.85
+ 21
+231.0
+ 31
+0.0
+  0
+INSERT
+  5
+16E
+330
+169
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+0.0
+ 20
+230.0
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+180.0
+  0
+INSERT
+  5
+170
+330
+169
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+140.85
+ 20
+230.0
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+  0
+LINE
+  5
+172
+330
+169
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+230.0
+ 30
+0.0
+ 11
+140.85
+ 21
+230.0
+ 31
+0.0
+  0
+MTEXT
+  5
+173
+330
+169
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbMText
+ 10
+70.425
+ 20
+232.1
+ 30
+0.0
+ 40
+4.0
+ 71
+5
+  1
+140,85
+  7
+OpenSansCondensed-Light
+  0
+POINT
+  5
+174
+330
+169
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+0.0
+ 20
+230.0
+ 30
+0.0
+  0
+POINT
+  5
+175
+330
+169
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+0.0
+ 20
+150.0
+ 30
+0.0
+  0
+POINT
+  5
+176
+330
+169
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+140.85
+ 20
+150.0
+ 30
+0.0
+  0
+ENDBLK
+  5
+16B
+330
+169
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+179
+330
+178
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*D13
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*D13
+  1
+
+  0
+LINE
+  5
+17B
+330
+178
 100
 AcDbEntity
   8
@@ -8139,9 +8759,9 @@ AcDbLine
   0
 LINE
   5
-152
+17C
 330
-14E
+178
 100
 AcDbEntity
   8
@@ -8163,9 +8783,9 @@ AcDbLine
   0
 INSERT
   5
-153
+17D
 330
-14E
+178
 100
 AcDbEntity
   8
@@ -8189,9 +8809,9 @@ _ARCHTICK
   0
 INSERT
   5
-155
+17F
 330
-14E
+178
 100
 AcDbEntity
   8
@@ -8215,9 +8835,9 @@ _ARCHTICK
   0
 LINE
   5
-157
+181
 330
-14E
+178
 100
 AcDbEntity
   8
@@ -8239,9 +8859,9 @@ AcDbLine
   0
 MTEXT
   5
-158
+182
 330
-14E
+178
 100
 AcDbEntity
   8
@@ -8267,9 +8887,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-159
+183
 330
-14E
+178
 100
 AcDbEntity
   8
@@ -8285,9 +8905,9 @@ AcDbPoint
   0
 POINT
   5
-15A
+184
 330
-14E
+178
 100
 AcDbEntity
   8
@@ -8303,9 +8923,9 @@ AcDbPoint
   0
 POINT
   5
-15B
+185
 330
-14E
+178
 100
 AcDbEntity
   8
@@ -8321,9 +8941,9 @@ AcDbPoint
   0
 ENDBLK
   5
-150
+17A
 330
-14E
+178
 100
 AcDbEntity
   8
@@ -8333,9 +8953,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-15E
+188
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8343,7 +8963,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-*D12
+*D14
  70
 1
  10
@@ -8353,15 +8973,15 @@ AcDbBlockBegin
  30
 0.0
   3
-*D12
+*D14
   1
 
   0
 LINE
   5
-160
+18A
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8383,9 +9003,9 @@ AcDbLine
   0
 LINE
   5
-161
+18B
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8395,21 +9015,21 @@ AcDbLine
  10
 151.0
  20
-29.6
+9.75
  30
 0.0
  11
 168.0
  21
-29.6
+9.75
  31
 0.0
   0
 INSERT
   5
-162
+18C
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8433,9 +9053,9 @@ _ARCHTICK
   0
 INSERT
   5
-164
+18E
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8447,7 +9067,7 @@ _ARCHTICK
  10
 167.0
  20
-29.6
+9.75
  30
 0.0
  41
@@ -8459,9 +9079,9 @@ _ARCHTICK
   0
 LINE
   5
-166
+190
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8477,15 +9097,15 @@ AcDbLine
  11
 167.0
  21
-29.6
+9.75
  31
 0.0
   0
 MTEXT
   5
-167
+191
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8493,9 +9113,9 @@ WYMIARY
 100
 AcDbMText
  10
-164.9
+163.9
  20
-14.8
+4.875
  30
 0.0
  40
@@ -8503,7 +9123,7 @@ AcDbMText
  71
 5
   1
-29,6
+9,75
   7
 OpenSansCondensed-Light
  50
@@ -8511,9 +9131,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-168
+192
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8529,9 +9149,9 @@ AcDbPoint
   0
 POINT
   5
-169
+193
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8547,9 +9167,9 @@ AcDbPoint
   0
 POINT
   5
-16A
+194
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8559,15 +9179,15 @@ AcDbPoint
  10
 150.0
  20
-29.6
+9.75
  30
 0.0
   0
 ENDBLK
   5
-15F
+189
 330
-15D
+187
 100
 AcDbEntity
   8
@@ -8577,9 +9197,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-16D
+197
 330
-16C
+196
 100
 AcDbEntity
   8
@@ -8587,7 +9207,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-*D13
+*D15
  70
 1
  10
@@ -8597,15 +9217,15 @@ AcDbBlockBegin
  30
 0.0
   3
-*D13
+*D15
   1
 
   0
 LINE
   5
-16F
+199
 330
-16C
+196
 100
 AcDbEntity
   8
@@ -8627,9 +9247,9 @@ AcDbLine
   0
 LINE
   5
-170
+19A
 330
-16C
+196
 100
 AcDbEntity
   8
@@ -8639,21 +9259,21 @@ AcDbLine
  10
 151.0
  20
-69.2
+10.6
  30
 0.0
  11
 177.0
  21
-69.2
+10.6
  31
 0.0
   0
 INSERT
   5
-171
+19B
 330
-16C
+196
 100
 AcDbEntity
   8
@@ -8677,9 +9297,9 @@ _ARCHTICK
   0
 INSERT
   5
-173
+19D
 330
-16C
+196
 100
 AcDbEntity
   8
@@ -8691,7 +9311,7 @@ _ARCHTICK
  10
 176.0
  20
-69.2
+10.6
  30
 0.0
  41
@@ -8703,9 +9323,9 @@ _ARCHTICK
   0
 LINE
   5
-175
+19F
 330
-16C
+196
 100
 AcDbEntity
   8
@@ -8721,15 +9341,15 @@ AcDbLine
  11
 176.0
  21
-69.2
+10.6
  31
 0.0
   0
 MTEXT
   5
-176
+1A0
 330
-16C
+196
 100
 AcDbEntity
   8
@@ -8737,7 +9357,739 @@ WYMIARY
 100
 AcDbMText
  10
-173.9
+172.9
+ 20
+5.3
+ 30
+0.0
+ 40
+4.0
+ 71
+5
+  1
+10,6
+  7
+OpenSansCondensed-Light
+ 50
+90.0
+  0
+POINT
+  5
+1A1
+330
+196
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+176.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+1A2
+330
+196
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+1A3
+330
+196
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+10.6
+ 30
+0.0
+  0
+ENDBLK
+  5
+198
+330
+196
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1A6
+330
+1A5
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*D16
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*D16
+  1
+
+  0
+LINE
+  5
+1A8
+330
+1A5
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+0.0
+ 30
+0.0
+ 11
+186.0
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+1A9
+330
+1A5
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+19.25
+ 30
+0.0
+ 11
+186.0
+ 21
+19.25
+ 31
+0.0
+  0
+INSERT
+  5
+1AA
+330
+1A5
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+185.0
+ 20
+0.0
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+270.0
+  0
+INSERT
+  5
+1AC
+330
+1A5
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+185.0
+ 20
+19.25
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+90.0
+  0
+LINE
+  5
+1AE
+330
+1A5
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+185.0
+ 20
+0.0
+ 30
+0.0
+ 11
+185.0
+ 21
+19.25
+ 31
+0.0
+  0
+MTEXT
+  5
+1AF
+330
+1A5
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbMText
+ 10
+181.9
+ 20
+9.625
+ 30
+0.0
+ 40
+4.0
+ 71
+5
+  1
+19,25
+  7
+OpenSansCondensed-Light
+ 50
+90.0
+  0
+POINT
+  5
+1B0
+330
+1A5
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+185.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+1B1
+330
+1A5
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+1B2
+330
+1A5
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+19.25
+ 30
+0.0
+  0
+ENDBLK
+  5
+1A7
+330
+1A5
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1B5
+330
+1B4
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*D17
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*D17
+  1
+
+  0
+LINE
+  5
+1B7
+330
+1B4
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+0.0
+ 30
+0.0
+ 11
+195.0
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+1B8
+330
+1B4
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+30.6
+ 30
+0.0
+ 11
+195.0
+ 21
+30.6
+ 31
+0.0
+  0
+INSERT
+  5
+1B9
+330
+1B4
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+194.0
+ 20
+0.0
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+270.0
+  0
+INSERT
+  5
+1BB
+330
+1B4
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+194.0
+ 20
+30.6
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+90.0
+  0
+LINE
+  5
+1BD
+330
+1B4
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+194.0
+ 20
+0.0
+ 30
+0.0
+ 11
+194.0
+ 21
+30.6
+ 31
+0.0
+  0
+MTEXT
+  5
+1BE
+330
+1B4
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbMText
+ 10
+191.9
+ 20
+15.3
+ 30
+0.0
+ 40
+4.0
+ 71
+5
+  1
+30,6
+  7
+OpenSansCondensed-Light
+ 50
+90.0
+  0
+POINT
+  5
+1BF
+330
+1B4
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+194.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+1C0
+330
+1B4
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+1C1
+330
+1B4
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+30.6
+ 30
+0.0
+  0
+ENDBLK
+  5
+1B6
+330
+1B4
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1C4
+330
+1C3
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*D18
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*D18
+  1
+
+  0
+LINE
+  5
+1C6
+330
+1C3
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+0.0
+ 30
+0.0
+ 11
+204.0
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+1C7
+330
+1C3
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+69.2
+ 30
+0.0
+ 11
+204.0
+ 21
+69.2
+ 31
+0.0
+  0
+INSERT
+  5
+1C8
+330
+1C3
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+203.0
+ 20
+0.0
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+270.0
+  0
+INSERT
+  5
+1CA
+330
+1C3
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+203.0
+ 20
+69.2
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+90.0
+  0
+LINE
+  5
+1CC
+330
+1C3
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+203.0
+ 20
+0.0
+ 30
+0.0
+ 11
+203.0
+ 21
+69.2
+ 31
+0.0
+  0
+MTEXT
+  5
+1CD
+330
+1C3
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbMText
+ 10
+200.9
  20
 34.6
  30
@@ -8755,9 +10107,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-177
+1CE
 330
-16C
+1C3
 100
 AcDbEntity
   8
@@ -8765,7 +10117,7 @@ Defpoints
 100
 AcDbPoint
  10
-176.0
+203.0
  20
 0.0
  30
@@ -8773,9 +10125,9 @@ AcDbPoint
   0
 POINT
   5
-178
+1CF
 330
-16C
+1C3
 100
 AcDbEntity
   8
@@ -8791,9 +10143,9 @@ AcDbPoint
   0
 POINT
   5
-179
+1D0
 330
-16C
+1C3
 100
 AcDbEntity
   8
@@ -8809,9 +10161,9 @@ AcDbPoint
   0
 ENDBLK
   5
-16E
+1C5
 330
-16C
+1C3
 100
 AcDbEntity
   8
@@ -8821,9 +10173,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-17C
+1D3
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -8831,7 +10183,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-*D14
+*D19
  70
 1
  10
@@ -8841,15 +10193,15 @@ AcDbBlockBegin
  30
 0.0
   3
-*D14
+*D19
   1
 
   0
 LINE
   5
-17E
+1D5
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -8863,7 +10215,7 @@ AcDbLine
  30
 0.0
  11
-186.0
+213.0
  21
 0.0
  31
@@ -8871,9 +10223,9 @@ AcDbLine
   0
 LINE
   5
-17F
+1D6
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -8887,7 +10239,7 @@ AcDbLine
  30
 0.0
  11
-186.0
+213.0
  21
 95.3
  31
@@ -8895,9 +10247,9 @@ AcDbLine
   0
 INSERT
   5
-180
+1D7
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -8907,7 +10259,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-185.0
+212.0
  20
 0.0
  30
@@ -8921,9 +10273,9 @@ _ARCHTICK
   0
 INSERT
   5
-182
+1D9
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -8933,7 +10285,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-185.0
+212.0
  20
 95.3
  30
@@ -8947,9 +10299,9 @@ _ARCHTICK
   0
 LINE
   5
-184
+1DB
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -8957,13 +10309,13 @@ AcDbEntity
 100
 AcDbLine
  10
-185.0
+212.0
  20
 0.0
  30
 0.0
  11
-185.0
+212.0
  21
 95.3
  31
@@ -8971,9 +10323,9 @@ AcDbLine
   0
 MTEXT
   5
-185
+1DC
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -8981,7 +10333,7 @@ WYMIARY
 100
 AcDbMText
  10
-182.9
+209.9
  20
 47.65
  30
@@ -8999,9 +10351,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-186
+1DD
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -9009,7 +10361,7 @@ Defpoints
 100
 AcDbPoint
  10
-185.0
+212.0
  20
 0.0
  30
@@ -9017,9 +10369,9 @@ AcDbPoint
   0
 POINT
   5
-187
+1DE
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -9035,9 +10387,9 @@ AcDbPoint
   0
 POINT
   5
-188
+1DF
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -9053,9 +10405,9 @@ AcDbPoint
   0
 ENDBLK
   5
-17D
+1D4
 330
-17B
+1D2
 100
 AcDbEntity
   8
@@ -9065,9 +10417,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-18B
+1E2
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9075,7 +10427,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-*D15
+*D20
  70
 1
  10
@@ -9085,15 +10437,15 @@ AcDbBlockBegin
  30
 0.0
   3
-*D15
+*D20
   1
 
   0
 LINE
   5
-18D
+1E4
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9107,7 +10459,7 @@ AcDbLine
  30
 0.0
  11
-195.0
+222.0
  21
 0.0
  31
@@ -9115,9 +10467,9 @@ AcDbLine
   0
 LINE
   5
-18E
+1E5
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9131,7 +10483,7 @@ AcDbLine
  30
 0.0
  11
-195.0
+222.0
  21
 98.8
  31
@@ -9139,9 +10491,9 @@ AcDbLine
   0
 INSERT
   5
-18F
+1E6
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9151,7 +10503,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-194.0
+221.0
  20
 0.0
  30
@@ -9165,9 +10517,9 @@ _ARCHTICK
   0
 INSERT
   5
-191
+1E8
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9177,7 +10529,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-194.0
+221.0
  20
 98.8
  30
@@ -9191,9 +10543,9 @@ _ARCHTICK
   0
 LINE
   5
-193
+1EA
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9201,13 +10553,13 @@ AcDbEntity
 100
 AcDbLine
  10
-194.0
+221.0
  20
 0.0
  30
 0.0
  11
-194.0
+221.0
  21
 98.8
  31
@@ -9215,9 +10567,9 @@ AcDbLine
   0
 MTEXT
   5
-194
+1EB
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9225,7 +10577,7 @@ WYMIARY
 100
 AcDbMText
  10
-191.9
+218.9
  20
 49.4
  30
@@ -9243,9 +10595,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-195
+1EC
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9253,7 +10605,7 @@ Defpoints
 100
 AcDbPoint
  10
-194.0
+221.0
  20
 0.0
  30
@@ -9261,9 +10613,9 @@ AcDbPoint
   0
 POINT
   5
-196
+1ED
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9279,9 +10631,9 @@ AcDbPoint
   0
 POINT
   5
-197
+1EE
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9297,9 +10649,9 @@ AcDbPoint
   0
 ENDBLK
   5
-18C
+1E3
 330
-18A
+1E1
 100
 AcDbEntity
   8
@@ -9309,9 +10661,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-19A
+1F1
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9319,7 +10671,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-*D16
+*D21
  70
 1
  10
@@ -9329,15 +10681,15 @@ AcDbBlockBegin
  30
 0.0
   3
-*D16
+*D21
   1
 
   0
 LINE
   5
-19C
+1F3
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9351,7 +10703,7 @@ AcDbLine
  30
 0.0
  11
-204.0
+231.0
  21
 0.0
  31
@@ -9359,9 +10711,9 @@ AcDbLine
   0
 LINE
   5
-19D
+1F4
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9375,7 +10727,7 @@ AcDbLine
  30
 0.0
  11
-204.0
+231.0
  21
 110.8
  31
@@ -9383,9 +10735,9 @@ AcDbLine
   0
 INSERT
   5
-19E
+1F5
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9395,7 +10747,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-203.0
+230.0
  20
 0.0
  30
@@ -9409,9 +10761,9 @@ _ARCHTICK
   0
 INSERT
   5
-1A0
+1F7
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9421,7 +10773,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-203.0
+230.0
  20
 110.8
  30
@@ -9435,9 +10787,9 @@ _ARCHTICK
   0
 LINE
   5
-1A2
+1F9
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9445,13 +10797,13 @@ AcDbEntity
 100
 AcDbLine
  10
-203.0
+230.0
  20
 0.0
  30
 0.0
  11
-203.0
+230.0
  21
 110.8
  31
@@ -9459,9 +10811,9 @@ AcDbLine
   0
 MTEXT
   5
-1A3
+1FA
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9469,7 +10821,7 @@ WYMIARY
 100
 AcDbMText
  10
-200.9
+227.9
  20
 55.4
  30
@@ -9487,9 +10839,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-1A4
+1FB
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9497,7 +10849,7 @@ Defpoints
 100
 AcDbPoint
  10
-203.0
+230.0
  20
 0.0
  30
@@ -9505,9 +10857,9 @@ AcDbPoint
   0
 POINT
   5
-1A5
+1FC
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9523,9 +10875,9 @@ AcDbPoint
   0
 POINT
   5
-1A6
+1FD
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9541,9 +10893,9 @@ AcDbPoint
   0
 ENDBLK
   5
-19B
+1F2
 330
-199
+1F0
 100
 AcDbEntity
   8
@@ -9553,9 +10905,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-1A9
+200
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9563,7 +10915,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-*D17
+*D22
  70
 1
  10
@@ -9573,15 +10925,15 @@ AcDbBlockBegin
  30
 0.0
   3
-*D17
+*D22
   1
 
   0
 LINE
   5
-1AB
+202
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9595,7 +10947,7 @@ AcDbLine
  30
 0.0
  11
-213.0
+240.0
  21
 0.0
  31
@@ -9603,9 +10955,9 @@ AcDbLine
   0
 LINE
   5
-1AC
+203
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9619,7 +10971,7 @@ AcDbLine
  30
 0.0
  11
-213.0
+240.0
  21
 122.8
  31
@@ -9627,9 +10979,9 @@ AcDbLine
   0
 INSERT
   5
-1AD
+204
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9639,7 +10991,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-212.0
+239.0
  20
 0.0
  30
@@ -9653,9 +11005,9 @@ _ARCHTICK
   0
 INSERT
   5
-1AF
+206
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9665,7 +11017,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-212.0
+239.0
  20
 122.8
  30
@@ -9679,9 +11031,9 @@ _ARCHTICK
   0
 LINE
   5
-1B1
+208
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9689,13 +11041,13 @@ AcDbEntity
 100
 AcDbLine
  10
-212.0
+239.0
  20
 0.0
  30
 0.0
  11
-212.0
+239.0
  21
 122.8
  31
@@ -9703,9 +11055,9 @@ AcDbLine
   0
 MTEXT
   5
-1B2
+209
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9713,7 +11065,7 @@ WYMIARY
 100
 AcDbMText
  10
-209.9
+236.9
  20
 61.4
  30
@@ -9731,9 +11083,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-1B3
+20A
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9741,7 +11093,7 @@ Defpoints
 100
 AcDbPoint
  10
-212.0
+239.0
  20
 0.0
  30
@@ -9749,9 +11101,9 @@ AcDbPoint
   0
 POINT
   5
-1B4
+20B
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9767,9 +11119,9 @@ AcDbPoint
   0
 POINT
   5
-1B5
+20C
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9785,9 +11137,9 @@ AcDbPoint
   0
 ENDBLK
   5
-1AA
+201
 330
-1A8
+1FF
 100
 AcDbEntity
   8
@@ -9797,9 +11149,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-1B8
+20F
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -9807,7 +11159,7 @@ AcDbEntity
 100
 AcDbBlockBegin
   2
-*D18
+*D23
  70
 1
  10
@@ -9817,15 +11169,15 @@ AcDbBlockBegin
  30
 0.0
   3
-*D18
+*D23
   1
 
   0
 LINE
   5
-1BA
+211
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -9839,7 +11191,7 @@ AcDbLine
  30
 0.0
  11
-222.0
+249.0
  21
 0.0
  31
@@ -9847,9 +11199,9 @@ AcDbLine
   0
 LINE
   5
-1BB
+212
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -9863,7 +11215,7 @@ AcDbLine
  30
 0.0
  11
-222.0
+249.0
  21
 126.3
  31
@@ -9871,9 +11223,9 @@ AcDbLine
   0
 INSERT
   5
-1BC
+213
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -9883,7 +11235,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-221.0
+248.0
  20
 0.0
  30
@@ -9897,9 +11249,9 @@ _ARCHTICK
   0
 INSERT
   5
-1BE
+215
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -9909,7 +11261,7 @@ AcDbBlockReference
   2
 _ARCHTICK
  10
-221.0
+248.0
  20
 126.3
  30
@@ -9923,9 +11275,9 @@ _ARCHTICK
   0
 LINE
   5
-1C0
+217
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -9933,13 +11285,13 @@ AcDbEntity
 100
 AcDbLine
  10
-221.0
+248.0
  20
 0.0
  30
 0.0
  11
-221.0
+248.0
  21
 126.3
  31
@@ -9947,9 +11299,9 @@ AcDbLine
   0
 MTEXT
   5
-1C1
+218
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -9957,7 +11309,7 @@ WYMIARY
 100
 AcDbMText
  10
-218.9
+245.9
  20
 63.15
  30
@@ -9975,9 +11327,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-1C2
+219
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -9985,7 +11337,7 @@ Defpoints
 100
 AcDbPoint
  10
-221.0
+248.0
  20
 0.0
  30
@@ -9993,9 +11345,9 @@ AcDbPoint
   0
 POINT
   5
-1C3
+21A
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -10011,9 +11363,9 @@ AcDbPoint
   0
 POINT
   5
-1C4
+21B
 330
-1B7
+20E
 100
 AcDbEntity
   8
@@ -10029,9 +11381,497 @@ AcDbPoint
   0
 ENDBLK
   5
-1B9
+210
 330
-1B7
+20E
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+21E
+330
+21D
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*D24
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*D24
+  1
+
+  0
+LINE
+  5
+220
+330
+21D
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+0.0
+ 30
+0.0
+ 11
+258.0
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+221
+330
+21D
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+135.6
+ 30
+0.0
+ 11
+258.0
+ 21
+135.6
+ 31
+0.0
+  0
+INSERT
+  5
+222
+330
+21D
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+257.0
+ 20
+0.0
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+270.0
+  0
+INSERT
+  5
+224
+330
+21D
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+257.0
+ 20
+135.6
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+90.0
+  0
+LINE
+  5
+226
+330
+21D
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+257.0
+ 20
+0.0
+ 30
+0.0
+ 11
+257.0
+ 21
+135.6
+ 31
+0.0
+  0
+MTEXT
+  5
+227
+330
+21D
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbMText
+ 10
+254.9
+ 20
+67.8
+ 30
+0.0
+ 40
+4.0
+ 71
+5
+  1
+135,6
+  7
+OpenSansCondensed-Light
+ 50
+90.0
+  0
+POINT
+  5
+228
+330
+21D
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+257.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+229
+330
+21D
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+22A
+330
+21D
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+135.6
+ 30
+0.0
+  0
+ENDBLK
+  5
+21F
+330
+21D
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+22D
+330
+22C
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*D25
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*D25
+  1
+
+  0
+LINE
+  5
+22F
+330
+22C
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+0.0
+ 30
+0.0
+ 11
+267.0
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+230
+330
+22C
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+151.0
+ 20
+141.6
+ 30
+0.0
+ 11
+267.0
+ 21
+141.6
+ 31
+0.0
+  0
+INSERT
+  5
+231
+330
+22C
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+266.0
+ 20
+0.0
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+270.0
+  0
+INSERT
+  5
+233
+330
+22C
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+266.0
+ 20
+141.6
+ 30
+0.0
+ 41
+2.5
+ 42
+2.5
+ 50
+90.0
+  0
+LINE
+  5
+235
+330
+22C
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+266.0
+ 20
+0.0
+ 30
+0.0
+ 11
+266.0
+ 21
+141.6
+ 31
+0.0
+  0
+MTEXT
+  5
+236
+330
+22C
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbMText
+ 10
+263.9
+ 20
+70.8
+ 30
+0.0
+ 40
+4.0
+ 71
+5
+  1
+141,6
+  7
+OpenSansCondensed-Light
+ 50
+90.0
+  0
+POINT
+  5
+237
+330
+22C
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+266.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+238
+330
+22C
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+0.0
+ 30
+0.0
+  0
+POINT
+  5
+239
+330
+22C
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+150.0
+ 20
+141.6
+ 30
+0.0
+  0
+ENDBLK
+  5
+22E
+330
+22C
 100
 AcDbEntity
   8
@@ -10497,9 +12337,9 @@ OTWORY
 100
 AcDbCircle
  10
-60.0
+65.0
  20
-29.6
+10.600000000000001
  30
 0.0
  40
@@ -10517,15 +12357,15 @@ OPIS
 100
 AcDbLine
  10
-55.25
+60.25
  20
-29.6
+10.600000000000001
  30
 0.0
  11
-64.75
+69.75
  21
-29.6
+10.600000000000001
  31
 0.0
   0
@@ -10541,15 +12381,15 @@ OPIS
 100
 AcDbLine
  10
-60.0
+65.0
  20
-24.85
+5.850000000000001
  30
 0.0
  11
-60.0
+65.0
  21
-34.35
+15.350000000000001
  31
 0.0
   0
@@ -10565,9 +12405,9 @@ OTWORY
 100
 AcDbCircle
  10
-90.0
+79.0
  20
-29.6
+30.6
  30
 0.0
  40
@@ -10585,15 +12425,15 @@ OPIS
 100
 AcDbLine
  10
-85.25
+74.25
  20
-29.6
+30.6
  30
 0.0
  11
-94.75
+83.75
  21
-29.6
+30.6
  31
 0.0
   0
@@ -10609,21 +12449,157 @@ OPIS
 100
 AcDbLine
  10
-90.0
+79.0
  20
-24.85
+25.85
  30
 0.0
  11
-90.0
+79.0
  21
-34.35
+35.35
  31
 0.0
   0
 CIRCLE
   5
 A8
+330
+17
+100
+AcDbEntity
+  8
+OTWORY
+100
+AcDbCircle
+ 10
+140.85000000000002
+ 20
+9.75
+ 30
+0.0
+ 40
+1.25
+  0
+LINE
+  5
+A9
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+137.60000000000002
+ 20
+9.75
+ 30
+0.0
+ 11
+144.10000000000002
+ 21
+9.75
+ 31
+0.0
+  0
+LINE
+  5
+AA
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+140.85000000000002
+ 20
+6.5
+ 30
+0.0
+ 11
+140.85000000000002
+ 21
+13.0
+ 31
+0.0
+  0
+CIRCLE
+  5
+AB
+330
+17
+100
+AcDbEntity
+  8
+OTWORY
+100
+AcDbCircle
+ 10
+140.85000000000002
+ 20
+19.25
+ 30
+0.0
+ 40
+1.25
+  0
+LINE
+  5
+AC
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+137.60000000000002
+ 20
+19.25
+ 30
+0.0
+ 11
+144.10000000000002
+ 21
+19.25
+ 31
+0.0
+  0
+LINE
+  5
+AD
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+140.85000000000002
+ 20
+16.0
+ 30
+0.0
+ 11
+140.85000000000002
+ 21
+22.5
+ 31
+0.0
+  0
+CIRCLE
+  5
+AE
 330
 17
 100
@@ -10643,7 +12619,7 @@ AcDbCircle
   0
 LINE
   5
-A9
+AF
 330
 17
 100
@@ -10667,7 +12643,7 @@ AcDbLine
   0
 LINE
   5
-AA
+B0
 330
 17
 100
@@ -10691,142 +12667,6 @@ AcDbLine
   0
 CIRCLE
   5
-AB
-330
-17
-100
-AcDbEntity
-  8
-OTWORY
-100
-AcDbCircle
- 10
-90.2
- 20
-95.29999999999998
- 30
-0.0
- 40
-1.7
-  0
-LINE
-  5
-AC
-330
-17
-100
-AcDbEntity
-  8
-OPIS
-100
-AcDbLine
- 10
-86.5
- 20
-95.29999999999998
- 30
-0.0
- 11
-93.9
- 21
-95.29999999999998
- 31
-0.0
-  0
-LINE
-  5
-AD
-330
-17
-100
-AcDbEntity
-  8
-OPIS
-100
-AcDbLine
- 10
-90.2
- 20
-91.59999999999998
- 30
-0.0
- 11
-90.2
- 21
-98.99999999999999
- 31
-0.0
-  0
-CIRCLE
-  5
-AE
-330
-17
-100
-AcDbEntity
-  8
-OTWORY
-100
-AcDbCircle
- 10
-90.2
- 20
-126.29999999999998
- 30
-0.0
- 40
-1.7
-  0
-LINE
-  5
-AF
-330
-17
-100
-AcDbEntity
-  8
-OPIS
-100
-AcDbLine
- 10
-86.5
- 20
-126.29999999999998
- 30
-0.0
- 11
-93.9
- 21
-126.29999999999998
- 31
-0.0
-  0
-LINE
-  5
-B0
-330
-17
-100
-AcDbEntity
-  8
-OPIS
-100
-AcDbLine
- 10
-90.2
- 20
-122.59999999999998
- 30
-0.0
- 11
-90.2
- 21
-129.99999999999997
- 31
-0.0
-  0
-CIRCLE
-  5
 B1
 330
 17
@@ -10837,7 +12677,7 @@ OTWORY
 100
 AcDbCircle
  10
-121.2
+90.2
  20
 95.29999999999998
  30
@@ -10857,6 +12697,142 @@ OPIS
 100
 AcDbLine
  10
+86.5
+ 20
+95.29999999999998
+ 30
+0.0
+ 11
+93.9
+ 21
+95.29999999999998
+ 31
+0.0
+  0
+LINE
+  5
+B3
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+90.2
+ 20
+91.59999999999998
+ 30
+0.0
+ 11
+90.2
+ 21
+98.99999999999999
+ 31
+0.0
+  0
+CIRCLE
+  5
+B4
+330
+17
+100
+AcDbEntity
+  8
+OTWORY
+100
+AcDbCircle
+ 10
+90.2
+ 20
+126.29999999999998
+ 30
+0.0
+ 40
+1.7
+  0
+LINE
+  5
+B5
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+86.5
+ 20
+126.29999999999998
+ 30
+0.0
+ 11
+93.9
+ 21
+126.29999999999998
+ 31
+0.0
+  0
+LINE
+  5
+B6
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+90.2
+ 20
+122.59999999999998
+ 30
+0.0
+ 11
+90.2
+ 21
+129.99999999999997
+ 31
+0.0
+  0
+CIRCLE
+  5
+B7
+330
+17
+100
+AcDbEntity
+  8
+OTWORY
+100
+AcDbCircle
+ 10
+121.2
+ 20
+95.29999999999998
+ 30
+0.0
+ 40
+1.7
+  0
+LINE
+  5
+B8
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
 117.5
  20
 95.29999999999998
@@ -10871,7 +12847,7 @@ AcDbLine
   0
 LINE
   5
-B3
+B9
 330
 17
 100
@@ -10895,7 +12871,7 @@ AcDbLine
   0
 CIRCLE
   5
-B4
+BA
 330
 17
 100
@@ -10915,7 +12891,7 @@ AcDbCircle
   0
 LINE
   5
-B5
+BB
 330
 17
 100
@@ -10939,7 +12915,7 @@ AcDbLine
   0
 LINE
   5
-B6
+BC
 330
 17
 100
@@ -10961,9 +12937,145 @@ AcDbLine
  31
 0.0
   0
+CIRCLE
+  5
+BD
+330
+17
+100
+AcDbEntity
+  8
+OTWORY
+100
+AcDbCircle
+ 10
+119.7
+ 20
+135.6
+ 30
+0.0
+ 40
+1.7
+  0
+LINE
+  5
+BE
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+116.0
+ 20
+135.6
+ 30
+0.0
+ 11
+123.4
+ 21
+135.6
+ 31
+0.0
+  0
+LINE
+  5
+BF
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+119.7
+ 20
+131.9
+ 30
+0.0
+ 11
+119.7
+ 21
+139.29999999999998
+ 31
+0.0
+  0
+CIRCLE
+  5
+C0
+330
+17
+100
+AcDbEntity
+  8
+OTWORY
+100
+AcDbCircle
+ 10
+119.7
+ 20
+141.6
+ 30
+0.0
+ 40
+1.7
+  0
+LINE
+  5
+C1
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+116.0
+ 20
+141.6
+ 30
+0.0
+ 11
+123.4
+ 21
+141.6
+ 31
+0.0
+  0
+LINE
+  5
+C2
+330
+17
+100
+AcDbEntity
+  8
+OPIS
+100
+AcDbLine
+ 10
+119.7
+ 20
+137.9
+ 30
+0.0
+ 11
+119.7
+ 21
+145.29999999999998
+ 31
+0.0
+  0
 DIMENSION
   5
-B7
+C3
 330
 17
 100
@@ -11041,7 +13153,7 @@ DSTYLE
   0
 DIMENSION
   5
-C6
+D2
 330
 17
 100
@@ -11119,7 +13231,7 @@ DSTYLE
   0
 DIMENSION
   5
-D5
+E1
 330
 17
 100
@@ -11197,7 +13309,7 @@ DSTYLE
   0
 DIMENSION
   5
-E4
+F0
 330
 17
 100
@@ -11219,7 +13331,7 @@ EZDXF
  30
 0.0
  11
-30.0
+32.5
  21
 168.1
  31
@@ -11229,7 +13341,7 @@ EZDXF
  71
 5
   1
-60
+65
 100
 AcDbAlignedDimension
  13
@@ -11239,7 +13351,7 @@ AcDbAlignedDimension
  33
 0.0
  14
-60.0
+65.0
  24
 150.0
  34
@@ -11275,7 +13387,7 @@ DSTYLE
   0
 DIMENSION
   5
-F3
+FF
 330
 17
 100
@@ -11353,7 +13465,7 @@ DSTYLE
   0
 DIMENSION
   5
-102
+10E
 330
 17
 100
@@ -11375,7 +13487,7 @@ EZDXF
  30
 0.0
  11
-45.0
+39.5
  21
 184.1
  31
@@ -11385,7 +13497,7 @@ EZDXF
  71
 5
   1
-90
+79
 100
 AcDbAlignedDimension
  13
@@ -11395,7 +13507,7 @@ AcDbAlignedDimension
  33
 0.0
  14
-90.0
+79.0
  24
 150.0
  34
@@ -11431,7 +13543,7 @@ DSTYLE
   0
 DIMENSION
   5
-111
+11D
 330
 17
 100
@@ -11509,7 +13621,7 @@ DSTYLE
   0
 DIMENSION
   5
-120
+12C
 330
 17
 100
@@ -11587,7 +13699,7 @@ DSTYLE
   0
 DIMENSION
   5
-12F
+13B
 330
 17
 100
@@ -11609,9 +13721,87 @@ EZDXF
  30
 0.0
  11
-60.6
+59.85
  21
 208.1
+ 31
+0.0
+ 70
+32
+ 71
+5
+  1
+119,7
+100
+AcDbAlignedDimension
+ 13
+0.0
+ 23
+150.0
+ 33
+0.0
+ 14
+119.7
+ 24
+150.0
+ 34
+0.0
+ 50
+0.0
+100
+AcDbRotatedDimension
+1001
+ACAD
+1000
+DSTYLE
+1002
+{
+1070
+140
+1040
+4.0
+1070
+41
+1040
+2.5
+1070
+44
+1040
+1.0
+1070
+42
+1040
+1.0
+1002
+}
+  0
+DIMENSION
+  5
+14A
+330
+17
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbDimension
+280
+0
+  2
+*D10
+  3
+EZDXF
+ 10
+0.0
+ 20
+214.0
+ 30
+0.0
+ 11
+60.6
+ 21
+216.1
  31
 0.0
  70
@@ -11665,7 +13855,7 @@ DSTYLE
   0
 DIMENSION
   5
-13E
+159
 330
 17
 100
@@ -11677,19 +13867,19 @@ AcDbDimension
 280
 0
   2
-*D10
+*D11
   3
 EZDXF
  10
 0.0
  20
-214.0
+222.0
  30
 0.0
  11
 67.5
  21
-216.1
+224.1
  31
 0.0
  70
@@ -11743,7 +13933,7 @@ DSTYLE
   0
 DIMENSION
   5
-14D
+168
 330
 17
 100
@@ -11755,7 +13945,85 @@ AcDbDimension
 280
 0
   2
-*D11
+*D12
+  3
+EZDXF
+ 10
+0.0
+ 20
+230.0
+ 30
+0.0
+ 11
+70.425
+ 21
+232.1
+ 31
+0.0
+ 70
+32
+ 71
+5
+  1
+140,85
+100
+AcDbAlignedDimension
+ 13
+0.0
+ 23
+150.0
+ 33
+0.0
+ 14
+140.85
+ 24
+150.0
+ 34
+0.0
+ 50
+0.0
+100
+AcDbRotatedDimension
+1001
+ACAD
+1000
+DSTYLE
+1002
+{
+1070
+140
+1040
+4.0
+1070
+41
+1040
+2.5
+1070
+44
+1040
+1.0
+1070
+42
+1040
+1.0
+1002
+}
+  0
+DIMENSION
+  5
+177
+330
+17
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbDimension
+280
+0
+  2
+*D13
   3
 EZDXF
  10
@@ -11821,7 +14089,7 @@ DSTYLE
   0
 DIMENSION
   5
-15C
+186
 330
 17
 100
@@ -11833,7 +14101,7 @@ AcDbDimension
 280
 0
   2
-*D12
+*D14
   3
 EZDXF
  10
@@ -11843,9 +14111,9 @@ EZDXF
  30
 0.0
  11
-164.9
+163.9
  21
-14.8
+4.875
  31
 0.0
  70
@@ -11853,7 +14121,7 @@ EZDXF
  71
 5
   1
-29,6
+9,75
 100
 AcDbAlignedDimension
  13
@@ -11865,7 +14133,7 @@ AcDbAlignedDimension
  14
 150.0
  24
-29.6
+9.75
  34
 0.0
  50
@@ -11899,7 +14167,7 @@ DSTYLE
   0
 DIMENSION
   5
-16B
+195
 330
 17
 100
@@ -11911,7 +14179,7 @@ AcDbDimension
 280
 0
   2
-*D13
+*D15
   3
 EZDXF
  10
@@ -11921,7 +14189,241 @@ EZDXF
  30
 0.0
  11
-173.9
+172.9
+ 21
+5.3
+ 31
+0.0
+ 70
+32
+ 71
+5
+  1
+10,6
+100
+AcDbAlignedDimension
+ 13
+150.0
+ 23
+0.0
+ 33
+0.0
+ 14
+150.0
+ 24
+10.6
+ 34
+0.0
+ 50
+90.0
+100
+AcDbRotatedDimension
+1001
+ACAD
+1000
+DSTYLE
+1002
+{
+1070
+140
+1040
+4.0
+1070
+41
+1040
+2.5
+1070
+44
+1040
+1.0
+1070
+42
+1040
+1.0
+1002
+}
+  0
+DIMENSION
+  5
+1A4
+330
+17
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbDimension
+280
+0
+  2
+*D16
+  3
+EZDXF
+ 10
+185.0
+ 20
+0.0
+ 30
+0.0
+ 11
+181.9
+ 21
+9.625
+ 31
+0.0
+ 70
+32
+ 71
+5
+  1
+19,25
+100
+AcDbAlignedDimension
+ 13
+150.0
+ 23
+0.0
+ 33
+0.0
+ 14
+150.0
+ 24
+19.25
+ 34
+0.0
+ 50
+90.0
+100
+AcDbRotatedDimension
+1001
+ACAD
+1000
+DSTYLE
+1002
+{
+1070
+140
+1040
+4.0
+1070
+41
+1040
+2.5
+1070
+44
+1040
+1.0
+1070
+42
+1040
+1.0
+1002
+}
+  0
+DIMENSION
+  5
+1B3
+330
+17
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbDimension
+280
+0
+  2
+*D17
+  3
+EZDXF
+ 10
+194.0
+ 20
+0.0
+ 30
+0.0
+ 11
+191.9
+ 21
+15.3
+ 31
+0.0
+ 70
+32
+ 71
+5
+  1
+30,6
+100
+AcDbAlignedDimension
+ 13
+150.0
+ 23
+0.0
+ 33
+0.0
+ 14
+150.0
+ 24
+30.6
+ 34
+0.0
+ 50
+90.0
+100
+AcDbRotatedDimension
+1001
+ACAD
+1000
+DSTYLE
+1002
+{
+1070
+140
+1040
+4.0
+1070
+41
+1040
+2.5
+1070
+44
+1040
+1.0
+1070
+42
+1040
+1.0
+1002
+}
+  0
+DIMENSION
+  5
+1C2
+330
+17
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbDimension
+280
+0
+  2
+*D18
+  3
+EZDXF
+ 10
+203.0
+ 20
+0.0
+ 30
+0.0
+ 11
+200.9
  21
 34.6
  31
@@ -11977,7 +14479,7 @@ DSTYLE
   0
 DIMENSION
   5
-17A
+1D1
 330
 17
 100
@@ -11989,17 +14491,17 @@ AcDbDimension
 280
 0
   2
-*D14
+*D19
   3
 EZDXF
  10
-185.0
+212.0
  20
 0.0
  30
 0.0
  11
-182.9
+209.9
  21
 47.65
  31
@@ -12055,7 +14557,7 @@ DSTYLE
   0
 DIMENSION
   5
-189
+1E0
 330
 17
 100
@@ -12067,17 +14569,17 @@ AcDbDimension
 280
 0
   2
-*D15
+*D20
   3
 EZDXF
  10
-194.0
+221.0
  20
 0.0
  30
 0.0
  11
-191.9
+218.9
  21
 49.4
  31
@@ -12133,7 +14635,7 @@ DSTYLE
   0
 DIMENSION
   5
-198
+1EF
 330
 17
 100
@@ -12145,17 +14647,17 @@ AcDbDimension
 280
 0
   2
-*D16
+*D21
   3
 EZDXF
  10
-203.0
+230.0
  20
 0.0
  30
 0.0
  11
-200.9
+227.9
  21
 55.4
  31
@@ -12211,7 +14713,7 @@ DSTYLE
   0
 DIMENSION
   5
-1A7
+1FE
 330
 17
 100
@@ -12223,17 +14725,17 @@ AcDbDimension
 280
 0
   2
-*D17
+*D22
   3
 EZDXF
  10
-212.0
+239.0
  20
 0.0
  30
 0.0
  11
-209.9
+236.9
  21
 61.4
  31
@@ -12289,7 +14791,7 @@ DSTYLE
   0
 DIMENSION
   5
-1B6
+20D
 330
 17
 100
@@ -12301,17 +14803,17 @@ AcDbDimension
 280
 0
   2
-*D18
+*D23
   3
 EZDXF
  10
-221.0
+248.0
  20
 0.0
  30
 0.0
  11
-218.9
+245.9
  21
 63.15
  31
@@ -12365,9 +14867,165 @@ DSTYLE
 1002
 }
   0
+DIMENSION
+  5
+21C
+330
+17
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbDimension
+280
+0
+  2
+*D24
+  3
+EZDXF
+ 10
+257.0
+ 20
+0.0
+ 30
+0.0
+ 11
+254.9
+ 21
+67.8
+ 31
+0.0
+ 70
+32
+ 71
+5
+  1
+135,6
+100
+AcDbAlignedDimension
+ 13
+150.0
+ 23
+0.0
+ 33
+0.0
+ 14
+150.0
+ 24
+135.6
+ 34
+0.0
+ 50
+90.0
+100
+AcDbRotatedDimension
+1001
+ACAD
+1000
+DSTYLE
+1002
+{
+1070
+140
+1040
+4.0
+1070
+41
+1040
+2.5
+1070
+44
+1040
+1.0
+1070
+42
+1040
+1.0
+1002
+}
+  0
+DIMENSION
+  5
+22B
+330
+17
+100
+AcDbEntity
+  8
+WYMIARY
+100
+AcDbDimension
+280
+0
+  2
+*D25
+  3
+EZDXF
+ 10
+266.0
+ 20
+0.0
+ 30
+0.0
+ 11
+263.9
+ 21
+70.8
+ 31
+0.0
+ 70
+32
+ 71
+5
+  1
+141,6
+100
+AcDbAlignedDimension
+ 13
+150.0
+ 23
+0.0
+ 33
+0.0
+ 14
+150.0
+ 24
+141.6
+ 34
+0.0
+ 50
+90.0
+100
+AcDbRotatedDimension
+1001
+ACAD
+1000
+DSTYLE
+1002
+{
+1070
+140
+1040
+4.0
+1070
+41
+1040
+2.5
+1070
+44
+1040
+1.0
+1070
+42
+1040
+1.0
+1002
+}
+  0
 TEXT
   5
-1C5
+23A
 330
 17
 100
@@ -13485,7 +16143,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-1C8
+23D
   0
 DICTIONARYVAR
   5
@@ -13497,7 +16155,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-04T17:14:07.499006+00:00
+1.4.5 @ 2026-12-04T22:32:33.252687+00:00
   0
 VISUALSTYLE
   5
@@ -14201,7 +16859,7 @@ X-Ray
   0
 DICTIONARYVAR
   5
-1C8
+23D
 330
 2D
 100
@@ -14209,7 +16867,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-04T17:14:07.511352+00:00
+1.4.5 @ 2026-12-04T22:32:33.273451+00:00
   0
 ENDSEC
   0

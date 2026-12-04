@@ -35,7 +35,7 @@ E2;elektronika;;Zasilacz Mean Well LRS-150-24;1;1;1;22.95;sprawdzona;Amazon;http
 E3;elektronika;;Przekaźnik IoT Power Relay (zasilanie frezarki);1;1;1;36.25;sprawdzona;Amazon;https://www.amazon.com/dp/B00WV7GMA2;2026-12-03;PR#17 E3;sprzętowa blokada wrzeciona – nie oszczędzamy
 E4;elektronika;;Wyłącznik awaryjny grzybkowy NC;1;1;1;11.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07R8PTTDX;2026-12-03;PR#17 E4;2 styki NC (dokupić blok, jeśli 1)
 E5;elektronika;;Krańcówki mechaniczne (6 szt.);4;6;1;10.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07PCN6T6F;2026-12-03;PR#17 E5;X, Y1, Y2 (osobne bazowanie stron – jak LowRider), Z
-E6;elektronika;;Przewód 22 AWG 4-żyłowy ekranowany 50 ft;1;1;1;27.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0D9JTVS2P;2026-12-03;PR#17 E6;
+E6;elektronika;;Przewód 22 AWG 4-żyłowy ekranowany 50 ft;2;1;2;27.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0D9JTVS2P;2026-12-03;PR#17 E6;model 1:1: 18,4 m do cięcia (trasy w 8 położeniach skrajnych +15 % +0,3 m) > 15,24 m jednej szpuli → 2 szpule
 E7;elektronika;;Drobne: przewód zasilający, bezpiecznik, puszka, złączki, opaski;1;1;1;25.00;szacunek;-;-;2026-12-03;PR#17 E7;NIE sprawdzone – szacunek
 E8;elektronika;;Łańcuch przewodów 10×20 R18, 1 m;1;1;1;13.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07SFFT1K5;2026-12-04;NOWA (CNC4060: łańcuchy, Compass: prowadzenie przewodów);oś Y; oś X – klipsy PETG na torze
 E9;elektronika;;Złącza GX16 4-pin (10 kpl.);4;10;1;22.59;sprawdzona;Amazon;https://www.amazon.com/dp/B0D4VDH96H;2026-12-04;NOWA (CNC4060: złącza lotnicze);gniazdo czujnika Z + wtyki: krążek, sonda, wtyk pracy

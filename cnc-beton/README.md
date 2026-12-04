@@ -13,14 +13,14 @@ z gumą i balaście (bez wiercenia), ~16 kg bez balastu. Autolevel mechaniczną 
 
 | pozycja | USD |
 |---|---:|
-| **maszyna** (rama, napęd, frezarka Makita RT0701C, elektronika, sonda) | **984,61** (w tym 52,39 szacowane) |
-| wariant z tańszą frezarką AVID POWER Ø65 | 884,09 |
+| **maszyna** (rama, napęd, frezarka Makita RT0701C, elektronika, sonda) | **1012,60** (w tym 52,39 szacowane; +27,99 druga szpula E6 po modelu 1:1) |
+| wariant z tańszą frezarką AVID POWER Ø65 | 912,08 |
 | pomocnicze (bloki 1-2-3, worki balastu) | 29,00 |
 | bezpieczeństwo (półmaska P100 3M 6291 – filtry) | 27,99 |
 | wysyłka (poza Amazon) – szacunek, niesprawdzony | 15–40 |
 | odciąg pyłu z filtrem HEPA i otrząsaniem | pożyczony 0 · wynajem 144/dzień · kupno DWV012 799 |
 
-**Cel 600–750 USD nie jest osiągnięty – uczciwy koszt to ~985 USD.** Różnicę robią elementy wynikające
+**Cel 600–750 USD nie jest osiągnięty – uczciwy koszt to ~1013 USD.** Różnicę robią elementy wynikające
 z obliczeń: śruby Tr8x8 zamiast paska (pasek ugina się 0,3–0,6 mm przy sile nominalnej), stół Z
 ze śrubą kulową (sztywność Z = głębokość), belka z rury stalowej (2040 skręca się o 0,69 mm),
 sprzętowa blokada frezarki (przekaźnik + E-stop 2 NC) i frezarka z korpusem Ø65. Rozbicie: `bom/BOM.md`,
@@ -42,7 +42,7 @@ i ścinanie gumy stopek (X), silnik i łożysko w napędzie. Przy 30 N: **X 0,49
 0,25 / 0,12 / 0,09); X + ½ luzu = 0,53 mm > 0,5 → **F_dop = 28 N**, czyli 7 % mniej niż wariant B. Monte Carlo
 (siła 15–60 N, sztywności ×½…×2): XY w tolerancji 44 %, Z 76 %. Po U1 + U2 (tor 2080 + stopki środkowe):
 F_dop 42 N, XY 72 %, Z 99 %. **Poprawiony błąd bezpieczeństwa:** reguła „silnik Y utknie przed poślizgiem
-ramy” liczyła tylko moment w ruchu; przy postoju silnik trzymał 120 N > poślizg 114 N. Prąd Y
+ramy” liczyła tylko moment w ruchu; przy postoju silnik trzymał 120 N > poślizg 113 N. Prąd Y
 470 → **350 mA** (docs/02 rozdz. 9, docs/04).
 
 **Nadzór pracy grblHAL** (`docs/10_nadzor_ai.md`, symulacja `docs/11`): reguły w pętli (moc frezarki → siła →
@@ -72,8 +72,15 @@ poza tolerancją, z nadzorem 2 s. Poślizg ramy wykrywa wyłącznie wzorzec ze s
 1783 położenia (obwód okna na dwóch wysokościach Z, raster X/Y, ruch Z, sonda), BVH + objętość wspólna
 Boolean EXACT, 4 klatki kontrolne z kolizją celową (wszystkie wykryte). Znalazł **śrubę Y 985 mm na liście
 cięcia (docs/08), która wchodziła 45 mm w silnik Y** – model miał 900 mm, a para silnik–śruba była
-pominięta; teraz 940 mm ze sprzęgłem w modelu. **KP08 – płyta wózka Y przy Y max: 0,5 mm** → KP08 przesunięte
+pominięta; teraz 930 mm ze sprzęgłem w modelu (model 1:1, docs/12). **KP08 – płyta wózka Y przy Y max: 0,5 mm** → KP08 przesunięte
 (3,9 mm). Po poprawkach: 0 kolizji, 4 pary ruchome z prześwitem 1,2–1,4 mm (UWAGA – szczelinomierz, T-K1).
+
+**Model 1:1** (`make szczegoly` → `docs/12_model_1do1.md`, `cad/out/grawerka_1do1.step.zip`,
+`cad/out/blender_1do1/model_1do1.blend`): każda śruba, nakrętka i podkładka (ISO, długość z typoszeregu), materiał
+każdego detalu, jednostka centralna (SKR Pico, zasilacz, IoT Relay, E-stop, listwa, dławnice) i trasy przewodów.
+Kontrola montażowa w położeniu odniesienia i w 8 położeniach skrajnych + test krańcówek. Znalazł m.in.: śruba Y
+930 mm, X 685 mm, kątowniki nakrętek, **dolne koło Y wjeżdżające 2,8 mm w płytę narożną przy Y max** (płyta
+skrócona do 57,5 mm – wcześniej maskowane regułą „koło–płyta”), przewód E6 18,4 m > 1 szpula (+27,99 USD).
 
 Model symulacji nie obejmuje ugięć, luzów, zużycia diamentu ani drgań – to sprawdzają testy fizyczne.
 
@@ -109,6 +116,7 @@ balast/wymiary (wejścia w `parametry.py`, przeliczenie `make wszystko`).
 | `scripts/sim_raport.py` → `docs/07_symulacja.md` | symulacja przebiegu na powierzchniach płaskiej/pochylonej/nierównej |
 | `cad/model.py` | edytowalny model parametryczny (CadQuery) → `cad/out/*.step`, kontrola kolizji |
 | `cad/blender/` → `cad/out/kolizje_blender.md` | test kolizji w Blenderze: eksport siatek i kinematyki z modelu, cały ruch, prześwity, animacja `.blend` (też dla `cnc-drewno`) |
+| `cad/szczegoly.py`, `cad/czesci_1do1.py` → `docs/12` | model 1:1: śruby, materiały, elektronika, przewody, krańcówki, STEP, Blender (`cad/blender/szczegolowy.py`; też dla `cnc-drewno`) |
 | `cad/plaskie.py` | płyty: DXF (`cad/dxf/`), rysunki z wymiarami, szablony 1:1 PDF, lista cięcia (`docs/08`) |
 | `bom/bom.csv` → `bom/BOM.md` | BOM: cena, ilość, link, data, status ceny, zamienniki |
 | `docs/01` | koncepcja i decyzje |
@@ -125,6 +133,8 @@ pip install -r requirements.txt      # numpy, matplotlib, ezdxf, pytest
 make wszystko                        # obliczenia, weryfikacja, BOM, symulacja, nadzór, testy
 pip install cadquery && make cad     # model 3D, STEP, DXF, rysunki, kolizje
 make blender BPY=python3.11          # Blender jako moduł (pip install bpy): kolizje w całym ruchu
+make szczegoly                       # model 1:1: śruby, materiały, elektronika, przewody -> docs/12
+make blender-1do1 BPY=python3.11     # model 1:1 w Blenderze: rendery, .blend, kolizje w ruchu
 make film BPY=python3.11             # film MP4 z animacji ruchu (Workbench)
 python -m autolevel --help           # narzędzie autolevel (przebieg: docs/03)
 python -m nadzor prompt S3           # tekst dla modelu językowego z dziennika (tylko propozycje, docs/10)

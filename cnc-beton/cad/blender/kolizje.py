@@ -338,8 +338,10 @@ def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
     za_male = {p: v for p, v in naj.items() if v[0] < PRZESWIT_MIN}
     uwaga = {p: v for p, v in naj.items() if PRZESWIT_MIN <= v[0] < PRZESWIT_UWAGA}
     ok = not kol_norm and kontrola_ok and not za_male
-    a(f"# Test kolizji w Blenderze – {man['projekt']} (generowane: `make blender`)\n")
-    a(f"Blender {bpy.app.version_string} (moduł bpy, bez okna). Model z `cad/model.py` (uproszczony – jak STEP), "
+    a(f"# Test kolizji w Blenderze – {man['projekt']} (generowane: `make {'blender-1do1' if '1:1' in man['projekt'] else 'blender'}`)\n")
+    model = ("Model 1:1 z `cad/szczegoly.py` (śruby, nakrętki, podkładki, krańcówki, skrzynka elektroniki; bez "
+             "przewodów – giętkie)" if "1:1" in man["projekt"] else "Model z `cad/model.py` (uproszczony – jak STEP)")
+    a(f"Blender {bpy.app.version_string} (moduł bpy, bez okna). {model}, "
       f"tessellacja {_f(man['tol_cieciwy'], 2)} mm. Kinematyka każdej części wyznaczona z modelu "
       "(`cad/blender/eksport.py`), nie wpisana ręcznie. Pary stykające się z założenia (kółko–szyna, nakrętka–śruba "
       "itp.) pominięte – te same reguły co `cad/model.py`. **To symulacja na modelu, nie pomiar na maszynie.**\n")

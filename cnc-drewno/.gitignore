@@ -3,3 +3,8 @@ cad/out/blender/manifest.json
 cad/out/blender/siatki.npz
 *.blend1
 *.mp4
+# model 1:1: surowy STEP (~17 MB; w repozytorium .step.zip), siatki pośrednie, test ruchu
+cad/out/grawerka_1do1.step
+cad/out/blender_1do1/siatki.npz
+cad/out/blender_1do1/manifest.json
+cad/out/blender_1do1_ruch/

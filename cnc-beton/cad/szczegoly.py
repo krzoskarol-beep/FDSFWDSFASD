@@ -1,0 +1,1384 @@
+"""Model szczegółowy 1:1 (CadQuery): każda część z modelu uproszczonego (cad/model.py) zastąpiona kształtem
+z wymiarami katalogowymi, z materiałem i pozycją BOM, plus wszystkie połączenia śrubowe, krańcówki,
+skrzynka sterownika i przewody.
+
+    python cad/szczegoly.py [beton|drewno]      STEP + siatki do Blendera + kontrola montażowa + docs/*_model_1do1.md
+
+Zasada: część szczegółowa powstaje z GABARYTU części uproszczonej w tym samym położeniu (funkcja `detal`),
+więc kinematyka, kontrola kolizji i rysunki płyt dalej mają jedno źródło prawdy (parametry.py → model.py →
+plaskie.py). Otwory płyt są brane z cad/plaskie.py (te same co w DXF i szablonach 1:1); śruby stoją w tych
+otworach.
+
+Co jest PROPOZYCJĄ (nie wynika z wcześniejszej dokumentacji, dobrane w tym modelu i sprawdzone kolizjami):
+miejsca krańcówek, skrzynka sterownika i jej układ, trasy przewodów, dławnice, kątowniki nakrętek.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import math
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import cadquery as cq
+
+TU = Path(__file__).resolve().parent
+if str(TU) not in sys.path:
+    sys.path.insert(0, str(TU))
+import czesci_1do1 as C  # noqa: E402
+
+BETON = TU.parent
+REPO = BETON.parent
+
+# ------------------------------------------------------------------ materiały (kolor sRGB 0–1, metal, chropowatość, alfa)
+MATERIALY = {
+    "al_profil": ("aluminium 6063-T5 anodowane (profil V-slot)", (0.80, 0.81, 0.83), 1.0, 0.35, 1.0),
+    "al_plyta": ("aluminium 6061-T6, blacha 1/4\" (6,35 mm)", (0.72, 0.74, 0.78), 1.0, 0.4, 1.0),
+    "al_katownik": ("aluminium 6061-T6, kątownik 1/8\"", (0.66, 0.70, 0.76), 1.0, 0.45, 1.0),
+    "al_odlew": ("aluminium – odlew (obejma, kątowniki narożne)", (0.60, 0.62, 0.64), 1.0, 0.55, 1.0),
+    "znal": ("stop cynku ZAMAK – odlew (obudowy KP08, KFL08)", (0.56, 0.58, 0.60), 1.0, 0.45, 1.0),
+    "stal_ocynk": ("stal 8.8 ocynkowana (pręty, nakrętki, podkładki)", (0.70, 0.72, 0.76), 1.0, 0.3, 1.0),
+    "stal_czarna": ("stal 10.9 czerniona (śruby imbusowe)", (0.10, 0.10, 0.11), 1.0, 0.45, 1.0),
+    "stal_nierdz": ("stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)", (0.80, 0.80, 0.82), 1.0, 0.2, 1.0),
+    "stal_lozysk": ("stal łożyskowa 100Cr6 (łożyska, wkładki)", (0.76, 0.77, 0.80), 1.0, 0.25, 1.0),
+    "stal_rura": ("stal A500 – rura 1\"×2\"×14 ga (2,1 mm), surowa", (0.28, 0.29, 0.31), 1.0, 0.6, 1.0),
+    "stal_uchwyt": ("stal 3 mm czarna (uchwyt NEMA 17, BOM N8)", (0.13, 0.13, 0.14), 1.0, 0.5, 1.0),
+    "pom_czarny": ("POM (poliacetal) – kółka V", (0.06, 0.06, 0.07), 0.0, 0.4, 1.0),
+    "pom_zloty": ("POM – nakrętka antyluzowa (kolor złoty wg oferty)", (0.86, 0.66, 0.22), 0.0, 0.35, 1.0),
+    "guma": ("guma (podstawy stopek, podkładki)", (0.04, 0.04, 0.04), 0.0, 0.9, 1.0),
+    "braz": ("brąz (tulejki sondy)", (0.76, 0.52, 0.26), 1.0, 0.35, 1.0),
+    "stojan": ("blachy elektrotechniczne lakierowane (stojan NEMA 17)", (0.07, 0.07, 0.08), 0.3, 0.5, 1.0),
+    "al_silnik": ("aluminium – pokrywy silnika", (0.82, 0.83, 0.85), 1.0, 0.3, 1.0),
+    "frezarka_al": ("aluminium – korpus silnika frezarki", (0.12, 0.47, 0.50), 0.6, 0.4, 1.0),
+    "frezarka_tw": ("tworzywo – pokrywa frezarki", (0.06, 0.06, 0.07), 0.0, 0.5, 1.0),
+    "pc_oslona": ("poliwęglan przezroczysty (osłona odciągu)", (0.95, 0.80, 0.15), 0.0, 0.1, 0.45),
+    "szczotka": ("włosie nylonowe (szczotka osłony)", (0.05, 0.05, 0.05), 0.0, 0.9, 1.0),
+    "pvc": ("PVC (króciec odciągu)", (0.20, 0.20, 0.22), 0.0, 0.6, 1.0),
+    "diament": ("stal + spiek diamentowy (frez)", (0.62, 0.55, 0.38), 1.0, 0.5, 1.0),
+    "abs_skrzynka": ("ABS szary (puszka sterownika) – półprzezroczysty na renderach", (0.70, 0.72, 0.74), 0.0, 0.5, 0.35),
+    "pcb": ("laminat FR4, maska czarna (SKR Pico)", (0.05, 0.05, 0.08), 0.2, 0.4, 1.0),
+    "pcb_ziel": ("laminat FR4 zielony / tworzywo mikrołącznika", (0.10, 0.10, 0.12), 0.0, 0.5, 1.0),
+    "stal_perf": ("stal ocynkowana (obudowa zasilacza LRS-150-24)", (0.74, 0.75, 0.77), 1.0, 0.45, 1.0),
+    "czerwony": ("tworzywo czerwone (grzybek E-stop)", (0.80, 0.05, 0.04), 0.0, 0.4, 1.0),
+    "zolty": ("tworzywo żółte (tabliczka E-stop)", (0.95, 0.80, 0.05), 0.0, 0.5, 1.0),
+    "tw_czarne": ("tworzywo czarne (złącza, dławnice, przekaźnik IoT)", (0.08, 0.08, 0.09), 0.0, 0.6, 1.0),
+    "tw_biale": ("tworzywo białe (listwa zaciskowa)", (0.90, 0.90, 0.88), 0.0, 0.6, 1.0),
+    "przewod_silnik": ("przewód 22 AWG 4-żyłowy ekranowany (E6) – silniki", (0.10, 0.10, 0.12), 0.0, 0.6, 1.0),
+    "przewod_sygnal": ("przewód 22 AWG 4-żyłowy ekranowany (E6) – krańcówki, sonda", (0.30, 0.45, 0.80), 0.0, 0.6, 1.0),
+    "przewod_230": ("przewód zasilający 3 × 1 mm² (230/120 V AC)", (0.92, 0.92, 0.92), 0.0, 0.6, 1.0),
+    "przewod_24": ("przewód 2 × 0,75 mm² (24 V DC, sterowanie przekaźnika)", (0.75, 0.10, 0.10), 0.0, 0.6, 1.0),
+    "drewno": ("drewno (materiał obrabiany)", (0.80, 0.62, 0.40), 0.0, 0.7, 1.0),
+    "posadzka": ("beton", (0.55, 0.55, 0.53), 0.0, 0.9, 1.0),
+}
+KOLORY = {k: v[1] for k, v in MATERIALY.items()}
+
+
+@dataclass
+class Detal:
+    nazwa: str
+    bryla: cq.Workplane
+    grupa: str
+    mat: str
+    bom: str = ""
+    opis: str = ""
+    sztuki: dict = field(default_factory=dict)
+    zespol: str = ""
+
+    @property
+    def kolor(self):      # zgodność z cad/blender/eksport.py (klucz w KOLORY)
+        return self.mat
+
+
+def _bb(w):
+    b = w.val().BoundingBox()
+    return b
+
+
+# ------------------------------------------------------------------ wczytanie projektu
+def _laduj(sciezka: Path, nazwa: str, model_dla_importu=None):
+    zapis = sys.modules.get("model")
+    if model_dla_importu is not None:
+        sys.modules["model"] = model_dla_importu
+    try:
+        spec = importlib.util.spec_from_file_location(nazwa, sciezka)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[nazwa] = mod
+        spec.loader.exec_module(mod)
+    finally:
+        if model_dla_importu is not None:
+            if zapis is None:
+                sys.modules.pop("model", None)
+            else:
+                sys.modules["model"] = zapis
+    return mod
+
+
+class Projekt:
+    """Model uproszczony projektu (beton/drewno) + rysunki płyt (otwory) + stałe."""
+
+    def __init__(self, nazwa: str, M=None):
+        self.nazwa = nazwa
+        if nazwa == "beton":
+            self.M = M or _laduj(BETON / "cad" / "model.py", "model_beton")
+            self.MB = self.M
+            self.PL = _laduj(BETON / "cad" / "plaskie.py", "plaskie_beton_1do1", self.M)
+            plyty = {"plyta_wozka_Y_R": self.PL.plyta_wozka_y("R"), "plyta_wozka_Y_L": self.PL.plyta_wozka_y("L"),
+                     "plyta_wozka_X": self.PL.plyta_wozka_x(), "plyta_narozna": self.PL.plyta_narozna()}
+            self.jarzmo_k2_nad = True
+            self.zj = self.M.P.Z_BELKA[1] + 2
+        else:
+            self.M = M or _laduj(REPO / "cnc-drewno" / "cad" / "model.py", "model_drewno")
+            self.MB = self.M.MB
+            self.PL = _laduj(REPO / "cnc-drewno" / "cad" / "plaskie.py", "plaskie_drewno_1do1", self.M)
+            PB = self.PL.PB
+            plyty = {"plyta_wozka_Y_R": PB.plyta_wozka_y("R"), "plyta_wozka_Y_L": PB.plyta_wozka_y("L"),
+                     "plyta_wozka_X": self.PL.plyta_wozka_x_2080(), "plyta_narozna": PB.plyta_narozna(),
+                     "jarzmo_pionowe": self.PL.jarzmo_pionowe()}
+            self.jarzmo_k2_nad = False
+            self.zj = self.MB.BELKA_ZC + self.M.P.TOR_X_WYS / 2 + 2.0
+        if nazwa == "beton":
+            self.P = self.M.P
+        else:                                   # parametry betonu nadpisane wariantem drewnianym
+            from types import SimpleNamespace
+            d = {k: getattr(self.MB.P, k) for k in dir(self.MB.P) if not k.startswith("_")}
+            d.update({k: getattr(self.M.P, k) for k in dir(self.M.P) if not k.startswith("_")})
+            self.P = SimpleNamespace(**d)
+        self.plyty = plyty
+
+
+# ------------------------------------------------------------------ zbieracz złącznych (jedna bryła na nośnik i materiał)
+class Zlaczne:
+    def __init__(self):
+        self.k = {}      # (nazwa, grupa, mat, bom) -> [bryły]
+        self.szt = {}    # (nazwa, grupa, mat, bom) -> {opis: n}
+
+    def dodaj(self, nazwa, grupa, mat, bom, bryly, sztuki=None):
+        key = (nazwa, grupa, mat, bom)
+        self.k.setdefault(key, []).extend(bryly)
+        if sztuki:
+            C.dodaj_sztuki(self.szt.setdefault(key, {}), sztuki)
+
+    def polaczenie(self, nosnik, grupa, pol: C.Polaczenie, kier, p, rowek=None, bom="R6"):
+        """Śruba stalowa czarna; nakrętki/podkładki ocynkowane osobno (inny materiał)."""
+        br = pol.bryly(kier, p, rowek)
+        sruby, reszta, szt_s, szt_r = [], [], {}, {}
+        for i, b in enumerate(br):
+            (sruby if self._czy_sruba(pol, i) else reszta).append(b)
+        for k, v in pol.sztuki.items():
+            (szt_s if k.startswith("śruba") else szt_r)[k] = v
+        self.dodaj(f"sruby_{nosnik}", grupa, "stal_czarna", bom, sruby, szt_s)
+        if reszta:
+            self.dodaj(f"nakretki_{nosnik}", grupa, "stal_ocynk", bom, reszta, szt_r)
+
+    @staticmethod
+    def _czy_sruba(pol, i):
+        return pol.i_sruby == i
+
+    def detale(self, zespol):
+        from collections import Counter
+        ile = Counter(n for (n, g, m, b) in self.k)
+        out = []
+        for (n, g, m, b), br in self.k.items():
+            nn = n if ile[n] == 1 else f"{n}_{b}"
+            out.append(Detal(nn, C.zlacz(br), g, m, b, "złączne", self.szt.get((n, g, m, b), {}), zespol.get(n, "")))
+        return out
+
+
+# ------------------------------------------------------------------ płyty z otworami
+def _plyta(bryla, otwory, wymiar, os_otworu, fazy=()):
+    """Wycina otwory (lista (p3d, d)) w bryle płyty; fazy: (p3d, d_fazy, kierunek_w_głąb) – stożek 90° pod łeb."""
+    w = bryla
+    L = wymiar + 2
+    for (p, d) in otwory:
+        kier = {"X": "+X", "Y": "+Y", "Z": "+Z"}[os_otworu]
+        q = list(p)
+        q["XYZ".index(os_otworu)] -= 1
+        w = w.cut(C.ustaw(C.walec(d / 2, 0, L), kier, tuple(q)))
+    for (p, D, kier) in fazy:
+        stozek = C.obrot([(0, -0.01), (D / 2 + 0.01, -0.01), (0, D / 2)])
+        w = w.cut(C.ustaw(stozek, kier, p))
+    return w
+
+
+def _otwory_uv(cz, mapuj, pomin_trasuj=False):
+    out = []
+    for o in cz.otwory:
+        if pomin_trasuj and o.trasuj:
+            continue
+        d = o.d
+        for m in (3, 4, 5, 8):
+            if f"gwint M{m}" in o.opis:
+                d = float(m)          # w modelu gwint = średnica nominalna (na rysunku: wiertło)
+        out.append((mapuj(o.x, o.y), d, o))
+    return out
+
+
+def _ustaw_x(w, kier, p, kier_x):
+    """C.ustaw z takim obrotem wokół lokalnego Z, by lokalna oś +X trafiła w kier_x."""
+    cel = {"+X": (1, 0, 0), "-X": (-1, 0, 0), "+Y": (0, 1, 0), "-Y": (0, -1, 0), "+Z": (0, 0, 1), "-Z": (0, 0, -1)}[kier_x]
+    for a in (0.0, 90.0, 180.0, 270.0):
+        t = C.ustaw(C.pudlo(9.9, 10.1, -0.1, 0.1, -0.1, 0.1), kier, (0, 0, 0), a).val().Center()
+        if abs(t.x - 10 * cel[0]) < 0.5 and abs(t.y - 10 * cel[1]) < 0.5 and abs(t.z - 10 * cel[2]) < 0.5:
+            return C.ustaw(w, kier, p, a)
+    raise ValueError(f"_ustaw_x: {kier} {kier_x}")
+
+
+# ------------------------------------------------------------------ detal
+class Detalizator:
+    def __init__(self, pr: Projekt):
+        self.pr, self.M, self.MB, self.P = pr, pr.M, pr.MB, pr.P
+        self.uwagi = []
+
+    # ---------------------------------------------------------- główna funkcja
+    def detal(self, czesci, elektronika=False):
+        MB, P = self.MB, self.P
+        self.Z = Zlaczne()
+        self.zespol = {}
+        self.krancowki = []
+        self._krancowka_z_dane = None
+        out = []
+        by = tx = ty = tz = None
+        for c in czesci:
+            b = _bb(c.bryla)
+            if c.nazwa == "belka_rura_1x2":
+                by = (b.ymin + b.ymax) / 2
+            if c.nazwa.startswith("frez_"):
+                tx, ty, tz = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2, b.zmin
+        self.by, self.tx, self.ty, self.tz = by, tx, ty, tz
+        imiona = {c.nazwa for c in czesci}
+        self._z_obejmy = min(_bb(c.bryla).zmin for c in czesci if c.nazwa.startswith("uchwyt_65"))
+        self.sonda = "sonda_ramie" in imiona
+        for c in czesci:
+            fn = self._handler(c.nazwa)
+            wynik = fn(c, _bb(c.bryla)) if fn else None
+            if wynik is None:
+                wynik = [Detal(c.nazwa, c.bryla, c.grupa, self._mat_domyslny(c), "", "bryła z modelu uproszczonego")]
+            out += wynik
+        out += self._dodatki()
+        out += self.Z.detale(self.zespol)
+        if elektronika:
+            out += self.skrzynka()
+        for d in out:
+            if not d.zespol:
+                d.zespol = self._zespol(d)
+        return out
+
+    def _zespol(self, d):
+        n = d.nazwa
+        for pre, z in (("skrzynka", "elektronika"), ("przekaznik", "elektronika"), ("przewod", "przewody"),
+                       ("krancowka", "krańcówki"), ("material", "materiał"), ("krazek", "materiał")):
+            if n.startswith(pre):
+                return z
+        return {"rama": "rama", "brama": "brama (oś Y)", "wozek_x": "wózek X", "z": "oś Z i frezarka",
+                "kupne": "napędy", "material": "materiał"}.get(d.grupa, d.grupa)
+
+    @staticmethod
+    def _mat_domyslny(c):
+        n = c.nazwa
+        if n.startswith(("sonda",)):
+            return "al_plyta"
+        if n.startswith(("wspornik", "katownik", "jarzmo")):
+            return "al_katownik"
+        if n.startswith("material"):
+            return "drewno"
+        if n.startswith(("podkladka",)):
+            return "guma"
+        if n.startswith("krazek"):
+            return "stal_nierdz"
+        return "al_plyta"
+
+    def _handler(self, n):
+        tab = [("poprzeczka", self.profil), ("szyna_Y", self.profil), ("tor_X", self.profil),
+               ("belka_rura", self.rura), ("plyta_narozna", self.plyta_narozna), ("stopka_srodkowa", self.stopka),
+               ("stopka", self.stopka), ("lozysko_KP08", self.kp08), ("sruba_Y", self.sruba_y),
+               ("sprzeglo_Y", self.sprzeglo_y), ("silnik_Y", self.silnik_y), ("plyta_wozka_Y", self.plyta_y),
+               ("kolo_Y", self.kolo), ("kolo_X", self.kolo), ("nakretka_Y", self.nakretka_y),
+               ("sruba_X", self.sruba_x), ("pret_M8", self.pret), ("silnik_X", self.silnik_x),
+               ("plyta_wozka_X", self.plyta_x), ("nakretka_X", self.nakretka_x), ("jarzmo_nakretki_X_katowniki",
+                                                                                   self.katowniki_jarzma),
+               ("jarzmo_nakretki_X", self.jarzmo), ("katownik_jarzma", self.katowniki_jarzma),
+               ("stol_Z", self.stol_z), ("silnik_Z", self.silnik_z), ("frezarka", self.frezarka),
+               ("uchwyt_65", self.uchwyt), ("tulejka_nakretka", self.tulejka), ("frez_", self.frez),
+               ("oslona_odciag", self.oslona), ("krociec", self.krociec), ("sonda", self.sonda_cz),
+               ("podkladka_stopka", self.podkladka_gumowa), ("wspornik_stopki", self.wspornik_stopki),
+               ("gniazdo_GX16", self.gx16), ("material", self.material), ("krazek", self.krazek)]
+        for pre, fn in tab:
+            if n.startswith(pre):
+                return fn
+        return None
+
+    # ---------------------------------------------------------- rama
+    def profil(self, c, b):
+        dims = [b.xlen, b.ylen, b.zlen]
+        osi = "XYZ"
+        i = max(range(3), key=lambda k: dims[k])
+        L = dims[i]
+        if i == 0:
+            w = C.vslot(L, b.ylen, b.zlen, "YZ").translate((b.xmin, (b.ymin + b.ymax) / 2, (b.zmin + b.zmax) / 2))
+        elif i == 1:
+            w = C.vslot(L, b.xlen, b.zlen, "XZ").translate(((b.xmin + b.xmax) / 2, b.ymax, (b.zmin + b.zmax) / 2))
+        else:
+            w = C.vslot(L, b.xlen, b.ylen, "XY").translate(((b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2, b.zmin))
+        prz = sorted([round(dims[k]) for k in range(3) if k != i])
+        return [Detal(c.nazwa, w, c.grupa, "al_profil", "R1",
+                      f"profil {prz[0]}{prz[1]} V-slot, {L:.0f} mm, oś {osi[i]}")]
+
+    def rura(self, c, b):
+        P = self.P
+        L = b.xlen
+        zew = cq.Workplane("YZ").rect(P.RURA_B, P.RURA_H).extrude(L).edges("|X").fillet(2 * P.RURA_T)
+        wew = cq.Workplane("YZ").rect(P.RURA_B - 2 * P.RURA_T, P.RURA_H - 2 * P.RURA_T).extrude(L).edges("|X") \
+            .fillet(P.RURA_T)
+        w = zew.cut(wew).translate((b.xmin, (b.ymin + b.ymax) / 2, (b.zmin + b.zmax) / 2))
+        return [Detal(c.nazwa, w, c.grupa, "stal_rura", "R2", f"rura 1\"×2\"×14 ga, {L:.1f} mm, końce planowane")]
+
+    def plyta_narozna(self, c, b):
+        MB, P = self.MB, self.P
+        sx = 1 if b.xmin + b.xmax > 0 else -1
+        sy = 1 if b.ymin + b.ymax > 0 else -1
+        cz = self.pr.plyty["plyta_narozna"]
+        x0, y0 = MB.RAIL_X - 20, MB.POP_Y - P.NAROZNA_WEWN        # jak plaskie.plyta_narozna
+
+        def mapuj(u, v):
+            return (sx * (x0 + u), sy * (y0 + v), b.zmin)
+        otw = _otwory_uv(cz, mapuj)
+        w = _plyta(c.bryla, [(p, d) for p, d, o in otw], b.zlen, "Z")
+        nos = c.nazwa
+        for p, d, o in otw:
+            if "poprzeczka" in o.opis:
+                pol = C.Polaczenie(5, P.GRUBOSC_PLYTY, "7380", "T", podkl_leb=True)
+                self.Z.polaczenie(nos, c.grupa, pol, "+Z", (p[0], p[1], b.zmin), rowek="X")
+            elif "KP08" in o.opis:
+                pass                                    # w kp08()
+            elif "silnik" in o.opis:
+                if sy < 0:                              # uchwyt silnika Y tylko z przodu
+                    pol = C.Polaczenie(5, P.GRUBOSC_PLYTY + 3.0, "4762", "nakretka", podkl_leb=True)
+                    self.Z.polaczenie(nos, c.grupa, pol, "-Z", (p[0], p[1], b.zmax), bom="R6")
+        # kątowniki narożne szyna ↔ poprzeczka (2 na złącze, od wewnątrz ramy)
+        out = [Detal(c.nazwa, w, c.grupa, "al_plyta", "R3", f"płyta narożna {cz.w:g} × {cz.h:g} (plaskie.plyta_narozna, DXF)")]
+        out += self._katowniki_narozne(sx, sy)
+        return out
+
+    def _katowniki_narozne(self, sx, sy):
+        MB, P = self.MB, self.P
+        br, nos = [], f"katowniki_narozne_{sx:+d}{sy:+d}"
+        xs = sx * (MB.RAIL_X - 10)               # wewnętrzna ściana szyny
+        z0 = P.Z_POPRZECZKA[1]
+        for dy in (-10, 10):
+            yc = sy * MB.POP_Y + dy
+            k = self._katownik_narozny()
+            # lokalnie: pion w płaszczyźnie X = 0 (od strony +X), półka pozioma w −X
+            if sx < 0:
+                k = k.mirror("YZ")
+            br.append(k.translate((xs, yc, z0)))
+            # śruba w półce poziomej (rowek górny poprzeczki, wzdłuż X) i w pionowej (rowek szyny Z 65, wzdłuż Y)
+            pol = C.Polaczenie(5, 4.0, "7380", "T", podkl_leb=False)
+            self.Z.polaczenie(nos, "rama", pol, "-Z", (xs - sx * 10, yc, z0 + 4.0), rowek="X")
+            pol = C.Polaczenie(5, 4.0, "7380", "T", podkl_leb=False)
+            self.Z.polaczenie(nos, "rama", pol, "+X" if sx > 0 else "-X", (xs - sx * 4.0, yc, z0 + 10), rowek="Y")
+        return [Detal(nos, C.zlacz(br), "rama", "al_odlew", "R9", "kątownik narożny 20×20×20 (2 na złącze)",
+                      {"kątownik narożny 2020 (R9)": 2}, "rama")]
+
+    @staticmethod
+    def _katownik_narozny():
+        """Kątownik odlewany 20 × 20 × 20, ścianki 4, żebro; narożnik w (0,0,0): pion X ∈ (−4, 0), półka Z ∈ (0, 4),
+        rozciąga się w −X i +Z, szerokość Y ±10. Otwory Ø5,5 w środku półek."""
+        k = C.pudlo(-20, 0, -10, 10, 0, 4).union(C.pudlo(-4, 0, -10, 10, 0, 20))
+        for y0 in (-10.0, 8.5):          # dwa żebra boczne (środek wolny na łby śrub)
+            zebro = cq.Workplane("XZ", origin=(0, y0 + 1.5, 0)).polyline([(-4, 4), (-18, 4), (-4, 18)]).close().extrude(1.5)
+            k = k.union(zebro)
+        k = k.cut(C.ustaw(C.walec(2.75, -1, 6), "+Z", (-10, 0, -1))).cut(C.ustaw(C.walec(2.75, -1, 6), "+X", (-5, 0, 10)))
+        return k
+
+    def stopka(self, c, b):
+        P = self.P
+        xc, yc = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2
+        z_top = b.zmax
+        guma = C.walec(20.0 if b.xlen > 30 else b.xlen / 2, 0, 6).translate((xc, yc, 0))
+        if c.nazwa.startswith("stopka_srodkowa"):
+            guma = C.walec(b.xlen / 2 if b.xlen < 45 else 20.0, 0, 6).translate((xc, yc, 0))
+        stal = C.walec(18, 6, 8).union(C.obrot([(0, 8), (8, 8), (5, 14), (0, 14)])).union(C.walec(5, 8, z_top))
+        stal = stal.translate((xc, yc, 0))
+        # nakrętki: pod i nad płytą/półką (z modelu: talerz ↔ płyta)
+        if c.nazwa.startswith("stopka_srodkowa"):
+            z_plyta = self.M.WSP_Z[0]
+            nak = [C.nakretka(10, 0).translate((xc, yc, z_plyta - C.ZL[10]["m"]))]
+            szt = {"nakrętka M10 ISO 4032": 1}
+            opis = "stopka M10 pod osią szyny (kontra pod półką wspornika)"
+        else:
+            z_spod = P.H_STOPA - P.GRUBOSC_PLYTY
+            nak = [C.nakretka(10, 0).translate((xc, yc, z_spod - C.ZL[10]["m"])),
+                   C.podkladka(10, 0).translate((xc, yc, P.H_STOPA)),
+                   C.nakretka(10, 0).translate((xc, yc, P.H_STOPA + C.ZL[10]["hp"]))]
+            szt = {"nakrętka M10 ISO 4032": 2, "podkładka M10 ISO 7089": 1}
+            opis = "stopka poziomująca M10, talerz Ø36 z przegubem, guma Ø40 (R5)"
+        return [Detal(c.nazwa + "_guma", guma, c.grupa, "guma", "R5", "podstawa gumowa stopki"),
+                Detal(c.nazwa, C.zlacz([stal] + nak), c.grupa, "stal_ocynk", "R5", opis, szt)]
+
+    def podkladka_gumowa(self, c, b):
+        return [Detal(c.nazwa, c.bryla, c.grupa, "guma", "R10", "podkładka antypoślizgowa pod stopką")]
+
+    def wspornik_stopki(self, c, b):
+        s = 1 if b.xmin + b.xmax > 0 else -1
+        MB, M = self.MB, self.M
+        nos = c.nazwa
+        xw = s * M.WSP_X[0]                          # wewnętrzna płaszczyzna pionu
+        dyst = getattr(M, "WSP_DYST", 0.0)
+        tul = []
+        for dy in (-10, 10):
+            pol = C.Polaczenie(5, M.WSP_T + dyst, "7380", "T")
+            self.Z.polaczenie(nos, "rama", pol, "+X" if s > 0 else "-X", (xw, dy, 65.0), rowek="Y")
+            if dyst:
+                tul.append(C.ustaw(C.tuleja(5.0, 2.75, 0, dyst), "+X" if s > 0 else "-X", (xw + s * M.WSP_T, dy, 65.0)))
+        if tul:
+            self.Z.dodaj(f"tulejki_{nos}", "rama", "al_katownik", "R4b", tul, {"tulejka Al Ø10 × 4 (dystans wspornika)": 2})
+        x_lo = min(xw, xw + s * M.WSP_T)
+        otw = [((x_lo, dy, 65.0), 5.5) for dy in (-10, 10)]
+        w = _plyta(c.bryla, otw, 10, "X")
+        w = w.cut(C.walec(4.25, 0, 100).translate((s * M.STOPKA_SR_X, 0, 0)))
+        return [Detal(c.nazwa, w, c.grupa, "al_katownik", "R4b", "wspornik stopki środkowej – kątownik 2\"")]
+
+    def kp08(self, c, b):
+        P = self.P
+        xc, yc = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2
+        obud, wkl = C.kp08()
+        obud = C.ustaw(obud, "-Y", (xc, yc, P.Z_SRUBA_Y))
+        wkl = C.ustaw(wkl, "-Y", (xc, yc, P.Z_SRUBA_Y))
+        for dx in (-21, 21):
+            pol = C.Polaczenie(5, 6.0 + P.GRUBOSC_PLYTY, "4762", "nakretka", podkl_leb=True)
+            self.Z.polaczenie(c.nazwa, c.grupa, pol, "-Z", (xc + dx, yc, P.H_STOPA + 6.0))
+        return [Detal(c.nazwa, obud, c.grupa, "znal", "N5", "KP08 – oprawa stojąca, wys. osi 15"),
+                Detal(c.nazwa + "_wkladka", wkl, c.grupa, "stal_lozysk", "N5", "wkładka łożyska 608 z wkrętami")]
+
+    def sruba_y(self, c, b):
+        xc, zc = (b.xmin + b.xmax) / 2, (b.zmin + b.zmax) / 2
+        w = C.ustaw(C.walec(4.0, 0, b.ylen), "+Y", (xc, b.ymin, zc))
+        return [Detal(c.nazwa, w, c.grupa, "stal_nierdz", "N2", f"śruba trapezowa Tr8x8 (4-zwojna), {b.ylen:.1f} mm")]
+
+    def sprzeglo_y(self, c, b):
+        xc, zc = (b.xmin + b.xmax) / 2, (b.zmin + b.zmax) / 2
+        w = C.ustaw(C.sprzeglo(), "+Y", (xc, b.ymin, zc))
+        return [Detal(c.nazwa, w, c.grupa, "al_silnik", "N7", "sprzęgło spiralne 5–8 Ø19 × 25 (wałek 12 mm, śruba 12 mm)")]
+
+    def _silnik(self, nazwa, grupa, kier, p, obrot_z=0.0, bom="N9"):
+        pok, stoj, wal, zl = C.nema17()
+        ust = lambda w: C.ustaw(w, kier, p, obrot_z)  # noqa: E731
+        return [Detal(nazwa, ust(stoj), grupa, "stojan", bom, "17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A"),
+                Detal(nazwa + "_pokrywy", ust(pok), grupa, "al_silnik", bom, "pokrywy aluminiowe silnika"),
+                Detal(nazwa + "_walek", ust(wal), grupa, "stal_nierdz", bom, "wałek Ø5 × 24 z płaskiem"),
+                Detal(nazwa + "_zlacze", ust(zl), grupa, "tw_czarne", bom, "złącze JST PH 6 pin (przewód 1 m w komplecie)")]
+
+    def silnik_y(self, c, b):
+        P, MB = self.P, self.MB
+        xc = (b.xmin + b.xmax) / 2
+        s = 1 if xc > 0 else -1
+        ym = b.ymax                                           # czoło silnika
+        out = self._silnik(c.nazwa, c.grupa, "+Y", (xc, ym, P.Z_SRUBA_Y), 0.0 if s > 0 else 180.0)
+        # uchwyt NEMA 17 (N8, stal 3 mm): ściana między silnikiem a sprzęgłem, podstawa POD płytą narożną
+        z_pod = P.H_STOPA - P.GRUBOSC_PLYTY
+        sciana = C.pudlo(xc - 21.15, xc + 21.15, ym, ym + 3.0, z_pod - 3.0, P.Z_SRUBA_Y + 21.15)
+        sciana = sciana.cut(C.ustaw(C.walec(11.25, -1, 5), "+Y", (xc, ym - 1, P.Z_SRUBA_Y)))
+        for dx in (-15.5, 15.5):
+            for dz in (-15.5, 15.5):
+                sciana = sciana.cut(C.ustaw(C.walec(1.7, -1, 5), "+Y", (xc + dx, ym - 1, P.Z_SRUBA_Y + dz)))
+        y_pl = -(MB.POP_Y - P.NAROZNA_WEWN + P.PLYTA_NAROZNA[1])            # przednia krawędź płyty narożnej
+        y1 = y_pl + 14.5
+        podst = C.pudlo(xc - 21.15, xc + 21.15, ym, y1, z_pod - 3.0, z_pod)
+        for dx in (-12, 12):
+            podst = podst.cut(C.walec(2.75, z_pod - 4, z_pod + 1).translate((xc + dx, y_pl + 8, 0)))
+        out.append(Detal(f"uchwyt_silnika_Y_{'L' if s < 0 else 'R'}", sciana.union(podst), c.grupa, "stal_uchwyt", "N8",
+                         f"uchwyt NEMA 17 – podstawa pod płytą narożną, skrócona do {y1 - ym:.1f} mm (nakrętka stopki)"))
+        self.uwagi.append(("uchwyt silnika Y", "podstawa uchwytu N8 musi leżeć POD płytą narożną (oś silnika 15 mm nad "
+                           "płytą = wysokość osi KP08; zwykły uchwyt na płycie dałby oś ~25 mm wyżej) i być skrócona do "
+                           f"{y1 - ym:.0f} mm – inaczej trafia w dolną nakrętkę stopki M10"))
+        for dx in (-15.5, 15.5):
+            for dz in (-15.5, 15.5):
+                pol = C.Polaczenie(3, 3.0, "4762", "gwint", gwint=4.5)
+                self.Z.polaczenie(c.nazwa, c.grupa, pol, "-Y", (xc + dx, ym + 3.0, P.Z_SRUBA_Y + dz), bom="N8")
+        return out
+
+    # ---------------------------------------------------------- brama
+    def plyta_y(self, c, b):
+        P, MB = self.P, self.MB
+        s = 1 if b.xmin + b.xmax > 0 else -1
+        st = "R" if s > 0 else "L"
+        cz = self.pr.plyty[f"plyta_wozka_Y_{st}"]
+        by = (b.ymin + b.ymax) / 2
+        x_in, x_out = s * MB.PY_X_IN, s * (MB.PY_X_IN + P.GRUBOSC_PLYTY)
+
+        def mapuj(u, v):
+            return (min(x_in, x_out), b.ymin + u, b.zmin + v)
+        otw = _otwory_uv(cz, mapuj)
+        fazy = []
+        kier_zew = "+X" if s > 0 else "-X"
+        kier_wew = "-X" if s > 0 else "+X"
+        for p, d, o in otw:
+            q = (x_in, p[1], p[2])
+            if "nakrętki Y" in o.opis or ("silnik X" in o.opis and "M3" in o.opis):
+                D = C.ZL[5 if d > 5 else 3]["dk10642"] + 0.4
+                fazy.append((q, D, kier_zew))
+        w = _plyta(c.bryla, [(p, d) for p, d, o in otw], b.xlen, "X", fazy)
+        out = [Detal(c.nazwa, w, c.grupa, "al_plyta", "R3", f"płyta wózka Y {st} 150 × 150 (plaskie, DXF)")]
+        nos = c.nazwa
+        for p, d, o in otw:
+            q = (x_in, p[1], p[2])
+            if "silnik X" in o.opis and "M3" in o.opis:
+                pol = C.Polaczenie(3, P.GRUBOSC_PLYTY, "10642", "gwint", gwint=4.5)
+                self.Z.polaczenie(nos, c.grupa, pol, kier_zew, q, bom="N9")
+            elif "KFL08" in o.opis and "M5" in o.opis:
+                pol = C.Polaczenie(5, 4.5 + P.GRUBOSC_PLYTY, "4762", "nakretka", podkl_leb=True)
+                self.Z.polaczenie(nos, c.grupa, pol, kier_wew, (x_out + s * 4.5, p[1], p[2]), bom="N6")
+        # krańcówka Y na zewnętrznej ścianie, tylny dolny narożnik – rolka uderza w KP08 przy Y max (propozycja)
+        self._krancowka_y(s, by, x_out)
+        if s > 0:
+            self._krancowka_x(by)
+        return out
+
+    def _krancowka_y(self, s, by, x_out):
+        MB = self.MB
+        yk, zk = MB.KRANC_Y
+        t = MB.KRANC_Y_PODKL
+        xp = x_out + s * t                               # zewnętrzna ściana podkładki
+        # mikrołącznik: lokalne X → +Z (rolka na dole), Y → +Y (dźwignia do tyłu), Z → −X; na podkładce 3/16"
+        w = C.przestaw(C.mikrolacznik(), ((0, 0, 1), (0, 1, 0), (-1, 0, 0)),
+                       (xp + 6.4 if s > 0 else xp, by + yk, zk))
+        n = f"krancowka_Y_{'R' if s > 0 else 'L'}"
+        x0, x1 = sorted((x_out, xp))
+        pod = C.pudlo(x0, x1, by + yk, by + yk + 10.0, zk, zk + 20.0)
+        pod = pod.cut(C.ustaw(C.walec(5.75, -1, t + 2), "+X", (x0 - 1, by + self.P.BAZA_KOL_Y / 2, MB.Z_KOLO_DOL)))
+        for (dy, z) in MB.KRANC_Y_OTW:
+            pod = pod.cut(C.ustaw(C.walec(1.7, -1, t + 2), "+X", (x0 - 1, by + dy, z)))
+        self.krancowki.append((n, w, "brama", "krańcówka Y (bazowanie +Y, auto-squaring) – rolka najeżdża na czoło "
+                               "ucha tylnego KP08 0,5 mm za Y max"))
+        self.krancowki.append((n.replace("krancowka", "krancowka_podkladka"), pod, "brama",
+                               f"podkładka krańcówki Y: ścinek płyty Al 1/4\" ({t:.2f} mm) 10 × 20, wycięcie Ø11,5 na łeb kółka"))
+        for (dy, z) in MB.KRANC_Y_OTW:
+            pol = C.Polaczenie(3, 6.4 + t, "4762", "gwint", gwint=5.0)   # M3×16: 3,25 mm gwintu w płycie (>1 d)
+            self.Z.polaczenie(n, "brama", pol, "-X" if s > 0 else "+X", (xp + s * 6.4, by + dy, z), bom="E5")
+
+    def _krancowka_x(self, by):
+        MB, P = self.MB, self.P
+        x0 = MB.PY_X_IN                                         # wewnętrzna ściana prawej płyty
+        y_s = by + MB.SRUBA_X_DY
+        xk, zk = MB.KRANC_X                                     # początek korpusu (X), spód korpusu (Z)
+        # mikrołącznik: lokalne X → +X, Y → −Z (dźwignia w dół), Z → +Y; rolka trafia w półkę F kątownika nakrętki X
+        w = C.przestaw(C.mikrolacznik(), ((1, 0, 0), (0, 0, -1), (0, 1, 0)), (xk, y_s - 3.2, zk + 10.0))
+        pas = C.pudlo(xk, x0 - 3.18, y_s + 3.2, y_s + 6.4, zk, zk + 19.05)          # płaskownik 1/8" × 3/4" gięty
+        stopa = C.pudlo(x0 - 3.18, x0, y_s + 3.2, y_s + 19.2, zk, zk + 19.05)
+        wsp = pas.union(stopa)
+        for x in (xk + 5.15, xk + 14.65):
+            wsp = wsp.cut(C.ustaw(C.walec(1.6, -1, 6), "+Y", (x, y_s + 2, zk + 7.0)))
+        dy_w, zs_w = MB.KRANC_X_WSP
+        for z in zs_w:
+            wsp = wsp.cut(C.ustaw(C.walec(1.6, -1, 6), "+X", (x0 - 4.2, by + dy_w, z)))
+        self.krancowki.append(("krancowka_X", w, "brama", "krańcówka X (bazowanie +X) – rolka na półce F kątownika "
+                               "nakrętki X przy X ≈ +242"))
+        self.krancowki.append(("krancowka_X_wspornik", wsp, "brama", "wspornik krańcówki X: płaskownik Al 1/8\" × 3/4\" "
+                               "gięty 90° (pas + stopa na prawej płycie)"))
+        for x in (xk + 5.15, xk + 14.65):
+            pol = C.Polaczenie(3, 6.4 + 3.2, "4762", "nakretka")
+            self.Z.polaczenie("krancowka_X", "brama", pol, "+Y", (x, y_s - 3.2, zk + 7.0), bom="E5")
+        for z in zs_w:
+            pol = C.Polaczenie(3, 3.18 + P.GRUBOSC_PLYTY, "4762", "nakretka")
+            self.Z.polaczenie("krancowka_X", "brama", pol, "-X", (x0 + P.GRUBOSC_PLYTY, by + dy_w, z), bom="E5")
+
+    def kolo(self, c, b):
+        P, MB = self.P, self.MB
+        xc, yc, zc = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2, (b.zmin + b.zmax) / 2
+        k, loz = C.kolo_v()
+        if c.nazwa.startswith("kolo_Y"):
+            s = 1 if xc > 0 else -1
+            kier_osi = "+X"
+            x_out = s * (MB.PY_X_IN + P.GRUBOSC_PLYTY)
+            x_in = s * MB.PY_X_IN
+            p_leb, kier = (x_out, yc, zc), ("-X" if s > 0 else "+X")
+            gora = zc > P.Z_SZYNA[1]
+            nos, grupa = f"plyta_wozka_Y_{'R' if s > 0 else 'L'}", c.grupa
+            p_wew = (x_in, yc, zc)
+        else:
+            kier_osi = "+Y"
+            y_front = self.by + MB.PX_Y[0]
+            p_leb, kier = (xc, y_front, zc), "+Y"
+            gora = zc > MB.BELKA_ZC
+            nos, grupa = "plyta_wozka_X", c.grupa
+            p_wew = (xc, self.by + MB.PX_Y[1], zc)
+        # górne kółka: tulejka mimośrodowa – oś kółka przesunięta o 0,79 mm względem otworu Ø7,2 (ustawienie
+        # neutralne: mimośród wzdłuż szyny, docisk regulowany obrotem przy montażu)
+        e = (0.0, 0.79, 0.0) if c.nazwa.startswith("kolo_Y") else (0.79, 0.0, 0.0)
+        if not gora:
+            e = (0.0, 0.0, 0.0)
+        xc, yc, zc = xc + e[0], yc + e[1], zc + e[2]
+        p_leb = (p_leb[0] + e[0], p_leb[1] + e[1], p_leb[2] + e[2])
+        kolo = C.ustaw(k, kier_osi, (xc, yc, zc))
+        loz = C.ustaw(loz, kier_osi, (xc, yc, zc))
+        grub = P.GRUBOSC_PLYTY + P.DYSTANS_KOLA + 10.23
+        # kółka dolne wózka Y: łeb grzybkowy ISO 7380 (niski – pod krańcówką Y), pozostałe ISO 4762
+        leb = "7380" if (c.nazwa.startswith("kolo_Y") and not gora) else "4762"
+        pol = C.Polaczenie(5, grub, leb, "nakretka", podkl_leb=False)
+        self.Z.polaczenie(nos, grupa, pol, kier, p_leb, bom="N1")
+        # tulejka: dystansowa (dół) albo mimośrodowa (góra) – od wewnętrznej ściany płyty do kółka
+        tul = C.tulejka_mimosrodowa(P.DYSTANS_KOLA, P.GRUBOSC_PLYTY) if gora else C.tulejka_dystansowa(P.DYSTANS_KOLA)
+        if gora:
+            p_otw = p_wew                                   # oś otworu w płycie (czop tulejki)
+            os_e = "+Y" if c.nazwa.startswith("kolo_Y") else "+X"
+            tul_w = _ustaw_x(tul, kier, p_otw, os_e)
+        else:
+            tul_w = C.ustaw(tul, kier, p_wew)
+        self.Z.dodaj(f"tulejki_{nos}", grupa, "stal_nierdz", "N1", [tul_w],
+                     {"tulejka mimośrodowa 6 mm (N1)" if gora else "tulejka dystansowa 6 mm (N1)": 1})
+        return [Detal(c.nazwa, kolo, c.grupa, "pom_czarny", "N1", "kółko V Ø24,4 × 10,2 POM"),
+                Detal(c.nazwa + "_lozyska", loz, c.grupa, "stal_lozysk", "N1", "2 × łożysko 625-2RS")]
+
+    def nakretka_y(self, c, b):
+        P, MB = self.P, self.MB
+        xs, by = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2
+        s = 1 if xs > 0 else -1
+        x_out, x_in = s * (MB.PY_X_IN + P.GRUBOSC_PLYTY), s * MB.PY_X_IN
+        yB = by + MB.KNY_DY
+        z0, z1 = MB.KNY_Z
+        x0a, x1a = sorted((x_out, x_out + s * MB.KAT_T))
+        x0b, x1b = sorted((x_out, x_out + s * MB.KAT_A))
+        legA = C.pudlo(x0a, x1a, yB - MB.KAT_A, yB, z0, z1)
+        legB = C.pudlo(x0b, x1b, yB - MB.KAT_T, yB, z0, z1)
+        kat = legA.union(legB).cut(C.ustaw(C.walec(MB.NAKR_PRZELOT / 2, -1, 6), "+Y", (xs, yB - MB.KAT_T - 1, P.Z_SRUBA_Y)))
+        for (dy, z) in MB.KNY_OTW:
+            kat = kat.cut(C.ustaw(C.walec(2.75, -1, 6), "+X", (min(x_out, x_out + s * 3.18) - 1, by + dy, z)))
+        przyl = yB - MB.KAT_T
+        pts_m3 = [(xs + 8 * math.cos(math.radians(a)), P.Z_SRUBA_Y + 8 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]
+        for (x, z) in pts_m3:
+            kat = kat.cut(C.ustaw(C.walec(1.5, -1, 6), "+Y", (x, przyl - 1, z)))
+        n, sp = C.nakretka_antyluzowa()
+        nak = C.ustaw(n, "+Y", (xs, przyl, P.Z_SRUBA_Y), 0.0)
+        spr = C.ustaw(sp, "+Y", (xs, przyl, P.Z_SRUBA_Y))
+        nos = f"katownik_nakretki_Y_{s:+d}"
+        for (x, z) in pts_m3:
+            pol = C.Polaczenie(3, 3.5, "4762", "gwint", gwint=MB.KAT_T)
+            self.Z.polaczenie(nos, c.grupa, pol, "+Y", (x, przyl - 3.5, z), bom="N4")
+        for (dy, z) in MB.KNY_OTW:
+            pol = C.Polaczenie(5, P.GRUBOSC_PLYTY + MB.KAT_T, "10642", "nakretka")
+            self.Z.polaczenie(nos, c.grupa, pol, "+X" if s > 0 else "-X", (x_in, by + dy, z), bom="R6")
+        return [Detal(c.nazwa, nak, c.grupa, "pom_zloty", "N4", "nakrętka antyluzowa Tr8x8 POM (kołnierz Ø22, 2 nakrętki)"),
+                Detal(c.nazwa + "_sprezyna", spr, c.grupa, "stal_nierdz", "N4", "sprężyna kasująca luz"),
+                Detal(nos, kat, c.grupa, "al_katownik", "R4",
+                      "kątownik nakrętki Y 1,5\" × 40: półka A na płycie (2 × M5 stożkowe), półka B z kołnierzem")]
+
+    def sruba_x(self, c, b):
+        MB = self.MB
+        yc, zc = (b.ymin + b.ymax) / 2, (b.zmin + b.zmax) / 2
+        x0, x1 = MB.SRUBA_X_KONIEC
+        w = C.ustaw(C.walec(4.0, 0, x1 - x0), "+X", (x0, yc, zc))
+        out = [Detal(c.nazwa, w, c.grupa, "stal_nierdz", "N3", f"śruba trapezowa Tr8x8, {x1 - x0:.1f} mm "
+                     f"(lista cięcia przed modelem 1:1: 720 mm)")]
+        spr = C.ustaw(C.sprzeglo(), "-X", (MB.SPRZEGLO_X0 + MB.SPRZEGLO[1], yc, zc))
+        out.append(Detal("sprzeglo_X", spr, c.grupa, "al_silnik", "N7", "sprzęgło spiralne 5–8 – wewnątrz prawej płyty"))
+        kfl, wkl = C.kfl08()
+        xf = -(MB.PY_X_IN + self.P.GRUBOSC_PLYTY)
+        out.append(Detal("lozysko_KFL08", C.ustaw(kfl, "-X", (xf, yc, zc), 90.0), c.grupa, "znal", "N6",
+                         "KFL08 na zewnętrznej ścianie lewej płyty"))
+        out.append(Detal("lozysko_KFL08_wkladka", C.ustaw(wkl, "-X", (xf, yc, zc), 90.0), c.grupa, "stal_lozysk", "N6",
+                         "wkładka 608 z wkrętami"))
+        pier = C.ustaw(C.tuleja(8.0, 4.0, 0, 8.0), "+X", (-MB.PY_X_IN, yc, zc))
+        out.append(Detal("pierscien_ustalajacy_X", pier, c.grupa, "stal_ocynk", "N6", "pierścień ustalający Ø8 z wkrętem"))
+        return out
+
+    def pret(self, c, b):
+        MB, P = self.MB, self.P
+        yc, zc = (b.ymin + b.ymax) / 2, (b.zmin + b.zmax) / 2
+        L_pr = 2 * (MB.PY_X_IN + P.GRUBOSC_PLYTY) + 24
+        w = C.ustaw(C.walec(4.0, 0, L_pr), "+X", (-L_pr / 2, yc, zc))
+        br = []
+        for s in (-1, 1):
+            xo = s * (MB.PY_X_IN + P.GRUBOSC_PLYTY)
+            k = "+X" if s > 0 else "-X"
+            br.append(C.ustaw(C.podkladka(8), k, (xo, yc, zc)))
+            br.append(C.ustaw(C.nakretka(8), k, (xo + s * C.ZL[8]["hp"], yc, zc)))
+        return [Detal(c.nazwa, w, c.grupa, "stal_ocynk", "R8", f"pręt gwintowany M8 × {L_pr:.0f} (ściąga belkę)"),
+                Detal(c.nazwa + "_nakretki", C.zlacz(br), c.grupa, "stal_ocynk", "R8", "2 × podkładka + 2 × nakrętka M8",
+                      {"nakrętka M8 ISO 4032": 2, "podkładka M8 ISO 7089": 2})]
+
+    def silnik_x(self, c, b):
+        MB, P = self.MB, self.P
+        yc, zc = (b.ymin + b.ymax) / 2, (b.zmin + b.zmax) / 2
+        return self._silnik(c.nazwa, c.grupa, "-X", (MB.PY_X_IN + P.GRUBOSC_PLYTY, yc, zc))
+
+    # ---------------------------------------------------------- wózek X
+    def plyta_x(self, c, b):
+        P, MB = self.P, self.MB
+        cz = self.pr.plyty["plyta_wozka_X"]
+        y0 = b.ymin
+
+        def mapuj(u, v):
+            return (b.xmin + u, y0, b.zmin + v)
+        otw = _otwory_uv(cz, mapuj)
+        fazy = []
+        for p, d, o in otw:
+            if "jarzma" in o.opis:
+                fazy.append(((p[0], y0, p[2]), C.ZL[4]["dk10642"] + 0.4, "+Y"))
+        w = _plyta(c.bryla, [(p, d) for p, d, o in otw], b.ylen, "Y", fazy)
+        nos = "plyta_wozka_X"
+        tx = (b.xmin + b.xmax) / 2
+        for p, d, o in otw:
+            if "stół Z" in o.opis:
+                pol = C.Polaczenie(5, P.GRUBOSC_PLYTY, "4762", "gwint", gwint=8.0)
+                self.Z.polaczenie(nos, c.grupa, pol, "-Y", (p[0], b.ymax, p[2]), bom="N10")
+            elif "jarzma" in o.opis:
+                pol = C.Polaczenie(4, P.GRUBOSC_PLYTY + 3.2, "10642", "nakretka")
+                self.Z.polaczenie(nos, c.grupa, pol, "+Y", (p[0], y0, p[2]), bom="R6")
+        out = [Detal(c.nazwa, w, c.grupa, "al_plyta", "R3", "płyta wózka X 150 × 150 (plaskie, DXF)")]
+        self._krancowka_z_dane = (tx, b)
+        return out
+
+    def _geom_jarzma(self, tx):
+        MB, P = self.MB, self.P
+        zj = self.pr.zj
+        yn = self.by + MB.JARZMO_YN
+        yp = self.by + MB.PX_Y[1]
+        return zj, zj + P.GRUBOSC_PLYTY, yn, yp
+
+    def _sruby_jarzma(self, tx):
+        """(x, y) śrub M4 pionowych k1/k2 i z śrub poziomych k2 → płytka pionowa. k1: y = płyta X + 12 (nakrętka
+        pod płytką mija rurę), k2: y = płytka pionowa − 22."""
+        MB = self.MB
+        K = self.M if hasattr(self.M, "JARZMO_K1_DY") and self.M is not MB else MB
+        zj, zt, yn, yp = self._geom_jarzma(tx)
+        ka, kb = MB.KAT_JARZMA
+        y1, y2 = yp + K.JARZMO_K1_DY, yn - K.JARZMO_K2_DY
+        zk2 = zt + 3.2 + (kb - 3.2) / 2 if self.pr.jarzmo_k2_nad else zj - 3.2 - (kb - 3.2) / 2
+        return [(tx + dx, y1) for dx in (-7.0, 7.0)], [(tx + dx, y2) for dx in (-7.0, 7.0)], zk2
+
+    def jarzmo(self, c, b):
+        MB, P = self.MB, self.P
+        tx = (b.xmin + b.xmax) / 2
+        zj, zt, yn, yp = self._geom_jarzma(tx)
+        ka = MB.KAT_JARZMA[0]
+        otw = []
+        k1, k2, zk2 = self._sruby_jarzma(tx)
+        # M4 kątowników w płytce poziomej (pionowo)
+        for (x, y) in k1 + k2:
+            otw.append(((x, y, zj - 1), 4.5))
+        w = _plyta(c.bryla, otw, 20, "Z")
+        # M4 kątownika k2 w płytce pionowej (wzdłuż Y)
+        for (x, _) in k2:
+            w = w.cut(C.ustaw(C.walec(2.25, -1, 10), "+Y", (x, yn - 1, zk2)))
+            pol = C.Polaczenie(4, 3.2 + P.GRUBOSC_PLYTY, "7380", "nakretka")
+            self.Z.polaczenie("jarzmo_X", "wozek_x", pol, "+Y", (x, yn - 3.2, zk2))
+        for (x, y) in k1:
+            pol = C.Polaczenie(4, P.GRUBOSC_PLYTY + 3.2, "7380", "nakretka")
+            self.Z.polaczenie("jarzmo_X", "wozek_x", pol, "-Z", (x, y, zt + 3.2))
+        for (x, y) in k2:
+            pol = C.Polaczenie(4, P.GRUBOSC_PLYTY + 3.2, "7380", "nakretka")
+            if self.pr.jarzmo_k2_nad:
+                self.Z.polaczenie("jarzmo_X", "wozek_x", pol, "-Z", (x, y, zt + 3.2))
+            else:
+                self.Z.polaczenie("jarzmo_X", "wozek_x", pol, "+Z", (x, y, zj - 3.2))
+        # M5 kątownika nakrętki X w płytce pionowej (wzdłuż Y)
+        for (dx, z) in MB.KNX_OTW:
+            w = w.cut(C.ustaw(C.walec(2.75, -1, 10), "+Y", (tx + dx, yn - 1, z)))
+        return [Detal(c.nazwa, w, c.grupa, "al_plyta", "R3", "jarzmo nakrętki X: płytka pozioma nad rurą/torem i pionowa za "
+                      "nakrętką, Al 1/4\"")]
+
+    def katowniki_jarzma(self, c, b):
+        MB, P = self.MB, self.P
+        tx = (b.xmin + b.xmax) / 2
+        zj, zt, yn, yp = self._geom_jarzma(tx)
+        k1, k2, zk2 = self._sruby_jarzma(tx)
+        w = c.bryla
+        for (x, y) in k1 + k2:
+            w = w.cut(C.walec(2.25, zj - 10, zt + 10).translate((x, y, 0)))
+        for (x, _) in k2:                                   # pionowa półka k2 → płytka pionowa jarzma
+            w = w.cut(C.ustaw(C.walec(2.25, -1, 6), "+Y", (x, yn - 5, zk2)))
+        # pionowa półka k1 → płyta wózka X (otwory „kątownik jarzma” z plaskie; śruby w plyta_x)
+        for o in self.pr.plyty["plyta_wozka_X"].otwory:
+            if "jarzma" in o.opis:
+                x = tx - self.pr.plyty["plyta_wozka_X"].w / 2 + o.x
+                z = MB.PX_Z[0] + o.y
+                w = w.cut(C.ustaw(C.walec(2.25, -1, 8), "+Y", (x, yp - 2, z)))
+        return [Detal(c.nazwa, w, c.grupa, "al_katownik", "R4", "kątowniki jarzma 1,5\" × 1\" (odcinki 30 mm): k1 – płyta X ↔ "
+                      "płytka pozioma, k2 – płytka pozioma ↔ płytka pionowa")]
+
+    def nakretka_x(self, c, b):
+        MB, P = self.MB, self.P
+        tx = (b.xmin + b.xmax) / 2
+        ys, zs = self.by + MB.SRUBA_X_DY, MB.BELKA_ZC
+        zj, zt, yn, yp = self._geom_jarzma(tx)
+        z0, z1 = MB.KNX_Z
+        legP = C.pudlo(tx - 15, tx + 15, yn - MB.KAT_T, yn, z0, z1)
+        legF = C.pudlo(tx + 15 - MB.KAT_T, tx + 15, yn - MB.KNX_F, yn, z0, z1)
+        kat = legP.union(legF).cut(C.ustaw(C.walec(MB.NAKR_PRZELOT / 2, -1, 6), "+X", (tx + 15 - MB.KAT_T - 1, ys, zs)))
+        for (dx, z) in MB.KNX_OTW:
+            kat = kat.cut(C.ustaw(C.walec(2.75, -1, 6), "+Y", (tx + dx, yn - MB.KAT_T - 1, z)))
+        # kołnierz na ZEWNĘTRZNEJ (+X) stronie półki F (od wewnątrz wchodził 2,2 mm w półkę P), korpus przez otwór Ø13,5
+        przyl = tx + 15
+        m3 = [(ys + 8 * math.cos(math.radians(a)), zs + 8 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]
+        for (y, z) in m3:
+            kat = kat.cut(C.ustaw(C.walec(1.5, -1, 6), "+X", (przyl - MB.KAT_T - 1, y, z)))
+        n, sp = C.nakretka_antyluzowa()
+        nak = C.ustaw(n, "-X", (przyl, ys, zs), 0.0)
+        spr = C.ustaw(sp, "-X", (przyl, ys, zs))
+        nos = "katownik_nakretki_X"
+        for (y, z) in m3:
+            pol = C.Polaczenie(3, 3.5, "4762", "gwint", gwint=MB.KAT_T)
+            self.Z.polaczenie(nos, c.grupa, pol, "-X", (przyl + 3.5, y, z), bom="N4")
+        for (dx, z) in MB.KNX_OTW:
+            pol = C.Polaczenie(5, MB.KAT_T + P.GRUBOSC_PLYTY, "7380", "nakretka")
+            self.Z.polaczenie(nos, c.grupa, pol, "+Y", (tx + dx, yn - MB.KAT_T, z), bom="R6")
+        return [Detal(c.nazwa, nak, c.grupa, "pom_zloty", "N4", "nakrętka antyluzowa Tr8x8 POM"),
+                Detal(c.nazwa + "_sprezyna", spr, c.grupa, "stal_nierdz", "N4", "sprężyna kasująca luz"),
+                Detal(nos, kat, c.grupa, "al_katownik", "R4", "kątownik nakrętki X 1,5\" × 36, półka F przycięta do "
+                      "24 mm: półka P na płytce pionowej jarzma (2 × M5), półka F z kołnierzem (gwinty M3)")]
+
+    def stol_z(self, c, b):
+        MB = self.MB
+        tx = (b.xmin + b.xmax) / 2
+        yb = b.ymax                         # przylga do płyty X
+        zs0, zs1 = b.zmin, b.zmax
+        podst = C.pudlo(tx - 30, tx + 30, yb - 8, yb, zs0, zs1)
+        px = self.pr.plyty["plyta_wozka_X"]
+        for o in px.otwory:
+            if "stół Z" in o.opis:
+                podst = podst.cut(C.ustaw(C.walec(2.5, -1, 10), "-Y", (tx - px.w / 2 + o.x, yb + 1, MB.PX_Z[0] + o.y)))
+        bloki = C.pudlo(tx - 30, tx + 30, yb - 32, yb - 8, zs0, zs0 + 18).union(
+            C.pudlo(tx - 30, tx + 30, yb - 32, yb - 8, zs1 - 18, zs1))
+        # gwinty M3 krańcówki Z w boku górnego bloku (położenie z Z_BAZA – patrz _dodatki)
+        z_t = MB.Z_BAZA + MB.WYSIEG_FREZU + MB.Z_NAKRETKA + 120.0 + 3.5
+        for xl in (5.15, 14.65):
+            bloki = bloki.cut(C.ustaw(C.walec(1.5, -1, 8), "-X", (tx + 31, self.by + MB.ZSLIDE_Y[0] + 12.0, z_t + xl)))
+        prety = C.zlacz([C.walec(6.0, zs0 + 18, zs1 - 18).translate((tx + dx, yb - 20, 0)) for dx in (-20, 20)])
+        sruba = C.walec(8.0, zs0 + 10, zs1 - 4).translate((tx, yb - 20, 0))
+        return [Detal(c.nazwa, podst.union(bloki), c.grupa, "al_plyta", "N10", "stół Z SFU1605 skok 100 – korpus Al "
+                      "(płyta tylna, bloki łożysk)"),
+                Detal(c.nazwa + "_prowadnice", prety, c.grupa, "stal_lozysk", "N10", "2 wałki prowadzące Ø12 h6"),
+                Detal(c.nazwa + "_sruba_kulowa", sruba, c.grupa, "stal_nierdz", "N10", "śruba kulowa SFU1605")]
+
+    def silnik_z(self, c, b):
+        tx, yc = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2
+        return self._silnik(c.nazwa, c.grupa, "-Z", (tx, yc, b.zmin), 90.0)
+
+    # ---------------------------------------------------------- oś Z
+    def uchwyt(self, c, b):
+        MB = self.MB
+        tx, ty = self.tx, self.ty
+        z0, z1 = b.zmin, b.zmax
+        y_sl = b.ymax                                   # przód wózka stołu Z
+        y_tyl_pierscienia = ty + MB.UCHWYT_D / 2        # przylga obejmy do płytki dystansowej
+        pier = C.tuleja(39.5, MB.UCHWYT_D / 2, z0, z1).translate((tx, ty, 0))
+        pier = pier.cut(C.pudlo(tx - 50, tx + 50, y_tyl_pierscienia, ty + 60, z0 - 1, z1 + 1))
+        kol = C.pudlo(tx - 45, tx + 45, y_tyl_pierscienia - 6, y_tyl_pierscienia, z0, z1)
+        kol = kol.cut(C.walec(MB.UCHWYT_D / 2, z0 - 1, z1 + 1).translate((tx, ty, 0)))
+        ucho = C.pudlo(tx - 12, tx + 12, ty - 39.5 - 12, ty - 35, z0 + 8, z1 - 8).cut(
+            C.pudlo(tx - 1, tx + 1, ty - 60, ty - 30, z0 - 1, z1 + 1))
+        obejma = pier.union(kol).union(ucho).cut(C.pudlo(tx - 1, tx + 1, ty - 60, ty - 30, z0 - 1, z1 + 1))
+        dyst = C.pudlo(tx - 45, tx + 45, y_tyl_pierscienia, y_sl, z0 - 10, z1 + 10)
+        sr_kol = [(tx + dx, z0 + dz) for dx in (-40, 40) for dz in (10, 30)]
+        sr_dys = [(tx + dx, z) for dx in (-20, 20) for z in (z0 - 5, z1 + 5)]
+        for (x, z) in sr_kol:
+            obejma = obejma.cut(C.ustaw(C.walec(2.75, -1, 10), "+Y", (x, y_tyl_pierscienia - 8, z)))
+            dyst = dyst.cut(C.ustaw(C.walec(2.75, -1, 30), "+Y", (x, y_tyl_pierscienia - 1, z)))
+        stozek = C.obrot([(0, -0.01), (C.ZL[5]["dk10642"] / 2 + 0.21, -0.01), (0, C.ZL[5]["dk10642"] / 2 + 0.2)])
+        for (x, z) in sr_dys:
+            dyst = dyst.cut(C.ustaw(C.walec(2.75, -1, 30), "+Y", (x, y_tyl_pierscienia - 1, z)))
+            dyst = dyst.cut(C.ustaw(stozek, "+Y", (x, y_tyl_pierscienia, z)))
+        obejma = obejma.cut(C.ustaw(C.walec(2.75, -1, 30), "+X", (tx - 13, ty - 39.5 - 6, (z0 + z1) / 2)))
+        out = [Detal(c.nazwa, obejma, c.grupa, "al_odlew", "W2", "obejma 65 mm z kołnierzem i uchem zaciskowym"),
+               Detal(c.nazwa + "_dystans", dyst, c.grupa, "al_plyta", "R3", "płytka dystansowa 15 mm (2 × 1/4\" + "
+                     "podkładki albo blok 15 mm) – osłona Ø90 mija korpus stołu Z")]
+        nos = "uchwyt_65"
+        for (x, z) in sr_kol:
+            pol = C.Polaczenie(5, 6.0 + (y_sl - y_tyl_pierscienia), "4762", "nakretka", podkl_leb=True)
+            self.Z.polaczenie(nos, c.grupa, pol, "+Y", (x, y_tyl_pierscienia - 6, z), bom="W2")
+        for (x, z) in sr_dys:
+            pol = C.Polaczenie(5, (y_sl - y_tyl_pierscienia), "10642", "gwint", gwint=8.0)
+            self.Z.polaczenie(nos, c.grupa, pol, "+Y", (x, y_tyl_pierscienia, z), bom="N10")
+        pol = C.Polaczenie(5, 24.0, "4762", "nakretka", podkl_leb=True)
+        self.Z.polaczenie(nos, c.grupa, pol, "+X", (tx - 12, ty - 39.5 - 6, (z0 + z1) / 2), bom="W2")
+        # wózek stołu Z (porusza się z frezarką)
+        wz = C.pudlo(tx - 30, tx + 30, y_sl, y_sl + 8, z0 - 20, z1 + 20)
+        for (x, z) in sr_dys:
+            wz = wz.cut(C.ustaw(C.walec(2.5, -1, 10), "+Y", (x, y_sl - 1, z)))
+        lozy = C.zlacz([C.tuleja(10.5, 6.0, z0 - 15, z1 + 15).translate((tx + dx, y_sl + 20 + 0, 0)) for dx in (-20, 20)]
+                       + [C.walec(14.0, (z0 + z1) / 2 - 12, (z0 + z1) / 2 + 12).cut(C.walec(8.0, z0 - 30, z1 + 30))
+                          .translate((tx, y_sl + 20, 0))])
+        zderzak = C.pudlo(tx + 30, tx + 36.4, y_sl, y_sl + 4, z1 + 14, z1 + 20)     # trafia tylko w rolkę krańcówki Z
+        out += [Detal("stol_Z_SFU1605_wozek", wz.union(zderzak), c.grupa, "al_plyta", "N10",
+                      "wózek stołu Z z zderzakiem krańcówki Z 6,4 × 4 × 6 "
+                      "(faza 45° od góry – najazd na rolkę; propozycja)"),
+                Detal("stol_Z_SFU1605_lozyska", lozy, c.grupa, "stal_lozysk", "N10", "łożyska liniowe i nakrętka kulowa")]
+        return out
+
+    def frezarka(self, c, b):
+        tx, ty = self.tx, self.ty
+        z0, z1 = b.zmin, b.zmax
+        r = (b.xmax - b.xmin) / 2
+        korpus = C.obrot([(0, z0), (r - 1.0, z0), (r, z0 + 1.0), (r, z0 + 150), (0, z0 + 150)])
+        for k in range(12):
+            a = math.radians(30 * k)
+            korpus = korpus.cut(C.pudlo(-1.2, 1.2, r - 1.5, r + 1, z0 + 110, z0 + 145)
+                                .rotate((0, 0, 0), (0, 0, 1), 30 * k))
+        pokr = C.obrot([(0, z0 + 150), (r, z0 + 150), (r, z0 + 185), (r - 6, z0 + 196), (0, z0 + 198)])
+        pokr = pokr.union(C.walec(9.0, z0 + 196, z0 + 200))
+        wyl = C.pudlo(-6, 6, -r - 4, -r + 1, z0 + 120, z0 + 140)
+        kabel = C.walec(5.5, z0 + 170, z0 + 182).rotate((0, 0, 0), (1, 0, 0), 0).translate((0, -r + 8, 0))
+        return [Detal(c.nazwa, korpus.translate((tx, ty, 0)), c.grupa, "frezarka_al", "W1",
+                      "frezarka 1,25 KM – korpus Ø65 (w obejmie), kształt przybliżony"),
+                Detal(c.nazwa + "_pokrywa", pokr.union(wyl).union(kabel).translate((tx, ty, 0)), c.grupa, "frezarka_tw", "W1",
+                      "pokrywa z pokrętłem obrotów, włącznik, wyjście przewodu")]
+
+    def tulejka(self, c, b):
+        tx, ty = self.tx, self.ty
+        w = C.szesciokat(22.0, b.zmin, b.zmin + 12).union(C.walec(9.0, b.zmin + 12, b.zmax)).translate((tx, ty, 0))
+        w = w.cut(C.walec(3.0, b.zmin - 1, b.zmin + 13).translate((tx, ty, 0)))
+        return [Detal(c.nazwa, w, c.grupa, "stal_ocynk", "W1", "nakrętka tulejki zaciskowej 1/4\" (6,35) – tulejka 6 mm")]
+
+    def frez(self, c, b):
+        tx, ty = self.tx, self.ty
+        w = C.walec(3.0, b.zmin + 6, b.zmax).union(C.obrot([(0, b.zmin), (2.6, b.zmin + 0.8), (3.2, b.zmin + 6),
+                                                         (0, b.zmin + 6)])).translate((tx, ty, 0))
+        return [Detal(c.nazwa, w, c.grupa, "diament", "W3", "frez diamentowy lutowany, trzpień 6 mm")]
+
+    def oslona(self, c, b):
+        MB = self.MB
+        tx, ty = self.tx, self.ty
+        z0, z1 = b.zmin, b.zmax
+        R = MB.OSLONA_R
+        zs = min(z0 + 15.0, z1 - 1)
+        oslona = C.tuleja(R, R - 3, zs, z1).union(C.tuleja(R, MB.UCHWYT_D / 2 + 0.5, z1 - 3, z1)).translate((tx, ty, 0))
+        szcz = C.tuleja(R - 0.5, R - 2.5, z0, zs).translate((tx, ty, 0))
+        return [Detal(c.nazwa, oslona, c.grupa, "pc_oslona", "W4", "osłona odciągu 65 mm"),
+                Detal(c.nazwa + "_szczotka", szcz, c.grupa, "szczotka", "W4", "szczotka 15 mm")]
+
+    def krociec(self, c, b):
+        """Króciec Ø32: krótki odcinek z osłony (pod obejmą), kolano na zewnątrz, pion. Prosty pion z modelu uproszczonego
+        przecinał pierścień obejmy o 1,6 mm (para krociec–uchwyt była tam dozwolona – model 1:1 to wykrył)."""
+        tx, ty = self.tx, self.ty
+        xc, yc = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2
+        dx, dy = xc - tx, yc - ty
+        d = math.hypot(dx, dy)
+        ux, uy = dx / d, dy / d
+        d2 = 39.5 + 16.0 + 6.5                       # oś pionu: pierścień obejmy R39,5 + rura R16 + 6,5 luzu
+        z0, z1 = b.zmin, b.zmax
+        z_ob = self._z_obejmy - 15.0                 # koniec kolana 15 mm pod obejmą
+        pts = [(xc, yc, z0), (xc, yc, z_ob - 25.0), (tx + ux * d2, ty + uy * d2, z_ob), (tx + ux * d2, ty + uy * d2, z1)]
+        w = C.rura_lamana(pts, 16.0, 14.0)
+        return [Detal(c.nazwa, w, c.grupa, "pvc", "W4", "króciec odciągu Ø32 z kolanem (wąż 1¼\") – omija obejmę")]
+
+    def sonda_cz(self, c, b):
+        mat = {"sonda_trzpien": "stal_nierdz", "sonda_stopka": "stal_ocynk"}.get(c.nazwa, "al_plyta")
+        bom = {"sonda_trzpien": "S1"}.get(c.nazwa, "S1–S5")
+        return [Detal(c.nazwa, c.bryla, c.grupa, mat, bom, "sonda (bryła z modelu: rysunki wspornik_sondy, ramie_sondy)")]
+
+    def gx16(self, c, b):
+        xc, zc = (b.xmin + b.xmax) / 2, (b.zmin + b.zmax) / 2
+        w = C.ustaw(C.walec(8.0, 0, 18).union(C.szesciokat(19, 18, 21)), "+Y", (xc, b.ymin, zc))
+        return [Detal(c.nazwa, w, c.grupa, "stal_nierdz", "E8", "gniazdo GX16-4 (krążek / sonda / wtyk pracy)")]
+
+    def material(self, c, b):
+        return [Detal(c.nazwa, c.bryla, c.grupa, "drewno", "", "materiał")]
+
+    def krazek(self, c, b):
+        return [Detal(c.nazwa, c.bryla, c.grupa, "stal_nierdz", "", "krążek NC")]
+
+    # ---------------------------------------------------------- dodatki (krańcówka Z)
+    def _dodatki(self):
+        out = []
+        for (n, w, g, opis) in getattr(self, "krancowki", []):
+            pom = "wspornik" in n or "podkladka" in n
+            out.append(Detal(n, w, g, "al_katownik" if pom else "pcb_ziel", "R4" if pom else "E5",
+                             opis, {} if pom else {"krańcówka mechaniczna (E5)": 1}, "krańcówki"))
+        self.krancowki = []
+        if getattr(self, "_krancowka_z_dane", None) and self.tz is not None:
+            tx, bpx = self._krancowka_z_dane
+            MB = self.MB
+            y_sl = self.by + MB.ZSLIDE_Y[0]
+            z_zd = MB.Z_BAZA + MB.WYSIEG_FREZU + MB.Z_NAKRETKA + 100.0 + 20.0     # góra zderzaka przy tz = Z_BAZA
+            z_t = z_zd + 3.5                   # spód korpusu: rolka (lokalnie x −3,5..1,5) tuż nad zderzakiem
+            off = (tx + 30.0, y_sl + 15.0, z_t)
+            # lokalne X → +Z, Y → −Y (dźwignia do przodu), Z → +X; korpus na boku górnego bloku stołu (X = tx + 30)
+            w = C.przestaw(C.mikrolacznik(), ((0, 0, 1), (0, -1, 0), (1, 0, 0)), off)
+            for xl in (5.15, 14.65):
+                pol = C.Polaczenie(3, 6.4, "4762", "gwint", gwint=6.0, L=12)
+                self.Z.polaczenie("krancowka_Z", "wozek_x", pol, "-X", (tx + 36.4, y_sl + 12.0, z_t + xl), bom="E5")
+            self._otwory_krancowki_z = [(tx + 30.0, y_sl + 12.0, z_t + xl) for xl in (5.15, 14.65)]
+            out.append(Detal("krancowka_Z", w, "wozek_x", "pcb_ziel", "E5", "krańcówka Z (bazowanie +Z) – rolka na "
+                             "występie wózka stołu Z", {"krańcówka mechaniczna (E5)": 1}, "krańcówki"))
+            self._krancowka_z_dane = None
+        return out
+
+    # ---------------------------------------------------------- skrzynka sterownika (propozycja)
+    def skrzynka(self):
+        S = SKRZYNKA
+        x0, y0 = S["x0"], S["y0"]
+        X, Y, Z = S["wym"]
+        t = 2.5
+        korp = C.pudlo(x0, x0 + X, y0, y0 + Y, 0, Z - 5).cut(C.pudlo(x0 + t, x0 + X - t, y0 + t, y0 + Y - t, t, Z))
+        pok = C.pudlo(x0, x0 + X, y0, y0 + Y, Z - 5, Z).cut(C.pudlo(x0 + t, x0 + X - t, y0 + t, y0 + Y - t, Z - 6, Z - t))
+        pok = pok.cut(C.walec(11.25, Z - 6, Z + 1).translate(S["estop"] + (0,)))
+        for (yg, _) in S["dlawnice"]:
+            korp = korp.cut(C.ustaw(C.walec(6.25, -1, 5), "+X", (x0 - 1, yg, S["z_dlawnic"])))
+        out = [Detal("skrzynka_korpus", korp, "rama", "abs_skrzynka", "E7", f"puszka ABS {X:.0f} × {Y:.0f} × {Z:.0f}"),
+               Detal("skrzynka_pokrywa", pok, "rama", "abs_skrzynka", "E7", "pokrywa z otworem Ø22,5 na E-stop")]
+        px, py = S["zasilacz"]
+        out.append(Detal("skrzynka_zasilacz_LRS-150-24", C.pudlo(px, px + 159, py, py + 97, t, t + 30), "rama", "stal_perf",
+                         "E2", "Mean Well LRS-150-24 (159 × 97 × 30), 24 V 6,5 A"))
+        sx, sy = S["skr"]
+        plyt = C.pudlo(sx, sx + 85, sy, sy + 56, t + 8, t + 9.6)
+        elem = C.zlacz([C.pudlo(sx + 6 + 19 * i, sx + 20 + 19 * i, sy + 8, sy + 28, t + 9.6, t + 21) for i in range(4)]
+                       + [C.walec(2.5, t, t + 8).translate((sx + dx, sy + dy, 0)) for dx in (4, 81) for dy in (4, 52)])
+        out.append(Detal("skrzynka_SKR_Pico", plyt, "rama", "pcb", "E1", "BTT SKR Pico 85 × 56 (grblHAL), 4 × TMC2209"))
+        out.append(Detal("skrzynka_SKR_Pico_elementy", elem, "rama", "al_silnik", "E1", "radiatory sterowników, tuleje"))
+        lx, ly = S["listwa"]
+        out.append(Detal("skrzynka_listwa_zaciskowa", C.zlacz([C.pudlo(lx + 8.5 * i, lx + 8.5 * i + 8, ly, ly + 30, t,
+                                                                         t + 18) for i in range(10)]),
+                         "rama", "tw_biale", "E7", "złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik)"))
+        fx, fy = S["bezpiecznik"]
+        out.append(Detal("skrzynka_bezpiecznik", C.ustaw(C.walec(6, 0, 30), "+X", (fx, fy, t + 8)), "rama", "tw_czarne",
+                         "E7", "gniazdo bezpiecznika 5×20 (T 2 A) na przewodzie sieciowym zasilacza"))
+        ex, ey = S["estop"]
+        out.append(Detal("skrzynka_E-stop", C.walec(20, Z, Z + 18).union(C.walec(14, Z - 38, Z)).translate((ex, ey, 0)),
+                         "rama", "czerwony", "E4", "wyłącznik awaryjny grzybkowy NC, 2 styki NC (styk 1 → GPIO29, "
+                         "styk 2 → łańcuch zasilania frezarki)"))
+        out.append(Detal("skrzynka_E-stop_tabliczka", C.tuleja(30, 11.5, Z, Z + 1.5).translate((ex, ey, 0)), "rama", "zolty",
+                         "E4", "tabliczka E-stop"))
+        dl = []
+        for (yg, _) in S["dlawnice"]:
+            dl.append(C.ustaw(C.dlawnica_pg7(), "-X", (x0, yg, S["z_dlawnic"])))
+        out.append(Detal("skrzynka_dlawnice", C.zlacz(dl), "rama", "tw_czarne", "E7",
+                         f"{len(S['dlawnice'])} × dławnica PG7", {"dławnica PG7 (E7)": len(S["dlawnice"])}))
+        rx, ry, rz = S["przekaznik"]
+        prz = C.pudlo(rx, rx + 140, ry, ry + 75, 0, rz)
+        for i in range(4):
+            prz = prz.union(C.pudlo(rx + 10 + 32 * i, rx + 36 + 32 * i, ry + 20, ry + 55, rz, rz + 2))
+        out.append(Detal("przekaznik_IoT", prz, "rama", "tw_czarne", "E3", "IoT Power Relay (~140 × 75 × 55, wymiar "
+                         "przybliżony): wejście 3–48 V DC, gniazda: normally OFF – frezarka, always ON – odkurzacz"))
+        return out
+
+
+# ------------------------------------------------------------------ skrzynka i przewody (propozycja, układ ramy)
+SKRZYNKA = dict(x0=450.0, y0=-640.0, wym=(250.0, 180.0, 110.0), z_dlawnic=80.0,
+                dlawnice=[(-628.0 + 21 * i, n) for i, n in enumerate(
+                    ["silnik Y L", "silnik Y R", "pętla bramy (X, Z, krańcówki, sonda)", "krańcówka Y L",
+                     "krańcówka Y R", "rezerwa", "rezerwa", "24 V do przekaźnika"])],
+                zasilacz=(462.0, -632.0), skr=(462.0, -525.0), listwa=(560.0, -520.0), bezpiecznik=(640.0, -620.0),
+                estop=(660.0, -500.0), przekaznik=(460.0, -430.0, 55.0))
+
+
+def trasy_przewodow(det: list, D: Detalizator, polozenia_skrajne=None):
+    """Trasy przewodów w położeniu odniesienia. Zwraca listę dict(nazwa, mat, r, punkty, od, do, bom, uwagi, dl_m)."""
+    M, P = D.MB, D.P
+    S = SKRZYNKA
+    bb = {d.nazwa: _bb(d.bryla) for d in det}
+
+    def srodek(n):
+        b = bb[n]
+        return ((b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2, (b.zmin + b.zmax) / 2)
+    by, tx, ty = D.by, D.tx, D.ty
+    gl = {n: (S["x0"] - 16, y, S["z_dlawnic"]) for (y, n) in S["dlawnice"]}
+    T = []
+    # punkt wejścia pętli na bramę: górny tylny narożnik prawej płyty wózka Y (zewn.)
+    xo = M.PY_X_IN + P.GRUBOSC_PLYTY
+    pb = (xo + 6, by + 60, M.PY_Z[1] - 6)
+    # punkt pętli wózka X: nad prawą płytą → nad silnikiem Z
+    pz = srodek("silnik_Z")
+    pz_top = (pz[0], pz[1], bb["silnik_Z"].zmax + 10)
+
+    def pętla_bramy(p_box):
+        return C.luk(p_box, pb, 220.0, 14)
+
+    def pętla_x(p_start):
+        return C.luk(p_start, pz_top, 120.0, 14)
+    p_brama_box = (S["x0"] - 30, gl["pętla bramy (X, Z, krańcówki, sonda)"][1], S["z_dlawnic"])
+    A = [gl["pętla bramy (X, Z, krańcówki, sonda)"], p_brama_box] + pętla_bramy(p_brama_box)[1:]
+    pR = (M.PY_X_IN - 4, by + 60, M.PY_Z[1] - 4)            # wewnątrz prawej płyty (przejście przez otwór/krawędź)
+    B = [pb, (pb[0], pb[1], pb[2] + 30), (M.PY_X_IN - 10, by + 40, pb[2] + 30)] + pętla_x((M.PY_X_IN - 10, by + 40,
+                                                                                         pb[2] + 30))[1:]
+
+    def silnik(n):
+        return srodek(n + "_zlacze")
+    # silniki Y – po posadzce przed ramą do skrzynki
+    for st in ("L", "R"):
+        z = silnik(f"silnik_Y_{st}")
+        g = gl[f"silnik Y {st}"]
+        if st == "R":
+            pts = [z, (z[0] + 12, z[1], z[2]), (z[0] + 20, z[1] - 40, 8), (g[0] - 20, z[1] - 40, 8), (g[0] - 20, g[1], g[2]), g]
+        else:
+            pts = [z, (z[0] - 12, z[1], z[2]), (z[0] - 20, z[1] - 40, 8), (g[0] - 20, z[1] - 40, 8),
+                   (g[0] - 20, g[1], g[2]), g]
+        T.append(dict(nazwa=f"przewod_silnik_Y_{st}", mat="przewod_silnik", r=2.6, punkty=pts, od=f"silnik Y {st}",
+                      do=f"SKR Pico – sterownik {'Y' if st == 'L' else 'E (Y2)'}", bom="E6", trasa="po posadzce przed "
+                      "ramą (osłona przejazdowa / taśma), dławnica"))
+    # krańcówki Y: z płyty wózka Y po wewnętrznej ścianie płyty → pod rurą → do pętli bramy (L) / wprost (R)
+    for st, s in (("L", -1), ("R", 1)):
+        k = srodek(f"krancowka_Y_{st}")
+        xo_s = s * (M.PY_X_IN + P.GRUBOSC_PLYTY)
+        if st == "R":
+            pts = [k, (k[0] + 6, k[1], k[2] + 20), (xo_s + 6, by + 60, M.PY_Z[1] - 6)]
+        else:
+            pts = [k, (k[0] - 6, k[1], k[2] + 20), (xo_s - 6, by + 60, M.PY_Z[1] - 6),
+                   (-M.PY_X_IN + 4, by + 16, M.PY_Z[1] - 6), (-M.PY_X_IN + 4, by + 16, P.Z_BELKA[0] - 3),
+                   (M.PY_X_IN - 4, by + 16, P.Z_BELKA[0] - 3), (M.PY_X_IN - 4, by + 60, M.PY_Z[1] - 4), pb]
+        T.append(dict(nazwa=f"przewod_krancowka_Y_{st}", mat="przewod_sygnal", r=2.6, punkty=pts + A[::-1][1:],
+                      od=f"krańcówka Y {st}", do="SKR Pico " + ("Y-STOP" if st == "L" else "E0-STOP (Y2)"), bom="E6",
+                      trasa=("pod rurą belki (opaski), " if st == "L" else "") + "pętla bramy, dławnica"))
+    # silnik X: złącze u góry → pętla bramy
+    zx = silnik("silnik_X")
+    T.append(dict(nazwa="przewod_silnik_X", mat="przewod_silnik", r=2.6, punkty=[zx, (zx[0], zx[1], pb[2] + 6),
+                                                                              (pb[0] + 4, pb[1], pb[2] + 6)] + A[::-1][1:],
+                  od="silnik X", do="SKR Pico – sterownik X", bom="E6", trasa="pętla bramy, dławnica"))
+    kx = srodek("krancowka_X")
+    T.append(dict(nazwa="przewod_krancowka_X", mat="przewod_sygnal", r=2.6,
+                  punkty=[kx, (kx[0], kx[1], M.PY_Z[1] - 4), pR, pb] + A[::-1][1:], od="krańcówka X",
+                  do="SKR Pico X-STOP", bom="E6", trasa="przez krawędź płyty R, pętla bramy"))
+    # wózek X: silnik Z, krańcówka Z, sonda – pętla X + pętla bramy
+    zz = silnik("silnik_Z")
+    kz = srodek("krancowka_Z")
+    for n, start, mat, do, uw in (
+            ("przewod_silnik_Z", [zz, (zz[0], zz[1], pz_top[2])], "przewod_silnik", "SKR Pico – sterownik Z", ""),
+            ("przewod_krancowka_Z", [kz, (kz[0] + 8, kz[1], kz[2]), (kz[0] + 8, kz[1], pz_top[2] - 4), pz_top],
+             "przewod_sygnal", "SKR Pico Z-STOP", ""),
+            ("przewod_sonda", [srodek("sonda_schowana" if "sonda_schowana" in bb else "sonda_ramie"),
+                               (tx + 75, ty, bb["frezarka_RT0701C"].zmax), (tx + 30, by - 40, pz_top[2] - 10), pz_top],
+             "przewod_sygnal", "SKR Pico probe GPIO22 + S_stow w łańcuchu 24 V", "3 żyły: trzpień NC + S_dep, S_stow")):
+        T.append(dict(nazwa=n, mat=mat, r=2.6, punkty=start + B[::-1][1:] + A[::-1][1:], od=n.split("_", 1)[1].replace("_", " "),
+                      do=do, bom="E6", trasa="pętla wózka X, pętla bramy, dławnica" + (f" ({uw})" if uw else "")))
+    # przewód frezarki 230/120 V – osobno od sygnałowych, do gniazda „normally OFF” przekaźnika
+    fz = bb["frezarka_RT0701C_pokrywa"]
+    pf = (tx, ty - 26, fz.zmax - 20)
+    rx, ry, rz = S["przekaznik"]
+    gniazdo = (rx + 10 + 13, ry + 37, rz + 2)
+    T.append(dict(nazwa="przewod_frezarka", mat="przewod_230", r=3.5,
+                  punkty=[pf, (tx, ty - 40, fz.zmax + 20), (tx + 40, by - 20, pz_top[2] + 30)] + C.luk(
+                      (tx + 40, by - 20, pz_top[2] + 30), (M.PY_X_IN + 20, by + 70, M.PY_Z[1] + 40), 140, 12)[1:] +
+                  C.luk((M.PY_X_IN + 20, by + 70, M.PY_Z[1] + 40), (rx + 20, ry + 37, rz + 60), 160, 12)[1:] + [gniazdo],
+                  od="frezarka (przewód fabryczny 2,5 m)", do="IoT Relay – gniazdo normally OFF", bom="W1",
+                  trasa="osobna pętla nad sygnałowymi (230/120 V, nie w jednej osłonie z E6)"))
+    T.append(dict(nazwa="przewod_24V_przekaznik", mat="przewod_24", r=2.0,
+                  punkty=[gl["24 V do przekaźnika"], (gl["24 V do przekaźnika"][0] - 10, gl["24 V do przekaźnika"][1], 30),
+                          (rx + 140 + 10, ry - 10, 30), (rx + 140 + 2, ry + 10, 30)], od="listwa: łańcuch E-stop → S_stow",
+                  do="IoT Relay wejście „+/−” (− do FAN1/GPIO17)", bom="E7", trasa="w skrzynce i po posadzce"))
+    T.append(dict(nazwa="przewod_siec_zasilacz", mat="przewod_230", r=3.5,
+                  punkty=[(S["x0"] + S["wym"][0], S["y0"] + 20, 40), (S["x0"] + S["wym"][0] + 60, S["y0"] + 20, 40),
+                          (S["x0"] + S["wym"][0] + 120, S["y0"] - 60, 4)], od="zasilacz LRS-150-24 (przez bezpiecznik)",
+                  do="gniazdo sieciowe (z RCD)", bom="E7", trasa="osobna dławnica w ściance +X"))
+    for t in T:
+        t["dl_mod_m"] = C.dlugosc_trasy(t["punkty"]) / 1000
+    return T
+
+
+def dlugosci_z_ruchem(D_ref: Detalizator, zloz, polozenia):
+    """Długość każdej trasy w położeniach skrajnych (pętle zmieniają długość z ruchem) – maksimum."""
+    maks = {}
+    for (x, y, z) in polozenia:
+        det = D_ref.detal(zloz(x, y, z, False))
+        for t in trasy_przewodow(det, D_ref):
+            maks[t["nazwa"]] = max(maks.get(t["nazwa"], 0.0), t["dl_mod_m"])
+    return maks
+
+
+def przewody_bryly(trasy):
+    out = []
+    for t in trasy:
+        out.append(Detal(t["nazwa"], C.przewod(t["punkty"], t["r"]), "przewody", t["mat"], t["bom"],
+                         f"{t['od']} → {t['do']}", {}, "przewody"))
+    return out
+
+
+# ------------------------------------------------------------------ kontrola montażowa (części w spoczynku względem siebie)
+DOZWOLONE_STYKI = [("sruby_", ""), ("nakretki_", ""), ("tulejki_", ""), ("kolo", "lozysk"), ("lozysko", "wkladka"),
+                   ("silnik", "silnik"), ("sruba_", "nakretka_"), ("sruba_", "lozysko"), ("sruba_", "sprzeglo"),
+                   ("sprzeglo", "walek"), ("pret_M8", "nakretki"), ("stopka", "stopka"), ("frezarka", "tulejka"), ("frez_", "tulejka"),
+                   ("stol_Z", "stol_Z"), ("stol_Z", "silnik_Z"), ("stol_Z", "uchwyt"), ("skrzynka", "skrzynka"),
+                   ("krancowka", "krancowka"), ("sruba_X", "pierscien"),
+                   ("sonda", "sonda"), ("krociec", "oslona"), ("krociec", "frezarka"), ("uchwyt", "uchwyt"),
+                   ("stopka", "podkladka"), ("lozysko_KFL08", "lozysko_KFL08"), ("sprezyna", "nakretka"),
+                   ("sruba_", "sprezyna"), ("material", ""), ("krazek", ""), ("frezarka", "frezarka"),
+                   ("stol_Z_SFU1605_wozek", "stol_Z_SFU1605_lozyska")]
+
+
+def _dozwolony_styk(a, b):
+    for x, y in DOZWOLONE_STYKI:
+        if (a.startswith(x) and b.startswith(y)) or (b.startswith(x) and a.startswith(y)):
+            return True
+    return False
+
+
+def kontrola_montazowa(det, tol=1.0):
+    """Przenikanie brył (> tol mm³) między częściami, które nie powinny się dotykać – także w jednym zespole.
+    Złączne sprawdzane z częściami, przez które przechodzą: wspólna objętość = śruba bez otworu albo łeb w części."""
+    wynik = []
+    bb = [(d, _bb(d.bryla)) for d in det if d.grupa != "przewody"]
+    for i, (a, A) in enumerate(bb):
+        for (b, B) in bb[i + 1:]:
+            if A.xmax < B.xmin - 0.01 or B.xmax < A.xmin - 0.01 or A.ymax < B.ymin - 0.01 or B.ymax < A.ymin - 0.01 or \
+               A.zmax < B.zmin - 0.01 or B.zmax < A.zmin - 0.01:
+                continue
+            if a.nazwa.startswith(("sruby_", "nakretki_", "tulejki_")) and b.nazwa.startswith(("sruby_", "nakretki_",
+                                                                                                "tulejki_")):
+                pass
+            elif _dozwolony_styk(a.nazwa, b.nazwa) and not (a.nazwa.startswith(("sruby_", "nakretki_", "tulejki_")) or
+                                                             b.nazwa.startswith(("sruby_", "nakretki_", "tulejki_"))):
+                continue
+            try:
+                v = a.bryla.intersect(b.bryla).val().Volume()
+            except Exception:
+                v = 0.0
+            if v > tol:
+                wynik.append((a.nazwa, b.nazwa, v))
+    return wynik
+
+
+# ------------------------------------------------------------------ test krańcówek
+def test_krancowek(pr: Projekt, nadjazd=3.0):
+    """Bazowanie: w położeniu bazowania (X max, Y max, Z = Z_BAZA) rolka nie dotyka zderzaka, po `nadjazd` mm – dotyka.
+    Zwraca listę dict(krancowka, os, styk_w_bazie, styk_po_nadjezdzie, zderzak)."""
+    MB, M = pr.MB, pr.M
+    D = Detalizator(pr)
+    wyn = {}
+    for d_over in (0.0, nadjazd):
+        det = D.detal(M.zloz(MB.X_OKNO[1] + d_over, MB.Y_OKNO[1] + d_over, MB.Z_BAZA + d_over, False))
+        po = {d.nazwa: d for d in det}
+        for k in sorted(n for n in po if n.startswith("krancowka_") and "wspornik" not in n and "podkladka" not in n):
+            A = _bb(po[k].bryla)
+            styki = []
+            for n, d in po.items():
+                if n.startswith(("krancowka", "sruby_krancowka", "nakretki_krancowka")) or d.grupa == "przewody":
+                    continue
+                B = _bb(d.bryla)
+                if A.xmax < B.xmin or B.xmax < A.xmin or A.ymax < B.ymin or B.ymax < A.ymin or A.zmax < B.zmin or \
+                        B.zmax < A.zmin:
+                    continue
+                try:
+                    v = po[k].bryla.intersect(d.bryla).val().Volume()
+                except Exception:
+                    v = 0.0
+                if v > 0.01:
+                    styki.append(n)
+            wyn.setdefault(k, {})[d_over] = styki
+    out = []
+    for k, r in wyn.items():
+        out.append(dict(krancowka=k, os=k.split("_")[1], styk_w_bazie=r[0.0], styk_po_nadjezdzie=r[nadjazd],
+                        ok=(not r[0.0]) and bool(r[nadjazd])))
+    return out
+
+
+# ------------------------------------------------------------------ eksport
+def _sztuki_razem(det):
+    szt = {}
+    for d in det:
+        C.dodaj_sztuki(szt, d.sztuki)
+    return dict(sorted(szt.items()))
+
+
+def eksport_step(det, sciezka: Path):
+    asm = cq.Assembly(name="grawerka_1do1")
+    for i, d in enumerate(det):
+        r, g, b = KOLORY[d.mat]
+        a = MATERIALY[d.mat][4]
+        asm.add(d.bryla, name=f"{i:03d}_{d.nazwa}", color=cq.Color(r, g, b, a))
+    asm.save(str(sciezka), exportType="STEP")
+
+
+def eksport_siatek(det, katalog: Path, tol=0.08, kat=0.2):
+    import numpy as np
+    katalog.mkdir(parents=True, exist_ok=True)
+    arr, obiekty = {}, []
+    for i, d in enumerate(det):
+        oid = f"{i:03d}"
+        v, f = d.bryla.val().tessellate(tol, kat)
+        arr[f"v{oid}"] = np.array([(p.x, p.y, p.z) for p in v], dtype=np.float32)
+        arr[f"f{oid}"] = np.array(f, dtype=np.int32)
+        obiekty.append(dict(id=oid, nazwa=d.nazwa, grupa=d.grupa, zespol=d.zespol, mat=d.mat, bom=d.bom, opis=d.opis,
+                            sztuki=d.sztuki))
+    np.savez_compressed(katalog / "siatki.npz", **arr)
+    man = dict(obiekty=obiekty, materialy={k: dict(opis=v[0], kolor=v[1], metal=v[2], chropowatosc=v[3], alfa=v[4])
+                                            for k, v in MATERIALY.items()})
+    (katalog / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
+    return sum(len(arr[k]) for k in arr if k.startswith("f"))
+
+
+E6_DL_M = 2 * 15.24          # BOM E6: 2 szpule 50 ft (po modelu 1:1; jedna = 15,24 m nie wystarcza)
+ZAPAS_PRZEWODU = 1.15    # +15 % (opaski, łuki, wyprowadzenia) + 0,3 m na końcówki
+
+
+def zbuduj(nazwa: str, krancowki=True, ruch=True):
+    pr = Projekt(nazwa)
+    M, MB = pr.M, pr.MB
+    xo, yo = MB.X_OKNO, MB.Y_OKNO
+    ref = (0.0, float(sum(yo) / 2), 25.0)
+    D = Detalizator(pr)
+    t0 = __import__("time").time()
+    det = D.detal(M.zloz(*ref, False), elektronika=True)
+    trasy = trasy_przewodow(det, D)
+    kol = kontrola_montazowa(det)
+    dl_ruch, kol_skr = {}, []
+    if ruch:
+        pol = [(x, y, z) for x in xo for y in yo for z in (-3.0, MB.Z_BAZA)]
+        Dm = Detalizator(pr)
+        for (x, y, z) in pol:
+            dm = Dm.detal(M.zloz(x, y, z, False), elektronika=True)
+            # kontrola montażowa także w narożnikach okna (położenie odniesienia jest w środku pola – nie widzi
+            # np. koła Y wjeżdżającego w płytę narożną przy Y max)
+            kol_skr += [((x, y, z),) + k for k in kontrola_montazowa(dm)]
+            for t in trasy_przewodow(dm, Dm):
+                dl_ruch[t["nazwa"]] = max(dl_ruch.get(t["nazwa"], 0.0), t["dl_mod_m"])
+    for t in trasy:
+        t["dl_max_m"] = max(t["dl_mod_m"], dl_ruch.get(t["nazwa"], 0.0))
+        t["dl_ciecia_m"] = round(t["dl_max_m"] * ZAPAS_PRZEWODU + 0.3, 2)
+    kr = test_krancowek(pr) if krancowki else []
+    det_p = det + przewody_bryly(trasy)
+    return dict(pr=pr, D=D, det=det, det_p=det_p, trasy=trasy, kolizje=kol, kolizje_skrajne=kol_skr, krancowki=kr,
+                ref=ref, polozenia_skrajne=8 if ruch else 0,
+                czas=__import__("time").time() - t0)
+
+
+def raport(w: dict) -> dict:
+    det, trasy = w["det"], w["trasy"]
+    czesci = []
+    for d in det:
+        czesci.append(dict(nazwa=d.nazwa, zespol=d.zespol, material=MATERIALY[d.mat][0], mat=d.mat, bom=d.bom, opis=d.opis,
+                           sztuki=d.sztuki))
+    e6 = sum(t["dl_ciecia_m"] for t in trasy if t["bom"] == "E6")
+    return dict(projekt=w["pr"].nazwa, polozenie_odniesienia=w["ref"], liczba_detali=len(det), czesci=czesci,
+                zlaczne=_sztuki_razem(det), przewody=[{k: v for k, v in t.items() if k != "punkty"} for t in trasy],
+                e6_potrzeba_m=round(e6, 2), e6_w_bom_m=E6_DL_M, kolizje_montazowe=[list(k) for k in w["kolizje"]],
+                polozenia_skrajne=w["polozenia_skrajne"],
+                kolizje_skrajne=[[list(k[0])] + list(k[1:]) for k in w["kolizje_skrajne"]],
+                krancowki=w["krancowki"], uwagi=[list(u) for u in dict.fromkeys(w["D"].uwagi)])
+
+
+def _spakuj(plik: Path):
+    """STEP 1:1 ma ~17 MB – do repozytorium idzie .step.zip (~3 MB), surowy plik jest w .gitignore."""
+    import zipfile
+    with zipfile.ZipFile(plik.with_suffix(".step.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        z.write(plik, plik.name)
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("projekt", nargs="?", default="beton", choices=["beton", "drewno"])
+    ap.add_argument("--bez-ruchu", action="store_true", help="długości przewodów tylko w położeniu odniesienia")
+    ap.add_argument("--bez-step", action="store_true")
+    a = ap.parse_args(argv)
+    w = zbuduj(a.projekt, ruch=not a.bez_ruchu)
+    root = BETON if a.projekt == "beton" else REPO / "cnc-drewno"
+    out = root / "cad" / "out"
+    out.mkdir(parents=True, exist_ok=True)
+    r = raport(w)
+    (out / "model_1do1.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+    ntr = eksport_siatek(w["det_p"], out / "blender_1do1")
+    if not a.bez_step:
+        eksport_step(w["det_p"], out / "grawerka_1do1.step")
+        _spakuj(out / "grawerka_1do1.step")
+    print(f"{a.projekt}: {r['liczba_detali']} detali + {len(w['trasy'])} przewodów, {ntr} trójkątów, "
+          f"{sum(r['zlaczne'].values())} szt. złącznych/kupnych drobnych, E6 potrzeba {r['e6_potrzeba_m']} m "
+          f"(w BOM {E6_DL_M} m), kolizje montażowe: {len(r['kolizje_montazowe'])} (odniesienie) + "
+          f"{len(r['kolizje_skrajne'])} ({r['polozenia_skrajne']} położeń skrajnych), krańcówki OK: "
+          f"{sum(k['ok'] for k in r['krancowki'])}/{len(r['krancowki'])} ({w['czas']:.0f} s)")
+    for k in r["kolizje_skrajne"]:
+        print("  KOLIZJA w", k)
+    bledy = len(r["kolizje_montazowe"]) + len(r["kolizje_skrajne"]) + sum(not k["ok"] for k in r["krancowki"])
+    return 1 if bledy else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

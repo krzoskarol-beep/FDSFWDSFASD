@@ -15,7 +15,7 @@ pomiarów, które zamieniają założenia na dane (każdy wpisuje się do `param
 | przyczepność ramy bez zacisków | poślizg przy 53 N (μ 0,3) | μ podkładek (T-2) |
 | prąd trybu bez zacisków | Y 13 %, X 26 % | liniowość momentu przy małym prądzie (T-1b / P-2) |
 | zwis szyn pod bramą ze stopkami środkowymi | 0,017 mm (bez: 0,180) | stopki dokręcone do kontaktu (T-3c) |
-| koszt części maszyny | 1097,28 USD (52 USD szacunków) | ceny z 2026-12-03/04; wysyłka 15–40 USD niesprawdzona |
+| koszt części maszyny | 1125,27 USD (52 USD szacunków) | ceny z 2026-12-03/04; wysyłka 15–40 USD niesprawdzona |
 
 ## Sprawdzone drugą metodą (`calc/weryfikacja.py` → docs/10)
 

@@ -27,7 +27,7 @@ E2;elektronika;Zasilacz Mean Well LRS-150-24;1;1;1;22.95;sprawdzona;Amazon;https
 E3;elektronika;Przekaźnik IoT Power Relay (zasilanie frezarki);1;1;1;36.25;sprawdzona;Amazon;https://www.amazon.com/dp/B00WV7GMA2;2026-12-03;;sterowany łańcuchem E-stop → S_stow → wyjście wrzeciona
 E4;elektronika;Wyłącznik awaryjny grzybkowy NC;1;1;1;11.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07R8PTTDX;2026-12-03;9,99 (B00NTT91Y0);
 E5;elektronika;Krańcówki mechaniczne (6 szt.);4;6;1;10.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07PCN6T6F;2026-12-03;;X, Y1, Y2 (auto-squaring), Z
-E6;elektronika;Przewód 22 AWG 4-żyłowy ekranowany 50 ft;1;1;1;27.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0D9JTVS2P;2026-12-03;;silniki, krańcówki, sonda
+E6;elektronika;Przewód 22 AWG 4-żyłowy ekranowany 50 ft;2;1;2;27.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0D9JTVS2P;2026-12-03;;silniki, krańcówki, sonda – model 1:1: 18,4 m do cięcia (trasy w 8 położeniach skrajnych +15 % +0,3 m) > 15,24 m jednej szpuli → 2 szpule
 E7;elektronika;Drobne: przewód zasilający, bezpiecznik, puszka, złączki, opaski;1;1;1;25.00;szacunek;-;-;2026-12-03;;NIE sprawdzone – szacunek
 S1;sonda;Pręt stalowy Ø6 (2 szt.);1;2;1;6.39;sprawdzona;Amazon;https://www.amazon.com/dp/B0D4VJQKK2;2026-12-03;;oś i trzpień sondy
 S2;sonda;Tulejki brąz 6×10×10 (10 szt.);3;10;1;9.55;sprawdzona;Amazon;https://www.amazon.com/dp/B0HG8QJYC4;2026-12-03;;

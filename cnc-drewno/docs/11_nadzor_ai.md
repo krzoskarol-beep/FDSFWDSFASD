@@ -92,7 +92,7 @@ Przykłady pracy, w której model faktycznie pomaga:
 - przegląd G-code z CAM przed `alw przygotuj`;
 - zestawienie pomiarów T-x do `parametry.py`, które potem przelicza `make obliczenia`.
 
-## 5. Sprzęt do nadzoru (opcja – poza kosztorysem 1097 USD)
+## 5. Sprzęt do nadzoru (opcja – poza kosztorysem 1125 USD)
 
 | element | po co | koszt [USD] |
 |---|---|---|

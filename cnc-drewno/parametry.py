@@ -25,7 +25,7 @@ ZACHOWANE = [
     "ROZSTAW_SZYN", "SZYNA_Y_L", "POPRZECZKA_L", "DYSTANS_KOLA", "TOR_X_L", "PRZESTRZEN_PODPOR_Y",
     "H_STOPA", "Z_POPRZECZKA", "Z_SZYNA", "KOLO_D", "KOLO_W", "KOLO_OS_OD_SCIANKI",
     "Z_KOLO_GORNE_TOP", "Z_BELKA", "BELKA_L", "RAMIE_H", "GRUBOSC_PLYTY", "PLYTA_Y", "BAZA_KOL_Y",
-    "PLYTA_X", "BAZA_KOL_X", "PLYTA_NAROZNA", "E_STAL", "G_STAL", "E_AL", "G_AL", "RHO_STAL",
+    "PLYTA_X", "BAZA_KOL_X", "PLYTA_NAROZNA", "NAROZNA_WEWN", "E_STAL", "G_STAL", "E_AL", "G_AL", "RHO_STAL",
     "RHO_AL", "P2040_A", "P2040_I_MOCNA", "P2040_I_SLABA", "P2040_J", "P2040_KG_M", "RURA_B",
     "RURA_H", "RURA_T", "SRUBA_SKOK_XY", "SRUBA_D_RDZEN", "SRUBA_SPRAWNOSC", "SRUBA_Z_SKOK",
     "SRUBA_Z_SPRAWNOSC", "SILNIK_T_TRZYM", "SILNIK_I_NOM", "SILNIK_J_WIRNIK", "K_KOLKO_POM",
@@ -69,8 +69,8 @@ PASEK_Y_L = B.SZYNA_Y_L - 40.0 - 2 * 15.0                               # 880 mm
 PASEK_X_L = 2 * (B.ROZSTAW_SZYN / 2 + B.KOLO_W / 2 + B.DYSTANS_KOLA) - 2 * 10.0   # 662 mm
 K_STEP_KAT = 50.0          # k_theta = 50 * T_trzym [N·m/rad] (silnik hybrydowy 1,8°, 50 par biegunów)
 PRAD_ROBOCZY_FRAC = 0.7    # prąd TMC jako ułamek nominalnego (zapas ciepła)
-SRUBA_Y_L = 940.0      # = cnc-beton cad/model.py SRUBA_Y_L (939,5; było 985 – błąd znaku w liście cięcia)
-SRUBA_X_L = 720.0
+SRUBA_Y_L = 930.0      # = cnc-beton cad/model.py SRUBA_Y_L (model 1:1: sprzęgło 8,5 mm od silnika, po 12 mm wałka i śruby)
+SRUBA_X_L = 685.0      # = cnc-beton cad/model.py SRUBA_X_L (model 1:1: sprzęgło X wewnątrz prawej płyty)
 K_LOZYSKO_KP08 = 2000.0    # N/mm, KP08 z pierścieniami (oszacowanie)
 
 # Podatności głowicy (oszacowania – wszystkie DO ZMIERZENIA testem T-3 czujnikiem na końcu frezu)

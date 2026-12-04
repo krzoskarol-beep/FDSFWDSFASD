@@ -56,19 +56,62 @@ STOPKA_X = RAIL_X - 20 + P.PLYTA_NAROZNA[0] - 12  # stopka przy zewnętrznej kra
 STOPKA_DY = 12.0
 SILNIK_Y_DY = 45.0                                # silnik Y przed końcem ramy (strona -Y)
 SPRZEGLO = (19.0, 25.0)                           # sprzęgło spiralne 5×8 (BOM N7): średnica, długość
-SRUBA_Y_W_SPRZEGLE = 10.0                         # czop śruby w sprzęgle (z 25 mm; reszta – wał silnika)
+WAL_SILNIKA = 24.0                                # 17HS19-2004S1: wałek Ø5 × 24 mm od czoła silnika
+# Sprzęgło 25 mm: wałek silnika i śruba po połowie (12,5 mm). Model 1:1 (cad/szczegoly.py) pokazał, że przy sprzęgle
+# przy samym czole silnika wałek 24 mm zajmował 24 z 25 mm sprzęgła, a śruba 940 mm wchodziła 9 mm w wałek.
+SPRZEGLO_Y0 = -POP_Y - SILNIK_Y_DY + WAL_SILNIKA - SPRZEGLO[1] / 2   # początek sprzęgła (8,5 mm od czoła silnika)
+SRUBA_Y_W_SPRZEGLE = SPRZEGLO[1] / 2 - 0.5        # czop śruby w sprzęgle; 0,5 mm szczeliny do wałka
 SRUBA_Y_ZA_KP08 = 3.0                             # śruba wystaje za tylne KP08 (pierścień ustalający)
-SRUBA_Y_KONIEC_PRZOD = -POP_Y - SILNIK_Y_DY + SPRZEGLO[1] - SRUBA_Y_W_SPRZEGLE
+SRUBA_Y_KONIEC_PRZOD = SPRZEGLO_Y0 + SPRZEGLO[1] - SRUBA_Y_W_SPRZEGLE
 SRUBA_Y_KONIEC_TYL = POP_Y + KP08_DY + 6.5 + SRUBA_Y_ZA_KP08
 SRUBA_Y_L = SRUBA_Y_KONIEC_TYL - SRUBA_Y_KONIEC_PRZOD   # długość cięcia śruby Y (docs/08)
 SRUBA_X_DY = P.RURA_B / 2 + 18.0                  # śruba X za tylną ścianą rury (silnik mija nakrętki prętów M8)
+KFL08 = (60.0, 27.0, 11.5)                        # łożysko kołnierzowe: długość, szerokość, grubość z oprawą (TRASUJ)
+# Śruba X: od 3 mm za KFL08 (lewa płyta, z zewnątrz) do 0,5 mm przed wałkiem silnika X w sprzęgle wewnątrz prawej
+# płyty (silnik przykręcony wprost do płyty – sprzęgło musi być w środku). Dawna lista cięcia (720 mm) wchodziła
+# 35 mm w silnik – wynik modelu 1:1.
+SPRZEGLO_X0 = PY_X_IN + P.GRUBOSC_PLYTY - WAL_SILNIKA - SPRZEGLO[1] / 2   # sprzęgło X od strony śruby (X)
+SRUBA_X_KONIEC = (-(PY_X_IN + P.GRUBOSC_PLYTY + KFL08[2] + 3.0), PY_X_IN + P.GRUBOSC_PLYTY - WAL_SILNIKA - 0.5)
+SRUBA_X_L = SRUBA_X_KONIEC[1] - SRUBA_X_KONIEC[0]
 PRET_DZ = 12.0                                    # 2 pręty M8 wewnątrz rury ściągają płyty wózków Y
+
+# Mocowanie nakrętek antyluzowych. BOM N4 to nakrętka KOŁNIERZOWA (kołnierz Ø22, 4 × M3 na PCD 16, korpus 15 mm,
+# sprężyna i druga nakrętka – oferta uxcell), nie blok. Model 1:1 (cad/szczegoly.py) pokazał, że nakrętka X
+# wisiała 15 mm pod jarzmem bez połączenia, a kołnierz potrzebuje półki prostopadłej do osi śruby:
+# kątownik 1,5" z otworem Ø14,5 (przelot korpusu) i gwintami M3 w półce.
+KAT_T, KAT_A = 3.18, 38.1                         # kątownik Al 1,5" × 1/8" (BOM R4)
+NAKR_PRZELOT = 13.5               # korpus nakrętki POM Ø13 (oferty: 13 mm) – ZMIERZYĆ po dostawie, wiercić po przyłożeniu
+# nakrętka Y: półka B prostopadła do Y w y = oś belki + KNY_DY (tył półki), półka A na zewn. ścianie płyty wózka Y
+KNY_DY = 20.0
+KNY_Z = (37.0, 77.0)                              # odcinek 40 mm kątownika (dół nad płytą narożną Z 35)
+KNY_OTW = ((-10.0, 47.0), (4.0, 67.0))            # (Y − oś belki, Z) M5 łeb stożkowy od wewnątrz płyty (szyna 1,1 mm)
+# nakrętka X: płytka pionowa jarzma za nakrętką (jak w wariancie do drewna) + kątownik z półką prostopadłą do X
+JARZMO_Z0 = BELKA_ZC - 22.0                       # dół pionowej płytki jarzma
+JARZMO_YN = SRUBA_X_DY + 12.0                     # przód pionowej płytki (Y względem osi belki)
+KAT_JARZMA = (38.0, 25.0)                         # kątowniki jarzma: półka pozioma, pionowa (przycięta)
+JARZMO_K1_DY = 12.0                # śruby M4 kątownika k1 (przy płycie X) – od gięcia; nakrętka pod płytką mija rurę
+JARZMO_K2_DY = 22.0                # śruby M4 kątownika k2 (przy płytce pionowej) – od gięcia
+KNX_F = 24.0                       # półka F kątownika nakrętki X przycięta do 24 mm (pełne 38,1 trafia w rurę)
+KNX_Z = (BELKA_ZC - 20.0, BELKA_ZC + 16.0)        # kątownik nakrętki X: 36 mm (w drewnie nad nim kątownik jarzma 2)
+KNX_OTW = ((-10.0, BELKA_ZC - 10.0), (2.0, BELKA_ZC + 11.0))   # (X − tx, Z) M5 przez płytkę pionową jarzma
 
 # okno ruchu NARZĘDZIA w układzie ramy (wynik z parametrów – sprawdzany kolizjami)
 X_OKNO = (-P.SKOK_X / 2, P.SKOK_X / 2)
 _TY_MAX = POP_Y - 20 - (P.BAZA_KOL_Y / 2 + KOLO_R) - 2.0       # wózek Y nie najeżdża na poprzeczkę
 _FREZ_Y_MIN = -(POP_Y - 20) + OSLONA_R + 2.0                    # osłona nie najeżdża na poprzeczkę
 Y_OKNO = (_FREZ_Y_MIN, _FREZ_Y_MIN + P.SKOK_Y)
+# Krańcówki (BOM E5, mikrołącznik 20 × 10 × 6,4 z rolką) – PROPOZYCJA z modelu 1:1, bazowanie do +X, +Y, +Z.
+# Kryterium (test w szczegoly.py): przy położeniu bazowania rolka nie dotyka zderzaka, 3 mm dalej – dotyka.
+# Y: korpus na zewn. ścianie płyty wózka Y, rolka u dołu (z ≈ 40) – najeżdża na czoło ucha KP08 (tylny) 0,5 mm za Y max.
+_KP08_CZOLO_Y = POP_Y + KP08_DY - 6.5
+KRANC_Y = (_KP08_CZOLO_Y - (Y_OKNO[1] - FREZ_Y_OD_BELKI) - 15.5 - 0.5, 41.0)   # (Y − oś belki, Z spodu korpusu)
+KRANC_Y_PODKL = 6.35               # podkładka Al 1/4" (ścinek płyty R3) pod krańcówką Y; łeb ISO 7380 kółka dolnego pod spodem (luz 3,6 mm)
+KRANC_Y_OTW = tuple((KRANC_Y[0] + 3.0, KRANC_Y[1] + x) for x in (5.15, 14.65))     # gwint M3 w płycie wózka Y
+# X: korpus na wsporniku przy prawej płycie, rolka na półce F kątownika nakrętki X przy X max + 2 mm
+KRANC_X = (X_OKNO[1] + 2.0 + 15.0 + 3.5, BELKA_ZC + 18.0)   # początek korpusu X, spód korpusu Z (rolka nad kołnierzem)
+KRANC_X_WSP = (SRUBA_X_DY + 14.0, (BELKA_ZC + 24.8, BELKA_ZC + 30.8))   # M3 stopki wspornika w prawej płycie (Y, Z)
+# Z: korpus na boku górnego bloku stołu Z, zderzak na wózku stołu; wyzwolenie przy tz = Z_BAZA (twardy koniec ≈ 99)
+Z_BAZA = 95.0
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -113,9 +156,9 @@ def rama():
     for sx in (-1, 1):
         for sy in (-1, 1):
             x0, x1 = sorted((sx * (RAIL_X - 20), sx * (RAIL_X - 20 + P.PLYTA_NAROZNA[0])))
-            b = P.PLYTA_NAROZNA[1] / 2
+            y0, y1 = sorted((sy * (POP_Y - P.NAROZNA_WEWN), sy * (POP_Y - P.NAROZNA_WEWN + P.PLYTA_NAROZNA[1])))
             c.append(Czesc(f"plyta_narozna_{sx:+d}{sy:+d}",
-                           box(x0, x1, sy * POP_Y - b, sy * POP_Y + b, P.H_STOPA - P.GRUBOSC_PLYTY, P.H_STOPA),
+                           box(x0, x1, y0, y1, P.H_STOPA - P.GRUBOSC_PLYTY, P.H_STOPA),
                            "lightsteelblue", "rama"))
             fx, fy = sx * STOPKA_X, sy * (POP_Y + STOPKA_DY)
             # stopka: talerz gumowy Ø40 + śruba M10 (regulacja wysokości)
@@ -131,7 +174,8 @@ def rama():
         c.append(Czesc(f"sruba_Y_{'L' if s < 0 else 'R'}",
                        cyl_y(SRUBA_Y_KONIEC_PRZOD, SRUBA_Y_KONIEC_TYL, xs, P.Z_SRUBA_Y, 4), "silver", "kupne"))
         ym = -POP_Y - SILNIK_Y_DY
-        c.append(Czesc(f"sprzeglo_Y_{'L' if s < 0 else 'R'}", cyl_y(ym, ym + SPRZEGLO[1], xs, P.Z_SRUBA_Y, SPRZEGLO[0] / 2),
+        c.append(Czesc(f"sprzeglo_Y_{'L' if s < 0 else 'R'}", cyl_y(SPRZEGLO_Y0, SPRZEGLO_Y0 + SPRZEGLO[1], xs,
+                                                                     P.Z_SRUBA_Y, SPRZEGLO[0] / 2),
                        "silver", "kupne"))
         c.append(Czesc(f"silnik_Y_{'L' if s < 0 else 'R'}", box(xs - 21, xs + 21, ym - 48, ym, P.Z_SRUBA_Y - 21,
                                                               P.Z_SRUBA_Y + 21), "dimgray", "kupne"))
@@ -186,8 +230,17 @@ def wozek_x(tx, ty, tz, sonda_rozlozona=False):
     # nakrętka X za belką + jarzmo nad belką do płyty X
     c.append(Czesc("nakretka_X", box(tx - 15, tx + 15, by + SRUBA_X_DY - 12, by + SRUBA_X_DY + 12,
                                      BELKA_ZC - 12, BELKA_ZC + 12), "white", "wozek_x"))
-    c.append(Czesc("jarzmo_nakretki_X", box(tx - 15, tx + 15, by + PX_Y[1], by + SRUBA_X_DY + 12,
-                                            P.Z_BELKA[1] + 2, P.Z_BELKA[1] + 8.35), "steelblue", "wozek_x"))
+    # jarzmo: płytka pozioma 2 mm nad rurą, płytka pionowa za nakrętką (do niej kątownik nakrętki X),
+    # 2 kątowniki 1,5" nad płytką poziomą (pod nią nie ma miejsca – 2 mm do rury)
+    zj, yn, t, (ka, kb) = P.Z_BELKA[1] + 2, by + JARZMO_YN, P.GRUBOSC_PLYTY, KAT_JARZMA
+    zt, yp = zj + t, by + PX_Y[1]
+    c.append(Czesc("jarzmo_nakretki_X", box(tx - 15, tx + 15, yp, yn, zj, zt).union(
+        box(tx - 15, tx + 15, yn, yn + t, JARZMO_Z0, zt + kb)), "steelblue", "wozek_x"))
+    c.append(Czesc("jarzmo_nakretki_X_katowniki",
+                   box(tx - 15, tx + 15, yp, yp + 3.2, zt, zt + kb).union(box(tx - 15, tx + 15, yp, yp + ka, zt, zt + 3.2))
+                   .union(box(tx - 15, tx + 15, yn - 3.2, yn, zt, zt + kb)).union(box(tx - 15, tx + 15, yn - ka, yn, zt,
+                                                                                     zt + 3.2)),
+                   "lightsteelblue", "wozek_x"))
     # stół Z (korpus stały na płycie X) – gabaryt
     zs0 = PX_Z[0] - 10
     c.append(Czesc("stol_Z_SFU1605", box(tx - ZSLIDE[0] / 2, tx + ZSLIDE[0] / 2, by + ZSLIDE_Y[0], by + ZSLIDE_Y[1],
@@ -254,8 +307,8 @@ PARY_DOZWOLONE = {("kolo", "szyna"), ("kolo", "tor"), ("nakretka", "sruba"), ("s
                   ("sonda", "sonda"), ("uchwyt", "stol_Z"), ("silnik_Z", "stol_Z"), ("plyta_wozka_X", "stol_Z"),
                   ("plyta_narozna", "poprzeczka"), ("poprzeczka", "szyna"), ("belka", "plyta_wozka_Y"),
                   ("belka", "tor"), ("belka", "sruba_X"), ("silnik_X", "sruba_X"), ("belka", "silnik_X"),
-                  ("sprzeglo_Y", "sruba_Y"), ("sprzeglo_Y", "silnik_Y"), ("silnik_X", "plyta_wozka_Y"), ("sruba_X", "plyta_wozka_Y"), ("nakretka_X", "sruba_X"), ("nakretka_X", "belka"), ("jarzmo", "plyta_wozka_X"), ("jarzmo", "nakretka_X"), ("pret", "plyta_wozka_Y"), ("pret", "belka"), ("lozysko", "sruba_Y"), ("lozysko", "plyta_narozna"), ("sruba_X", "silnik_X"),
-                  ("kolo", "plyta"), ("frezarka", "krociec"), ("uchwyt", "krociec")}
+                  ("sprzeglo_Y", "sruba_Y"), ("sprzeglo_Y", "silnik_Y"), ("silnik_X", "plyta_wozka_Y"), ("sruba_X", "plyta_wozka_Y"), ("nakretka_X", "sruba_X"), ("nakretka_X", "belka"), ("jarzmo", "plyta_wozka_X"), ("jarzmo", "nakretka_X"), ("jarzmo", "jarzmo"), ("pret", "plyta_wozka_Y"), ("pret", "belka"), ("lozysko", "sruba_Y"), ("lozysko", "plyta_narozna"), ("sruba_X", "silnik_X"),
+                  ("kolo", "plyta_wozka"), ("frezarka", "krociec"), ("uchwyt", "krociec")}
 
 
 def _dozwolona(a, b):

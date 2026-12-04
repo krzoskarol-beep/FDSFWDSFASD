@@ -68,8 +68,8 @@ w Monte Carlo, a nie jedna wartość. Pomiar T-4 (watomierz) zamienia to na licz
 | siła utknięcia F = 2π·T·I/Inom·η/p, prąd 26 % | 66 N | zgodne z P-2 w docs/06 |
 | siła utknięcia F = 2π·T·I/Inom·η/p, prąd 50 % | 127 N | zgodne z P-2 w docs/06 |
 | siła utknięcia F = 2π·T·I/Inom·η/p, prąd 70 % | 178 N | zgodne z P-2 w docs/06 |
-| prędkość krytyczna śruby X (720 mm, podparcie–podparcie) | 1422 obr/min = 9103 mm/min przy 80 % | `$110/$111` ≤ 3000 mm/min bezpieczne |
-| prędkość krytyczna śruby Y (940 mm, podparcie–podparcie) | 835 obr/min = 5341 mm/min przy 80 % | `$110/$111` ≤ 3000 mm/min bezpieczne |
+| prędkość krytyczna śruby X (685 mm, podparcie–podparcie) | 1571 obr/min = 10057 mm/min przy 80 % | `$110/$111` ≤ 3000 mm/min bezpieczne |
+| prędkość krytyczna śruby Y (930 mm, podparcie–podparcie) | 853 obr/min = 5456 mm/min przy 80 % | `$110/$111` ≤ 3000 mm/min bezpieczne |
 
 ## 5. Monte Carlo – czy się sprawdza przy niepewnych założeniach
 
@@ -93,7 +93,7 @@ Kryterium (jak docs/02): ugięcie + ½ luzu ≤ 0,20 mm i luz ≤ 0,10 mm w X i 
 
 | wielkość | P5 | mediana | P95 |
 |---|---:|---:|---:|
-| ugięcie X [mm] | 0,080 | 0,156 | 0,309 |
+| ugięcie X [mm] | 0,080 | 0,156 | 0,308 |
 | ugięcie Y [mm] | 0,063 | 0,122 | 0,241 |
 | ugięcie Z [mm] | 0,016 | 0,034 | 0,071 |
 | luz X [mm] | 0,048 | 0,070 | 0,094 |
@@ -131,13 +131,13 @@ F_dop = największa siła Fxy, przy której ugięcie + ½ luzu ≤ 0,20 mm (sła
 |---|---|---:|---:|---:|---:|---|---|
 | — | stan po poprawce (rekomendacja) | 0,148 / 0,116 | 0,094 | 14,5 | +3 % | 0 | — |
 | U2 | podkładka falista 8 mm przy KP08 X i Y (napięcie wstępne łożyska) | 0,148 / 0,116 | 0,079 | 15,3 | +8 % | ~5 (szac.) | P-3 |
-| U3 | frez krócej z tulejki: wysięg 20 → 15 mm | 0,148 / 0,115 | 0,094 | 14,6 | +4 % | 0 | T-3d |
-| U4 | frezarka bliżej belki o 10 mm (dystans uchwytu 15 → 5, jeśli osłona mija stół Z) | 0,144 / 0,116 | 0,094 | 15,0 | +6 % | 0 | CAD + T-3d |
+| U3 | frez krócej z tulejki: wysięg 20 → 15 mm | 0,147 / 0,115 | 0,094 | 14,6 | +4 % | 0 | T-3d |
+| U4 | frezarka bliżej belki o 10 mm (dystans uchwytu 15 → 5, jeśli osłona mija stół Z) | 0,144 / 0,116 | 0,094 | 15,0 | +7 % | 0 | CAD + T-3d |
 | U5 | CAM wariantu B: 1200 zamiast 1500 mm/min (siła −20 %) | 0,118 / 0,093 | 0,094 | 14,5 | +29 % | 0 | — |
-| U6 | wszystkie kółka V sztywniejsze (K i Kax ×2, np. poliwęglan / stal zamiast POM) | 0,114 / 0,089 | 0,094 | 18,8 | +34 % | ~25 (szac.) | P-5, P-6 |
+| U6 | wszystkie kółka V sztywniejsze (K i Kax ×2, np. poliwęglan / stal zamiast POM) | 0,114 / 0,089 | 0,094 | 18,9 | +34 % | ~25 (szac.) | P-5, P-6 |
 
 Odrzucone po przeliczeniu: **śruba X nad torem** (krótsze ramię obrotu wokół pionu) – model brył:
-podatność kółek i nakrętki w X 7,28 → 8,65 µm/N – gorzej, bo rośnie ramię pochylenia
+podatność kółek i nakrętki w X 7,28 → 8,64 µm/N – gorzej, bo rośnie ramię pochylenia
 (śruba musiałaby iść ponad górnymi kółkami). **Szersza baza kółek X** – ogranicza ją długość toru 620 mm
 (kółko w skrajnym położeniu 302 < 310 mm, docs/01); wymagałaby nowej belki.
 

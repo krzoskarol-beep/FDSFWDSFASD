@@ -3,7 +3,7 @@ PY ?= python
 # Python z modułem bpy (Blender 5.x jako moduł: Python 3.11 + pip install bpy)
 BPY ?= python3.11
 
-.PHONY: wszystko obliczenia weryfikacja nadzor testy symulacja cad bom blender blender-eksport blender-test film czysc
+.PHONY: wszystko obliczenia weryfikacja nadzor testy symulacja cad bom blender blender-eksport blender-test szczegoly blender-1do1 film czysc
 
 wszystko: obliczenia weryfikacja bom symulacja nadzor testy
 
@@ -42,6 +42,20 @@ blender-eksport:
 
 blender-test:
 	$(BPY) cad/blender/kolizje.py cad/out/blender $(BLENDER_OPCJE)
+
+# model 1:1 (śruby, nakrętki, krańcówki, elektronika, przewody) -> cad/out/model_1do1.json, grawerka_1do1.step.zip,
+# cad/out/blender_1do1/*, docs/12_model_1do1.md; kod wyjścia 1 = kolizja montażowa (także w 8 położeniach
+# skrajnych) albo krańcówka nie działa. Wymaga cadquery.
+szczegoly:
+	$(PY) cad/szczegoly.py beton
+	$(PY) cad/dok_1do1.py beton
+
+# model 1:1 w Blenderze: rendery widoków + .blend (materiały PBR) i test kolizji w ruchu (~1 h na 4 rdzeniach)
+blender-1do1: szczegoly
+	$(BPY) cad/blender/szczegolowy.py cad/out/blender_1do1 --blend cad/out/blender_1do1/model_1do1.blend --obrazy docs/img
+	$(PY) cad/blender/eksport.py beton_1do1
+	$(BPY) cad/blender/kolizje.py cad/out/blender_1do1_ruch --raport cad/out/kolizje_blender_1do1.md --bez-obrazow
+	$(PY) cad/dok_1do1.py beton
 
 # film MP4 z animacji ruchu (po make blender) -> cad/out/blender/cnc-beton_ruch.mp4 (nie w repozytorium)
 film:

@@ -38,7 +38,7 @@ Konstrukcja rekomendowana: **napęd sruba** (docs/02 rozdz. 4), tor X 2080, 6 st
 | E3 | elektronika | Przekaźnik IoT Power Relay (zasilanie frezarki) | 1 | 1× op. 1 | 36.25 | 36.25 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00WV7GMA2) | PR#17 E3 | sprzętowa blokada wrzeciona – nie oszczędzamy |
 | E4 | elektronika | Wyłącznik awaryjny grzybkowy NC | 1 | 1× op. 1 | 11.99 | 11.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07R8PTTDX) | PR#17 E4 | 2 styki NC (dokupić blok, jeśli 1) |
 | E5 | elektronika | Krańcówki mechaniczne (6 szt.) | 4 | 1× op. 6 | 10.99 | 10.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07PCN6T6F) | PR#17 E5 | X, Y1, Y2 (osobne bazowanie stron – jak LowRider), Z |
-| E6 | elektronika | Przewód 22 AWG 4-żyłowy ekranowany 50 ft | 1 | 1× op. 1 | 27.99 | 27.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D9JTVS2P) | PR#17 E6 |  |
+| E6 | elektronika | Przewód 22 AWG 4-żyłowy ekranowany 50 ft | 2 | 2× op. 1 | 27.99 | 55.98 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D9JTVS2P) | PR#17 E6 | model 1:1: 18,4 m do cięcia (trasy w 8 położeniach skrajnych +15 % +0,3 m) > 15,24 m jednej szpuli → 2 szpule |
 | E7 | elektronika | Drobne: przewód zasilający, bezpiecznik, puszka, złączki, opaski | 1 | 1× op. 1 | 25.00 | 25.00 | szacunek | - | PR#17 E7 | NIE sprawdzone – szacunek |
 | E8 | elektronika | Łańcuch przewodów 10×20 R18, 1 m | 1 | 1× op. 1 | 13.99 | 13.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07SFFT1K5) | NOWA (CNC4060: łańcuchy, Compass: prowadzenie przewodów) | oś Y |
 | E9 | elektronika | Złącza GX16 4-pin (10 kpl.) | 4 | 1× op. 10 | 22.59 | 22.59 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D4VDH96H) | NOWA (CNC4060: złącza lotnicze) | gniazdo czujnika Z + wtyki: krążek, sonda, wtyk pracy |
@@ -74,9 +74,9 @@ Pozycje tylko dla napędu paskowego (alternatywa, nie kupować przy rekomendacji
 | rama | 314.99 |
 | napęd | 292.88 |
 | wrzeciono | 245.68 |
-| elektronika | 207.74 |
+| elektronika | 235.73 |
 | ustawienie Z | 35.99 |
-| **części maszyny (rekomendacja)** | **1097.28** |
+| **części maszyny (rekomendacja)** | **1125.27** |
 | w tym pozycje szacowane / niejednoznaczne | 52.39 |
 | opcja: sonda wychylna do mapy (płyty nierówne) | +60.39 |
 | pomocnicze (bloki 1-2-3, MDF 4×4 ft, mata, ściski, taśma + CA) | 93.00 |
@@ -85,11 +85,11 @@ Pozycje tylko dla napędu paskowego (alternatywa, nie kupować przy rekomendacji
 | odciąg: filtr HEPA do posiadanego odkurzacza 5 gal | 22.99 |
 | odciąg: odkurzacz 5 gal, jeśli brak (szacunek) | +70.00 |
 
-Wariant z paskiem GT2 10 mm: części maszyny **1014.01 USD** – nie spełnia tolerancji w B (docs/02 rozdz. 4), pokazany tylko do porównania.
+Wariant z paskiem GT2 10 mm: części maszyny **1042.00 USD** – nie spełnia tolerancji w B (docs/02 rozdz. 4), pokazany tylko do porównania.
 
 ## Cel 600–750 USD – nie spina się
 
-Części maszyny w konstrukcji rekomendowanej: **1097 USD**, czyli **347 USD ponad górną granicę**. Nie naciągam kosztorysu – poniżej konkretne pozycje, każda z konsekwencją:
+Części maszyny w konstrukcji rekomendowanej: **1125 USD**, czyli **375 USD ponad górną granicę**. Nie naciągam kosztorysu – poniżej konkretne pozycje, każda z konsekwencją:
 
 | cięcie | oszczędność [USD] | zmiana | konsekwencja | zalecenie |
 |---|---:|---|---|---|
@@ -101,13 +101,13 @@ Części maszyny w konstrukcji rekomendowanej: **1097 USD**, czyli **347 USD pon
 | C6 | 12.99 | bez filamentu PETG (klipsy z opasek, obudowa wtyku z puszki) | brak wpływu na dokładność | TAK, jeśli brak drukarki |
 | C7 | 29.99 | krążek Z własnej roboty (płytka Al + krokodylek, obwód NO) | utrata blokady wrzeciona przez gniazdo GX16 (krążek NO zamiast NC) i kontroli zerwanego przewodu – jedyne zabezpieczenie przed ustawieniem Z0 bez krążka znika | NIE |
 
-- Cięcia bez utraty tolerancji (C1 + C4 + C6; C1 po sprawdzeniu korpusu): **944 USD**.
-- + C3 i C5 (tolerancja tylko dla napisów A, krótsza trwałość przewodów): **889 USD**.
-- + C2 (pasek; wydajność ~½ B, luz do 0,13 mm): **806 USD** – nadal ponad 750.
+- Cięcia bez utraty tolerancji (C1 + C4 + C6; C1 po sprawdzeniu korpusu): **972 USD**.
+- + C3 i C5 (tolerancja tylko dla napisów A, krótsza trwałość przewodów): **917 USD**.
+- + C2 (pasek; wydajność ~½ B, luz do 0,13 mm): **834 USD** – nadal ponad 750.
 - C7 (krążek DIY) odrzucony: usuwa blokadę bezpieczeństwa.
-- Największe pozycje: napęd śrubowy + silniki + stół Z 293, elektronika z E-stopem i przekaźnikiem 208, frezarka 171 USD. Przekaźnik, E-stop, osłona i odciąg nie podlegają cięciom (wymaganie).
+- Największe pozycje: napęd śrubowy + silniki + stół Z 293, elektronika z E-stopem i przekaźnikiem 236, frezarka 171 USD. Przekaźnik, E-stop, osłona i odciąg nie podlegają cięciom (wymaganie).
 
-**Wniosek:** z zachowaniem tolerancji B, E-stopu, osłony i odciągu realne minimum to ok. 944 USD. Nawet po wszystkich dopuszczalnych cięciach (806 USD) cel 750 nie jest osiągalny z nowych części. Do 750 USD da się zejść tylko, gdy część pozycji już jest w warsztacie: frezarka (171 lub 70 USD), zasilacz 24 V (23), przewody (28), silniki NEMA17 (42).
+**Wniosek:** z zachowaniem tolerancji B, E-stopu, osłony i odciągu realne minimum to ok. 972 USD. Nawet po wszystkich dopuszczalnych cięciach (834 USD) cel 750 nie jest osiągalny z nowych części. Do 750 USD da się zejść tylko, gdy część pozycji już jest w warsztacie: frezarka (171 lub 70 USD), zasilacz 24 V (23), przewody (56), silniki NEMA17 (42).
 
 ## Najtańsza próba jednej osi (X) bez skrawania – zakup etapu 1
 
@@ -138,4 +138,4 @@ Plan: `docs/06_proba_jednej_osi.md`. Same pozycje z BOM maszyny (po próbie idą
 | | waga hakowa (bagażowa) 0–50 kg, odczyt 10 g – narzędzie pomiarowe | 10.00 | szacunek, NIE sprawdzone |
 | | **razem etap 1 z narzędziami** | **424.00** | |
 
-Udział etapu 1 w częściach maszyny: 35 %. Jeśli próba wypadnie źle (luz, przechył wózka X), wycofujemy się przed zakupem frezarki, osi Y i stołu Z (708 USD).
+Udział etapu 1 w częściach maszyny: 35 %. Jeśli próba wypadnie źle (luz, przechył wózka X), wycofujemy się przed zakupem frezarki, osi Y i stołu Z (736 USD).

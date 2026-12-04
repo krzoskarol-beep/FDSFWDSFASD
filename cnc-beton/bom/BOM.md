@@ -32,7 +32,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | E3 | Przekaźnik IoT Power Relay (zasilanie frezarki) | 1 | 1× op. 1 | 36.25 | 36.25 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00WV7GMA2) |  | sterowany łańcuchem E-stop → S_stow → wyjście wrzeciona |
 | E4 | Wyłącznik awaryjny grzybkowy NC | 1 | 1× op. 1 | 11.99 | 11.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07R8PTTDX) | 9,99 (B00NTT91Y0) |  |
 | E5 | Krańcówki mechaniczne (6 szt.) | 4 | 1× op. 6 | 10.99 | 10.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07PCN6T6F) |  | X, Y1, Y2 (auto-squaring), Z |
-| E6 | Przewód 22 AWG 4-żyłowy ekranowany 50 ft | 1 | 1× op. 1 | 27.99 | 27.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D9JTVS2P) |  | silniki, krańcówki, sonda |
+| E6 | Przewód 22 AWG 4-żyłowy ekranowany 50 ft | 2 | 2× op. 1 | 27.99 | 55.98 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D9JTVS2P) |  | silniki, krańcówki, sonda – model 1:1: 18,4 m do cięcia (trasy w 8 położeniach skrajnych +15 % +0,3 m) > 15,24 m jednej szpuli → 2 szpule |
 | E7 | Drobne: przewód zasilający, bezpiecznik, puszka, złączki, opaski | 1 | 1× op. 1 | 25.00 | 25.00 | szacunek | - |  | NIE sprawdzone – szacunek |
 | S1 | Pręt stalowy Ø6 (2 szt.) | 1 | 1× op. 2 | 6.39 | 6.39 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D4VJQKK2) |  | oś i trzpień sondy |
 | S2 | Tulejki brąz 6×10×10 (10 szt.) | 3 | 1× op. 10 | 9.55 | 9.55 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0HG8QJYC4) |  |  |
@@ -52,33 +52,33 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | rama | 214.80 |
 | napęd | 292.88 |
 | wrzeciono | 245.38 |
-| elektronika | 171.16 |
+| elektronika | 199.15 |
 | sonda | 60.39 |
 | pomocnicze | 29.00 |
 | odciąg (kupno) | 799.00 |
 | odciąg (wynajem) | 144.00 |
 | bezpieczeństwo | 27.99 |
 
-**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 984.61 USD** (w tym 52.39 USD pozycji szacowanych).
+**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1012.60 USD** (w tym 52.39 USD pozycji szacowanych).
 
-- z frezarką Makita RT0701C (170,51): **985 USD** – cel 600–750 USD przekroczony o 235 USD;
-- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **884 USD** – nadal ponad celem;
+- z frezarką Makita RT0701C (170,51): **1013 USD** – cel 600–750 USD przekroczony o 263 USD;
+- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **912 USD** – nadal ponad celem;
 - + bezpieczeństwo (półmaska P100): 27.99 USD; pomocnicze (bloki 1-2-3, balast): 29.00 USD;
 - wysyłka: Amazon – 0 USD przy Prime / zamówieniu ≥ 35 USD; StepperOnline, metals4uonline, Walmart – do sprawdzenia w koszyku, przyjęty szacunek **15–40 USD** (niesprawdzony);
 - odciąg: pożyczony = 0 USD; kupno DeWalt DWV012 = 799.00 USD; wynajem Home Depot = 144.00 USD/dzień (432 USD/tydzień).
 
 ## Dlaczego ponad cel
 
-Największe pozycje (razem 513 USD = 52 % maszyny):
+Największe pozycje (razem 533 USD = 53 % maszyny):
 
 - Frezarka Makita RT0701C 1,25 KM (korpus Ø65): 170.51 USD
 - Stół Z ze śrubą kulową SFU1605, skok 100 mm: 65.78 USD
 - Śruba Tr8x8 1000 mm + nakrętka (oś Y): 60.78 USD
 - Profil 2040 V-slot 1000 mm (5 szt.): 59.99 USD
+- Przewód 22 AWG 4-żyłowy ekranowany 50 ft: 55.98 USD
 - Silnik NEMA17 17HS19-2004S1 0,59 N·m (5 szt.): 41.90 USD
 - Osłona odciągu 65 mm ze szczotką: 39.99 USD
 - Kółka V z łożyskami + tulejki (10 szt.): 37.98 USD
-- Przekaźnik IoT Power Relay (zasilanie frezarki): 36.25 USD
 
 Koszty, które wynikają z obliczeń, a nie z wygody:
 - **śruby Tr8x8 zamiast paska GT2** (+~70 USD z nakrętkami, łożyskami, sprzęgłami): pasek ugina się 0,3–0,6 mm przy sile nominalnej – więcej niż tolerancja (docs/02, rozdz. 5);

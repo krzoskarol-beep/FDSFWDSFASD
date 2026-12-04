@@ -65,8 +65,13 @@ arkuszu) – prąd Y 13 %, X 26 %: oś utknie przy ~43 N, zanim rama zsunie się
 wykryte). Znalazł 2 błędy, których nie widziała kontrola narożników: **schowana sonda wjeżdżała we
 wspornik stopki środkowej** (rama na materiale, frez X +240, Y 0: 460 mm³) i **śruba Y 985 mm z listy
 cięcia wchodziła 45 mm w silnik** (model miał 900 mm). Poprawki: stopka pod osią szyny (kątownik 2",
-+26,99 USD), śruba 940 mm. Po poprawce: 0 kolizji, 7 par ruchomych z prześwitem 1,1–1,8 mm do sprawdzenia
++26,99 USD), śruba 930 mm (model 1:1). Po poprawce: 0 kolizji, 7 par ruchomych z prześwitem 1,1–1,8 mm do sprawdzenia
 szczelinomierzem przy montażu (T-K1, docs/07).
+
+**Model 1:1** (`make szczegoly` → `docs/13_model_1do1.md`, `cad/out/grawerka_1do1.step.zip`,
+`cad/out/blender_1do1/model_1do1.blend`): każda śruba, nakrętka, podkładka i dystans, materiał każdego detalu,
+jednostka centralna i trasy przewodów; kontrola montażowa w 9 położeniach + krańcówki. Poprawki: śruby Y 930 /
+X 685 mm, dystanse 4 mm pod wspornikiem stopki (śruba kółka), płyta narożna 57,5 mm (koło Y przy Y max), E6 2 szpule.
 
 **Ustawienie Z** (`docs/04`, `docs/05`): krążek NC → Z0, test płaskości 5 punktów → tryb płaski z
 blokadami. Mapa opcjonalnie: siatka 25 mm + test między węzłami nad obszarem zadania (garb między
@@ -78,17 +83,17 @@ węzłami: błąd 0,392 → 0,067 mm; 0/20 fałszywych alarmów).
 
 | pozycja | USD |
 |---|---:|
-| **części maszyny – rekomendacja** | **1097,28** (w tym 52,39 szacowane/niejednoznaczne) |
+| **części maszyny – rekomendacja** | **1125,27** (w tym 52,39 szacowane/niejednoznaczne; +27,99 druga szpula E6 po modelu 1:1) |
 | opcja: sonda do mapy | +60,39 |
 | pomocnicze (bloki 1-2-3, MDF, mata, ściski, taśma + CA) | 93,00 (szacunki) |
 | bezpieczeństwo (półmaska P100) | 27,99 |
 | **wysyłka** – osobno, szacunek niesprawdzony | 15–40 |
 | **odciąg** – osobno: filtr HEPA do odkurzacza 5 gal (+ odkurzacz, jeśli brak ~70) | 22,99 |
 
-**Cel 600–750 USD się nie spina** (+347 USD). Konkretne pozycje zamiast naciągania kosztorysu
+**Cel 600–750 USD się nie spina** (+375 USD). Konkretne pozycje zamiast naciągania kosztorysu
 (`bom/BOM.md`): tańsza frezarka Ø65 (−100,52), pręty i rura lokalnie (−39), bez PETG (−13) →
-**944 USD** bez utraty tolerancji; tor 2040 z zapasowej sztaby i bez łańcucha (−55) → 889 USD tylko
-dla napisów; pasek (−83) → 806 USD przy ~½ wydajności B. E-stop, przekaźnik, osłona i odciąg nie są
+**972 USD** bez utraty tolerancji; tor 2040 z zapasowej sztaby i bez łańcucha (−55) → 917 USD tylko
+dla napisów; pasek (−83) → 834 USD przy ~½ wydajności B. E-stop, przekaźnik, osłona i odciąg nie są
 na liście cięć. 750 USD wymaga części już posiadanych (frezarka, zasilacz, silniki).
 
 ## Pierwszy krok budowy – próba jednej osi (X) bez skrawania
@@ -114,6 +119,7 @@ które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy
 | `docs/10_weryfikacja.md` | niezależna weryfikacja: bryły sztywne 3D, MES, Kienzle, Monte Carlo, ulepszenia (generowane) |
 | `docs/11_nadzor_ai.md` | czy AI może obsługiwać sterownik: reguły w pętli, model językowy po pracy, czujnik mocy |
 | `docs/12_nadzor_symulacja.md` | 10 scenariuszy nadzoru na wirtualnym grblHAL (generowane) |
+| `docs/13_model_1do1.md` | model 1:1: części i materiały, złączne, jednostka centralna, przewody, krańcówki (generowane) |
 | `bom/bom.csv`, `bom/BOM.md` | BOM z linkami, sumy, cięcia, zakup etapu 1 |
 | `cad/model.py` | edytowalny model CadQuery (wczytuje model betonu, lista `ZMIANY`) |
 | `cad/out/*.step` | STEP: praca na desce 19 mm, ustawianie Z krążkiem, sonda rozłożona |
@@ -129,5 +135,7 @@ które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy
 make wszystko     # obliczenia, BOM, symulacja, weryfikacja, nadzór, testy (numpy, matplotlib, ezdxf, pytest)
 make cad          # + cadquery: STEP, DXF, kolizje, rysunki
 make blender      # + Blender jako moduł (Python 3.11: pip install bpy): kolizje w całym ruchu, BPY=ścieżka do pythona
+make szczegoly    # + cadquery: model 1:1 (śruby, materiały, elektronika, przewody) -> docs/13
+make blender-1do1 # model 1:1 w Blenderze: rendery, .blend, kolizje w ruchu
 make film         # film MP4 z animacji ruchu
 ```

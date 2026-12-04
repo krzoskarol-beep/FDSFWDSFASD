@@ -11,6 +11,7 @@ w DXF są tylko na warstwie TRASOWANIE (nie cięte), wierci się je po przyłoż
 from __future__ import annotations
 
 import sys
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -61,18 +62,22 @@ def plyta_wozka_y(strona: str) -> Czesc:
               uwagi="widok od strony -X; u = Y maszyny (lewa krawędź = PRZÓD, -Y), v = Z od dołu płyty",
               os_x="Y maszyny (przód z lewej)", os_y="Z")
     for u in (w / 2 - P.BAZA_KOL_Y / 2, w / 2 + P.BAZA_KOL_Y / 2):
-        c.otwory.append(Otwor(u, M.Z_KOLO_DOL - z0, 5.2, "kółko dolne, M5 + tulejka 6 mm"))
+        c.otwory.append(Otwor(u, M.Z_KOLO_DOL - z0, 5.2, "kółko dolne, M5 ISO 7380 (łeb grzybkowy) + tulejka 6 mm"))
         c.otwory.append(Otwor(u, M.Z_KOLO_GORA - z0, 7.2, "kółko górne, tulejka mimośrodowa (docisk)"))
     for s in (-1, 1):
         c.otwory.append(Otwor(w / 2, M.BELKA_ZC + s * M.PRET_DZ - z0, 8.5, "pręt M8 ściągający belkę"))
-    for du in (-15, 15):
-        c.otwory.append(Otwor(w / 2 + du, P.Z_SRUBA_Y - z0 + 16, 5.5, "kątownik nakrętki Y (M5)"))
+    for (dy, z) in M.KNY_OTW:
+        c.otwory.append(Otwor(w / 2 + dy, z - z0, 5.5, "kątownik nakrętki Y (M5 łeb stożkowy od wewnątrz – fazować 90° do Ø10,4)"))
+    for (dy, z) in M.KRANC_Y_OTW:
+        c.otwory.append(Otwor(w / 2 + dy, z - z0, 2.5, "krańcówka Y – gwint M3 (wiertło 2,5)"))
     u_s, v_s = w / 2 + M.SRUBA_X_DY, M.BELKA_ZC - z0
     if strona == "R":
         c.otwory.append(Otwor(u_s, v_s, 22.5, "silnik X – piasta NEMA17"))
         for du in (-15.5, 15.5):
             for dv in (-15.5, 15.5):
-                c.otwory.append(Otwor(u_s + du, v_s + dv, 3.4, "silnik X – M3"))
+                c.otwory.append(Otwor(u_s + du, v_s + dv, 3.4, "silnik X – M3 łeb stożkowy od wewnątrz (fazować 90° do Ø6,7)"))
+        for z in M.KRANC_X_WSP[1]:
+            c.otwory.append(Otwor(w / 2 + M.KRANC_X_WSP[0], z - z0, 3.4, "wspornik krańcówki X – M3"))
     else:
         c.otwory.append(Otwor(u_s, v_s, 12.0, "KFL08 – przelot wałka"))
         for dv in (-24.0, 24.0):
@@ -99,7 +104,7 @@ def plyta_wozka_x() -> Czesc:
 def plyta_narozna() -> Czesc:
     w, h = P.PLYTA_NAROZNA
     x0 = M.RAIL_X - 20
-    y0 = M.POP_Y - h / 2
+    y0 = M.POP_Y - P.NAROZNA_WEWN            # wewn. krawędź w licu poprzeczki (koło Y przy Y max)
     c = Czesc("plyta_narozna", w, h, 4, "Al 6061 1/4\"", os_x="|X| od osi ramy", os_y="|Y| od osi ramy",
               uwagi="ta sama płyta na 4 narożnikach (po lewej stronie odwrócona); "
                     "u rośnie na zewnątrz w X, v na zewnątrz w Y")
@@ -139,8 +144,134 @@ def ramie_sondy() -> Czesc:
     return c
 
 
+# ------------------------------------------------------------------ części z modelu 1:1 (cad/szczegoly.py)
+KAT = "kątownik Al 1,5\"×1/8\" (R4)"
+_ZJ = P.Z_BELKA[1] + 2.0                                  # spód płytki poziomej jarzma
+_ZT = _ZJ + P.GRUBOSC_PLYTY
+_KA, _KB = M.KAT_JARZMA
+_ZK2 = _ZT + 3.2 + (_KB - 3.2) / 2                       # śruby k2 → płytka pionowa
+
+
+def jarzmo_X_poziome() -> Czesc:
+    L = M.JARZMO_YN - M.PX_Y[1]
+    c = Czesc("jarzmo_X_poziome", L, 30, 1, "Al 6061 1/4\"", os_x="Y maszyny (0 = tył płyty X)", os_y="X maszyny",
+              uwagi=f"leży 2 mm nad rurą belki (Z {_ZJ:.1f}); od tyłu dochodzi do płytki pionowej; kątowniki k1 i k2 "
+                    "od góry")
+    for v in (8, 22):
+        c.otwory.append(Otwor(M.JARZMO_K1_DY, v, 4.5, "kątownik k1 (M4, nakrętka pod płytką – mija rurę)"))
+        c.otwory.append(Otwor(L - M.JARZMO_K2_DY, v, 4.5, "kątownik k2 (M4)"))
+    return c
+
+
+def jarzmo_X_pionowe() -> Czesc:
+    H = _ZT + _KB - M.JARZMO_Z0
+    c = Czesc("jarzmo_X_pionowe", 30, H, 1, "Al 6061 1/4\"", os_x="X maszyny (15 = oś wózka X)",
+              os_y=f"Z (0 = dół płytki, Z {M.JARZMO_Z0:.1f})",
+              uwagi="płytka za nakrętką X (prostopadła do Y); kątownik nakrętki X od przodu, kątownik k2 od przodu nad "
+                    "płytką poziomą")
+    for (dx, z) in M.KNX_OTW:
+        c.otwory.append(Otwor(15 + dx, z - M.JARZMO_Z0, 5.5, "kątownik nakrętki X (M5)"))
+    for du in (-7, 7):
+        c.otwory.append(Otwor(15 + du, _ZK2 - M.JARZMO_Z0, 4.5, "kątownik k2 (M4)"))
+    return c
+
+
+def _katownik(nazwa, a, b, dl, szt, uwagi, opis_a, opis_b):
+    return Czesc(nazwa, dl, a + b, szt, KAT, os_x="długość odcinka", os_y="rozwinięcie półek",
+                 uwagi=f"{uwagi}. Rozwinięcie: v 0–{a:g} półka {opis_a} (v = 0 wolna krawędź), v {a:g}–{a + b:g} "
+                       f"półka {opis_b} (v = {a:g} = gięcie, krawędź zewnętrzna)")
+
+
+def katownik_jarzma_k1() -> Czesc:
+    c = _katownik("katownik_jarzma_k1", _KA, _KB, 30, 1, "odcinek 30 mm, półka pionowa przycięta do 25 mm; "
+                  "pozioma na płytce poziomej jarzma, pionowa na tylnej ścianie płyty X", "pozioma", "pionowa")
+    for du in (-7, 7):
+        c.otwory.append(Otwor(15 + du, _KA - M.JARZMO_K1_DY, 4.5, "M4 → płytka pozioma"))
+    for o in plyta_wozka_x().otwory:
+        if "jarzma" in o.opis:
+            c.otwory.append(Otwor(o.x - P.PLYTA_X[0] / 2 + 15, _KA + (M.PX_Z[0] + o.y - _ZT), 4.5, "M4 → płyta X"))
+    return c
+
+
+def katownik_jarzma_k2() -> Czesc:
+    c = _katownik("katownik_jarzma_k2", _KA, _KB, 30, 1, "odcinek 30 mm, półka pionowa przycięta do 25 mm; "
+                  "pozioma na płytce poziomej, pionowa na przedniej ścianie płytki pionowej", "pozioma", "pionowa")
+    for du in (-7, 7):
+        c.otwory.append(Otwor(15 + du, _KA - M.JARZMO_K2_DY, 4.5, "M4 → płytka pozioma"))
+        c.otwory.append(Otwor(15 + du, _KA + (_ZK2 - _ZT), 4.5, "M4 → płytka pionowa"))
+    return c
+
+
+def katownik_nakretki_Y() -> Czesc:
+    z0, z1 = M.KNY_Z
+    a = M.KAT_A
+    c = _katownik("katownik_nakretki_Y", a, a, z1 - z0, 2, f"odcinek {z1 - z0:g} mm kątownika 1,5\"; półka A na "
+                  "zewnętrznej ścianie płyty wózka Y (2 × M5 łeb stożkowy od wewnątrz płyty), półka B prostopadła do "
+                  "śruby Y, kołnierz nakrętki od przodu (−Y). Lewy = lustrzany (ten sam rysunek, wiercić od drugiej "
+                  "strony)", "A (na płycie)", "B (kołnierz nakrętki)")
+    y0 = M.KNY_DY - a                                     # wolna krawędź półki A (Y − oś belki)
+    for (dy, z) in M.KNY_OTW:
+        c.otwory.append(Otwor(z - z0, dy - y0, 5.5, "M5 → płyta wózka Y"))
+    dx = M.SRUBA_Y_X - (M.PY_X_IN + P.GRUBOSC_PLYTY)
+    c.otwory.append(Otwor(P.Z_SRUBA_Y - z0, a + dx, M.NAKR_PRZELOT, "korpus nakrętki – ZMIERZYĆ nakrętkę (oferta Ø13)"))
+    for k in range(4):
+        ang = math.radians(45 + 90 * k)
+        c.otwory.append(Otwor(P.Z_SRUBA_Y - z0 + 8 * math.sin(ang), a + dx + 8 * math.cos(ang), 2.5,
+                              "kołnierz – gwint M3 na PCD 16 (TRASUJ z nakrętki: ścianka do otworu ≈ 0)", trasuj=True))
+    return c
+
+
+def katownik_nakretki_X() -> Czesc:
+    z0, z1 = M.KNX_Z
+    c = _katownik("katownik_nakretki_X", 30, M.KNX_F, z1 - z0, 1, f"odcinek {z1 - z0:g} mm kątownika 1,5\"; półka F "
+                  f"przycięta do {M.KNX_F:g} mm (pełne 38,1 trafia w rurę belki); półka P na przedniej ścianie płytki "
+                  "pionowej jarzma, kołnierz nakrętki na ZEWNĘTRZNEJ (+X) stronie półki F", "P (na jarzmie)",
+                  "F (kołnierz)")
+    for (dx, z) in M.KNX_OTW:
+        c.otwory.append(Otwor(z - z0, 15 + dx, 5.5, "M5 → płytka pionowa jarzma"))
+    dy = M.JARZMO_YN - M.SRUBA_X_DY                       # oś śruby X od gięcia
+    c.otwory.append(Otwor(M.BELKA_ZC - z0, 30 + dy, M.NAKR_PRZELOT, "korpus nakrętki – ZMIERZYĆ nakrętkę"))
+    for k in range(4):
+        ang = math.radians(45 + 90 * k)
+        c.otwory.append(Otwor(M.BELKA_ZC - z0 + 8 * math.sin(ang), 30 + dy + 8 * math.cos(ang), 2.5,
+                              "kołnierz – gwint M3 na PCD 16 (TRASUJ z nakrętki)", trasuj=True))
+    return c
+
+
+def wspornik_krancowki_X() -> Czesc:
+    xk, zk = M.KRANC_X
+    x0 = M.PY_X_IN
+    la = x0 - 3.18 - xk                                    # pas wzdłuż X
+    lb = 16.0                                              # stopa wzdłuż Y
+    c = Czesc("wspornik_krancowki_X", 19.05, la + lb, 1, "pas 19 mm z półki kątownika R4 (1/8\"), gięty 90°",
+              os_x="Z (0 = dół, Z %.1f)" % zk, os_y="rozwinięcie",
+              uwagi=f"v 0–{la:.1f} pas (krańcówka X, v = 0 koniec przy krańcówce), gięcie, v {la:.1f}–{la + lb:.1f} stopa "
+                    "na wewnętrznej ścianie prawej płyty wózka Y. Pas odciąć z półki kątownika R4 (piła/nożyce). Gięcie: "
+                    "6061-T6 pęka przy promieniu < 2 t – giąć na trzpieniu Ø8 lub zrobić z dwóch kawałków + kątownik M3")
+    for x in (5.15, 14.65):
+        c.otwory.append(Otwor(7.0, x, 3.4, "krańcówka X (M3 + nakrętka)"))
+    dy_w, zs_w = M.KRANC_X_WSP
+    for z in zs_w:
+        c.otwory.append(Otwor(z - zk, la + (dy_w - M.SRUBA_X_DY - 3.2), 3.4, "M3 → płyta wózka Y (R)"))
+    return c
+
+
+def podkladka_krancowki_Y() -> Czesc:
+    yk, zk = M.KRANC_Y
+    c = Czesc("podkladka_krancowki_Y", 10, 20, 2, "ścinek płyty Al 6061 1/4\" (R3)", os_x="Y − oś belki − %.2f" % yk,
+              os_y="Z − %.1f" % zk,
+              uwagi="pod krańcówką Y na zewnętrznej ścianie płyty wózka Y; wycięcie R5,75 na łeb grzybkowy śruby "
+                    "dolnego tylnego kółka (otwór M3 przy wycięciu częściowo otwarty – dopuszczalne)")
+    for (dy, z) in M.KRANC_Y_OTW:
+        c.otwory.append(Otwor(dy - yk, z - zk, 3.4, "M3 → płyta wózka Y (gwint)", trasuj=True))
+    c.otwory.append(Otwor(P.BAZA_KOL_Y / 2 - yk, M.Z_KOLO_DOL - zk, 11.5, "wycięcie na łeb kółka (poza obrysem)",
+                          trasuj=True))
+    return c
+
+
 CZESCI = [plyta_wozka_y("R"), plyta_wozka_y("L"), plyta_wozka_x(), plyta_narozna(), wspornik_sondy(),
-          ramie_sondy()]
+          ramie_sondy(), jarzmo_X_poziome(), jarzmo_X_pionowe(), katownik_jarzma_k1(), katownik_jarzma_k2(),
+          katownik_nakretki_Y(), katownik_nakretki_X(), wspornik_krancowki_X(), podkladka_krancowki_Y()]
 
 
 def sprawdz(c: Czesc, min_mostek=2.0):
@@ -249,7 +380,7 @@ def lista_ciecia() -> str:
             else:
                 sztaby.append([(nazwa, L)])
     L_y = M.SRUBA_Y_L                    # z modelu: od sprzęgła do tylnego KP08
-    L_x = 2 * (M.PY_X_IN + P.GRUBOSC_PLYTY) + 25
+    L_x = M.SRUBA_X_L                    # z modelu 1:1: od kołnierza KFL08 + 3 mm do 0,5 mm przed wałkiem silnika X
     L_pret = 2 * (M.PY_X_IN + P.GRUBOSC_PLYTY) + 2 * 12
     T = ["# 08. Lista cięcia i wiercenia (generowana: `python cad/plaskie.py`)", "",
          "## Profile i pręty", "",
@@ -259,8 +390,8 @@ def lista_ciecia() -> str:
          f"| tor X | 2040 V-slot | {P.TOR_X_L:.0f} | 1 | 6× Ø5,5 na wylot przez rdzeń w osi rowka przedniego, rozstaw 120 mm od środka |",
          f"| belka | rura stal 1\"×2\"×14 ga (A500) | {P.BELKA_L:.1f} | 1 | końce planować prostopadle (±0,1 mm – od tego zależy prostopadłość bramy); 6× Ø7,0 w ścianie przedniej pod nitonakrętki M5 (współosiowo z otworami toru X) |",
          f"| pręty ściągające | pręt gwintowany M8 ocynk | {L_pret:.0f} | 2 | + 4 nakrętki M8 + 4 podkładki |",
-         f"| śruba Y | Tr8x8 | {L_y:.0f} | 2 | czop Ø8 pod KP08 i sprzęgło 5–8 – zamówić cięcie na wymiar |",
-         f"| śruba X | Tr8x8 | {L_x:.0f} | 1 | z pręta 800 mm |",
+         f"| śruba Y | Tr8x8 | {L_y:.0f} | 2 | czop Ø8 pod KP08 i sprzęgło 5–8 – zamówić cięcie na wymiar; w sprzęgle 12 mm (sprzęgło 8,5 mm od czoła silnika) |",
+         f"| śruba X | Tr8x8 | {L_x:.0f} | 1 | z pręta 800 mm; sprzęgło X wewnątrz prawej płyty (silnik na jej zewn. ścianie) |",
          "| oś sondy | pręt stal Ø6 h6 | 40 | 1 | |",
          "| trzpień sondy | pręt stal Ø6 h6 | 70 | 1 | koniec M6 pod nakrętkę kołpakową (stopka Ø10) |",
          "| blok trzpienia | Al 25×25 | 40 | 1 | Ø10 na wylot wzdłuż (2 tulejki brąz 6×10×10), 2× M4 do ramienia |", "",
@@ -269,13 +400,19 @@ def lista_ciecia() -> str:
         reszta = 1000 - sum(x[1] + kerf for x in s)
         T.append(f"- sztaba {k}: " + " + ".join(f"{n} {L:.0f}" for n, L in s) + f" → reszta {reszta:.0f} mm")
     T += ["", f"Potrzeba sztab: **{len(sztaby)}** (zestaw 5 × 1000 mm z BOM).", "",
-          "## Płyty (Al 6061 1/4\" = 6,35 mm)", "",
-          "Rysunki: `docs/img/plaska_*.png`; DXF: `cad/dxf/*.dxf`; szablony 1:1: `cad/out/szablony_1do1.pdf`.", "",
-          "| część | wymiar [mm] | szt. | otwory (cięte/wiercone) | trasowane z części |", "|---|---|---:|---:|---:|"]
+          "## Płyty, kątowniki i płaskowniki", "",
+          "Rysunki: `docs/img/plaska_*.png`; DXF: `cad/dxf/*.dxf`; szablony 1:1: `cad/out/szablony_1do1.pdf`. "
+          "Kątowniki rysowane w rozwinięciu (półki obok siebie).", "",
+          "| część | materiał | wymiar [mm] | szt. | otwory (cięte/wiercone) | trasowane z części |",
+          "|---|---|---|---:|---:|---:|"]
     for c in CZESCI:
-        T.append(f"| {c.nazwa} | {c.w:g} × {c.h:g} | {c.szt} | {sum(not o.trasuj for o in c.otwory)} | "
+        T.append(f"| {c.nazwa} | {c.material} | {c.w:g} × {c.h:g} | {c.szt} | {sum(not o.trasuj for o in c.otwory)} | "
                  f"{sum(o.trasuj for o in c.otwory)} |")
-    pole = sum(c.w * c.h * c.szt for c in CZESCI)
+    plyty = [c for c in CZESCI if "1/4" in c.material]
+    katy = [c for c in CZESCI if "1/4" not in c.material]
+    T += ["", "Kątowniki R4 / płaskownik: łącznie " + " + ".join(f"{c.nazwa} {max(c.w, c.h):g}×{c.szt}" for c in katy)
+          + f" = **{sum(max(c.w, c.h) * c.szt for c in katy):.0f} mm** długości (+ rzazy)."]
+    pole = sum(c.w * c.h * c.szt for c in plyty)
     T += ["", f"Łączna powierzchnia płyt {pole/100:.0f} cm² – mieści się na 2 arkuszach 12\"×12\" (2 × 929 cm²) "
           "przy cięciu ręcznym; zalecane rozmieszczenie: arkusz 1 – 3 płyty wózków; arkusz 2 – 4 płyty narożne + "
           "wspornik i ramię sondy.", "",

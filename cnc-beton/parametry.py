@@ -66,7 +66,11 @@ PLYTA_Y = (150.0, 150.0)      # wózek Y (szer. wzdłuż Y, wys.)
 BAZA_KOL_Y = 120.0            # rozstaw kółek wzdłuż Y
 PLYTA_X = (150.0, 150.0)      # wózek X (wzdłuż X, wys.)
 BAZA_KOL_X = 100.0
-PLYTA_NAROZNA = (100.0, 75.0)  # X x Y; niesie poprzeczkę, stopkę M10, łożysko KP08 i (z przodu) silnik Y
+PLYTA_NAROZNA = (100.0, 57.5)  # X x Y; niesie poprzeczkę, stopkę M10, łożysko KP08 i (z przodu) silnik Y
+# Wewnętrzna krawędź płyty narożnej w licu poprzeczki (oś poprzeczki − 20). Było 75 mm symetrycznie: dolne koło Y
+# (spód z = 32,2, płyta do z = 35) wjeżdżało przy Y max 2,8 mm w płytę – wykrył model 1:1 (para „kolo–plyta”
+# była dozwolona dla płyty wózka i maskowała płytę narożną). Zewnętrzna krawędź i otwory bez zmian.
+NAROZNA_WEWN = 20.0
 Z_SRUBA_Y = H_STOPA + 15.0     # oś śruby Y = wysokość osi KP08 nad płytą narożną
 
 # ---------------------------------------------------------------- materiały

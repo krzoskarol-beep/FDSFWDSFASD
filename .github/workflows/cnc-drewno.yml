@@ -58,6 +58,19 @@ jobs:
       - run: "! grep -q KOLIZJA cad/out/kolizje.md"
       - run: "! grep -q '| NIE |' cad/out/kolizje.md"
 
+  szczegoly:
+    name: Model 1:1 – śruby, kolizje montażowe (odniesienie + 8 położeń skrajnych), krańcówki
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - name: Model 1:1 (kod wyjścia 1 = kolizja albo krańcówka nie działa)
+        run: python ../cnc-beton/cad/szczegoly.py drewno --bez-step
+
   blender:
     name: Test kolizji w Blenderze – cały ruch (bpy 5.0, bez renderów)
     runs-on: ubuntu-latest

@@ -26,7 +26,7 @@ próba jednej osi”. Nie kupuje się nic, co po próbie idzie do kosza.
 - Płyta wózka X: wiercona z szablonu 1:1 (`cad/out/szablony_1do1.pdf`, strona `plyta_wozka_X_2080`;
   wiertarka stołowa, bez CNC i bez zamawiania cięcia). Jarzmo nakrętki: `jarzmo_X_poziome`,
   `jarzmo_X_pionowe`, 2 × `katownik_jarzma` z R4.
-- Śruba Tr8x8 720 mm: KFL08 na jednym klocku, uchwyt NEMA17 + sprzęgło na drugim.
+- Śruba Tr8x8 685 mm (z modelu 1:1): KFL08 na jednym klocku, uchwyt NEMA17 + sprzęgło na drugim.
 - SKR Pico + grblHAL, LRS-150-24 w zamkniętej puszce, **E-stop NC w zasilaniu sterownika silników**,
   krańcówka X. `$100 = 400` kroków/mm (200 × 16 / 8).
 - Zamiast frezu: **ramię pomiarowe** – kątownik Al przykręcony do płyty X, koniec 147 mm pod osią

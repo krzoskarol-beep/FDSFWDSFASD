@@ -19,11 +19,17 @@ przód = −Y (strona silników Y i operatora).
    miejsca na kółkach POM.
 5. **Belka**: rura między płytami wózków Y, dwa pręty M8 wewnątrz rury, nakrętki z podkładkami
    dokręcić po wyrównaniu bramy prostopadle do szyn (bloki 1-2-3 przy szynie). Tor X (2040) na nitonakrętkach M5.
-6. **Śruby Y**: KP08 na płytach narożnych, śruba 940 mm (docs/08; czop 10 mm w sprzęgle, 3 mm za tylnym KP08), sprzęgło 5–8 do silnika (przód). Nakrętka
-   antyluzowa na kątowniku przykręconym do płyty wózka Y. Śruba nie może się uginać przy przesuwaniu
-   bramy ręką – jeśli „bije”, wypoziomować KP08 podkładkami.
-7. **Oś X**: KFL08 na lewej płycie, silnik na prawej (piasta w otworze Ø22,5), śruba 720 mm za belką,
-   nakrętka w jarzmie nad belką do płyty wózka X.
+6. **Śruby Y**: KP08 na płytach narożnych, śruba 930 mm (docs/08; 12 mm w sprzęgle, 3 mm za tylnym KP08), sprzęgło
+   5–8 do silnika (przód) **8,5 mm od czoła silnika** – wałek i śruba po 12 mm w sprzęgle. Uchwyt silnika N8 podstawą
+   **pod** płytą narożną, podstawa skrócona do 22 mm (inaczej trafia w dolną nakrętkę M10 stopki). Nakrętka antyluzowa na kątowniku nakrętki Y
+   (rysunek `katownik_nakretki_Y`; półka A na zewn. ścianie płyty wózka Y, 2 × M5 łeb stożkowy od wewnątrz – pod nimi
+   jedzie szyna). Otwór Ø13,5 i gwinty M3 w półce B trasować z nakrętki po zmierzeniu korpusu. Śruba nie może się
+   uginać przy przesuwaniu bramy ręką – jeśli „bije”, wypoziomować KP08 podkładkami.
+7. **Oś X**: KFL08 na lewej płycie, silnik na prawej (piasta w otworze Ø22,5, wkręty M3 z łbem stożkowym od wewnątrz
+   płyty – łby walcowe wchodziły w rurę), śruba 685 mm za belką, sprzęgło X wewnątrz prawej płyty. Jarzmo: płytka
+   pozioma 2 mm nad rurą + płytka pionowa za nakrętką, połączone kątownikiem k2; k1 łączy płytkę poziomą z płytą X.
+   Nakrętka na kątowniku nakrętki X (półka F przycięta do 24 mm), **kołnierz na zewnętrznej (+X) stronie półki F**.
+   Model 1:1 i jego rendery: docs/12_model_1do1.md.
 8. **Oś Z i frezarka**: stół SFU1605 na płycie X (otwory trasowane), płytka dystansowa 15 mm, obejma 65 mm,
    osłona odciągu z króćcem w górę (wynik kontroli kolizji `cad/out/kolizje.md`).
 9. **Sonda**: wspornik przy obejmie (+X), oś Ø6, ramię z tulejką, zatrzask kulkowy M8, blok trzpienia
@@ -38,7 +44,7 @@ przód = −Y (strona silników Y i operatora).
 |---|---|---|
 | X, Y, Z | sterowniki X, Y, Z | |
 | Y2 (drugi silnik Y) | sterownik E (M3) jako oś Y ganged | kierunek odwrócony, jeśli śruby są lustrzane |
-| krańcówki X, Y1, Z | X-STOP, Y-STOP, Z-STOP | NC do GND (przerwa w przewodzie = alarm) |
+| krańcówki X, Y1, Z | X-STOP, Y-STOP, Z-STOP | NC do GND (przerwa w przewodzie = alarm); położenie i mocowanie: docs/12 |
 | krańcówka Y2 (auto-squaring) | E0-STOP (M3_LIMIT, GPIO16) | |
 | sonda | wejście probe (GPIO22) | łańcuch: łącznik trzpienia NC + S_dep (zamknięty gdy rozłożona) szeregowo do GND |
 | E-stop (styk 1) | RESET/E-stop (GPIO29) | wejście bez zabezpieczenia na płytce – tylko suchy styk do GND, przewód ekranowany, krótki |

@@ -101,8 +101,8 @@ Model brył potwierdza łańcuch w X i Y (różnice z rozkładu sił między kó
   (0,5 × 6 mm, 600 mm/min). docs/02 podaje zakres 2–25 J/mm³ ze środkiem 8 → przy u = 8 siła ~43 N, czyli
   B nie jest „typowy”, tylko w dolnej połowie zakresu. Dlatego Monte Carlo losuje Fxy 15–60 N.
 - **BŁĄD (poprawiony): reguła „silnik utknie przed poślizgiem” (docs/02 rozdz. 9) liczyła siłę silnika tylko z
-  momentem przy 75 obr/min** (91 N przy 23,6 % prądu = 470 mA). Przy postoju
-  albo bardzo wolnym ruchu silnik trzyma momentem trzymającym: **120 N > poślizg 114 N** – rama
+  momentem przy 75 obr/min** (91 N przy 23,5 % prądu = 470 mA). Przy postoju
+  albo bardzo wolnym ruchu silnik trzyma momentem trzymającym: **120 N > poślizg 113 N** – rama
   mogła zsunąć się pierwsza (np. narzędzie zaczepi przy wjeździe w materiał).
   Poprawka (U4, wprowadzona w `mechanika.przyczepnosc` i docs/04): prąd Y = 0,8 × poślizg / siła z momentu
   trzymającego = 17,8 % → **350 mA** (w dół) → utknięcie statyczne 89 N. Zapas momentu na B: 1,93 (było 2,59); wariant C w osi Y silnik zatrzyma – C tylko z nadzorem siły.

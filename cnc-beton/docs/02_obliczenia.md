@@ -41,11 +41,11 @@ Wniosek: wariant B odpowiada u ≈ 8 J/mm³ (szlifowanie małym frezem). Wariant
 | **brama razem** | **9,34** |
 | (rama) szyny Y 2040 (2 szt.) | 1,84 |
 | (rama) poprzeczki 2040 (2 szt.) | 1,32 |
-| (rama) płyty narożne (4 szt.) | 0,51 |
+| (rama) płyty narożne (4 szt.) | 0,39 |
 | (rama) śruby Y + silniki Y + KP08 | 1,62 |
 | (rama) stopki M10 (4 szt.) | 0,48 |
 | (rama) skrzynka elektroniki | 1,40 |
-| **maszyna razem (bez balastu)** | **16,5** |
+| **maszyna razem (bez balastu)** | **16,4** |
 
 ## 3. Belka bramy – ugięcie końca frezu w Y przy sile nominalnej
 
@@ -144,34 +144,34 @@ Prostokątność po bazowaniu (dwie krańcówki Y, auto-squaring grblHAL, powtar
 
 ## 9. Przyczepność podstawy (bez wiercenia)
 
-Masa maszyny 16,5 kg. Siła tarcia = μ·(m·g − Fz). μ gumy na betonie: 0,60 czysty, 0,35 zapylony **[DO WERYFIKACJI T-B1: ciągnięcie ramy wagą hakową]**.
+Masa maszyny 16,4 kg. Siła tarcia = μ·(m·g − Fz). μ gumy na betonie: 0,60 czysty, 0,35 zapylony **[DO WERYFIKACJI T-B1: ciągnięcie ramy wagą hakową]**.
 
 | Balast [kg] | Posadzka | Wariant | Tarcie [N] | Fxy [N] | Zapas |
 |---:|---|---|---:|---:|---:|
-| 0,0 | czysta | A lekki | 94 | 10 | 9,42 |
-| 0,0 | czysta | B nominalny | 79 | 30 | 2,64 |
-| 0,0 | czysta | C ciężki | 61 | 80 | 0,76 |
-| 0,0 | zapylona | A lekki | 55 | 10 | 5,49 |
-| 0,0 | zapylona | B nominalny | 46 | 30 | 1,54 |
-| 0,0 | zapylona | C ciężki | 36 | 80 | 0,45 |
-| 22,7 | czysta | A lekki | 228 | 10 | 22,78 |
-| 22,7 | czysta | B nominalny | 213 | 30 | 7,09 |
-| 22,7 | czysta | C ciężki | 195 | 80 | 2,44 |
-| 22,7 | zapylona | A lekki | 133 | 10 | 13,29 |
-| 22,7 | zapylona | B nominalny | 124 | 30 | 4,14 |
-| 22,7 | zapylona | C ciężki | 114 | 80 | 1,42 |
+| 0,0 | czysta | A lekki | 93 | 10 | 9,35 |
+| 0,0 | czysta | B nominalny | 78 | 30 | 2,62 |
+| 0,0 | czysta | C ciężki | 60 | 80 | 0,76 |
+| 0,0 | zapylona | A lekki | 55 | 10 | 5,45 |
+| 0,0 | zapylona | B nominalny | 46 | 30 | 1,53 |
+| 0,0 | zapylona | C ciężki | 35 | 80 | 0,44 |
+| 22,7 | czysta | A lekki | 227 | 10 | 22,71 |
+| 22,7 | czysta | B nominalny | 212 | 30 | 7,07 |
+| 22,7 | czysta | C ciężki | 194 | 80 | 2,43 |
+| 22,7 | zapylona | A lekki | 132 | 10 | 13,25 |
+| 22,7 | zapylona | B nominalny | 124 | 30 | 4,12 |
+| 22,7 | zapylona | C ciężki | 113 | 80 | 1,42 |
 
 Masa całkowita potrzebna do zapasu 2 na zapylonej posadzce:
 
 | Wariant | masa min [kg] | balast ponad maszynę [kg] |
 |---|---:|---:|
 | A lekki | 6,3 | 0,0 |
-| B nominalny | 20,5 | 4,0 |
-| C ciężki | 52,7 | 36,2 |
+| B nominalny | 20,5 | 4,1 |
+| C ciężki | 52,7 | 36,3 |
 
 Rozwiązanie: stopki z gumą + **2 worki piasku po 25 lb (22,7 kg)** na poprzeczkach. Pełny zapas 2 dla wariantu C wymagałby ~50 kg balastu – zamiast tego druga linia obrony:
 
-**Reguła „silnik utknie, zanim rama się przesunie”.** Z balastem rama ślizga się przy 114 N (wariant C, zapylona). Dwa silniki Y przy pełnym prądzie pchają 510 N przy postoju (moment trzymający; w ruchu 75 obr/min 385 N) – przy zakleszczeniu frezu ruszyłaby rama, a tego nie da się potem odtworzyć. Ograniczenie prądu silników Y do ~0,36 A (18 % nominalnego) daje maks. 91 N (80 % progu poślizgu) i nadal zapas 2,0 dla wariantu B oraz 0,8 dla C – **wariant C w osi Y silnik zatrzyma** (utknięcie zamiast poślizgu), więc C tylko z mniejszym posuwem / głębokością albo z nadzorem siły (docs/10). Zgubione kroki da się naprawić ponownym bazowaniem; przesuniętej ramy – nie. Ustawienie prądu TMC2209 w grblHAL: `$140`/`$141` (mA) – patrz `docs/04_montaz_ustawienie_kalibracja.md`.
+**Reguła „silnik utknie, zanim rama się przesunie”.** Z balastem rama ślizga się przy 113 N (wariant C, zapylona). Dwa silniki Y przy pełnym prądzie pchają 510 N przy postoju (moment trzymający; w ruchu 75 obr/min 385 N) – przy zakleszczeniu frezu ruszyłaby rama, a tego nie da się potem odtworzyć. Ograniczenie prądu silników Y do ~0,36 A (18 % nominalnego) daje maks. 91 N (80 % progu poślizgu) i nadal zapas 2,0 dla wariantu B oraz 0,8 dla C – **wariant C w osi Y silnik zatrzyma** (utknięcie zamiast poślizgu), więc C tylko z mniejszym posuwem / głębokością albo z nadzorem siły (docs/10). Zgubione kroki da się naprawić ponownym bazowaniem; przesuniętej ramy – nie. Ustawienie prądu TMC2209 w grblHAL: `$140`/`$141` (mA) – patrz `docs/04_montaz_ustawienie_kalibracja.md`.
 
 ## 10. Co musi potwierdzić test fizyczny
 

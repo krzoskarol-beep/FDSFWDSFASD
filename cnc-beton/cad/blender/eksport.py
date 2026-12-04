@@ -153,6 +153,59 @@ def projekt_drewno(krok):
                 h=(0.0, float(np.mean(yo))), okno=dict(x=xo, y=yo, z=(-1.0, 75.0)), P=P)
 
 
+def _projekt_1do1(nazwa, krok):
+    """Model szczegółowy (cad/szczegoly.py): śruby, nakrętki, krańcówki, skrzynka. Bez przewodów (giętkie).
+    Trajektoria skrócona (model 1:1 składa się ~13 s): obwód okna przy Z dół / Z góra, rastry co 4 kroki, ruch Z
+    co 10 mm aż do bazowania Z (Z_BAZA – wyżej niż w modelu uproszczonym), położenia bazowania X/Y/Z."""
+    if str(TU.parent) not in sys.path:
+        sys.path.insert(0, str(TU.parent))
+    import szczegoly as S
+    pr = S.Projekt(nazwa)
+    M, MB = pr.M, pr.MB
+    xo, yo = MB.X_OKNO, MB.Y_OKNO
+    t = None if nazwa == "beton" else 19.0
+    z0 = -3.0 if nazwa == "beton" else t - 1.0
+    zg = 60.0 if nazwa == "beton" else t + 35.0
+    K = []
+
+    def dodaj(odc, pkt, tz, oczekiwana=False):
+        for x, y in pkt:
+            K.append(dict(odc=odc, tx=round(x, 3), ty=round(y, 3), tz=round(tz, 3), sonda=False, t=t,
+                          oczekiwana=oczekiwana, konstr=None))
+    dodaj("obwód okna frezu, Z dół", _prostokat(xo, yo, 2 * krok), z0)
+    dodaj("obwód okna frezu, Z góra", _prostokat(xo, yo, 2 * krok), zg)
+    for y in np.linspace(*yo, 3):
+        dodaj("raster wzdłuż X, Z dół", _odcinek((xo[0], y), (xo[1], y), 8 * krok), z0)
+    for x, y in [(xo[i], yo[j]) for i in (0, 1) for j in (0, 1)]:
+        for z in np.arange(z0, MB.Z_BAZA + 0.01, 10.0):
+            dodaj("ruch Z w narożnikach do bazowania Z", [(x, y)], float(z))
+        dodaj("ruch Z w narożnikach do bazowania Z", [(x, y)], MB.Z_BAZA)
+    dodaj("bazowanie (X max, Y max, Z_BAZA)", [(xo[1], yo[1])], MB.Z_BAZA)
+    # klatka kontrolna detektora: brama 40 mm za oknem (tył) – płyta wózka Y musi wjechać w KP08 / poprzeczkę
+    dodaj("kontrola detektora: Y o 40 mm za oknem (tył)", [(0.0, yo[1] + 40.0)], zg, oczekiwana=True)
+    D = S.Detalizator(pr)
+
+    def zloz(k):
+        det = D.detal(M.zloz(k["tx"], k["ty"], k["tz"], k["sonda"]), elektronika=True)
+        if nazwa != "beton" and k["t"]:
+            det += [S.Detal(c.nazwa, c.bryla, c.grupa, "drewno", "", "materiał") for c in M.material(k["t"])]
+        return det
+
+    dozw = M._dozwolona
+
+    def pomin(a, b):
+        if a.grupa in ("rama", "material") and b.grupa in ("rama", "material"):
+            return True
+        return dozw(a.nazwa, b.nazwa) or S._dozwolony_styk(a.nazwa, b.nazwa) and not (
+            a.nazwa.startswith(("sruby_", "nakretki_", "tulejki_")) or b.nazwa.startswith(("sruby_", "nakretki_",
+                                                                                          "tulejki_")))
+    root = BETON if nazwa == "beton" else REPO / "cnc-drewno"
+    return dict(nazwa=f"cnc-{nazwa} (model 1:1)", M=M, zloz=zloz, pomin=pomin, klatki=K, kolory=S.KOLORY, konstr={},
+                widoki=[], pod_posadzka_wolno=("frez", "sonda", "szczotka"), wyjscie=root / "cad" / "out",
+                h=(0.0, float(np.mean(yo))), okno=dict(x=xo, y=yo, z=(z0, MB.Z_BAZA)), P=pr.P, losowe=8,
+                katalog="blender_1do1_ruch", pamiec={})
+
+
 # ------------------------------------------------------------------ kinematyka
 def _bb(c):
     b = c.bryla.val().BoundingBox()
@@ -160,13 +213,21 @@ def _bb(c):
 
 
 def _czesci(pr, k):
-    """Części w położeniu k; k['konstr'] = nazwa wariantu konstrukcji (łatka modelu na czas składania)."""
+    """Części w położeniu k; k['konstr'] = nazwa wariantu konstrukcji (łatka modelu na czas składania).
+    Z pamięcią podręczną, gdy projekt ma klucz 'pamiec' (model 1:1 składa się ~13 s)."""
+    pam = pr.get("pamiec")
+    klucz = tuple(k.get(n) for n in ("tx", "ty", "tz", "sonda", "t", "konstr"))
+    if pam is not None and klucz in pam:
+        return pam[klucz]
     cofnij = pr["konstr"][k["konstr"]]() if k.get("konstr") else None
     try:
-        return {c.nazwa: c for c in pr["zloz"](k)}
+        wynik = {c.nazwa: c for c in pr["zloz"](k)}
     finally:
         if cofnij:
             cofnij()
+    if pam is not None:
+        pam[klucz] = wynik
+    return wynik
 
 
 def kinematyka(pr, wariant):
@@ -203,7 +264,8 @@ def sprawdz_i_eksportuj(pr, seed=0):
         ys = sorted({k["ty"] for k in kw})
         proby = [{**H, "tz": z} for z in wysokosci]
         proby += [{**H, "tx": x, "ty": y} for x in (xs[0], xs[-1]) for y in (ys[0], ys[-1])]
-        proby += [{**H, "tx": k["tx"], "ty": k["ty"], "tz": k["tz"]} for k in rng.sample(kw, min(40, len(kw)))]
+        nl = pr.get("losowe", 40)
+        proby += [{**H, "tx": k["tx"], "ty": k["ty"], "tz": k["tz"]} for k in rng.sample(kw, min(nl, len(kw)))]
         zalezne_od_z = set()
         for p in proby:
             cz = _czesci(pr, p)
@@ -217,11 +279,12 @@ def sprawdz_i_eksportuj(pr, seed=0):
                     zalezne_od_z.add(n)
         # części zależne od Z: kształt tylko od tz (sprawdzenie: ta sama tz, inne x, y -> przesunięcie sztywne XY)
         siatki_z = {}
+        probka_z = rng.sample(kw, min(pr.get("losowe", 30), len(kw))) if pr.get("pamiec") is not None else None
         for n in sorted(zalezne_od_z):
             for z in wysokosci:
                 cH = _czesci(pr, {**H, "tz": z})[n]
                 siatki_z[(n, z)] = cH
-            for k in rng.sample(kw, min(30, len(kw))):
+            for k in (probka_z if probka_z is not None else rng.sample(kw, min(pr.get("losowe", 30), len(kw)))):
                 cz = _czesci(pr, {**H, "tx": k["tx"], "ty": k["ty"], "tz": k["tz"]})[n]
                 ref = _bb(siatki_z[(n, k["tz"])])
                 d = np.array([(k["tx"] - H["tx"]) * wsp[n][0], (k["ty"] - H["ty"]) * wsp[n][1], 0.0])
@@ -263,12 +326,15 @@ def sprawdz_i_eksportuj(pr, seed=0):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("projekt", choices=["beton", "drewno"])
+    ap.add_argument("projekt", choices=["beton", "drewno", "beton_1do1", "drewno_1do1"])
     ap.add_argument("--krok", type=float, default=5.0, help="krok trajektorii na obwodzie okna [mm]")
     ap.add_argument("--wyjscie", type=Path, default=None)
     a = ap.parse_args(argv)
-    pr = (projekt_beton if a.projekt == "beton" else projekt_drewno)(a.krok)
-    out = a.wyjscie or pr["wyjscie"] / "blender"
+    if a.projekt.endswith("_1do1"):
+        pr = _projekt_1do1(a.projekt.split("_")[0], a.krok)
+    else:
+        pr = (projekt_beton if a.projekt == "beton" else projekt_drewno)(a.krok)
+    out = a.wyjscie or pr["wyjscie"] / pr.get("katalog", "blender")
     out.mkdir(parents=True, exist_ok=True)
     print(f"{pr['nazwa']}: {len(pr['klatki'])} klatek trajektorii")
     obiekty, siatki, pomijane, problemy = sprawdz_i_eksportuj(pr)

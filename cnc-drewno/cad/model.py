@@ -57,13 +57,21 @@ Z_KOLO_X_DOL = MB.BELKA_ZC - P.TOR_X_WYS / 2 - P.KOLO_OS_OD_SCIANKI
 # Teraz: pion kątownika 2"×2"×1/8" na wewnętrznej ścianie szyny (rowek Z 65), półka pozioma na zewnątrz pod szyną,
 # poniżej dolnych kółek Y (dół kółka Z 32,2); trzpień stopki wkręcony w półkę równo z jej górą, kontra pod półką.
 STOPKA_SR_X = MB.RAIL_X                        # oś stopki = oś szyny Y (|X| 330)
-WSP_X = (MB.RAIL_X - 10.0 - 3.2, MB.RAIL_X + 10.0)   # |X| 316,8 (pion na ścianie szyny) … 340 (zewn. ściana szyny)
+# Model 1:1 (cnc-beton/cad/szczegoly.py): śruba M5×30 dolnego kółka Y z nakrętką kończy się na |X| 317,5 – pion
+# wspornika na samej ścianie szyny (|X| 316,8–320) zahaczał o nią przy przejeździe bramy. Pion odsunięty o 4 mm
+# (2 tulejki Al Ø10 × 4 na śrubach M5): |X| 312,8–316, luz 1,5 mm.
+WSP_DYST = 4.0
+WSP_X = (MB.RAIL_X - 10.0 - WSP_DYST - 3.2, MB.RAIL_X + 10.0)   # |X| 312,8 (pion) … 340 (zewn. ściana szyny)
 WSP_Z = (25.0, 73.0)                           # półka Z 25–28,2; pion do Z 73 (otwór M5 Z 65, 5 mm od krawędzi)
 WSP_T = 3.2                                    # 1/8"
 STOPKA_NAKRETKA_H = 8.0                        # kontra M10 pod półką
 PODKLADKA_T = P.PODKLADKA_T
 JARZMO_Z0 = MB.BELKA_ZC - 22.0       # dół pionowej płytki jarzma (oś śruby X 22 mm wyżej)
 KAT_JARZMA = (38.0, 25.0)            # kątownik jarzma: półka pozioma, półka pionowa (przycięta)
+# śruby M4 kątowników jarzma od gięcia (model 1:1): przy 22 mm nakrętka k1 pod płytką trafiała w tor 2080 –
+# 32 mm = za torem, nad rurą (11 mm luzu); k2 tak samo (jeden rysunek kątownika)
+JARZMO_K1_DY = 32.0
+JARZMO_K2_DY = 32.0
 GX16_U, GX16_V = 130.0, 100.0      # gniazdo na płycie X (u, v od lewego dolnego narożnika) – poza stołem Z i kółkami
 
 

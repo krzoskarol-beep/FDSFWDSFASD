@@ -33,11 +33,11 @@ Dalej wymiarujemy na **B (14,1 N)**; C to sprawdzenie, co się dzieje przy błę
 | **brama razem** | **10,49** |
 | (rama) szyny Y 2040 (2) | 1,84 |
 | (rama) poprzeczki 2040 (2) | 1,32 |
-| (rama) płyty narożne (4) | 0,51 |
+| (rama) płyty narożne (4) | 0,39 |
 | (rama) stopki M10 (6) + wsporniki | 0,92 |
 | (rama) skrzynka elektroniki | 1,40 |
 | (rama) śruby Y + silniki Y + KP08 | 1,62 |
-| **maszyna razem (bez balastu)** | **18,1** |
+| **maszyna razem (bez balastu)** | **18,0** |
 
 ## 3. Ugięcie na końcu frezu – pełny łańcuch, wariant B, śruba Tr8x8, tor 2080, 6 stopek
 
@@ -48,7 +48,7 @@ Ramię: koniec frezu jest 147,2 mm pod osią belki i 127,7 mm przed nią (ta sam
 | element | k [N/mm] | ugięcie [mm] | udział |
 |---|---:|---:|---:|
 | wózek X – obrót wokół pionu (kółka osiowo, baza 100, ramię frez–nakrętka 158) | 399 | 0,035 | 24 % |
-| napęd X: sruba | 423 | 0,033 | 22 % |
+| napęd X: sruba | 424 | 0,033 | 22 % |
 | wózek X – pochylenie na kółkach (baza 100, ramię 147) | 462 | 0,030 | 21 % |
 | szyny Y 2040 bocznie (2 szt., 910 mm, stopka środkowa) | 662 | 0,021 | 14 % |
 | stół Z bocznie [oszac.] | 1500 | 0,009 | 6 % |
@@ -64,7 +64,7 @@ Ramię: koniec frezu jest 147,2 mm pod osią belki i 127,7 mm przed nią (ta sam
 |---|---:|---:|---:|
 | wózek X – przechył (rzędy kółek 101.2 mm, tor 2080) | 473 | 0,030 | 26 % |
 | wózki Y – pochylenie (baza 120) | 665 | 0,021 | 18 % |
-| napęd Y: sruba | 833 | 0,017 | 15 % |
+| napęd Y: sruba | 834 | 0,017 | 15 % |
 | belka – zginanie poziome | 1333 | 0,011 | 9 % |
 | stół Z bocznie [oszac.] | 1500 | 0,009 | 8 % |
 | podkładki stóp – ścinanie (6 szt.) | 1608 | 0,009 | 8 % |
@@ -113,14 +113,14 @@ Sztywność napędu jednej strony (elementy szeregowo):
 | pasek10 | Y | pasek GT2 10 mm, EA 15 kN, L 880 mm (środek: 4EA/L) 68; zęby paska na kole 16T [oszac.] 2000; silnik krokowy, prąd 70 % 796 | 122 (2 strony) |
 | pasek6 | X | pętla GT2 6 mm, EA 9 kN, L 580 mm 62; zęby paska na kole 20T [oszac.] 2000; silnik krokowy, prąd 70 % 510 | 54 |
 | pasek6 | Y | pętla GT2 6 mm, EA 9 kN, L 770 mm 47; zęby paska na kole 20T [oszac.] 2000; silnik krokowy, prąd 70 % 510 | 84 (2 strony) |
-| sruba | X | rdzeń śruby Tr8 (najgorzej: nakrętka na końcu, L 720) 8386; nakrętka antyluzowa POM [oszac.] 600; łożysko KP08 z pierścieniami [oszac.] 2000; silnik krokowy, prąd 70 % 12738 | 423 |
-| sruba | Y | rdzeń śruby Tr8 (najgorzej: nakrętka na końcu, L 940) 6424; nakrętka antyluzowa POM [oszac.] 600; łożysko KP08 z pierścieniami [oszac.] 2000; silnik krokowy, prąd 70 % 12738 | 833 (2 strony) |
+| sruba | X | rdzeń śruby Tr8 (najgorzej: nakrętka na końcu, L 685) 8815; nakrętka antyluzowa POM [oszac.] 600; łożysko KP08 z pierścieniami [oszac.] 2000; silnik krokowy, prąd 70 % 12738 | 424 |
+| sruba | Y | rdzeń śruby Tr8 (najgorzej: nakrętka na końcu, L 930) 6493; nakrętka antyluzowa POM [oszac.] 600; łożysko KP08 z pierścieniami [oszac.] 2000; silnik krokowy, prąd 70 % 12738 | 834 (2 strony) |
 
 | konstrukcja | X na końcu frezu [mm] | Y [mm] | Z [mm] | luz X [mm] | luz Y [mm] | X+½luzu / Y+½luzu [mm] | ugięcie w tol.? | luz w tol.? | maks. Fxy w tol. [N] | koszt napędu [USD] |
 |---|---:|---:|---:|---:|---:|---:|---|---|---:|---:|
 | pasek GT2 10 mm X i Y | 0,295 | 0,214 | 0,032 | 0,10–0,13 | 0,12–0,15 | 0,36 / 0,29 | nie | nie | 6,5 | 63,95 |
-| śruba Tr8x8 X i Y (jak PR #17) | 0,148 | 0,116 | 0,032 | 0,03–0,09 | 0,03–0,09 | 0,20 / 0,16 | TAK | TAK | 14,5 | 147,22 |
-| hybryda: Y pasek GT2 10, X śruba | 0,148 | 0,214 | 0,032 | 0,03–0,09 | 0,12–0,15 | 0,20 / 0,29 | nie | nie | 8,2 | 115,42 |
+| śruba Tr8x8 X i Y (jak PR #17) | 0,148 | 0,116 | 0,032 | 0,03–0,09 | 0,03–0,09 | 0,19 / 0,16 | TAK | TAK | 14,5 | 147,22 |
+| hybryda: Y pasek GT2 10, X śruba | 0,148 | 0,214 | 0,032 | 0,03–0,09 | 0,12–0,15 | 0,19 / 0,29 | nie | nie | 8,2 | 115,42 |
 | pętla GT2 6 mm (odniesienie) | 0,376 | 0,267 | 0,032 | 0,16–0,21 | 0,19–0,24 | 0,48 / 0,39 | nie | nie | 3,5 | 63,95 |
 
 Kryterium (parametry.py): ugięcie + ½ luzu ≤ 0,20 mm w X i Y, ugięcie Z ≤ 0,10 mm, luz ≤ 0,10 mm. Luz = mechaniczny (zakres katalogowy) + sprężysty 2·F_tarcia/k_napędu (F_tarcia X 3 N, Y 6 N **[ZMIERZYĆ T-1]**). „Maks. Fxy w tol.” – największa siła na końcu frezu, przy której słabsza oś mieści się w tolerancji; siła rośnie liniowo z MRR, więc to także limit wydajności (B = 14,1 N).
@@ -139,8 +139,8 @@ Częstotliwość własna osi (napęd jako sprężyna, masa wózka/bramy) i ugię
 |---|---|---:|---:|---:|---:|
 | pasek10 | X | 5,1 | 78 | 20 | 0,013 |
 | pasek10 | Y | 10,9 | 122 | 17 | 0,018 |
-| sruba | X | 5,1 | 423 | 46 | 0,002 |
-| sruba | Y | 10,5 | 833 | 45 | 0,003 |
+| sruba | X | 5,1 | 424 | 46 | 0,002 |
+| sruba | Y | 10,5 | 834 | 45 | 0,003 |
 
 **Wynik: śruba Tr8x8 X i Y (jak PR #17)** – najtańsza konstrukcja, której ugięcie na końcu frezu mieści się w tolerancji przy B (koszt napędu 147,22 USD; luz: TAK).
 
@@ -162,23 +162,23 @@ Wariant C dla pełnego obrazu:
 
 ## 5. Rama na blacie bez rysowania – przyczepność
 
-Masa maszyny 18,1 kg, bez balastu. Pod 6 stopkami podkładki gumowe/silikonowe Ø40 (nie rysują, nie zostawiają śladu na lakierze – sprawdzić na kawałku tego samego blatu). μ zakładane 0,3, 0,5, 0,8 **[ZMIERZYĆ T-2 waga hakowa]**.
+Masa maszyny 18,0 kg, bez balastu. Pod 6 stopkami podkładki gumowe/silikonowe Ø40 (nie rysują, nie zostawiają śladu na lakierze – sprawdzić na kawałku tego samego blatu). μ zakładane 0,3, 0,5, 0,8 **[ZMIERZYĆ T-2 waga hakowa]**.
 
 | μ | wariant | siła tarcia [N] | Fxy [N] | zapas SF |
 |---:|---|---:|---:|---:|
-| 0,3 | A napis | 52,9 | 2,2 | 23,9 |
-| 0,3 | B płytkie frezowanie | 51,2 | 14,1 | 3,6 |
-| 0,3 | C przeciążenie | 44,8 | 56,3 | 0,8 |
-| 0,5 | A napis | 88,2 | 2,2 | 39,8 |
-| 0,5 | B płytkie frezowanie | 85,3 | 14,1 | 6,1 |
-| 0,5 | C przeciążenie | 74,7 | 56,3 | 1,3 |
-| 0,8 | A napis | 141,2 | 2,2 | 63,7 |
-| 0,8 | B płytkie frezowanie | 136,5 | 14,1 | 9,7 |
-| 0,8 | C przeciążenie | 119,6 | 56,3 | 2,1 |
+| 0,3 | A napis | 52,6 | 2,2 | 23,7 |
+| 0,3 | B płytkie frezowanie | 50,8 | 14,1 | 3,6 |
+| 0,3 | C przeciążenie | 44,5 | 56,3 | 0,8 |
+| 0,5 | A napis | 87,7 | 2,2 | 39,6 |
+| 0,5 | B płytkie frezowanie | 84,7 | 14,1 | 6,0 |
+| 0,5 | C przeciążenie | 74,1 | 56,3 | 1,3 |
+| 0,8 | A napis | 140,2 | 2,2 | 63,3 |
+| 0,8 | B płytkie frezowanie | 135,5 | 14,1 | 9,6 |
+| 0,8 | C przeciążenie | 118,6 | 56,3 | 2,1 |
 
 Silniki mogą przesunąć ramę przy kolizji (frez w zacisk): przy pełnym prądzie oś Y pcha 330 N, a rama zsuwa się przy 53 N (μ = 0,3). Dwa tryby:
 
-- **bez zacisków (gotowy blat)**: prąd Y = 13 % (0,26 A) – oś utknie przy 43 N, zanim rama się zsunie. Zapas siły na pracę: A 4,1, B 1,9, C 0,7. Sztywność napędu Y spada do 728 N/mm (z 833) – uwzględnione niżej. Dozwolone A i B; C kończy się utknięciem osi, nie przesunięciem ramy;
+- **bez zacisków (gotowy blat)**: prąd Y = 13 % (0,26 A) – oś utknie przy 42 N, zanim rama się zsunie. Zapas siły na pracę: A 4,1, B 1,9, C 0,7. Sztywność napędu Y spada do 728 N/mm (z 834) – uwzględnione niżej. Dozwolone A i B; C kończy się utknięciem osi, nie przesunięciem ramy;
   ugięcie Y na końcu frezu w B przy ograniczonym prądzie: 0,118 mm (pełny prąd 0,116 mm);
   oś X (jeden silnik) – ten sam limit siły: prąd X = 26 %. Przy tak małym prądzie krzywa momentu nie jest liniowa – siłę utknięcia trzeba zmierzyć wagą hakową (**[ZMIERZYĆ T-1]**) i dopiero wtedy ustawić prąd;
 - **z zaciskami (płyta ofiarna / duża płyta)**: 2 ściski stolarskie z miękkimi nakładkami przez poprzeczki do krawędzi płyty – pełny prąd, wszystkie warianty.
