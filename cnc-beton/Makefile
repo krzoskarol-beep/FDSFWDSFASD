@@ -3,7 +3,7 @@ PY ?= python
 # Python z modułem bpy (Blender 5.x jako moduł: Python 3.11 + pip install bpy)
 BPY ?= python3.11
 
-.PHONY: wszystko obliczenia weryfikacja nadzor testy symulacja cad bom blender blender-eksport blender-test czysc
+.PHONY: wszystko obliczenia weryfikacja nadzor testy symulacja cad bom blender blender-eksport blender-test film czysc
 
 wszystko: obliczenia weryfikacja bom symulacja nadzor testy
 
@@ -42,6 +42,10 @@ blender-eksport:
 
 blender-test:
 	$(BPY) cad/blender/kolizje.py cad/out/blender $(BLENDER_OPCJE)
+
+# film MP4 z animacji ruchu (po make blender) -> cad/out/blender/cnc-beton_ruch.mp4 (nie w repozytorium)
+film:
+	$(BPY) cad/blender/film.py cad/out/blender/cnc-beton_ruch.blend --co 3
 
 czysc:
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +

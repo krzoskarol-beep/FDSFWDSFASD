@@ -129,4 +129,5 @@ które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy
 make wszystko     # obliczenia, BOM, symulacja, weryfikacja, nadzór, testy (numpy, matplotlib, ezdxf, pytest)
 make cad          # + cadquery: STEP, DXF, kolizje, rysunki
 make blender      # + Blender jako moduł (Python 3.11: pip install bpy): kolizje w całym ruchu, BPY=ścieżka do pythona
+make film         # film MP4 z animacji ruchu
 ```

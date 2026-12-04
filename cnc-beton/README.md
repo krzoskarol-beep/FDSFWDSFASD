@@ -125,6 +125,7 @@ pip install -r requirements.txt      # numpy, matplotlib, ezdxf, pytest
 make wszystko                        # obliczenia, weryfikacja, BOM, symulacja, nadzór, testy
 pip install cadquery && make cad     # model 3D, STEP, DXF, rysunki, kolizje
 make blender BPY=python3.11          # Blender jako moduł (pip install bpy): kolizje w całym ruchu
+make film BPY=python3.11             # film MP4 z animacji ruchu (Workbench)
 python -m autolevel --help           # narzędzie autolevel (przebieg: docs/03)
 python -m nadzor prompt S3           # tekst dla modelu językowego z dziennika (tylko propozycje, docs/10)
 ```
