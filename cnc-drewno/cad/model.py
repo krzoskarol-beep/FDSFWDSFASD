@@ -36,6 +36,7 @@ import parametry as P  # noqa: E402  (wariant do drewna)
 
 Czesc, box, cyl_z, cyl_y = MB.Czesc, MB.box, MB.cyl_z, MB.cyl_y
 OUT = ROOT / "cad" / "out"
+KOLORY = dict(MB.KOLORY, burlywood=(0.87, 0.72, 0.53))
 
 ZMIANY = [
     "tor X: 2080 × 620 mm zamiast 2040 × 660 (rzędy kółek X co 101,2 mm – docs/02 rozdz. 3a)",
@@ -220,7 +221,7 @@ def pole_pracy():
 
 def eksport(sciezka, czesci, nazwa):
     assy = cq.Assembly(name=nazwa)
-    kol = dict(MB.KOLORY, burlywood=(0.87, 0.72, 0.53))
+    kol = KOLORY
     for c in czesci:
         assy.add(c.bryla, name=c.nazwa, color=cq.Color(*kol[c.kolor]))
     assy.save(str(sciezka), exportType="STEP")
