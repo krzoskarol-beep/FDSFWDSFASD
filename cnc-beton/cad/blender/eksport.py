@@ -192,10 +192,19 @@ def _projekt_1do1(nazwa, krok):
         return det
 
     dozw = M._dozwolona
+    # styk zamierzony: rolka krańcówki ↔ jej cel (sprawdza S.test_krancowek: brak styku w bazie, styk po 3 mm),
+    # osłona ↔ jej szczotka (jedna część kupna)
+    STYK_ZAMIERZONY = [("krancowka_Y", "lozysko_KP08_"), ("krancowka_X", "katownik_nakretki_X"),
+                       ("krancowka_X", "nakretka_X"), ("krancowka_Z", "stol_Z_SFU1605_wozek"),
+                       ("oslona_odciag", "oslona_odciag_szczotka")]
 
     def pomin(a, b):
         if a.grupa in ("rama", "material") and b.grupa in ("rama", "material"):
             return True
+        for x, y in STYK_ZAMIERZONY:      # x – pełna nazwa (krancowka_Y_L/_R), y – prefiks celu
+            for p, q in ((a.nazwa, b.nazwa), (b.nazwa, a.nazwa)):
+                if (p == x or p in (x + "_L", x + "_R")) and q.startswith(y):
+                    return True
         return dozw(a.nazwa, b.nazwa) or S._dozwolony_styk(a.nazwa, b.nazwa) and not (
             a.nazwa.startswith(("sruby_", "nakretki_", "tulejki_")) or b.nazwa.startswith(("sruby_", "nakretki_",
                                                                                           "tulejki_")))
@@ -203,7 +212,12 @@ def _projekt_1do1(nazwa, krok):
     return dict(nazwa=f"cnc-{nazwa} (model 1:1)", M=M, zloz=zloz, pomin=pomin, klatki=K, kolory=S.KOLORY, konstr={},
                 widoki=[], pod_posadzka_wolno=("frez", "sonda", "szczotka"), wyjscie=root / "cad" / "out",
                 h=(0.0, float(np.mean(yo))), okno=dict(x=xo, y=yo, z=(z0, MB.Z_BAZA)), P=pr.P, losowe=8,
-                katalog="blender_1do1_ruch", pamiec={})
+                katalog="blender_1do1_ruch", pamiec={}, tylko_ruchome=True,
+                uzasadnienie="Sprawdzane tylko pary, które poruszają się względem siebie – pary nieruchome (śruba w swojej "
+                             "płycie, nakrętka na wsporniku) sprawdza dokładnie (B-rep) `cad/szczegoly.py` w położeniu "
+                             "odniesienia i 8 skrajnych; Boolean na siatkach myli się przy stykających się ścianach. "
+                             "Pominięte styki zamierzone: rolka krańcówki ↔ cel (osobny test krańcówek: brak styku w "
+                             "bazie, styk po nadjeździe 3 mm), osłona ↔ jej szczotka.")
 
 
 # ------------------------------------------------------------------ kinematyka
@@ -348,7 +362,8 @@ def main(argv=None):
     np.savez_compressed(out / "siatki.npz", **arr)
     man = dict(projekt=pr["nazwa"], obiekty=obiekty, pomijane=pomijane, klatki=pr["klatki"],
                pod_posadzka_wolno=list(pr["pod_posadzka_wolno"]), okno={k: list(v) for k, v in pr["okno"].items()},
-               tol_cieciwy=TOL_CIECIWY, delta=DELTA, widoki=pr.get("widoki", []))
+               tol_cieciwy=TOL_CIECIWY, delta=DELTA, widoki=pr.get("widoki", []),
+               tylko_ruchome=bool(pr.get("tylko_ruchome", False)), uzasadnienie=pr.get("uzasadnienie", ""))
     (out / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
     ntr = sum(len(f) for _, f in siatki.values())
     print(f"zapisano {out}/manifest.json i siatki.npz: {len(obiekty)} obiektów, {ntr} trójkątów, "

@@ -35,6 +35,8 @@ USTALENIA = [
     ("Krańcówki", "Y: na zewn. ścianie płyty wózka Y, tył-dół, na podkładce 6,35 mm (ścinek R3), rolka na ucho "
      "tylnego KP08. X: na wsporniku z pasa R4 przy prawej płycie, rolka na półkę F kątownika nakrętki X. Z: na "
      "górnym bloku stołu Z, zderzak na wózku Z, zadziała przy Z = Z_BAZA."),
+    ("Śruby stołu Z", "M5 ISO 10642 (łeb stożkowy) wpuszczone od strony toru X – łeb walcowy był 0,75 mm od toru 2080 "
+     "(test ruchu 1:1, drewno); otwory trasowane z części i fazowane 90° do Ø11,6."),
     ("Kółka dolne Y", "śruby z łbem grzybkowym ISO 7380 (łeb walcowy wchodził pod krańcówkę)."),
     ("Króciec odciągu", "z kolankiem – prosty przecinał pierścień obejmy (1,6 mm)."),
     ("Przewód E6", "trasy z modelu w 8 położeniach skrajnych (+15 % i 0,3 m na zakończenia) – patrz tabela przewodów; "
@@ -101,7 +103,8 @@ def dokument(nazwa: str) -> tuple[Path, str]:
     ust = list(USTALENIA)
     if nazwa == "drewno":
         ust.append(("Wspornik stopki środkowej", "4 mm dystanse Al Ø10 między wspornikiem a szyną (końcówka śruby "
-                    "kółka dolnego trafiała we wspornik); śruba wspornika o grubość dystansu dłuższa."))
+                    "kółka dolnego trafiała we wspornik); śruba wspornika o grubość dystansu dłuższa. Pion wspornika do Z 70 (było 73): "
+                    "płyta wózka X przechodziła 0,5 mm od jego krawędzi (test ruchu 1:1)."))
     for k, v in ust:
         a(f"| {k} | {v} |")
     a("")

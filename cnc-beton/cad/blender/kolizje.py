@@ -187,7 +187,7 @@ def _wolne(nazwa, prefiksy):
     return nazwa.startswith(tuple(prefiksy))
 
 
-def sprawdz_klatke(k, ob_wid, pomijane, wolno_pod, rel_cache):
+def sprawdz_klatke(k, ob_wid, pomijane, wolno_pod, rel_cache, tylko_ruchome=False):
     """Zwraca (kolizje [(a, b, rodzaj, wartość)], prześwity {(a, b): (d, punkt, ruchoma)})."""
     kol, prz = [], {}
     P = {o.id: o.przes(k) for o in ob_wid}
@@ -198,6 +198,8 @@ def sprawdz_klatke(k, ob_wid, pomijane, wolno_pod, rel_cache):
     for i, a in enumerate(ob_wid):
         for b in ob_wid[i + 1:]:
             if frozenset((a.nazwa, b.nazwa)) in pomijane or a.nazwa == b.nazwa:
+                continue
+            if tylko_ruchome and not a.ruchoma_wzgledem(b):
                 continue
             A, B = BB[a.id], BB[b.id]
             if np.any(A[:3] > B[3:] + MARGINES) or np.any(B[:3] > A[3:] + MARGINES):
@@ -354,6 +356,8 @@ def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
     a("Metoda w każdej klatce: drzewa BVH (`mathutils.bvhtree`) → przecięcie trójkątów → objętość wspólna "
       f"modyfikatorem Boolean EXACT (> {_f(TOL_OBJ, 0)} mm³ = kolizja); bez przecięcia – test „część w części” "
       "(promień) i najmniejszy prześwit; posadzka Z = 0 (frez i sonda mogą zejść niżej).\n")
+    if man.get("uzasadnienie"):
+        a(man["uzasadnienie"] + "\n")
     a(f"Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ {_f(PRZESWIT_UWAGA, 0)} mm OK, "
       f"{_f(PRZESWIT_MIN, 0)}–{_f(PRZESWIT_UWAGA, 0)} mm UWAGA, < {_f(PRZESWIT_MIN, 0)} mm błąd. Uzasadnienie: cięcie "
       "profili i otwory pod wkręty ±0,5 mm, luz kółek V, ugięcie pod siłą skrawania < 0,5 mm (docs/09) – razem do ~1 mm.\n")
@@ -591,7 +595,8 @@ def main(argv=None):
     wyniki, rel_cache = [], {}
     for n, k in enumerate(klatki):
         wid = [o for o in obiekty if o.widoczny(k)]
-        wyniki.append(sprawdz_klatke(k, wid, pomijane, man["pod_posadzka_wolno"], rel_cache))
+        wyniki.append(sprawdz_klatke(k, wid, pomijane, man["pod_posadzka_wolno"], rel_cache,
+                                     man.get("tylko_ruchome", False)))
         if n % 200 == 0:
             print(f"  klatka {n + 1}/{len(klatki)}  {time.time() - t0:.0f} s", flush=True)
     rap = a.raport or a.katalog.parent / "kolizje_blender.md"

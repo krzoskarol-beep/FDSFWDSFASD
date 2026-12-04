@@ -73,7 +73,7 @@ poza tolerancją, z nadzorem 2 s. Poślizg ramy wykrywa wyłącznie wzorzec ze s
 Boolean EXACT, 4 klatki kontrolne z kolizją celową (wszystkie wykryte). Znalazł **śrubę Y 985 mm na liście
 cięcia (docs/08), która wchodziła 45 mm w silnik Y** – model miał 900 mm, a para silnik–śruba była
 pominięta; teraz 930 mm ze sprzęgłem w modelu (model 1:1, docs/12). **KP08 – płyta wózka Y przy Y max: 0,5 mm** → KP08 przesunięte
-(3,9 mm). Po poprawkach: 0 kolizji, 4 pary ruchome z prześwitem 1,2–1,4 mm (UWAGA – szczelinomierz, T-K1).
+(3,9 mm). Po poprawkach: 0 kolizji, 4 pary ruchome z prześwitem 1,15–1,44 mm (UWAGA – szczelinomierz, T-K1).
 
 **Model 1:1** (`make szczegoly` → `docs/12_model_1do1.md`, `cad/out/grawerka_1do1.step.zip`,
 `cad/out/blender_1do1/model_1do1.blend`): każda śruba, nakrętka i podkładka (ISO, długość z typoszeregu), materiał

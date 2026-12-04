@@ -8,7 +8,7 @@ Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunkó
 - kolizje montażowe (objętość wspólna > 1 mm³, także każda śruba): **0** w położeniu odniesienia (0.0, -78.0, 25.0) i **0** w 8 położeniach skrajnych (narożniki okna × Z dół / Z bazowania)
 - krańcówki: **4/4** – w położeniu bazowania nic nie dotyka rolki, po nadjeździe 3 mm rolka styka się z celem
 - przewód E6: potrzeba **18,37 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
-- test kolizji w ruchu (Blender, model 1:1): nie uruchomiony
+- test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 526 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 13. – [raport](../cad/out/kolizje_blender_1do1.md)
 
 Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blender_1do1/model_1do1.blend` (Blender: kolekcje wg zespołów, materiały PBR, w każdym obiekcie właściwości `bom`, `opis`, `material`, `zespol`, `sztuki`), `cad/out/model_1do1.json` (pełne zestawienie).
 
@@ -51,6 +51,7 @@ Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blende
 | Kątowniki nakrętek | nakrętka Y i X na kątownikach z R4 (rysunki katownik_nakretki_Y/X); kołnierz nakrętki X na zewnętrznej (+X) stronie półki F przyciętej do 24 mm; 4 × M3 na PCD 16. |
 | Płyta narożna | 100 × 57,5 mm (było 75): wewnętrzna krawędź w licu poprzeczki. Przy Y max dolne koło Y wjeżdżało 2,8 mm w płytę – reguła „koło–płyta” była dozwolona dla płyty wózka i maskowała płytę narożną (teraz „koło–płyta_wozka”). Wykryte kontrolą 1:1 w położeniach skrajnych. |
 | Krańcówki | Y: na zewn. ścianie płyty wózka Y, tył-dół, na podkładce 6,35 mm (ścinek R3), rolka na ucho tylnego KP08. X: na wsporniku z pasa R4 przy prawej płycie, rolka na półkę F kątownika nakrętki X. Z: na górnym bloku stołu Z, zderzak na wózku Z, zadziała przy Z = Z_BAZA. |
+| Śruby stołu Z | M5 ISO 10642 (łeb stożkowy) wpuszczone od strony toru X – łeb walcowy był 0,75 mm od toru 2080 (test ruchu 1:1, drewno); otwory trasowane z części i fazowane 90° do Ø11,6. |
 | Kółka dolne Y | śruby z łbem grzybkowym ISO 7380 (łeb walcowy wchodził pod krańcówkę). |
 | Króciec odciągu | z kolankiem – prosty przecinał pierścień obejmy (1,6 mm). |
 | Przewód E6 | trasy z modelu w 8 położeniach skrajnych (+15 % i 0,3 m na zakończenia) – patrz tabela przewodów; jedna szpula 50 ft (15,24 m) nie wystarcza. |
@@ -130,7 +131,7 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | śruba M3×6 ISO 4762 (imbus, łeb walcowy) | 20 |
 | śruba M4×16 ISO 10642 (imbus, łeb stożkowy) | 2 |
 | śruba M4×16 ISO 7380 (imbus, łeb grzybkowy) | 6 |
-| śruba M5×12 ISO 4762 (imbus, łeb walcowy) | 4 |
+| śruba M5×12 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M5×12 ISO 7380 (imbus, łeb grzybkowy) | 8 |
 | śruba M5×20 ISO 10642 (imbus, łeb stożkowy) | 8 |
 | śruba M5×20 ISO 4762 (imbus, łeb walcowy) | 14 |

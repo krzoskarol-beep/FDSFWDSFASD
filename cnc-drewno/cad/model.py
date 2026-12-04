@@ -62,7 +62,10 @@ STOPKA_SR_X = MB.RAIL_X                        # oś stopki = oś szyny Y (|X| 3
 # (2 tulejki Al Ø10 × 4 na śrubach M5): |X| 312,8–316, luz 1,5 mm.
 WSP_DYST = 4.0
 WSP_X = (MB.RAIL_X - 10.0 - WSP_DYST - 3.2, MB.RAIL_X + 10.0)   # |X| 312,8 (pion) … 340 (zewn. ściana szyny)
-WSP_Z = (25.0, 73.0)                           # półka Z 25–28,2; pion do Z 73 (otwór M5 Z 65, 5 mm od krawędzi)
+# Pion do Z 70 (było 73): test ruchu modelu 1:1 w Blenderze – płyta wózka X (dół Z 72,2) przechodziła 0,5 mm od
+# górnej krawędzi wspornika przy X ±240. Otwór M5 na Z 65 (rowek szyny) – 2,25 mm materiału nad otworem; obciążenie
+# od stopki pcha wspornik w górę, czyli śruba opiera się o dolną krawędź otworu.
+WSP_Z = (25.0, 70.0)                           # półka Z 25–28,2; pion do Z 70
 WSP_T = 3.2                                    # 1/8"
 STOPKA_NAKRETKA_H = 8.0                        # kontra M10 pod półką
 PODKLADKA_T = P.PODKLADKA_T

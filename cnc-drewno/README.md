@@ -65,7 +65,7 @@ arkuszu) – prąd Y 13 %, X 26 %: oś utknie przy ~43 N, zanim rama zsunie się
 wykryte). Znalazł 2 błędy, których nie widziała kontrola narożników: **schowana sonda wjeżdżała we
 wspornik stopki środkowej** (rama na materiale, frez X +240, Y 0: 460 mm³) i **śruba Y 985 mm z listy
 cięcia wchodziła 45 mm w silnik** (model miał 900 mm). Poprawki: stopka pod osią szyny (kątownik 2",
-+26,99 USD), śruba 930 mm (model 1:1). Po poprawce: 0 kolizji, 7 par ruchomych z prześwitem 1,1–1,8 mm do sprawdzenia
++26,99 USD), śruba 930 mm (model 1:1). Po poprawce: 0 kolizji, 5 par ruchomych z prześwitem 1,1–1,44 mm do sprawdzenia
 szczelinomierzem przy montażu (T-K1, docs/07).
 
 **Model 1:1** (`make szczegoly` → `docs/13_model_1do1.md`, `cad/out/grawerka_1do1.step.zip`,

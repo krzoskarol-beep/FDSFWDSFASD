@@ -1874,7 +1874,7 @@
    "bom": "N10",
    "opis": "złączne",
    "sztuki": {
-    "śruba M5×12 ISO 4762 (imbus, łeb walcowy)": 4
+    "śruba M5×12 ISO 10642 (imbus, łeb stożkowy)": 4
    }
   },
   {
@@ -2141,7 +2141,7 @@
   "śruba M3×6 ISO 4762 (imbus, łeb walcowy)": 20,
   "śruba M4×16 ISO 10642 (imbus, łeb stożkowy)": 2,
   "śruba M4×16 ISO 7380 (imbus, łeb grzybkowy)": 6,
-  "śruba M5×12 ISO 4762 (imbus, łeb walcowy)": 4,
+  "śruba M5×12 ISO 10642 (imbus, łeb stożkowy)": 4,
   "śruba M5×12 ISO 7380 (imbus, łeb grzybkowy)": 12,
   "śruba M5×20 ISO 10642 (imbus, łeb stożkowy)": 8,
   "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 14,

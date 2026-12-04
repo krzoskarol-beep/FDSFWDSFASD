@@ -67,7 +67,7 @@ def plyta_wozka_y(strona: str) -> Czesc:
     for s in (-1, 1):
         c.otwory.append(Otwor(w / 2, M.BELKA_ZC + s * M.PRET_DZ - z0, 8.5, "pręt M8 ściągający belkę"))
     for (dy, z) in M.KNY_OTW:
-        c.otwory.append(Otwor(w / 2 + dy, z - z0, 5.5, "kątownik nakrętki Y (M5 łeb stożkowy od wewnątrz – fazować 90° do Ø10,4)"))
+        c.otwory.append(Otwor(w / 2 + dy, z - z0, 5.5, "kątownik nakrętki Y (M5 łeb stożkowy od wewnątrz – fazować 90° do Ø11,6)"))
     for (dy, z) in M.KRANC_Y_OTW:
         c.otwory.append(Otwor(w / 2 + dy, z - z0, 2.5, "krańcówka Y – gwint M3 (wiertło 2,5)"))
     u_s, v_s = w / 2 + M.SRUBA_X_DY, M.BELKA_ZC - z0
@@ -97,7 +97,7 @@ def plyta_wozka_x() -> Czesc:
         c.otwory.append(Otwor(w / 2 + du, P.Z_BELKA[1] - z0 + 22, 4.5, "kątownik jarzma nakrętki X (M4)"))
     for du in (-20, 20):
         for dv in (-45, 45):
-            c.otwory.append(Otwor(w / 2 + du, h / 2 + dv, 5.5, "stół Z – TRASUJ z części", trasuj=True))
+            c.otwory.append(Otwor(w / 2 + du, h / 2 + dv, 5.5, "stół Z – TRASUJ z części; M5 łeb stożkowy od tyłu (strona toru X) – fazować 90° do Ø11,6", trasuj=True))
     return c
 
 

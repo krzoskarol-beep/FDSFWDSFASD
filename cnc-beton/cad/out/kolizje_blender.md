@@ -30,7 +30,7 @@ Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 2 mm 
 | klatka | położenie | wykryte |
 |---:|---|---|
 | 1784 | Y o 40 mm za oknem (przód) – 0,0, −428,0, −3,0 | poprzeczka_P × frezarka_RT0701C (przenikanie, 15683 mm³); poprzeczka_P × tulejka_nakretka (przenikanie, 330 mm³); poprzeczka_P × oslona_odciag (przenikanie, 6246 mm³); poprzeczka_P × krociec_odciagu (przenikanie, 2297 mm³) |
-| 1785 | Y o 40 mm za oknem (tył) – 0,0, 272,0, −3,0 | poprzeczka_T × kolo_Y_-1_+60_44 (przenikanie, 4330 mm³); poprzeczka_T × kolo_Y_+1_+60_44 (przenikanie, 4330 mm³) |
+| 1785 | Y o 40 mm za oknem (tył) – 0,0, 272,0, −3,0 | poprzeczka_T × kolo_Y_-1_+60_44 (przenikanie, 4330 mm³); poprzeczka_T × kolo_Y_+1_+60_44 (przenikanie, 4330 mm³); plyta_narozna_-1+1 × kolo_Y_-1_+60_44 (przenikanie, 303 mm³); plyta_narozna_+1+1 × kolo_Y_+1_+60_44 (przenikanie, 303 mm³) |
 | 1786 | Z 30 mm pod posadzką – 0,0, −78,0, −30,0 | tulejka_nakretka × posadzka (pod posadzką, 10,0 mm) |
 | 1787 | śruba Y 985 mm z dawnej listy cięcia (docs/08 przed poprawką) – 0,0, −78,0, 20,0 | silnik_Y_L × sruba_Y_L (przenikanie, 1532 mm³); silnik_Y_R × sruba_Y_R (przenikanie, 1532 mm³) |
 
@@ -40,8 +40,8 @@ Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 2 mm 
 |---:|---|---|---|---:|---|---|
 | 1,2 | UWAGA | poprzeczka_T | plyta_wozka_Y_L | 221 | 240,0, 232,0, −3,0 | obwód okna frezu, Z dół |
 | 1,2 | UWAGA | poprzeczka_T | plyta_wozka_Y_R | 221 | 240,0, 232,0, −3,0 | obwód okna frezu, Z dół |
-| 1,4 | UWAGA | plyta_narozna_+1+1 | plyta_wozka_Y_R | 218 | 240,0, 217,0, −3,0 | obwód okna frezu, Z dół |
-| 1,4 | UWAGA | plyta_narozna_-1+1 | plyta_wozka_Y_L | 218 | 240,0, 217,0, −3,0 | obwód okna frezu, Z dół |
+| 1,4 | UWAGA | plyta_narozna_+1+1 | plyta_wozka_Y_R | 221 | 240,0, 232,0, −3,0 | obwód okna frezu, Z dół |
+| 1,4 | UWAGA | plyta_narozna_-1+1 | plyta_wozka_Y_L | 221 | 240,0, 232,0, −3,0 | obwód okna frezu, Z dół |
 | 2,0 | OK | poprzeczka_P | oslona_odciag | 1 | −240,0, −388,0, −3,0 | obwód okna frezu, Z dół |
 | 2,5 | OK | stol_Z_SFU1605 | oslona_odciag | 442 | −240,0, −388,0, 60,0 | obwód okna frezu, Z góra |
 | 3,1 | OK | poprzeczka_T | kolo_Y_+1_+60_44 | 221 | 240,0, 232,0, −3,0 | obwód okna frezu, Z dół |
@@ -54,16 +54,16 @@ Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 2 mm 
 | 4,9 | OK | belka_rura_1x2 | kolo_X_-50_178 | 1 | −240,0, −388,0, −3,0 | obwód okna frezu, Z dół |
 | 5,0 | OK | szyna_Y_L | plyta_wozka_X | 1 | −240,0, −388,0, −3,0 | obwód okna frezu, Z dół |
 | 5,0 | OK | szyna_Y_R | plyta_wozka_X | 97 | 240,0, −388,0, −3,0 | obwód okna frezu, Z dół |
+| 5,8 | OK | plyta_narozna_+1+1 | kolo_Y_+1_+60_44 | 221 | 240,0, 232,0, −3,0 | obwód okna frezu, Z dół |
+| 5,8 | OK | plyta_narozna_-1+1 | kolo_Y_-1_+60_44 | 221 | 240,0, 232,0, −3,0 | obwód okna frezu, Z dół |
 | 7,5 | OK | tor_X_2040 | jarzmo_nakretki_X | 1 | −240,0, −388,0, −3,0 | obwód okna frezu, Z dół |
-| 11,0 | OK | poprzeczka_P | krociec_odciagu | 1 | −240,0, −388,0, −3,0 | obwód okna frezu, Z dół |
-| 13,5 | OK | szyna_Y_R | sonda_ramie | 1429 | 239,0, −388,0, 20,0 | sonda rozłożona – obwód pola sondowania |
-| 14,0 | OK | szyna_Y_L | krociec_odciagu | 1170 | −240,0, −388,0, 0,9 | ruch Z w narożnikach i środku |
+| 8,3 | OK | belka_rura_1x2 | jarzmo_nakretki_X_katowniki | 1 | −240,0, −388,0, −3,0 | obwód okna frezu, Z dół |
 
 Prześwit liczony od wierzchołków siatki do powierzchni – na łukach siatki dokładność ~0,05 mm.
 
 ## Pary nieruchome względem siebie (ta sama część złożenia)
 
-Prześwit stały, nie zmienia się w ruchu. Styk ścian bez przenikania (< 1 mm³), par: 1 – uchwyt_65 × sonda_schowana. Najbliższe bez styku: plyta_narozna_+1-1 × sprzeglo_Y_R 5,5 mm, plyta_narozna_-1-1 × sprzeglo_Y_L 5,5 mm, pret_M8_+1 × silnik_X 5,7 mm, pret_M8_-1 × silnik_X 5,7 mm, jarzmo_nakretki_X × stol_Z_SFU1605 6,4 mm, plyta_narozna_+1-1 × silnik_Y_R 7,5 mm.
+Prześwit stały, nie zmienia się w ruchu. Styk ścian bez przenikania (< 1 mm³), par: 1 – uchwyt_65 × sonda_schowana. Najbliższe bez styku: plyta_narozna_+1-1 × sprzeglo_Y_R 5,5 mm, plyta_narozna_-1-1 × sprzeglo_Y_L 5,5 mm, pret_M8_+1 × silnik_X 5,7 mm, pret_M8_-1 × silnik_X 5,7 mm, jarzmo_nakretki_X × stol_Z_SFU1605 6,4 mm, jarzmo_nakretki_X_katowniki × stol_Z_SFU1605 6,4 mm.
 
 **Zgodność z `cad/model.py`:** 10 położeń skrajnych kontroli CadQuery (objętość wspólna OCC) – w Blenderze wszystkie bez kolizji, zgodnie.
 

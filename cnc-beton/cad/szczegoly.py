@@ -715,12 +715,15 @@ class Detalizator:
         for p, d, o in otw:
             if "jarzma" in o.opis:
                 fazy.append(((p[0], y0, p[2]), C.ZL[4]["dk10642"] + 0.4, "+Y"))
+            elif "stół Z" in o.opis:
+                fazy.append(((p[0], b.ymax, p[2]), C.ZL[5]["dk10642"] + 0.4, "-Y"))
         w = _plyta(c.bryla, [(p, d) for p, d, o in otw], b.ylen, "Y", fazy)
         nos = "plyta_wozka_X"
         tx = (b.xmin + b.xmax) / 2
         for p, d, o in otw:
             if "stół Z" in o.opis:
-                pol = C.Polaczenie(5, P.GRUBOSC_PLYTY, "4762", "gwint", gwint=8.0)
+                # łeb stożkowy wpuszczony od strony toru X (łeb walcowy: 0,75 mm do toru 2080 – test ruchu 1:1)
+                pol = C.Polaczenie(5, P.GRUBOSC_PLYTY, "10642", "gwint", gwint=8.0)
                 self.Z.polaczenie(nos, c.grupa, pol, "-Y", (p[0], b.ymax, p[2]), bom="N10")
             elif "jarzma" in o.opis:
                 pol = C.Polaczenie(4, P.GRUBOSC_PLYTY + 3.2, "10642", "nakretka")

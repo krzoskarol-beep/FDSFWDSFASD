@@ -2,7 +2,7 @@
 
 Blender 5.0.1 (moduł bpy, bez okna). Model z `cad/model.py` (uproszczony – jak STEP), tessellacja 0,05 mm. Kinematyka każdej części wyznaczona z modelu (`cad/blender/eksport.py`), nie wpisana ręcznie. Pary stykające się z założenia (kółko–szyna, nakrętka–śruba itp.) pominięte – te same reguły co `cad/model.py`. **To symulacja na modelu, nie pomiar na maszynie.**
 
-**Wynik: OK – brak kolizji** w 5079 położeniach trajektorii; detektor wykrył kolizji we wszystkich 3 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 7.
+**Wynik: OK – brak kolizji** w 5079 położeniach trajektorii; detektor wykrył kolizji we wszystkich 3 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 5.
 
 Metoda w każdej klatce: drzewa BVH (`mathutils.bvhtree`) → przecięcie trójkątów → objętość wspólna modyfikatorem Boolean EXACT (> 1 mm³ = kolizja); bez przecięcia – test „część w części” (promień) i najmniejszy prześwit; posadzka Z = 0 (frez i sonda mogą zejść niżej).
 
@@ -48,7 +48,7 @@ Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 2 mm 
 | klatka | położenie | wykryte |
 |---:|---|---|
 | 3387 | kontrola detektora: Y o 40 mm za oknem (przód) – 0,0, −428,0, 18,0 | poprzeczka_P × tulejka_nakretka (przenikanie, 801 mm³); poprzeczka_P × oslona_odciag (przenikanie, 7349 mm³); poprzeczka_P × sonda_schowana (przenikanie, 40 mm³) |
-| 3388 | kontrola detektora: Y o 40 mm za oknem (tył) – 0,0, 272,0, 18,0 | poprzeczka_T × kolo_Y_-1_+60_44 (przenikanie, 4330 mm³); poprzeczka_T × kolo_Y_+1_+60_44 (przenikanie, 4330 mm³) |
+| 3388 | kontrola detektora: Y o 40 mm za oknem (tył) – 0,0, 272,0, 18,0 | poprzeczka_T × kolo_Y_-1_+60_44 (przenikanie, 4330 mm³); poprzeczka_T × kolo_Y_+1_+60_44 (przenikanie, 4330 mm³); plyta_narozna_-1+1 × kolo_Y_-1_+60_44 (przenikanie, 303 mm³); plyta_narozna_+1+1 × kolo_Y_+1_+60_44 (przenikanie, 303 mm³) |
 | 3389 | kontrola detektora: śruba Y 985 mm z dawnej listy cięcia (przed poprawką) – 0,0, −78,0, 39,0 | silnik_Y_L × sruba_Y_L (przenikanie, 1532 mm³); silnik_Y_R × sruba_Y_R (przenikanie, 1532 mm³) |
 
 ## Najmniejsze prześwity par ruchomych w całym ruchu (bliżej niż 15 mm)
@@ -58,12 +58,12 @@ Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 2 mm 
 | 1,1 | UWAGA | tor_X_2080 | plyta_wozka_X | 1 | −240,0, −388,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
 | 1,2 | UWAGA | poprzeczka_T | plyta_wozka_Y_L | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
 | 1,2 | UWAGA | poprzeczka_T | plyta_wozka_Y_R | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 1,4 | UWAGA | plyta_narozna_+1+1 | plyta_wozka_Y_R | 218 | 240,0, 217,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 1,4 | UWAGA | plyta_narozna_-1+1 | plyta_wozka_Y_L | 218 | 240,0, 217,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 1,8 | UWAGA | wspornik_stopki_+1 | plyta_wozka_X | 153 | 240,0, −108,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 1,8 | UWAGA | wspornik_stopki_-1 | plyta_wozka_X | 378 | −240,0, −73,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 1,4 | UWAGA | plyta_narozna_+1+1 | plyta_wozka_Y_R | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 1,4 | UWAGA | plyta_narozna_-1+1 | plyta_wozka_Y_L | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
 | 2,0 | OK | oslona_odciag | material_deska | 1697 | −225,0, −388,0, 18,0 | t=19 mm: obwód okna frezu, Z dół |
 | 2,0 | OK | poprzeczka_P | oslona_odciag | 1 | −240,0, −388,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,2 | OK | wspornik_stopki_+1 | plyta_wozka_X | 153 | 240,0, −108,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,2 | OK | wspornik_stopki_-1 | plyta_wozka_X | 378 | −240,0, −73,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
 | 2,3 | OK | tor_X_2080 | jarzmo_nakretki_X | 1 | −240,0, −388,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
 | 2,5 | OK | stol_Z_SFU1605 | oslona_odciag | 442 | −240,0, −388,0, 35,0 | t=0 mm: obwód okna frezu, Z góra |
 | 3,1 | OK | poprzeczka_T | kolo_Y_+1_+60_44 | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
@@ -94,7 +94,7 @@ Prześwit stały, nie zmienia się w ruchu. Styk ścian bez przenikania (< 1 mm�
 
 ![blender_stopka_srodkowa](../../docs/img/blender_stopka_srodkowa.png)
 
-*stopka środkowa pod szyną Y po poprawce – frez X +240, Y 0, rama na materiale (t = 0) (położenie 1693: frez X 240,0, Y 0,0, Z −1,0); części wyróżnione na czerwono; prześwity: wspornik_stopki_+1 × sonda_schowana 11,8 mm*
+*stopka środkowa pod szyną Y po poprawce – frez X +240, Y 0, rama na materiale (t = 0) (położenie 1693: frez X 240,0, Y 0,0, Z −1,0); części wyróżnione na czerwono; prześwity: wspornik_stopki_+1 × sonda_schowana 7,8 mm*
 
 ![blender_kontrola_okno](../../docs/img/blender_kontrola_okno.png)
 

@@ -38,7 +38,7 @@ pomiarów, które zamieniają założenia na dane (każdy wpisuje się do `param
 - ruch w Blenderze (`make blender` → `cad/out/kolizje_blender.md`): 5079 położeń trajektorii (obwód
   okna, raster, ruch Z, sonda; materiał 0/19/40 mm), BVH + Boolean EXACT. Znalazł kolizję schowanej sondy
   ze wspornikiem stopki środkowej przy ramie na materiale (460 mm³) i śrubę Y 985 mm z listy cięcia
-  wchodzącą w silnik – obie poprawione; po poprawce 0 kolizji, 7 par z prześwitem 1–2 mm (UWAGA, T-K1).
+  wchodzącą w silnik – obie poprawione; po poprawce 0 kolizji, 5 par z prześwitem 1–2 mm (UWAGA, T-K1).
 
 ## Do zmierzenia (kolejność = kolejność budowy)
 

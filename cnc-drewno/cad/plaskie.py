@@ -58,7 +58,7 @@ def plyta_wozka_x_2080() -> Czesc:
     c.otwory.append(Otwor(M.GX16_U, M.GX16_V, 16.2, "gniazdo GX16 (przelot Ø16)"))
     for du in (-20, 20):
         for dv in (-45, 45):
-            c.otwory.append(Otwor(w / 2 + du, h / 2 + dv, 5.5, "stół Z – TRASUJ z części", trasuj=True))
+            c.otwory.append(Otwor(w / 2 + du, h / 2 + dv, 5.5, "stół Z – TRASUJ z części; M5 łeb stożkowy od tyłu (strona toru X) – fazować 90° do Ø11,6", trasuj=True))
     return c
 
 
