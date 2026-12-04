@@ -262,6 +262,11 @@ def lancuch(os_, w: Wariant, naped="pasek10", tor="2080", stopki_srodkowe=True,
     if os_ == "X":
         b = P.BAZA_KOL_X
         el.append((f"wózek X – pochylenie na kółkach (baza {b:g}, ramię {h:.0f})", b**2 * K / h**2))
+        # Fx działa na końcu frezu e przed belką, nakrętka X jest SRUBA_X_DY za belką: moment Fx·(e + dy)
+        # obraca wózek X wokół pionu; trzymają go tylko kółka osiowo (docs/10 – brakowało do v2)
+        ry = e + P.SRUBA_X_DY
+        el.append((f"wózek X – obrót wokół pionu (kółka osiowo, baza {b:g}, ramię frez–nakrętka {ry:.0f})",
+                   b**2 * Kax / ry**2))
         nx = naped_x or naped
         el.append((f"napęd X: {nx}", k_napedu(nx, "X", prad_frac)))
         el.append(("kółka wózków Y osiowo (8)", 8 * Kax))
@@ -308,7 +313,9 @@ LUZ_MECH = {
     "pasek10": [("zęby GT2 na kole 16T", 0.02, 0.05)],
     "pasek6": [("zęby GT2 na kole 20T", 0.05, 0.10)],
     "sruba": [("nakrętka antyluzowa POM", 0.02, 0.05), ("KP08 z pierścieniami", 0.00, 0.02),
-              ("sprzęgło 5×8", 0.00, 0.03)],
+              # NS6 = jednoczęściowe aluminiowe sprzęgło nacinane spiralnie (opis produktu, sprawdzone
+              # 2026-12-04) – bez luzu z konstrukcji; zostaje poślizg śrub ustalających (docs/10)
+              ("sprzęgło spiralne 5×8 (śruby ustalające)", 0.00, 0.01)],
 }
 TARCIE = {"X": 3.0, "Y": 6.0}   # N, opór toczenia kółek z napięciem wstępnym + łańcuch przewodów [ZMIERZYĆ T-1]
 
@@ -605,9 +612,13 @@ def raport() -> str:
       f"~{f(100*pas['mrr_dop_frac'],0)} % wydajności B. Luz sprężysty od tarcia kółek (2·F/k) jest przy pasku "
       "porównywalny z tolerancją sam w sobie – to on, a nie ugięcie, psuje napisy przy zmianie kierunku.")
     w(f"- **Śruba Tr8x8** mieści B (X {f(sr['dx'],2)}, Y {f(sr['dy'],2)} mm), dopuszcza do ~{f(sr['f_dop'],0)} N, "
-      f"a luz zależy głównie od nakrętki antyluzowej i sprzęgła – zakres katalogowy przekracza "
-      f"{f(P.TOL_LUZ,2)} mm tylko w najgorszym przypadku, stąd pomiar T-3 przed dalszym montażem. "
-      f"Kosztuje {f(sr['koszt']-pas['koszt'],0)} USD więcej niż pasek.")
+      f"a luz zależy głównie od nakrętki antyluzowej – "
+      + (f"zakres katalogowy ({f(sr['luz_x']['suma_max'],2)} mm) mieści się w {f(P.TOL_LUZ,2)} mm, ale zapas jest mały; "
+         if sr['luz_x']['suma_max'] <= P.TOL_LUZ else
+         f"zakres katalogowy przekracza {f(P.TOL_LUZ,2)} mm tylko w najgorszym przypadku; ")
+      + "stąd pomiar T-3 przed dalszym montażem. "
+      f"Kosztuje {f(sr['koszt']-pas['koszt'],0)} USD więcej niż pasek. Zapas siły w B tylko "
+      f"{f(100 * (sr['mrr_dop_frac'] - 1), 0)} % – niepewność i ulepszenia: docs/10.")
     w("- **Hybryda** (Y pasek, X śruba) nie pomaga: oś Y z paskiem nadal przekracza tolerancję.")
     w("- W A (napisy) obie konstrukcje uginają się o setne części milimetra – różnicę robi luz, nie ugięcie.")
     w("- Wariant C jest błędem (sęk, tępy frez, zły CAM): pasek ugina się ~1 mm, śruba ~0,45 mm. "

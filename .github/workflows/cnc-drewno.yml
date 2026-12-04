@@ -37,10 +37,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: make obliczenia bom symulacja
+      - run: make obliczenia bom symulacja weryfikacja nadzor
       - run: make testy
       - name: Wygenerowane pliki zgodne z repozytorium
-        run: git diff --stat --exit-code -- docs/02_obliczenia.md bom/BOM.md docs/05_symulacja.md
+        run: >-
+          git diff --stat --exit-code -- docs/02_obliczenia.md bom/BOM.md docs/05_symulacja.md
+          docs/10_weryfikacja.md docs/12_nadzor_symulacja.md
 
   cad:
     name: Model 3D (CadQuery) – STEP, DXF, kolizje, pole

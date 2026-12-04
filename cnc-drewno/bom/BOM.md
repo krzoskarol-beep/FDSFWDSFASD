@@ -93,8 +93,8 @@ Części maszyny w konstrukcji rekomendowanej: **1070 USD**, czyli **320 USD pon
 | cięcie | oszczędność [USD] | zmiana | konsekwencja | zalecenie |
 |---|---:|---|---|---|
 | C1 | 100.52 | frezarka AVID POWER 1,25 KM (69,99, B07CQK4ZL4) zamiast Makity | korpus Ø65 i bicie nie są potwierdzone; łożyska tańszej frezarki – trwałość nieznana. Przed zakupem: zmierzyć korpus suwmiarką w sklepie / zdjęcie z wymiarem; po zakupie bicie ≤ 0,03 mm (T-3) | TAK, jeśli korpus = 65 mm |
-| C2 | 83.27 | pasek GT2 10 mm zamiast śrub Tr8x8 | ugięcie X na końcu frezu w B 0,26 mm (śruba 0,11); dopuszczalna siła 7.4 N zamiast 17.3 N → posuw/głębokość ×0.53 B; luz X do 0,13 mm | tylko jeśli maszyna ma robić wyłącznie napisy V-bitem (A) przy ~½ wydajności B |
-| C3 | 41.23 | tor X z 5. sztuki 2040 (jest w R1) zamiast kupnego 2080 | ugięcie Y na końcu frezu w B 0,170 mm + ½ luzu > 0,20 mm; dopuszczalna siła 11.8 N (B = 14.1 N); w A bez znaczenia | możliwe przy pracy głównie A; wymaga rysunków płyty X z PR #17 (rozstaw kółek 61,2) |
+| C2 | 83.27 | pasek GT2 10 mm zamiast śrub Tr8x8 | ugięcie X na końcu frezu w B 0,29 mm (śruba 0,15); dopuszczalna siła 6.5 N zamiast 14.5 N → posuw/głębokość ×0.46 B; luz X do 0,13 mm | tylko jeśli maszyna ma robić wyłącznie napisy V-bitem (A) przy ~½ wydajności B |
+| C3 | 41.23 | tor X z 5. sztuki 2040 (jest w R1) zamiast kupnego 2080 | ugięcie Y na końcu frezu w B 0,170 mm + ½ luzu > 0,20 mm; dopuszczalna siła 12.7 N (B = 14.1 N); w A bez znaczenia | możliwe przy pracy głównie A; wymaga rysunków płyty X z PR #17 (rozstaw kółek 61,2) |
 | C4 | 39.33 | pręty M8 i rura 1×2" z lokalnego składu zamiast wysyłkowych | brak wpływu na konstrukcję; ceny lokalne NIESPRAWDZONE – przyjęto 20 USD za oba (2 pręty ~4 USD, rura 3 ft ~12 USD) | TAK |
 | C5 | 13.99 | bez łańcucha przewodów osi Y (przewody na klipsach i pętli) | zużycie przewodów przy częstym ruchu Y; ryzyko zaczepienia o materiał | nie zalecane |
 | C6 | 12.99 | bez filamentu PETG (klipsy z opasek, obudowa wtyku z puszki) | brak wpływu na dokładność | TAK, jeśli brak drukarki |

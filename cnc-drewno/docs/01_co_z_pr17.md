@@ -34,7 +34,7 @@ liczona w cm² – było `/1e4`, jest `/100`; dotyczyła tylko tekstu listy cię
 | zmiana | powód | liczba |
 |---|---|---|
 | tor X **2080** × 620 zamiast 2040 × 660 | przechył wózka X pod Fy był największym ugięciem Y na końcu frezu | Y 0,174 → 0,116 mm (B) |
-| 2 **stopki środkowe** (wspornik z kątownika na wewnętrznej ścianie szyny) | zwis szyn pod bramą zmienia Z wzdłuż Y – przy płaskim Z bez mapy | 0,180 → 0,017 mm; X 0,190 → 0,113 mm |
+| 2 **stopki środkowe** (wspornik z kątownika na wewnętrznej ścianie szyny) | zwis szyn pod bramą zmienia Z wzdłuż Y – przy płaskim Z bez mapy | 0,180 → 0,017 mm; X 0,225 → 0,148 mm |
 | jarzmo nakrętki X **nad torem 2080** + 2 kątowniki | w PR #17 jarzmo szło 2 mm nad rurą – z wyższym torem kolidowało | CAD: 0 kolizji w 36 położeniach |
 | **gniazdo czujnika GX16** na wózku X (krążek / sonda / wtyk pracy) | jedno gniazdo zamiast przewodu sondy na stałe; pętla zezwolenia frezarki przez piny 3-4 | docs/04 |
 | podkładki pod 6 stopkami | nie rysują gotowego blatu, dają tarcie | μ do zmierzenia (T-2) |

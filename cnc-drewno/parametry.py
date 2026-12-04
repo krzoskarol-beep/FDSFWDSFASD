@@ -42,6 +42,7 @@ DYSTANS_UCHWYTU = 15.0
 UCHWYT_D = 65.0
 FREZ_Y_OD_BELKI = _PX_Y0 - ZSLIDE_GLEB - DYSTANS_UCHWYTU - UCHWYT_D / 2   # ujemne = frez przed belką
 ROZSTAW_RZEDOW_KOL_X_2040 = 40.0 + 2 * B.KOLO_OS_OD_SCIANKI             # 61,2 mm (tor 2040)
+SRUBA_X_DY = B.RURA_B / 2 + 18.0   # oś śruby X za osią belki (cnc-beton/cad/model.py SRUBA_X_DY)
 
 # ------------------------------------------------------------ ZMIENIONE dla drewna
 # Tor X: 2080 zamiast 2040 (rozstaw rzędów kółek 101,2 mm) – wynik łańcucha podatności

@@ -47,15 +47,16 @@ Ramię: koniec frezu jest 147,2 mm pod osią belki i 127,7 mm przed nią (ta sam
 
 | element | k [N/mm] | ugięcie [mm] | udział |
 |---|---:|---:|---:|
-| napęd X: sruba | 423 | 0,033 | 30 % |
-| wózek X – pochylenie na kółkach (baza 100, ramię 147) | 462 | 0,030 | 27 % |
-| szyny Y 2040 bocznie (2 szt., 910 mm, stopka środkowa) | 662 | 0,021 | 19 % |
-| stół Z bocznie [oszac.] | 1500 | 0,009 | 8 % |
-| podkładki stóp – ścinanie (6 szt.) | 1608 | 0,009 | 8 % |
-| łożyska frezarki + tulejka + obejma [oszac.] | 2000 | 0,007 | 6 % |
-| kółka wózków Y osiowo (8) | 8000 | 0,002 | 2 % |
+| wózek X – obrót wokół pionu (kółka osiowo, baza 100, ramię frez–nakrętka 158) | 399 | 0,035 | 24 % |
+| napęd X: sruba | 423 | 0,033 | 22 % |
+| wózek X – pochylenie na kółkach (baza 100, ramię 147) | 462 | 0,030 | 21 % |
+| szyny Y 2040 bocznie (2 szt., 910 mm, stopka środkowa) | 662 | 0,021 | 14 % |
+| stół Z bocznie [oszac.] | 1500 | 0,009 | 6 % |
+| podkładki stóp – ścinanie (6 szt.) | 1608 | 0,009 | 6 % |
+| łożyska frezarki + tulejka + obejma [oszac.] | 2000 | 0,007 | 5 % |
+| kółka wózków Y osiowo (8) | 8000 | 0,002 | 1 % |
 | frez Ø6.35 wysięg 20 (węglik) | 17958 | 0,001 | 1 % |
-| **koniec frezu** | **125** | **0,113** | 100 % |
+| **koniec frezu** | **95** | **0,148** | 100 % |
 
 **Oś Y** (F = 14,1 N)
 
@@ -93,10 +94,10 @@ Ramię: koniec frezu jest 147,2 mm pod osią belki i 127,7 mm przed nią (ta sam
 
 | konfiguracja | X [mm] | Y [mm] | Z [mm] |
 |---|---:|---:|---:|
-| tor X 2040, 4 stopki (geometria PR #17) | 0,190 | 0,174 | 0,064 |
-| tor X 2040, 6 stopek | 0,113 | 0,170 | 0,053 |
-| tor X 2080, 4 stopki | 0,190 | 0,120 | 0,043 |
-| **tor X 2080, 6 stopek (rekomendacja)** | 0,113 | 0,116 | 0,032 |
+| tor X 2040, 4 stopki (geometria PR #17) | 0,225 | 0,174 | 0,064 |
+| tor X 2040, 6 stopek | 0,148 | 0,170 | 0,053 |
+| tor X 2080, 4 stopki | 0,225 | 0,120 | 0,043 |
+| **tor X 2080, 6 stopek (rekomendacja)** | 0,148 | 0,116 | 0,032 |
 
 Tor X 2080 zwiększa rozstaw rzędów kółek wózka X z 61,2 do 101,2 mm – przechył wózka X pod Fy spada (101,2/61,2)² ≈ 2,7×. Stopka w połowie każdej szyny Y podpiera szynę bocznie (tarcie podkładki) i pionowo – to także usuwa zwis szyn pod bramą (rozdz. 7).
 
@@ -117,10 +118,10 @@ Sztywność napędu jednej strony (elementy szeregowo):
 
 | konstrukcja | X na końcu frezu [mm] | Y [mm] | Z [mm] | luz X [mm] | luz Y [mm] | X+½luzu / Y+½luzu [mm] | ugięcie w tol.? | luz w tol.? | maks. Fxy w tol. [N] | koszt napędu [USD] |
 |---|---:|---:|---:|---:|---:|---:|---|---|---:|---:|
-| pasek GT2 10 mm X i Y | 0,259 | 0,214 | 0,032 | 0,10–0,13 | 0,12–0,15 | 0,32 / 0,29 | nie | nie | 7,4 | 63,95 |
-| śruba Tr8x8 X i Y (jak PR #17) | 0,113 | 0,116 | 0,032 | 0,03–0,11 | 0,03–0,11 | 0,17 / 0,17 | TAK | warunkowo – pomiar T-3 | 17,3 | 147,22 |
-| hybryda: Y pasek GT2 10, X śruba | 0,113 | 0,214 | 0,032 | 0,03–0,11 | 0,12–0,15 | 0,17 / 0,29 | nie | nie | 8,2 | 115,42 |
-| pętla GT2 6 mm (odniesienie) | 0,341 | 0,267 | 0,032 | 0,16–0,21 | 0,19–0,24 | 0,45 / 0,39 | nie | nie | 3,9 | 63,95 |
+| pasek GT2 10 mm X i Y | 0,295 | 0,214 | 0,032 | 0,10–0,13 | 0,12–0,15 | 0,36 / 0,29 | nie | nie | 6,5 | 63,95 |
+| śruba Tr8x8 X i Y (jak PR #17) | 0,148 | 0,116 | 0,032 | 0,03–0,09 | 0,03–0,09 | 0,20 / 0,16 | TAK | TAK | 14,5 | 147,22 |
+| hybryda: Y pasek GT2 10, X śruba | 0,148 | 0,214 | 0,032 | 0,03–0,09 | 0,12–0,15 | 0,20 / 0,29 | nie | nie | 8,2 | 115,42 |
+| pętla GT2 6 mm (odniesienie) | 0,376 | 0,267 | 0,032 | 0,16–0,21 | 0,19–0,24 | 0,48 / 0,39 | nie | nie | 3,5 | 63,95 |
 
 Kryterium (parametry.py): ugięcie + ½ luzu ≤ 0,20 mm w X i Y, ugięcie Z ≤ 0,10 mm, luz ≤ 0,10 mm. Luz = mechaniczny (zakres katalogowy) + sprężysty 2·F_tarcia/k_napędu (F_tarcia X 3 N, Y 6 N **[ZMIERZYĆ T-1]**). „Maks. Fxy w tol.” – największa siła na końcu frezu, przy której słabsza oś mieści się w tolerancji; siła rośnie liniowo z MRR, więc to także limit wydajności (B = 14,1 N).
 
@@ -128,9 +129,9 @@ Wrażliwość paska na niepewny EA (wariant B, oś X, która jest słabsza):
 
 | EA GT2 10 [kN] | k napędu X [N/mm] | X na końcu frezu [mm] | luz X max [mm] |
 |---:|---:|---:|---:|
-| 12 | 64 | 0,298 | 0,143 |
-| 15 | 78 | 0,259 | 0,127 |
-| 20 | 100 | 0,221 | 0,110 |
+| 12 | 64 | 0,333 | 0,143 |
+| 15 | 78 | 0,295 | 0,127 |
+| 20 | 100 | 0,256 | 0,110 |
 
 Częstotliwość własna osi (napęd jako sprężyna, masa wózka/bramy) i ugięcie od przyspieszenia 200 mm/s²:
 
@@ -141,12 +142,12 @@ Częstotliwość własna osi (napęd jako sprężyna, masa wózka/bramy) i ugię
 | sruba | X | 5,1 | 423 | 46 | 0,002 |
 | sruba | Y | 10,5 | 830 | 45 | 0,003 |
 
-**Wynik: śruba Tr8x8 X i Y (jak PR #17)** – najtańsza konstrukcja, której ugięcie na końcu frezu mieści się w tolerancji przy B (koszt napędu 147,22 USD; luz: warunkowo – pomiar T-3).
+**Wynik: śruba Tr8x8 X i Y (jak PR #17)** – najtańsza konstrukcja, której ugięcie na końcu frezu mieści się w tolerancji przy B (koszt napędu 147,22 USD; luz: TAK).
 
 Co to znaczy w praktyce:
 
-- **Pasek GT2 10 mm (stały, silnik na wózku jak w LowRider V4)** jest ~1,5× sztywniejszy od pętli GT2 6 mm z PR #17, ale napęd jest i tak najsłabszym ogniwem łańcucha (rozdz. 3). W B ugięcie na końcu frezu 0,26 mm (X) przekracza tolerancję już bez luzu; mieści się do Fxy ≈ 7,4 N, czyli ~53 % wydajności B. Luz sprężysty od tarcia kółek (2·F/k) jest przy pasku porównywalny z tolerancją sam w sobie – to on, a nie ugięcie, psuje napisy przy zmianie kierunku.
-- **Śruba Tr8x8** mieści B (X 0,11, Y 0,12 mm), dopuszcza do ~17 N, a luz zależy głównie od nakrętki antyluzowej i sprzęgła – zakres katalogowy przekracza 0,10 mm tylko w najgorszym przypadku, stąd pomiar T-3 przed dalszym montażem. Kosztuje 83 USD więcej niż pasek.
+- **Pasek GT2 10 mm (stały, silnik na wózku jak w LowRider V4)** jest ~1,5× sztywniejszy od pętli GT2 6 mm z PR #17, ale napęd jest i tak najsłabszym ogniwem łańcucha (rozdz. 3). W B ugięcie na końcu frezu 0,29 mm (X) przekracza tolerancję już bez luzu; mieści się do Fxy ≈ 6,5 N, czyli ~46 % wydajności B. Luz sprężysty od tarcia kółek (2·F/k) jest przy pasku porównywalny z tolerancją sam w sobie – to on, a nie ugięcie, psuje napisy przy zmianie kierunku.
+- **Śruba Tr8x8** mieści B (X 0,15, Y 0,12 mm), dopuszcza do ~15 N, a luz zależy głównie od nakrętki antyluzowej – zakres katalogowy (0,09 mm) mieści się w 0,10 mm, ale zapas jest mały; stąd pomiar T-3 przed dalszym montażem. Kosztuje 83 USD więcej niż pasek. Zapas siły w B tylko 3 % – niepewność i ulepszenia: docs/10.
 - **Hybryda** (Y pasek, X śruba) nie pomaga: oś Y z paskiem nadal przekracza tolerancję.
 - W A (napisy) obie konstrukcje uginają się o setne części milimetra – różnicę robi luz, nie ugięcie.
 - Wariant C jest błędem (sęk, tępy frez, zły CAM): pasek ugina się ~1 mm, śruba ~0,45 mm. Przed C chroni ograniczenie posuwu/głębokości w CAM i tryb ograniczonego prądu (rozdz. 5).
@@ -155,9 +156,9 @@ Wariant C dla pełnego obrazu:
 
 | konstrukcja | X [mm] | Y [mm] | Z [mm] |
 |---|---:|---:|---:|
-| pasek GT2 10 mm X i Y | 1,038 | 0,858 | 0,129 |
-| śruba Tr8x8 X i Y (jak PR #17) | 0,451 | 0,463 | 0,129 |
-| hybryda: Y pasek GT2 10, X śruba | 0,451 | 0,858 | 0,129 |
+| pasek GT2 10 mm X i Y | 1,179 | 0,858 | 0,129 |
+| śruba Tr8x8 X i Y (jak PR #17) | 0,592 | 0,463 | 0,129 |
+| hybryda: Y pasek GT2 10, X śruba | 0,592 | 0,858 | 0,129 |
 
 ## 5. Rama na blacie bez rysowania – przyczepność
 

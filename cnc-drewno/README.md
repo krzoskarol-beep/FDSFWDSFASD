@@ -24,13 +24,33 @@ tolerancja: ugięcie + ½ luzu ≤ 0,20 mm, luz ≤ 0,10 mm) – `docs/02` rozdz
 
 | napęd | ugięcie na końcu frezu X / Y / Z [mm] | luz X / Y [mm] | maks. siła w tolerancji | koszt napędu [USD] | wynik |
 |---|---|---|---:|---:|---|
-| pasek GT2 10 mm (jak LowRider V4) | 0,259 / 0,214 / 0,032 | 0,10–0,13 / 0,12–0,15 | 7,4 N (53 % B) | 63,95 | nie mieści B |
-| **śruba Tr8x8 (jak PR #17)** | **0,113 / 0,116 / 0,032** | 0,03–0,11 / 0,03–0,11 | 17,3 N | 147,22 | **TAK** (luz – pomiar T-3) |
-| hybryda Y pasek / X śruba | 0,113 / 0,214 / 0,032 | 0,03–0,11 / 0,12–0,15 | 8,2 N | 115,42 | nie |
+| pasek GT2 10 mm (jak LowRider V4) | 0,295 / 0,214 / 0,032 | 0,10–0,13 / 0,12–0,15 | 6,5 N (46 % B) | 63,95 | nie mieści B |
+| **śruba Tr8x8 (jak PR #17)** | **0,148 / 0,116 / 0,032** | 0,03–0,09 / 0,03–0,09 | 14,5 N | 147,22 | **TAK** (zapas 3 %) |
+| hybryda Y pasek / X śruba | 0,148 / 0,214 / 0,032 | 0,03–0,09 / 0,12–0,15 | 8,2 N | 115,42 | nie |
 
-Ugięcie liczone **na końcu frezu** (łańcuch: frez, frezarka, stół Z, wózek X – pochylenie i przechył,
-belka, wózki Y, napęd, szyny, podkładki), nie na belce. Napisy V-bitem (A, 2,2 N) mieszczą się w
+Ugięcie liczone **na końcu frezu** (łańcuch: frez, frezarka, stół Z, wózek X – pochylenie, obrót wokół
+pionu i przechył, belka, wózki Y, napęd, szyny, podkładki), nie na belce. Napisy V-bitem (A, 2,2 N) mieszczą się w
 każdym wariancie – różnicę robi luz.
+
+**Niezależna weryfikacja** (`docs/10`): to samo policzone inną metodą.
+
+- **Model brył sztywnych 3D** (każde kółko i nakrętka osobno) **wykrył brakujący człon:** obrót wózka X
+  wokół pionu. Fx działa 158 mm przed nakrętką X. Ugięcie X po poprawce: 0,113 → **0,148 mm**.
+- **Sprzęgło z BOM:** to typ spiralny, bez luzu. Luz maks. 0,11 → 0,09 mm.
+- **Zapas wariantu B:** 3 %.
+- **MES belki i szyn:** zgodny ze wzorami (< 0,1 %).
+- **Monte Carlo** po niepewnych sztywnościach i drewnie: napisy (A) mieszczą się w **96 %** losowań,
+  frezowanie B tylko w **52 %**. Decyduje energia skrawania drewna (korelacja 0,93), nie konstrukcja.
+  Wniosek: posuw dopasowany do drewna (CAM albo nadzór).
+
+**Nadzór pracy i AI** (`docs/11`, `docs/12`): nadzór `nadzor/` czyta raport grblHAL i moc frezarki.
+
+- **Reguły w trakcie pracy:** zwalnia posuw (do 50 %, nigdy ponad 100 %), wstrzymuje przy sęku,
+  złamanym frezie, aktywnej sondzie, alarmie albo błędzie.
+- **Po zadaniu:** wykrywa zgubione kroki przez porównanie krańcówki i krążka przed i po.
+- **Symulacja (dąb):** przekroczenie siły 48 s → 1,8 s.
+- **Model językowy:** tylko po pracy. Analizuje dziennik i proponuje zmiany CAM do zatwierdzenia;
+  w pętli sterowania go nie ma.
 
 **Rama i materiał bez rysowania blatu** (`docs/03`): rama i materiał na wspólnej płycie ofiarnej
 MDF 4'×4' na macie; rama dociśnięta 2 ściskami do płyty → pełny prąd. Bez ścisków (rama na dużym
@@ -43,7 +63,7 @@ arkuszu) – prąd Y 13 %, X 26 %: oś utknie przy ~43 N, zanim rama zsunie się
 blokadami. Mapa opcjonalnie: siatka 25 mm + test między węzłami nad obszarem zadania (garb między
 węzłami: błąd 0,392 → 0,067 mm; 0/20 fałszywych alarmów).
 
-**Testy**: `make testy` → **40 passed** (krążek, tryb płaski, test między węzłami, CLI, mechanika, BOM).
+**Testy**: `make testy` → **78 passed** (krążek, tryb płaski, test między węzłami, CLI, mechanika, BOM, weryfikacja, nadzór).
 
 ## Koszt (ceny USA 2026-12-03/04; linki i statusy: `bom/BOM.md`)
 
@@ -82,15 +102,20 @@ które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy
 | `docs/07_co_zmierzyc.md` | policzone / zasymulowane / do zmierzenia |
 | `docs/08_lista_ciecia.md` | lista cięcia i wiercenia (generowane) |
 | `docs/09_pyl_bezpieczenstwo.md` | pył drewna, odciąg, E-stop |
+| `docs/10_weryfikacja.md` | niezależna weryfikacja: bryły sztywne 3D, MES, Kienzle, Monte Carlo, ulepszenia (generowane) |
+| `docs/11_nadzor_ai.md` | czy AI może obsługiwać sterownik: reguły w pętli, model językowy po pracy, czujnik mocy |
+| `docs/12_nadzor_symulacja.md` | 10 scenariuszy nadzoru na wirtualnym grblHAL (generowane) |
 | `bom/bom.csv`, `bom/BOM.md` | BOM z linkami, sumy, cięcia, zakup etapu 1 |
 | `cad/model.py` | edytowalny model CadQuery (wczytuje model betonu, lista `ZMIANY`) |
 | `cad/out/*.step` | STEP: praca na desce 19 mm, ustawianie Z krążkiem, sonda rozłożona |
 | `cad/dxf/*.dxf`, `cad/out/szablony_1do1.pdf`, `docs/img/plaska_*.png` | części płaskie: DXF, szablony wiercenia 1:1, rysunki |
 | `calc/mechanika_drewno.py` | obliczenia |
+| `calc/weryfikacja.py` | druga metoda + Monte Carlo → docs/10 |
+| `nadzor/` | parser raportu grblHAL, strumień z liczeniem znaków, reguły nadzoru, wirtualny grblHAL, analiza dziennika, CLI `python -m nadzor` |
 | `alw/` | krążek, tryb płaski, test między węzłami, CLI `python -m alw` |
 | `scripts/sim_drewno.py` | raport symulacji |
 
 ```
-make wszystko     # obliczenia, BOM, symulacja, testy (numpy, matplotlib, ezdxf, pytest)
+make wszystko     # obliczenia, BOM, symulacja, weryfikacja, nadzór, testy (numpy, matplotlib, ezdxf, pytest)
 make cad          # + cadquery: STEP, DXF, kolizje, rysunki
 ```
