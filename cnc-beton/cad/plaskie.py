@@ -276,7 +276,7 @@ def lista_ciecia() -> str:
         T.append(f"| {c.nazwa} | {c.w:g} × {c.h:g} | {c.szt} | {sum(not o.trasuj for o in c.otwory)} | "
                  f"{sum(o.trasuj for o in c.otwory)} |")
     pole = sum(c.w * c.h * c.szt for c in CZESCI)
-    T += ["", f"Łączna powierzchnia płyt {pole/1e4:.0f} cm² – mieści się na 2 arkuszach 12\"×12\" (2 × 929 cm²) "
+    T += ["", f"Łączna powierzchnia płyt {pole/100:.0f} cm² – mieści się na 2 arkuszach 12\"×12\" (2 × 929 cm²) "
           "przy cięciu ręcznym; zalecane rozmieszczenie: arkusz 1 – 3 płyty wózków; arkusz 2 – 4 płyty narożne + "
           "wspornik i ramię sondy.", "",
           "Wiercenie: otwór nakiełkiem przez szablon 1:1 (przyklejony), wiertło Ø3 na wiertarce stołowej, potem "
