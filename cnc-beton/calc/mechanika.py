@@ -277,10 +277,25 @@ def opadanie_z():
     sB = 0.5 * a * tB**2 * 1000
     tC = max(0.0, P.T_ODPADU_PRZEKAZNIKA_AC + P.T_HAMULCA_ZAL[1] - P.T_PODTRZYMANIA_24V)
     sC = 0.5 * a * tC**2 * 1000
+    # D: C + przeciwwaga o stałej sile i masa wyważająca; przed regulacją niewyważenie w dół = W − F_min
+    F_min = P.PRZECIWWAGA_N * (1 - P.PRZECIWWAGA_TOL)
+    F_max = P.PRZECIWWAGA_N * (1 + P.PRZECIWWAGA_TOL)
+    trym_potrzebny = max(0.0, (F_max - W) / G)              # kg masy wyważającej dla najsilniejszej sprężyny
+    dF_przed = max(0.0, W - F_min)                          # najsłabsza sprężyna: zostaje ciężar w dół (bez trymu)
+    # masę można tylko dodać: sprężyna słabsza od ciężaru zostawia W − F w dół (najgorzej W − F_min) – to się liczy
+    dF_po = max(P.WYWAZENIE_TOL_N, dF_przed)
+    sD_przed = 0.5 * (dF_przed / m_zast) * tC**2 * 1000
+    sD = 0.5 * (dF_po / m_zast) * tC**2 * 1000
+    F_zaczep_min = 2 * math.pi * P.SILNIK_T_ZACZEP[0] / p   # siła na osi, którą trzyma sam zaczep (bez sprawności)
     return {"m_z": m_z, "W": W, "T_cof": T_cof, "T_zaczep": P.SILNIK_T_ZACZEP, "m_zast": m_zast, "a": a,
             "A_opada": A_opada, "sB": sB, "tB": tB, "sC": sC, "tC": tC,
             "SF_hamulca": P.HAMULEC_Z_T / T_cof[1], "SF_trzym": P.SILNIK_Z_T_TRZYM / T_cof[1],
-            "hamulec_potrzebny": A_opada, "C_ok": sC <= P.OPADANIE_Z_MAX}
+            "hamulec_potrzebny": A_opada, "C_ok": sC <= P.OPADANIE_Z_MAX,
+            "F_min": F_min, "F_max": F_max, "trym_kg": trym_potrzebny, "trym_ok": trym_potrzebny <= P.TRYM_MAKS_KG,
+            "dF_przed": dF_przed, "sD_przed": sD_przed, "dF_po": dF_po, "sD": sD, "D_ok": sD <= P.OPADANIE_Z_MAX,
+            "F_zaczep_min": F_zaczep_min, "dF_trym": P.WYWAZENIE_TOL_N,
+            "sD_trym": 0.5 * (P.WYWAZENIE_TOL_N / m_zast) * tC**2 * 1000,
+            "podnosi_bez_frezarki": F_max - (W - 1.6 * G)}
 
 
 def momenty_silnikow():
@@ -582,16 +597,32 @@ def raport() -> str:
       f"{'NIE' if oz['A_opada'] else 'TAK'} |")
     w(f"| B: hamulec na tym samym 24 V co sterowniki | {f(oz['tB'],3)} | {f(oz['sB'],2)} | "
       f"{'TAK' if oz['sB'] <= P.OPADANIE_Z_MAX else 'NIE'} |")
-    w(f"| **C: cewka hamulca przez styk przekaźnika z cewką 230 V AC i łańcuch E-stop (wybrane)** | {f(oz['tC'],3)} | "
+    w(f"| C: cewka hamulca przez styk przekaźnika z cewką AC (zanik sieci) i łańcuch E-stop | {f(oz['tC'],3)} | "
       f"{f(oz['sC'],2)} | {'TAK' if oz['C_ok'] else 'NIE – zależy od czasów, T-Z1'} |")
+    w(f"| D: C + przeciwwaga {P.PRZECIWWAGA}, sprężyna ≥ ciężaru, wyważona do ±{f(oz['dF_trym'],1)} N | "
+      f"{f(oz['tC'],3)} | {f(oz['sD_trym'],3)} | {'TAK' if oz['sD_trym'] <= P.OPADANIE_Z_MAX else 'NIE'} |")
+    w(f"| **D najgorzej (wybrane): najsłabsza sprężyna {f(oz['F_min'],1)} N < ciężar – masy nie da się ująć, "
+      f"zostaje {f(oz['dF_po'],2)} N w dół** | {f(oz['tC'],3)} | {f(oz['sD'],3)} | {'TAK' if oz['D_ok'] else 'NIE'} |")
     w("| E-stop bez zaniku sieci (sterowniki trzymają, hamulec dodatkowo) | 0 | 0 | TAK |")
+    w("")
+    w(f"**Wniosek: sam hamulec nie spełnia ≤ {f(P.OPADANIE_Z_MAX,1)} mm (B, C), więc przeciwwaga jest w wersji bazowej.** "
+      f"Sprężyna o stałej sile {f(P.PRZECIWWAGA_N,1)} N ±{f(100*P.PRZECIWWAGA_TOL,0)} % ({f(oz['F_min'],1)}–"
+      f"{f(oz['F_max'],1)} N) na bębnie przy płycie Z, taśma do wózka stołu Z; masa wyważająca na wózku 0–"
+      f"{f(P.TRYM_MAKS_KG,1)} kg (dla najsilniejszej sprężyny potrzeba {f(oz['trym_kg'],2)} kg – "
+      f"{'mieści się' if oz['trym_ok'] else 'NIE mieści się'}). Wyważenie przy uruchomieniu: hamulec zwolniony, silnik "
+      "bez prądu, dynamometr T4 na wózku – siła potrzebna do ruszenia w górę i w dół różni się o ≤ 2 × "
+      f"{f(oz['dF_trym'],1)} N; jeśli sprężyna jest słabsza od ciężaru (trym 0 kg), zmierzone niewyważenie w dół ma być "
+      f"≤ {f(oz['dF_po'],2)} N, inaczej wymiana sprężyny. Zaczep silnika trzyma na osi ≥ {f(oz['F_zaczep_min'],1)} N [oszac.] – więcej niż "
+      "niewyważenie, więc po wyważeniu oś nie rusza nawet bez hamulca; liczba w tabeli pomija zaczep i tarcie. "
+      f"**Serwis:** bez frezarki sprężyna podnosi wózek siłą do {f(oz['podnosi_bez_frezarki'],1)} N – frezarkę wyjmować "
+      "tylko przy zaciągniętym hamulcu (zasilanie wyłączone) i z wózkiem opartym na ograniczniku górnym.")
     w("")
     w(f"Układ C: podtrzymanie 24 V zasilacza LRS-150-24 {f(1000*P.T_PODTRZYMANIA_24V,0)} ms przy pełnym obciążeniu "
       "(przy postoju obciążenie jest małe – podtrzymanie dłuższe); hamulec zaczyna hamować po odpadzie przekaźnika AC "
       f"({f(1000*P.T_ODPADU_PRZEKAZNIKA_AC,0)} ms [oszac.]) + czasie zadziałania ({f(1000*P.T_HAMULCA_ZAL[1],0)} ms "
       "[oszac.]). Wynik zależy od czasów, których karty nie podają – **NIEZWERYFIKOWANE**; rozstrzyga test T-Z1 "
-      "(czujnik zegarowy pod uchwytem, wyciągnięcie wtyczki i E-stop w 5 wysokościach, ≤ 0,1 mm). Jeśli T-Z1 pokaże "
-      "> 0,1 mm: przeciwwaga (sprężyna gazowa ~30 N równoważąca ciężar) – wtedy przyspieszenie ≈ 0 niezależnie od czasów.")
+      "(czujnik zegarowy pod uchwytem, wyciągnięcie wtyczki i E-stop w 5 wysokościach, ≤ 0,1 mm). Sprężyna gazowa "
+      "odrzucona: siła zmienia się o 20–30 % na skoku, niewyważenie kilka N w części skoku.")
     w("")
 
     # 7 przekoszenie

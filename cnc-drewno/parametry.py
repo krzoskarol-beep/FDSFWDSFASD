@@ -33,7 +33,7 @@ ZACHOWANE = [
     # oś Z po zaniku zasilania (przegląd W6) – ten sam stół SFU1605, ten sam silnik z hamulcem
     "SILNIK_Z", "SILNIK_Z_DL", "HAMULEC_Z_T", "SILNIK_Z_T_TRZYM", "SRUBA_Z_SPRAWNOSC_WSTECZ", "SILNIK_T_ZACZEP",
     "M_WOZKA_STOLU_Z", "T_HAMULCA_ZAL", "T_PODTRZYMANIA_24V", "T_ODPADU_PRZEKAZNIKA_AC",
-    "OPADANIE_Z_MAX",
+    "OPADANIE_Z_MAX", "PRZECIWWAGA", "PRZECIWWAGA_N", "PRZECIWWAGA_TOL", "TRYM_MAKS_KG", "WYWAZENIE_TOL_N",
 ]
 for _n in ZACHOWANE:
     globals()[_n] = getattr(B, _n)

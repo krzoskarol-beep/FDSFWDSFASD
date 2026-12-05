@@ -79,3 +79,19 @@ def test_przyczepnosc_z_balastem_i_regula_pradu():
 def test_zakres_sondy_bezpieczny():
     assert P.SONDA_ZAKRES_SZUKANIA <= abs(P.SONDA_DZ_NOM) - 1
     assert P.SONDA_ZAKRES_SZUKANIA < P.SONDA_NADSKOK
+
+
+def test_opadanie_z_wymaga_przeciwwagi_i_ja_ma():
+    """W6: sam hamulec (B, C) > 0,1 mm, więc baza ma przeciwwagę D; trym mieści się dla całej tolerancji sprężyny."""
+    from parametry import OPADANIE_Z_MAX, PRZECIWWAGA_TOL, TRYM_MAKS_KG, WYWAZENIE_TOL_N
+    r = M.opadanie_z()
+    assert r["A_opada"] and r["hamulec_potrzebny"]
+    assert r["sB"] > OPADANIE_Z_MAX and r["sC"] > OPADANIE_Z_MAX and not r["C_ok"]
+    assert r["D_ok"] and r["sD"] <= OPADANIE_Z_MAX
+    assert r["F_min"] == pytest.approx(r["F_max"] * (1 - PRZECIWWAGA_TOL) / (1 + PRZECIWWAGA_TOL))
+    assert r["W"] + TRYM_MAKS_KG * 9.81 >= r["F_max"]                      # najsilniejsza sprężyna: trym wystarcza
+    assert r["trym_ok"] and r["trym_kg"] <= TRYM_MAKS_KG
+    # najsłabsza sprężyna < ciężar: masy nie ujmiemy – D liczone z resztą W − F_min, nie z tolerancją wyważenia
+    assert r["dF_po"] == pytest.approx(max(WYWAZENIE_TOL_N, r["W"] - r["F_min"]))
+    assert r["sD"] >= r["sD_trym"] and r["F_zaczep_min"] > r["dF_po"]
+    assert r["podnosi_bez_frezarki"] > 0                                  # ostrzeżenie serwisowe w docs/02

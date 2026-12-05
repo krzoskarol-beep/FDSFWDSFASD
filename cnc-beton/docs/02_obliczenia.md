@@ -139,10 +139,14 @@ Masa zastępcza (masa + wirnik i śruba sprowadzone na oś): 28,3 kg → przyspi
 |---|---:|---:|---|
 | A: bez hamulca, zanik zasilania | do końca skoku | do 100 (do dołu) | NIE |
 | B: hamulec na tym samym 24 V co sterowniki | 0,040 | 0,93 | NIE |
-| **C: cewka hamulca przez styk przekaźnika z cewką 230 V AC i łańcuch E-stop (wybrane)** | 0,044 | 1,13 | NIE – zależy od czasów, T-Z1 |
+| C: cewka hamulca przez styk przekaźnika z cewką AC (zanik sieci) i łańcuch E-stop | 0,044 | 1,13 | NIE – zależy od czasów, T-Z1 |
+| D: C + przeciwwaga McMaster 9293K119, sprężyna ≥ ciężaru, wyważona do ±0,5 N | 0,044 | 0,017 | TAK |
+| **D najgorzej (wybrane): najsłabsza sprężyna 31,7 N < ciężar – masy nie da się ująć, zostaje 1,16 N w dół** | 0,044 | 0,040 | TAK |
 | E-stop bez zaniku sieci (sterowniki trzymają, hamulec dodatkowo) | 0 | 0 | TAK |
 
-Układ C: podtrzymanie 24 V zasilacza LRS-150-24 16 ms przy pełnym obciążeniu (przy postoju obciążenie jest małe – podtrzymanie dłuższe); hamulec zaczyna hamować po odpadzie przekaźnika AC (20 ms [oszac.]) + czasie zadziałania (40 ms [oszac.]). Wynik zależy od czasów, których karty nie podają – **NIEZWERYFIKOWANE**; rozstrzyga test T-Z1 (czujnik zegarowy pod uchwytem, wyciągnięcie wtyczki i E-stop w 5 wysokościach, ≤ 0,1 mm). Jeśli T-Z1 pokaże > 0,1 mm: przeciwwaga (sprężyna gazowa ~30 N równoważąca ciężar) – wtedy przyspieszenie ≈ 0 niezależnie od czasów.
+**Wniosek: sam hamulec nie spełnia ≤ 0,1 mm (B, C), więc przeciwwaga jest w wersji bazowej.** Sprężyna o stałej sile 35,2 N ±10 % (31,7–38,8 N) na bębnie przy płycie Z, taśma do wózka stołu Z; masa wyważająca na wózku 0–0,7 kg (dla najsilniejszej sprężyny potrzeba 0,60 kg – mieści się). Wyważenie przy uruchomieniu: hamulec zwolniony, silnik bez prądu, dynamometr T4 na wózku – siła potrzebna do ruszenia w górę i w dół różni się o ≤ 2 × 0,5 N; jeśli sprężyna jest słabsza od ciężaru (trym 0 kg), zmierzone niewyważenie w dół ma być ≤ 1,16 N, inaczej wymiana sprężyny. Zaczep silnika trzyma na osi ≥ 10,1 N [oszac.] – więcej niż niewyważenie, więc po wyważeniu oś nie rusza nawet bez hamulca; liczba w tabeli pomija zaczep i tarcie. **Serwis:** bez frezarki sprężyna podnosi wózek siłą do 21,6 N – frezarkę wyjmować tylko przy zaciągniętym hamulcu (zasilanie wyłączone) i z wózkiem opartym na ograniczniku górnym.
+
+Układ C: podtrzymanie 24 V zasilacza LRS-150-24 16 ms przy pełnym obciążeniu (przy postoju obciążenie jest małe – podtrzymanie dłuższe); hamulec zaczyna hamować po odpadzie przekaźnika AC (20 ms [oszac.]) + czasie zadziałania (40 ms [oszac.]). Wynik zależy od czasów, których karty nie podają – **NIEZWERYFIKOWANE**; rozstrzyga test T-Z1 (czujnik zegarowy pod uchwytem, wyciągnięcie wtyczki i E-stop w 5 wysokościach, ≤ 0,1 mm). Sprężyna gazowa odrzucona: siła zmienia się o 20–30 % na skoku, niewyważenie kilka N w części skoku.
 
 ## 7. Przekoszenie bramy
 

@@ -27,6 +27,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | N8 | Uchwyt silnika NEMA17 (6 szt.) | 2 | 1× op. 6 | 16.99 | 16.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B073QW9RPZ) |  | silniki Y |
 | N9 | Silnik NEMA17 17HS19-2004S1 0,59 N·m (5 szt.) – osie X, Y1, Y2 | 4 | 1× op. 5 | 41.90 | 41.90 | sprawdzona | [StepperOnline](https://www.omc-stepperonline.com/5pcs-nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-connector-5-17hs19-2004s1) | Amazon 14,99/szt. (B00PNEQKC0) | X, Y1, Y2 + 1 zapas; oś Z ma silnik z hamulcem (N9b); moment sprawdzony w docs/02 |
 | N9b | Silnik NEMA17 z hamulcem 24 V 3,7 W, 0,52 N·m (17HS19-2004D-B070) – oś Z | 1 | 1× op. 1 | 29.26 | 29.26 | sprawdzona | [StepperOnline](https://www.omc-stepperonline.com/nema-17-stepper-motor-0-52nm-73-64oz-in-with-24v-3-7w-electromagnetic-brake-17hs19-2004d-b070) | 17HS24-2004D-B070 0,72 N·m od 30,96 | W6: hamulec trzyma bez zasilania; cewka przez stycznik bezpieczeństwa – docs/13 |
+| N11 | Przeciwwaga Z: sprężyna o stałej sile 7,92 lb (35,2 N), wysuw 39", szer. 1" – McMaster 9293K119 | 1 | 1× op. 1 | 20.00 | 20.00 | szacunek | [McMaster-Carr](https://www.mcmaster.com/9293K119/) | Associated Spring CFS-45 7,00 lb 11,09 (B002P4XOAM) – za słaba przy −10 % | NIE sprawdzone – cena w koszyku McMaster; docs/02 układ D; bęben Ø26 na łożysku 608 przy płycie Z |
 | N10 | Stół Z ze śrubą kulową SFU1605, skok 100 mm | 1 | 1× op. 1 | 65.78 | 65.78 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0FD2V6B1H) | 3018 Z 85 mm z silnikiem 43,99 (B0G1MD1T1Z) – uchwyt 52 mm nie pasuje do Makity | otwory płyty X trasować z części |
 | W1 | Frezarka Makita RT0701C 1,25 KM (korpus Ø65) | 1 | 1× op. 1 | 170.51 | 170.51 | sprawdzona | [Walmart](https://www.walmart.com/ip/Makita-RT0701C-1-1-4-HP-Compact-Router-Fixed-Base/20090901831) | Spokane Power Tool 159,00 |  AVID POWER 69,99 (B07CQK4ZL4) / SKIL RT1324 49,00 (B0HHMXD98H) – średnica korpusu do sprawdzenia;wariant tańszy w BOM.md |
 | W2 | Obejma frezarki Ø65 mm, aluminium | 1 | 1× op. 1 | 27.05 | 27.05 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BRZSY475) | FoxAlien Ø65 29,99 (B09QKSW1FN); 28,99 (B0FYPQ1PXL) | poprzednia oferta B0HN6V9N5Y niedostępna 2026-12-05 (przegląd W3); otwory do wózka stołu Z trasować z części |
@@ -38,13 +39,22 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | E4 | Wyłącznik awaryjny grzybkowy NC | 1 | 1× op. 1 | 11.99 | 11.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07R8PTTDX) | 9,99 (B00NTT91Y0) |  |
 | E5 | Krańcówki mechaniczne (6 szt.) | 4 | 1× op. 6 | 10.99 | 10.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07PCN6T6F) |  | X, Y1, Y2 (auto-squaring), Z |
 | E6 | Przewód 22 AWG 4-żyłowy ekranowany 50 ft | 2 | 2× op. 1 | 27.99 | 55.98 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D9JTVS2P) |  | silniki, krańcówki, sonda – model 1:1: 18,4 m do cięcia (trasy w 8 położeniach skrajnych +15 % +0,3 m) > 15,24 m jednej szpuli → 2 szpule |
-| E7 | Drobne: przewód zasilający, bezpiecznik, puszka, złączki, opaski | 1 | 1× op. 1 | 25.00 | 25.00 | szacunek | - |  | NIE sprawdzone – szacunek |
+| E7 | K1 stycznik Schneider LC1D09BD (cewka 24 V DC, 3P 9 A + 1NO/1NC) | 1 | 1× op. 1 | 51.00 | 51.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07JW2W1Y2) | LC1D09G7 cewka 120 V AC 37,85 (B0751KC569) – wymaga sterowania napięciem sieci | docs/13: podtrzymanie START/STOP, bieguny: L i N frezarki, + cewki hamulca Z; obwód sterowania 24 V (SELV) |
+| E9 | K2 przekaźnik zaniku sieci TE KUP-11A55-120 (cewka 120 V AC, DPDT 10 A) | 1 | 1× op. 1 | 30.00 | 30.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00HPLV09C) | Finder 48.31.8.120.0060 52,68 (B00NMQM1A6); 230 V: KUP-11A55-240 – do sprawdzenia | docs/02 układ C/D: styk NO w szereg z cewką hamulca (hamulec przed zanikiem 24 V), drugi styk – wejście „sieć OK” sterownika |
+| E10 | Przyciski 22 mm START (zielony NO) i STOP (czerwony NC) | 1 | 1× op. 1 | 8.49 | 8.49 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07PWD1819) | TWTADE LA38 9,99 (B07DYKX5TD) | brak samoczynnego restartu: K1 załącza tylko START |
+| E11 | Przełącznik 22 mm PRACA/POMIAR, 2 położenia stałe, 1NO+1NC (Alpinetech CS22) | 1 | 1× op. 1 | 10.95 | 10.95 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00FLZ7E4E) | CZKE LA38A-11X21 18,01 (B0B2MV3ZKK) | NC rozłącza sterowanie przekaźnika frezarki (E3) w POMIAR, NO – wejście sterownika (autolevel/dlugosc_frezu.py) |
+| E12 | Czujnik prądu odciągu Functional Devices RIBXGTA (dzielony rdzeń, próg 0,75–150 A, styk NO) | 1 | 1× op. 1 | 40.56 | 40.56 | sprawdzona | [Kele](https://www.kele.com/product/power-monitoring-and-protection/current-switches/functional-devices/ribxgta) | NK Technologies ASM-NOU-OU-SP (B005S71QHG) – cena do sprawdzenia | w łańcuchu cewki K1: odciąg stoi -> K1 odpada (frezarka stop, hamulec Z); test przed zmianą (docs/13); próg i parametry wyjścia z karty katalogowej – potwierdzić przed zakupem |
+| E13 | Gniazdo IEC C14 z wyłącznikiem i oprawką bezpiecznika 5×20 (Aexit) | 1 | 1× op. 1 | 6.72 | 6.72 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07L6B5C4W) | uxcell 8,09 (B00511QVVK) | wyłącznik główny skrzynki; bezpieczniki sterowania T 1 A i hamulca T 0,5 A – w E15 |
+| E14 | Obudowa ABS IP67 300×200×130 z płytą montażową i szyną DIN (LuSumtly) | 1 | 1× op. 1 | 35.99 | 35.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DZ6K5DMV) | Zulkit 300×200×160 44,99 (B081M1MVJ6) | model 1:1 ma jeszcze skrzynkę 250×180×110 bez K1/K2 – NIEZWERYFIKOWANE rozmieszczenie (docs/13) |
+| E15 | Drobne: przewód sieciowy 3×1,5 mm² 3 m z wtyczką, zaciski DIN, tulejki, oprawki i bezpieczniki T 1 A / T 0,5 A, warystor 33 V na cewkę hamulca | 1 | 1× op. 1 | 25.00 | 25.00 | szacunek | - |  | NIE sprawdzone – szacunek; bez diody gaszącej na hamulcu (wydłuża zadziałanie) |
 | E8 | Dławnice kablowe PG7 3–6,5 mm, nylon (50 szt.) | 8 | 1× op. 50 | 8.99 | 8.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07JH2LPZF) | MECCANIXITY 20 szt. 8,99 (B0GTYHB67K) | model 1:1: 8 dławnic w ściance jednostki centralnej (przewody E6 i zasilające) |
-| S1 | Pręt stalowy Ø6 (2 szt.) | 1 | 1× op. 2 | 6.39 | 6.39 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D4VJQKK2) |  | oś i trzpień sondy |
-| S2 | Tulejki brąz 6×10×10 (10 szt.) | 3 | 1× op. 10 | 9.55 | 9.55 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0HG8QJYC4) |  |  |
+| S1 | Pręt stalowy Ø6 (2 szt.) | 2 | 1× op. 2 | 6.39 | 6.39 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D4VJQKK2) |  | oś i trzpień sondy + tłoczek czujnika długości (docs/16) |
+| S2 | Tulejki brąz 6×10×10 (10 szt.) | 5 | 1× op. 10 | 9.55 | 9.55 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0HG8QJYC4) |  | sonda 3 + czujnik długości 2 |
 | S3 | Zatrzask kulkowy M8 (20 szt.) | 1 | 1× op. 20 | 10.09 | 10.09 | sprawdzona | [Amazon](https://www.amazon.com/dp/B08SK5PJDJ) | 4 szt. 17,99 (B0DCSJXG9H) | powtarzalne rozłożenie sondy |
 | S4 | Sprężyny (zestaw) | 1 | 1× op. 1 | 7.39 | 7.39 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BVTDP29W) |  | docisk trzpienia ~3 N |
-| S5 | Mikrołącznik Omron SS-5GL2 z rolką (paczka 5 szt.) | 3 | 1× op. 5 | 8.99 | 8.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07FZBZGZD) |  | przegląd W3: oferta to paczka 5 szt. – kupić 1 (było 3); S_trzpień (NC), S_dep, S_stow + 2 zapas |
+| S5 | Mikrołącznik Omron SS-5GL2 z rolką (paczka 5 szt.) | 4 | 1× op. 5 | 8.99 | 8.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07FZBZGZD) |  | paczka 5 szt. – kupić 1 (przegląd W3); sonda 3 (z zapasem) + czujnik długości 1 (styk przełączny NC/NO) |
+| S6 | Trzpień wzorcowy Ø6×40 hartowany 60 HRC DIN 6325 (10 szt.) | 2 | 1× op. 10 | 14.38 | 14.38 | sprawdzona | [Amazon](https://www.amazon.com/dp/B078Z7CK77) | uxcell 30 szt. 14,99 (B0DHH4N6KJ) – bez tolerancji h6 | 1 – kalibracja czujnika długości, 1 – podkładka odniesienia na korpusie czujnika (czoło do góry) |
+| S7 | Wzorzec poślizgu na posadzce: kostka stalowa 32×32×8 ze skosami 45° + taśma VHB | 1 | 1× op. 1 | 20.00 | 20.00 | szacunek | warsztat |  | NIE sprawdzone – szacunek; rysunek docs/15; przyklejana, bez wiercenia |
 | P1 | Bloki 1-2-3 (para) | 1 | 1× op. 1 | 19.00 | 19.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0000AY61E) |  | kalibracja, prostopadłość |
 | P2 | Balast: 2 worki piasku 25 lb | 2 | 2× op. 1 | 5.00 | 10.00 | szacunek | sklep budowlany |  | NIE sprawdzone – szacunek |
 | X1 | DeWalt DWV012 – odkurzacz klasy M/HEPA z otrząsaniem filtra | 1 | 1× op. 1 | 799.00 | 799.00 | sprawdzona | [walltools](https://walltools.com/dewalt-10-gallon-wet-dry-hepa-dust-extractor-DEWA-dwv012/) |  | poza kosztem maszyny – założenie: pożyczony |
@@ -53,6 +63,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | T1 | Gwintownik M3×0,5 + wiertło 2,5 mm (HSS) | 1 | 1× op. 1 | 7.40 | 7.40 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DYD2Q9LT) | Drill America POUM3X.5 9,57 (B0719DGKCG) | otwory gwintowane M3 w płytach (wspornik krańcówki X) |
 | T2 | Czujnik zegarowy 0–10 mm / 0,01 mm z podstawą magnetyczną | 1 | 1× op. 1 | 49.99 | 49.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0FY63L86D) | Neoteck cyfrowy 0,01 mm 25,99 (B01JYCVHLK) + podstawa WEN 22,03 (B07KL7GVPF) | odbiór: luz osi, opadanie Z (T-Z1), bicie frezu – docs/14 |
 | T3 | Klucze imbusowe z kulką 1,5–10 mm (Bondhus 10999) | 1 | 1× op. 1 | 14.19 | 14.19 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0006O4AEM) | GEARWRENCH 83521 7,16 (B098TYMJ3X) | 2,5 / 3 / 4 mm do M3–M5 |
+| T4 | Dynamometr cyfrowy 500 N z hakiem i trybem PEAK (Soonkoda) | 1 | 1× op. 1 | 39.99 | 39.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BVPYG87T) | Beslands AMF-500 35,99 (B08YYDJDJG) | pomiar przyczepności ramy X/Y (docs/15) i wyważenie przeciwwagi Z |
 | Z01 | nakrętka M3 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M3-0.5 | 2 | 4× op. 1 | 0.07 | 0.28 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4792) | dowolna nierdzewna A2 tej normy | nr 4792; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
 | Z02 | nakrętka M4 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M4-0.7 | 8 | 10× op. 1 | 0.08 | 0.80 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4793) | dowolna nierdzewna A2 tej normy | nr 4793; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
 | Z03 | nakrętka M5 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M5-0.8 | 41 | 46× op. 1 | 0.09 | 4.14 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4794) | dowolna nierdzewna A2 tej normy | nr 4794; model 1:1: 41 szt., kupić 46 (+10 %, min. +2) |
@@ -88,37 +99,37 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | kategoria | USD |
 |---|---:|
 | rama | 301.91 |
-| napęd | 346.61 |
+| napęd | 366.61 |
 | wrzeciono | 255.24 |
-| elektronika | 208.14 |
-| sonda | 42.41 |
+| elektronika | 391.85 |
+| sonda | 76.79 |
 | pomocnicze | 29.00 |
 | odciąg (kupno) | 799.00 |
 | odciąg (wynajem) | 144.00 |
 | bezpieczeństwo | 27.99 |
-| narzędzia | 71.58 |
+| narzędzia | 111.57 |
 | złączne | 35.59 |
 
-**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1189.90 USD** (w tym 112.50 USD pozycji szacowanych).
+**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1427.99 USD** (w tym 152.50 USD pozycji szacowanych).
 
-- z frezarką Makita RT0701C (170,51): **1190 USD** – cel 600–750 USD przekroczony o 440 USD;
-- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **1089 USD** – nadal ponad celem;
+- z frezarką Makita RT0701C (170,51): **1428 USD** – cel 600–750 USD przekroczony o 678 USD;
+- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **1327 USD** – nadal ponad celem;
 - + bezpieczeństwo (półmaska P100): 27.99 USD; pomocnicze (bloki 1-2-3, balast): 29.00 USD;
 - wysyłka: Amazon – 0 USD przy Prime / zamówieniu ≥ 35 USD; StepperOnline, metals4uonline, Walmart – do sprawdzenia w koszyku, przyjęty szacunek **15–40 USD** (niesprawdzony);
 - odciąg: pożyczony = 0 USD; kupno DeWalt DWV012 = 799.00 USD; wynajem Home Depot = 144.00 USD/dzień (432 USD/tydzień).
 
 ## Dlaczego ponad cel
 
-Największe pozycje (razem 533 USD = 45 % maszyny):
+Największe pozycje (razem 544 USD = 38 % maszyny):
 
 - Frezarka Makita RT0701C 1,25 KM (korpus Ø65): 170.51 USD
 - Stół Z ze śrubą kulową SFU1605, skok 100 mm: 65.78 USD
 - Profil 2040 V-slot 1000 mm (5 szt.): 59.99 USD
 - Śruba Tr8x8 1000 mm + nakrętka (oś Y): 57.78 USD
 - Przewód 22 AWG 4-żyłowy ekranowany 50 ft: 55.98 USD
+- K1 stycznik Schneider LC1D09BD (cewka 24 V DC, 3P 9 A + 1NO/1NC): 51.00 USD
 - Silnik NEMA17 17HS19-2004S1 0,59 N·m (5 szt.) – osie X, Y1, Y2: 41.90 USD
 - Profil 2080 V-slot 1000 mm (tor X 620 mm): 41.23 USD
-- Osłona odciągu 65 mm ze szczotką: 39.99 USD
 
 Koszty, które wynikają z obliczeń, a nie z wygody:
 - **śruby Tr8x8 zamiast paska GT2** (+~70 USD z nakrętkami, łożyskami, sprzęgłami): pasek ugina się 0,3–0,6 mm przy sile nominalnej – więcej niż tolerancja (docs/02, rozdz. 5);

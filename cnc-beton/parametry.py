@@ -127,6 +127,12 @@ T_HAMULCA_ZAL = (0.010, 0.040)   # s, czas od zaniku napięcia cewki do zadział
 T_PODTRZYMANIA_24V = 0.016       # s, LRS-150-24 hold-up przy pełnym obciążeniu, 230 V AC (karta Mean Well)
 T_ODPADU_PRZEKAZNIKA_AC = 0.020  # s, przekaźnik z cewką 230 V AC (zanik sieci → cewka hamulca bez napięcia) [oszac.]
 OPADANIE_Z_MAX = 0.1             # mm – wymaganie odbioru (T-Z1)
+# przeciwwaga Z (układ D, wybrany): sprężyna o stałej sile na bębnie przy płycie Z, taśma do wózka stołu Z
+PRZECIWWAGA = "McMaster 9293K119"         # 7,92 lb, wysuw 39", szer. 1", OD 1,2", 3000 cykli (katalog McMaster)
+PRZECIWWAGA_N = 7.92 * 4.44822            # N, siła nominalna
+PRZECIWWAGA_TOL = 0.10                    # ±0,8 lb wg katalogu ≈ ±10 %
+TRYM_MAKS_KG = 0.7                        # masa wyważająca na wózku Z (podkładki M5 pod śruby uchwytu)
+WYWAZENIE_TOL_N = 0.5                     # N, niewyważenie po regulacji dynamometrem (T4) – procedura docs/04
 SILNIK_T_TRZYM = 0.59   # 17HS19-2004S1, N*m przy 2,0 A
 SILNIK_I_NOM = 2.0
 SILNIK_J_WIRNIK = 82e-7  # kg*m2
