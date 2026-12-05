@@ -86,3 +86,18 @@ def test_szacunki_oznaczone(wiersze):
         assert w["status_ceny"] in ("sprawdzona", "szacunek", "niejednoznaczna"), w["id"]
         if w["status_ceny"] == "sprawdzona":
             assert w["link"].startswith("http") and w["sprawdzono"], w["id"]
+
+
+def test_cena_stanowiska_rozdziela_sprawdzone_od_szacunkow(wiersze):
+    import re
+    txt = "\n".join(B.stanowisko(wiersze))
+    m = re.search(r"\*\*razem\*\* \| \*\*([\d.]+)\*\* \| \*\*([\d.]+)–([\d.]+)\*\*", txt)
+    kat = B.KAT_MASZYNA + ("odciąg (kupno)", "narzędzia", "bezpieczeństwo", "pomocnicze")
+    spr = sum(w["koszt"] for w in wiersze if w["kategoria"] in kat and w["status_ceny"] == "sprawdzona")
+    sza = sum(w["koszt"] for w in wiersze if w["kategoria"] in kat and w["status_ceny"] != "sprawdzona")
+    assert float(m.group(1)) == pytest.approx(spr, abs=0.01)
+    assert float(m.group(2)) == pytest.approx(sza + B.WYSYLKA[0], abs=0.01)
+    assert float(m.group(3)) == pytest.approx(sza + B.WYSYLKA[1], abs=0.01)
+    assert "NIE WYCENIONE" in txt                                   # pomiar pyłu respirabilnego nie jest zerem
+    for i in B.ELEKTRYKA_BEZP + ("X1", "W4", "B1"):                 # blokady, odciąg, osłona, półmaska w cenie
+        assert any(w["id"] == i for w in wiersze), i

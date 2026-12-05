@@ -1,4 +1,4 @@
-# BOM – grawerka do betonu (ceny sprawdzone 2026-12-03, USA)
+# BOM – grawerka do betonu (ceny sprawdzone 2026-12-03 – 2026-12-05, USA)
 
 Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona** = odczytana ze sklepu w dniu sprawdzenia; **szacunek** / **niejednoznaczna** = do potwierdzenia w koszyku. Ceny bez podatku; wysyłka osobno (niżej).
 
@@ -118,6 +118,24 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 - wysyłka: Amazon – 0 USD przy Prime / zamówieniu ≥ 35 USD; StepperOnline, metals4uonline, Walmart – do sprawdzenia w koszyku, przyjęty szacunek **15–40 USD** (niesprawdzony);
 - odciąg: pożyczony = 0 USD; kupno DeWalt DWV012 = 799.00 USD; wynajem Home Depot = 144.00 USD/dzień (432 USD/tydzień).
 
+
+## Cena całego stanowiska
+
+Ceny **sprawdzone** (odczytane ze sklepu, data w tabeli) oddzielone od **szacunków** (do potwierdzenia w koszyku). Bez podatku. Odciąg w wariancie kupna – wynajem (X2) tylko na próbę.
+
+| składnik | sprawdzone [USD] | szacunki i niejednoznaczne [USD] |
+|---|---:|---:|
+| maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, złączne) | 1275.49 | 152.50 |
+| odciąg klasy M/HEPA – kupno DeWalt DWV012 | 799.00 | 0.00 |
+| narzędzia montażowe i pomiarowe (T1–T4) | 111.57 | 0.00 |
+| ochrona osobista (półmaska P100) | 27.99 | 0.00 |
+| pomocnicze (bloki 1-2-3, balast) | 19.00 | 10.00 |
+| dostawa (Amazon Prime 0; StepperOnline, metals4uonline, Walmart, McMaster, Kele) | – | 15–40 |
+| pomiar pyłu respirabilnego (pompka osobista + cyklon, analiza krzemionki w laboratorium, docs/14) | – | **NIE WYCENIONE** |
+| **razem** | **2233.05** | **177.50–202.50** |
+
+**Stanowisko: 2411–2436 USD** bez pomiaru pyłu (usługa higienisty pracy – cena nieznana, wymagana przed pracą u klienta). Ceny są z USA; w UE trzeba przeliczyć z lokalnych sklepów (napięcie 230 V: K2 i frezarka w wersji 230 V).
+
 ## Dlaczego ponad cel
 
 Największe pozycje (razem 544 USD = 38 % maszyny):
@@ -136,6 +154,7 @@ Koszty, które wynikają z obliczeń, a nie z wygody:
 - **stół Z ze śrubą kulową** (66 USD): sztywność osi Z wchodzi wprost w głębokość;
 - **rura stalowa + własne płyty wózków** zamiast gotowego zestawu: skręcanie bramy 2040 dawało 0,69 mm;
 - **przekaźnik IoT + E-stop** (48 USD): blokada sprzętowa wrzeciona przy rozłożonej sondzie – nie do usunięcia (docs/05);
+- **elektryka bezpieczeństwa** (K1, K2, START/STOP, PRACA/POMIAR, czujnik prądu odciągu, obudowa: 209 USD): brak samoczynnego restartu, frezarka stoi bez odciągu, hamulec Z przy zaniku sieci (docs/13);
 - **frezarka Makita** (171 USD): jedyna sprawdzona z korpusem Ø65 pod obejmę i osłonę odciągu.
 
 Gdzie można zejść poniżej 750 USD: tańsza frezarka o korpusie Ø65 (−100 USD, ryzyko bicia i trwałości łożysk – sprawdzić bicie czujnikiem ≤ 0,03 mm), pręty M8 i rura z lokalnego sklepu (−20…30 USD), 4 silniki zamiast 5 (opakowanie 3 szt. + 1 pojedynczy), cięcie płyt ręczne zamiast SendCutSend. Nie zalecamy oszczędzać na: śrubach, osi Z, blokadzie sondy, odciągu i półmasce.

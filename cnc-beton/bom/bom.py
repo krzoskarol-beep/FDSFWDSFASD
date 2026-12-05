@@ -109,6 +109,41 @@ def braki_pokrycia(wiersze, zlaczne=None):
     return braki
 
 
+ELEKTRYKA_BEZP = ("E7", "E9", "E10", "E11", "E12", "E13", "E14", "E15")
+WYSYLKA = (15.0, 40.0)                 # szacunek – niesprawdzony (koszyki sklepów spoza Amazon Prime)
+
+
+def stanowisko(wiersze):
+    """Cena całego stanowiska: ceny sprawdzone osobno od szacunków. Nie tniemy blokad ani odciągu."""
+    def suma(kat, status):
+        return sum(w["koszt"] for w in wiersze if w["kategoria"] in kat and
+                   (w["status_ceny"] == "sprawdzona") == (status == "s"))
+    grupy = [("maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, "
+              "złączne)", KAT_MASZYNA),
+             ("odciąg klasy M/HEPA – kupno DeWalt DWV012", ("odciąg (kupno)",)),
+             ("narzędzia montażowe i pomiarowe (T1–T4)", ("narzędzia",)),
+             ("ochrona osobista (półmaska P100)", ("bezpieczeństwo",)),
+             ("pomocnicze (bloki 1-2-3, balast)", ("pomocnicze",))]
+    L = ["## Cena całego stanowiska", "",
+         "Ceny **sprawdzone** (odczytane ze sklepu, data w tabeli) oddzielone od **szacunków** (do potwierdzenia "
+         "w koszyku). Bez podatku. Odciąg w wariancie kupna – wynajem (X2) tylko na próbę.", "",
+         "| składnik | sprawdzone [USD] | szacunki i niejednoznaczne [USD] |", "|---|---:|---:|"]
+    s_s = s_z = 0.0
+    for opis, kat in grupy:
+        a, b = suma(kat, "s"), suma(kat, "z")
+        s_s, s_z = s_s + a, s_z + b
+        L.append(f"| {opis} | {a:.2f} | {b:.2f} |")
+    L += [f"| dostawa (Amazon Prime 0; StepperOnline, metals4uonline, Walmart, McMaster, Kele) | – | "
+          f"{WYSYLKA[0]:.0f}–{WYSYLKA[1]:.0f} |",
+          "| pomiar pyłu respirabilnego (pompka osobista + cyklon, analiza krzemionki w laboratorium, docs/14) | – | "
+          "**NIE WYCENIONE** |",
+          f"| **razem** | **{s_s:.2f}** | **{s_z + WYSYLKA[0]:.2f}–{s_z + WYSYLKA[1]:.2f}** |", "",
+          f"**Stanowisko: {s_s + s_z + WYSYLKA[0]:.0f}–{s_s + s_z + WYSYLKA[1]:.0f} USD** bez pomiaru pyłu "
+          "(usługa higienisty pracy – cena nieznana, wymagana przed pracą u klienta). Ceny są z USA; w UE trzeba "
+          "przeliczyć z lokalnych sklepów (napięcie 230 V: K2 i frezarka w wersji 230 V).", ""]
+    return L
+
+
 def sumy(wiersze):
     s = {}
     for w in wiersze:
@@ -122,7 +157,8 @@ def raport(wiersze):
     szac = sum(w["koszt"] for w in wiersze if w["status_ceny"] != "sprawdzona" and w["kategoria"] in KAT_MASZYNA)
     makita = next(w for w in wiersze if w["id"] == "W1")["koszt"]
     tani = maszyna - makita + 69.99
-    L = ["# BOM – grawerka do betonu (ceny sprawdzone 2026-12-03, USA)", "",
+    daty = sorted(w["sprawdzono"] for w in wiersze if w["status_ceny"] == "sprawdzona" and w["sprawdzono"])
+    L = [f"# BOM – grawerka do betonu (ceny sprawdzone {daty[0]} – {daty[-1]}, USA)", "",
          "Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona** = odczytana ze sklepu "
          "w dniu sprawdzenia; **szacunek** / **niejednoznaczna** = do potwierdzenia w koszyku. "
          "Ceny bez podatku; wysyłka osobno (niżej).", "",
@@ -148,7 +184,7 @@ def raport(wiersze):
           "do sprawdzenia w koszyku, przyjęty szacunek **15–40 USD** (niesprawdzony);",
           f"- odciąg: pożyczony = 0 USD; kupno DeWalt DWV012 = {s.get('odciąg (kupno)', 0):.2f} USD; "
           f"wynajem Home Depot = {s.get('odciąg (wynajem)', 0):.2f} USD/dzień (432 USD/tydzień).", "",
-          "## Dlaczego ponad cel", ""]
+          ""] + stanowisko(wiersze) + ["## Dlaczego ponad cel", ""]
     top = sorted((w for w in wiersze if w["kategoria"] in KAT_MASZYNA), key=lambda w: -w["koszt"])[:8]
     L += ["Największe pozycje (razem "
           f"{sum(w['koszt'] for w in top):.0f} USD = {100*sum(w['koszt'] for w in top)/maszyna:.0f} % maszyny):", ""]
@@ -162,6 +198,9 @@ def raport(wiersze):
           "- **rura stalowa + własne płyty wózków** zamiast gotowego zestawu: skręcanie bramy 2040 dawało 0,69 mm;",
           "- **przekaźnik IoT + E-stop** (48 USD): blokada sprzętowa wrzeciona przy rozłożonej sondzie – "
           "nie do usunięcia (docs/05);",
+          f"- **elektryka bezpieczeństwa** (K1, K2, START/STOP, PRACA/POMIAR, czujnik prądu odciągu, obudowa: "
+          f"{sum(w['koszt'] for w in wiersze if w['id'] in ELEKTRYKA_BEZP):.0f} USD): brak samoczynnego restartu, "
+          "frezarka stoi bez odciągu, hamulec Z przy zaniku sieci (docs/13);",
           "- **frezarka Makita** (171 USD): jedyna sprawdzona z korpusem Ø65 pod obejmę i osłonę odciągu.", "",
           "Gdzie można zejść poniżej 750 USD: tańsza frezarka o korpusie Ø65 (−100 USD, ryzyko bicia i trwałości "
           "łożysk – sprawdzić bicie czujnikiem ≤ 0,03 mm), pręty M8 i rura z lokalnego sklepu (−20…30 USD), "

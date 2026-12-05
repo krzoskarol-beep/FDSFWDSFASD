@@ -1,0 +1,129 @@
+id;data;cena_opak_usd;status_ceny;link;zrodlo
+R1;2026-12-03;59.99;sprawdzona;https://www.amazon.com/dp/B09Y1P2TL1;git fdf40a3
+R2;2026-12-03;9.13;niejednoznaczna;https://www.metals4uonline.com/steel-square-tube-a500-1x2x14ga_083wall/;git fdf40a3
+R3;2026-12-03;35.99;sprawdzona;https://www.amazon.com/dp/B098BNB68Z;git fdf40a3
+R4;2026-12-03;20.15;sprawdzona;https://www.amazon.com/dp/B0DF19BW1P;git fdf40a3
+R5;2026-12-03;9.39;sprawdzona;https://www.amazon.com/dp/B0BMV2K8V3;git fdf40a3
+R6;2026-12-03;12.99;sprawdzona;https://www.amazon.com/dp/B0DMCS8KW4;git fdf40a3
+R7;2026-12-03;6.99;sprawdzona;https://www.amazon.com/dp/B091L1ZVJ7;git fdf40a3
+R9;2026-12-03;9.97;sprawdzona;https://www.amazon.com/dp/B0F6SWLKBW;git fdf40a3
+R8;2026-12-03;15.97;sprawdzona;https://www.amazon.com/dp/B0D2DJM2SN;git fdf40a3
+N1;2026-12-03;18.99;sprawdzona;https://www.amazon.com/dp/B0B9K35ZQ6;git fdf40a3
+N2;2026-12-03;30.39;sprawdzona;https://www.amazon.com/dp/B0DMW5JGV6;git fdf40a3
+N3;2026-12-03;24.99;sprawdzona;https://www.amazon.com/dp/B08DJ7YD1P;git fdf40a3
+N4;2026-12-03;12.49;sprawdzona;https://www.amazon.com/dp/B0DSZKT3Z1;git fdf40a3
+N5;2026-12-03;9.99;sprawdzona;https://www.amazon.com/dp/B0D2L8M4QR;git fdf40a3
+N6;2026-12-03;9.99;sprawdzona;https://www.amazon.com/dp/B0BL2CZR3C;git fdf40a3
+N7;2026-12-03;11.99;sprawdzona;https://www.amazon.com/dp/B09C4GNHXW;git fdf40a3
+N8;2026-12-03;16.99;sprawdzona;https://www.amazon.com/dp/B073QW9RPZ;git fdf40a3
+N9;2026-12-03;41.90;sprawdzona;https://www.omc-stepperonline.com/5pcs-nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-connector-5-17hs19-2004s1;git fdf40a3
+N10;2026-12-03;65.78;sprawdzona;https://www.amazon.com/dp/B0FD2V6B1H;git fdf40a3
+W1;2026-12-03;170.51;sprawdzona;https://www.walmart.com/ip/Makita-RT0701C-1-1-4-HP-Compact-Router-Fixed-Base/20090901831;git fdf40a3
+W2;2026-12-03;17.19;sprawdzona;https://www.amazon.com/dp/B0HN6V9N5Y;git fdf40a3
+W3;2026-12-03;17.69;sprawdzona;https://www.amazon.com/dp/B07PRSYH9B;git fdf40a3
+W4;2026-12-03;39.99;sprawdzona;https://www.amazon.com/dp/B0DLW3PNDJ;git fdf40a3
+E1;2026-12-03;35.99;sprawdzona;https://www.amazon.com/dp/B09MVJ5XKH;git fdf40a3
+E2;2026-12-03;22.95;sprawdzona;https://www.amazon.com/dp/B018RE4CWW;git fdf40a3
+E3;2026-12-03;36.25;sprawdzona;https://www.amazon.com/dp/B00WV7GMA2;git fdf40a3
+E4;2026-12-03;11.99;sprawdzona;https://www.amazon.com/dp/B07R8PTTDX;git fdf40a3
+E5;2026-12-03;10.99;sprawdzona;https://www.amazon.com/dp/B07PCN6T6F;git fdf40a3
+E6;2026-12-03;27.99;sprawdzona;https://www.amazon.com/dp/B0D9JTVS2P;git fdf40a3
+E7;2026-12-03;25.00;szacunek;-;git fdf40a3
+S1;2026-12-03;6.39;sprawdzona;https://www.amazon.com/dp/B0D4VJQKK2;git fdf40a3
+S2;2026-12-03;9.55;sprawdzona;https://www.amazon.com/dp/B0HG8QJYC4;git fdf40a3
+S3;2026-12-03;10.09;sprawdzona;https://www.amazon.com/dp/B08SK5PJDJ;git fdf40a3
+S4;2026-12-03;7.39;sprawdzona;https://www.amazon.com/dp/B0BVTDP29W;git fdf40a3
+S5;2026-12-03;8.99;sprawdzona;https://www.amazon.com/dp/B07FZBZGZD;git fdf40a3
+P1;2026-12-03;19.00;sprawdzona;https://www.amazon.com/dp/B0000AY61E;git fdf40a3
+P2;2026-12-03;5.00;szacunek;-;git fdf40a3
+X1;2026-12-03;799.00;sprawdzona;https://walltools.com/dewalt-10-gallon-wet-dry-hepa-dust-extractor-DEWA-dwv012/;git fdf40a3
+X2;2026-12-03;144.00;sprawdzona;https://www.homedepot.com/p/rental/Karcher-17-Gal-Concrete-Grinder-Dust-Vaccum-Rental-1-667-310-0/316821881;git fdf40a3
+B1;2026-12-03;27.99;sprawdzona;https://www.amazon.com/dp/B000FTEDMM;git fdf40a3
+R1b;2026-12-05;41.23;sprawdzona;https://www.amazon.com/dp/B0C6FH2F18;git 6a8d763
+R4b;2026-12-05;19.99;sprawdzona;https://www.amazon.com/dp/B0CZL3CF86;git 6a8d763
+R6b;2026-12-05;4.99;sprawdzona;https://www.amazon.com/dp/B0B1LTNX7F;git 6a8d763
+R10;2026-12-05;11.51;sprawdzona;https://www.amazon.com/dp/B0BYT2XZBG;git 6a8d763
+N2;2026-12-05;28.89;sprawdzona;https://www.amazon.com/dp/B0DMW5JGV6;git 6a8d763
+N4;2026-12-05;9.99;niejednoznaczna;https://www.makertechstore.com/products/anti-backlash-nut-block-for-8mm-metric-acme-lead-screw;git 6a8d763
+N9b;2026-12-05;29.26;sprawdzona;https://www.omc-stepperonline.com/nema-17-stepper-motor-0-52nm-73-64oz-in-with-24v-3-7w-electromagnetic-brake-17hs19-2004d-b070;git 6a8d763
+W2;2026-12-05;27.05;sprawdzona;https://www.amazon.com/dp/B0BRZSY475;git 6a8d763
+E8;2026-12-05;8.99;sprawdzona;https://www.amazon.com/dp/B07JH2LPZF;git 6a8d763
+T1;2026-12-05;7.40;sprawdzona;https://www.amazon.com/dp/B0DYD2Q9LT;git 6a8d763
+T2;2026-12-05;49.99;sprawdzona;https://www.amazon.com/dp/B0FY63L86D;git 6a8d763
+T3;2026-12-05;14.19;sprawdzona;https://www.amazon.com/dp/B0006O4AEM;git 6a8d763
+N11;2026-12-05;20.00;szacunek;https://www.mcmaster.com/9293K119/;git 5d68c29
+E7;2026-12-05;51.00;sprawdzona;https://www.amazon.com/dp/B07JW2W1Y2;git 5d68c29
+E9;2026-12-05;30.00;sprawdzona;https://www.amazon.com/dp/B00HPLV09C;git 5d68c29
+E10;2026-12-05;8.49;sprawdzona;https://www.amazon.com/dp/B07PWD1819;git 5d68c29
+E11;2026-12-05;10.95;sprawdzona;https://www.amazon.com/dp/B00FLZ7E4E;git 5d68c29
+E12;2026-12-05;40.56;sprawdzona;https://www.kele.com/product/power-monitoring-and-protection/current-switches/functional-devices/ribxgta;git 5d68c29
+E13;2026-12-05;6.72;sprawdzona;https://www.amazon.com/dp/B07L6B5C4W;git 5d68c29
+E14;2026-12-05;35.99;sprawdzona;https://www.amazon.com/dp/B0DZ6K5DMV;git 5d68c29
+E15;2026-12-05;25.00;szacunek;-;git 5d68c29
+S6;2026-12-05;14.38;sprawdzona;https://www.amazon.com/dp/B078Z7CK77;git 5d68c29
+S7;2026-12-05;20.00;szacunek;-;git 5d68c29
+T4;2026-12-05;39.99;sprawdzona;https://www.amazon.com/dp/B0BVPYG87T;git 5d68c29
+kat:śruba M3×6 ISO 4762;2026-12-05;0.05;sprawdzona;https://boltdepot.com/Product-Details?product=6378;git 6a8d763
+kat:śruba M3×8 ISO 4762;2026-12-05;0.06;sprawdzona;https://boltdepot.com/Product-Details?product=6379;git 6a8d763
+kat:śruba M3×10 ISO 4762;2026-12-05;0.06;sprawdzona;https://boltdepot.com/Product-Details?product=6380;git 6a8d763
+kat:śruba M3×12 ISO 4762;2026-12-05;0.06;sprawdzona;https://boltdepot.com/Product-Details?product=6381;git 6a8d763
+kat:śruba M3×16 ISO 4762;2026-12-05;0.06;sprawdzona;https://boltdepot.com/Product-Details?product=6382;git 6a8d763
+kat:śruba M3×20 ISO 4762;2026-12-05;0.07;sprawdzona;https://boltdepot.com/Product-Details?product=6383;git 6a8d763
+kat:śruba M3×8 ISO 7380;2026-12-05;0.06;sprawdzona;https://boltdepot.com/Product-Details?product=7219;git 6a8d763
+kat:śruba M3×10 ISO 7380;2026-12-05;0.06;sprawdzona;https://boltdepot.com/Product-Details?product=7220;git 6a8d763
+kat:śruba M3×12 ISO 7380;2026-12-05;0.07;sprawdzona;https://boltdepot.com/Product-Details?product=7221;git 6a8d763
+kat:śruba M3×16 ISO 7380;2026-12-05;0.07;sprawdzona;https://boltdepot.com/Product-Details?product=7222;git 6a8d763
+kat:śruba M3×8 ISO 10642;2026-12-05;0.06;sprawdzona;https://boltdepot.com/Product-Details?product=7213;git 6a8d763
+kat:śruba M3×10 ISO 10642;2026-12-05;0.07;sprawdzona;https://boltdepot.com/Product-Details?product=7214;git 6a8d763
+kat:śruba M3×12 ISO 10642;2026-12-05;0.08;sprawdzona;https://boltdepot.com/Product-Details?product=7215;git 6a8d763
+kat:śruba M4×10 ISO 4762;2026-12-05;0.08;sprawdzona;https://boltdepot.com/Product-Details?product=6393;git 6a8d763
+kat:śruba M4×12 ISO 4762;2026-12-05;0.09;sprawdzona;https://boltdepot.com/Product-Details?product=6394;git 6a8d763
+kat:śruba M4×16 ISO 4762;2026-12-05;0.10;sprawdzona;https://boltdepot.com/Product-Details?product=6396;git 6a8d763
+kat:śruba M4×10 ISO 7380;2026-12-05;0.08;sprawdzona;https://boltdepot.com/Product-Details?product=6623;git 6a8d763
+kat:śruba M4×12 ISO 7380;2026-12-05;0.09;sprawdzona;https://boltdepot.com/Product-Details?product=6624;git 6a8d763
+kat:śruba M4×16 ISO 7380;2026-12-05;0.11;sprawdzona;https://boltdepot.com/Product-Details?product=6625;git 6a8d763
+kat:śruba M4×20 ISO 7380;2026-12-05;0.13;sprawdzona;https://boltdepot.com/Product-Details?product=6626;git 6a8d763
+kat:śruba M4×12 ISO 10642;2026-12-05;0.14;sprawdzona;https://boltdepot.com/Product-Details?product=6665;git 6a8d763
+kat:śruba M4×16 ISO 10642;2026-12-05;0.15;sprawdzona;https://boltdepot.com/Product-Details?product=6666;git 6a8d763
+kat:śruba M4×20 ISO 10642;2026-12-05;0.17;sprawdzona;https://boltdepot.com/Product-Details?product=6667;git 6a8d763
+kat:śruba M5×8 ISO 4762;2026-12-05;0.11;sprawdzona;https://boltdepot.com/Product-Details?product=6406;git 6a8d763
+kat:śruba M5×10 ISO 4762;2026-12-05;0.12;sprawdzona;https://boltdepot.com/Product-Details?product=6407;git 6a8d763
+kat:śruba M5×12 ISO 4762;2026-12-05;0.12;sprawdzona;https://boltdepot.com/Product-Details?product=6408;git 6a8d763
+kat:śruba M5×14 ISO 4762;2026-12-05;0.13;sprawdzona;https://boltdepot.com/Product-Details?product=20261;git 6a8d763
+kat:śruba M5×16 ISO 4762;2026-12-05;0.15;sprawdzona;https://boltdepot.com/Product-Details?product=6409;git 6a8d763
+kat:śruba M5×20 ISO 4762;2026-12-05;0.17;sprawdzona;https://boltdepot.com/Product-Details?product=6410;git 6a8d763
+kat:śruba M5×25 ISO 4762;2026-12-05;0.18;sprawdzona;https://boltdepot.com/Product-Details?product=6411;git 6a8d763
+kat:śruba M5×30 ISO 4762;2026-12-05;0.23;sprawdzona;https://boltdepot.com/Product-Details?product=6412;git 6a8d763
+kat:śruba M5×35 ISO 4762;2026-12-05;0.29;sprawdzona;https://boltdepot.com/Product-Details?product=6413;git 6a8d763
+kat:śruba M5×40 ISO 4762;2026-12-05;0.34;sprawdzona;https://boltdepot.com/Product-Details?product=6414;git 6a8d763
+kat:śruba M5×45 ISO 4762;2026-12-05;0.35;sprawdzona;https://boltdepot.com/Product-Details?product=6452;git 6a8d763
+kat:śruba M5×50 ISO 4762;2026-12-05;0.45;sprawdzona;https://boltdepot.com/Product-Details?product=6453;git 6a8d763
+kat:śruba M5×8 ISO 7380;2026-12-05;0.12;sprawdzona;https://boltdepot.com/Product-Details?product=6631;git 6a8d763
+kat:śruba M5×10 ISO 7380;2026-12-05;0.12;sprawdzona;https://boltdepot.com/Product-Details?product=6632;git 6a8d763
+kat:śruba M5×12 ISO 7380;2026-12-05;0.13;sprawdzona;https://boltdepot.com/Product-Details?product=6633;git 6a8d763
+kat:śruba M5×14 ISO 7380;2026-12-05;0.14;sprawdzona;https://boltdepot.com/Product-Details?product=18826;git 6a8d763
+kat:śruba M5×16 ISO 7380;2026-12-05;0.14;sprawdzona;https://boltdepot.com/Product-Details?product=6634;git 6a8d763
+kat:śruba M5×20 ISO 7380;2026-12-05;0.18;sprawdzona;https://boltdepot.com/Product-Details?product=6635;git 6a8d763
+kat:śruba M5×25 ISO 7380;2026-12-05;0.21;sprawdzona;https://boltdepot.com/Product-Details?product=6636;git 6a8d763
+kat:śruba M5×30 ISO 7380;2026-12-05;0.26;sprawdzona;https://boltdepot.com/Product-Details?product=6637;git 6a8d763
+kat:śruba M5×35 ISO 7380;2026-12-05;0.30;sprawdzona;https://boltdepot.com/Product-Details?product=6638;git 6a8d763
+kat:śruba M5×40 ISO 7380;2026-12-05;0.33;sprawdzona;https://boltdepot.com/Product-Details?product=6639;git 6a8d763
+kat:śruba M5×10 ISO 10642;2026-12-05;0.18;sprawdzona;https://boltdepot.com/Product-Details?product=6673;git 6a8d763
+kat:śruba M5×12 ISO 10642;2026-12-05;0.20;sprawdzona;https://boltdepot.com/Product-Details?product=6674;git 6a8d763
+kat:śruba M5×16 ISO 10642;2026-12-05;0.22;sprawdzona;https://boltdepot.com/Product-Details?product=6675;git 6a8d763
+kat:śruba M5×20 ISO 10642;2026-12-05;0.24;sprawdzona;https://boltdepot.com/Product-Details?product=6676;git 6a8d763
+kat:śruba M5×25 ISO 10642;2026-12-05;0.25;sprawdzona;https://boltdepot.com/Product-Details?product=6677;git 6a8d763
+kat:śruba M5×30 ISO 10642;2026-12-05;0.28;sprawdzona;https://boltdepot.com/Product-Details?product=6678;git 6a8d763
+kat:nakrętka M3 samokontrująca ISO 7040;2026-12-05;0.07;sprawdzona;https://boltdepot.com/Product-Details?product=4792;git 6a8d763
+kat:nakrętka M4 samokontrująca ISO 7040;2026-12-05;0.08;sprawdzona;https://boltdepot.com/Product-Details?product=4793;git 6a8d763
+kat:nakrętka M5 samokontrująca ISO 7040;2026-12-05;0.09;sprawdzona;https://boltdepot.com/Product-Details?product=4794;git 6a8d763
+kat:nakrętka M3 ISO 4032;2026-12-05;0.07;sprawdzona;https://boltdepot.com/Product-Details?product=4773;git 6a8d763
+kat:nakrętka M4 ISO 4032;2026-12-05;0.07;sprawdzona;https://boltdepot.com/Product-Details?product=4774;git 6a8d763
+kat:nakrętka M5 ISO 4032;2026-12-05;0.07;sprawdzona;https://boltdepot.com/Product-Details?product=4775;git 6a8d763
+kat:nakrętka M8 ISO 4032;2026-12-05;0.17;sprawdzona;https://boltdepot.com/Product-Details?product=4778;git 6a8d763
+kat:nakrętka M10 ISO 4032;2026-12-05;0.32;sprawdzona;https://boltdepot.com/Product-Details?product=4779;git 6a8d763
+kat:podkładka M3 ISO 7089;2026-12-05;0.05;sprawdzona;https://boltdepot.com/Product-Details?product=4513;git 6a8d763
+kat:podkładka M4 ISO 7089;2026-12-05;0.05;sprawdzona;https://boltdepot.com/Product-Details?product=4514;git 6a8d763
+kat:podkładka M5 ISO 7089;2026-12-05;0.05;sprawdzona;https://boltdepot.com/Product-Details?product=4515;git 6a8d763
+kat:podkładka M8 ISO 7089;2026-12-05;0.08;sprawdzona;https://boltdepot.com/Product-Details?product=4518;git 6a8d763
+kat:podkładka M10 ISO 7089;2026-12-05;0.14;sprawdzona;https://boltdepot.com/Product-Details?product=4519;git 6a8d763

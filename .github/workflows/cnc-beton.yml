@@ -39,6 +39,8 @@ jobs:
         run: >-
           python -m pytest -q tests --cov=bom --cov=calc --cov=autolevel --cov=nadzor --cov=scripts
           --cov-report=term --cov-fail-under=90
+      - name: Kontrola cen BOM offline (W3) – niezapisana zmiana ceny = błąd, wiek i dryf w raporcie
+        run: python bom/sprawdz_ceny.py --wyjscie /tmp/CENY.md && cat /tmp/CENY.md
       - name: Wygenerowane pliki zgodne z repozytorium
         run: >-
           git diff --stat --exit-code --
