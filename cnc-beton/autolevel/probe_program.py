@@ -44,8 +44,11 @@ def sekwencja_punktu(x, y, cfg: Konfiguracja, zp: float) -> list[str]:
     ]
 
 
-def naglowek(cfg: Konfiguracja, opis: str, zp: float) -> list[str]:
-    return [
+def naglowek(cfg: Konfiguracja, opis: str, zp: float, pierwszy=None) -> list[str]:
+    """pierwszy: (x, y) pierwszego punktu sondy. Zjazd na zp dopiero nad nim: najpierw Z w górę do z_max, przejazd,
+    potem zp. Nagłówek nie wie, gdzie stoi maszyna – zjazd na zp w bieżącym XY mógłby postawić stopkę na
+    podkładce odniesienia albo wzorcu (wyższych niż zp − |dz|), np. zaraz po ich dotyku (scripts/symulacja_cyklu.py)."""
+    wy = [
         f"(ALCNC-PROBE {opis} dx={fmt(cfg.sonda_dx)} dy={fmt(cfg.sonda_dy)})",
         "(PRZED: sonda ROZLOZONA, frezarka wylaczona, przed startem wyslij $# do logu)",
         "G21 G90 G17 G94",
@@ -53,8 +56,11 @@ def naglowek(cfg: Konfiguracja, opis: str, zp: float) -> list[str]:
         "G92.1",
         "G54",
         "M5",
-        f"G0 Z{fmt(zp)}",
     ]
+    if pierwszy is not None:
+        wy += [f"G0 Z{fmt(max(zp, cfg.z_max))}",
+               f"G0 X{fmt(pierwszy[0] - cfg.sonda_dx)} Y{fmt(pierwszy[1] - cfg.sonda_dy)}"]
+    return wy + [f"G0 Z{fmt(zp)}"]
 
 
 def program_sondy(mapa: Mapa, cfg: Konfiguracja, zp: float | None = None) -> list[str]:
@@ -62,7 +68,7 @@ def program_sondy(mapa: Mapa, cfg: Konfiguracja, zp: float | None = None) -> lis
     sprawdz_bezpieczenstwo(cfg)
     zp = cfg.z_przejazd_sondy if zp is None else zp
     pkt = [(x, y) for (_, _, x, y) in mapa.punkty()]
-    wy = naglowek(cfg, f"siatka {mapa.nx}x{mapa.ny} pkt={len(pkt)}+1", zp)
+    wy = naglowek(cfg, f"siatka {mapa.nx}x{mapa.ny} pkt={len(pkt)}+1", zp, pkt[0])
     for (x, y) in pkt + [pkt[0]]:
         wy += sekwencja_punktu(x, y, cfg, zp)
     wy += ["G0 X0 Y0", "M30"]
@@ -73,7 +79,8 @@ def program_punktow(punkty, cfg: Konfiguracja, opis: str, zp: float | None = Non
     """Program dla dowolnej listy punktów (weryfikacja, zgrubne poziomowanie, ponowny pomiar)."""
     sprawdz_bezpieczenstwo(cfg)
     zp = cfg.z_przejazd_sondy if zp is None else zp
-    wy = naglowek(cfg, opis, zp)
+    punkty = list(punkty)
+    wy = naglowek(cfg, opis, zp, punkty[0] if punkty else None)
     for (x, y) in punkty:
         wy += sekwencja_punktu(x, y, cfg, zp)
     wy += ["M30"]

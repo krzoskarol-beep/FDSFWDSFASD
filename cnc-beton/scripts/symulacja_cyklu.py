@@ -32,21 +32,27 @@ from autolevel.config import Konfiguracja  # noqa: E402
 from autolevel.correct import obszar_skrawania  # noqa: E402
 from autolevel.dlugosc_frezu import (BladPomiaru, Sesja, SimCzujnik, Stanowisko, kalibruj_czujnik,  # noqa: E402
                                      zmierz_frez)
-from autolevel.przebieg import GLEBOKOSC, graweruj, skanuj, sonduj_punkty  # noqa: E402
+from autolevel.probe_log import punkty_z_logu  # noqa: E402
+from autolevel.probe_program import program_punktow  # noqa: E402
+from autolevel.przebieg import GLEBOKOSC, graweruj, rozloz, skanuj, sonduj_punkty  # noqa: E402
 from autolevel.wejscia import program_wejsc, sprawdz_wejscia  # noqa: E402
 from nadzor.analiza import podsumowanie, prompt_dla_ai, propozycje  # noqa: E402
 from nadzor.nadzorca import Nadzorca  # noqa: E402
 from nadzor.scenariusze import POSUW, WirtualnyGrblBeton, program_rowki, ustawienia  # noqa: E402
 from nadzor.sekcje import wykonaj_sekcjami  # noqa: E402
 from nadzor.wirtualny import CzujnikMocy, Material  # noqa: E402
+import geometria as G  # noqa: E402
 
 # ------------------------------------------------------------------ geometria symulacji (wartości przyjęte)
 # Z w G53 rośnie w górę. Wózek Z: koniec frezu = Z − L, stopka sondy = Z − C_P. Wartości dobrane tak, by
 # stopka była 15 mm pod końcem frezu (Konfiguracja.sonda_dz_nom) – na maszynie wychodzą z pomiaru.
+# Położenia i wysokości czujnika i podkładki z geometria.py (te same co w modelu CAD i docs/16).
 L0 = 40.0             # mm, wysięg frezu nominalny (od punktu odniesienia wózka)
 C_P = 55.0            # mm, stopka sondy pod punktem odniesienia wózka (rozłożona)
 H_CZ = -100.0         # G53 Z punktu przełączenia czujnika długości (Stanowisko.z_cz_nom = H_CZ + L0)
-H_POD = -110.0        # G53 Z wierzchu podkładki odniesienia
+POSADZKA_G53 = H_CZ - G.CZUJNIK_DL_H                 # G53 Z posadzki w zerze G54 (wierzch czujnika 12 mm nad nią)
+H_POD = POSADZKA_G53 + G.PODKLADKA_H                 # G53 Z wierzchu podkładki odniesienia
+Z_PRZEJAZD_PODKLADKA = 30.0   # mm G54, przejazd sondy nad podkładką (stopka 15 mm nad posadzką > wys. podkładki 8)
 SZCZELINOMIERZ = 0.10
 TOL_GLEB = 0.10       # mm, kryterium głębokości rowka w symulacji (jak docs/07)
 
@@ -60,9 +66,43 @@ def _przesunieta(pw, d):
     return p
 
 
-def _maszyna(pw, dl):
+def _maszyna(pw, dl, klasa=S.SimMaszyna):
     """SimMaszyna z frezem o wysięgu L0 + dl (sonda przykręcona do wózka – jej położenie się nie zmienia)."""
-    return S.SimMaszyna(_przesunieta(pw, dl), sonda_dz=(L0 + dl) - C_P, szum_sondy=0.005, seed=3)
+    return klasa(_przesunieta(pw, dl), sonda_dz=(L0 + dl) - C_P, szum_sondy=0.005, seed=3)
+
+
+def z53(z54):
+    """Z końca frezu w G54 (frez nominalny) -> Z wózka w G53."""
+    return z54 + L0 + POSADZKA_G53
+
+
+def z54(z53_, L=L0):
+    """Z wózka w G53 -> Z końca frezu o wysięgu L w G54."""
+    return z53_ - L - POSADZKA_G53
+
+
+def posadzka_z_podkladka(pw):
+    """Podkładka odniesienia (S6) poza polem frezu: widzi ją tylko sonda (zakłócenie powierzchni dla sondy).
+    Siedzi na wsporniku ramy, nie na posadzce: wierzch na stałym G54 Z = PODKLADKA_H, niezależnie od nierówności."""
+    x, y = G.PODKLADKA_G54
+    pw.zaklocenia[(x, y)] = (G.PODKLADKA_R, G.PODKLADKA_H - pw.f(x, y))
+    return pw
+
+
+def dotyk_podkladki(sm, cfg):
+    """Sonda dotyka podkładki w tym samym rozłożeniu co skan; zwraca Z końca frezu (G54) przy dotyku."""
+    rozloz(sm)
+    sm.log.clear()
+    sm.raport_hash()
+    sm.wykonaj(program_punktow([G.PODKLADKA_G54], cfg, "podkladka odniesienia", zp=Z_PRZEJAZD_PODKLADKA))
+    zs, _ = punkty_z_logu(sm.tekst_logu(), [G.PODKLADKA_G54], cfg)
+    return zs[0]
+
+
+def schowaj(sm):
+    """Sonda chowana przed pomiarem frezu (stopka 15 mm pod frezem uderzyłaby w posadzkę przy czujniku)."""
+    sm.wykonaj(["G90 G0 Z40"])
+    sm.sonda_rozlozona = False
 
 
 def _staty(g):
@@ -78,14 +118,15 @@ class Dziennik:
         self.linie.append(s)
 
 
-def _zmierz(st, wysiew, **kw):
-    return zmierz_frez(SimCzujnik(st, wysiew=wysiew, h_cz=H_CZ, szum_mm=0.002, seed=5, **kw), st)
+def _zmierz(st, wysiew, klasa=SimCzujnik, **kw):
+    return zmierz_frez(klasa(st, wysiew=wysiew, h_cz=H_CZ, szum_mm=0.002, seed=5, **kw), st)
 
 
 # ------------------------------------------------------------------ scenariusze
-def przebieg():
+def przebieg(klasa_maszyny=S.SimMaszyna, klasa_czujnika=SimCzujnik, zapis=None):
+    """zapis: opcjonalny słownik – dostaje maszynę i czujnik scenariusza A (eksport ruchu do Blendera)."""
     cfg = Konfiguracja()
-    st = Stanowisko(z_cz_nom=H_CZ + L0)
+    st = Stanowisko(x=G.CZUJNIK_DL_G54[0], y=G.CZUJNIK_DL_G54[1], z_cz_nom=H_CZ + L0)
     log = Dziennik()
     wyn = {}
 
@@ -96,29 +137,41 @@ def przebieg():
     x0, x1, y0, y1 = obszar_skrawania(zad)
     log(f"Posadzka: {pw.opis}. Zadanie: napis BETON + okrąg, głębokość {GLEBOKOSC} mm, "
         f"obszar X {x0:.0f}…{x1:.0f}, Y {y0:.0f}…{y1:.0f} mm.")
-    sm = _maszyna(pw, 0.0)
+    sm = _maszyna(posadzka_z_podkladka(pw), 0.0, klasa_maszyny)
+    sm.faza = "skan"
     m, sm = skanuj(pw, cfg, x0=x0 - 10, x1=x1 + 10, y0=y0 - 10, y1=y1 + 10, krok=25, maszyna=sm)
     ostrz = m.waliduj(cfg)
     zs = [z for row in m.z_wyzw for z in row]
     log(f"1. Skan sondą: siatka {m.nx}×{m.ny} = {m.nx * m.ny} pkt co 25 mm; Z wyzwolenia "
         f"{min(zs):.3f}…{max(zs):.3f} mm; walidacja mapy: {'OK' if not ostrz else '; '.join(ostrz)}.")
-    D = kalibruj_czujnik(_zmierz(st, 0.0)["z_cz"], H_POD + SZCZELINOMIERZ + L0, SZCZELINOMIERZ)
-    log(f"2. Kalibracja czujnika długości trzpieniem wzorcowym + szczelinomierz {SZCZELINOMIERZ:.2f} mm: "
-        f"D = {D['D']:.3f} mm (geometria symulacji: {H_POD - H_CZ:.3f}).")
-    ses = Sesja(D)
-    zp_pod = H_POD + C_P
-    ses.nowa_mapa(m.skrot(), zp_pod)
-    log(f"3. Dotyk podkładki sondą w tym samym rozłożeniu: zp_pod = {zp_pod:.3f} (G53).")
-    p1 = _zmierz(st, 0.0)
-    ses.nowy_frez(p1)
-    oz = ses.oz(m.skrot())
-    log(f"4. Pomiar frezu na czujniku: dotknięcia {p1['dotyki']}, rozrzut {p1['rozrzut']:.4f} mm; "
-        f"oz = {oz:.3f} mm (oczekiwane C_P − L = {C_P - L0:.3f}).")
+    sm.faza = "podkladka"
+    z_pod54 = dotyk_podkladki(sm, cfg)
+    zp_pod = z53(z_pod54)
+    log(f"2. Ta sama sonda, to samo rozłożenie – dotyk podkładki X {G.PODKLADKA_G54[0]:g} Y {G.PODKLADKA_G54[1]:g}: "
+        f"Z frezu {z_pod54:.3f} (G54) -> zp_pod = {zp_pod:.3f} (G53; geometria {H_POD + C_P:.3f}).")
+    sm.faza = "wejscia"
     prog_w, pkt = program_wejsc(zad, cfg)
     z_w = sonduj_punkty(sm, pkt, cfg)
     w = sprawdz_wejscia(m, pkt, z_w, cfg)
-    log(f"5. Punkty wejścia frezu: {len(pkt)} pkt ({len(prog_w)} linii G-code sondy); max |Δ| względem mapy "
-        f"{w['max_abs_delta']:.3f} mm (próg {w['tol']}) -> {'OK, zadanie dozwolone' if w['ok'] else 'BLOKADA'}.")
+    log(f"3. Punkty wejścia frezu (sonda jeszcze rozłożona): {len(pkt)} pkt ({len(prog_w)} linii G-code); max |Δ| "
+        f"względem mapy {w['max_abs_delta']:.3f} mm (próg {w['tol']}) -> "
+        f"{'OK, zadanie dozwolone' if w['ok'] else 'BLOKADA'}.")
+    sm.faza = "schowanie"
+    schowaj(sm)
+    D = kalibruj_czujnik(_zmierz(st, 0.0)["z_cz"], H_POD + SZCZELINOMIERZ + L0, SZCZELINOMIERZ)
+    log(f"4. Sonda schowana. Kalibracja czujnika długości (raz, przy uruchomieniu: trzpień wzorcowy + szczelinomierz "
+        f"{SZCZELINOMIERZ:.2f} mm): D = {D['D']:.3f} mm (geometria symulacji: {H_POD - H_CZ:.3f}).")
+    ses = Sesja(D)
+    ses.nowa_mapa(m.skrot(), zp_pod)
+    cz = klasa_czujnika(st, wysiew=0.0, h_cz=H_CZ, szum_mm=0.002, seed=5)
+    p1 = zmierz_frez(cz, st)
+    ses.nowy_frez(p1)
+    oz = ses.oz(m.skrot())
+    log(f"5. Pomiar frezu na czujniku X {st.x:g} Y {st.y:g}: dotknięcia {p1['dotyki']}, rozrzut {p1['rozrzut']:.4f} mm; "
+        f"oz = {oz:.3f} mm (oczekiwane C_P − L = {C_P - L0:.3f}).")
+    sm.faza = "grawer"
+    if zapis is not None:
+        zapis.update(maszyna=sm, czujnik=cz, mapa=m, wejscia=(pkt, w), oz=oz, zadanie=zad, posadzka=pw, cfg=cfg)
     wy, rap, g = graweruj(m, oz, sm, cfg, zad)
     sA = _staty(g)
     log(f"6. Korekta + grawer: {len(wy)} linii po korekcie, Z wyj. {rap.z_out_min:.2f}…{rap.z_out_max:.2f}; "
@@ -129,7 +182,7 @@ def przebieg():
     g0 = [d for *_, d in S.glebokosci(sm0, lambda x, y: 0.0, GLEBOKOSC)]
     s0 = _staty(g0)
     log(f"   Porównanie – ten sam program bez mapy (Z0 w jednym punkcie): głębokość {s0['min']:.3f}…{s0['max']:.3f} mm.")
-    wyn["A"] = {"walidacja": ostrz, "oz": oz, "wejscia": w, "gleb": sA, "bez_mapy": s0}
+    wyn["A"] = {"walidacja": ostrz, "oz": oz, "wejscia": w, "gleb": sA, "bez_mapy": s0, "zp_pod": zp_pod}
 
     # ---------------------------------------------------------- B
     log()
@@ -244,7 +297,8 @@ def main(argv=None):
                "(deterministyczne; test: `tests/test_symulacja_cyklu.py`). **Symulacja** na modelach z "
                "`autolevel/sim.py`, `autolevel/dlugosc_frezu.py` (SimCzujnik) i `nadzor/wirtualny.py` – "
                "na sprzęcie NIEZWERYFIKOWANE. Geometria (wysięg 40 mm, stopka sondy 55 mm pod wózkiem, "
-               "czujnik G53 −100, podkładka G53 −110) to wartości przyjęte do symulacji, nie pomiary.\n\n"
+               "punkt przełączenia czujnika G53 −100) to wartości przyjęte do symulacji, nie pomiary; położenia i "
+               "wysokości czujnika, podkładki i wzorca są z `geometria.py` (jak w modelu CAD i docs/16).\n\n"
                "**Wsad i program na PC.** Wsadem sterownika zostaje grblHAL (docs/04): generowanie kroków w "
                "czasie rzeczywistym, krańcówki, E-stop i sonda to dojrzały projekt open source (GPL), rozwijany od lat; "
                "własny wsad to miesiące pracy i ryzyko w najbardziej krytycznej warstwie. Własny jest program "
