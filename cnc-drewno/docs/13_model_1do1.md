@@ -8,7 +8,7 @@ Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunkó
 - kolizje montażowe (objętość wspólna > 1 mm³, także każda śruba): **0** w położeniu odniesienia (0.0, -78.0, 25.0) i **0** w 8 położeniach skrajnych (narożniki okna × Z dół / Z bazowania)
 - krańcówki: **4/4** – w położeniu bazowania nic nie dotyka rolki, po nadjeździe 3 mm rolka styka się z celem
 - przewód E6: potrzeba **18,46 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
-- test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 518 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 15. – [raport](../cad/out/kolizje_blender_1do1.md)
+- test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 518 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 8. – [raport](../cad/out/kolizje_blender_1do1.md)
 
 Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blender_1do1/model_1do1.blend` (Blender: kolekcje wg zespołów, materiały PBR, w każdym obiekcie właściwości `bom`, `opis`, `material`, `zespol`, `sztuki`), `cad/out/model_1do1.json` (pełne zestawienie).
 
