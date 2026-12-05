@@ -105,10 +105,14 @@ def projekt_beton(krok):
     def zloz(k):
         return M.zloz(k["tx"], k["ty"], k["tz"], k["sonda"])
 
-    def pomin(a, b):
-        return (a.grupa == b.grupa == "rama") or M._dozwolona(a.nazwa, b.nazwa)
+    def pomin(a, b):            # para nieruchoma – sprawdza B-rep cad/model.py (analiza_par, statyczne)
+        return a.grupa == b.grupa == "rama"
 
-    return dict(nazwa="cnc-beton", M=M, zloz=zloz, pomin=pomin, klatki=K, kolory=M.KOLORY,
+    def styk(a, b):             # jawna lista styków z maks. zagłębieniem (cad/model.py STYKI, przegląd W2)
+        v = M._w_liscie(a.nazwa, b.nazwa, M.STYKI)
+        return None if v is None else v[0]
+
+    return dict(nazwa="cnc-beton", M=M, zloz=zloz, pomin=pomin, styk=styk, luzy=M.LUZY_PONIZEJ_MIN, w_liscie=M._w_liscie, klatki=K, kolory=M.KOLORY,
                 konstr={"sruba_Y_985": sruba_985},
                 widoki=[dict(nazwa="kp08_y_max", opis="łożysko KP08 i płyta wózka Y przy Y max po poprawce KP08_DY",
                              tx=xo[1], ty=yo[1], tz=-3.0, t=None, sonda=False,
@@ -142,9 +146,13 @@ def projekt_drewno(krok):
         return lambda: setattr(MB, "SRUBA_Y_KONIEC_PRZOD", stare)
 
     def pomin(a, b):
-        return (a.grupa in ("rama", "material") and b.grupa in ("rama", "material")) or M._dozwolona(a.nazwa, b.nazwa)
+        return a.grupa in ("rama", "material") and b.grupa in ("rama", "material")
 
-    return dict(nazwa="cnc-drewno", M=M, zloz=zloz, pomin=pomin, klatki=K, kolory=M.KOLORY,
+    def styk(a, b):
+        v = MB._w_liscie(a.nazwa, b.nazwa, M.STYKI)
+        return None if v is None else v[0]
+
+    return dict(nazwa="cnc-drewno", M=M, zloz=zloz, pomin=pomin, styk=styk, luzy=M.LUZY_PONIZEJ_MIN, w_liscie=MB._w_liscie, klatki=K, kolory=M.KOLORY,
                 konstr={"sruba_Y_985": sruba_985},
                 widoki=[dict(nazwa="stopka_srodkowa", opis="stopka środkowa pod szyną Y po poprawce – frez X +240, Y 0, "
                              "rama na materiale (t = 0)", tx=xo[1], ty=0.0, tz=-1.0, t=0.0, sonda=False,
@@ -191,33 +199,37 @@ def _projekt_1do1(nazwa, krok):
             det += [S.Detal(c.nazwa, c.bryla, c.grupa, "drewno", "", "materiał") for c in M.material(k["t"])]
         return det
 
-    dozw = M._dozwolona
-    # styk zamierzony: rolka krańcówki ↔ jej cel (sprawdza S.test_krancowek: brak styku w bazie, styk po 3 mm),
-    # osłona ↔ jej szczotka (jedna część kupna)
-    STYK_ZAMIERZONY = [("krancowka_Y", "lozysko_KP08_"), ("krancowka_X", "katownik_nakretki_X"),
-                       ("krancowka_X", "nakretka_X"), ("krancowka_Z", "stol_Z_SFU1605_wozek"),
-                       ("oslona_odciag", "oslona_odciag_szczotka")]
+    # styk zamierzony: rolka krańcówki ↔ jej cel (S.test_krancowek: brak styku w bazie, styk po 3 mm – w ruchu do
+    # bazy dźwignia może się ugiąć o ≤ 3 mm), osłona ↔ jej szczotka (jedna część kupna, szczotka ugina się o ≤ 5 mm);
+    # pozostałe – jawna lista modelu 1:1 (S.STYKI_1DO1). Złączne nigdy nie są stykiem zamierzonym.
+    from fnmatch import fnmatchcase
+    STYK_ZAMIERZONY = {("krancowka_Y_?", "zderzak_krancowki_Y_*"): 3.0, ("krancowka_X", "nakretka_X"): 3.0,
+                       ("krancowka_Z", "stol_Z_SFU1605_wozek"): 3.0, ("oslona_odciag", "oslona_odciag_szczotka"): 5.0}
 
     def pomin(a, b):
-        if a.grupa in ("rama", "material") and b.grupa in ("rama", "material"):
-            return True
-        for x, y in STYK_ZAMIERZONY:      # x – pełna nazwa (krancowka_Y_L/_R), y – prefiks celu
+        return a.grupa in ("rama", "material") and b.grupa in ("rama", "material")
+
+    def styk(a, b):
+        for (x, y), g in STYK_ZAMIERZONY.items():
             for p, q in ((a.nazwa, b.nazwa), (b.nazwa, a.nazwa)):
-                if (p == x or p in (x + "_L", x + "_R")) and q.startswith(y):
-                    return True
-        return dozw(a.nazwa, b.nazwa) or S._dozwolony_styk(a.nazwa, b.nazwa) and not (
-            a.nazwa.startswith(("sruby_", "nakretki_", "tulejki_")) or b.nazwa.startswith(("sruby_", "nakretki_",
-                                                                                          "tulejki_")))
+                if fnmatchcase(p, x) and fnmatchcase(q, y):
+                    return g
+        if a.nazwa.startswith(S.ZLACZNE) or b.nazwa.startswith(S.ZLACZNE):
+            return None
+        v = S.styk_1do1(a.nazwa, b.nazwa)
+        return None if v is None else v[0]
+
     root = BETON if nazwa == "beton" else REPO / "cnc-drewno"
-    return dict(nazwa=f"cnc-{nazwa} (model 1:1)", M=M, zloz=zloz, pomin=pomin, klatki=K, kolory=S.KOLORY, konstr={},
+    return dict(nazwa=f"cnc-{nazwa} (model 1:1)", M=M, zloz=zloz, pomin=pomin, styk=styk, klatki=K,
+                luzy=MB.LUZY_PONIZEJ_MIN, w_liscie=MB._w_liscie, kolory=S.KOLORY, konstr={},
                 widoki=[], pod_posadzka_wolno=("frez", "sonda", "szczotka"), wyjscie=root / "cad" / "out",
                 h=(0.0, float(np.mean(yo))), okno=dict(x=xo, y=yo, z=(z0, MB.Z_BAZA)), P=pr.P, losowe=8,
                 katalog="blender_1do1_ruch", pamiec={}, tylko_ruchome=True,
                 uzasadnienie="Sprawdzane tylko pary, które poruszają się względem siebie – pary nieruchome (śruba w swojej "
                              "płycie, nakrętka na wsporniku) sprawdza dokładnie (B-rep) `cad/szczegoly.py` w położeniu "
-                             "odniesienia i 8 skrajnych; Boolean na siatkach myli się przy stykających się ścianach. "
-                             "Pominięte styki zamierzone: rolka krańcówki ↔ cel (osobny test krańcówek: brak styku w "
-                             "bazie, styk po nadjeździe 3 mm), osłona ↔ jej szczotka.")
+                             "odniesienia i 8 skrajnych. Styki zamierzone nie są pomijane: mają limit zagłębienia "
+                             "(rolka krańcówki ↔ cel 3 mm, osłona ↔ szczotka 5 mm, reszta z S.STYKI_1DO1); "
+                             "przekroczenie = KOLIZJA.")
 
 
 # ------------------------------------------------------------------ kinematyka
@@ -335,7 +347,22 @@ def sprawdz_i_eksportuj(pr, seed=0):
             przyklad.setdefault(n, c)
     nazwy = sorted(przyklad)
     pomijane = [[a, b] for i, a in enumerate(nazwy) for b in nazwy[i + 1:] if pr["pomin"](przyklad[a], przyklad[b])]
-    return obiekty, siatki, pomijane, problemy
+    styki = []
+    for i, a in enumerate(nazwy):
+        for b in nazwy[i + 1:]:
+            if [a, b] in pomijane:
+                continue
+            g = pr["styk"](przyklad[a], przyklad[b])
+            if g is not None:
+                styki.append([a, b, float(g)])
+    luzy = []
+    if pr.get("luzy"):
+        for i, a in enumerate(nazwy):
+            for b in nazwy[i + 1:]:
+                v = pr["w_liscie"](a, b, pr["luzy"])
+                if v is not None:
+                    luzy.append([a, b, float(v[0])])
+    return obiekty, siatki, pomijane, styki, luzy, problemy
 
 
 def main(argv=None):
@@ -351,7 +378,7 @@ def main(argv=None):
     out = a.wyjscie or pr["wyjscie"] / pr.get("katalog", "blender")
     out.mkdir(parents=True, exist_ok=True)
     print(f"{pr['nazwa']}: {len(pr['klatki'])} klatek trajektorii")
-    obiekty, siatki, pomijane, problemy = sprawdz_i_eksportuj(pr)
+    obiekty, siatki, pomijane, styki, luzy, problemy = sprawdz_i_eksportuj(pr)
     if problemy:
         print("BŁĄD kinematyki:\n" + "\n".join(problemy))
         return 1
@@ -360,14 +387,14 @@ def main(argv=None):
         arr[f"v{oid}"] = np.array([(p.x, p.y, p.z) for p in v], dtype=np.float64)
         arr[f"f{oid}"] = np.array(f, dtype=np.int32)
     np.savez_compressed(out / "siatki.npz", **arr)
-    man = dict(projekt=pr["nazwa"], obiekty=obiekty, pomijane=pomijane, klatki=pr["klatki"],
+    man = dict(projekt=pr["nazwa"], obiekty=obiekty, pomijane=pomijane, styki=styki, luzy=luzy, klatki=pr["klatki"],
                pod_posadzka_wolno=list(pr["pod_posadzka_wolno"]), okno={k: list(v) for k, v in pr["okno"].items()},
                tol_cieciwy=TOL_CIECIWY, delta=DELTA, widoki=pr.get("widoki", []),
                tylko_ruchome=bool(pr.get("tylko_ruchome", False)), uzasadnienie=pr.get("uzasadnienie", ""))
     (out / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
     ntr = sum(len(f) for _, f in siatki.values())
     print(f"zapisano {out}/manifest.json i siatki.npz: {len(obiekty)} obiektów, {ntr} trójkątów, "
-          f"{len(pomijane)} par pomijanych z założenia")
+          f"{len(pomijane)} par nieruchomych pominiętych (sprawdza B-rep), {len(styki)} styków z limitem zagłębienia")
     return 0
 
 

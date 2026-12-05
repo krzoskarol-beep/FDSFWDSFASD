@@ -1,20 +1,112 @@
-"""BOM: bom/bom.csv -> bom/BOM.md z sumami (maszyna / bezpieczeństwo / odciąg). python bom/bom.py"""
+"""BOM: bom/bom.csv + złączne z modelu 1:1 -> bom/BOM.md z sumami. python bom/bom.py
+
+Złączne (przegląd K2): liczby sztuk z cad/out/model_1do1.json (`zlaczne`, liczone przy budowie modelu 1:1),
+ceny i numery katalogowe z bom/katalog_zlacznych.csv. Pozycje Z01… powstają automatycznie, więc lista
+zakupów nie może rozjechać się z CAD; brak ceny dla śruby z modelu = błąd (test_bom.py).
+"""
 import csv
+import json
 import math
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+MODEL_1DO1 = ROOT.parent / "cad" / "out" / "model_1do1.json"
 CEL = (600, 750)
-KAT_MASZYNA = ("rama", "napęd", "wrzeciono", "elektronika", "sonda")
+KAT_MASZYNA = ("rama", "napęd", "wrzeciono", "elektronika", "sonda", "złączne")
+ZAPAS_PROC, ZAPAS_MIN = 10, 2          # złączne: +10 %, co najmniej +2 szt. (gubią się przy montażu)
+
+# części z listy `zlaczne` modelu 1:1, które nie są normaliami – pozycja BOM, która je pokrywa
+POKRYCIE = {
+    "dławnica PG7 (E7)": "E8",
+    "krańcówka mechaniczna (E5)": "E5",
+    "kątownik narożny 2020 (R9)": "R9",
+    "nakrętka T M5 do V-slot": "R6",
+    "nakrętka T M3 do V-slot": "R6b",
+    "tulejka Al Ø10 × 4 (dystans wspornika)": "R10",
+    "tulejka dystansowa 6 mm (N1)": "N1",
+    "tulejka mimośrodowa 6 mm (N1)": "N1",
+}
 
 
-def wczytaj():
-    with open(ROOT / "bom.csv", encoding="utf-8") as f:
+def _csv(nazwa):
+    with open(ROOT / nazwa, encoding="utf-8") as f:
         wiersze = list(csv.DictReader(f, delimiter=";"))
+    for w in wiersze:
+        assert None not in w, f"{nazwa}: za dużo pól w wierszu {w}"      # średnik w tekście bez cudzysłowu
+    return wiersze
+
+
+def klucz_normalii(nazwa):
+    """'śruba M5×20 ISO 4762 (imbus, łeb walcowy)' -> 'śruba M5×20 ISO 4762'."""
+    return re.sub(r"\s*\(.*\)\s*$", "", nazwa).strip()
+
+
+def zlaczne_modelu(plik=MODEL_1DO1):
+    return json.loads(Path(plik).read_text(encoding="utf-8"))["zlaczne"]
+
+
+def kup_sztuk(n):
+    return max(n + ZAPAS_MIN, -(-n * (100 + ZAPAS_PROC) // 100))        # całkowite: ceil(100 × 1,1) = 111
+
+
+def pozycje_zlacznych(zlaczne=None):
+    """Wiersze BOM Z01… dla normalii z modelu 1:1 (sklep Bolt Depot, cena za sztukę albo paczka 100)."""
+    zlaczne = zlaczne_modelu() if zlaczne is None else zlaczne
+    kat = {w["klucz"]: w for w in _csv("katalog_zlacznych.csv")}
+    out, brak = [], []
+    def nat(nazwa):                              # M3 przed M10, ×8 przed ×12
+        return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", klucz_normalii(nazwa))]
+    for nazwa, n in sorted(zlaczne.items(), key=lambda kv: nat(kv[0])):
+        if nazwa in POKRYCIE:
+            continue
+        k = klucz_normalii(nazwa)
+        if k not in kat:
+            brak.append(k)
+            continue
+        c = kat[k]
+        kup = kup_sztuk(n)
+        szt, c100 = float(c["cena_szt_usd"]), float(c["cena_100_usd"])
+        paczka = kup <= 100 and c100 <= kup * szt
+        out.append({
+            "id": f"Z{len(out) + 1:02d}", "kategoria": "złączne", "pozycja": f"{k} – {c['opis_sklepu']}",
+            "potrzeba": str(n), "opakowanie_szt": "100" if paczka else "1", "opakowan": "1" if paczka else str(kup),
+            "cena_opak_usd": f"{c100 if paczka else szt:.2f}", "status_ceny": "sprawdzona", "sklep": "Bolt Depot",
+            "link": c["link"], "sprawdzono": c["sprawdzono"], "zamienniki": "dowolna nierdzewna A2 tej normy",
+            "uwagi": f"nr {c['sklep_nr']}; model 1:1: {n} szt., kupić {kup} (+{ZAPAS_PROC} %, min. +{ZAPAS_MIN})"
+                     + ("; paczka 100 tańsza niż sztuki" if paczka else ""),
+        })
+    if brak:
+        raise KeyError(f"brak ceny w katalog_zlacznych.csv dla: {', '.join(sorted(set(brak)))}")
+    return out
+
+
+def wczytaj(z_zlacznymi=True):
+    wiersze = _csv("bom.csv")
+    if z_zlacznymi:
+        wiersze += pozycje_zlacznych()
     for w in wiersze:
         w["koszt"] = float(w["cena_opak_usd"]) * int(w["opakowan"])
         assert int(w["opakowan"]) * int(w["opakowanie_szt"]) >= int(w["potrzeba"]), w["id"]
     return wiersze
+
+
+def braki_pokrycia(wiersze, zlaczne=None):
+    """Części modelu 1:1 pokryte pozycją BOM: czy pozycja istnieje i kupujemy co najmniej tyle sztuk."""
+    zlaczne = zlaczne_modelu() if zlaczne is None else zlaczne
+    po_id = {w["id"]: w for w in wiersze}
+    potrzeba = {}
+    for nazwa, n in zlaczne.items():
+        if nazwa in POKRYCIE:
+            potrzeba[POKRYCIE[nazwa]] = potrzeba.get(POKRYCIE[nazwa], 0) + n
+    braki = []
+    for i, n in sorted(potrzeba.items()):
+        w = po_id.get(i)
+        if w is None:
+            braki.append((i, n, 0))
+        elif int(w["opakowan"]) * int(w["opakowanie_szt"]) < n:
+            braki.append((i, n, int(w["opakowan"]) * int(w["opakowanie_szt"])))
+    return braki
 
 
 def sumy(wiersze):

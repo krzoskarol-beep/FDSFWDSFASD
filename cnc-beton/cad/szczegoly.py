@@ -466,10 +466,11 @@ class Detalizator:
         w = C.ustaw(C.sprzeglo(), "+Y", (xc, b.ymin, zc))
         return [Detal(c.nazwa, w, c.grupa, "al_silnik", "N7", "sprzęgło spiralne 5–8 Ø19 × 25 (wałek 12 mm, śruba 12 mm)")]
 
-    def _silnik(self, nazwa, grupa, kier, p, obrot_z=0.0, bom="N9"):
-        pok, stoj, wal, zl = C.nema17()
+    def _silnik(self, nazwa, grupa, kier, p, obrot_z=0.0, bom="N9", dl=48.0,
+                opis="17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A"):
+        pok, stoj, wal, zl = C.nema17(dl)
         ust = lambda w: C.ustaw(w, kier, p, obrot_z)  # noqa: E731
-        return [Detal(nazwa, ust(stoj), grupa, "stojan", bom, "17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A"),
+        return [Detal(nazwa, ust(stoj), grupa, "stojan", bom, opis),
                 Detal(nazwa + "_pokrywy", ust(pok), grupa, "al_silnik", bom, "pokrywy aluminiowe silnika"),
                 Detal(nazwa + "_walek", ust(wal), grupa, "stal_nierdz", bom, "wałek Ø5 × 24 z płaskiem"),
                 Detal(nazwa + "_zlacze", ust(zl), grupa, "tw_czarne", bom, "złącze JST PH 6 pin (przewód 1 m w komplecie)")]
@@ -863,7 +864,10 @@ class Detalizator:
 
     def silnik_z(self, c, b):
         tx, yc = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2
-        return self._silnik(c.nazwa, c.grupa, "-Z", (tx, yc, b.zmin), 90.0)
+        P = self.P
+        return self._silnik(c.nazwa, c.grupa, "-Z", (tx, yc, b.zmin), 90.0, bom="N9b", dl=P.SILNIK_Z_DL,
+                            opis=f"{P.SILNIK_Z} 42,3 × {P.SILNIK_Z_DL:g} z hamulcem rozwiernym 24 V "
+                                 f"{P.HAMULEC_Z_T:g} N·m (W6)")
 
     # ---------------------------------------------------------- oś Z
     def uchwyt(self, c, b):
@@ -1193,27 +1197,71 @@ def przewody_bryly(trasy):
 
 
 # ------------------------------------------------------------------ kontrola montażowa (części w spoczynku względem siebie)
-DOZWOLONE_STYKI = [("sruby_", ""), ("nakretki_", ""), ("tulejki_", ""), ("kolo", "lozysk"), ("lozysko", "wkladka"),
-                   ("silnik", "silnik"), ("sruba_", "nakretka_"), ("sruba_", "lozysko"), ("sruba_", "sprzeglo"),
-                   ("sprzeglo", "walek"), ("pret_M8", "nakretki"), ("stopka", "stopka"), ("frezarka", "tulejka"), ("frez_", "tulejka"),
-                   ("stol_Z", "stol_Z"), ("stol_Z", "silnik_Z"), ("stol_Z", "uchwyt"), ("skrzynka", "skrzynka"),
-                   ("krancowka", "krancowka"), ("sruba_X", "pierscien"),
-                   ("sonda", "sonda"), ("krociec", "oslona"), ("krociec", "frezarka"), ("uchwyt", "uchwyt"),
-                   ("stopka", "podkladka"), ("lozysko_KFL08", "lozysko_KFL08"), ("sprezyna", "nakretka"),
-                   ("sruba_", "sprezyna"), ("material", ""), ("krazek", ""), ("frezarka", "frezarka"),
-                   ("stol_Z_SFU1605_wozek", "stol_Z_SFU1605_lozyska")]
+# Jawna lista styków zamierzonych (przegląd W2): (prefiks A, prefiks B) → (maks. zagłębienie [mm], opis).
+# Zagłębienie = najmniejszy wymiar części wspólnej. Wartości > 0 to uproszczenia modeli części kupnych (bryła
+# zastępcza nachodzi na sąsiednią). "@sufiks" = ta sama część co A + sufiks (np. silnik_Y_L × silnik_Y_L_pokrywy) – zmierzone na modelu 1:1 w położeniu odniesienia i 8 skrajnych; przekroczenie
+# o > 0,01 mm = KOLIZJA. Pary spoza listy: objętość wspólna > 1 mm³ = KOLIZJA. Złączne zawsze sprawdzane.
+STYKI_1DO1 = {
+    ("frezarka_RT0701C_pokrywa", "frezarka_RT0701C"): (0.98, "pokrywa silnika frezarki na korpusie (model kupny)"),
+    ("frezarka_RT0701C", "tulejka_nakretka"): (0.0, "tulejka zaciskowa w wrzecionie"),
+    ("tulejka_nakretka", "frez_*"): (0.0, "chwyt frezu w tulejce"),
+    ("krancowka_X_wspornik", "krancowka_X"): (0.0, "mikrołącznik na wsporniku"),
+    ("krancowka_podkladka_Y_?", "krancowka_Y_?"): (0.0, "mikrołącznik na podkładce"),
+    ("lozysko_KFL08_wkladka", "lozysko_KFL08"): (0.0, "wkładka łożyska w oprawie"),
+    ("lozysko_KP08_*", "sruba_Y_?"): (0.0, "czop śruby w łożysku"),
+    ("sruba_X", "lozysko_KFL08*"): (0.0, "czop śruby w łożysku"),
+    ("sruba_X", "pierscien_ustalajacy_X"): (0.0, "pierścień na czopie"),
+    ("sruba_*", "sprzeglo_*"): (0.0, "czop w sprzęgle"),
+    ("sruba_Y_?", "nakretka_Y_*"): (0.0, "gwint Tr8 w bloku nakrętki (otwór Ø8 = śruba Ø8)"),
+    ("sruba_X", "nakretka_X"): (0.0, "jw."),
+    ("krociec_odciagu", "oslona_odciag"): (0.0, "króciec w osłonie"),
+    ("silnik_*", "@_pokrywy"): (0.0, "pokrywy na korpusie silnika (ten sam silnik)"),
+    ("silnik_*", "@_zlacze"): (0.50, "złącze silnika wpuszczone w pokrywę (model kupny)"),
+    ("silnik_*_pokrywy", "silnik_*_walek"): (0.0, "wałek w pokrywie"),
+    ("silnik_*_pokrywy", "silnik_*_zlacze"): (0.0, "złącze przy pokrywie"),
+    ("skrzynka_E-stop_tabliczka", "skrzynka_E-stop"): (1.50, "tabliczka pod grzybkiem E-stop"),
+    ("skrzynka_E-stop", "skrzynka_pokrywa"): (2.50, "korpus E-stop w otworze Ø22 pokrywy (model: pełna pokrywa)"),
+    ("skrzynka_E-stop_tabliczka", "skrzynka_pokrywa"): (0.0, "tabliczka na pokrywie"),
+    ("skrzynka_SKR_Pico_elementy", "skrzynka_SKR_Pico"): (0.0, "elementy na płytce"),
+    ("skrzynka_*", "skrzynka_korpus"): (0.0, "elementy przykręcone do korpusu/dna"),
+    ("stol_Z_SFU1605_sruba_kulowa", "stol_Z_SFU1605"): (16.0, "śruba kulowa wewnątrz korpusu stołu (model kupny "
+                                                                "bez kieszeni)"),
+    ("stol_Z_SFU1605_lozyska", "stol_Z_SFU1605*"): (2.0, "łożyska w blokach stołu (model kupny)"),
+    ("stol_Z_SFU1605_prowadnice", "stol_Z_SFU1605*"): (0.0, "prowadnice w blokach"),
+    ("stol_Z_SFU1605_wozek", "stol_Z_SFU1605"): (0.0, "wózek na prowadnicach"),
+    ("silnik_Z_walek", "stol_Z_SFU1605*"): (5.0, "wałek silnika Z w sprzęgle w bloku stołu (model kupny)"),
+    ("silnik_Z_pokrywy", "stol_Z_SFU1605"): (2.0, "kołnierz silnika Z w gnieździe bloku (model kupny)"),
+    ("stopka_*", "@_guma"): (0.0, "guma na stopce"),
+    ("podkladka_stopka_*", "stopka_*_guma"): (3.0, "guma stopki wciśnięta w podkładkę (drewno; model: bryły sztywne – "
+                                                  "jak cad/model.py STYKI podkladka × stopka)"),
+    ("podkladka_stopka_*", "stopka_*"): (0.0, "stopka na podkładce (drewno)"),
+    ("uchwyt_65", "uchwyt_65_dystans"): (0.0, "dystans uchwytu"),
+    ("uchwyt_65_dystans", "stol_Z_SFU1605_wozek"): (0.0, "dystans na wózku Z"),
+    ("frez_*", "material*"): (1.01, "frez w materiale (drewno, przejście 1 mm)"),
+    ("krazek*", "material*"): (0.0, "krążek pomiarowy na materiale (drewno)"),
+}
+ZLACZNE = ("sruby_", "nakretki_", "tulejki_")
+
+
+def styk_1do1(a, b):
+    """(maks. zagłębienie, opis) dla pary z listy STYKI_1DO1 (wzorce fnmatch na całą nazwę) albo None."""
+    from fnmatch import fnmatchcase
+    for (x, y), v in STYKI_1DO1.items():
+        for p, q in ((a, b), (b, a)):
+            if fnmatchcase(p, x) and (q == p + y[1:] if y.startswith("@") else fnmatchcase(q, y)):
+                return v
+    return None
 
 
 def _dozwolony_styk(a, b):
-    for x, y in DOZWOLONE_STYKI:
-        if (a.startswith(x) and b.startswith(y)) or (b.startswith(x) and a.startswith(y)):
-            return True
-    return False
+    """Zgodność wsteczna (eksport do Blendera): para jest na jawnej liście styków."""
+    return styk_1do1(a, b) is not None
 
 
-def kontrola_montazowa(det, tol=1.0):
-    """Przenikanie brył (> tol mm³) między częściami, które nie powinny się dotykać – także w jednym zespole.
-    Złączne sprawdzane z częściami, przez które przechodzą: wspólna objętość = śruba bez otworu albo łeb w części."""
+def kontrola_montazowa(det, tol=1.0, styki_out=None):
+    """Przenikanie brył między częściami. Złączne (śruby, nakrętki, tulejki) sprawdzane zawsze – wspólna objętość
+    > tol mm³ = śruba bez otworu albo łeb w części. Pary z STYKI_1DO1: KOLIZJA, gdy zagłębienie przekracza limit
+    o > 0,01 mm. Pozostałe pary: objętość wspólna > tol mm³ = KOLIZJA. styki_out – dict na zmierzone zagłębienia."""
     wynik = []
     bb = [(d, _bb(d.bryla)) for d in det if d.grupa != "przewody"]
     for i, (a, A) in enumerate(bb):
@@ -1221,17 +1269,21 @@ def kontrola_montazowa(det, tol=1.0):
             if A.xmax < B.xmin - 0.01 or B.xmax < A.xmin - 0.01 or A.ymax < B.ymin - 0.01 or B.ymax < A.ymin - 0.01 or \
                A.zmax < B.zmin - 0.01 or B.zmax < A.zmin - 0.01:
                 continue
-            if a.nazwa.startswith(("sruby_", "nakretki_", "tulejki_")) and b.nazwa.startswith(("sruby_", "nakretki_",
-                                                                                                "tulejki_")):
-                pass
-            elif _dozwolony_styk(a.nazwa, b.nazwa) and not (a.nazwa.startswith(("sruby_", "nakretki_", "tulejki_")) or
-                                                             b.nazwa.startswith(("sruby_", "nakretki_", "tulejki_"))):
-                continue
+            zl = a.nazwa.startswith(ZLACZNE) or b.nazwa.startswith(ZLACZNE)
+            lim = None if zl else styk_1do1(a.nazwa, b.nazwa)
             try:
-                v = a.bryla.intersect(b.bryla).val().Volume()
+                w = a.bryla.intersect(b.bryla).val()
+                v = w.Volume()
+                g = min(w.BoundingBox().xlen, w.BoundingBox().ylen, w.BoundingBox().zlen) if v > 0 else 0.0
             except Exception:
-                v = 0.0
-            if v > tol:
+                v, g = 0.0, 0.0
+            if lim is not None:
+                if styki_out is not None:
+                    k = (a.nazwa, b.nazwa)
+                    styki_out[k] = max(styki_out.get(k, 0.0), g if v > tol else 0.0)
+                if v > tol and g > lim[0] + 0.01:
+                    wynik.append((a.nazwa, b.nazwa, v))
+            elif v > tol:
                 wynik.append((a.nazwa, b.nazwa, v))
     return wynik
 
@@ -1357,9 +1409,11 @@ def raport(w: dict) -> dict:
 
 def _spakuj(plik: Path):
     """STEP 1:1 ma ~17 MB – do repozytorium idzie .step.zip (~3 MB), surowy plik jest w .gitignore."""
-    import zipfile
-    with zipfile.ZipFile(plik.with_suffix(".step.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        z.write(plik, plik.name)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("powtarzalne", Path(__file__).with_name("powtarzalne.py"))
+    pw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pw)
+    pw.zip_staly(pw.ustal_step(plik), plik.with_suffix(".step.zip"))
 
 
 def main(argv=None):

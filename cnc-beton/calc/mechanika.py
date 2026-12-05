@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import parametry as P  # noqa: E402
+import geometria as GE  # noqa: E402  (jedno źródło wymiarów: te same rozpiętości co CAD i DXF)
 
 G = 9.81
 
@@ -117,12 +118,12 @@ def sily_z_energii(glebokosc=0.5, szerokosc=6.0, posuw_mm_min=600.0, d_narz=6.0,
 # =============================================================== masy
 def masy():
     rura_kg = pole_rury(P.RURA_B, P.RURA_H, P.RURA_T) * P.BELKA_L * P.RHO_STAL
-    tor_kg = P.P2040_KG_M * P.TOR_X_L / 1000
+    tor_kg = (P.P2080_KG_M if P.TOR_X_PROFIL == "2080" else P.P2040_KG_M) * P.TOR_X_L / 1000
     plyta_y = P.PLYTA_Y[0] * P.PLYTA_Y[1] * P.GRUBOSC_PLYTY * P.RHO_AL
     plyta_x = P.PLYTA_X[0] * P.PLYTA_X[1] * P.GRUBOSC_PLYTY * P.RHO_AL
     m = {
         "rura belki": rura_kg,
-        "tor X (2040)": tor_kg,
+        f"tor X ({P.TOR_X_PROFIL})": tor_kg,
         "płyty wózków Y (2 szt.)": 2 * plyta_y,
         "płyta wózka X": plyta_x,
         "kółka, kątowniki, śruby": 0.8,
@@ -140,9 +141,16 @@ def masy():
         "płyty narożne (4 szt.)": 4 * P.PLYTA_NAROZNA[0] * P.PLYTA_NAROZNA[1] * P.GRUBOSC_PLYTY * P.RHO_AL,
         "śruby Y + silniki Y + KP08": 2 * (0.40 + 0.36 + 0.05),
         "stopki M10 (4 szt.)": 4 * 0.12,
+        **({"stopki środkowe M10 + wsporniki 2\" (2 szt.)": 2 * (0.12 + 0.06)} if P.STOPKI_SRODKOWE else {}),
         "skrzynka elektroniki": 1.4,
     }
     return m, brama, rama, brama + sum(rama.values())
+
+
+def rozpietosc_szyny_y():
+    """Rozpiętość szyny Y między podporami: osie poprzeczek, a ze stopkami środkowymi (K1) – połowa (stopka pod
+    osią szyny w Y = 0). Belka swobodnie podparta na połowie – zachowawczo (ciągła byłaby sztywniejsza)."""
+    return P.PRZESTRZEN_PODPOR_Y / 2 if P.STOPKI_SRODKOWE else P.PRZESTRZEN_PODPOR_Y
 
 
 # =============================================================== brama
@@ -169,6 +177,8 @@ def warianty_belki():
         "2080 (oszacowanie)": (P.G_AL * 2.2 * P.P2040_J, P.E_AL * 2.0 * P.P2040_I_SLABA, 2.0),
         "rura stal 1x2 14ga + 2040": (P.G_STAL * rura_J + P.G_AL * P.P2040_J,
                                        P.E_STAL * rura_I_bok + P.E_AL * P.P2040_I_SLABA, 3.0),
+        "rura stal 1x2 14ga + 2080 (baza)": (P.G_STAL * rura_J + P.G_AL * 2.2 * P.P2040_J,
+                                              P.E_STAL * rura_I_bok + P.E_AL * P.P2080_I_SLABA, 4.0),
     }
     wyniki = []
     for nazwa, (GJ, EI, _) in kandydaci.items():
@@ -189,14 +199,14 @@ def sztywnosc_z():
     L = P.BELKA_L
     rura_I_pion = i_rury(P.RURA_B, P.RURA_H, P.RURA_T)
     k_belka = 48 * (P.E_STAL * rura_I_pion + P.E_AL * P.P2040_I_MOCNA) / L**3
-    k_szyny = 2 * 48 * P.E_AL * P.P2040_I_MOCNA / P.PRZESTRZEN_PODPOR_Y**3
+    k_szyny = 2 * 48 * P.E_AL * P.P2040_I_MOCNA / rozpietosc_szyny_y()**3
     k_kolka_y = 4 * P.K_KOLKO_POM          # 4 kółka (po 2 na stronę) przenoszą Fz
     k_kolka_x = 2 * P.K_KOLKO_POM
     k_z_os = 50e3                          # stół SFU1605 + łożysko stałe (oszacowanie)
     k_uchwyt = 3000.0                      # uchwyt 65 mm + łożyska frezarki (oszacowanie)
     elementy = {
         "belka (zginanie pionowe)": k_belka,
-        f"szyny Y 2040 (2 szt., rozpiętość {P.PRZESTRZEN_PODPOR_Y:.0f})": k_szyny,
+        f"szyny Y 2040 (2 szt., rozpiętość między podporami {rozpietosc_szyny_y():.0f})": k_szyny,
         "kółka wózków Y": k_kolka_y,
         "kółka wózka X": k_kolka_x,
         "oś Z (śruba kulowa, prowadnice)": k_z_os,
@@ -212,12 +222,14 @@ def pasek_vs_sruba():
     out = []
     L_y = P.SKOK_Y + 150          # długość czynna pętli paska Y (między kołami)
     L_x = P.SKOK_X + 100
+    # śruba: najgorszy przypadek – nakrętka przy łożysku luźnym, rdzeń pracuje na całej rozpiętości podpór (CAD)
+    Ls = {"Y (2 napędy)": GE.ROZPIETOSC_SRUBY_Y, "X (1 napęd)": GE.ROZPIETOSC_SRUBY_X}
     for os_, L, n_nap in (("Y (2 napędy)", L_y, 2), ("X (1 napęd)", L_x, 1)):
         # pasek: k = EA*(1/L1 + 1/L2), minimum w środku L1=L2=L/2
         k_pasek = n_nap * P.EA_PASEK_GT2_6 * (2 / (L / 2))
         # śruba: rdzeń stalowy szeregowo z nakrętką POM i łożyskiem
         A = math.pi * P.SRUBA_D_RDZEN**2 / 4
-        k_rdzen = P.E_STAL * A / L
+        k_rdzen = P.E_STAL * A / Ls[os_]
         k_sruba = n_nap / (1 / k_rdzen + 1 / P.K_NAKRETKA_POM)
         for w in WARIANTY:
             out.append({
@@ -239,6 +251,36 @@ def luzy():
         ("pasek GT2 + koło 20T (luz zęba)", 0.05, 0.10),
         ("SFU1605 (oś Z, klasa C7)", 0.01, 0.03),
     ]
+
+
+def opadanie_z():
+    """Przegląd W6: czy oś Z (śruba kulowa SFU1605 – odwracalna) opadnie po zaniku zasilania / E-stopie.
+
+    Zwraca dict: ciężar, moment cofający (min/maks.), moment zaczepowy silnika bez prądu, masę zastępczą (masa +
+    bezwładność wirnika i śruby sprowadzona na oś), i opadanie dla trzech układów:
+      A – bez hamulca (zanik zasilania): opada, jeśli moment cofający > zaczepowy (całe 100 mm do dołu),
+      B – hamulec rozwierny zasilany z tego samego 24 V: swobodny ruch przez czas zadziałania hamulca,
+      C – cewka hamulca przez styk przekaźnika z cewką 230 V AC: hamulec zaczyna działać przed zanikiem 24 V
+          (sterownik nadal trzyma silnik) – opadanie tylko, gdy odpad + zadziałanie > podtrzymanie 24 V.
+    E-stop (bez zaniku sieci): sterowniki silników zostają zasilone i trzymają (grblHAL), hamulec dodatkowo – 0 mm.
+    Wszystko oszacowanie zachowawcze (bez tarcia prowadnic, bez momentu zaczepowego w B i C) – NIEZWERYFIKOWANE, T-Z1.
+    """
+    m_z = 1.6 + 0.6 + 0.15 + 0.6 + P.M_WOZKA_STOLU_Z          # frezarka, uchwyt+osłona, sonda, płytka, wózek stołu
+    W = m_z * G
+    p = P.SRUBA_Z_SKOK * 1e-3
+    T_cof = [W * p * eta / (2 * math.pi) for eta in P.SRUBA_Z_SPRAWNOSC_WSTECZ]
+    J_sruby = 0.5 * (7850 * math.pi * 0.008**2 * 0.15) * 0.008**2      # SFU1605 ~150 mm w stole
+    m_zast = m_z + (P.SILNIK_J_WIRNIK + J_sruby) * (2 * math.pi / p) ** 2
+    a = W / m_zast                                                   # bez tarcia i zaczepu – zachowawczo
+    A_opada = T_cof[1] > P.SILNIK_T_ZACZEP[0]
+    tB = P.T_HAMULCA_ZAL[1]
+    sB = 0.5 * a * tB**2 * 1000
+    tC = max(0.0, P.T_ODPADU_PRZEKAZNIKA_AC + P.T_HAMULCA_ZAL[1] - P.T_PODTRZYMANIA_24V)
+    sC = 0.5 * a * tC**2 * 1000
+    return {"m_z": m_z, "W": W, "T_cof": T_cof, "T_zaczep": P.SILNIK_T_ZACZEP, "m_zast": m_zast, "a": a,
+            "A_opada": A_opada, "sB": sB, "tB": tB, "sC": sC, "tC": tC,
+            "SF_hamulca": P.HAMULEC_Z_T / T_cof[1], "SF_trzym": P.SILNIK_Z_T_TRZYM / T_cof[1],
+            "hamulec_potrzebny": A_opada, "C_ok": sC <= P.OPADANIE_Z_MAX}
 
 
 def momenty_silnikow():
@@ -289,7 +331,7 @@ def przekoszenie():
     S = P.ROZSTAW_SZYN
     x_frac = 0.9       # 90 % siły na bliższy napęd
     A = math.pi * P.SRUBA_D_RDZEN**2 / 4
-    k_sruba = 1 / (1 / (P.E_STAL * A / 760) + 1 / P.K_NAKRETKA_POM)
+    k_sruba = 1 / (1 / (P.E_STAL * A / GE.ROZPIETOSC_SRUBY_Y) + 1 / P.K_NAKRETKA_POM)
     L = P.SKOK_Y + 150
     k_pasek = P.EA_PASEK_GT2_6 * (2 / (L / 2))
     wyn = {}
@@ -307,7 +349,7 @@ def przekoszenie():
 def szyny_y_i_offset_sondy():
     _, brama, _, _ = masy()
     F_pion = brama * G / 2
-    L = P.PRZESTRZEN_PODPOR_Y
+    L = rozpietosc_szyny_y()
     d_stat = ugiecie_belki_srodek(F_pion, L, P.E_AL, P.P2040_I_MOCNA)
     d_fz = ugiecie_belki_srodek(WARIANTY[1].fz / 2, L, P.E_AL, P.P2040_I_MOCNA)
     d_bok = ugiecie_belki_srodek(WARIANTY[1].fxy, L, P.E_AL, 2 * P.P2040_I_SLABA)
@@ -432,8 +474,9 @@ def raport() -> str:
         w(f"| {r['belka']} | {r['GJ']:.2e} | {r['EI']:.2e} | {f(r['d_skret'])} | {f(r['d_zgin'])} | "
           f"{f(r['d_wozki'])} | **{f(r['suma'])}** |")
     w("")
-    w(f"Wybór: **rura stalowa 1\"x2\" 14 ga (J = {dod['rura_J']:.3g} mm⁴) z przykręconym torem 2040**. "
-      "Profil otwarty 2040 skręca się kilkanaście razy łatwiej niż rura zamknięta; rura kosztuje "
+    w(f"Wybór: **rura stalowa 1\"x2\" 14 ga (J = {dod['rura_J']:.3g} mm⁴) z przykręconym torem {P.TOR_X_PROFIL}** "
+      "(od rewizji K1 tor 2080 w bazie: kółka X na ściankach 2080, większy rozstaw pionowy kółek). "
+      "Profil otwarty skręca się kilkanaście razy łatwiej niż rura zamknięta; rura kosztuje "
       "~10–25 USD i jest w sklepach budowlanych. Po tej zmianie dominuje podatność kółek POM – "
       "dlatego wózki Y mają własne płyty z rozstawem kółek 120 mm zamiast gotowych płytek ~60 mm.")
     w("")
@@ -507,10 +550,48 @@ def raport() -> str:
       f"{f(por['T_pasek_C'],3)} N·m na silnik przy dostępnych {f(por['T_dost'],3)} N·m "
       f"(zapas {f(por['SF'],1)}) – działałby, ale ugięcie paska (rozdz. 5) i tak go dyskwalifikuje.")
     w("")
-    nc = predkosc_krytyczna_sruby(P.SRUBA_D_RDZEN, 760)
-    w(f"Prędkość krytyczna śruby Y (fi rdzenia {f(P.SRUBA_D_RDZEN,1)} mm, 760 mm, podparcie–podparcie): "
-      f"**{f(nc,0)} obr/min**; przy 80 % to {f(0.8*nc*P.SRUBA_SKOK_XY,0)} mm/min. "
-      "Ustawienie `$110/$111` max 3000 mm/min (375 obr/min) jest bezpieczne.")
+    for os_, Ls in (("Y", GE.ROZPIETOSC_SRUBY_Y), ("X", GE.ROZPIETOSC_SRUBY_X)):
+        nc = predkosc_krytyczna_sruby(P.SRUBA_D_RDZEN, Ls)
+        w(f"Prędkość krytyczna śruby {os_} (fi rdzenia {f(P.SRUBA_D_RDZEN,1)} mm, {f(Ls,1)} mm między osiami "
+          f"łożysk z `geometria.py` – ta sama liczba co w CAD, podparcie–podparcie): **{f(nc,0)} obr/min**; przy 80 % "
+          f"to {f(0.8*nc*P.SRUBA_SKOK_XY,0)} mm/min.")
+    w("")
+    w("Ustawienie `$110/$111` max 3000 mm/min (375 obr/min) jest poniżej 80 % prędkości krytycznej obu śrub. "
+      "Do rewizji K1 obliczenia przyjmowały 760 mm (Y) i 720 mm (X) – CAD ma 890 i 700,65 mm; test "
+      "`tests/test_geometria.py` wykrywa przyszły rozjazd.")
+    w("")
+
+    # 6b oś Z po zaniku zasilania (W6)
+    oz = opadanie_z()
+    w("### Oś Z po E-stopie i zaniku zasilania (przegląd W6)")
+    w("")
+    w(f"Zespół Z {f(oz['m_z'],2)} kg → {f(oz['W'],1)} N w dół. Śruba kulowa SFU1605 (p = {f(P.SRUBA_Z_SKOK,0)} mm) jest "
+      f"odwracalna: moment cofający {f(oz['T_cof'][0],4)}–{f(oz['T_cof'][1],4)} N·m (sprawność wsteczna "
+      f"{f(P.SRUBA_Z_SPRAWNOSC_WSTECZ[0],2)}–{f(P.SRUBA_Z_SPRAWNOSC_WSTECZ[1],2)} [oszac.]). Silnik bez prądu trzyma tylko "
+      f"momentem zaczepowym {f(oz['T_zaczep'][0],3)}–{f(oz['T_zaczep'][1],3)} N·m [oszac., karta go nie podaje] – "
+      f"{'**nie da się wykluczyć opadania**' if oz['A_opada'] else 'zaczep wystarcza'}. Dlatego silnik Z ma hamulec "
+      f"rozwierny: **{P.SILNIK_Z}** (0,52 N·m, hamulec 24 V {f(P.HAMULEC_Z_T,2)} N·m = "
+      f"{f(oz['SF_hamulca'],0)} × moment cofający).")
+    w("")
+    w(f"Masa zastępcza (masa + wirnik i śruba sprowadzone na oś): {f(oz['m_zast'],1)} kg → przyspieszenie swobodnego "
+      f"opadania ≤ {f(oz['a'],2)} m/s² (bez tarcia i zaczepu – zachowawczo).")
+    w("")
+    w("| układ | czas ruchu bez trzymania [s] | opadanie [mm] | ≤ 0,1 mm? |")
+    w("|---|---:|---:|---|")
+    w(f"| A: bez hamulca, zanik zasilania | do końca skoku | {'do 100 (do dołu)' if oz['A_opada'] else '0'} | "
+      f"{'NIE' if oz['A_opada'] else 'TAK'} |")
+    w(f"| B: hamulec na tym samym 24 V co sterowniki | {f(oz['tB'],3)} | {f(oz['sB'],2)} | "
+      f"{'TAK' if oz['sB'] <= P.OPADANIE_Z_MAX else 'NIE'} |")
+    w(f"| **C: cewka hamulca przez styk przekaźnika z cewką 230 V AC i łańcuch E-stop (wybrane)** | {f(oz['tC'],3)} | "
+      f"{f(oz['sC'],2)} | {'TAK' if oz['C_ok'] else 'NIE – zależy od czasów, T-Z1'} |")
+    w("| E-stop bez zaniku sieci (sterowniki trzymają, hamulec dodatkowo) | 0 | 0 | TAK |")
+    w("")
+    w(f"Układ C: podtrzymanie 24 V zasilacza LRS-150-24 {f(1000*P.T_PODTRZYMANIA_24V,0)} ms przy pełnym obciążeniu "
+      "(przy postoju obciążenie jest małe – podtrzymanie dłuższe); hamulec zaczyna hamować po odpadzie przekaźnika AC "
+      f"({f(1000*P.T_ODPADU_PRZEKAZNIKA_AC,0)} ms [oszac.]) + czasie zadziałania ({f(1000*P.T_HAMULCA_ZAL[1],0)} ms "
+      "[oszac.]). Wynik zależy od czasów, których karty nie podają – **NIEZWERYFIKOWANE**; rozstrzyga test T-Z1 "
+      "(czujnik zegarowy pod uchwytem, wyciągnięcie wtyczki i E-stop w 5 wysokościach, ≤ 0,1 mm). Jeśli T-Z1 pokaże "
+      "> 0,1 mm: przeciwwaga (sprężyna gazowa ~30 N równoważąca ciężar) – wtedy przyspieszenie ≈ 0 niezależnie od czasów.")
     w("")
 
     # 7 przekoszenie
@@ -541,6 +622,8 @@ def raport() -> str:
       "stałe dla danej pozycji Y, więc mapa wysokości je mierzy i kompensuje (sonda ma DY = 0, "
       "brama jest w tym samym Y przy pomiarze i frezowaniu);")
     w(f"- zmiana od Fz = 30 N: {f(sz['d_fz'])} mm (nie jest kompensowana, wchodzi do budżetu Z);")
+    w(f"Rozpiętość szyny między podporami: {f(rozpietosc_szyny_y(),0)} mm "
+      f"({'stopki środkowe pod osią szyn – rewizja K1' if P.STOPKI_SRODKOWE else 'tylko narożniki'}).")
     w(f"- ugięcie boczne obu szyn od Fx = 30 N: {f(sz['d_bok'])} mm (oś słaba 2040) – mieści się "
       f"w tolerancji bocznej {f(P.TOL_BOK,1)} mm; to największy składnik błędu w X;")
     w(f"- przesunięcie sondy o {f(P.SONDA_DX,0)} mm w X zmienia ugięcie belki pod wózkiem X o "

@@ -122,14 +122,14 @@ def program_rowki(n=4, dl=150.0, gleb=0.5, posuw=POSUW):
     return L
 
 
-KRUSZYWO = (0.0, -60.0, 8.0, 15.0)      # x, y, promień [mm], u [J/mm³] – ziarno granitu fi 16 w 3. rowku
+KRUSZYWO = (0.0, -60.0, 8.0, 25.0)      # x, y, promień [mm], u [J/mm³] – ziarno granitu fi 16 w 3. rowku (u 25 = górna granica z docs/02)
 
 SCENARIUSZE = [
     # id, opis, materiał, usterki, okres czujnika [s], adaptacja
     ("S1", "jastrych / zaprawa u 4 – praca normalna", dict(u=4.0), {}, 0.1, True),
     ("S2", "beton u 8 – bez nadzoru (tylko zapis)", dict(u=8.0), {}, 0.1, False),
     ("S3", "beton u 8 – z nadzorem", dict(u=8.0), {}, 0.1, True),
-    ("S4", "ziarno granitu fi 16 (u 15) w 3. rowku, czujnik 10 Hz", dict(u=5.0, sek=KRUSZYWO), {}, 0.1, True),
+    ("S4", "ziarno granitu fi 16 (u 25) w 3. rowku, czujnik 10 Hz", dict(u=5.0, sek=KRUSZYWO), {}, 0.1, True),
     ("S5", "to samo ziarno, czujnik 1 Hz (gniazdko z pomiarem)", dict(u=5.0, sek=KRUSZYWO), {}, 1.0, True),
     ("S6", "frez wysunięty z tulejki / złamany od linii 10", dict(u=5.0), {"frez_zlamany_od_linii": 10}, 0.1, True),
     ("S7", "ALARM:1 po linii 9 (krańcówka / E-stop)", dict(u=5.0), {"alarm_linia": 9}, 0.1, True),

@@ -24,19 +24,19 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "calc"))
 import mechanika as M  # noqa: E402
 import parametry as P  # noqa: E402
+import geometria as GE  # noqa: E402  (jedno źródło wymiarów z CAD)
 
 OUT = ROOT / "docs" / "09_weryfikacja.md"
 G = 9.81
 
-# ------------------------------------------------------------------ geometria (cad/model.py – te same wzory)
+# ------------------------------------------------------------------ geometria – z geometria.py (to samo źródło co CAD)
 BELKA_ZC = P.RAMIE_H
-Y_TOR = -P.RURA_B / 2 - 10.0                        # oś toru X 2040 na przednim czole rury
-_PX_Y0 = Y_TOR - P.KOLO_W / 2 - P.DYSTANS_KOLA - P.GRUBOSC_PLYTY
-Y_FREZ = _PX_Y0 - 40.0 - 15.0 - 65.0 / 2            # ZSLIDE głęb. 40, dystans 15, uchwyt 65 -> −127,65
-Y_NAKR_X = P.RURA_B / 2 + 18.0                      # śruba X za rurą (SRUBA_X_DY)
-RAIL_X = P.ROZSTAW_SZYN / 2
-Z_KOLO_Y = (P.Z_SZYNA[0] - P.KOLO_OS_OD_SCIANKI, P.Z_SZYNA[1] + P.KOLO_OS_OD_SCIANKI)
-X_SRUBA_Y = RAIL_X + P.KOLO_W / 2 + P.DYSTANS_KOLA + P.GRUBOSC_PLYTY + 28.0
+Y_TOR = GE.TOR_YC                                   # oś toru X na przednim czole rury
+Y_FREZ = -GE.FREZ_Y_OD_BELKI                        # oś frezu przed osią belki (−127,65)
+Y_NAKR_X = GE.SRUBA_X_DY                            # śruba X za rurą
+RAIL_X = GE.RAIL_X
+Z_KOLO_Y = (GE.Z_KOLO_DOL, GE.Z_KOLO_GORA)
+X_SRUBA_Y = GE.SRUBA_Y_X
 X_POLE = P.POLE_X / 2
 
 # ------------------------------------------------------------------ założenia spoza parametry.py (jak w cnc-drewno)
@@ -58,9 +58,9 @@ ZAL = {
 
 @dataclass(frozen=True)
 class Konstrukcja:
-    nazwa: str = "docs/02 (rekomendacja)"
-    tor: str = "2040"
-    stopki_srodkowe: bool = False
+    nazwa: str = "baza po rewizji K1: tor X 2080 + 2 stopki środkowe (parametry.py)"
+    tor: str = P.TOR_X_PROFIL
+    stopki_srodkowe: bool = P.STOPKI_SRODKOWE
     prad_x: float = 0.60          # $140 1200 mA / 2,0 A (docs/04)
     prad_y: float = 0.175         # $141 350 mA (docs/04, po poprawce reguły poślizgu; było 470 mA)
     prad_z: float = 0.60
@@ -70,6 +70,8 @@ class Konstrukcja:
 
 
 REK = Konstrukcja()
+PRZED_K1 = Konstrukcja(nazwa="7db979a – przed rewizją K1 (tor 2040, bez stopek środkowych)", tor="2040",
+                       stopki_srodkowe=False)
 
 
 # ------------------------------------------------------------------ łańcuch
@@ -82,7 +84,8 @@ def k_silnika(prad):
 
 
 def elementy_napedu(os_, kon):
-    L = 760.0 if os_ == "Y" else 720.0       # długość śruby jak w docs/02 (Y 760)
+    # rozpiętość między osiami łożysk z geometria.py (do rewizji K1 było tu 760/720 – CAD ma 890/700,65)
+    L = GE.ROZPIETOSC_SRUBY_Y if os_ == "Y" else GE.ROZPIETOSC_SRUBY_X
     A = math.pi * P.SRUBA_D_RDZEN**2 / 4
     prad = kon.prad_y if os_ == "Y" else kon.prad_x
     return [("rdzeń śruby Tr8", P.E_STAL * A / L), ("nakrętka antyluzowa POM", P.K_NAKRETKA_POM),
@@ -135,7 +138,7 @@ def lancuch(os_, kon=REK):
     I_rp = M.i_rury(P.RURA_B, P.RURA_H, P.RURA_T)
     I_rb = M.i_rury(P.RURA_H, P.RURA_B, P.RURA_T)
     J_tor = (2.2 if kon.tor == "2080" else 1.0) * P.P2040_J
-    I_tor_bok = 3.4e4 if kon.tor == "2080" else P.P2040_I_SLABA
+    I_tor_bok = P.P2080_I_SLABA if kon.tor == "2080" else P.P2040_I_SLABA
     I_tor_pion = (5.0 if kon.tor == "2080" else 1.0) * P.P2040_I_MOCNA
     GJ = P.G_STAL * M.j_rury_cienkosciennej(P.RURA_B, P.RURA_H, P.RURA_T) + P.G_AL * J_tor
     n_st = 6 if kon.stopki_srodkowe else 4
@@ -376,13 +379,16 @@ def podmien(zm):
         ZAL.update(stare_z)
 
 
-def monte_carlo(n=3000, seed=1, kon=REK):
+def monte_carlo(n=3000, seed=1, kon=REK, f_max=None):
+    """f_max – posuw ograniczony tak, by siła nie przekroczyła f_max [N] (sterowanie posuwem wg F_dop nominalnej)."""
     rng = np.random.default_rng(seed)
     m = M.masy()[3] + P.BALAST_KG
     wyn = {k: [] for k in ("dX", "dY", "dZ", "luzX", "luzY", "F", "slizg", "ok_xy", "ok_z")}
     for _ in range(n):
         zm = {k: float(np.exp(rng.uniform(np.log(a), np.log(b)))) for k, (a, b) in NIEPEWNE.items()}
         F = float(np.exp(rng.uniform(*np.log(SILA_ZAKRES))))
+        if f_max is not None:
+            F = min(F, f_max)
         Fz = F * rng.uniform(*FZ_DO_FXY)
         mi = rng.uniform(*MI_ZAKRES)
         w = replace(M.WARIANTY[1], fxy=F, fz=Fz)
@@ -404,15 +410,24 @@ def monte_carlo(n=3000, seed=1, kon=REK):
 
 # ------------------------------------------------------------------ 6. ulepszenia
 ULEPSZENIA = [
-    ("przed", replace(REK, nazwa="docs/02 przed poprawką prądu Y (470 mA)", prad_y=0.235), "0", "—"),
-    ("—", replace(REK, nazwa="docs/02 + U4: prąd Y 350 mA (wprowadzone)"), "0", "T-B1"),
-    ("U1", replace(REK, nazwa="tor X 2080 (jak cnc-drewno)", tor="2080"), "~+41 (z BOM drewna)", "T-M1"),
-    ("U2", replace(REK, nazwa="2 stopki środkowe pod szynami Y (jak cnc-drewno)", stopki_srodkowe=True),
-     "~+12 (szac.)", "T-M2"),
-    ("U3", replace(REK, nazwa="podkładka falista przy KP08 (napięcie łożyska)", luz_kp08=(0.0, 0.005)), "~5 (szac.)",
-     "T-M3"),
-    ("U1+U2", replace(REK, nazwa="tor 2080 + stopki środkowe", tor="2080", stopki_srodkowe=True), "~+53", "T-M1, T-M2"),
+    ("przed", replace(PRZED_K1, nazwa="7db979a przed poprawką prądu Y (470 mA)", prad_y=0.235), "—", "—"),
+    ("przed K1", PRZED_K1, "—", "—"),
+    ("U1", replace(PRZED_K1, nazwa="tylko tor X 2080", tor="2080"), "w BOM (R1b)", "T-M1"),
+    ("U2", replace(PRZED_K1, nazwa="tylko 2 stopki środkowe", stopki_srodkowe=True), "w BOM (R5, R4b)", "T-M2"),
+    ("**baza**", REK, "w BOM", "T-M1, T-M2"),
+    ("U3", replace(REK, nazwa="baza + podkładka falista przy KP08 (napięcie łożyska)", luz_kp08=(0.0, 0.005)),
+     "NIE WYCENIONE", "T-M3"),
 ]
+
+
+def sila_typowa(u=8.0):
+    """Fxy przejazdu z docs/02 rozdz. 1 przy energii skrawania u [J/mm³] (środek zakresu 2–25: 8)."""
+    return M.sily_z_energii(u_J_mm3=(u,))[0]["Fxy"]
+
+
+def posuw_dopuszczalny(kon=REK, u=8.0):
+    """Posuw [mm/min], przy którym Fxy = F_dop (siła ∝ objętość skrawana ∝ posuw przy stałej głębokości)."""
+    return 600.0 * ocena(kon)["f_dop"] / sila_typowa(u)
 
 
 # ------------------------------------------------------------------ raport
@@ -454,15 +469,17 @@ def raport():
     a(f"Siła dopuszczalna w XY (ugięcie + ½ luzu ≤ {f(P.TOL_BOK, 2)} mm): **{f(o['f_dop'], 1)} N** – zapas "
       f"{100 * o['zapas']:+.0f} % względem B.\n")
     a("**Czego brakowało w docs/02:**\n")
-    a("- **Y: przechył wózka X na torze 2040** (rzędy kółek tylko 61,2 mm) – największy składnik Y, w docs/02 rozdz. 3")
-    a("  nie występuje (liczona jest belka i wózki Y). To ten sam człon, który w wersji do drewna przesądził o torze 2080.")
+    a("- **Y: przechył wózka X na torze** (przed K1: tor 2040, rzędy kółek tylko 61,2 mm) – był największym składnikiem Y,")
+    a("  w docs/02 rozdz. 3 nie występuje (liczona jest belka i wózki Y). Od rewizji K1 baza ma tor 2080 (rzędy 101,2 mm).")
     a("- **Z: przechył wózka X i skręcanie belki od Fz·e** (narzędzie 128 mm przed belką) – docs/02 rozdz. 4 liczy Fz")
     a("  tak, jakby działała w osi belki. Skutek: grawer płytszy niż w docs/02; korekta głębokości po T-G2 (docs/06)")
     a("  kompensuje część stałą, zmiana Fz wzdłuż litery zostaje.")
     a("- **X: obrót wózka X wokół pionu i pochylenie** (Fx 158 mm przed nakrętką X) oraz **ścinanie gumy stopek**.")
     a(f"- **Napęd: łożysko KP08 i silnik** – docs/02 rozdz. 5 liczy tylko rdzeń i nakrętkę. Silnik Y przy {f(100 * REK.prad_y, 1)} %"
       f" prądu (wymóg poślizgu, docs/04) ma {f(k_silnika(REK.prad_y), 0)} N/mm – mniej niż rdzeń śruby.")
-    a("- Opis w docs/02 rozdz. 4 „szyny Y … rozpiętość 820” – liczba w kodzie to 910 (PRZESTRZEN_PODPOR_Y); tylko opis.\n")
+    a(f"- Szyny Y: rozpiętość między podporami {f(M.rozpietosc_szyny_y(), 0)} mm (stopki środkowe – rewizja K1); śruby: "
+      f"{f(GE.ROZPIETOSC_SRUBY_Y, 0)} mm (Y) i {f(GE.ROZPIETOSC_SRUBY_X, 1)} mm (X) między osiami łożysk z `geometria.py` "
+      "(do K1 obliczenia miały 760 i 720 mm).\n")
 
     # 2. bryły
     a("## 2. Druga metoda: bryły sztywne 3D\n")
@@ -476,8 +493,10 @@ def raport():
             r = por[x][os_]
             a(f"| {os_} | {opis} | {f(r['wzory'], 0)} | {f(r['bryly'], 0)} | {f(r['d_lancuch'])} | {f(r['d_bryly'])} |")
     a("")
-    a("Model brył potwierdza łańcuch w X i Y (różnice z rozkładu sił między kółkami); w Z łańcuch jest ostrożniejszy")
-    a("(kółka promieniowo liczone jak w docs/02 – bez napięcia wstępnego).\n")
+    roz = max(1 - por[x][o]["d_bryly"] / por[x][o]["d_lancuch"] for x in por for o in "XYZ")
+    a(f"Model brył daje we wszystkich osiach ugięcie nie większe niż łańcuch (najwyżej o {f(100 * roz, 0)} % mniej –")
+    a("rozkład sił między kółkami, przy torze 2080 rzędy kółek są dalej od siebie). Łańcuch szeregowy jest więc")
+    a("ostrożniejszy i to on wyznacza F_dop; kółka promieniowo jak w docs/02 – bez napięcia wstępnego.\n")
 
     # 3. MES
     a("## 3. MES belki i szyny zamiast wzorów\n")
@@ -502,8 +521,9 @@ def raport():
     a(f"  trzymającego = {f(100 * ps['prad_stat'], 1)} % → **350 mA** (w dół) → utknięcie statyczne {f(ps['F_stat_nowy'], 0)} N."
       f" Zapas momentu na B: {f(zapas_b_przy_pradzie(REK.prad_y), 2)} (było {f(zapas_b_przy_pradzie(0.235), 2)});"
       " wariant C w osi Y silnik zatrzyma – C tylko z nadzorem siły.")
-    nc = M.predkosc_krytyczna_sruby(P.SRUBA_D_RDZEN, 760)
-    a(f"- Prędkość krytyczna śruby Y: {f(nc, 0)} obr/min (docs/02) – sprawdzone drugim wzorem, zgodne; 3000 mm/min bezpieczne.\n")
+    nc = M.predkosc_krytyczna_sruby(P.SRUBA_D_RDZEN, GE.ROZPIETOSC_SRUBY_Y)
+    a(f"- Prędkość krytyczna śruby Y ({f(GE.ROZPIETOSC_SRUBY_Y, 0)} mm): {f(nc, 0)} obr/min; 3000 mm/min = 375 obr/min "
+      f"= {100 * 375 / nc:.0f} % prędkości krytycznej – bezpieczne.\n")
 
     # 5. MC
     mc = monte_carlo()
@@ -529,6 +549,10 @@ def raport():
     a(f"| siła > ½ siły poślizgu ramy (zapas < 2) | **{100 * mc['slizg'].mean():.0f} %** |")
     mask = mc["F"] <= 30.0
     a(f"| XY w tolerancji, gdy Fxy ≤ 30 N (B i lżej) | {100 * mc['ok_xy'][mask].mean():.0f} % |")
+    fd = ocena(REK)["f_dop"]
+    mcf = monte_carlo(kon=REK, f_max=fd)
+    a(f"| XY w tolerancji przy posuwie ograniczonym do Fxy ≤ F_dop nominalnej ({f(fd, 1)} N) – sztywności nadal "
+      f"losowe | **{100 * mcf['ok_xy'].mean():.0f} %** |")
     a("")
 
     # 6. ulepszenia
@@ -542,21 +566,31 @@ def raport():
           f"{100 * o['zapas']:+.0f} % | {100 * m['ok_xy'].mean():.0f} % | {100 * m['ok_z'].mean():.0f} % | {koszt} | {test} |")
     a("| U5 | nadzór mocy frezarki: posuw ograniczony tak, by Fxy ≤ F_dop i ≤ ½ poślizgu (docs/10) | | | | | | | ~15–30 (szac.) | T-N1, T-N2 |")
     a("")
-    a("U4 (prąd Y 350 mA) jest już wprowadzone do docs/02 i docs/04 – kosztuje trochę sztywności napędu Y (silnik")
+    a("U4 (prąd Y 350 mA) jest wprowadzone do docs/02 i docs/04 – kosztuje trochę sztywności napędu Y (silnik")
     a("przy mniejszym prądzie jest miększy), stąd różnica między dwoma pierwszymi wierszami.\n")
-    a("Rekomendacja: **U1 + U2** – te same zmiany co w wersji do drewna; X wraca do tolerancji z zapasem, Z do")
-    a("TOL_GLEBOKOSC z zapasem. U3 tylko gdy T-M3 pokaże luz > 0,08 mm. U5 – jedyna ochrona przed twardym kruszywem")
-    a("(siła rośnie lokalnie 2–3×), której konstrukcja nie da.\n")
+    ob = ocena(REK)
+    Ft = sila_typowa()
+    a(f"**Od rewizji K1 baza = U1 + U2** (CAD, DXF, BOM, model 1:1). F_dop bazy **{f(ob['f_dop'], 1)} N** wobec siły "
+      f"przejazdu z docs/02 przy typowym u = 8 J/mm³: **{f(Ft, 1)} N** – baza mieści się w tolerancji przy typowym "
+      f"betonie {'z zapasem ' + f(100 * (ob['f_dop'] / Ft - 1), 0) + ' %' if ob['f_dop'] >= Ft else '**tylko po obniżeniu posuwu**'}. "
+      f"Dlatego posuw ustawia się tak, by Fxy ≤ F_dop: przy u = 8 J/mm³ i głębokości przejazdu 0,5 mm posuw "
+      f"≤ **{f(posuw_dopuszczalny(), 0)} mm/min** (docs/02 zakłada 600). Twarde kruszywo (u do 25 J/mm³) – posuw ≤ "
+      f"{f(posuw_dopuszczalny(u=25.0), 0)} mm/min albo płytsze przejazdy. U3 tylko gdy T-M3 pokaże luz > 0,08 mm. "
+      "U5 (nadzór mocy frezarki, docs/10) – jedyna ochrona przed lokalnym wzrostem siły 2–3×, której konstrukcja nie da. "
+      "Wszystko to obliczenia – **NIEZWERYFIKOWANE** pomiarem (T-M1, T-M2, T-F1).\n")
 
-    o, u12 = ocena(REK), ocena(ULEPSZENIA[-1][1])
+    o, u12 = ocena(PRZED_K1), ocena(REK)
     a("## 7. Wniosek\n")
     a("| co | wynik | rozstrzyga |")
     a("|---|---|---|")
-    a(f"| XY w B (pełny łańcuch) | X {f(o['dx'])} + ½ luzu {f(o['luz_x'][1] / 2)} mm → "
+    a(f"| XY w B przed K1 (7db979a) | X {f(o['dx'])} + ½ luzu {f(o['luz_x'][1] / 2)} mm → "
       f"{'mieści się' if o['xy_ok'] else '**nie mieści się**'} w {f(P.TOL_BOK, 2)}; F_dop {f(o['f_dop'], 1)} N "
       f"({100 * o['zapas']:+.0f} % vs B). docs/02 pomijało największe składniki | T-M1, T-M2 |")
-    a(f"| XY po U1 + U2 | F_dop {f(u12['f_dop'], 1)} N ({100 * u12['zapas']:+.0f} %) | T-M1, T-M2 |")
-    a(f"| Z w B | {f(o['dz'])} mm zamiast {f(d2['Z'])} mm z docs/02 – płytszy grawer; część stała korygowana po T-G2, "
+    a(f"| XY w B – baza po K1 (tor 2080 + stopki) | X {f(u12['dx'])} + ½ luzu {f(u12['luz_x'][1] / 2)} mm → "
+      f"{'mieści się' if u12['xy_ok'] else '**nie mieści się**'}; F_dop {f(u12['f_dop'], 1)} N "
+      f"({100 * u12['zapas']:+.0f} % vs B); typowe u = 8 J/mm³ → {f(sila_typowa(), 1)} N: posuw ≤ "
+      f"{f(posuw_dopuszczalny(), 0)} mm/min | T-M1, T-M2, T-F1 |")
+    a(f"| Z w B (baza) | {f(u12['dz'])} mm zamiast {f(d2['Z'])} mm z docs/02 – płytszy grawer; część stała korygowana po T-G2, "
       "zmiana Fz wzdłuż litery wchodzi w TOL_GLEBOKOSC_PP | T-G2 |")
     a("| belka, szyny (wzory) | MES zgodny | — |")
     a("| reguła prądu Y | silnik statycznie silniejszy niż poślizg – **poprawione (350 mA)** | T-B1 |")

@@ -6,10 +6,11 @@ albo w Blenderze:  blender -b -P cad/blender/kolizje.py -- cad/out/blender ...
 
 W każdej klatce:
 1. położenie każdej części = siatka z eksportu + przesunięcie wynikające z kinematyki (X, Y, Z),
-2. pary części (bez par stykających się z założenia – reguły z cad/model.py) z nakładającymi się
+2. pary części (bez par nieruchomych ramy – te sprawdza B-rep cad/model.py) z nakładającymi się
    prostopadłościanami otaczającymi -> drzewa BVH (mathutils.bvhtree) -> przecięcie trójkątów,
 3. przecięcie -> objętość wspólna liczona modyfikatorem Boolean EXACT (Intersect) Blendera;
-   > 1 mm³ = KOLIZJA, mniej = styk,
+   > 1 mm³ = KOLIZJA, mniej = styk; pary z jawnej listy styków (manifest "styki": para + maks. zagłębienie) –
+   KOLIZJA, gdy zagłębienie (najmniejszy wymiar części wspólnej) przekracza limit o > TOL_GLEB (siatka),
 4. brak przecięcia, ale gabaryty się nakładają -> test „część w części” (parzystość przecięć promienia),
 5. brak kolizji -> najmniejszy prześwit (wierzchołki jednej siatki do powierzchni drugiej, oba kierunki),
 6. posadzka: nic poza frezem i sondą poniżej Z = 0.
@@ -44,6 +45,7 @@ POSADZKA_TOL = 1e-3  # mm
 # luz kółek V, ugięcie pod siłą skrawania < 0,5 mm – docs/09): poniżej 1 mm błąd, 1–2 mm sprawdzić szczelinomierzem
 PRZESWIT_MIN = 1.0
 PRZESWIT_UWAGA = 2.0
+TOL_GLEB = 0.1       # mm – dokładność zagłębienia liczonego na siatkach (cięciwa 0,05 mm z obu stron)
 
 
 # ------------------------------------------------------------------ dane
@@ -154,7 +156,7 @@ _obj_cache = {}
 
 
 def objetosc_wspolna(oa, pa, ob, pb):
-    """Objętość części wspólnej – modyfikator Boolean EXACT (Intersect) Blendera."""
+    """(objętość części wspólnej, zagłębienie = najmniejszy wymiar jej prostopadłościanu) – Boolean EXACT."""
     klucz = (oa.id, ob.id, tuple(np.round(pb - pa, 6)))
     if klucz in _obj_cache:
         return _obj_cache[klucz]
@@ -173,23 +175,29 @@ def objetosc_wspolna(oa, pa, ob, pb):
     bm = bmesh.new()
     bm.from_mesh(ev.to_mesh())
     v = abs(bm.calc_volume()) if bm.faces else 0.0
+    g = 0.0
+    if bm.verts and v > 0:
+        xyz = np.array([tuple(x.co) for x in bm.verts])
+        g = float(np.min(xyz.max(axis=0) - xyz.min(axis=0)))
     bm.free()
     ev.to_mesh_clear()
     for x in tmp:
         me = x.data
         bpy.data.objects.remove(x)
         bpy.data.meshes.remove(me)
-    _obj_cache[klucz] = v
-    return v
+    _obj_cache[klucz] = (v, g)
+    return v, g
 
 
 def _wolne(nazwa, prefiksy):
     return nazwa.startswith(tuple(prefiksy))
 
 
-def sprawdz_klatke(k, ob_wid, pomijane, wolno_pod, rel_cache, tylko_ruchome=False):
-    """Zwraca (kolizje [(a, b, rodzaj, wartość)], prześwity {(a, b): (d, punkt, ruchoma)})."""
-    kol, prz = [], {}
+def sprawdz_klatke(k, ob_wid, pomijane, wolno_pod, rel_cache, tylko_ruchome=False, styki=None):
+    """Zwraca (kolizje [(a, b, rodzaj, wartość)], prześwity {(a, b): (d, punkt, ruchoma)},
+    styki zamierzone {(a, b): zagłębienie})."""
+    kol, prz, sty = [], {}, {}
+    styki = styki or {}
     P = {o.id: o.przes(k) for o in ob_wid}
     BB = {o.id: o.bb + np.tile(P[o.id], 2) for o in ob_wid}
     for o in ob_wid:
@@ -204,7 +212,22 @@ def sprawdz_klatke(k, ob_wid, pomijane, wolno_pod, rel_cache, tylko_ruchome=Fals
             A, B = BB[a.id], BB[b.id]
             if np.any(A[:3] > B[3:] + MARGINES) or np.any(B[:3] > A[3:] + MARGINES):
                 continue
+            lim = styki.get(frozenset((a.nazwa, b.nazwa)))
             klucz = (a.id, b.id, tuple(np.round(P[b.id] - P[a.id], 6)))
+            if lim is not None:
+                if klucz not in rel_cache:
+                    g = 0.0
+                    if not (np.any(A[:3] > B[3:]) or np.any(B[:3] > A[3:])) and \
+                            bvh(a, P[a.id]).overlap(bvh(b, P[b.id])):
+                        v, g = objetosc_wspolna(a, P[a.id], b, P[b.id])
+                        g = g if v > TOL_OBJ else 0.0
+                    rel_cache[klucz] = ("styk zamierzony", g)
+                g = rel_cache[klucz][1]
+                if g > lim + TOL_GLEB:
+                    kol.append((a.nazwa, b.nazwa, f"zagłębienie ponad styk (limit {lim:g} mm)", g))
+                else:
+                    sty[(a.nazwa, b.nazwa)] = g
+                continue
             if klucz in rel_cache:            # ta sama względna pozycja już sprawdzona
                 wyn = rel_cache[klucz]
             else:
@@ -213,7 +236,7 @@ def sprawdz_klatke(k, ob_wid, pomijane, wolno_pod, rel_cache, tylko_ruchome=Fals
                 if nakladaja:
                     ta, tb = bvh(a, P[a.id]), bvh(b, P[b.id])
                     if ta.overlap(tb):
-                        v = objetosc_wspolna(a, P[a.id], b, P[b.id])
+                        v, _ = objetosc_wspolna(a, P[a.id], b, P[b.id])
                         wyn = ("przenikanie", v) if v > TOL_OBJ else ("styk", v)
                     elif wewnatrz(a.v[0] + P[a.id], tb, B) or wewnatrz(b.v[0] + P[b.id], ta, A):
                         wyn = ("część w części", math.nan)
@@ -232,7 +255,7 @@ def sprawdz_klatke(k, ob_wid, pomijane, wolno_pod, rel_cache, tylko_ruchome=Fals
                 prz[(a.nazwa, b.nazwa)] = (wyn[1], wyn[2], a.ruchoma_wzgledem(b))
             elif wyn[0] == "styk":
                 prz[(a.nazwa, b.nazwa)] = (0.0, wyn[3], a.ruchoma_wzgledem(b))
-    return kol, prz
+    return kol, prz, sty
 
 
 # ------------------------------------------------------------------ scena Blendera
@@ -337,16 +360,19 @@ def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
     kol_norm = [(i, c) for i in normalne for c in wyniki[i][0]]
     kontrola_ok = all(wyniki[i][0] for i in kontrolne) and bool(kontrolne)
     naj, styki = podsumuj(klatki, wyniki)
-    za_male = {p: v for p, v in naj.items() if v[0] < PRZESWIT_MIN}
-    uwaga = {p: v for p, v in naj.items() if PRZESWIT_MIN <= v[0] < PRZESWIT_UWAGA}
+    luzy = {frozenset((x, y)): d for x, y, d in man.get("luzy", [])}
+    za_male = {p: v for p, v in naj.items() if v[0] < luzy.get(frozenset(p), PRZESWIT_MIN) - 0.05}
+    uwaga = {p: v for p, v in naj.items() if PRZESWIT_MIN <= v[0] < PRZESWIT_UWAGA and frozenset(p) not in luzy}
     ok = not kol_norm and kontrola_ok and not za_male
     a(f"# Test kolizji w Blenderze – {man['projekt']} (generowane: `make {'blender-1do1' if '1:1' in man['projekt'] else 'blender'}`)\n")
     model = ("Model 1:1 z `cad/szczegoly.py` (śruby, nakrętki, podkładki, krańcówki, skrzynka elektroniki; bez "
              "przewodów – giętkie)" if "1:1" in man["projekt"] else "Model z `cad/model.py` (uproszczony – jak STEP)")
     a(f"Blender {bpy.app.version_string} (moduł bpy, bez okna). {model}, "
       f"tessellacja {_f(man['tol_cieciwy'], 2)} mm. Kinematyka każdej części wyznaczona z modelu "
-      "(`cad/blender/eksport.py`), nie wpisana ręcznie. Pary stykające się z założenia (kółko–szyna, nakrętka–śruba "
-      "itp.) pominięte – te same reguły co `cad/model.py`. **To symulacja na modelu, nie pomiar na maszynie.**\n")
+      "(`cad/blender/eksport.py`), nie wpisana ręcznie. Styki zamierzone (kółko–szyna, nakrętka–śruba itp.) **nie są "
+      "pomijane**: każda para ma jawny limit zagłębienia (`cad/model.py` STYKI, `cad/szczegoly.py` STYKI_1DO1), "
+      f"przekroczenie o > {_f(TOL_GLEB, 1)} mm = KOLIZJA. Pominięte tylko pary nieruchome ramy (sprawdza je B-rep w "
+      "`cad/model.py`). **To symulacja na modelu, nie pomiar na maszynie.**\n")
     wynik = "OK – brak kolizji" if ok else ("KOLIZJA" if kol_norm else
                                              ("ZA MAŁY PRZEŚWIT" if za_male else "BŁĄD DETEKTORA"))
     a(f"**Wynik: {wynik}** w {len(normalne)} położeniach trajektorii; "
@@ -387,6 +413,21 @@ def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
             a(f"| {i + 1} | {_f(k['tx'])}, {_f(k['ty'])}, {_f(k['tz'])} | {ca} | {cb} | {rodzaj} | "
               f"{_f(w) if math.isfinite(w) else '–'} |")
         a("")
+    sty_max = {}
+    for i in normalne:
+        for para, g in wyniki[i][2].items():
+            sty_max[para] = max(sty_max.get(para, 0.0), g)
+    lim = {frozenset((x, y)): g for x, y, g in man.get("styki", [])}
+    if sty_max:
+        a("## Styki zamierzone – największe zagłębienie w całym ruchu\n")
+        a("| część | część | zagłębienie [mm] | limit [mm] |")
+        a("|---|---|---:|---:|")
+        for para, g in sorted(sty_max.items(), key=lambda x: (-x[1], x[0]))[:40]:
+            a(f"| {para[0]} | {para[1]} | {_f(g)} | {_f(lim.get(frozenset(para), math.nan))} |")
+        a("")
+    if luzy:
+        a("Prześwity dopuszczone poniżej " + _f(PRZESWIT_MIN, 0) + " mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną "
+          "granicą): " + ", ".join(f"{' × '.join(sorted(p))} ≥ {_f(d)} mm" for p, d in luzy.items()) + ".\n")
     a("## Kontrola detektora (kolizja oczekiwana)\n")
     a("| klatka | położenie | wykryte |")
     a("|---:|---|---|")
@@ -592,11 +633,12 @@ def main(argv=None):
         print("UWAGA: siatki niezamknięte (Boolean może być niedokładny):", sorted(set(otwarte)))
     scena(man, obiekty, klatki)
     pomijane = {frozenset(p) for p in man["pomijane"]}
+    styki = {frozenset(p[:2]): float(p[2]) for p in man.get("styki", [])}
     wyniki, rel_cache = [], {}
     for n, k in enumerate(klatki):
         wid = [o for o in obiekty if o.widoczny(k)]
         wyniki.append(sprawdz_klatke(k, wid, pomijane, man["pod_posadzka_wolno"], rel_cache,
-                                     man.get("tylko_ruchome", False)))
+                                     man.get("tylko_ruchome", False), styki))
         if n % 200 == 0:
             print(f"  klatka {n + 1}/{len(klatki)}  {time.time() - t0:.0f} s", flush=True)
     rap = a.raport or a.katalog.parent / "kolizje_blender.md"

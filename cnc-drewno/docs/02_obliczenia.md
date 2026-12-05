@@ -21,7 +21,7 @@ Dalej wymiarujemy na **B (14,1 N)**; C to sprawdzenie, co się dzieje przy błę
 |---|---:|
 | (brama) rura belki 1×2" 14 ga | 1,62 |
 | (brama) tor X 2080 (620 mm) | 1,19 |
-| (brama) płyty wózków Y (2) | 0,77 |
+| (brama) płyty wózków Y (2) | 0,75 |
 | (brama) płyta wózka X | 0,39 |
 | (brama) kółka, kątowniki, śruby, pręty M8 | 1,30 |
 | (brama) stół Z SFU1605 | 1,70 |
@@ -30,7 +30,7 @@ Dalej wymiarujemy na **B (14,1 N)**; C to sprawdzenie, co się dzieje przy błę
 | (brama) obejma + osłona ze szczotką | 0,60 |
 | (brama) sonda wychylna (opcja) | 0,15 |
 | (brama) silnik X + śruba X + nakrętki Y | 0,81 |
-| **brama razem** | **10,49** |
+| **brama razem** | **10,47** |
 | (rama) szyny Y 2040 (2) | 1,84 |
 | (rama) poprzeczki 2040 (2) | 1,32 |
 | (rama) płyty narożne (4) | 0,39 |
@@ -166,19 +166,19 @@ Masa maszyny 18,0 kg, bez balastu. Pod 6 stopkami podkładki gumowe/silikonowe �
 
 | μ | wariant | siła tarcia [N] | Fxy [N] | zapas SF |
 |---:|---|---:|---:|---:|
-| 0,3 | A napis | 52,6 | 2,2 | 23,7 |
+| 0,3 | A napis | 52,5 | 2,2 | 23,7 |
 | 0,3 | B płytkie frezowanie | 50,8 | 14,1 | 3,6 |
-| 0,3 | C przeciążenie | 44,5 | 56,3 | 0,8 |
-| 0,5 | A napis | 87,7 | 2,2 | 39,6 |
-| 0,5 | B płytkie frezowanie | 84,7 | 14,1 | 6,0 |
-| 0,5 | C przeciążenie | 74,1 | 56,3 | 1,3 |
-| 0,8 | A napis | 140,2 | 2,2 | 63,3 |
-| 0,8 | B płytkie frezowanie | 135,5 | 14,1 | 9,6 |
-| 0,8 | C przeciążenie | 118,6 | 56,3 | 2,1 |
+| 0,3 | C przeciążenie | 44,4 | 56,3 | 0,8 |
+| 0,5 | A napis | 87,6 | 2,2 | 39,5 |
+| 0,5 | B płytkie frezowanie | 84,6 | 14,1 | 6,0 |
+| 0,5 | C przeciążenie | 74,0 | 56,3 | 1,3 |
+| 0,8 | A napis | 140,1 | 2,2 | 63,2 |
+| 0,8 | B płytkie frezowanie | 135,3 | 14,1 | 9,6 |
+| 0,8 | C przeciążenie | 118,5 | 56,3 | 2,1 |
 
 Silniki mogą przesunąć ramę przy kolizji (frez w zacisk): przy pełnym prądzie oś Y pcha 330 N, a rama zsuwa się przy 53 N (μ = 0,3). Dwa tryby:
 
-- **bez zacisków (gotowy blat)**: prąd Y = 13 % (0,26 A) – oś utknie przy 42 N, zanim rama się zsunie. Zapas siły na pracę: A 4,1, B 1,9, C 0,7. Sztywność napędu Y spada do 728 N/mm (z 834) – uwzględnione niżej. Dozwolone A i B; C kończy się utknięciem osi, nie przesunięciem ramy;
+- **bez zacisków (gotowy blat)**: prąd Y = 13 % (0,26 A) – oś utknie przy 42 N, zanim rama się zsunie. Zapas siły na pracę: A 4,1, B 1,9, C 0,7. Sztywność napędu Y spada do 727 N/mm (z 834) – uwzględnione niżej. Dozwolone A i B; C kończy się utknięciem osi, nie przesunięciem ramy;
   ugięcie Y na końcu frezu w B przy ograniczonym prądzie: 0,118 mm (pełny prąd 0,116 mm);
   oś X (jeden silnik) – ten sam limit siły: prąd X = 26 %. Przy tak małym prądzie krzywa momentu nie jest liniowa – siłę utknięcia trzeba zmierzyć wagą hakową (**[ZMIERZYĆ T-1]**) i dopiero wtedy ustawić prąd;
 - **z zaciskami (płyta ofiarna / duża płyta)**: 2 ściski stolarskie z miękkimi nakładkami przez poprzeczki do krawędzi płyty – pełny prąd, wszystkie warianty.

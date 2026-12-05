@@ -198,7 +198,7 @@ def wozek_x(tx, ty, tz, sonda_rozlozona=False):
     c.append(Czesc("stol_Z_SFU1605", box(tx - ZSLIDE[0] / 2, tx + ZSLIDE[0] / 2, by + ZSLIDE_Y[0], by + ZSLIDE_Y[1],
                                          zs0, zs0 + ZSLIDE[2]), "lightgray", "kupne"))
     c.append(Czesc("silnik_Z", box(tx - 21, tx + 21, by + ZSLIDE_Y[0], by + ZSLIDE_Y[1] , zs0 + ZSLIDE[2],
-                                   zs0 + ZSLIDE[2] + 48), "dimgray", "kupne"))
+                                   zs0 + ZSLIDE[2] + P.SILNIK_Z_DL), "dimgray", "kupne"))
     # frezarka zawieszona na wózku stołu Z
     z_korpus0 = tz + WYSIEG_FREZU + Z_NAKRETKA
     c.append(Czesc("frezarka_RT0701C", cyl_z(z_korpus0, z_korpus0 + 200, tx, ty, UCHWYT_D / 2), "teal", "z"))
@@ -433,6 +433,16 @@ def eksport_step(sciezka, czesci):
     for c in czesci:
         assy.add(c.bryla, name=c.nazwa, color=cq.Color(*KOLORY[c.kolor]))
     assy.save(str(sciezka), exportType="STEP")
+    _powtarzalne().ustal_step(sciezka)
+
+
+def _powtarzalne():
+    """cad/powtarzalne.py ładowany po ścieżce – model importują też cnc-drewno i Blender z innym sys.path."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("powtarzalne", Path(__file__).with_name("powtarzalne.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
 
 
 def main():

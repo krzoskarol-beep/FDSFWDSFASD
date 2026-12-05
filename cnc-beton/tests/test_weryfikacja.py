@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "calc"))
 import mechanika as M  # noqa: E402
 import parametry as P  # noqa: E402
 import weryfikacja as W  # noqa: E402
+import geometria as G  # noqa: E402
 
 B = M.WARIANTY[1]
 
@@ -26,24 +27,24 @@ def test_lancuch_zawiera_skladniki_docs02_i_jest_podatniejszy():
 
 
 def test_przechyl_wozka_x_jak_wzor_recznie():
-    s = 40.0 + 2 * P.KOLO_OS_OD_SCIANKI
-    k = dict(W.lancuch("Y"))
-    nazwa = next(n for n in k if n.startswith("wózek X – przechył"))
-    assert k[nazwa] == pytest.approx(s**2 * W.ZAL["K_KOLKO_OSIOWO"] / P.RAMIE_H**2)
-    assert k[nazwa] == pytest.approx(173, rel=0.02)
+    for kon, wys, oczek in ((W.PRZED_K1, 40.0, 173), (W.REK, 80.0, 473)):      # tor 2040 / 2080 (K1)
+        s = wys + 2 * P.KOLO_OS_OD_SCIANKI
+        k = dict(W.lancuch("Y", kon))
+        nazwa = next(n for n in k if n.startswith("wózek X – przechył"))
+        assert k[nazwa] == pytest.approx(s**2 * W.ZAL["K_KOLKO_OSIOWO"] / P.RAMIE_H**2)
+        assert k[nazwa] == pytest.approx(oczek, rel=0.02)
 
 
 def test_sztywnosc_silnika_z_pradem():
     assert W.k_silnika(1.0) == pytest.approx(2 * W.k_silnika(0.5))
-    assert W.k_silnika(W.REK.prad_y) < P.E_STAL * math.pi * P.SRUBA_D_RDZEN**2 / 4 / 760 * 2
+    assert W.k_silnika(W.REK.prad_y) < P.E_STAL * math.pi * P.SRUBA_D_RDZEN**2 / 4 / G.ROZPIETOSC_SRUBY_Y * 2
 
 
 @pytest.mark.parametrize("x", [0.0, W.X_POLE])
 def test_bryly_sztywne_zgodne_z_lancuchem_x_y(x):
     por = W.porownanie(x)
-    for os_ in "XY":
-        assert por[os_]["d_bryly"] == pytest.approx(por[os_]["d_lancuch"], rel=0.15)
-    assert por["Z"]["d_bryly"] <= por["Z"]["d_lancuch"]       # łańcuch w Z ostrożniejszy
+    for os_ in "XYZ":                                          # łańcuch szeregowy ostrożniejszy, ale blisko
+        assert 0.8 * por[os_]["d_lancuch"] <= por[os_]["d_bryly"] <= por[os_]["d_lancuch"]
 
 
 def test_bryly_symetria_macierzy_i_dodatnia_podatnosc():
@@ -75,12 +76,15 @@ def test_u_dla_B_i_reguly_pradu():
 
 def test_ocena_rekomendacji_i_ulepszen():
     o = W.ocena(W.REK)
-    assert not o["xy_ok"] and o["z_ok"]                  # B w X nie mieści się z ½ luzu – patrz docs/09
-    assert o["f_dop"] == pytest.approx(28.0, abs=0.5)
-    u12 = W.ocena(replace(W.REK, tor="2080", stopki_srodkowe=True))
-    assert u12["xy_ok"] and u12["f_dop"] > 1.4 * o["f_dop"]
-    assert W.ocena(replace(W.REK, tor="2080"))["dz"] < o["dz"]
-    assert W.ocena(replace(W.REK, stopki_srodkowe=True))["dx"] < o["dx"]
+    o = W.ocena(W.REK)                                   # baza po K1: tor 2080 + stopki środkowe
+    p = W.ocena(W.PRZED_K1)                              # stan z przeglądu: tor 2040, bez stopek
+    assert o["xy_ok"] and o["z_ok"] and not p["xy_ok"]
+    assert p["f_dop"] == pytest.approx(28.0, abs=0.5) and o["f_dop"] == pytest.approx(42.4, abs=0.5)
+    assert o["f_dop"] > 1.4 * p["f_dop"]
+    assert W.ocena(replace(W.PRZED_K1, tor="2080"))["dz"] < p["dz"]
+    assert W.ocena(replace(W.PRZED_K1, stopki_srodkowe=True))["dx"] < p["dx"]
+    # K1 zamyka typowy beton tylko z ograniczeniem posuwu (U5) – jawnie, nie ukryte
+    assert o["f_dop"] < W.sila_typowa() and W.posuw_dopuszczalny() < 600
 
 
 def test_monte_carlo_powtarzalny_i_spojny():

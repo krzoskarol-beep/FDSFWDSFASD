@@ -40,8 +40,9 @@ def test_krzywa_momentu_silnika_maleje():
 def test_wybrana_belka_najsztywniejsza_i_ponizej_0_1mm():
     wyn, _ = M.warianty_belki()
     sumy = {w["belka"]: w["suma"] for w in wyn}
-    wybrana = sumy["rura stal 1x2 14ga + 2040"]
+    wybrana = sumy["rura stal 1x2 14ga + 2080 (baza)"]           # K1: tor 2080 w bazie
     assert wybrana == min(sumy.values()) and wybrana < 0.1
+    assert sumy["rura stal 1x2 14ga + 2040"] > wybrana
     assert sumy["2040 sama"] > 0.5            # sam profil nie spełnia budżetu
 
 

@@ -1023,8 +1023,8 @@
    "zespol": "napędy",
    "material": "blachy elektrotechniczne lakierowane (stojan NEMA 17)",
    "mat": "stojan",
-   "bom": "N9",
-   "opis": "17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A",
+   "bom": "N9b",
+   "opis": "17HS19-2004D-B070 42,3 × 79 z hamulcem rozwiernym 24 V 0.7 N·m (W6)",
    "sztuki": {}
   },
   {
@@ -1032,7 +1032,7 @@
    "zespol": "napędy",
    "material": "aluminium – pokrywy silnika",
    "mat": "al_silnik",
-   "bom": "N9",
+   "bom": "N9b",
    "opis": "pokrywy aluminiowe silnika",
    "sztuki": {}
   },
@@ -1041,7 +1041,7 @@
    "zespol": "napędy",
    "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
    "mat": "stal_nierdz",
-   "bom": "N9",
+   "bom": "N9b",
    "opis": "wałek Ø5 × 24 z płaskiem",
    "sztuki": {}
   },
@@ -1050,7 +1050,7 @@
    "zespol": "napędy",
    "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
    "mat": "tw_czarne",
-   "bom": "N9",
+   "bom": "N9b",
    "opis": "złącze JST PH 6 pin (przewód 1 m w komplecie)",
    "sztuki": {}
   },
@@ -2232,9 +2232,9 @@
    "do": "SKR Pico – sterownik Z",
    "bom": "E6",
    "trasa": "pętla wózka X, pętla bramy, dławnica",
-   "dl_mod_m": 1.552647289835965,
-   "dl_max_m": 1.9901396294676204,
-   "dl_ciecia_m": 2.59
+   "dl_mod_m": 1.5808478747458932,
+   "dl_max_m": 2.01319289275161,
+   "dl_ciecia_m": 2.62
   },
   {
    "nazwa": "przewod_krancowka_Z",
@@ -2244,9 +2244,9 @@
    "do": "SKR Pico Z-STOP",
    "bom": "E6",
    "trasa": "pętla wózka X, pętla bramy, dławnica",
-   "dl_mod_m": 1.6355759948664021,
-   "dl_max_m": 2.074515583275972,
-   "dl_ciecia_m": 2.69
+   "dl_mod_m": 1.6950284456696447,
+   "dl_max_m": 2.1287174812955114,
+   "dl_ciecia_m": 2.75
   },
   {
    "nazwa": "przewod_sonda",
@@ -2256,9 +2256,9 @@
    "do": "SKR Pico probe GPIO22 + S_stow w łańcuchu 24 V",
    "bom": "E6",
    "trasa": "pętla wózka X, pętla bramy, dławnica (3 żyły: trzpień NC + S_dep, S_stow)",
-   "dl_mod_m": 1.8339994850725836,
-   "dl_max_m": 2.2942187289531435,
-   "dl_ciecia_m": 2.94
+   "dl_mod_m": 1.8861304422375313,
+   "dl_max_m": 2.3430408623614563,
+   "dl_ciecia_m": 2.99
   },
   {
    "nazwa": "przewod_frezarka",
@@ -2268,9 +2268,9 @@
    "do": "IoT Relay – gniazdo normally OFF",
    "bom": "W1",
    "trasa": "osobna pętla nad sygnałowymi (230/120 V, nie w jednej osłonie z E6)",
-   "dl_mod_m": 1.5506743058488004,
-   "dl_max_m": 1.9896520548418175,
-   "dl_ciecia_m": 2.59
+   "dl_mod_m": 1.5956335278709053,
+   "dl_max_m": 2.033049231347206,
+   "dl_ciecia_m": 2.64
   },
   {
    "nazwa": "przewod_24V_przekaznik",
@@ -2297,7 +2297,7 @@
    "dl_ciecia_m": 0.49
   }
  ],
- "e6_potrzeba_m": 18.32,
+ "e6_potrzeba_m": 18.46,
  "e6_w_bom_m": 30.48,
  "kolizje_montazowe": [],
  "polozenia_skrajne": 8,

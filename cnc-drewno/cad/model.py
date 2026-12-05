@@ -170,6 +170,7 @@ def eksport(sciezka, czesci, nazwa):
     for c in czesci:
         assy.add(c.bryla, name=c.nazwa, color=cq.Color(*kol[c.kolor]))
     assy.save(str(sciezka), exportType="STEP")
+    MB._powtarzalne().ustal_step(sciezka)
 
 
 def main():

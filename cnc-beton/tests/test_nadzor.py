@@ -11,7 +11,10 @@ from nadzor.wirtualny import CzujnikMocy, Material
 
 def test_ustawienia_z_obliczen_betonu():
     u = ustawienia()
-    assert u.f_dop == pytest.approx(28.0, abs=0.5) and u.f_stop == pytest.approx(2 * u.f_dop)
+    import weryfikacja as W
+    assert u.f_dop == pytest.approx(min(W.ocena(W.REK)["f_dop"], W.poslizg()["F_slizg"] / 2))
+    assert u.f_dop == pytest.approx(42.4, abs=0.5)                       # baza z torem 2080 i stopkami (K1)
+    assert u.f_stop == pytest.approx(min(2 * u.f_dop, 0.8 * W.poslizg()["F_slizg"]))
     assert (u.d_narz, u.obroty, u.k_szczyt, u.u_min) == (6.0, 25000.0, 1.0, 2.0)
 
 
@@ -91,13 +94,13 @@ def test_s1_bez_ingerencji(sc):
 def test_s2_s3_nadzor_trzyma_sile(sc):
     bez, z = sc["S2"]["pods"], sc["S3"]["pods"]
     assert bez["sila_maks_N"] > 40 and bez["czas_ponad_F_dop_s"] > 30
-    assert z["czas_ponad_F_dop_s"] < 3 and 50 <= z["nadpisanie_mediana_proc"] <= 70
+    assert z["czas_ponad_F_dop_s"] < 1 and 50 <= z["nadpisanie_mediana_proc"] < 100
     assert z["u_mediana_J_mm3"] == pytest.approx(8.0, abs=0.1)
-    assert any("350 mm/min" in x for x in sc["S3"]["propozycje"])
+    assert any(x.startswith("CAM: posuw") for x in sc["S3"]["propozycje"])
 
 
 def test_s4_ziarno_10hz_wstrzymuje_1hz_nie_widzi(sc):
-    assert sc["S4"]["pods"]["koniec"] == "wstrzymane" and sc["S4"]["pods"]["sila_maks_N"] > 56
+    assert sc["S4"]["pods"]["koniec"] == "wstrzymane" and sc["S4"]["pods"]["sila_maks_N"] > ustawienia().f_stop
     assert sc["S5"]["pods"]["koniec"] == "zakonczone" and sc["S5"]["pods"]["sila_maks_N"] < 30
 
 

@@ -480,26 +480,32 @@ SKALA_MM = 100.0          # linia kontrolna skali w szablonie 1:1 (test: tests/t
 _PDF_STRONA_CALE = (8.27, 11.0)
 
 
+def strona_szablonu(c: Czesc):
+    """Jedna strona szablonu 1:1: oś [0, 0, 1, 1] na całej stronie, 1 jednostka danych = 1 mm (test skali)."""
+    W, H = _PDF_STRONA_CALE          # cale – mieści A4 i Letter
+    fig = plt.figure(figsize=(W, H))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W * 25.4); ax.set_ylim(0, H * 25.4); ax.axis("off")
+    ox, oy = 20, 40
+    ax.add_patch(plt.Rectangle((ox, oy), c.w, c.h, fill=False, lw=0.6))
+    for o in c.otwory:
+        _otwor_mpl(ax, o, ox, oy, lw=0.4, ls="--" if o.trasuj else "-")
+        ax.plot([ox + o.x - o.d / 2 - 3, ox + o.x + o.d / 2 + 3], [oy + o.y] * 2, lw=0.3, color="k")
+        ax.plot([ox + o.x] * 2, [oy + o.y - o.d / 2 - 3, oy + o.y + o.d / 2 + 3], lw=0.3, color="k")
+    ax.plot([ox, ox + SKALA_MM], [20, 20], lw=1, color="k", gid="skala_100mm")
+    for t in range(0, int(SKALA_MM) + 1, 10):
+        ax.plot([ox + t] * 2, [20, 23 if t % 50 else 26], lw=0.6, color="k")
+    ax.text(ox, 12, "kontrola skali: ta linia ma mieć 100,0 mm", fontsize=7)
+    ax.text(ox, oy + c.h + 8, f"{c.nazwa} 1:1  {_liczba(c.w)}x{_liczba(c.h)} mm  szt. {c.szt}  "
+            "(przerywane = trasuj z części)", fontsize=8)
+    return fig, ax
+
+
 def szablony_pdf(czesci, sciezka: Path):
     """Szablony 1:1 (A4/Letter, drukować 100 %, sprawdzić linijką skali 100 mm)."""
     with PdfPages(sciezka, metadata=_PDF_META) as pdf:
         for c in czesci:
-            W, H = _PDF_STRONA_CALE          # cale – mieści A4 i Letter
-            fig = plt.figure(figsize=(W, H))
-            ax = fig.add_axes([0, 0, 1, 1])
-            ax.set_xlim(0, W * 25.4); ax.set_ylim(0, H * 25.4); ax.axis("off")
-            ox, oy = 20, 40
-            ax.add_patch(plt.Rectangle((ox, oy), c.w, c.h, fill=False, lw=0.6))
-            for o in c.otwory:
-                _otwor_mpl(ax, o, ox, oy, lw=0.4, ls="--" if o.trasuj else "-")
-                ax.plot([ox + o.x - o.d / 2 - 3, ox + o.x + o.d / 2 + 3], [oy + o.y] * 2, lw=0.3, color="k")
-                ax.plot([ox + o.x] * 2, [oy + o.y - o.d / 2 - 3, oy + o.y + o.d / 2 + 3], lw=0.3, color="k")
-            ax.plot([ox, ox + SKALA_MM], [20, 20], lw=1, color="k", gid="skala_100mm")
-            for t in range(0, int(SKALA_MM) + 1, 10):
-                ax.plot([ox + t] * 2, [20, 23 if t % 50 else 26], lw=0.6, color="k")
-            ax.text(ox, 12, "kontrola skali: ta linia ma mieć 100,0 mm", fontsize=7)
-            ax.text(ox, oy + c.h + 8, f"{c.nazwa} 1:1  {_liczba(c.w)}x{_liczba(c.h)} mm  szt. {c.szt}  "
-                    "(przerywane = trasuj z części)", fontsize=8)
+            fig, _ = strona_szablonu(c)
             pdf.savefig(fig)
             plt.close(fig)
 

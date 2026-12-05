@@ -30,6 +30,10 @@ ZACHOWANE = [
     "RURA_H", "RURA_T", "SRUBA_SKOK_XY", "SRUBA_D_RDZEN", "SRUBA_SPRAWNOSC", "SRUBA_Z_SKOK",
     "SRUBA_Z_SPRAWNOSC", "SILNIK_T_TRZYM", "SILNIK_I_NOM", "SILNIK_J_WIRNIK", "K_KOLKO_POM",
     "K_NAKRETKA_POM", "EA_PASEK_GT2_6",
+    # oś Z po zaniku zasilania (przegląd W6) – ten sam stół SFU1605, ten sam silnik z hamulcem
+    "SILNIK_Z", "SILNIK_Z_DL", "HAMULEC_Z_T", "SILNIK_Z_T_TRZYM", "SRUBA_Z_SPRAWNOSC_WSTECZ", "SILNIK_T_ZACZEP",
+    "M_WOZKA_STOLU_Z", "T_HAMULCA_ZAL", "T_PODTRZYMANIA_24V", "T_ODPADU_PRZEKAZNIKA_AC",
+    "OPADANIE_Z_MAX",
 ]
 for _n in ZACHOWANE:
     globals()[_n] = getattr(B, _n)
