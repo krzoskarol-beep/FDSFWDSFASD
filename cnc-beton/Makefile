@@ -23,6 +23,7 @@ bom:
 
 symulacja:
 	$(PY) scripts/sim_raport.py
+	$(PY) scripts/symulacja_cyklu.py --md docs/18_symulacja_cyklu.md > /dev/null
 
 testy:
 	$(PY) -m pytest -q tests

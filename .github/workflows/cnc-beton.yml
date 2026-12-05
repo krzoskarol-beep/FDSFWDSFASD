@@ -45,6 +45,7 @@ jobs:
         run: >-
           git diff --stat --exit-code --
           docs/02_obliczenia.md docs/09_weryfikacja.md docs/11_nadzor_symulacja.md bom/BOM.md docs/07_symulacja.md
+          docs/18_symulacja_cyklu.md
 
   cad:
     name: Model 3D (CadQuery) – STEP, DXF, kolizje

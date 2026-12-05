@@ -94,6 +94,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `docs/15` | mocowanie bez wiercenia, warunki nie-startu, pomiar przyczepności |
 | `docs/16` | automatyczne zero frezu diamentowego |
 | `docs/17` | serwis, czyszczenie, części zużywalne |
+| `docs/18` | symulacja działania programów w pełnym cyklu (skan → czujnik → wejścia → grawer → nadzór → awarie) – `python scripts/symulacja_cyklu.py` |
 | `LICENSE` | licencja projektu i licencje źródeł (grblHAL GPL v3) |
 
 ## Uruchomienie
