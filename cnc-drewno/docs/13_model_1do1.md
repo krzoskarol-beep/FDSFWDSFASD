@@ -1,0 +1,397 @@
+# Model 1:1 – wersja drewno (generowane: `make szczegoly`)
+
+Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunków płaskich (`cad/plaskie.py`): każda płyta ma otwory z rysunku DXF, każde połączenie ma śrubę o długości z typoszeregu ISO (dobraną do grubości pakietu i długości gwintu), podkładki i nakrętki, części kupne mają wymiary z ofert. Skrzynka elektroniki i przewody z trasami. **To model i symulacja – nie pomiar na maszynie.** Wymiary części kupnych do sprawdzenia suwmiarką po dostawie (docs/07 drewno, docs/06 beton).
+
+## Wynik
+
+- detale: **211** (+ 12 przewodów), drobne złączne i kupne: **316 szt.**
+- kolizje montażowe (objętość wspólna > 1 mm³, także każda śruba): **0** w położeniu odniesienia (0.0, -78.0, 25.0) i **0** w 8 położeniach skrajnych (narożniki okna × Z dół / Z bazowania)
+- krańcówki: **4/4** – w położeniu bazowania nic nie dotyka rolki, po nadjeździe 3 mm rolka styka się z celem
+- przewód E6: potrzeba **18,46 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
+- test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 518 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 8. – [raport](../cad/out/kolizje_blender_1do1.md)
+
+Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blender_1do1/model_1do1.blend` (Blender: kolekcje wg zespołów, materiały PBR, w każdym obiekcie właściwości `bom`, `opis`, `material`, `zespol`, `sztuki`), `cad/out/model_1do1.json` (pełne zestawienie).
+
+## Widoki
+
+**całość – rama, brama, wózek X, oś Z, skrzynka elektroniki i przewody**
+
+![calosc](img/model_1do1_calosc.jpg)
+
+**narożnik przedni: silnik Y, sprzęgło, KP08, uchwyt N8 pod płytą, stopka M10**
+
+![naroznik_y](img/model_1do1_naroznik_y.jpg)
+
+**wózek Y: płyta, kółka V z tulejkami mimośrodowymi, nakrętka Y na kątowniku, krańcówka Y**
+
+![wozek_y](img/model_1do1_wozek_y.jpg)
+
+**wózek X: jarzmo (płytki + kątowniki k1/k2), nakrętka X na kątowniku, kółka X, krańcówka X**
+
+![wozek_x](img/model_1do1_wozek_x.jpg)
+
+**oś Z: stół SFU1605, silnik Z, uchwyt frezarki, krańcówka Z i zderzak, osłona i króciec odciągu**
+
+![os_z](img/model_1do1_os_z.jpg)
+
+**jednostka centralna: puszka ABS, SKR Pico, zasilacz LRS-150-24, IoT Relay, listwa, E-stop, dławnice**
+
+![elektronika](img/model_1do1_elektronika.jpg)
+
+**okablowanie: trasy przewodów silników, krańcówek, sondy i frezarki**
+
+![okablowanie](img/model_1do1_okablowanie.jpg)
+
+## Ustalenia z modelu 1:1 (obliczone na modelu)
+
+| co | ustalenie |
+|---|---|
+| Śruba Y | 930 mm (nie 940): 12 mm w sprzęgle 5–8, 3 mm za tylnym KP08; sprzęgło 8,5 mm od czoła silnika. |
+| Śruba X | 685 mm (nie 720): KFL08 na lewej płycie, sprzęgło X wewnątrz prawej płyty. |
+| Kątowniki nakrętek | nakrętka Y i X na kątownikach z R4 (rysunki katownik_nakretki_Y/X); kołnierz nakrętki X na zewnętrznej (+X) stronie półki F przyciętej do 24 mm; 4 × M3 na PCD 16. |
+| Płyta narożna | 100 × 57,5 mm (było 75): wewnętrzna krawędź w licu poprzeczki. Przy Y max dolne koło Y wjeżdżało 2,8 mm w płytę – reguła „koło–płyta” była dozwolona dla płyty wózka i maskowała płytę narożną (teraz „koło–płyta_wozka”). Wykryte kontrolą 1:1 w położeniach skrajnych. |
+| Krańcówki | Y: na zewn. ścianie płyty wózka Y, tył-dół, na podkładce 6,35 mm (ścinek R3), rolka na ucho tylnego KP08. X: na wsporniku z pasa R4 przy prawej płycie, rolka na półkę F kątownika nakrętki X. Z: na górnym bloku stołu Z, zderzak na wózku Z, zadziała przy Z = Z_BAZA. |
+| Śruby stołu Z | M5 ISO 10642 (łeb stożkowy) wpuszczone od strony toru X – łeb walcowy był 0,75 mm od toru 2080 (test ruchu 1:1, drewno); otwory trasowane z części i fazowane 90° do Ø11,6. |
+| Kółka dolne Y | śruby z łbem grzybkowym ISO 7380 (łeb walcowy wchodził pod krańcówkę). |
+| Króciec odciągu | z kolankiem – prosty przecinał pierścień obejmy (1,6 mm). |
+| Przewód E6 | trasy z modelu w 8 położeniach skrajnych (+15 % i 0,3 m na zakończenia) – patrz tabela przewodów; jedna szpula 50 ft (15,24 m) nie wystarcza. |
+| Nakrętka antyluzowa | korpus Ø13 wg ofert; gwinty M3 na PCD 16 zostawiają ~0 mm ścianki do otworu Ø13,5 – zmierzyć nakrętkę po dostawie, potem trasować otwory (największe ryzyko geometrii). |
+| Wspornik stopki środkowej | 4 mm dystanse Al Ø10 między wspornikiem a szyną (końcówka śruby kółka dolnego trafiała we wspornik); śruba wspornika o grubość dystansu dłuższa. Pion wspornika do Z 70 (było 73): płyta wózka X przechodziła 0,5 mm od jego krawędzi (test ruchu 1:1). |
+
+- **uchwyt silnika Y**: podstawa uchwytu N8 musi leżeć POD płytą narożną (oś silnika 15 mm nad płytą = wysokość osi KP08; zwykły uchwyt na płycie dałby oś ~25 mm wyżej) i być skrócona do 22 mm – inaczej trafia w dolną nakrętkę stopki M10
+
+## Jednostka centralna (elektronika)
+
+Puszka ABS przy narożniku przednim prawym; w środku SKR Pico (grblHAL), zasilacz LRS-150-24 (przez bezpiecznik, gniazdo z RCD), listwa zaciskowa łańcucha E-stop, przekaźnik IoT Relay (frezarka – gniazdo normally OFF), grzybek E-stop na pokrywie, dławnice PG7 w ściance. Krańcówki NC do GND (przerwa w przewodzie = alarm), E-stop rozłącza 24 V przekaźnika frezarki i wejście E-stop sterownika (beton: docs/05, drewno: docs/09).
+
+| element | materiał | BOM | opis |
+|---|---|---|---|
+| skrzynka_korpus | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E7 | puszka ABS 250 × 180 × 110 |
+| skrzynka_pokrywa | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E7 | pokrywa z otworem Ø22,5 na E-stop |
+| skrzynka_zasilacz_LRS-150-24 | stal ocynkowana (obudowa zasilacza LRS-150-24) | E2 | Mean Well LRS-150-24 (159 × 97 × 30), 24 V 6,5 A |
+| skrzynka_SKR_Pico | laminat FR4, maska czarna (SKR Pico) | E1 | BTT SKR Pico 85 × 56 (grblHAL), 4 × TMC2209 |
+| skrzynka_SKR_Pico_elementy | aluminium – pokrywy silnika | E1 | radiatory sterowników, tuleje |
+| skrzynka_listwa_zaciskowa | tworzywo białe (listwa zaciskowa) | E7 | złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik) |
+| skrzynka_bezpiecznik | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | gniazdo bezpiecznika 5×20 (T 2 A) na przewodzie sieciowym zasilacza |
+| skrzynka_E-stop | tworzywo czerwone (grzybek E-stop) | E4 | wyłącznik awaryjny grzybkowy NC, 2 styki NC (styk 1 → GPIO29, styk 2 → łańcuch zasilania frezarki) |
+| skrzynka_E-stop_tabliczka | tworzywo żółte (tabliczka E-stop) | E4 | tabliczka E-stop |
+| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | 8 × dławnica PG7 |
+| przekaznik_IoT | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E3 | IoT Power Relay (~140 × 75 × 55, wymiar przybliżony): wejście 3–48 V DC, gniazda: normally OFF – frezarka, always ON – odkurzacz |
+
+## Okablowanie
+
+Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia = ×1,15 + 0,3 m.
+
+| przewód | od | do | BOM | trasa | z modelu [m] | do cięcia [m] |
+|---|---|---|---|---|---:|---:|
+| przewod_silnik_Y_L | silnik Y L | SKR Pico – sterownik Y | E6 | po posadzce przed ramą (osłona przejazdowa / taśma), dławnica | 1,01 | 1,47 |
+| przewod_silnik_Y_R | silnik Y R | SKR Pico – sterownik E (Y2) | E6 | po posadzce przed ramą (osłona przejazdowa / taśma), dławnica | 0,17 | 0,50 |
+| przewod_krancowka_Y_L | krańcówka Y L | SKR Pico Y-STOP | E6 | pod rurą belki (opaski), pętla bramy, dławnica | 2,18 | 2,81 |
+| przewod_krancowka_Y_R | krańcówka Y R | SKR Pico E0-STOP (Y2) | E6 | pętla bramy, dławnica | 1,31 | 1,80 |
+| przewod_silnik_X | silnik X | SKR Pico – sterownik X | E6 | pętla bramy, dławnica | 1,24 | 1,73 |
+| przewod_krancowka_X | krańcówka X | SKR Pico X-STOP | E6 | przez krawędź płyty R, pętla bramy | 1,30 | 1,79 |
+| przewod_silnik_Z | silnik Z | SKR Pico – sterownik Z | E6 | pętla wózka X, pętla bramy, dławnica | 2,01 | 2,62 |
+| przewod_krancowka_Z | krancowka Z | SKR Pico Z-STOP | E6 | pętla wózka X, pętla bramy, dławnica | 2,13 | 2,75 |
+| przewod_sonda | sonda | SKR Pico probe GPIO22 + S_stow w łańcuchu 24 V | E6 | pętla wózka X, pętla bramy, dławnica (3 żyły: trzpień NC + S_dep, S_stow) | 2,34 | 2,99 |
+| przewod_frezarka | frezarka (przewód fabryczny 2,5 m) | IoT Relay – gniazdo normally OFF | W1 | osobna pętla nad sygnałowymi (230/120 V, nie w jednej osłonie z E6) | 2,03 | 2,64 |
+| przewod_24V_przekaznik | listwa: łańcuch E-stop → S_stow | IoT Relay wejście „+/−” (− do FAN1/GPIO17) | E7 | w skrzynce i po posadzce | 0,26 | 0,60 |
+| przewod_siec_zasilacz | zasilacz LRS-150-24 (przez bezpiecznik) | gniazdo sieciowe (z RCD) | E7 | osobna dławnica w ściance +X | 0,17 | 0,49 |
+
+## Krańcówki (test na modelu)
+
+| krańcówka | oś | styk w bazie | styk po nadjeździe 3 mm | wynik |
+|---|---|---|---|---|
+| krancowka_X | X | – | nakretka_X | OK |
+| krancowka_Y_L | Y | – | zderzak_krancowki_Y_-1 | OK |
+| krancowka_Y_R | Y | – | zderzak_krancowki_Y_+1 | OK |
+| krancowka_Z | Z | – | stol_Z_SFU1605_wozek | OK |
+
+## Złączne i drobne kupne (z modelu – każda sztuka ma bryłę)
+
+| pozycja | szt. |
+|---|---:|
+| dławnica PG7 (E7) | 8 |
+| krańcówka mechaniczna (E5) | 4 |
+| kątownik narożny 2020 (R9) | 8 |
+| nakrętka M10 ISO 4032 | 10 |
+| nakrętka M3 samokontrująca ISO 7040 | 2 |
+| nakrętka M4 samokontrująca ISO 7040 | 8 |
+| nakrętka M5 samokontrująca ISO 7040 | 41 |
+| nakrętka M8 ISO 4032 | 4 |
+| nakrętka T M3 do V-slot | 4 |
+| nakrętka T M5 do V-slot | 24 |
+| podkładka M10 ISO 7089 | 4 |
+| podkładka M3 ISO 7089 | 2 |
+| podkładka M4 ISO 7089 | 8 |
+| podkładka M5 ISO 7089 | 62 |
+| podkładka M8 ISO 7089 | 4 |
+| tulejka Al Ø10 × 4 (dystans wspornika) | 4 |
+| tulejka dystansowa 6 mm (N1) | 6 |
+| tulejka mimośrodowa 6 mm (N1) | 6 |
+| śruba M3×10 ISO 10642 (imbus, łeb stożkowy) | 4 |
+| śruba M3×12 ISO 4762 (imbus, łeb walcowy) | 2 |
+| śruba M3×12 ISO 7380 (imbus, łeb grzybkowy) | 4 |
+| śruba M3×16 ISO 4762 (imbus, łeb walcowy) | 6 |
+| śruba M3×6 ISO 4762 (imbus, łeb walcowy) | 8 |
+| śruba M3×8 ISO 4762 (imbus, łeb walcowy) | 2 |
+| śruba M4×16 ISO 10642 (imbus, łeb stożkowy) | 2 |
+| śruba M4×16 ISO 7380 (imbus, łeb grzybkowy) | 6 |
+| śruba M5×12 ISO 10642 (imbus, łeb stożkowy) | 4 |
+| śruba M5×12 ISO 7380 (imbus, łeb grzybkowy) | 8 |
+| śruba M5×16 ISO 7380 (imbus, łeb grzybkowy) | 4 |
+| śruba M5×20 ISO 10642 (imbus, łeb stożkowy) | 8 |
+| śruba M5×20 ISO 4762 (imbus, łeb walcowy) | 12 |
+| śruba M5×20 ISO 7380 (imbus, łeb grzybkowy) | 2 |
+| śruba M5×25 ISO 4762 (imbus, łeb walcowy) | 2 |
+| śruba M5×30 ISO 4762 (imbus, łeb walcowy) | 12 |
+| śruba M5×30 ISO 7380 (imbus, łeb grzybkowy) | 4 |
+| śruba M5×35 ISO 4762 (imbus, łeb walcowy) | 1 |
+| śruba M5×8 ISO 7380 (imbus, łeb grzybkowy) | 16 |
+
+## Części i materiały
+
+### rama (56)
+
+| detal | materiał | BOM | opis |
+|---|---|---|---|
+| poprzeczka_P | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 680 mm, oś X |
+| szyna_Y_L | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 950 mm, oś Y |
+| poprzeczka_T | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 680 mm, oś X |
+| szyna_Y_R | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 950 mm, oś Y |
+| plyta_narozna_-1-1 | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF) |
+| katowniki_narozne_-1-1 | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 (2 na złącze) |
+| stopka_-1-1_guma | guma (podstawy stopek, podkładki) | R5 | podstawa gumowa stopki |
+| stopka_-1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R5 | stopka poziomująca M10, talerz Ø36 z przegubem, guma Ø40 (R5) |
+| plyta_narozna_-1+1 | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF) |
+| katowniki_narozne_-1+1 | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 (2 na złącze) |
+| stopka_-1+1_guma | guma (podstawy stopek, podkładki) | R5 | podstawa gumowa stopki |
+| stopka_-1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R5 | stopka poziomująca M10, talerz Ø36 z przegubem, guma Ø40 (R5) |
+| plyta_narozna_+1-1 | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF) |
+| katowniki_narozne_+1-1 | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 (2 na złącze) |
+| stopka_+1-1_guma | guma (podstawy stopek, podkładki) | R5 | podstawa gumowa stopki |
+| stopka_+1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R5 | stopka poziomująca M10, talerz Ø36 z przegubem, guma Ø40 (R5) |
+| plyta_narozna_+1+1 | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF) |
+| katowniki_narozne_+1+1 | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 (2 na złącze) |
+| stopka_+1+1_guma | guma (podstawy stopek, podkładki) | R5 | podstawa gumowa stopki |
+| stopka_+1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R5 | stopka poziomująca M10, talerz Ø36 z przegubem, guma Ø40 (R5) |
+| zderzak_krancowki_Y_-1 | aluminium 6061-T6, kątownik 1/8" | R4 | zderzak krańcówki Y: kątownik 1,5" × 1/8" odcinek 12 mm, półka pozioma przycięta (plaskie: zderzak_krancowki_Y) |
+| zderzak_krancowki_Y_+1 | aluminium 6061-T6, kątownik 1/8" | R4 | zderzak krańcówki Y: kątownik 1,5" × 1/8" odcinek 12 mm, półka pozioma przycięta (plaskie: zderzak_krancowki_Y) |
+| stopka_srodkowa_-1_guma | guma (podstawy stopek, podkładki) | R5 | podstawa gumowa stopki |
+| stopka_srodkowa_-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R5 | stopka M10 pod osią szyny (kontra pod półką wspornika) |
+| wspornik_stopki_-1 | aluminium 6061-T6, kątownik 1/8" | R4b | wspornik stopki środkowej – kątownik 2" |
+| stopka_srodkowa_+1_guma | guma (podstawy stopek, podkładki) | R5 | podstawa gumowa stopki |
+| stopka_srodkowa_+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R5 | stopka M10 pod osią szyny (kontra pod półką wspornika) |
+| wspornik_stopki_+1 | aluminium 6061-T6, kątownik 1/8" | R4b | wspornik stopki środkowej – kątownik 2" |
+| podkladka_stopka_-1-1 | guma (podstawy stopek, podkładki) | R10 | podkładka antypoślizgowa pod stopką |
+| podkladka_stopka_-1+1 | guma (podstawy stopek, podkładki) | R10 | podkładka antypoślizgowa pod stopką |
+| podkladka_stopka_+1-1 | guma (podstawy stopek, podkładki) | R10 | podkładka antypoślizgowa pod stopką |
+| podkladka_stopka_+1+1 | guma (podstawy stopek, podkładki) | R10 | podkładka antypoślizgowa pod stopką |
+| podkladka_stopka_srodkowa_-1 | guma (podstawy stopek, podkładki) | R10 | podkładka antypoślizgowa pod stopką |
+| podkladka_stopka_srodkowa_+1 | guma (podstawy stopek, podkładki) | R10 | podkładka antypoślizgowa pod stopką |
+| sruby_plyta_narozna_-1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_plyta_narozna_-1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_katowniki_narozne_-1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_katowniki_narozne_-1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_plyta_narozna_-1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_plyta_narozna_-1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_katowniki_narozne_-1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_katowniki_narozne_-1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_plyta_narozna_+1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_plyta_narozna_+1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_katowniki_narozne_+1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_katowniki_narozne_+1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_plyta_narozna_+1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_plyta_narozna_+1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_katowniki_narozne_+1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_katowniki_narozne_+1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_wspornik_stopki_-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_wspornik_stopki_-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| tulejki_wspornik_stopki_-1 | aluminium 6061-T6, kątownik 1/8" | R4b | złączne |
+| sruby_wspornik_stopki_+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_wspornik_stopki_+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| tulejki_wspornik_stopki_+1 | aluminium 6061-T6, kątownik 1/8" | R4b | złączne |
+
+### napędy (52)
+
+| detal | materiał | BOM | opis |
+|---|---|---|---|
+| lozysko_KP08_-1-1 | stop cynku ZAMAK – odlew (obudowy KP08, KFL08) | N5 | KP08 – oprawa stojąca, wys. osi 15 |
+| lozysko_KP08_-1-1_wkladka | stal łożyskowa 100Cr6 (łożyska, wkładki) | N5 | wkładka łożyska 608 z wkrętami |
+| lozysko_KP08_-1+1 | stop cynku ZAMAK – odlew (obudowy KP08, KFL08) | N5 | KP08 – oprawa stojąca, wys. osi 15 |
+| lozysko_KP08_-1+1_wkladka | stal łożyskowa 100Cr6 (łożyska, wkładki) | N5 | wkładka łożyska 608 z wkrętami |
+| lozysko_KP08_+1-1 | stop cynku ZAMAK – odlew (obudowy KP08, KFL08) | N5 | KP08 – oprawa stojąca, wys. osi 15 |
+| lozysko_KP08_+1-1_wkladka | stal łożyskowa 100Cr6 (łożyska, wkładki) | N5 | wkładka łożyska 608 z wkrętami |
+| lozysko_KP08_+1+1 | stop cynku ZAMAK – odlew (obudowy KP08, KFL08) | N5 | KP08 – oprawa stojąca, wys. osi 15 |
+| lozysko_KP08_+1+1_wkladka | stal łożyskowa 100Cr6 (łożyska, wkładki) | N5 | wkładka łożyska 608 z wkrętami |
+| sruba_Y_L | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N2 | śruba trapezowa Tr8x8 (4-zwojna), 930.0 mm |
+| sprzeglo_Y_L | aluminium – pokrywy silnika | N7 | sprzęgło spiralne 5–8 Ø19 × 25 (wałek 12 mm, śruba 12 mm) |
+| silnik_Y_L | blachy elektrotechniczne lakierowane (stojan NEMA 17) | N9 | 17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A |
+| silnik_Y_L_pokrywy | aluminium – pokrywy silnika | N9 | pokrywy aluminiowe silnika |
+| silnik_Y_L_walek | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N9 | wałek Ø5 × 24 z płaskiem |
+| silnik_Y_L_zlacze | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | N9 | złącze JST PH 6 pin (przewód 1 m w komplecie) |
+| uchwyt_silnika_Y_L | stal 3 mm czarna (uchwyt NEMA 17, BOM N8) | N8 | uchwyt NEMA 17 – podstawa pod płytą narożną, skrócona do 22.0 mm (nakrętka stopki) |
+| sruba_Y_R | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N2 | śruba trapezowa Tr8x8 (4-zwojna), 930.0 mm |
+| sprzeglo_Y_R | aluminium – pokrywy silnika | N7 | sprzęgło spiralne 5–8 Ø19 × 25 (wałek 12 mm, śruba 12 mm) |
+| silnik_Y_R | blachy elektrotechniczne lakierowane (stojan NEMA 17) | N9 | 17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A |
+| silnik_Y_R_pokrywy | aluminium – pokrywy silnika | N9 | pokrywy aluminiowe silnika |
+| silnik_Y_R_walek | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N9 | wałek Ø5 × 24 z płaskiem |
+| silnik_Y_R_zlacze | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | N9 | złącze JST PH 6 pin (przewód 1 m w komplecie) |
+| uchwyt_silnika_Y_R | stal 3 mm czarna (uchwyt NEMA 17, BOM N8) | N8 | uchwyt NEMA 17 – podstawa pod płytą narożną, skrócona do 22.0 mm (nakrętka stopki) |
+| sruba_X | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N3 | śruba trapezowa Tr8x8, 684.9 mm (lista cięcia przed modelem 1:1: 720 mm) |
+| sprzeglo_X | aluminium – pokrywy silnika | N7 | sprzęgło spiralne 5–8 – wewnątrz prawej płyty |
+| lozysko_KFL08 | stop cynku ZAMAK – odlew (obudowy KP08, KFL08) | N6 | KFL08 na zewnętrznej ścianie lewej płyty |
+| lozysko_KFL08_wkladka | stal łożyskowa 100Cr6 (łożyska, wkładki) | N6 | wkładka 608 z wkrętami |
+| pierscien_ustalajacy_X | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | N6 | pierścień ustalający Ø8 z wkrętem |
+| pret_M8_-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R8 | pręt gwintowany M8 × 719 (ściąga belkę) |
+| pret_M8_-1_nakretki | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R8 | 2 × podkładka + 2 × nakrętka M8 |
+| pret_M8_+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R8 | pręt gwintowany M8 × 719 (ściąga belkę) |
+| pret_M8_+1_nakretki | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R8 | 2 × podkładka + 2 × nakrętka M8 |
+| silnik_X | blachy elektrotechniczne lakierowane (stojan NEMA 17) | N9 | 17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A |
+| silnik_X_pokrywy | aluminium – pokrywy silnika | N9 | pokrywy aluminiowe silnika |
+| silnik_X_walek | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N9 | wałek Ø5 × 24 z płaskiem |
+| silnik_X_zlacze | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | N9 | złącze JST PH 6 pin (przewód 1 m w komplecie) |
+| stol_Z_SFU1605 | aluminium 6061-T6, blacha 1/4" (6,35 mm) | N10 | stół Z SFU1605 skok 100 – korpus Al (płyta tylna, bloki łożysk) |
+| stol_Z_SFU1605_prowadnice | stal łożyskowa 100Cr6 (łożyska, wkładki) | N10 | 2 wałki prowadzące Ø12 h6 |
+| stol_Z_SFU1605_sruba_kulowa | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N10 | śruba kulowa SFU1605 |
+| silnik_Z | blachy elektrotechniczne lakierowane (stojan NEMA 17) | N9b | 17HS19-2004D-B070 42,3 × 79 z hamulcem rozwiernym 24 V 0.7 N·m (W6) |
+| silnik_Z_pokrywy | aluminium – pokrywy silnika | N9b | pokrywy aluminiowe silnika |
+| silnik_Z_walek | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N9b | wałek Ø5 × 24 z płaskiem |
+| silnik_Z_zlacze | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | N9b | złącze JST PH 6 pin (przewód 1 m w komplecie) |
+| sruby_lozysko_KP08_-1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_lozysko_KP08_-1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_lozysko_KP08_-1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_lozysko_KP08_-1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_lozysko_KP08_+1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_lozysko_KP08_+1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_lozysko_KP08_+1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_lozysko_KP08_+1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_silnik_Y_L | stal 10.9 czerniona (śruby imbusowe) | N8 | złączne |
+| sruby_silnik_Y_R | stal 10.9 czerniona (śruby imbusowe) | N8 | złączne |
+
+### brama (oś Y) (45)
+
+| detal | materiał | BOM | opis |
+|---|---|---|---|
+| plyta_wozka_Y_L | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płyta wózka Y L 146 × 150 (plaskie, DXF) |
+| kolo_Y_-1_-60_44 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_Y_-1_-60_44_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| kolo_Y_-1_-60_106 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_Y_-1_-60_106_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| kolo_Y_-1_+60_44 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_Y_-1_+60_44_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| kolo_Y_-1_+60_106 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_Y_-1_+60_106_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| nakretka_Y_-1 | POM – nakrętka antyluzowa (kolor złoty wg oferty) | N4 | blok nakrętki antyluzowej Tr8x8 (OpenBuilds/Rat Rig HW1021GC) 34 × 33 × 12, 2 × M5, gniazda na nakrętki |
+| katownik_nakretki_Y_-1 | aluminium 6061-T6, kątownik 1/8" | R4b | kątownik nakrętki Y 2" × 2" × 1/8", 38 mm: półka pionowa na płycie (2 × M5 stożkowe), pozioma nad śrubą Y – blok pod nią |
+| plyta_wozka_Y_R | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płyta wózka Y R 146 × 150 (plaskie, DXF) |
+| kolo_Y_+1_-60_44 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_Y_+1_-60_44_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| kolo_Y_+1_-60_106 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_Y_+1_-60_106_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| kolo_Y_+1_+60_44 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_Y_+1_+60_44_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| kolo_Y_+1_+60_106 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_Y_+1_+60_106_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| nakretka_Y_+1 | POM – nakrętka antyluzowa (kolor złoty wg oferty) | N4 | blok nakrętki antyluzowej Tr8x8 (OpenBuilds/Rat Rig HW1021GC) 34 × 33 × 12, 2 × M5, gniazda na nakrętki |
+| katownik_nakretki_Y_+1 | aluminium 6061-T6, kątownik 1/8" | R4b | kątownik nakrętki Y 2" × 2" × 1/8", 38 mm: półka pionowa na płycie (2 × M5 stożkowe), pozioma nad śrubą Y – blok pod nią |
+| belka_rura_1x2 | stal A500 – rura 1"×2"×14 ga (2,1 mm), surowa | R2 | rura 1"×2"×14 ga, 682.2 mm, końce planowane |
+| tor_X_2080 | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2080 V-slot, 620 mm, oś X |
+| sruby_plyta_wozka_Y_L_N6 | stal 10.9 czerniona (śruby imbusowe) | N6 | złączne |
+| nakretki_plyta_wozka_Y_L_N6 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | N6 | złączne |
+| sruby_krancowka_Y_L | stal 10.9 czerniona (śruby imbusowe) | E5 | złączne |
+| sruby_plyta_wozka_Y_L_N1 | stal 10.9 czerniona (śruby imbusowe) | N1 | złączne |
+| nakretki_plyta_wozka_Y_L_N1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | N1 | złączne |
+| tulejki_plyta_wozka_Y_L | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N1 | złączne |
+| sruby_katownik_nakretki_Y_-1_N4 | stal 10.9 czerniona (śruby imbusowe) | N4 | złączne |
+| nakretki_katownik_nakretki_Y_-1_N4 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | N4 | złączne |
+| sruby_katownik_nakretki_Y_-1_R6 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_katownik_nakretki_Y_-1_R6 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_plyta_wozka_Y_R_N9 | stal 10.9 czerniona (śruby imbusowe) | N9 | złączne |
+| sruby_krancowka_Y_R | stal 10.9 czerniona (śruby imbusowe) | E5 | złączne |
+| sruby_krancowka_X | stal 10.9 czerniona (śruby imbusowe) | E5 | złączne |
+| nakretki_krancowka_X | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | E5 | złączne |
+| sruby_plyta_wozka_Y_R_N1 | stal 10.9 czerniona (śruby imbusowe) | N1 | złączne |
+| nakretki_plyta_wozka_Y_R | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | N1 | złączne |
+| tulejki_plyta_wozka_Y_R | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N1 | złączne |
+| sruby_katownik_nakretki_Y_+1_N4 | stal 10.9 czerniona (śruby imbusowe) | N4 | złączne |
+| nakretki_katownik_nakretki_Y_+1_N4 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | N4 | złączne |
+| sruby_katownik_nakretki_Y_+1_R6 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_katownik_nakretki_Y_+1_R6 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+
+### wózek X (25)
+
+| detal | materiał | BOM | opis |
+|---|---|---|---|
+| plyta_wozka_X | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płyta wózka X 150 × 150 (plaskie, DXF) |
+| kolo_X_-50_97 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_X_-50_97_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| kolo_X_-50_198 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_X_-50_198_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| kolo_X_+50_97 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_X_+50_97_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| kolo_X_+50_198 | POM (poliacetal) – kółka V | N1 | kółko V Ø24,4 × 10,2 POM |
+| kolo_X_+50_198_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N1 | 2 × łożysko 625-2RS |
+| nakretka_X | POM – nakrętka antyluzowa (kolor złoty wg oferty) | N4 | blok nakrętki antyluzowej Tr8x8 (OpenBuilds/Rat Rig HW1021GC) 34 × 33 × 12, 2 × M5, gniazda na nakrętki |
+| jarzmo_nakretki_X | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | jarzmo nakrętki X: płytka pozioma nad rurą/torem i pionowa za nakrętką, Al 1/4" |
+| katownik_jarzma_1 | aluminium 6061-T6, kątownik 1/8" | R4 | kątowniki jarzma 1,5" × 1" (odcinki 30 mm): k1 – płyta X ↔ płytka pozioma, k2 – płytka pozioma ↔ płytka pionowa |
+| katownik_jarzma_2 | aluminium 6061-T6, kątownik 1/8" | R4 | kątowniki jarzma 1,5" × 1" (odcinki 30 mm): k1 – płyta X ↔ płytka pozioma, k2 – płytka pozioma ↔ płytka pionowa |
+| gniazdo_GX16 | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | E8 | gniazdo GX16-4 (krążek / sonda / wtyk pracy) |
+| sruby_plyta_wozka_X_R6 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_plyta_wozka_X_R6 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_plyta_wozka_X_N10 | stal 10.9 czerniona (śruby imbusowe) | N10 | złączne |
+| sruby_plyta_wozka_X_N1 | stal 10.9 czerniona (śruby imbusowe) | N1 | złączne |
+| nakretki_plyta_wozka_X_N1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | N1 | złączne |
+| tulejki_plyta_wozka_X | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | N1 | złączne |
+| sruby_jarzmo_X_N4 | stal 10.9 czerniona (śruby imbusowe) | N4 | złączne |
+| nakretki_jarzmo_X_N4 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | N4 | złączne |
+| sruby_jarzmo_X_R6 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_jarzmo_X_R6 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_krancowka_Z | stal 10.9 czerniona (śruby imbusowe) | E5 | złączne |
+
+### oś Z i frezarka (15)
+
+| detal | materiał | BOM | opis |
+|---|---|---|---|
+| frezarka_RT0701C | aluminium – korpus silnika frezarki | W1 | frezarka 1,25 KM – korpus Ø65 (w obejmie), kształt przybliżony |
+| frezarka_RT0701C_pokrywa | tworzywo – pokrywa frezarki | W1 | pokrywa z pokrętłem obrotów, włącznik, wyjście przewodu |
+| uchwyt_65 | aluminium – odlew (obejma, kątowniki narożne) | W2 | obejma 65 mm z kołnierzem i uchem zaciskowym |
+| uchwyt_65_dystans | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płytka dystansowa 15 mm (2 × 1/4" + podkładki albo blok 15 mm) – osłona Ø90 mija korpus stołu Z |
+| stol_Z_SFU1605_wozek | aluminium 6061-T6, blacha 1/4" (6,35 mm) | N10 | wózek stołu Z z zderzakiem krańcówki Z 6,4 × 4 × 6 (faza 45° od góry – najazd na rolkę; propozycja) |
+| stol_Z_SFU1605_lozyska | stal łożyskowa 100Cr6 (łożyska, wkładki) | N10 | łożyska liniowe i nakrętka kulowa |
+| tulejka_nakretka | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | W1 | nakrętka tulejki zaciskowej 1/4" (6,35) – tulejka 6 mm |
+| frez_diamentowy_6mm | stal + spiek diamentowy (frez) | W3 | frez diamentowy lutowany, trzpień 6 mm |
+| oslona_odciag | poliwęglan przezroczysty (osłona odciągu) | W4 | osłona odciągu 65 mm |
+| oslona_odciag_szczotka | włosie nylonowe (szczotka osłony) | W4 | szczotka 15 mm |
+| krociec_odciagu | PVC (króciec odciągu) | W4 | króciec odciągu Ø32 z kolanem (wąż 1¼") – omija obejmę |
+| sonda_schowana | aluminium 6061-T6, blacha 1/4" (6,35 mm) | S1–S5 | sonda (bryła z modelu: rysunki wspornik_sondy, ramie_sondy) |
+| sruby_uchwyt_65_W2 | stal 10.9 czerniona (śruby imbusowe) | W2 | złączne |
+| nakretki_uchwyt_65 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | W2 | złączne |
+| sruby_uchwyt_65_N10 | stal 10.9 czerniona (śruby imbusowe) | N10 | złączne |
+
+### krańcówki (7)
+
+| detal | materiał | BOM | opis |
+|---|---|---|---|
+| krancowka_Y_L | laminat FR4 zielony / tworzywo mikrołącznika | E5 | krańcówka Y (bazowanie +Y, auto-squaring) – rolka najeżdża na zderzak (kątownik na uchu tylnego KP08) 0,5 mm za Y max |
+| krancowka_podkladka_Y_L | aluminium 6061-T6, kątownik 1/8" | R4 | podkładka krańcówki Y: ścinek płyty Al 1/4" (6.35 mm) 14 × 20 |
+| krancowka_Y_R | laminat FR4 zielony / tworzywo mikrołącznika | E5 | krańcówka Y (bazowanie +Y, auto-squaring) – rolka najeżdża na zderzak (kątownik na uchu tylnego KP08) 0,5 mm za Y max |
+| krancowka_podkladka_Y_R | aluminium 6061-T6, kątownik 1/8" | R4 | podkładka krańcówki Y: ścinek płyty Al 1/4" (6.35 mm) 14 × 20 |
+| krancowka_X | laminat FR4 zielony / tworzywo mikrołącznika | E5 | krańcówka X (bazowanie +X) – rolka na czole bloku nakrętki X przy X ≈ +242 |
+| krancowka_X_wspornik | aluminium 6061-T6, kątownik 1/8" | R4 | wspornik krańcówki X: płaskownik Al 1/8" × 3/4" gięty 90° (pas + stopa na prawej płycie) |
+| krancowka_Z | laminat FR4 zielony / tworzywo mikrołącznika | E5 | krańcówka Z (bazowanie +Z) – rolka na występie wózka stołu Z |
+
+### elektronika (11)
+
+| detal | materiał | BOM | opis |
+|---|---|---|---|
+| skrzynka_korpus | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E7 | puszka ABS 250 × 180 × 110 |
+| skrzynka_pokrywa | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E7 | pokrywa z otworem Ø22,5 na E-stop |
+| skrzynka_zasilacz_LRS-150-24 | stal ocynkowana (obudowa zasilacza LRS-150-24) | E2 | Mean Well LRS-150-24 (159 × 97 × 30), 24 V 6,5 A |
+| skrzynka_SKR_Pico | laminat FR4, maska czarna (SKR Pico) | E1 | BTT SKR Pico 85 × 56 (grblHAL), 4 × TMC2209 |
+| skrzynka_SKR_Pico_elementy | aluminium – pokrywy silnika | E1 | radiatory sterowników, tuleje |
+| skrzynka_listwa_zaciskowa | tworzywo białe (listwa zaciskowa) | E7 | złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik) |
+| skrzynka_bezpiecznik | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | gniazdo bezpiecznika 5×20 (T 2 A) na przewodzie sieciowym zasilacza |
+| skrzynka_E-stop | tworzywo czerwone (grzybek E-stop) | E4 | wyłącznik awaryjny grzybkowy NC, 2 styki NC (styk 1 → GPIO29, styk 2 → łańcuch zasilania frezarki) |
+| skrzynka_E-stop_tabliczka | tworzywo żółte (tabliczka E-stop) | E4 | tabliczka E-stop |
+| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | 8 × dławnica PG7 |
+| przekaznik_IoT | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E3 | IoT Power Relay (~140 × 75 × 55, wymiar przybliżony): wejście 3–48 V DC, gniazda: normally OFF – frezarka, always ON – odkurzacz |

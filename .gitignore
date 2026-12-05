@@ -4,3 +4,6 @@ __pycache__/
 .venv/
 data/
 logs/
+.coverage
+htmlcov/
+cnc-beton/bom/CENY.md

@@ -1,0 +1,2460 @@
+{
+ "projekt": "beton",
+ "polozenie_odniesienia": [
+  0.0,
+  -78.0,
+  25.0
+ ],
+ "liczba_detali": 220,
+ "czesci": [
+  {
+   "nazwa": "poprzeczka_P",
+   "zespol": "rama",
+   "material": "aluminium 6063-T5 anodowane (profil V-slot)",
+   "mat": "al_profil",
+   "bom": "R1",
+   "opis": "profil 2040 V-slot, 680 mm, oś X",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "szyna_Y_L",
+   "zespol": "rama",
+   "material": "aluminium 6063-T5 anodowane (profil V-slot)",
+   "mat": "al_profil",
+   "bom": "R1",
+   "opis": "profil 2040 V-slot, 950 mm, oś Y",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "poprzeczka_T",
+   "zespol": "rama",
+   "material": "aluminium 6063-T5 anodowane (profil V-slot)",
+   "mat": "al_profil",
+   "bom": "R1",
+   "opis": "profil 2040 V-slot, 680 mm, oś X",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "szyna_Y_R",
+   "zespol": "rama",
+   "material": "aluminium 6063-T5 anodowane (profil V-slot)",
+   "mat": "al_profil",
+   "bom": "R1",
+   "opis": "profil 2040 V-slot, 950 mm, oś Y",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "plyta_narozna_-1-1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "R3",
+   "opis": "płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "katowniki_narozne_-1-1",
+   "zespol": "rama",
+   "material": "aluminium – odlew (obejma, kątowniki narożne)",
+   "mat": "al_odlew",
+   "bom": "R9",
+   "opis": "kątownik narożny 20×20×20 (2 na złącze)",
+   "sztuki": {
+    "kątownik narożny 2020 (R9)": 2
+   }
+  },
+  {
+   "nazwa": "stopka_-1-1_guma",
+   "zespol": "rama",
+   "material": "guma (podstawy stopek, podkładki)",
+   "mat": "guma",
+   "bom": "R5",
+   "opis": "podstawa gumowa stopki",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stopka_-1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R5",
+   "opis": "stopka poziomująca M10, talerz Ø36 z przegubem, guma Ø40 (R5)",
+   "sztuki": {
+    "nakrętka M10 ISO 4032": 2,
+    "podkładka M10 ISO 7089": 1
+   }
+  },
+  {
+   "nazwa": "lozysko_KP08_-1-1",
+   "zespol": "napędy",
+   "material": "stop cynku ZAMAK – odlew (obudowy KP08, KFL08)",
+   "mat": "znal",
+   "bom": "N5",
+   "opis": "KP08 – oprawa stojąca, wys. osi 15",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "lozysko_KP08_-1-1_wkladka",
+   "zespol": "napędy",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N5",
+   "opis": "wkładka łożyska 608 z wkrętami",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "plyta_narozna_-1+1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "R3",
+   "opis": "płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "katowniki_narozne_-1+1",
+   "zespol": "rama",
+   "material": "aluminium – odlew (obejma, kątowniki narożne)",
+   "mat": "al_odlew",
+   "bom": "R9",
+   "opis": "kątownik narożny 20×20×20 (2 na złącze)",
+   "sztuki": {
+    "kątownik narożny 2020 (R9)": 2
+   }
+  },
+  {
+   "nazwa": "stopka_-1+1_guma",
+   "zespol": "rama",
+   "material": "guma (podstawy stopek, podkładki)",
+   "mat": "guma",
+   "bom": "R5",
+   "opis": "podstawa gumowa stopki",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stopka_-1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R5",
+   "opis": "stopka poziomująca M10, talerz Ø36 z przegubem, guma Ø40 (R5)",
+   "sztuki": {
+    "nakrętka M10 ISO 4032": 2,
+    "podkładka M10 ISO 7089": 1
+   }
+  },
+  {
+   "nazwa": "lozysko_KP08_-1+1",
+   "zespol": "napędy",
+   "material": "stop cynku ZAMAK – odlew (obudowy KP08, KFL08)",
+   "mat": "znal",
+   "bom": "N5",
+   "opis": "KP08 – oprawa stojąca, wys. osi 15",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "lozysko_KP08_-1+1_wkladka",
+   "zespol": "napędy",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N5",
+   "opis": "wkładka łożyska 608 z wkrętami",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "plyta_narozna_+1-1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "R3",
+   "opis": "płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "katowniki_narozne_+1-1",
+   "zespol": "rama",
+   "material": "aluminium – odlew (obejma, kątowniki narożne)",
+   "mat": "al_odlew",
+   "bom": "R9",
+   "opis": "kątownik narożny 20×20×20 (2 na złącze)",
+   "sztuki": {
+    "kątownik narożny 2020 (R9)": 2
+   }
+  },
+  {
+   "nazwa": "stopka_+1-1_guma",
+   "zespol": "rama",
+   "material": "guma (podstawy stopek, podkładki)",
+   "mat": "guma",
+   "bom": "R5",
+   "opis": "podstawa gumowa stopki",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stopka_+1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R5",
+   "opis": "stopka poziomująca M10, talerz Ø36 z przegubem, guma Ø40 (R5)",
+   "sztuki": {
+    "nakrętka M10 ISO 4032": 2,
+    "podkładka M10 ISO 7089": 1
+   }
+  },
+  {
+   "nazwa": "lozysko_KP08_+1-1",
+   "zespol": "napędy",
+   "material": "stop cynku ZAMAK – odlew (obudowy KP08, KFL08)",
+   "mat": "znal",
+   "bom": "N5",
+   "opis": "KP08 – oprawa stojąca, wys. osi 15",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "lozysko_KP08_+1-1_wkladka",
+   "zespol": "napędy",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N5",
+   "opis": "wkładka łożyska 608 z wkrętami",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "plyta_narozna_+1+1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "R3",
+   "opis": "płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "katowniki_narozne_+1+1",
+   "zespol": "rama",
+   "material": "aluminium – odlew (obejma, kątowniki narożne)",
+   "mat": "al_odlew",
+   "bom": "R9",
+   "opis": "kątownik narożny 20×20×20 (2 na złącze)",
+   "sztuki": {
+    "kątownik narożny 2020 (R9)": 2
+   }
+  },
+  {
+   "nazwa": "stopka_+1+1_guma",
+   "zespol": "rama",
+   "material": "guma (podstawy stopek, podkładki)",
+   "mat": "guma",
+   "bom": "R5",
+   "opis": "podstawa gumowa stopki",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stopka_+1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R5",
+   "opis": "stopka poziomująca M10, talerz Ø36 z przegubem, guma Ø40 (R5)",
+   "sztuki": {
+    "nakrętka M10 ISO 4032": 2,
+    "podkładka M10 ISO 7089": 1
+   }
+  },
+  {
+   "nazwa": "lozysko_KP08_+1+1",
+   "zespol": "napędy",
+   "material": "stop cynku ZAMAK – odlew (obudowy KP08, KFL08)",
+   "mat": "znal",
+   "bom": "N5",
+   "opis": "KP08 – oprawa stojąca, wys. osi 15",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "lozysko_KP08_+1+1_wkladka",
+   "zespol": "napędy",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N5",
+   "opis": "wkładka łożyska 608 z wkrętami",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "sruba_Y_L",
+   "zespol": "napędy",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N2",
+   "opis": "śruba trapezowa Tr8x8 (4-zwojna), 930.0 mm",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "sprzeglo_Y_L",
+   "zespol": "napędy",
+   "material": "aluminium – pokrywy silnika",
+   "mat": "al_silnik",
+   "bom": "N7",
+   "opis": "sprzęgło spiralne 5–8 Ø19 × 25 (wałek 12 mm, śruba 12 mm)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Y_L",
+   "zespol": "napędy",
+   "material": "blachy elektrotechniczne lakierowane (stojan NEMA 17)",
+   "mat": "stojan",
+   "bom": "N9",
+   "opis": "17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Y_L_pokrywy",
+   "zespol": "napędy",
+   "material": "aluminium – pokrywy silnika",
+   "mat": "al_silnik",
+   "bom": "N9",
+   "opis": "pokrywy aluminiowe silnika",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Y_L_walek",
+   "zespol": "napędy",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N9",
+   "opis": "wałek Ø5 × 24 z płaskiem",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Y_L_zlacze",
+   "zespol": "napędy",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "N9",
+   "opis": "złącze JST PH 6 pin (przewód 1 m w komplecie)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "uchwyt_silnika_Y_L",
+   "zespol": "napędy",
+   "material": "stal 3 mm czarna (uchwyt NEMA 17, BOM N8)",
+   "mat": "stal_uchwyt",
+   "bom": "N8",
+   "opis": "uchwyt NEMA 17 – podstawa pod płytą narożną, skrócona do 22.0 mm (nakrętka stopki)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "sruba_Y_R",
+   "zespol": "napędy",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N2",
+   "opis": "śruba trapezowa Tr8x8 (4-zwojna), 930.0 mm",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "sprzeglo_Y_R",
+   "zespol": "napędy",
+   "material": "aluminium – pokrywy silnika",
+   "mat": "al_silnik",
+   "bom": "N7",
+   "opis": "sprzęgło spiralne 5–8 Ø19 × 25 (wałek 12 mm, śruba 12 mm)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Y_R",
+   "zespol": "napędy",
+   "material": "blachy elektrotechniczne lakierowane (stojan NEMA 17)",
+   "mat": "stojan",
+   "bom": "N9",
+   "opis": "17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Y_R_pokrywy",
+   "zespol": "napędy",
+   "material": "aluminium – pokrywy silnika",
+   "mat": "al_silnik",
+   "bom": "N9",
+   "opis": "pokrywy aluminiowe silnika",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Y_R_walek",
+   "zespol": "napędy",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N9",
+   "opis": "wałek Ø5 × 24 z płaskiem",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Y_R_zlacze",
+   "zespol": "napędy",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "N9",
+   "opis": "złącze JST PH 6 pin (przewód 1 m w komplecie)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "uchwyt_silnika_Y_R",
+   "zespol": "napędy",
+   "material": "stal 3 mm czarna (uchwyt NEMA 17, BOM N8)",
+   "mat": "stal_uchwyt",
+   "bom": "N8",
+   "opis": "uchwyt NEMA 17 – podstawa pod płytą narożną, skrócona do 22.0 mm (nakrętka stopki)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "zderzak_krancowki_Y_-1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4",
+   "opis": "zderzak krańcówki Y: kątownik 1,5\" × 1/8\" odcinek 12 mm, półka pozioma przycięta (plaskie: zderzak_krancowki_Y)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "zderzak_krancowki_Y_+1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4",
+   "opis": "zderzak krańcówki Y: kątownik 1,5\" × 1/8\" odcinek 12 mm, półka pozioma przycięta (plaskie: zderzak_krancowki_Y)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stopka_srodkowa_-1_guma",
+   "zespol": "rama",
+   "material": "guma (podstawy stopek, podkładki)",
+   "mat": "guma",
+   "bom": "R5",
+   "opis": "podstawa gumowa stopki",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stopka_srodkowa_-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R5",
+   "opis": "stopka M10 pod osią szyny (kontra pod półką wspornika)",
+   "sztuki": {
+    "nakrętka M10 ISO 4032": 1
+   }
+  },
+  {
+   "nazwa": "wspornik_stopki_-1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4b",
+   "opis": "wspornik stopki środkowej – kątownik 2\"",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stopka_srodkowa_+1_guma",
+   "zespol": "rama",
+   "material": "guma (podstawy stopek, podkładki)",
+   "mat": "guma",
+   "bom": "R5",
+   "opis": "podstawa gumowa stopki",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stopka_srodkowa_+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R5",
+   "opis": "stopka M10 pod osią szyny (kontra pod półką wspornika)",
+   "sztuki": {
+    "nakrętka M10 ISO 4032": 1
+   }
+  },
+  {
+   "nazwa": "wspornik_stopki_+1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4b",
+   "opis": "wspornik stopki środkowej – kątownik 2\"",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_katownik_-1-1",
+   "zespol": "rama",
+   "material": "stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana",
+   "mat": "stal_s235",
+   "bom": "R11",
+   "opis": "stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_wkret_-1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R12",
+   "opis": "wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm)",
+   "sztuki": {
+    "wkręt do betonu 7,5×60 (R12)": 1
+   }
+  },
+  {
+   "nazwa": "kotwa_katownik_+1-1",
+   "zespol": "rama",
+   "material": "stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana",
+   "mat": "stal_s235",
+   "bom": "R11",
+   "opis": "stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_wkret_+1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R12",
+   "opis": "wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm)",
+   "sztuki": {
+    "wkręt do betonu 7,5×60 (R12)": 1
+   }
+  },
+  {
+   "nazwa": "kotwa_katownik_-1+1",
+   "zespol": "rama",
+   "material": "stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana",
+   "mat": "stal_s235",
+   "bom": "R11",
+   "opis": "stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_wkret_-1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R12",
+   "opis": "wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm)",
+   "sztuki": {
+    "wkręt do betonu 7,5×60 (R12)": 1
+   }
+  },
+  {
+   "nazwa": "kotwa_katownik_+1+1",
+   "zespol": "rama",
+   "material": "stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana",
+   "mat": "stal_s235",
+   "bom": "R11",
+   "opis": "stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_wkret_+1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R12",
+   "opis": "wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm)",
+   "sztuki": {
+    "wkręt do betonu 7,5×60 (R12)": 1
+   }
+  },
+  {
+   "nazwa": "plyta_wozka_Y_L",
+   "zespol": "brama (oś Y)",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "R3",
+   "opis": "płyta wózka Y L 146 × 150 (plaskie, DXF)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_-1_-60_44",
+   "zespol": "brama (oś Y)",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_-1_-60_44_lozyska",
+   "zespol": "brama (oś Y)",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_-1_-60_106",
+   "zespol": "brama (oś Y)",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_-1_-60_106_lozyska",
+   "zespol": "brama (oś Y)",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_-1_+60_44",
+   "zespol": "brama (oś Y)",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_-1_+60_44_lozyska",
+   "zespol": "brama (oś Y)",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_-1_+60_106",
+   "zespol": "brama (oś Y)",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_-1_+60_106_lozyska",
+   "zespol": "brama (oś Y)",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "nakretka_Y_-1",
+   "zespol": "brama (oś Y)",
+   "material": "POM – nakrętka antyluzowa (kolor złoty wg oferty)",
+   "mat": "pom_zloty",
+   "bom": "N4",
+   "opis": "blok nakrętki antyluzowej Tr8x8 (OpenBuilds/Rat Rig HW1021GC) 34 × 33 × 12, 2 × M5, gniazda na nakrętki",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "katownik_nakretki_Y_-1",
+   "zespol": "brama (oś Y)",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4b",
+   "opis": "kątownik nakrętki Y 2\" × 2\" × 1/8\", 38 mm: półka pionowa na płycie (2 × M5 stożkowe), pozioma nad śrubą Y – blok pod nią",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "plyta_wozka_Y_R",
+   "zespol": "brama (oś Y)",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "R3",
+   "opis": "płyta wózka Y R 146 × 150 (plaskie, DXF)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_+1_-60_44",
+   "zespol": "brama (oś Y)",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_+1_-60_44_lozyska",
+   "zespol": "brama (oś Y)",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_+1_-60_106",
+   "zespol": "brama (oś Y)",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_+1_-60_106_lozyska",
+   "zespol": "brama (oś Y)",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_+1_+60_44",
+   "zespol": "brama (oś Y)",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_+1_+60_44_lozyska",
+   "zespol": "brama (oś Y)",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_+1_+60_106",
+   "zespol": "brama (oś Y)",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_Y_+1_+60_106_lozyska",
+   "zespol": "brama (oś Y)",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "nakretka_Y_+1",
+   "zespol": "brama (oś Y)",
+   "material": "POM – nakrętka antyluzowa (kolor złoty wg oferty)",
+   "mat": "pom_zloty",
+   "bom": "N4",
+   "opis": "blok nakrętki antyluzowej Tr8x8 (OpenBuilds/Rat Rig HW1021GC) 34 × 33 × 12, 2 × M5, gniazda na nakrętki",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "katownik_nakretki_Y_+1",
+   "zespol": "brama (oś Y)",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4b",
+   "opis": "kątownik nakrętki Y 2\" × 2\" × 1/8\", 38 mm: półka pionowa na płycie (2 × M5 stożkowe), pozioma nad śrubą Y – blok pod nią",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "belka_rura_1x2",
+   "zespol": "brama (oś Y)",
+   "material": "stal A500 – rura 1\"×2\"×14 ga (2,1 mm), surowa",
+   "mat": "stal_rura",
+   "bom": "R2",
+   "opis": "rura 1\"×2\"×14 ga, 682.2 mm, końce planowane",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "tor_X_2080",
+   "zespol": "brama (oś Y)",
+   "material": "aluminium 6063-T5 anodowane (profil V-slot)",
+   "mat": "al_profil",
+   "bom": "R1",
+   "opis": "profil 2080 V-slot, 620 mm, oś X",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "sruba_X",
+   "zespol": "napędy",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N3",
+   "opis": "śruba trapezowa Tr8x8, 684.9 mm (lista cięcia przed modelem 1:1: 720 mm)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "sprzeglo_X",
+   "zespol": "napędy",
+   "material": "aluminium – pokrywy silnika",
+   "mat": "al_silnik",
+   "bom": "N7",
+   "opis": "sprzęgło spiralne 5–8 – wewnątrz prawej płyty",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "lozysko_KFL08",
+   "zespol": "napędy",
+   "material": "stop cynku ZAMAK – odlew (obudowy KP08, KFL08)",
+   "mat": "znal",
+   "bom": "N6",
+   "opis": "KFL08 na zewnętrznej ścianie lewej płyty",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "lozysko_KFL08_wkladka",
+   "zespol": "napędy",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N6",
+   "opis": "wkładka 608 z wkrętami",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "pierscien_ustalajacy_X",
+   "zespol": "napędy",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "N6",
+   "opis": "pierścień ustalający Ø8 z wkrętem",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "pret_M8_-1",
+   "zespol": "napędy",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R8",
+   "opis": "pręt gwintowany M8 × 719 (ściąga belkę)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "pret_M8_-1_nakretki",
+   "zespol": "napędy",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R8",
+   "opis": "2 × podkładka + 2 × nakrętka M8",
+   "sztuki": {
+    "nakrętka M8 ISO 4032": 2,
+    "podkładka M8 ISO 7089": 2
+   }
+  },
+  {
+   "nazwa": "pret_M8_+1",
+   "zespol": "napędy",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R8",
+   "opis": "pręt gwintowany M8 × 719 (ściąga belkę)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "pret_M8_+1_nakretki",
+   "zespol": "napędy",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R8",
+   "opis": "2 × podkładka + 2 × nakrętka M8",
+   "sztuki": {
+    "nakrętka M8 ISO 4032": 2,
+    "podkładka M8 ISO 7089": 2
+   }
+  },
+  {
+   "nazwa": "silnik_X",
+   "zespol": "napędy",
+   "material": "blachy elektrotechniczne lakierowane (stojan NEMA 17)",
+   "mat": "stojan",
+   "bom": "N9",
+   "opis": "17HS19-2004S1 42,3 × 48, 0,59 N·m, 2,0 A",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_X_pokrywy",
+   "zespol": "napędy",
+   "material": "aluminium – pokrywy silnika",
+   "mat": "al_silnik",
+   "bom": "N9",
+   "opis": "pokrywy aluminiowe silnika",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_X_walek",
+   "zespol": "napędy",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N9",
+   "opis": "wałek Ø5 × 24 z płaskiem",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_X_zlacze",
+   "zespol": "napędy",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "N9",
+   "opis": "złącze JST PH 6 pin (przewód 1 m w komplecie)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "plyta_wozka_X",
+   "zespol": "wózek X",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "R3",
+   "opis": "płyta wózka X 150 × 150 (plaskie, DXF)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_X_-50_97",
+   "zespol": "wózek X",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_X_-50_97_lozyska",
+   "zespol": "wózek X",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_X_-50_198",
+   "zespol": "wózek X",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_X_-50_198_lozyska",
+   "zespol": "wózek X",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_X_+50_97",
+   "zespol": "wózek X",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_X_+50_97_lozyska",
+   "zespol": "wózek X",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_X_+50_198",
+   "zespol": "wózek X",
+   "material": "POM (poliacetal) – kółka V",
+   "mat": "pom_czarny",
+   "bom": "N1",
+   "opis": "kółko V Ø24,4 × 10,2 POM",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kolo_X_+50_198_lozyska",
+   "zespol": "wózek X",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N1",
+   "opis": "2 × łożysko 625-2RS",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "nakretka_X",
+   "zespol": "wózek X",
+   "material": "POM – nakrętka antyluzowa (kolor złoty wg oferty)",
+   "mat": "pom_zloty",
+   "bom": "N4",
+   "opis": "blok nakrętki antyluzowej Tr8x8 (OpenBuilds/Rat Rig HW1021GC) 34 × 33 × 12, 2 × M5, gniazda na nakrętki",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "jarzmo_nakretki_X",
+   "zespol": "wózek X",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "R3",
+   "opis": "jarzmo nakrętki X: płytka pozioma nad rurą/torem i pionowa za nakrętką, Al 1/4\"",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "katownik_jarzma_1",
+   "zespol": "wózek X",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4",
+   "opis": "kątowniki jarzma 1,5\" × 1\" (odcinki 30 mm): k1 – płyta X ↔ płytka pozioma, k2 – płytka pozioma ↔ płytka pionowa",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "katownik_jarzma_2",
+   "zespol": "wózek X",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4",
+   "opis": "kątowniki jarzma 1,5\" × 1\" (odcinki 30 mm): k1 – płyta X ↔ płytka pozioma, k2 – płytka pozioma ↔ płytka pionowa",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stol_Z_SFU1605",
+   "zespol": "napędy",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "N10",
+   "opis": "stół Z SFU1605 skok 100 – korpus Al (płyta tylna, bloki łożysk)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stol_Z_SFU1605_prowadnice",
+   "zespol": "napędy",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N10",
+   "opis": "2 wałki prowadzące Ø12 h6",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stol_Z_SFU1605_sruba_kulowa",
+   "zespol": "napędy",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N10",
+   "opis": "śruba kulowa SFU1605",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Z",
+   "zespol": "napędy",
+   "material": "blachy elektrotechniczne lakierowane (stojan NEMA 17)",
+   "mat": "stojan",
+   "bom": "N9b",
+   "opis": "17HS19-2004D-B070 42,3 × 79 z hamulcem rozwiernym 24 V 0.7 N·m (W6)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Z_pokrywy",
+   "zespol": "napędy",
+   "material": "aluminium – pokrywy silnika",
+   "mat": "al_silnik",
+   "bom": "N9b",
+   "opis": "pokrywy aluminiowe silnika",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Z_walek",
+   "zespol": "napędy",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N9b",
+   "opis": "wałek Ø5 × 24 z płaskiem",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "silnik_Z_zlacze",
+   "zespol": "napędy",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "N9b",
+   "opis": "złącze JST PH 6 pin (przewód 1 m w komplecie)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "frezarka_RT0701C",
+   "zespol": "oś Z i frezarka",
+   "material": "aluminium – korpus silnika frezarki",
+   "mat": "frezarka_al",
+   "bom": "W1",
+   "opis": "frezarka 1,25 KM – korpus Ø65 (w obejmie), kształt przybliżony",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "frezarka_RT0701C_pokrywa",
+   "zespol": "oś Z i frezarka",
+   "material": "tworzywo – pokrywa frezarki",
+   "mat": "frezarka_tw",
+   "bom": "W1",
+   "opis": "pokrywa z pokrętłem obrotów, włącznik, wyjście przewodu",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "uchwyt_65",
+   "zespol": "oś Z i frezarka",
+   "material": "aluminium – odlew (obejma, kątowniki narożne)",
+   "mat": "al_odlew",
+   "bom": "W2",
+   "opis": "obejma 65 mm z kołnierzem i uchem zaciskowym",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "uchwyt_65_dystans",
+   "zespol": "oś Z i frezarka",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "R3",
+   "opis": "płytka dystansowa 15 mm (2 × 1/4\" + podkładki albo blok 15 mm) – osłona Ø90 mija korpus stołu Z",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stol_Z_SFU1605_wozek",
+   "zespol": "oś Z i frezarka",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "N10",
+   "opis": "wózek stołu Z z zderzakiem krańcówki Z 6,4 × 4 × 6 (faza 45° od góry – najazd na rolkę; propozycja)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "stol_Z_SFU1605_lozyska",
+   "zespol": "oś Z i frezarka",
+   "material": "stal łożyskowa 100Cr6 (łożyska, wkładki)",
+   "mat": "stal_lozysk",
+   "bom": "N10",
+   "opis": "łożyska liniowe i nakrętka kulowa",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "tulejka_nakretka",
+   "zespol": "oś Z i frezarka",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "W1",
+   "opis": "nakrętka tulejki zaciskowej 1/4\" (6,35) – tulejka 6 mm",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "frez_diamentowy_6mm",
+   "zespol": "oś Z i frezarka",
+   "material": "stal + spiek diamentowy (frez)",
+   "mat": "diament",
+   "bom": "W3",
+   "opis": "frez diamentowy lutowany, trzpień 6 mm",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "oslona_odciag",
+   "zespol": "oś Z i frezarka",
+   "material": "poliwęglan przezroczysty (osłona odciągu)",
+   "mat": "pc_oslona",
+   "bom": "W4",
+   "opis": "osłona odciągu 65 mm",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "oslona_odciag_szczotka",
+   "zespol": "oś Z i frezarka",
+   "material": "włosie nylonowe (szczotka osłony)",
+   "mat": "szczotka",
+   "bom": "W4",
+   "opis": "szczotka 15 mm",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "krociec_odciagu",
+   "zespol": "oś Z i frezarka",
+   "material": "PVC (króciec odciągu)",
+   "mat": "pvc",
+   "bom": "W4",
+   "opis": "króciec odciągu Ø32 z kolanem (wąż 1¼\") – omija obejmę",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "sonda_schowana",
+   "zespol": "oś Z i frezarka",
+   "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
+   "mat": "al_plyta",
+   "bom": "S1–S5",
+   "opis": "sonda (bryła z modelu: rysunki wspornik_sondy, ramie_sondy)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "krancowka_Y_L",
+   "zespol": "krańcówki",
+   "material": "laminat FR4 zielony / tworzywo mikrołącznika",
+   "mat": "pcb_ziel",
+   "bom": "E5",
+   "opis": "krańcówka Y (bazowanie +Y, auto-squaring) – rolka najeżdża na zderzak (kątownik na uchu tylnego KP08) 0,5 mm za Y max",
+   "sztuki": {
+    "krańcówka mechaniczna (E5)": 1
+   }
+  },
+  {
+   "nazwa": "krancowka_podkladka_Y_L",
+   "zespol": "krańcówki",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4",
+   "opis": "podkładka krańcówki Y: ścinek płyty Al 1/4\" (6.35 mm) 14 × 20",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "krancowka_Y_R",
+   "zespol": "krańcówki",
+   "material": "laminat FR4 zielony / tworzywo mikrołącznika",
+   "mat": "pcb_ziel",
+   "bom": "E5",
+   "opis": "krańcówka Y (bazowanie +Y, auto-squaring) – rolka najeżdża na zderzak (kątownik na uchu tylnego KP08) 0,5 mm za Y max",
+   "sztuki": {
+    "krańcówka mechaniczna (E5)": 1
+   }
+  },
+  {
+   "nazwa": "krancowka_podkladka_Y_R",
+   "zespol": "krańcówki",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4",
+   "opis": "podkładka krańcówki Y: ścinek płyty Al 1/4\" (6.35 mm) 14 × 20",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "krancowka_X",
+   "zespol": "krańcówki",
+   "material": "laminat FR4 zielony / tworzywo mikrołącznika",
+   "mat": "pcb_ziel",
+   "bom": "E5",
+   "opis": "krańcówka X (bazowanie +X) – rolka na czole bloku nakrętki X przy X ≈ +242",
+   "sztuki": {
+    "krańcówka mechaniczna (E5)": 1
+   }
+  },
+  {
+   "nazwa": "krancowka_X_wspornik",
+   "zespol": "krańcówki",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4",
+   "opis": "wspornik krańcówki X: płaskownik Al 1/8\" × 3/4\" gięty 90° (pas + stopa na prawej płycie)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "krancowka_Z",
+   "zespol": "krańcówki",
+   "material": "laminat FR4 zielony / tworzywo mikrołącznika",
+   "mat": "pcb_ziel",
+   "bom": "E5",
+   "opis": "krańcówka Z (bazowanie +Z) – rolka na występie wózka stołu Z",
+   "sztuki": {
+    "krańcówka mechaniczna (E5)": 1
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_narozna_-1-1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×12 ISO 7380 (imbus, łeb grzybkowy)": 2,
+    "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_plyta_narozna_-1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 6,
+    "nakrętka T M5 do V-slot": 2,
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_katowniki_narozne_-1-1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×8 ISO 7380 (imbus, łeb grzybkowy)": 4
+   }
+  },
+  {
+   "nazwa": "nakretki_katowniki_narozne_-1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka T M5 do V-slot": 4
+   }
+  },
+  {
+   "nazwa": "sruby_lozysko_KP08_-1-1",
+   "zespol": "napędy",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_lozysko_KP08_-1-1",
+   "zespol": "napędy",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 4,
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_narozna_-1+1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×12 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_plyta_narozna_-1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_katowniki_narozne_-1+1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×8 ISO 7380 (imbus, łeb grzybkowy)": 4
+   }
+  },
+  {
+   "nazwa": "nakretki_katowniki_narozne_-1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka T M5 do V-slot": 4
+   }
+  },
+  {
+   "nazwa": "sruby_lozysko_KP08_-1+1",
+   "zespol": "napędy",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 1,
+    "śruba M5×25 ISO 4762 (imbus, łeb walcowy)": 1
+   }
+  },
+  {
+   "nazwa": "nakretki_lozysko_KP08_-1+1",
+   "zespol": "napędy",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 4,
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_narozna_+1-1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×12 ISO 7380 (imbus, łeb grzybkowy)": 2,
+    "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_plyta_narozna_+1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 6,
+    "nakrętka T M5 do V-slot": 2,
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_katowniki_narozne_+1-1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×8 ISO 7380 (imbus, łeb grzybkowy)": 4
+   }
+  },
+  {
+   "nazwa": "nakretki_katowniki_narozne_+1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka T M5 do V-slot": 4
+   }
+  },
+  {
+   "nazwa": "sruby_lozysko_KP08_+1-1",
+   "zespol": "napędy",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_lozysko_KP08_+1-1",
+   "zespol": "napędy",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 4,
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_narozna_+1+1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×12 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_plyta_narozna_+1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_katowniki_narozne_+1+1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×8 ISO 7380 (imbus, łeb grzybkowy)": 4
+   }
+  },
+  {
+   "nazwa": "nakretki_katowniki_narozne_+1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka T M5 do V-slot": 4
+   }
+  },
+  {
+   "nazwa": "sruby_lozysko_KP08_+1+1",
+   "zespol": "napędy",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×25 ISO 4762 (imbus, łeb walcowy)": 1,
+    "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 1
+   }
+  },
+  {
+   "nazwa": "nakretki_lozysko_KP08_+1+1",
+   "zespol": "napędy",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 4,
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_silnik_Y_L",
+   "zespol": "napędy",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N8",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×6 ISO 4762 (imbus, łeb walcowy)": 4
+   }
+  },
+  {
+   "nazwa": "sruby_silnik_Y_R",
+   "zespol": "napędy",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N8",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×6 ISO 4762 (imbus, łeb walcowy)": 4
+   }
+  },
+  {
+   "nazwa": "sruby_wspornik_stopki_-1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×12 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_wspornik_stopki_-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka T M3 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "tulejki_wspornik_stopki_-1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4b",
+   "opis": "złączne",
+   "sztuki": {
+    "tulejka Al Ø10 × 4 (dystans wspornika)": 2
+   }
+  },
+  {
+   "nazwa": "sruby_wspornik_stopki_+1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×12 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_wspornik_stopki_+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka T M3 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "tulejki_wspornik_stopki_+1",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "R4b",
+   "opis": "złączne",
+   "sztuki": {
+    "tulejka Al Ø10 × 4 (dystans wspornika)": 2
+   }
+  },
+  {
+   "nazwa": "sruby_kotwa_katownik_-1-1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_kotwa_katownik_-1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_kotwa_katownik_+1-1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_kotwa_katownik_+1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_kotwa_katownik_-1+1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_kotwa_katownik_-1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_kotwa_katownik_+1+1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_kotwa_katownik_+1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_wozka_Y_L_N6",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_plyta_wozka_Y_L_N6",
+   "zespol": "brama (oś Y)",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "N6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 4,
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_krancowka_Y_L",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "E5",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×16 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_wozka_Y_L_N1",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N1",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×30 ISO 7380 (imbus, łeb grzybkowy)": 2,
+    "śruba M5×30 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_plyta_wozka_Y_L_N1",
+   "zespol": "brama (oś Y)",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "N1",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 4,
+    "nakrętka M5 samokontrująca ISO 7040": 4
+   }
+  },
+  {
+   "nazwa": "tulejki_plyta_wozka_Y_L",
+   "zespol": "brama (oś Y)",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N1",
+   "opis": "złączne",
+   "sztuki": {
+    "tulejka dystansowa 6 mm (N1)": 2,
+    "tulejka mimośrodowa 6 mm (N1)": 2
+   }
+  },
+  {
+   "nazwa": "sruby_katownik_nakretki_Y_-1_N4",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N4",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×16 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_katownik_nakretki_Y_-1_N4",
+   "zespol": "brama (oś Y)",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "N4",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_katownik_nakretki_Y_-1_R6",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×20 ISO 10642 (imbus, łeb stożkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_katownik_nakretki_Y_-1_R6",
+   "zespol": "brama (oś Y)",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_wozka_Y_R_N9",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N9",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×10 ISO 10642 (imbus, łeb stożkowy)": 4
+   }
+  },
+  {
+   "nazwa": "sruby_krancowka_Y_R",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "E5",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×16 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "sruby_krancowka_X",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "E5",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×16 ISO 4762 (imbus, łeb walcowy)": 2,
+    "śruba M3×8 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_krancowka_X",
+   "zespol": "brama (oś Y)",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "E5",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M3 ISO 7089": 2,
+    "nakrętka M3 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_wozka_Y_R_N1",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N1",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×30 ISO 7380 (imbus, łeb grzybkowy)": 2,
+    "śruba M5×30 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_plyta_wozka_Y_R",
+   "zespol": "brama (oś Y)",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "N1",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 4,
+    "nakrętka M5 samokontrująca ISO 7040": 4
+   }
+  },
+  {
+   "nazwa": "tulejki_plyta_wozka_Y_R",
+   "zespol": "brama (oś Y)",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N1",
+   "opis": "złączne",
+   "sztuki": {
+    "tulejka dystansowa 6 mm (N1)": 2,
+    "tulejka mimośrodowa 6 mm (N1)": 2
+   }
+  },
+  {
+   "nazwa": "sruby_katownik_nakretki_Y_+1_N4",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N4",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×16 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_katownik_nakretki_Y_+1_N4",
+   "zespol": "brama (oś Y)",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "N4",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_katownik_nakretki_Y_+1_R6",
+   "zespol": "brama (oś Y)",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×20 ISO 10642 (imbus, łeb stożkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_katownik_nakretki_Y_+1_R6",
+   "zespol": "brama (oś Y)",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_wozka_X_R6",
+   "zespol": "wózek X",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M4×16 ISO 10642 (imbus, łeb stożkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_plyta_wozka_X_R6",
+   "zespol": "wózek X",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M4 ISO 7089": 2,
+    "nakrętka M4 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_wozka_X_N10",
+   "zespol": "wózek X",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N10",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×12 ISO 10642 (imbus, łeb stożkowy)": 4
+   }
+  },
+  {
+   "nazwa": "sruby_plyta_wozka_X_N1",
+   "zespol": "wózek X",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N1",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×30 ISO 4762 (imbus, łeb walcowy)": 4
+   }
+  },
+  {
+   "nazwa": "nakretki_plyta_wozka_X_N1",
+   "zespol": "wózek X",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "N1",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 4,
+    "nakrętka M5 samokontrująca ISO 7040": 4
+   }
+  },
+  {
+   "nazwa": "tulejki_plyta_wozka_X",
+   "zespol": "wózek X",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "N1",
+   "opis": "złączne",
+   "sztuki": {
+    "tulejka dystansowa 6 mm (N1)": 2,
+    "tulejka mimośrodowa 6 mm (N1)": 2
+   }
+  },
+  {
+   "nazwa": "sruby_jarzmo_X_N4",
+   "zespol": "wózek X",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N4",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×20 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_jarzmo_X_N4",
+   "zespol": "wózek X",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "N4",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka M5 samokontrująca ISO 7040": 2
+   }
+  },
+  {
+   "nazwa": "sruby_jarzmo_X_R6",
+   "zespol": "wózek X",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M4×16 ISO 7380 (imbus, łeb grzybkowy)": 6
+   }
+  },
+  {
+   "nazwa": "nakretki_jarzmo_X_R6",
+   "zespol": "wózek X",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M4 ISO 7089": 6,
+    "nakrętka M4 samokontrująca ISO 7040": 6
+   }
+  },
+  {
+   "nazwa": "sruby_uchwyt_65_W2",
+   "zespol": "oś Z i frezarka",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "W2",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×30 ISO 4762 (imbus, łeb walcowy)": 4,
+    "śruba M5×35 ISO 4762 (imbus, łeb walcowy)": 1
+   }
+  },
+  {
+   "nazwa": "nakretki_uchwyt_65",
+   "zespol": "oś Z i frezarka",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "W2",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 10,
+    "nakrętka M5 samokontrująca ISO 7040": 5
+   }
+  },
+  {
+   "nazwa": "sruby_uchwyt_65_N10",
+   "zespol": "oś Z i frezarka",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "N10",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×20 ISO 10642 (imbus, łeb stożkowy)": 4
+   }
+  },
+  {
+   "nazwa": "sruby_krancowka_Z",
+   "zespol": "wózek X",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "E5",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×12 ISO 4762 (imbus, łeb walcowy)": 2
+   }
+  },
+  {
+   "nazwa": "skrzynka_korpus",
+   "zespol": "elektronika",
+   "material": "ABS szary (puszka sterownika) – półprzezroczysty na renderach",
+   "mat": "abs_skrzynka",
+   "bom": "E7",
+   "opis": "puszka ABS 250 × 180 × 110",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_pokrywa",
+   "zespol": "elektronika",
+   "material": "ABS szary (puszka sterownika) – półprzezroczysty na renderach",
+   "mat": "abs_skrzynka",
+   "bom": "E7",
+   "opis": "pokrywa z otworem Ø22,5 na E-stop",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_zasilacz_LRS-150-24",
+   "zespol": "elektronika",
+   "material": "stal ocynkowana (obudowa zasilacza LRS-150-24)",
+   "mat": "stal_perf",
+   "bom": "E2",
+   "opis": "Mean Well LRS-150-24 (159 × 97 × 30), 24 V 6,5 A",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_SKR_Pico",
+   "zespol": "elektronika",
+   "material": "laminat FR4, maska czarna (SKR Pico)",
+   "mat": "pcb",
+   "bom": "E1",
+   "opis": "BTT SKR Pico 85 × 56 (grblHAL), 4 × TMC2209",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_SKR_Pico_elementy",
+   "zespol": "elektronika",
+   "material": "aluminium – pokrywy silnika",
+   "mat": "al_silnik",
+   "bom": "E1",
+   "opis": "radiatory sterowników, tuleje",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_listwa_zaciskowa",
+   "zespol": "elektronika",
+   "material": "tworzywo białe (listwa zaciskowa)",
+   "mat": "tw_biale",
+   "bom": "E7",
+   "opis": "złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_bezpiecznik",
+   "zespol": "elektronika",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "E7",
+   "opis": "gniazdo bezpiecznika 5×20 (T 2 A) na przewodzie sieciowym zasilacza",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_E-stop",
+   "zespol": "elektronika",
+   "material": "tworzywo czerwone (grzybek E-stop)",
+   "mat": "czerwony",
+   "bom": "E4",
+   "opis": "wyłącznik awaryjny grzybkowy NC, 2 styki NC (styk 1 → GPIO29, styk 2 → łańcuch zasilania frezarki)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_E-stop_tabliczka",
+   "zespol": "elektronika",
+   "material": "tworzywo żółte (tabliczka E-stop)",
+   "mat": "zolty",
+   "bom": "E4",
+   "opis": "tabliczka E-stop",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_dlawnice",
+   "zespol": "elektronika",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "E7",
+   "opis": "8 × dławnica PG7",
+   "sztuki": {
+    "dławnica PG7 (E7)": 8
+   }
+  },
+  {
+   "nazwa": "przekaznik_IoT",
+   "zespol": "elektronika",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "E3",
+   "opis": "IoT Power Relay (~140 × 75 × 55, wymiar przybliżony): wejście 3–48 V DC, gniazda: normally OFF – frezarka, always ON – odkurzacz",
+   "sztuki": {}
+  }
+ ],
+ "zlaczne": {
+  "dławnica PG7 (E7)": 8,
+  "krańcówka mechaniczna (E5)": 4,
+  "kątownik narożny 2020 (R9)": 8,
+  "nakrętka M10 ISO 4032": 10,
+  "nakrętka M3 samokontrująca ISO 7040": 2,
+  "nakrętka M4 samokontrująca ISO 7040": 8,
+  "nakrętka M5 samokontrująca ISO 7040": 41,
+  "nakrętka M8 ISO 4032": 4,
+  "nakrętka T M3 do V-slot": 4,
+  "nakrętka T M5 do V-slot": 32,
+  "podkładka M10 ISO 7089": 4,
+  "podkładka M3 ISO 7089": 2,
+  "podkładka M4 ISO 7089": 8,
+  "podkładka M5 ISO 7089": 70,
+  "podkładka M8 ISO 7089": 4,
+  "tulejka Al Ø10 × 4 (dystans wspornika)": 4,
+  "tulejka dystansowa 6 mm (N1)": 6,
+  "tulejka mimośrodowa 6 mm (N1)": 6,
+  "wkręt do betonu 7,5×60 (R12)": 4,
+  "śruba M3×10 ISO 10642 (imbus, łeb stożkowy)": 4,
+  "śruba M3×12 ISO 4762 (imbus, łeb walcowy)": 2,
+  "śruba M3×12 ISO 7380 (imbus, łeb grzybkowy)": 4,
+  "śruba M3×16 ISO 4762 (imbus, łeb walcowy)": 6,
+  "śruba M3×6 ISO 4762 (imbus, łeb walcowy)": 8,
+  "śruba M3×8 ISO 4762 (imbus, łeb walcowy)": 2,
+  "śruba M4×16 ISO 10642 (imbus, łeb stożkowy)": 2,
+  "śruba M4×16 ISO 7380 (imbus, łeb grzybkowy)": 6,
+  "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 8,
+  "śruba M5×12 ISO 10642 (imbus, łeb stożkowy)": 4,
+  "śruba M5×12 ISO 7380 (imbus, łeb grzybkowy)": 8,
+  "śruba M5×16 ISO 7380 (imbus, łeb grzybkowy)": 4,
+  "śruba M5×20 ISO 10642 (imbus, łeb stożkowy)": 8,
+  "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 12,
+  "śruba M5×20 ISO 7380 (imbus, łeb grzybkowy)": 2,
+  "śruba M5×25 ISO 4762 (imbus, łeb walcowy)": 2,
+  "śruba M5×30 ISO 4762 (imbus, łeb walcowy)": 12,
+  "śruba M5×30 ISO 7380 (imbus, łeb grzybkowy)": 4,
+  "śruba M5×35 ISO 4762 (imbus, łeb walcowy)": 1,
+  "śruba M5×8 ISO 7380 (imbus, łeb grzybkowy)": 16
+ },
+ "przewody": [
+  {
+   "nazwa": "przewod_silnik_Y_L",
+   "mat": "przewod_silnik",
+   "r": 2.6,
+   "od": "silnik Y L",
+   "do": "SKR Pico – sterownik Y",
+   "bom": "E6",
+   "trasa": "po posadzce przed ramą (osłona przejazdowa / taśma), dławnica",
+   "dl_mod_m": 1.0136491246732178,
+   "dl_max_m": 1.0136491246732178,
+   "dl_ciecia_m": 1.47
+  },
+  {
+   "nazwa": "przewod_silnik_Y_R",
+   "mat": "przewod_silnik",
+   "r": 2.6,
+   "od": "silnik Y R",
+   "do": "SKR Pico – sterownik E (Y2)",
+   "bom": "E6",
+   "trasa": "po posadzce przed ramą (osłona przejazdowa / taśma), dławnica",
+   "dl_mod_m": 0.17485139736788233,
+   "dl_max_m": 0.17485139736788233,
+   "dl_ciecia_m": 0.5
+  },
+  {
+   "nazwa": "przewod_krancowka_Y_L",
+   "mat": "przewod_sygnal",
+   "r": 2.6,
+   "od": "krańcówka Y L",
+   "do": "SKR Pico Y-STOP",
+   "bom": "E6",
+   "trasa": "pod rurą belki (opaski), pętla bramy, dławnica",
+   "dl_mod_m": 1.9257476132397993,
+   "dl_max_m": 2.182804147726317,
+   "dl_ciecia_m": 2.81
+  },
+  {
+   "nazwa": "przewod_krancowka_Y_R",
+   "mat": "przewod_sygnal",
+   "r": 2.6,
+   "od": "krańcówka Y R",
+   "do": "SKR Pico E0-STOP (Y2)",
+   "bom": "E6",
+   "trasa": "pętla bramy, dławnica",
+   "dl_mod_m": 1.0491995144793043,
+   "dl_max_m": 1.306256048965822,
+   "dl_ciecia_m": 1.8
+  },
+  {
+   "nazwa": "przewod_silnik_X",
+   "mat": "przewod_silnik",
+   "r": 2.6,
+   "od": "silnik X",
+   "do": "SKR Pico – sterownik X",
+   "bom": "E6",
+   "trasa": "pętla bramy, dławnica",
+   "dl_mod_m": 0.984993690341629,
+   "dl_max_m": 1.242835853858963,
+   "dl_ciecia_m": 1.73
+  },
+  {
+   "nazwa": "przewod_krancowka_X",
+   "mat": "przewod_sygnal",
+   "r": 2.6,
+   "od": "krańcówka X",
+   "do": "SKR Pico X-STOP",
+   "bom": "E6",
+   "trasa": "przez krawędź płyty R, pętla bramy",
+   "dl_mod_m": 1.0407810996162512,
+   "dl_max_m": 1.2978376341027689,
+   "dl_ciecia_m": 1.79
+  },
+  {
+   "nazwa": "przewod_silnik_Z",
+   "mat": "przewod_silnik",
+   "r": 2.6,
+   "od": "silnik Z",
+   "do": "SKR Pico – sterownik Z",
+   "bom": "E6",
+   "trasa": "pętla wózka X, pętla bramy, dławnica",
+   "dl_mod_m": 1.5808478747458932,
+   "dl_max_m": 2.01319289275161,
+   "dl_ciecia_m": 2.62
+  },
+  {
+   "nazwa": "przewod_krancowka_Z",
+   "mat": "przewod_sygnal",
+   "r": 2.6,
+   "od": "krancowka Z",
+   "do": "SKR Pico Z-STOP",
+   "bom": "E6",
+   "trasa": "pętla wózka X, pętla bramy, dławnica",
+   "dl_mod_m": 1.6950284456696447,
+   "dl_max_m": 2.1287174812955114,
+   "dl_ciecia_m": 2.75
+  },
+  {
+   "nazwa": "przewod_sonda",
+   "mat": "przewod_sygnal",
+   "r": 2.6,
+   "od": "sonda",
+   "do": "SKR Pico probe GPIO22 + S_stow w łańcuchu 24 V",
+   "bom": "E6",
+   "trasa": "pętla wózka X, pętla bramy, dławnica (3 żyły: trzpień NC + S_dep, S_stow)",
+   "dl_mod_m": 1.8861304422375313,
+   "dl_max_m": 2.3430408623614563,
+   "dl_ciecia_m": 2.99
+  },
+  {
+   "nazwa": "przewod_frezarka",
+   "mat": "przewod_230",
+   "r": 3.5,
+   "od": "frezarka (przewód fabryczny 2,5 m)",
+   "do": "IoT Relay – gniazdo normally OFF",
+   "bom": "W1",
+   "trasa": "osobna pętla nad sygnałowymi (230/120 V, nie w jednej osłonie z E6)",
+   "dl_mod_m": 1.5956335278709053,
+   "dl_max_m": 2.033049231347206,
+   "dl_ciecia_m": 2.64
+  },
+  {
+   "nazwa": "przewod_24V_przekaznik",
+   "mat": "przewod_24",
+   "r": 2.0,
+   "od": "listwa: łańcuch E-stop → S_stow",
+   "do": "IoT Relay wejście „+/−” (− do FAN1/GPIO17)",
+   "bom": "E7",
+   "trasa": "w skrzynce i po posadzce",
+   "dl_mod_m": 0.26299607428663435,
+   "dl_max_m": 0.26299607428663435,
+   "dl_ciecia_m": 0.6
+  },
+  {
+   "nazwa": "przewod_siec_zasilacz",
+   "mat": "przewod_230",
+   "r": 3.5,
+   "od": "zasilacz LRS-150-24 (przez bezpiecznik)",
+   "do": "gniazdo sieciowe (z RCD)",
+   "bom": "E7",
+   "trasa": "osobna dławnica w ściance +X",
+   "dl_mod_m": 0.1662826420446914,
+   "dl_max_m": 0.1662826420446914,
+   "dl_ciecia_m": 0.49
+  }
+ ],
+ "e6_potrzeba_m": 18.46,
+ "e6_w_bom_m": 30.48,
+ "kolizje_montazowe": [],
+ "polozenia_skrajne": 8,
+ "kolizje_skrajne": [],
+ "krancowki": [
+  {
+   "krancowka": "krancowka_X",
+   "os": "X",
+   "styk_w_bazie": [],
+   "styk_po_nadjezdzie": [
+    "nakretka_X"
+   ],
+   "ok": true
+  },
+  {
+   "krancowka": "krancowka_Y_L",
+   "os": "Y",
+   "styk_w_bazie": [],
+   "styk_po_nadjezdzie": [
+    "zderzak_krancowki_Y_-1"
+   ],
+   "ok": true
+  },
+  {
+   "krancowka": "krancowka_Y_R",
+   "os": "Y",
+   "styk_w_bazie": [],
+   "styk_po_nadjezdzie": [
+    "zderzak_krancowki_Y_+1"
+   ],
+   "ok": true
+  },
+  {
+   "krancowka": "krancowka_Z",
+   "os": "Z",
+   "styk_w_bazie": [],
+   "styk_po_nadjezdzie": [
+    "stol_Z_SFU1605_wozek"
+   ],
+   "ok": true
+  }
+ ],
+ "uwagi": [
+  [
+   "uchwyt silnika Y",
+   "podstawa uchwytu N8 musi leżeć POD płytą narożną (oś silnika 15 mm nad płytą = wysokość osi KP08; zwykły uchwyt na płycie dałby oś ~25 mm wyżej) i być skrócona do 22 mm – inaczej trafia w dolną nakrętkę stopki M10"
+  ]
+ ]
+}

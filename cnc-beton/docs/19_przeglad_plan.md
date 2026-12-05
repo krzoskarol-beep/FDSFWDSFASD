@@ -1,0 +1,92 @@
+# 19. Przegląd całego projektu: błędy, ulepszenia, plan działania (stan 2026-12-05)
+
+Zakres: `cnc-beton/` i `cnc-drewno/` (PR #17). Pozostałe katalogi repozytorium (`gps-app`, `eq-app`, `scraper`)
+to osobne aplikacje i ten przegląd ich nie obejmuje. Niczego nie kupiono i nie uruchomiono sprzętu. Każda liczba
+dotycząca maszyny pochodzi z modelu albo z obliczeń. Na fizycznej maszynie nie zmierzono nic, dlatego wszystkie
+wartości mechaniczne mają status **NIEZWERYFIKOWANE** do czasu odbioru (docs/14).
+
+## 1. Co sprawdzono i z jakim wynikiem
+
+| kontrola | polecenie | wynik |
+|---|---|---|
+| testy betonu | `python -m pytest -q` (cnc-beton) | 248 przechodzi, 0 błędów |
+| testy drewna | `python -m pytest -q` (cnc-drewno) | 78 przechodzi, 0 błędów |
+| odtwarzalność wygenerowanych dokumentów | `make obliczenia weryfikacja bom symulacja nadzor` + `git status` | brak różnic |
+| ceny BOM offline | `python bom/sprawdz_ceny.py` | 129 pozycji, 0 błędów, 0 ostrzeżeń, 0 dryfu. Szacowane są nadal: N11, E15–E18, S7, P2 (203,50 USD) |
+| lint (ruff: E, F, W, B) | `ruff check --select E,F,W,B` | 18 błędów rzeczywistych (F401, F841, F541), poprawione niżej. Reszta to styl (długość linii, `;`, nazwy `l`, `zip` bez `strict`) i 173 × F405 od importu `*` w `cad/model.py` – świadome, bez zmian |
+| odsyłacze w dokumentacji | nazwy plików i ścieżki w `docs/*.md` | 1 myląca ścieżka w drewnie, poprawiona |
+| kolizje modelu 1:1 i uproszczonego (Blender) | wyniki z poprzednich commitów (3ade38e, b62b017) | model uproszczony: 1787 położeń, model 1:1: 526 położeń, w obu 0 kolizji. W modelu 1:1 8 par ma prześwit 1–2 mm (UWAGA – sprawdzić przy montażu) |
+
+## 2. Błędy znalezione i poprawione w tym commicie
+
+| # | miejsce | błąd | poprawka | wpływ na wyniki |
+|---|---|---|---|---|
+| B1 | `bom/bom.py`, `bom/koszt_pl.py`, `cnc-drewno/scripts/sim_drewno.py`, `tests/test_symulacja.py`, `cnc-drewno/tests/test_krazek_plaski.py` | nieużywane importy | usunięte | brak |
+| B2 | `cad/szczegoly.py` (6 miejsc) | nieużywane zmienne lokalne (`MB`, `P`, `ka`, `z1`, `a`), pozostałości po wcześniejszych wersjach | usunięte | brak (prawe strony bez skutków ubocznych) |
+| B3 | `cad/blender/szczegolowy.py` | zmienna `duzy` liczona i nieużyta. Komentarz zapowiadał, że długie profile zostaną w tle zbliżeń, ale kod tego nie robił | martwy kod usunięty, zachowanie renderów bez zmian. Zamiar opisany jako ulepszenie U9 | brak |
+| B4 | `cad/dok_1do1.py`, `cnc-drewno/calc/mechanika_drewno.py` | f-string bez pól | zwykły napis | brak |
+| B5 | `cnc-drewno/nadzor/__main__.py` → `cnc-drewno/docs/12` | dokument wskazywał `nadzor/wirtualny.py` i `nadzor/nadzorca.py`, a w drewnie ich nie ma (pakiet dołącza `../cnc-beton/nadzor`) | ścieżki `../cnc-beton/nadzor/…`, dokument wygenerowany ponownie | tylko tekst |
+| B6 | `cad/blender/kolizje.py` → `cad/out/kolizje_blender_1do1.md` (beton i drewno) | opis metody podawał na stałe „frez i sonda mogą zejść niżej”. Model 1:1 dopuszcza też szczotkę osłony, a w betonie wkręt kotwiący | opis tworzony z manifestu (`pod_posadzka_wolno`). Wyjątek `kotwa_wkret` tylko dla betonu, bo drewno nie ma kotwienia | tylko tekst, wyniki kolizji bez zmian |
+| B7 | CI | brak kontroli lintu, więc błędy B1–B4 przechodziły niezauważone | krok `ruff check --select F --ignore F403,F405` w obu workflow (ruff 0.16.9) | nowy próg CI |
+
+## 3. Błędy i ryzyka otwarte (nie do usunięcia w kodzie)
+
+| # | priorytet | problem | skutek | co zrobić | źródło |
+|---|---|---|---|---|---|
+| R1 | **blokuje sprzedaż** | Kategoria zatrzymania przy E-stop. Dziś sterowniki silników zostają zasilone, a grblHAL tylko przestaje wysyłać impulsy | niezgodne z EN 60204-1 / EN ISO 13850 (wymagana kat. 0 albo 1) | przeprojektować: K1 odcina zasilanie sterowników z opóźnieniem (kat. 1). Hamulec i przeciwwaga trzymają Z. Decyzja specjalisty | docs/13 rozdz. „Specjalista”, pkt 2 |
+| R2 | **blokuje sprzedaż** | Brak oceny ryzyka EN ISO 12100 i PLr (EN ISO 13849-1). Przekaźnik IoT E3, mikrołączniki S_stow/S_dep i SKR Pico nie są elementami bezpieczeństwa | nie wiadomo, czy blokady osiągają PLr | ocena specjalisty; prawdopodobnie łączniki z wymuszonym rozwarciem albo przekaźnik bezpieczeństwa (koszt dziś nieznany) | docs/13, docs/14 rozdz. 3 |
+| R3 | **blokuje sprzedaż** | Zachowanie po odłączeniu komputera (T-E7): czy wrzeciono staje samo | ryzyko pracy bez nadzoru | rozstrzygnąć w etapie 3 docs/14 | docs/13 pkt 4 |
+| R4 | **blokuje etap 0** | Skrzynka 230 V | bez przeglądu elektryka nie wolno podać napięcia | elektryk z uprawnieniami: PE, izolacja, RCD | docs/14 etap 0 |
+| R5 | wysoki | Brak pomiarów fizycznych. Najważniejsze: T-B1 (tarcie stopki z gumą po posadzce), T-F1 (siła skrawania), T-M (ugięcie i luz), T-P2 (pył respirabilny) | cały zapas obliczeń opiera się na współczynnikach z literatury: **NIEZWERYFIKOWANE** | etapy 1–4 docs/14 w podanej kolejności | docs/06, docs/14 |
+| R6 | wysoki | Pomiar pyłu respirabilnego (higienista + laboratorium) | koszt **NIE WYCENIONY**, a bez niego nie ma pracy u klienta | zapytanie ofertowe do laboratorium akredytowanego | README, docs/14 rozdz. 4 |
+| R7 | średni | Temperatura a próg poślizgu S7 (`TOL_RAMY` 0,05 mm). Rama aluminiowa rośnie względem betonu o ok. 11·10⁻⁶ 1/K. Wzorzec leży 291 mm w X od środka ramy (G54 461 mm, zero G54 w X −170 mm). Jeśli rama rośnie od środka, daje to 3,2 µm/K, czyli próg przy ≈ 16 K. Jeśli od przeciwnej szyny Y (330 + 291 = 621 mm), daje 6,8 µm/K, czyli ≈ 7 K | możliwy fałszywy alarm poślizgu przy długiej pracy w nieogrzewanej hali. Punkt stały ramy na posadzce jest nieznany: **NIEZWERYFIKOWANE** | w etapie 5 zapisywać temperaturę hali przy każdym pomiarze wzorca. Jeśli dryf rośnie z ΔT, dodać do nadzoru nowy pomiar bazowy po zmianie temperatury | docs/15 pkt 8, `nadzor/sekcje.py` |
+| R8 | średni | Czujnik długości frezu nie ma rysunku wykonawczego | kolizje akcesoriów są sprawdzone tylko na bryle zastępczej | rysunek z `geometria.py` (CZUJNIK_DL_*), DXF wspornika, test kolizji 1:1 | `cad/akcesoria.py`, docs/16 |
+| R9 | średni | Koszt maszyny 1478,19 USD przy celu 600–750 USD | cel nieosiągalny bez zmiany wymagań (blokad i odciągu nie wolno ciąć) | ulepszenia U4–U5 i decyzja właściciela: zmienić cel albo zakres | bom/BOM.md „Dlaczego ponad cel” |
+| R10 | średni | Kurs NBP z tabeli 171/A/NBP/2026 (2026-09-03), dziś ma 3 miesiące. Ceny PL i USD są ze stanu z grudnia 2026 | koszt PL może się różnić. Bieżący kurs: **NIEZWERYFIKOWANE** (api.nbp.pl zablokowane w tym środowisku) | przed zakupem: nowy kurs w `bom/koszt_pl.py`, ceny potwierdzone w koszyku, `sprawdz_ceny.py --zapisz` | bom/koszt_pl.py |
+| R11 | średni | Zamienniki PL/UE z `ceny_pl.csv` nie są w modelu (wymiary, otwory, masa) | po zamianie części model i kolizje mogą nie odpowiadać temu, co zostanie kupione | dla każdej przyjętej zamiany: wymiar w `parametry.py` i ponowne `make szczegoly blender-1do1` | bom/KOSZT_PL.md kolumna „wpływ na model” |
+| R12 | niski | Repozytorium bez Git LFS. `.git` ma 265 MB (pliki .blend, STEP, rendery). Przeniesienie jest opisane w README, ale nie włączone: środowisko PR nie ma dostępu do serwera LFS | każdy nowy render powiększa historię na stałe | U7 | – |
+| R13 | niski | `cad/` jest poza progiem pokrycia 90 %, bo wymaga CadQuery | regresje w `cad/` łapią tylko joby „cad” i „szczegoly” (wynik kolizji, nie pokrycie) | U8 | `.github/workflows/cnc-beton.yml` |
+| R14 | niski | Licencje: grblHAL i ioSender są na GPL | przy sprzedaży z oprogramowaniem trzeba dołączyć źródła i licencję | dołączyć teksty licencji i źródła (lub ofertę źródeł) do dokumentacji sprzedażowej | LICENSE, docs/14 rozdz. 3 (wiersz „licencje”), docs/18 |
+
+## 4. Możliwości ulepszeń (kolejność = stosunek korzyści do pracy)
+
+| # | ulepszenie | korzyść | praca | uwagi |
+|---|---|---|---|---|
+| U1 | Protokół etapu 0–1 jako plik (formularz CSV albo MD z polami z docs/14) i skrypt, który porównuje wyniki z progami | pomiary trafiają do repozytorium i od razu blokują kolejny etap | mała | progi już są w docs/06 i docs/14 |
+| U2 | Wpisanie zmierzonych T-B1, T-F1 i T-M z powrotem do `parametry.py` (μ, K, F) i ponowne obliczenia | koniec z „NIEZWERYFIKOWANE” w docs/02, 09, 15 | mała po pomiarze | `make obliczenia weryfikacja` + testy |
+| U3 | Korekta temperaturowa w nadzorze: termometr USB i pomiar wzorca odniesiony do ΔT od pomiaru bazowego (R7) | mniej fałszywych alarmów poślizgu | średnia | dopiero gdy etap 5 pokaże dryf zależny od temperatury |
+| U4 | Tańsza frezarka AVID POWER (69,99 USD zamiast 170,51) po sprawdzeniu korpusu Ø65 i bicia | −100,52 USD | mała | bom/BOM.md. Nadal ponad celem (1378 USD) |
+| U5 | Ceny z Chin i UE z `bom/KOSZT_PL.md` przenieść do modelu dopiero po próbie jednej osi (R11) | niższy koszt PL bez ryzyka niezgodnych wymiarów | średnia | części mechaniczne kupować po etapie 1, nie wcześniej |
+| U6 | Lint stylu: konfiguracja `ruff` w `pyproject.toml` (line-length 120, wyjątki E702/E741 dla wzorów) i stopniowe porządki | czytelność kodu | średnia | ten commit wprowadza tylko kontrolę błędów (F) |
+| U7 | Git LFS dla `*.blend`, `*.step.zip`, `*.mp4`, `*.glb` (lista z README), potem rozważyć `*.npz` i rendery w `cad/out` | mniejsza historia, szybsze klonowanie | średnia | wymaga zgody właściciela repozytorium. Przepisanie historii jest poza zakresem PR #17 |
+| U8 | Pokrycie `cad/` w jobie „cad” (`pytest --cov=cad` z CadQuery) | regresje geometrii widoczne w liczbach | mała | próg ustawić po pierwszym pomiarze pokrycia |
+| U9 | Zbliżenia renderów 1:1: długie profile i szyny zostają jako tło (zamiar martwej zmiennej `duzy`, B3) | czytelniejsze rendery zbliżeń | mała | zmieni pliki .jpg, więc rendery trzeba wygenerować ponownie |
+| U10 | Rysunek czujnika długości i wspornika (R8) w DXF, z detalami w modelu 1:1 | pełny model przed zakupem | średnia | – |
+
+## 5. Plan działania
+
+Kolejność wynika z blokad w docs/14. Nie przechodzi się do następnego kroku, dopóki poprzedni nie ma protokołu
+z wynikiem spełniającym próg.
+
+| krok | co | kto | warunek przejścia | ulepszenia / ryzyka |
+|---|---|---|---|---|
+| 0 | Decyzja o celu kosztowym: przyjąć ≈ 1480 USD (≈ 5,5–6,1 tys. zł) albo zmniejszyć zakres | właściciel | decyzja zapisana w README | R9, U4 |
+| 1 | Projekt E-stop kat. 1 (K1 odcina sterowniki) i ocena ryzyka EN ISO 12100 / PLr | specjalista ds. bezpieczeństwa maszyn | schemat zatwierdzony, zmiany w docs/13 i BOM | R1, R2 |
+| 2 | Zakup części tylko na jedną oś (Y) i skrzynkę elektryczną. Przed zakupem: nowy kurs NBP i ceny w koszyku | właściciel | `sprawdz_ceny.py` bez błędów po `--zapisz` | R10 |
+| 3 | Etap 0 docs/14: przegląd elektryczny | elektryk | protokół z pomiarami PE, izolacji, RCD | R4 |
+| 4 | Etap 1 docs/14 (luz, bazowanie, krańcówki) oraz T-B1 na docelowej posadzce | wykonawca | luz ≤ 0,10 mm, bazowanie ≤ 0,02 mm, T-B1 ≥ 106 N | R5, U1, U2 |
+| 5 | Wyniki do `parametry.py`, przeliczenie, decyzja o zamiennikach PL/Chiny, zakup reszty części | wykonawca + właściciel | testy i CI zielone po aktualizacji | U2, U5, R11 |
+| 6 | Etap 2 i 3 docs/14 (ruch bez frezarki, awarie czujników, T-E7) | wykonawca | 100 % reakcji zgodnych z docs/13 | R3 |
+| 7 | Etap 4 docs/14: próba na płycie testowej, T-F1, T-P2 z pomiarem pyłu | wykonawca + higienista | Fxy ≤ F_dop, wynik laboratorium | R6 |
+| 8 | Etap 5 docs/14 z zapisem temperatury hali przy pomiarach wzorca | wykonawca | progi T-G2…T-G5. Ocena dryfu temperaturowego | R7, U3 |
+| 9 | Dokumenty UE (docs/14 rozdz. 3), licencje GPL, ewentualnie LFS i porządki w kodzie | właściciel + specjalista | komplet dowodów przed sprzedażą | R12–R14, U6–U8 |
+
+Kroki 1 i 2 mogą iść równolegle. Kroku 6 nie wolno zacząć bez zatwierdzonego E-stop z kroku 1.
+
+## 6. Czego ten przegląd nie sprawdził
+
+- Joby CadQuery i Blender nie były uruchamiane ponownie w tym przeglądzie. Zmiany w `cad/` usuwają tylko
+  nieużywane zmienne i zmieniają tekst raportu, więc wynik daje CI na tym commicie (joby „cad”, „szczegoly”,
+  „blender”, „blender_1do1”).
+- Linki sklepów online (`sprawdz_ceny.py --online`) i bieżący kurs NBP: **NIEZWERYFIKOWANE**.
+- Wszystkie wartości mechaniczne, cieplne i pyłowe: **NIEZWERYFIKOWANE** do czasu pomiarów z docs/14.
