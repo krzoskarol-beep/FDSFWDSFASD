@@ -3,7 +3,7 @@ PY ?= python
 # Python z modułem bpy (Blender 5.x jako moduł: Python 3.11 + pip install bpy)
 BPY ?= python3.11
 
-.PHONY: wszystko obliczenia weryfikacja nadzor testy symulacja cad bom blender blender-eksport blender-test szczegoly blender-1do1 film czysc
+.PHONY: wszystko obliczenia weryfikacja nadzor testy symulacja cad bom blender blender-eksport blender-test szczegoly blender-1do1 blender-cykl film czysc
 
 wszystko: obliczenia weryfikacja bom symulacja nadzor testy
 
@@ -58,6 +58,12 @@ blender-1do1: szczegoly
 	$(PY) cad/blender/eksport.py beton_1do1
 	$(BPY) cad/blender/kolizje.py cad/out/blender_1do1_ruch --raport cad/out/kolizje_blender_1do1.md --bez-obrazow
 	$(PY) cad/dok_1do1.py beton
+
+# cały cykl pracy w jednej scenie: model 1:1 jedzie po ruchu z symulacji programów (skan, podkładka, punkty
+# wejścia, czujnik długości, grawer) -> cad/out/blender_cykl/grawerka_cykl.blend, docs/img/cykl_*.jpg
+blender-cykl:
+	$(PY) scripts/cykl_do_blendera.py
+	$(BPY) cad/blender/scena_cyklu.py --obrazy docs/img
 
 # film MP4 z animacji ruchu (po make blender) -> cad/out/blender/cnc-beton_ruch.mp4 (nie w repozytorium)
 film:

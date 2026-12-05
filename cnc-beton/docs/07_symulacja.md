@@ -11,8 +11,8 @@ próbkowanie dna co 0,5 mm; błąd = (prawdziwa powierzchnia − Z ostrza) − 0
 
 | scenariusz | próbek dna | głębokość min…max [mm] | średnia | max \|błąd\| | uwagi |
 |---|---:|---:|---:|---:|---|
-| płaska, siatka 100 mm | 4583 | 0.796 … 0.805 | 0.800 | **0.005** | weryfikacja max|Δ| 0.007 mm; Z wyj. -0.81…5.01 |
-| pochylona 1 % / −0,5 %, siatka 100 mm | 4583 | 0.796 … 0.805 | 0.800 | **0.005** | weryfikacja max|Δ| 0.007 mm; Z wyj. -2.18…8.50 |
+| płaska, siatka 100 mm | 4583 | 0.796 … 0.805 | 0.800 | **0.005** | weryfikacja max|Δ| 0.007 mm; Z wyj. -0.81…60.00 |
+| pochylona 1 % / −0,5 %, siatka 100 mm | 4583 | 0.796 … 0.805 | 0.800 | **0.005** | weryfikacja max|Δ| 0.007 mm; Z wyj. -2.18…60.00 |
 | pochylona, BEZ korekty (Z0 w środku) | 3827 | 0.001 … 3.404 | 1.484 | **2.604** | punkt odniesienia |
 | nierówna, garb w węźle → zagęszczenie | 4583 | 0.760 … 0.839 | 0.813 | **0.040** | siatka 7×9, 28 dodatkowych pkt |
 | nierówna, garb MIĘDZY węzłami, siatka 100 mm | 4583 | 0.679 … 1.315 | 0.839 | **0.515** | OGRANICZENIE – mapa przechodzi walidację |

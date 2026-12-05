@@ -162,7 +162,10 @@ class Korektor:
         if self.x is None:
             if z1_in < self.cfg.min_wysokosc_przejazdu:
                 raise BladKorekcji(f"{ctx}: nieznane XY i niski Z")
-            self.ruch(0, None, None, self.h_max + z1_in, ctx)
+            # nie zjeżdżaj w nieznanym XY: frez może stać nad czujnikiem długości (wierzch 12 mm, pas −X) albo
+            # podkładką; zjazd na h_max + Z dopiero nad pierwszym XY z programu (gałąź przejazdu powyżej)
+            self.z_in = z1_in
+            return
         else:
             self.ruch(0, None, None, self.z_dla(self.x, self.y, z1_in, ctx), ctx)
         self.z_in = z1_in

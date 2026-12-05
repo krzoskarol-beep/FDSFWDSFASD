@@ -126,3 +126,7 @@ jobs:
           ${{ steps.py311.outputs.python-path }} -m pip install bpy==5.0.1
       - name: Test kolizji 1:1 (kod wyjścia 1 = kolizja, styk ponad limit z STYKI_1DO1, prześwit < 1 mm)
         run: ${{ steps.py311.outputs.python-path }} cad/blender/kolizje.py cad/out/blender_1do1_ruch --raport /tmp/kolizje_1do1.md --bez-obrazow
+      - name: Scena całego cyklu (model 1:1 jedzie po ruchu z symulacji programów)
+        run: |
+          ${{ steps.py312.outputs.python-path }} scripts/cykl_do_blendera.py /tmp/cykl.json
+          ${{ steps.py311.outputs.python-path }} cad/blender/scena_cyklu.py --cykl /tmp/cykl.json --blend /tmp/grawerka_cykl.blend

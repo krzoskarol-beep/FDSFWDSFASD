@@ -304,7 +304,17 @@ def main(argv=None):
                "własny wsad to miesiące pracy i ryzyko w najbardziej krytycznej warstwie. Własny jest program "
                "na PC – moduły `autolevel` i `nadzor`, których przebieg pokazuje ten dokument; rozmawiają z "
                "grblHAL zwykłym protokołem szeregowym (`python -m nadzor uruchom --port …`). Model językowy "
-               "dostaje wyłącznie tekst po zadaniu (scenariusz F).\n\n")
+               "dostaje wyłącznie tekst po zadaniu (scenariusz F).\n\n"
+               "**Błędy znalezione tą symulacją (poprawione, testy regresji):** (1) nagłówek programu sondy zjeżdżał "
+               "na Z przejazdu w bieżącym XY – po dotyku podkładki stopka usiadłaby na podkładce "
+               "(`test_naglowek_nie_zjezdza_w_biezacym_xy_po_dotyku_podkladki`); (2) program po korekcie wykonywał "
+               "pierwsze „G0 Z5” z CAM w bieżącym XY – po pomiarze frezu to miejsce nad czujnikiem długości "
+               "(wierzch 12 mm), frez zjechałby na 5,9 mm (`test_brak_zjazdu_w_nieznanym_xy`, "
+               "`tests/test_cykl_blender.py`). Teraz zjazd dopiero nad pierwszym punktem programu.\n\n"
+               "**W Blenderze:** `make blender-cykl` -> `cad/out/blender_cykl/grawerka_cykl.blend` – model 1:1 jedzie "
+               "po ruchu scenariusza A (skan, podkładka, punkty wejścia, czujnik, grawer), posadzka w kolorach "
+               "wysokości, punkty mapy, rowki, tablica stanu. Otwórz, Numpad 0 (widok kamery), Spacja (odtwarzanie).\n\n"
+               "![skan](img/cykl_skan.jpg)\n![czujnik](img/cykl_czujnik.jpg)\n![grawer](img/cykl_grawer.jpg)\n\n")
         Path(a.md).write_text(nag + tekst + "\n", encoding="utf-8")
 
 

@@ -94,7 +94,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `docs/15` | mocowanie bez wiercenia, warunki nie-startu, pomiar przyczepności |
 | `docs/16` | automatyczne zero frezu diamentowego |
 | `docs/17` | serwis, czyszczenie, części zużywalne |
-| `docs/18` | symulacja działania programów w pełnym cyklu (skan → czujnik → wejścia → grawer → nadzór → awarie) – `python scripts/symulacja_cyklu.py` |
+| `docs/18` | symulacja działania programów w pełnym cyklu (skan → podkładka → wejścia → czujnik → grawer → nadzór → awarie) – `python scripts/symulacja_cyklu.py`; to samo w Blenderze: `cad/out/blender_cykl/grawerka_cykl.blend` (`make blender-cykl`) |
 | `LICENSE` | licencja projektu i licencje źródeł (grblHAL GPL v3) |
 
 ## Uruchomienie
@@ -111,6 +111,7 @@ pip install cadquery && make cad     # model 3D, STEP, DXF, rysunki, kolizje
 make blender BPY=python3.11          # Blender jako moduł (pip install bpy): kolizje w całym ruchu
 make szczegoly                       # model 1:1: śruby, materiały, elektronika, przewody -> docs/12
 make blender-1do1 BPY=python3.11     # model 1:1 w Blenderze: rendery, .blend, kolizje w ruchu
+make blender-cykl BPY=python3.11     # cały cykl pracy w jednej scenie: model 1:1 jedzie po ruchu z symulacji
 make film BPY=python3.11             # film MP4 z animacji ruchu (Workbench)
 python -m autolevel --help           # narzędzie autolevel (przebieg: docs/03)
 python -m nadzor prompt S3           # tekst dla modelu językowego z dziennika (tylko propozycje, docs/10)

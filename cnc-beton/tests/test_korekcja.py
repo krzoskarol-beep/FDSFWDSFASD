@@ -126,6 +126,16 @@ def test_ruch_roboczy_przed_pozycjonowaniem(cfg):
         koryguj(["G1 X10 Y10 Z-1 F100"], mapa(PLASKA), OZ, cfg)
 
 
+def test_brak_zjazdu_w_nieznanym_xy(cfg):
+    """„G0 Z5” przed pierwszym XY nie może zjechać tam, gdzie frez stoi (np. nad czujnikiem długości po pomiarze,
+    wierzch 12 mm): zjazd dopiero nad pierwszym punktem z programu (wykryte w scripts/symulacja_cyklu.py)."""
+    wy, _ = koryguj(ZADANIE, mapa(POCHYLONA), OZ, cfg)
+    r = ruchy(wy)
+    i_xy = next(i for i, (_, x, y, _) in enumerate(r) if x is not None)
+    assert all(z >= cfg.z_max - 1 for _, _, _, z in r[:i_xy + 1])        # do pierwszego XY tylko wysoko
+    assert r[i_xy][1:3] == (50, 50) and r[i_xy + 1][1:3] == (50, 50) and r[i_xy + 1][3] < r[i_xy][3]   # zjazd nad (50, 50)
+
+
 def test_z_max(cfg):
     m = mapa(lambda x, y: 50.0)
     with pytest.raises(BladKorekcji, match="z_max"):

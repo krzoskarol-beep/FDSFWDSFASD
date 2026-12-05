@@ -4,6 +4,14 @@ Wygenerowane przez `python scripts/symulacja_cyklu.py --md docs/18_symulacja_cyk
 
 **Wsad i program na PC.** Wsadem sterownika zostaje grblHAL (docs/04): generowanie kroków w czasie rzeczywistym, krańcówki, E-stop i sonda to dojrzały projekt open source (GPL), rozwijany od lat; własny wsad to miesiące pracy i ryzyko w najbardziej krytycznej warstwie. Własny jest program na PC – moduły `autolevel` i `nadzor`, których przebieg pokazuje ten dokument; rozmawiają z grblHAL zwykłym protokołem szeregowym (`python -m nadzor uruchom --port …`). Model językowy dostaje wyłącznie tekst po zadaniu (scenariusz F).
 
+**Błędy znalezione tą symulacją (poprawione, testy regresji):** (1) nagłówek programu sondy zjeżdżał na Z przejazdu w bieżącym XY – po dotyku podkładki stopka usiadłaby na podkładce (`test_naglowek_nie_zjezdza_w_biezacym_xy_po_dotyku_podkladki`); (2) program po korekcie wykonywał pierwsze „G0 Z5” z CAM w bieżącym XY – po pomiarze frezu to miejsce nad czujnikiem długości (wierzch 12 mm), frez zjechałby na 5,9 mm (`test_brak_zjazdu_w_nieznanym_xy`, `tests/test_cykl_blender.py`). Teraz zjazd dopiero nad pierwszym punktem programu.
+
+**W Blenderze:** `make blender-cykl` -> `cad/out/blender_cykl/grawerka_cykl.blend` – model 1:1 jedzie po ruchu scenariusza A (skan, podkładka, punkty wejścia, czujnik, grawer), posadzka w kolorach wysokości, punkty mapy, rowki, tablica stanu. Otwórz, Numpad 0 (widok kamery), Spacja (odtwarzanie).
+
+![skan](img/cykl_skan.jpg)
+![czujnik](img/cykl_czujnik.jpg)
+![grawer](img/cykl_grawer.jpg)
+
 ## A. Normalny cykl na nierównej posadzce
 Posadzka: nierówna: pochylenie 0.4%, falowanie ±0.5 mm/λ900, garb 0.8 mm σ40. Zadanie: napis BETON + okrąg, głębokość 0.8 mm, obszar X 50…386, Y 150…490 mm.
 1. Skan sondą: siatka 16×16 = 256 pkt co 25 mm; Z wyzwolenia 14.235…15.907 mm; walidacja mapy: OK.
@@ -11,7 +19,7 @@ Posadzka: nierówna: pochylenie 0.4%, falowanie ±0.5 mm/λ900, garb 0.8 mm σ40
 3. Punkty wejścia frezu (sonda jeszcze rozłożona): 9 pkt (56 linii G-code); max |Δ| względem mapy 0.014 mm (próg 0.15) -> OK, zadanie dozwolone.
 4. Sonda schowana. Kalibracja czujnika długości (raz, przy uruchomieniu: trzpień wzorcowy + szczelinomierz 0.10 mm): D = -4.002 mm (geometria symulacji: -4.000).
 5. Pomiar frezu na czujniku X -62 Y 300: dotknięcia [-59.9988, -59.9982], rozrzut 0.0006 mm; oz = 14.999 mm (oczekiwane C_P − L = 15.000).
-6. Korekta + grawer: 881 linii po korekcie, Z wyj. -1.36…5.91; głębokość dna 0.786…0.811 mm w 4583 próbkach, max błąd 0.014 mm -> OK.
+6. Korekta + grawer: 881 linii po korekcie, Z wyj. -1.36…60.00; głębokość dna 0.786…0.811 mm w 4583 próbkach, max błąd 0.014 mm -> OK.
    Porównanie – ten sam program bez mapy (Z0 w jednym punkcie): głębokość 0.241…1.693 mm.
 
 ## B. Wymiana frezu – mapa zostaje, mierzy się tylko długość
