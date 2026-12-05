@@ -89,6 +89,33 @@ def zl(x):
     return f"{x:,.2f}".replace(",", " ").replace(".", ",")
 
 
+# import spoza UE (sprzedaż na odległość): VAT 23 % (IOSS przy zakupie) + na każdą pozycję taryfową przesyłki:
+# cło 3 EUR (przesyłka do 150 EUR, od 2026-07-01, rozp. Rady (UE) 2026/382) i opłata manipulacyjna 2 EUR (od 2026-11-01).
+# Formalnie płaci sprzedawca/zgłaszający – przyjęto, że sklep przerzuca je na kupującego (górna granica).
+CLO_POZYCJA_EUR = 3.0
+OPLATA_POZYCJA_EUR = 2.0
+CLO_ZRODLO = ("https://taxation-customs.ec.europa.eu/news/guidance-and-legal-text-temporary-flat-fee-low-value-imports-"
+              "which-will-apply-until-1-july-2028-2026-06-08_en")
+NIE_Z_CHIN = ("K1 (E7), K2 (E9), E-stop (E4), PRCD (E18), przekaźnik prądowy (E12), zasilacz (E2), gniazda i przewód "
+              "230 V (E3b, E13, E15), frezarka (W1), odkurzacz klasy M (X1), półmaska (B1)")
+
+
+def oszczednosci(wiersze):
+    """Zamiany z bom/oszczednosci_pl.csv: koszt z VAT, cłem i opłatą za pozycję vs obecne pozycje KOSZT_PL."""
+    po_id = {w["id"]: w for w in wiersze}
+    out = []
+    for o in B._csv("oszczednosci_pl.csv"):
+        assert o["status"] in STATUSY[:2], o["id"]
+        zast = [po_id[i] for i in o["zastepuje"].split()]
+        baza = sum(w["koszt"] for w in zast if w["koszt"] is not None)
+        bez_ceny = [w["id"] for w in zast if w["koszt"] is None]
+        towar = float(o["cena_opak"]) * int(o["opakowan"]) * KURS[o["waluta"]] * (1 + VAT * int(o["doliczyc_vat"]))
+        clo = int(o["pozycje_celne"]) * (CLO_POZYCJA_EUR + OPLATA_POZYCJA_EUR) * KURS["EUR"]
+        out.append(dict(o, kategoria=zast[0]["kategoria"], baza=baza, bez_ceny=bez_ceny, towar=towar, clo=clo,
+                        koszt=towar + clo, roznica=baza - towar - clo))
+    return out
+
+
 def raport(wiersze, us=None):
     us = B.wczytaj() if us is None else us
     kat_m = B.KAT_MASZYNA
@@ -144,6 +171,37 @@ def raport(wiersze, us=None):
           "- Pomiar pyłu respirabilnego (docs/14) – NIE WYCENIONY, jak w BOM USA.",
           f"- Dla porównania BOM USA (bez podatku) × kurs: maszyna {zl(usd_m * KURS['USD'])} zł, stanowisko "
           f"{zl(usd_s * KURS['USD'])} zł – bez VAT, cła i wysyłki do PL.", ""]
+
+    # --- oszczędności
+    osz = oszczednosci(wiersze)
+    L += ["## Gdzie zaoszczędzić (także z Chin)", "",
+          f"Import spoza UE: VAT 23 % + **{zl(CLO_POZYCJA_EUR)} € cła** (od 2026-07-01) i **{zl(OPLATA_POZYCJA_EUR)} € "
+          f"opłaty manipulacyjnej** (od 2026-11-01) na każdą pozycję taryfową przesyłki = "
+          f"{zl((CLO_POZYCJA_EUR + OPLATA_POZYCJA_EUR) * KURS['EUR'])} zł na pozycję ([KE]({CLO_ZRODLO})). "
+          "Formalnie płaci je sprzedawca – przyjęto, że przerzuca je na kupującego. Ceny z AliExpress odczytane "
+          "pośrednio (alitools.io, przewodnik zakupów) jako zakres wariantów – wzięto górną cenę; wszystkie są "
+          "**niejednoznaczne**, dostawa 2–4 tygodnie i zwrot – NIEZWERYFIKOWANE.", "",
+          "| id | zamiast | zamiana | obecnie [zł] | towar z VAT [zł] | cło + opłata [zł] | **różnica [zł]** | "
+          "status | sklep | ryzyko i wpływ na model |", "|---|---|---|---:|---:|---:|---:|---|---|---|"]
+    for o in osz:
+        baza = zl(o["baza"]) + (f" + {', '.join(o['bez_ceny'])} bez ceny" if o["bez_ceny"] else "")
+        L.append(f"| {o['id']} | {o['zastepuje']} | {o['opis']} | {baza} | {zl(o['towar'])} | {zl(o['clo'])} | "
+                 f"**{'−' if o['roznica'] > 0 else '+'}{zl(abs(o['roznica']))}** | {o['status']} | "
+                 f"[{o['sklep']}]({o['link']}) | {o['ryzyko']} |")
+    opl_m = [o for o in osz if o["roznica"] > 0 and o["kategoria"] in kat_m]
+    opl_s = [o for o in osz if o["roznica"] > 0 and o["kategoria"] in kat_s]
+    zm, zs = sum(o["roznica"] for o in opl_m), sum(o["roznica"] for o in opl_s)
+    L += ["", "Różnica „−” = taniej niż obecnie, „+” = drożej (nie opłaca się).", "",
+          f"- **Maszyna z opłacalnymi zamianami ({', '.join(o['id'] for o in opl_m)}): {zl(lo_m - zm)} – "
+          f"{zl(hi_m - zm)} zł** (−{zl(zm)} zł). Wszystkie te zamiany są niejednoznaczne i część zmienia model.",
+          f"- **Stanowisko ({', '.join(o['id'] for o in opl_s)}): {zl(lo_s - zs)} – {zl(hi_s - zs)} zł** "
+          f"(−{zl(zs)} zł); największa pewna oszczędność to odkurzacz klasy M kupiony taniej w PL (O1, cena "
+          "sprawdzona).",
+          f"- **Nie kupować z Chin:** {NIE_Z_CHIN} – to łańcuch bezpieczeństwa i sieć 230 V; potrzebne oznakowanie CE "
+          "i dystrybutor w UE (podróbki styczników, brak odpowiedzialnego podmiotu w UE).",
+          "- Długie i ciężkie części (profile V-slot, rura, śruby Tr8 1000 mm, płyty) – dostawy z Chin dla nich nie "
+          "wyceniono; ceny Tr8 na AliExpress podane tylko jako zakres 1,60–30,99 $ dla długości 100–1200 mm, więc "
+          "ceny 1000 mm nie da się odczytać – NIEZWERYFIKOWANE.", ""]
 
     # --- sumy wg kategorii
     L += ["## Sumy wg kategorii [zł brutto]", "",

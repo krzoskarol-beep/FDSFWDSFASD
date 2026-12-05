@@ -46,6 +46,12 @@ Zamiany w UE zmieniają model, a ich wpływ jest NIEZWERYFIKOWANY. Należą do n
 37,5 N / 38 mm, przekaźnik DIN F&F PK-1P-24V zamiast IoT Power Relay 120 V, przekaźnik prądowy F&F EPP-619
 zasilany 230 V, K2 z cewką 230 V i frezarka Makita RT0702C 230 V. Lista z opisem jest w `bom/KOSZT_PL.md`.
 
+Oszczędności (`bom/oszczednosci_pl.csv`, sekcja „Gdzie zaoszczędzić”):
+- Odkurzacz klasy M Makita VC3012M zamiast DeWalt: −956 zł, cena w PL sprawdzona.
+- Z Chin: kółka V, osłona odciągu, SKR Pico i sprężyna Z. Liczone z VAT, cłem 3 € i opłatą 2 € za każdą pozycję. Daje to razem −528 zł, ale wszystkie te ceny są niejednoznaczne.
+- Silniki z magazynu UE i stół Z z Amazon.de nie wychodzą taniej.
+- Łańcuch bezpieczeństwa i części 230 V tylko z UE, z oznakowaniem CE.
+
 ## Wyniki (wszystko bez maszyny)
 
 | co | wynik | podstawa |

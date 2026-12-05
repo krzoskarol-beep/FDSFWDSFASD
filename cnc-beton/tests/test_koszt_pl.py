@@ -82,3 +82,23 @@ def test_zlaczne_przeliczone_z_bom(pl):
 def test_raport_zgodny_z_repozytorium(pl):
     tekst, *_ = K.raport(pl)
     assert (ROOT / "bom" / "KOSZT_PL.md").read_text(encoding="utf-8") == tekst
+
+
+def test_oszczednosci(pl):
+    """Zamiany: koszt = towar (z VAT, gdy trzeba) + cło i opłata za pozycję; różnica wobec obecnych pozycji."""
+    osz = K.oszczednosci(pl)
+    po_id = {w["id"]: w for w in pl}
+    assert {o["id"] for o in osz} and len({o["id"] for o in osz}) == len(osz)
+    for o in osz:
+        assert o["link"].startswith("https://") and o["sprawdzono"] and o["status"] in K.STATUSY[:2], o["id"]
+        if o["waluta"] == "PLN":
+            assert o["doliczyc_vat"] == "0" and o["pozycje_celne"] == "0", o["id"]   # ceny PL są już brutto
+        jedn = (K.CLO_POZYCJA_EUR + K.OPLATA_POZYCJA_EUR) * K.KURS["EUR"]
+        assert o["clo"] == pytest.approx(int(o["pozycje_celne"]) * jedn)
+        baza = sum(po_id[i]["koszt"] or 0 for i in o["zastepuje"].split())
+        assert o["roznica"] == pytest.approx(baza - o["koszt"])
+    tekst, *_ = K.raport(pl)
+    assert "Nie kupować z Chin" in tekst and all(o["id"] in tekst for o in osz)
+    # elementy łańcucha bezpieczeństwa i 230 V nie mają zamian z Chin
+    assert not any(i in ("E2", "E4", "E7", "E9", "E12", "E18", "W1", "B1") for o in osz for i in o["zastepuje"].split()
+                   if o["waluta"] != "PLN" and int(o["pozycje_celne"]) > 0)
