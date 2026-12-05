@@ -35,26 +35,29 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | W4 | Osłona odciągu 65 mm ze szczotką | 1 | 1× op. 1 | 39.99 | 39.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DLW3PNDJ) | Genmitsu 44,99 (B0CKZ7NTQK) | króciec skierować w górę (kolizje: cad/out/kolizje.md) |
 | E1 | BTT SKR Pico (RP2040, 4× TMC2209) | 1 | 1× op. 1 | 35.99 | 35.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B09MVJ5XKH) | kb-3d 33,14 | grblHAL |
 | E2 | Zasilacz Mean Well LRS-150-24 | 1 | 1× op. 1 | 22.95 | 22.95 | sprawdzona | [Amazon](https://www.amazon.com/dp/B018RE4CWW) | TRC Electronics 20,39 |  |
-| E3 | Przekaźnik IoT Power Relay (zasilanie frezarki) | 1 | 1× op. 1 | 36.25 | 36.25 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00WV7GMA2) |  | sterowany łańcuchem E-stop → S_stow → wyjście wrzeciona |
-| E4 | Wyłącznik awaryjny grzybkowy NC | 1 | 1× op. 1 | 11.99 | 11.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07R8PTTDX) | 9,99 (B00NTT91Y0) |  |
+| E3 | Przekaźnik IoT Power Relay (zasilanie frezarki) | 1 | 1× op. 1 | 36.25 | 36.25 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00WV7GMA2) |  | gniazdo za K1; sterowanie: +24 V → S_stow → NC przełącznika PRACA/POMIAR → „+”; „−” → FAN1 (docs/13) |
+| E4 | Wyłącznik awaryjny grzybkowy w puszce, 2 styki NC (dwa kanały) | 1 | 1× op. 1 | 9.99 | 9.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07RGFG3KP) | poprzednio B07R8PTTDX 11,99 – liczba styków NC niepotwierdzona | kanał 1 – cewka K1, kanał 2 – wejście E-stop grblHAL (docs/13); 2 NC potwierdzić na zdjęciu bloku przed zakupem |
 | E5 | Krańcówki mechaniczne (6 szt.) | 4 | 1× op. 6 | 10.99 | 10.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07PCN6T6F) |  | X, Y1, Y2 (auto-squaring), Z |
 | E6 | Przewód 22 AWG 4-żyłowy ekranowany 50 ft | 2 | 2× op. 1 | 27.99 | 55.98 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D9JTVS2P) |  | silniki, krańcówki, sonda – model 1:1: 18,4 m do cięcia (trasy w 8 położeniach skrajnych +15 % +0,3 m) > 15,24 m jednej szpuli → 2 szpule |
-| E7 | K1 stycznik Schneider LC1D09BD (cewka 24 V DC, 3P 9 A + 1NO/1NC) | 1 | 1× op. 1 | 51.00 | 51.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07JW2W1Y2) | LC1D09G7 cewka 120 V AC 37,85 (B0751KC569) – wymaga sterowania napięciem sieci | docs/13: podtrzymanie START/STOP, bieguny: L i N frezarki, + cewki hamulca Z; obwód sterowania 24 V (SELV) |
-| E9 | K2 przekaźnik zaniku sieci TE KUP-11A55-120 (cewka 120 V AC, DPDT 10 A) | 1 | 1× op. 1 | 30.00 | 30.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00HPLV09C) | Finder 48.31.8.120.0060 52,68 (B00NMQM1A6); 230 V: KUP-11A55-240 – do sprawdzenia | docs/02 układ C/D: styk NO w szereg z cewką hamulca (hamulec przed zanikiem 24 V), drugi styk – wejście „sieć OK” sterownika |
+| E7 | K1 stycznik Schneider LC1D09BD (cewka 24 V DC, 3P 9 A + 1NO/1NC) | 1 | 1× op. 1 | 51.00 | 51.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07JW2W1Y2) | LC1D09G7 cewka 120 V AC 37,85 (B0751KC569) – wymaga sterowania napięciem sieci | docs/13: 13-14 podtrzymanie, 21-22 (styk lustrzany) w torze START – zgrzane styki blokują ponowny START; bieguny 1-2 gniazdo frezarki, 3 cewka hamulca Z; cewka 24 V DC |
+| E9 | K2 przekaźnik zaniku sieci TE KUP-11A55-120 (cewka 120 V AC, DPDT 10 A) | 1 | 1× op. 1 | 30.00 | 30.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00HPLV09C) | Finder 48.31.8.120.0060 52,68 (B00NMQM1A6); 230 V: KUP-11A55-240 – do sprawdzenia | docs/02 układ C/D, docs/13: styk NO w szereg z cewką hamulca – hamulec zaczyna działać przed zanikiem 24 V; w UE wersja z cewką 230 V AC |
 | E10 | Przyciski 22 mm START (zielony NO) i STOP (czerwony NC) | 1 | 1× op. 1 | 8.49 | 8.49 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07PWD1819) | TWTADE LA38 9,99 (B07DYKX5TD) | brak samoczynnego restartu: K1 załącza tylko START |
-| E11 | Przełącznik 22 mm PRACA/POMIAR, 2 położenia stałe, 1NO+1NC (Alpinetech CS22) | 1 | 1× op. 1 | 10.95 | 10.95 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00FLZ7E4E) | CZKE LA38A-11X21 18,01 (B0B2MV3ZKK) | NC rozłącza sterowanie przekaźnika frezarki (E3) w POMIAR, NO – wejście sterownika (autolevel/dlugosc_frezu.py) |
+| E11 | Przełącznik 22 mm PRACA/POMIAR, 2 położenia stałe, 1NO+1NC (Alpinetech CS22) | 1 | 1× op. 1 | 10.95 | 10.95 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00FLZ7E4E) | CZKE LA38A-11X21 18,01 (B0B2MV3ZKK) | docs/13: styk przełączny (NO+NC) przełącza wejście sondy: PRACA – sonda boczna, POMIAR – NC czujnika długości; drugi blok (E16): NC rozłącza sterowanie przekaźnika frezarki, NO – wejście „pomiar” |
 | E12 | Czujnik prądu odciągu Functional Devices RIBXGTA (dzielony rdzeń, próg 0,75–150 A, styk NO) | 1 | 1× op. 1 | 40.56 | 40.56 | sprawdzona | [Kele](https://www.kele.com/product/power-monitoring-and-protection/current-switches/functional-devices/ribxgta) | NK Technologies ASM-NOU-OU-SP (B005S71QHG) – cena do sprawdzenia | w łańcuchu cewki K1: odciąg stoi -> K1 odpada (frezarka stop, hamulec Z); test przed zmianą (docs/13); próg i parametry wyjścia z karty katalogowej – potwierdzić przed zakupem |
 | E13 | Gniazdo IEC C14 z wyłącznikiem i oprawką bezpiecznika 5×20 (Aexit) | 1 | 1× op. 1 | 6.72 | 6.72 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07L6B5C4W) | uxcell 8,09 (B00511QVVK) | wyłącznik główny skrzynki; bezpieczniki sterowania T 1 A i hamulca T 0,5 A – w E15 |
 | E14 | Obudowa ABS IP67 300×200×130 z płytą montażową i szyną DIN (LuSumtly) | 1 | 1× op. 1 | 35.99 | 35.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DZ6K5DMV) | Zulkit 300×200×160 44,99 (B081M1MVJ6) | model 1:1 ma jeszcze skrzynkę 250×180×110 bez K1/K2 – NIEZWERYFIKOWANE rozmieszczenie (docs/13) |
 | E15 | Drobne: przewód sieciowy 3×1,5 mm² 3 m z wtyczką, zaciski DIN, tulejki, oprawki i bezpieczniki T 1 A / T 0,5 A, warystor 33 V na cewkę hamulca | 1 | 1× op. 1 | 25.00 | 25.00 | szacunek | - |  | NIE sprawdzone – szacunek; bez diody gaszącej na hamulcu (wydłuża zadziałanie) |
+| E16 | Blok stykowy 22 mm 1NO+1NC dokładany do przełącznika E11 | 1 | 1× op. 1 | 6.00 | 6.00 | szacunek | - | przełącznik 2-położeniowy 2NO+2NC w jednym | NIE sprawdzone – szacunek; zgodność mocowania z CS22 potwierdzić przed zakupem |
+| E17 | Blok styków pomocniczych Schneider LADN11 (1NO+1NC, czołowy) do K1 | 1 | 1× op. 1 | 15.00 | 15.00 | szacunek | - | LADN20 (2NO) | NIE sprawdzone – szacunek; NO 53-54 szeregowo z E-stop kanał 2 do wejścia E-stop grblHAL (GPIO29); sygnał niskoprądowy – ocena elektryka (docs/13) |
+| E18 | Przenośny wyłącznik różnicowoprądowy 30 mA (PRCD / adapter GFCI) na przewodzie zasilającym | 1 | 1× op. 1 | 30.00 | 30.00 | szacunek | - | gniazdo z RCD 30 mA w instalacji (sprawdzone testerem) | NIE sprawdzone – szacunek; wymagany, gdy gniazdo na budowie nie ma RCD 30 mA (docs/13, docs/15) |
 | E8 | Dławnice kablowe PG7 3–6,5 mm, nylon (50 szt.) | 8 | 1× op. 50 | 8.99 | 8.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07JH2LPZF) | MECCANIXITY 20 szt. 8,99 (B0GTYHB67K) | model 1:1: 8 dławnic w ściance jednostki centralnej (przewody E6 i zasilające) |
 | S1 | Pręt stalowy Ø6 (2 szt.) | 2 | 1× op. 2 | 6.39 | 6.39 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D4VJQKK2) |  | oś i trzpień sondy + tłoczek czujnika długości (docs/16) |
 | S2 | Tulejki brąz 6×10×10 (10 szt.) | 5 | 1× op. 10 | 9.55 | 9.55 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0HG8QJYC4) |  | sonda 3 + czujnik długości 2 |
 | S3 | Zatrzask kulkowy M8 (20 szt.) | 1 | 1× op. 20 | 10.09 | 10.09 | sprawdzona | [Amazon](https://www.amazon.com/dp/B08SK5PJDJ) | 4 szt. 17,99 (B0DCSJXG9H) | powtarzalne rozłożenie sondy |
 | S4 | Sprężyny (zestaw) | 1 | 1× op. 1 | 7.39 | 7.39 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BVTDP29W) |  | docisk trzpienia ~3 N |
 | S5 | Mikrołącznik Omron SS-5GL2 z rolką (paczka 5 szt.) | 4 | 1× op. 5 | 8.99 | 8.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07FZBZGZD) |  | paczka 5 szt. – kupić 1 (przegląd W3); sonda 3 (z zapasem) + czujnik długości 1 (styk przełączny NC/NO) |
-| S6 | Trzpień wzorcowy Ø6×40 hartowany 60 HRC DIN 6325 (10 szt.) | 2 | 1× op. 10 | 14.38 | 14.38 | sprawdzona | [Amazon](https://www.amazon.com/dp/B078Z7CK77) | uxcell 30 szt. 14,99 (B0DHH4N6KJ) – bez tolerancji h6 | 1 – kalibracja czujnika długości, 1 – podkładka odniesienia na korpusie czujnika (czoło do góry) |
-| S7 | Wzorzec poślizgu na posadzce: kostka stalowa 32×32×8 ze skosami 45° + taśma VHB | 1 | 1× op. 1 | 20.00 | 20.00 | szacunek | warsztat |  | NIE sprawdzone – szacunek; rysunek docs/15; przyklejana, bez wiercenia |
+| S6 | Trzpień wzorcowy Ø6×40 hartowany 60 HRC DIN 6325 (10 szt.) | 2 | 1× op. 10 | 14.38 | 14.38 | sprawdzona | [Amazon](https://www.amazon.com/dp/B078Z7CK77) | uxcell 30 szt. 14,99 (B0DHH4N6KJ) – bez tolerancji h6 | 1 – podkładka odniesienia (czołem do góry, G54 X 462 Y 300, wierzch 8 mm nad posadzką), 1 – kalibracja czujnika długości (docs/16) |
+| S7 | Wzorzec poślizgu na posadzce: kostka stalowa 14×14×10 (wierzch 4×4, skosy 45° 10 mm od +X i +Y) + taśma VHB | 1 | 1× op. 1 | 20.00 | 20.00 | szacunek | warsztat |  | NIE sprawdzone – szacunek; wymiary geometria.WZORZEC_*, położenie G54 X 461 Y 100 ±1 mm (docs/15, docs/16); przyklejana, bez wiercenia |
 | P1 | Bloki 1-2-3 (para) | 1 | 1× op. 1 | 19.00 | 19.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0000AY61E) |  | kalibracja, prostopadłość |
 | P2 | Balast: 2 worki piasku 25 lb | 2 | 2× op. 1 | 5.00 | 10.00 | szacunek | sklep budowlany |  | NIE sprawdzone – szacunek |
 | X1 | DeWalt DWV012 – odkurzacz klasy M/HEPA z otrząsaniem filtra | 1 | 1× op. 1 | 799.00 | 799.00 | sprawdzona | [walltools](https://walltools.com/dewalt-10-gallon-wet-dry-hepa-dust-extractor-DEWA-dwv012/) |  | poza kosztem maszyny – założenie: pożyczony |
@@ -101,7 +104,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | rama | 301.91 |
 | napęd | 366.61 |
 | wrzeciono | 255.24 |
-| elektronika | 391.85 |
+| elektronika | 440.85 |
 | sonda | 76.79 |
 | pomocnicze | 29.00 |
 | odciąg (kupno) | 799.00 |
@@ -110,10 +113,10 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | narzędzia | 111.57 |
 | złączne | 35.59 |
 
-**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1427.99 USD** (w tym 152.50 USD pozycji szacowanych).
+**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1476.99 USD** (w tym 203.50 USD pozycji szacowanych).
 
-- z frezarką Makita RT0701C (170,51): **1428 USD** – cel 600–750 USD przekroczony o 678 USD;
-- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **1327 USD** – nadal ponad celem;
+- z frezarką Makita RT0701C (170,51): **1477 USD** – cel 600–750 USD przekroczony o 727 USD;
+- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **1376 USD** – nadal ponad celem;
 - + bezpieczeństwo (półmaska P100): 27.99 USD; pomocnicze (bloki 1-2-3, balast): 29.00 USD;
 - wysyłka: Amazon – 0 USD przy Prime / zamówieniu ≥ 35 USD; StepperOnline, metals4uonline, Walmart – do sprawdzenia w koszyku, przyjęty szacunek **15–40 USD** (niesprawdzony);
 - odciąg: pożyczony = 0 USD; kupno DeWalt DWV012 = 799.00 USD; wynajem Home Depot = 144.00 USD/dzień (432 USD/tydzień).
@@ -125,20 +128,20 @@ Ceny **sprawdzone** (odczytane ze sklepu, data w tabeli) oddzielone od **szacunk
 
 | składnik | sprawdzone [USD] | szacunki i niejednoznaczne [USD] |
 |---|---:|---:|
-| maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, złączne) | 1275.49 | 152.50 |
+| maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, złączne) | 1273.49 | 203.50 |
 | odciąg klasy M/HEPA – kupno DeWalt DWV012 | 799.00 | 0.00 |
 | narzędzia montażowe i pomiarowe (T1–T4) | 111.57 | 0.00 |
 | ochrona osobista (półmaska P100) | 27.99 | 0.00 |
 | pomocnicze (bloki 1-2-3, balast) | 19.00 | 10.00 |
 | dostawa (Amazon Prime 0; StepperOnline, metals4uonline, Walmart, McMaster, Kele) | – | 15–40 |
 | pomiar pyłu respirabilnego (pompka osobista + cyklon, analiza krzemionki w laboratorium, docs/14) | – | **NIE WYCENIONE** |
-| **razem** | **2233.05** | **177.50–202.50** |
+| **razem** | **2231.05** | **228.50–253.50** |
 
-**Stanowisko: 2411–2436 USD** bez pomiaru pyłu (usługa higienisty pracy – cena nieznana, wymagana przed pracą u klienta). Ceny są z USA; w UE trzeba przeliczyć z lokalnych sklepów (napięcie 230 V: K2 i frezarka w wersji 230 V).
+**Stanowisko: 2460–2485 USD** bez pomiaru pyłu (usługa higienisty pracy – cena nieznana, wymagana przed pracą u klienta). Ceny są z USA; w UE trzeba przeliczyć z lokalnych sklepów (napięcie 230 V: K2 i frezarka w wersji 230 V).
 
 ## Dlaczego ponad cel
 
-Największe pozycje (razem 544 USD = 38 % maszyny):
+Największe pozycje (razem 544 USD = 37 % maszyny):
 
 - Frezarka Makita RT0701C 1,25 KM (korpus Ø65): 170.51 USD
 - Stół Z ze śrubą kulową SFU1605, skok 100 mm: 65.78 USD
@@ -154,7 +157,7 @@ Koszty, które wynikają z obliczeń, a nie z wygody:
 - **stół Z ze śrubą kulową** (66 USD): sztywność osi Z wchodzi wprost w głębokość;
 - **rura stalowa + własne płyty wózków** zamiast gotowego zestawu: skręcanie bramy 2040 dawało 0,69 mm;
 - **przekaźnik IoT + E-stop** (48 USD): blokada sprzętowa wrzeciona przy rozłożonej sondzie – nie do usunięcia (docs/05);
-- **elektryka bezpieczeństwa** (K1, K2, START/STOP, PRACA/POMIAR, czujnik prądu odciągu, obudowa: 209 USD): brak samoczynnego restartu, frezarka stoi bez odciągu, hamulec Z przy zaniku sieci (docs/13);
+- **elektryka bezpieczeństwa** (K1, K2, START/STOP, PRACA/POMIAR, czujnik prądu odciągu, obudowa: 260 USD): brak samoczynnego restartu, frezarka stoi bez odciągu, hamulec Z przy zaniku sieci (docs/13);
 - **frezarka Makita** (171 USD): jedyna sprawdzona z korpusem Ø65 pod obejmę i osłonę odciągu.
 
 Gdzie można zejść poniżej 750 USD: tańsza frezarka o korpusie Ø65 (−100 USD, ryzyko bicia i trwałości łożysk – sprawdzić bicie czujnikiem ≤ 0,03 mm), pręty M8 i rura z lokalnego sklepu (−20…30 USD), 4 silniki zamiast 5 (opakowanie 3 szt. + 1 pojedynczy), cięcie płyt ręczne zamiast SendCutSend. Nie zalecamy oszczędzać na: śrubach, osi Z, blokadzie sondy, odciągu i półmasce.

@@ -109,7 +109,7 @@ def braki_pokrycia(wiersze, zlaczne=None):
     return braki
 
 
-ELEKTRYKA_BEZP = ("E7", "E9", "E10", "E11", "E12", "E13", "E14", "E15")
+ELEKTRYKA_BEZP = ("E7", "E9", "E10", "E11", "E12", "E13", "E14", "E15", "E16", "E17", "E18")
 WYSYLKA = (15.0, 40.0)                 # szacunek – niesprawdzony (koszyki sklepów spoza Amazon Prime)
 
 

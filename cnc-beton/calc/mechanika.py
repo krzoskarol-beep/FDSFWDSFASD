@@ -419,6 +419,7 @@ def przyczepnosc():
 
 # =============================================================== raport
 def f(x, n=3):
+    x = round(x, n) + 0.0            # bez „−0,000” w raportach
     return f"{x:.{n}f}".replace(".", ",")
 
 

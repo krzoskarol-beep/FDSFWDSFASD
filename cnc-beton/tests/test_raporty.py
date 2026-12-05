@@ -46,3 +46,40 @@ def test_nadzor_uruchom_wymaga_czujnika(capsys):
     import nadzor.__main__ as N
     assert N.main(["uruchom", "--port", "/dev/null", "--plik", "x.nc"]) == 2
     assert "Czujnik mocy" in capsys.readouterr().err
+
+
+def test_raporty_bez_ujemnego_zera():
+    """Kosmetyka z przeglądu: „−0,00” / „-0.00 %” w wygenerowanych raportach."""
+    import re
+    wzor = re.compile(r"(?<![\d,.])[-−]0[,.]0+(?![\d])")
+    for nazwa in ("02_obliczenia.md", "09_weryfikacja.md", "07_symulacja.md", "11_nadzor_symulacja.md"):
+        tekst = (ROOT / "docs" / nazwa).read_text(encoding="utf-8")
+        assert not wzor.findall(tekst), nazwa
+
+
+def _pl(x, n):
+    return f"{x:.{n}f}".replace(".", ",")
+
+
+def test_liczby_w_readme_i_docs10_zgodne_z_kodem():
+    """Liczby przepisane ręcznie (README, docs/10) = kod. Przegląd: rozjazd 984,61/1012,60 USD i 113/114/116 N."""
+    import re
+    import weryfikacja as W
+    sys.path.insert(0, str(ROOT))
+    from nadzor.scenariusze import ustawienia
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    d10 = (ROOT / "docs" / "10_nadzor_ai.md").read_text(encoding="utf-8")
+    bom = (ROOT / "bom" / "BOM.md").read_text(encoding="utf-8")
+    maszyna = re.search(r"Maszyna \(rama\+napęd\+wrzeciono\+elektronika\+sonda\): ([\d.]+) USD", bom).group(1)
+    stanowisko = re.search(r"\*\*Stanowisko: (\d+–\d+) USD\*\*", bom).group(1)
+    assert f"**{maszyna.replace('.', ',')}**" in readme
+    assert f"**{stanowisko}**" in readme
+    f_slizg = W.poslizg()["F_slizg"]
+    f_stat = W.poslizg()["F_stat_nowy"]
+    u = ustawienia()
+    for tekst in (readme, d10):
+        assert f"{f_slizg:.0f} N" in tekst
+        assert f"{f_stat:.0f} N" in tekst
+        assert f"{_pl(u.f_dop, 1)} N" in tekst
+        assert not re.search(r"\b11[34] N", tekst)
+    assert f"{_pl(u.f_stop, 1)} N" in d10

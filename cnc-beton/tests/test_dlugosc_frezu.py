@@ -36,7 +36,7 @@ def test_program_bez_wlaczenia_wrzeciona(st):
 
 
 @pytest.mark.parametrize("usterka,kod", [
-    ("przerwa", "PRZERWA"),            # przerwany przewód NC / rozłożona sonda boczna
+    ("przerwa", "PRZERWA"),            # przerwany przewód NC / przełącznik nie przełączył toru sondy
     ("zablokowany", "ZABLOKOWANY"),     # tłoczek wciśnięty (pył)
     ("brak_frezu", "BRAK_SYGNALU"),
     ("zwarty_nc", "NIESPOJNY"),
@@ -150,3 +150,20 @@ def test_za_dlugi_frez_zatrzymany_w_dojezdzie(st):
     k, m = _kod(st, wysiew=st.wysiegi[1] + st.nadmiar + 6.0)
     assert k == "POZA_ZAKRESEM"
     assert m.wsuniecie_tloczka() < 1.0          # przejazd za punkt przełączenia, daleko od twardego oporu
+
+
+def test_kalibracja_przez_punkt_wspolny():
+    """Podkładka poza zasięgiem frezu (geometria.PODKLADKA_G54): D z punktu P daje ten sam oz co metoda bezpośrednia."""
+    from autolevel.dlugosc_frezu import kalibruj_przez_punkt
+    rng = random.Random(11)
+    for _ in range(100):
+        h_pod, h_cz, f = rng.uniform(-40, -20), rng.uniform(-45, -25), 0.10
+        c_p, L, s_p = rng.uniform(10, 20), rng.uniform(30, 50), rng.uniform(-5, 5)
+        k = kalibruj_przez_punkt(h_cz + L, s_p + L + f, f, h_pod + c_p, s_p + c_p)
+        assert k["D"] == pytest.approx(h_pod - h_cz, abs=1e-3)
+        c2, s2 = rng.uniform(10, 20), rng.uniform(-5, 5)              # drugi komplet: nowe rozłożenie, inny punkt
+        k2 = kalibruj_przez_punkt(h_cz + L, s_p + L + f, f, h_pod + c_p, s_p + c_p,
+                                  drugi=(h_cz + L, s2 + L + f, h_pod + c2, s2 + c2))
+        assert k2["D"] == pytest.approx(h_pod - h_cz, abs=1e-3)
+    with pytest.raises(BladPomiaru):
+        kalibruj_przez_punkt(-30.0, -10.0, 0.1, -20.0, -15.0, drugi=(-30.0, -10.0, -20.0, -15.05))

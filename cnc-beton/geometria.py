@@ -10,6 +10,7 @@ Układ: początek w środku ramy na posadzce; X wzdłuż belki, Y wzdłuż szyn,
 from __future__ import annotations
 
 import importlib.util
+import math
 import sys
 from pathlib import Path
 
@@ -159,3 +160,48 @@ Z_BAZA = 95.0
 def g54_zero():
     """Narożnik G54 (0,0) w układzie ramy: X tak, by sonda sięgała całego pola (konfig. autolevel)."""
     return X_OKNO[0] + 70.0, Y_OKNO[0] + 10.0
+
+
+# ------------------------------------------------------------------ akcesoria pomiarowe (docs/16, pkt 2 i 3 zlecenia)
+# Ograniczenie: osłona ze szczotką (R = OSLONA_R) omiata przy grawerze pas OSLONA_R poza polem, a frez sięga tylko
+# MARGINES poza pole (sonda: |SONDA_DX| + MARGINES po stronie +X). Wysokiego czujnika nie da się postawić w zasięgu
+# frezu bez kolizji – przy skanie krawędzi −X frez wisi nad pasem −X. Stąd:
+#   * czujnik długości NISKI (wierzch ≤ Z końca frezu przy dotyku sondy − LUZ_MIN) w pasie −X, poza omiataniem
+#     osłony przy grawerze; frez przejeżdża nad nim przy skanie,
+#   * podkładka odniesienia i wzorzec poślizgu w pasie +X – sięga tam tylko sonda, osłona przy grawerze nie.
+# Współrzędne G54 (X0 Y0 = narożnik pola, docs/04). Kolizje: cad/akcesoria.py -> cad/out/kolizje_akcesoria.md.
+Z_FREZU_PRZY_DOTYKU_SONDY = -P.SONDA_DZ_NOM          # 15 mm: stopka sondy na posadzce -> koniec frezu nad nią
+CZUJNIK_DL_G54 = (-62.0, 300.0)                      # oś tłoczka
+CZUJNIK_DL_R = 8.0                                   # promień obrysu korpusu z tłoczkiem
+CZUJNIK_DL_H = Z_FREZU_PRZY_DOTYKU_SONDY - P.LUZ_MIN - 1.0    # 12 mm – wierzch kapturka tłoczka nad posadzką
+CZUJNIK_DL_WSP_Z = (3.0, 7.0)                        # płaskownik wspornika do szyny Y (−X)
+PODKLADKA_G54 = (462.0, 300.0)                       # trzpień wzorcowy Ø6 (S6) czołem do góry
+PODKLADKA_R = 3.0
+PODKLADKA_H = 8.0
+WZORZEC_G54 = (461.0, 100.0)                         # środek wierzchu wzorca poślizgu S7 (posadzka, taśma VHB)
+WZORZEC_WYM = (2.0, 10.0, 10.0)                      # (pół wierzchu, szer. skosu 45°, wysokość) – nadzor.WzorzecPosadzki
+OKNO_G54_X = (X_OKNO[0] - (X_OKNO[0] + 70.0), X_OKNO[1] - (X_OKNO[0] + 70.0))   # zasięg frezu w G54: (−70, 410)
+
+
+def akcesoria_bilans():
+    """Prześwity akcesoriów [mm] liczone z wymiarów (bez CAD). Wszystkie mają być ≥ LUZ_MIN."""
+    xs, _ = CZUJNIK_DL_G54
+    xp, _ = PODKLADKA_G54
+    xw, _ = WZORZEC_G54
+    pol, skos, hw = WZORZEC_WYM
+    sonda_max = OKNO_G54_X[1] + P.SONDA_DX                    # 470: najdalej w +X, gdzie sięga sonda
+    return {
+        # czujnik: frez sięga osi tłoczka, osłona przy grawerze na krawędzi pola (X 0) go nie omiata
+        "czujnik_zasieg_frezu": xs - OKNO_G54_X[0],
+        "czujnik_od_oslony_przy_grawerze": (0.0 - OSLONA_R) - (xs + CZUJNIK_DL_R),
+        "czujnik_pod_frezem_przy_skanie": Z_FREZU_PRZY_DOTYKU_SONDY - CZUJNIK_DL_H,
+        # podkładka: sonda sięga, osłona przy frezie na skraju okna (X 410, Z dół) jej nie omiata
+        "podkladka_zasieg_sondy": sonda_max - (xp + PODKLADKA_R),
+        "podkladka_od_oslony_na_skraju": (xp - PODKLADKA_R) - (OKNO_G54_X[1] + OSLONA_R),
+        # wzorzec: sonda sięga punktu na skosie X, osłona na skraju okna go nie omiata
+        "wzorzec_zasieg_sondy": sonda_max - (xw + pol + skos / 2),
+        # kopułka stopki (R = SONDA_STOPKA_D/2) dotyka skosu 45° o R/√2 bliżej wierzchu niż jej oś: styk ma być na skosie
+        "wzorzec_styk_na_skosie": (pol + skos / 2 - P.SONDA_STOPKA_D / 2 / math.sqrt(2)) - pol,
+        "wzorzec_od_oslony_na_skraju": (xw - pol) - (OKNO_G54_X[1] + OSLONA_R),
+        "wzorzec_wysokosc_pod_frezem": Z_FREZU_PRZY_DOTYKU_SONDY - hw,
+    }

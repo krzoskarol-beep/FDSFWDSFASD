@@ -40,10 +40,10 @@ def ustawienia(**kw):
 
 # ------------------------------------------------------------------ wzorzec na posadzce
 class WzorzecPosadzki:
-    """Kostka stalowa przyklejona do posadzki poza polem: płaski wierzch 16×16 mm na wysokości h,
-    od strony +X i +Y skosy 45° o szerokości 8 mm. Współrzędne w układzie posadzki."""
+    """Kostka stalowa przyklejona do posadzki poza polem (BOM S7, geometria.WZORZEC_*): płaski wierzch 2·pol × 2·pol
+    na wysokości h, od strony +X i +Y skosy 45° o szerokości `skos`. Współrzędne w układzie posadzki."""
 
-    def __init__(self, x=150.0, y=60.0, h=8.0, pol=8.0, skos=8.0):
+    def __init__(self, x=150.0, y=60.0, h=10.0, pol=2.0, skos=10.0):
         self.x, self.y, self.h, self.pol, self.skos = x, y, h, pol, skos
 
     def wysokosc(self, xf, yf):

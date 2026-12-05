@@ -32,16 +32,17 @@ sterowniku.**
 | R1 alarm | odpowiedź `ALARM:n` | zawsze | strumień zatrzymany, opis alarmu w dzienniku | S7 |
 | R2 błąd | odpowiedź `error:n` | zawsze | `!`, strumień zatrzymany | test wspólny |
 | R2b sonda | `Pn:P` w raporcie | sonda aktywna przy pracującej frezarce | `!` – stopka sondy jest 15 mm pod frezem, dalsza praca wbije ją w posadzkę | S8 |
-| R3 siła | moc frezarki → siła | F > F_dop (28 N) | nadpisanie posuwu −10 % (co ≥ 0,6 s, najniżej 50 %) | S3 |
-| R3 siła | jw. | F > 56 N albo F > 1,2·F_dop przy posuwie 50 % | `!` wstrzymanie | S4 |
+| R3 siła | moc frezarki → siła | F > F_dop (42,4 N) | nadpisanie posuwu −10 % (co ≥ 0,6 s, najniżej 50 %) | S3 |
+| R3 siła | jw. | F > 84,8 N albo F > 1,2·F_dop przy posuwie 50 % | `!` wstrzymanie | S4 |
 | R4 powrót | jw. | F < 0,7·F_dop przez 2 s, **tylko w trakcie skrawania** | +10 %, najwyżej 100 % | S3 |
 | R5 brak skrawania | moc + raport (G1, Z < 0, wrzeciono) | brak mocy przez 2 s | `!` – frez wysunięty z tulejki / złamany | S6 |
 | R6 czujnik | brak odczytu > 1 s | — | adaptacja wyłączona, posuw nie rośnie | S9 |
 
-**Skąd F_dop = 28 N.** To siła, przy której pełny łańcuch ugięć na końcu frezu + ½ luzu = 0,5 mm (TOL_BOK,
-`docs/09` rozdz. 1), ograniczona też do ½ siły poślizgu ramy (57 N – tu nie wiąże). Wstrzymanie przy
-2·F_dop = 56 N, poniżej siły, przy której utykają silniki Y (91 N), i poślizgu ramy (114 N).
-Po U1 + U2 (tor 2080, stopki środkowe) F_dop rośnie do 42 N – wtedy `ustawienia()` przeliczy to samo.
+**Skąd F_dop = 42,4 N.** To siła, przy której pełny łańcuch ugięć na końcu frezu + ½ luzu = 0,5 mm (TOL_BOK,
+`docs/09` rozdz. 1) dla konstrukcji bazowej (tor X 2080 + stopki środkowe; przegląd K1), ograniczona też do ½ siły
+poślizgu ramy (58 N – tu nie wiąże). Wstrzymanie przy 2·F_dop = 84,8 N, poniżej siły, przy której utykają
+silniki Y (89 N), i poślizgu ramy (116 N). Wszystko to **obliczenia**: próg poślizgu potwierdza dopiero T-B1
+(≥ 106 N, docs/15), a sztywność T-M1 – po pomiarze `ustawienia()` przelicza F_dop z ZAL.
 
 **Skąd siła.** F = (P − P_jałowy)·η / v_c · √(1 + k_r²) – ten sam model co docs/02 rozdz. 1 (k_szczyt = 1:
 frez diamentowy ma wiele ziaren w styku, siła nie pulsuje jak przy dwóch ostrzach). Test
@@ -52,22 +53,23 @@ frez diamentowy ma wiele ziaren w styku, siła nie pulsuje jak przy dwóch ostrz
 - P_jałowy i η trzeba **skalibrować** (T-N1). Z tego samego dziennika wychodzi zmierzona energia u – to
   liczba, od której zależy cały wynik docs/09 (wariant B to u ≈ 5,6; typowy beton ~8).
 
-**Wynik symulacji (beton u 8 – typowy, docs/11):** przejazd z docs/02 (600 mm/min) daje 44 N – ponad F_dop.
+**Wynik symulacji (beton u 8 – typowy, docs/11, liczby generowane):** przejazd z docs/02 (600 mm/min) daje 44 N –
+tuż ponad F_dop 42,4 N.
 
-- bez nadzoru: 60 s skrawania poza tolerancją 0,5 mm;
-- z nadzorem: posuw schodzi do 60 %, przekroczenie trwa 2 s (czas reakcji), zadanie trwa 133 s zamiast 87 s;
-- reguła po zadaniu proponuje CAM 350 mm/min dla tego betonu.
+- bez nadzoru: 59 s skrawania poza tolerancją 0,5 mm (S2);
+- z nadzorem: posuw schodzi do 90 %, przekroczenie trwa 0,2 s, zadanie trwa 95 s zamiast 87 s (S3);
+- wniosek dla CAM: beton u ≈ 8 – posuw ≤ 589 mm/min, kruszywo granitowe u ≈ 25 – ≤ 188 mm/min.
 
 ## 3. Poślizg ramy – ryzyko, którego drewno nie ma
 
-Maszyna stoi na posadzce na gumie i balaście. Jeśli siła przekroczy siłę poślizgu (114 N, zapylona posadzka),
+Maszyna stoi na posadzce na gumie i balaście. Jeśli siła przekroczy siłę poślizgu (116 N, zapylona posadzka),
 cała rama przesuwa się razem z krańcówkami. Grblhal tego nie widzi, krańcówki nie widzą, sondowanie Z na
 płaskiej posadzce też nie.
 
 | warstwa | co robi | gdzie |
 |---|---|---|
-| zapobieganie 1 | prąd silników Y 350 mA: silnik utyka (91 N) przed poślizgiem (114 N) także przy postoju | docs/02 rozdz. 9, docs/04, poprawka z docs/09 rozdz. 4 |
-| zapobieganie 2 | nadzór: wstrzymanie przy 56 N, posuw w dół od 28 N | R3 |
+| zapobieganie 1 | prąd silników Y 350 mA: silnik utyka (89 N) przed poślizgiem (116 N) także przy postoju | docs/02 rozdz. 9, docs/04, poprawka z docs/09 rozdz. 4 |
+| zapobieganie 2 | nadzór: wstrzymanie przy 84,8 N, posuw w dół od 42,4 N | R3 |
 | wykrycie (po zadaniu albo co N rowków) | **wzorzec na posadzce**: kostka stalowa ze skosami 45° przyklejona taśmą dwustronną poza polem; 3 sondowania Z (wierzch, skos X, skos Y) przed i po. Na skosie 45° przesunięcie o d zmienia wysokość dotyku o d; wierzch odejmuje podniesienie ramy | `scenariusze.py: WzorzecPosadzki, pomiar_wzorca, przesuniecie_ramy`, S11 |
 | rozróżnienie | krańcówki przesunięte → zgubione kroki (S10); krańcówki bez zmian, wzorzec przesunięty → rama (S11) | `uruchom()` |
 
@@ -125,7 +127,7 @@ przelicza `make wszystko`.
 
 ## 8. Ograniczenia modelu symulacji
 
-- brak przyspieszeń w wirtualnym grblHAL; brak utykania silników (siła powyżej 91 N jest tylko zapisana);
+- brak przyspieszeń w wirtualnym grblHAL; brak utykania silników (siła powyżej 89 N jest tylko zapisana);
 - materiał nie pamięta zebranej warstwy – stąd w symulacji jedno przejście 0,5 mm na rowek;
 - moc = u·MRR, szum gaussowski 3 W; ziarno kruszywa jako koło stałego u.
 

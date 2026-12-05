@@ -94,3 +94,22 @@ def test_cad_tor_x_2080_i_stopki():
     tor = brama[f"tor_X_{P.TOR_X_PROFIL}"]
     assert _bb(tor).zlen == pytest.approx(80.0, abs=0.01)
     assert _bb(tor).xlen == pytest.approx(P.TOR_X_L, abs=0.01)
+
+
+def test_akcesoria_pomiarowe_bilans_i_zgodnosc():
+    """Czujnik długości, podkładka i wzorzec poślizgu (docs/16): zapasy z wymiarów ≥ LUZ_MIN (styk kopułki na skosie
+    ≥ 1 mm – tolerancja położenia wzorca), a programy używają tych samych wymiarów co CAD."""
+    import geometria as G
+    import parametry as P
+    from autolevel.dlugosc_frezu import Stanowisko
+    from nadzor.scenariusze import WzorzecPosadzki
+    b = G.akcesoria_bilans()
+    for k, v in b.items():
+        assert v >= (1.0 if k == "wzorzec_styk_na_skosie" else P.LUZ_MIN), (k, v)
+    st = Stanowisko()
+    assert (st.x, st.y) == G.CZUJNIK_DL_G54
+    zakres = st.sprawdz()
+    assert zakres < st.skok_tloczka - 1.0
+    assert G.CZUJNIK_DL_H - st.skok_tloczka > G.CZUJNIK_DL_WSP_Z[0]      # twardy opór nad wspornikiem, nie posadzka
+    w = WzorzecPosadzki()
+    assert (w.pol, w.skos, w.h) == G.WZORZEC_WYM

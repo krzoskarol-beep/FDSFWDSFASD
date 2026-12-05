@@ -17,8 +17,8 @@ F_dop = 42,4 N (pełny łańcuch ugięć z docs/09, ≤ ½ poślizgu ramy), wstr
 | S7 | ALARM:1 po linii 9 (krańcówka / E-stop) | alarm | 25,9 | 27,6 | 0,0 | 100 % | 5,00 | 25,9 s STOP |
 | S8 | Pn:P od linii 8 (sonda opuszczona albo zwarcie przewodu) | wstrzymane | 22,9 | 27,6 | 0,0 | 100 % | 5,00 | 22,9 s WSTRZYMANIE |
 | S9 | czujnik mocy przestaje odpowiadać po 10 s (beton u 8) | zakonczone | 95,0 | 43,2 | 0,2 | 90 % | 7,99 | 8,0 s POSUW; 10,0 s UWAGA |
-| S10 | zgubione kroki Y +0,30 mm po linii 10 – kontrola po zadaniu | zakonczone | 180,2 | 27,6 | 0,0 | 100 % | 5,00 | krańcówka X −0,003; krańcówka Y −0,304; krążek Z 0,005; wzorzec X 0,000, Y 0,300 mm → ZGUBIONE KROKI |
-| S11 | poślizg ramy X +0,40 mm po linii 10 – kontrola po zadaniu | zakonczone | 180,2 | 27,6 | 0,0 | 100 % | 5,00 | krańcówka X −0,003; krańcówka Y −0,004; krążek Z 0,000; wzorzec X 0,400, Y 0,000 mm → POŚLIZG RAMY |
+| S10 | zgubione kroki Y +0,30 mm po linii 10 – kontrola po zadaniu | zakonczone | 175,9 | 27,6 | 0,0 | 100 % | 5,00 | krańcówka X −0,003; krańcówka Y −0,304; krążek Z 0,005; wzorzec X 0,000, Y 0,300 mm → ZGUBIONE KROKI |
+| S11 | poślizg ramy X +0,40 mm po linii 10 – kontrola po zadaniu | zakonczone | 175,9 | 27,6 | 0,0 | 100 % | 5,00 | krańcówka X −0,003; krańcówka Y −0,004; krążek Z 0,000; wzorzec X 0,400, Y 0,000 mm → POŚLIZG RAMY |
 
 ## Co z tego wynika
 

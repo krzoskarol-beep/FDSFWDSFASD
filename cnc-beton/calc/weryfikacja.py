@@ -432,6 +432,7 @@ def posuw_dopuszczalny(kon=REK, u=8.0):
 
 # ------------------------------------------------------------------ raport
 def f(x, n=3):
+    x = round(x, n) + 0.0            # bez „−0,000” w raportach
     return f"{x:.{n}f}".replace(".", ",")
 
 
@@ -503,7 +504,8 @@ def raport():
     a("| przypadek | wzór [mm/N] | MES [mm/N] | różnica |")
     a("|---|---:|---:|---:|")
     for n, wz, me in sprawdz_mes():
-        a(f"| {n} | {wz:.4e} | {me:.4e} | {100 * (me / wz - 1):+.2f} % |")
+        d = round(100 * (me / wz - 1), 2) + 0.0                       # + 0.0: bez „−0,00” (przegląd – kosmetyka)
+        a(f"| {n} | {wz:.4e} | {me:.4e} | {d:+.2f} % |")
     a("")
 
     # 4. siły i poślizg

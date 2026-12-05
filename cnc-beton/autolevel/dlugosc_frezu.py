@@ -2,9 +2,11 @@
 
 Podział pracy:
   * boczna sonda wychylna mapuje posadzkę (mapa Z wyzwolenia, `heightmap.Mapa`) i w tym samym rozłożeniu dotyka
-    PODKŁADKI ODNIESIENIA przykręconej do ramy obok czujnika długości -> `zp_pod` (Z narzędzia G53 przy wyzwoleniu);
+    PODKŁADKI ODNIESIENIA przykręconej do ramy (pas G54 X 410…470, poza polem, w zasięgu sondy) -> `zp_pod`
+    (Z narzędzia G53 przy wyzwoleniu);
   * czujnik długości (tłoczek + mikrołącznik przełączny SPDT, frez dociska tłoczek – frez NIE musi przewodzić)
-    mierzy położenie końca frezu -> `z_cz` (Z G53 przy przełączeniu);
+    na wsporniku od szyny Y (pas G54 X −70…−10, poza polem, w zasięgu frezu; docs/16) mierzy położenie końca
+    frezu -> `z_cz` (Z G53 przy przełączeniu); sonda boczna przy tym SCHOWANA (nie zmienia jej rozłożenia);
   * stała stanowiska D = h_pod − h_cz (wysokość podkładki nad punktem przełączenia czujnika) – kalibracja raz,
     trzpieniem wzorcowym i szczelinomierzem (`kalibruj_czujnik`).
 
@@ -17,18 +19,19 @@ L znosi się, bo czujnik i posadzka widzą ten sam koniec frezu. Wynik:
   * wymiana frezu -> tylko nowy `zmierz_frez` (mapa zostaje),
   * przestawienie ramy albo ponowne rozłożenie sondy -> nowa mapa i nowe `zp_pod` (`Sesja`).
 
-Wykrywanie usterek czujnika: mikrołącznik SPDT na dwóch wejściach – NC w szeregowym łańcuchu sondy (wejście
-sondy grblHAL, otwarte = wyzwolone) i NO na osobnym wejściu. Stany dozwolone: (sonda 0, NO 0) zwolniony,
-(sonda 1, NO 1) wciśnięty. (1, 0) = przerwa w obwodzie NC albo rozłożona sonda boczna; (0, 1) = zwarty NC
-albo przerwa wspólnego przewodu NO – oba przerywają pomiar.
+Wykrywanie usterek czujnika: mikrołącznik SPDT na dwóch wejściach. Przełącznik PRACA/POMIAR (styk przełączny)
+podaje na wejście sondy grblHAL w PRACA łańcuch sondy bocznej, w POMIAR – styk NC czujnika (otwarte =
+wyzwolone); styk NO czujnika idzie na osobne wejście pomocnicze (docs/13). Stany dozwolone: (sonda 0, NO 0)
+zwolniony, (sonda 1, NO 1) wciśnięty. (1, 0) = przerwa w obwodzie NC albo przełącznik nie przełączył toru sondy;
+(0, 1) = zwarty NC albo przerwa wspólnego przewodu NO – oba przerywają pomiar.
 
 Blokada frezarki: pomiar rusza tylko przy przełączniku PRACA/POMIAR w położeniu POMIAR (jego styk sprzętowo
 rozłącza sterowanie przekaźnika frezarki, docs/13) i przy zatrzymanym wrzecionie; oba stany są sprawdzane przed
 każdym ruchem. Program pomiaru nie zawiera M3/M4.
 
 Zakres szukania jest mniejszy niż skok tłoczka do twardego oporu (`Stanowisko.sprawdz`), więc nawet przy
-zwartym styku NC frez nie uderzy w korpus czujnika. Wymaga to pierścienia ustalającego wysięg frezu (okno
-`wysiegi`). Ruch maszyny i odczyt wejść idą przez interfejs `Maszyna` (metody jak niżej) – w testach
+zwartym styku NC frez nie uderzy w korpus czujnika. Wymaga ustawienia wysięgu frezu w oknie
+`wysiegi` (suwmiarka od czoła nakrętki tulei). Ruch maszyny i odczyt wejść idą przez interfejs `Maszyna` (metody jak niżej) – w testach
 symulator `SimCzujnik`, na maszynie sterownik grblHAL (G53 G0, G38.3, raport Pn, wejście pomocnicze).
 """
 from __future__ import annotations
@@ -58,13 +61,14 @@ class Wejscia:
 @dataclass
 class Stanowisko:
     """Czujnik długości na ramie. Z w G53 (Z położenia wózka Z – rośnie w górę)."""
-    x: float = -5.0                # XY narzędzia nad tłoczkiem (G53), poza polem pracy, w zasięgu osi
-    y: float = 640.0
+    x: float = -62.0               # XY frezu nad tłoczkiem: G54 z geometria.CZUJNIK_DL_G54 (pas −X poza omiataniem
+    y: float = 300.0               # osłony); na maszynie wpisać G53 tego punktu odczytane po bazowaniu (docs/16, T-L1)
     z_bezp: float = -2.0           # Z przejazdu nad czujnikiem i podkładką
     z_cz_nom: float = -60.0        # Z przełączenia dla wysięgu nominalnego
-    wysiegi: tuple = (-2.5, 2.5)   # okno wysięgu frezu względem nominalnego (pierścień ustalający) [mm]
-    nadmiar: float = 1.5           # zapas szukania poza oknem wysięgu [mm]
-    skok_tloczka: float = 10.0     # od przełączenia do twardego oporu [mm] – wymiar projektowy czujnika, NIEZWERYFIKOWANE
+    wysiegi: tuple = (-1.5, 1.5)   # okno wysięgu frezu względem nominalnego (ustawiany suwmiarką ±1 mm) [mm]
+    nadmiar: float = 1.0           # zapas szukania poza oknem wysięgu [mm]
+    skok_tloczka: float = 6.5      # od przełączenia do twardego oporu [mm]; czujnik niski (wierzch 12 mm nad posadzką,
+                                   # geometria.CZUJNIK_DL_H) – wymiar projektowy, NIEZWERYFIKOWANE
     posuw_dojazd: float = 600.0    # mm/min, z_bezp -> z_start (G38.3 – za długi frez zatrzyma się na tłoczku)
     posuw_szybki: float = 100.0    # mm/min
     posuw_wolny: float = 10.0      # mm/min
@@ -98,8 +102,8 @@ def _stan(w: Wejscia, oczekiwany: str, etap: str):
     if w.wrzeciono:
         raise BladPomiaru("BLOKADA", f"{etap}: wrzeciono pracuje – pomiar zabroniony")
     if w.sonda and not w.czujnik_no:
-        raise BladPomiaru("PRZERWA", f"{etap}: łańcuch sondy otwarty bez wciśnięcia czujnika – przerwany przewód "
-                                     "albo rozłożona sonda boczna")
+        raise BladPomiaru("PRZERWA", f"{etap}: wejście sondy otwarte bez wciśnięcia czujnika – przerwany przewód NC "
+                                     "albo przełącznik PRACA/POMIAR nie przełączył toru sondy")
     if w.czujnik_no and not w.sonda:
         raise BladPomiaru("NIESPOJNY", f"{etap}: NO zwarty przy zamkniętym NC – zwarty styk NC albo uszkodzony "
                                        "mikrołącznik")
@@ -127,7 +131,7 @@ def zmierz_frez(m, st: Stanowisko, narzedzie: str = "") -> dict:
         traf, z_d = m.szukaj(st.z_start, st.posuw_dojazd)       # dojazd też z sondowaniem – nie G0
         if traf:
             raise BladPomiaru("POZA_ZAKRESEM", f"przełączenie w dojeździe (Z {z_d:.2f} > {st.z_start:.2f}) – frez "
-                                               "dłuższy niż okno wysięgu, pierścień ustalający przesunięty")
+                                               "dłuższy niż okno wysięgu, wysięg ustawiony poza oknem")
         traf, z0 = m.szukaj(st.z_koniec, st.posuw_szybki)
         w = m.wejscia()
         if not traf:
@@ -186,6 +190,29 @@ def kalibruj_czujnik(z_cz_wzorca, z_pod_wzorca, szczelinomierz, z_cz_wzorca_2=No
         wynik["D"] = round((D + D2) / 2, 4)
         wynik["rozrzut"] = round(abs(D - D2), 4)
     return wynik
+
+
+def kalibruj_przez_punkt(z_cz_wzorca, z_trz_p, szczelinomierz, zp_pod, z_sonda_p, drugi=None) -> dict:
+    """D, gdy frez nie sięga podkładki (geometria.PODKLADKA_G54 leży poza zasięgiem frezu – sięga tam tylko sonda).
+
+    Wspólny punkt P w polu (wierzch bloku 1-2-3 P1 położonego na posadzce):
+      zp_pod    – sonda na podkładce            = h_pod + c_p
+      z_sonda_p – sonda na P (to samo rozłożenie) = s_P + c_p
+      z_trz_p   – trzpień przez szczelinomierz na P = s_P + L + f
+      z_cz_wzorca – trzpień na czujniku         = h_cz + L
+    Stąd h_pod − h_cz = (zp_pod − z_sonda_p) + (z_trz_p − f) − z_cz_wzorca – c_p, s_P i L się znoszą.
+    drugi: krotka (z_cz_wzorca, z_trz_p, zp_pod, z_sonda_p) z drugiego kompletu (sonda rozłożona ponownie, trzpień
+    wyjęty i włożony, blok w innym miejscu) – wymagany przy pierwszym uruchomieniu (zgodność ≤ TOL_D).
+    """
+    def ekw(zc, zt, zpp, zsp):                 # Z trzpienia, przy którym dotknąłby podkładki przez szczelinomierz
+        return zt + (zpp - zsp)
+    args = [z_cz_wzorca, ekw(z_cz_wzorca, z_trz_p, zp_pod, z_sonda_p), szczelinomierz]
+    if drugi is not None:
+        zc2, zt2, zpp2, zsp2 = drugi
+        args += [zc2, ekw(zc2, zt2, zpp2, zsp2)]
+    w = kalibruj_czujnik(*args)
+    w["metoda"] = "punkt wspólny P (sonda + trzpień), podkładka poza zasięgiem frezu"
+    return w
 
 
 def kontrola_czujnika(kal: dict, z_cz_wzorca_teraz: float) -> float:

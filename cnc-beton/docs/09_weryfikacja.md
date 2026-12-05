@@ -94,7 +94,7 @@ ostrożniejszy i to on wyznacza F_dop; kółka promieniowo jak w docs/02 – bez
 |---|---:|---:|---:|
 | belka, siła w środku (ugiecie_belki_srodek) | 2.7302e-04 | 2.7302e-04 | +0.00 % |
 | belka, siła w a = 402 (ugiecie_belki_x) | 2.5561e-04 | 2.5561e-04 | +0.00 % |
-| szyna Y pionowo, siła w środku | 3.5004e-03 | 3.5004e-03 | -0.00 % |
+| szyna Y pionowo, siła w środku | 3.5004e-03 | 3.5004e-03 | +0.00 % |
 
 ## 4. Siły, silniki i poślizg ramy
 

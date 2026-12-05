@@ -36,7 +36,17 @@ przód = −Y (strona silników Y i operatora).
    z 2 tulejkami, trzpień Ø6 z nakrętką kołpakową M6 (stopka), sprężyna ~3 N, łącznik NC nad trzpieniem.
    Łączniki S_dep (rozłożona) i S_stow (schowana) ustawić tak, by przełączały w ostatnim 1 mm ruchu ramienia,
    gdy zatrzask już „wskoczył”.
-10. **Balast**: 2 worki 25 lb na poprzeczkach (nie na szynach – ugięcie).
+10. **Balast**: 2 worki 25 lb na poprzeczkach (nie na szynach – ugięcie). Montaż na posadzce i warunki startu:
+    docs/15.
+11. **Przeciwwaga Z** (N11, docs/02 rozdz. 6): bęben sprężyny o stałej sile na łożysku 608 przy płycie Z, taśma do
+    wózka stołu Z. Montaż przy **wyłączonym zasilaniu** (hamulec zaciągnięty), wózek na ograniczniku dolnym.
+    Wyważenie: D.7. **Bez frezarki sprężyna podnosi wózek siłą do 21,6 N** – frezarkę wyjmuje się tylko przy
+    zaciągniętym hamulcu (docs/17).
+12. **Akcesoria pomiarowe** (docs/16): czujnik długości na wsporniku od szyny Y po stronie −X (G54 X −62, Y 300,
+    wierzch tłoczka 12 mm nad posadzką), podkładka odniesienia (trzpień S6 czołem do góry) na wsporniku od szyny
+    +X (G54 X 462, Y 300, wierzch 8 mm). Wsporniki przy **wewnętrznym** licu szyny z dystansem 4 mm, bo po
+    zewnętrznej jeżdżą płyty wózków Y. Położenie sprawdzić jogiem po bazowaniu i wpisać G53 do `Stanowisko`.
+    Rysunku wykonawczego czujnika jeszcze nie ma (docs/16 rozdz. 2).
 
 ## B. Elektryka
 
@@ -50,11 +60,15 @@ przód = −Y (strona silników Y i operatora).
 | E-stop (styk 1) | RESET/E-stop (GPIO29) | wejście bez zabezpieczenia na płytce – tylko suchy styk do GND, przewód ekranowany, krótki |
 | wrzeciono ON | wyjście FAN1 (GPIO17) jako spindle enable | steruje przekaźnikiem IoT przez łańcuch niżej |
 
-**Łańcuch sprzętowy zasilania frezarki** (niezależny od programu):
-`+24 V → E-stop (styk 2, NC) → S_stow (zamknięty tylko, gdy sonda schowana) → wejście „+” IoT Relay;
-„−” IoT Relay → FAN1 (klucz do masy)`. Frezarka (wyłącznik w pozycji ON, pokrętło obrotów ustawione ręcznie)
-wpięta w gniazdo „normally OFF” przekaźnika. E-stop musi mieć **dwa styki NC** (dokupić blok stykowy,
-jeśli model ma jeden).
+**Łańcuch sprzętowy zasilania frezarki** (niezależny od programu) – pełny schemat, części i zachowanie przy
+awariach: **docs/13**. W skrócie:
+- gniazdo przekaźnika IoT (E3) jest zasilane przez stycznik K1;
+- K1 trzyma się tylko po ręcznym START, przy zamkniętych STOP, E-stop (kanał 1) i czujniku prądu odciągu;
+- sterowanie E3: `+24 V → S_stow (sonda schowana) → NC przełącznika PRACA/POMIAR → „+”; „−” → FAN1`;
+- E-stop kanał 2 i styk pomocniczy K1 idą na wejście E-stop grblHAL.
+
+Frezarka (wyłącznik w pozycji ON, pokrętło obrotów ustawione ręcznie) jest wpięta w gniazdo „normally OFF”
+przekaźnika. E-stop ma **dwa styki NC** (E4).
 
 Stany sondy (wejście probe, `$6=1` – odwrócone): rozłożona i wolna → obwód zamknięty → **nie wyzwolona**;
 dotyk (trzpień wciśnięty) → otwarty → wyzwolona; **schowana** → S_dep otwarty → **wyzwolona**. Dzięki temu
@@ -97,16 +111,30 @@ G54 z chwili skanu.
    (`sonda_dx`, `sonda_dy`), tolerancja 0,2 mm (wpływ na Z przy nachyleniu 1 %: 0,002 mm).
 5. **Powtarzalność sondy** (T-S1): 30 pomiarów tego samego punktu, σ ≤ 0,01 mm; 10 rozłożeń–schowań,
    rozrzut Z ≤ 0,03 mm.
-6. **Kalibracja frezu** po każdej wymianie lub przesunięciu w tulejce: `program-kalibracji` +
+6. **Czujnik długości frezu** (docs/16): kalibracja D przez punkt wspólny (`kalibruj_przez_punkt`, 2 komplety,
+   zgodność ≤ 0,02 mm); kontrola trzpieniem wzorcowym przed każdą zmianą. Po wymianie frezu tylko `zmierz_frez`
+   (przełącznik POMIAR). Metoda dotykowa poniżej (`kalibracja-narzedzia` – frez dotyka posadzki) zostaje
+   tylko jako kontrola krzyżowa przy odbiorze (T-L1): obie metody mają dać oz w ±0,05 mm.
+   Dawna procedura: `program-kalibracji` +
    `kalibracja-narzedzia` (3 punkty, rozrzut ≤ 0,10 mm, sprawdzenie zakresu dz = −15 ± 5 mm).
+7. **Wyważenie przeciwwagi Z** (T-Z1, docs/02 rozdz. 6):
+   - zasilanie ON, K1 załączony (hamulec zwolniony), silnik Z bez prądu (`$37` / odłączony sterownik Z);
+   - dynamometr T4 na wózku Z: siła ruszenia w górę F↑ i w dół F↓, po 3 razy;
+   - podkładki M5 (masa wyważająca 0–0,7 kg) pod śrubami uchwytu, aż |F↑ − F↓| ≤ 2 × 0,5 N;
+   - jeśli bez podkładek wózek i tak opada (sprężyna słabsza od ciężaru), niewyważenie w dół musi wynosić
+     ≤ 1,16 N, inaczej wymiana sprężyny;
+   - na koniec test opadania: zegar na wózku Z, odcięcie sieci wyłącznikiem Q1, odczyt ≤ 0,1 mm (10 prób).
 
 ## E. Zadanie – lista kontrolna operatora
 
-1. Posadzka odkurzona, rama ustawiona, stopki wypoziomowane (zgrubnie: 4 narożniki sondą,
-   zakres ≤ 3 mm), położenie stopek oznaczone taśmą, balast na poprzeczkach.
-2. Bazowanie (`$H`). Odciąg włączony do testu ciągu.
-3. Skan: podnieś Z → rozłóż sondę → `$#` → program sondy → `wczytaj-log` → poprawki → schowaj sondę.
-4. Kalibracja frezu (sonda schowana).
-5. Weryfikacja: rozłóż → punkty kontrolne → `weryfikacja-sprawdz` → **schowaj**.
-6. `koryguj`, plik w ioSender **bez** mapy wysokości; odciąg ON; półmaska P100; start.
-7. Po zadaniu: weryfikacja ponownie (czy rama się nie ruszyła), pomiar głębokości w 4 punktach.
+1. Warunki startu z docs/15 rozdz. 3 spełnione (posadzka, 6 stopek obciążonych, balast, próba ciągnięcia 106 N
+   na tej posadzce, wzorzec S7 przyklejony). Odciąg włączony i otrząśnięty, przepływ zmierzony (T-P1).
+2. START (K1), reset alarmu, bazowanie (`$H`).
+3. Skan: podnieś Z → rozłóż sondę → program sondy → `wczytaj-log` → **dotyk podkładki odniesienia (zp_pod)**
+   → punkty wejścia frezu (`wejscia`, docs/16 rozdz. 6) → schowaj sondę.
+4. Przełącznik POMIAR → pomiar frezu (`zmierz_frez`) → przełącznik PRACA.
+5. `koryguj`, plik w ioSender **bez** mapy wysokości; półmaska P100; strefa 2 m.
+6. Praca **sekcjami** z kontrolą wzorca na posadzce (`nadzor.sekcje`, docs/15 rozdz. 5). STOP po poślizgu:
+   balast i stopki, `$H`, nowe G54, skan, podkładka; frezu nie mierzy się ponownie.
+7. Wymiana frezu: STOP → wymiana → START → POMIAR → `zmierz_frez` → PRACA. Mapa zostaje.
+8. Po zadaniu: pomiar głębokości w 4 punktach, sprzątanie odkurzaczem M (docs/17).

@@ -32,6 +32,7 @@ cad:
 	$(PY) cad/model.py
 	$(PY) cad/plaskie.py
 	$(PY) cad/podglad.py
+	$(PY) cad/akcesoria.py
 
 # test kolizji w Blenderze -> cad/out/kolizje_blender.md, cad/out/blender/*.blend, docs/img/blender_*.png
 # eksport siatek i kinematyki: cadquery ($(PY)); test: bpy ($(BPY)); BLENDER_OPCJE=--bez-obrazow bez renderów
