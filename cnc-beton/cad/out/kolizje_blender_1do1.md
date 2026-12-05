@@ -4,7 +4,7 @@ Blender 5.0.1 (moduł bpy, bez okna). Model 1:1 z `cad/szczegoly.py` (śruby, na
 
 **Wynik: OK – brak kolizji** w 526 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 8.
 
-Metoda w każdej klatce: drzewa BVH (`mathutils.bvhtree`) → przecięcie trójkątów → objętość wspólna modyfikatorem Boolean EXACT (> 1 mm³ = kolizja); bez przecięcia – test „część w części” (promień) i najmniejszy prześwit; posadzka Z = 0 (frez i sonda mogą zejść niżej).
+Metoda w każdej klatce: drzewa BVH (`mathutils.bvhtree`) → przecięcie trójkątów → objętość wspólna modyfikatorem Boolean EXACT (> 1 mm³ = kolizja); bez przecięcia – test „część w części” (promień) i najmniejszy prześwit; posadzka Z = 0 (frez, sonda, szczotka i kotwa_wkret mogą zejść niżej).
 
 Sprawdzane tylko pary, które poruszają się względem siebie – pary nieruchome (śruba w swojej płycie, nakrętka na wsporniku) sprawdza dokładnie (B-rep) `cad/szczegoly.py` w położeniu odniesienia i 8 skrajnych. Styki zamierzone nie są pomijane: mają limit zagłębienia (rolka krańcówki ↔ cel 3 mm, osłona ↔ szczotka 5 mm, reszta z S.STYKI_1DO1); przekroczenie = KOLIZJA.
 

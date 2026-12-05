@@ -5,12 +5,11 @@ Kryterium (docs/06): rozrzut głębokości dna <= 0,30 mm na płycie płaskiej i
 Symulacja ma być dużo lepsza (<= 0,05 mm), bo nie zawiera ugięć ani zużycia narzędzia –
 zapas jest na zjawiska fizyczne, których tu nie ma.
 """
-import dataclasses
 import math
 
 import pytest
 
-from autolevel import MARKER, sim as S, toolcal, verify
+from autolevel import MARKER, sim as S, toolcal
 from autolevel.__main__ import main
 from autolevel.correct import koryguj
 from autolevel.heightmap import BladMapy

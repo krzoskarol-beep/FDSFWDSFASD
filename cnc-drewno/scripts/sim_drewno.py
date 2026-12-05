@@ -6,7 +6,6 @@ Co jest symulowane: ruchy i sondowanie na wirtualnej maszynie grblHAL (symulator
 + makro krążka), wysokość dna rowka względem prawdziwej powierzchni. Czego NIE ma: fizyki skrawania,
 ugięć (są w docs/02), luzów, błędu bicia frezu, odkształcenia drewna od wilgoci.
 """
-import math
 import random
 import sys
 from pathlib import Path

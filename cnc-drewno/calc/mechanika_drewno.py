@@ -291,12 +291,12 @@ def lancuch(os_, w: Wariant, naped="pasek10", tor="2080", stopki_srodkowe=True,
         el.append((f"wózek X – przechył od Fz·e (e = {e:.0f})", s**2 * Kax / e**2))
         el.append(("belka – skręcanie od Fz·e", 4 * GJ / (L * e**2)))
         el.append(("belka – zginanie pionowe", 48 * (EI_rura_pion + P.E_AL * I_tor_pion) / L**3))
-        el.append((f"wózki Y – pochylenie od Fz·e", P.BAZA_KOL_Y**2 * K / e**2))
+        el.append(("wózki Y – pochylenie od Fz·e", P.BAZA_KOL_Y**2 * K / e**2))
         el.append(("wózki Y – kółka promieniowo (4)", 4 * K))
         EI = P.E_AL * P.P2040_I_MOCNA
         k_v = k_podkladki_scisk() if stopki_srodkowe else 0.0
         d1 = ugiecie_pod_sila_z_podpora(1.0, Ls, EI, k_v)
-        el.append((f"szyny Y 2040 pionowo (2 szt." + (", stopka środkowa)" if stopki_srodkowe else ")"), 2 / d1))
+        el.append(("szyny Y 2040 pionowo (2 szt." + (", stopka środkowa)" if stopki_srodkowe else ")"), 2 / d1))
         el.append((f"podkładki stóp – ściskanie ({n_stop})", n_stop * k_podkladki_scisk()))
     return el
 

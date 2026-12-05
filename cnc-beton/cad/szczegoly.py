@@ -235,7 +235,6 @@ class Detalizator:
 
     # ---------------------------------------------------------- główna funkcja
     def detal(self, czesci, elektronika=False):
-        MB, P = self.MB, self.P
         self.Z = Zlaczne()
         self.zespol = {}
         self.krancowki = []
@@ -768,7 +767,7 @@ class Detalizator:
 
     # ---------------------------------------------------------- wózek X
     def plyta_x(self, c, b):
-        P, MB = self.P, self.MB
+        P = self.P
         cz = self.pr.plyty["plyta_wozka_X"]
         y0 = b.ymin
 
@@ -818,7 +817,6 @@ class Detalizator:
         MB, P = self.MB, self.P
         tx = (b.xmin + b.xmax) / 2
         zj, zt, yn, yp = self._geom_jarzma(tx)
-        ka = MB.KAT_JARZMA[0]
         otw = []
         k1, k2, zk2 = self._sruby_jarzma(tx)
         # M4 kątowników w płytce poziomej (pionowo)
@@ -846,7 +844,7 @@ class Detalizator:
                       "nakrętką, Al 1/4\"")]
 
     def katowniki_jarzma(self, c, b):
-        MB, P = self.MB, self.P
+        MB = self.MB
         tx = (b.xmin + b.xmax) / 2
         zj, zt, yn, yp = self._geom_jarzma(tx)
         k1, k2, zk2 = self._sruby_jarzma(tx)
@@ -964,11 +962,10 @@ class Detalizator:
 
     def frezarka(self, c, b):
         tx, ty = self.tx, self.ty
-        z0, z1 = b.zmin, b.zmax
+        z0 = b.zmin
         r = (b.xmax - b.xmin) / 2
         korpus = C.obrot([(0, z0), (r - 1.0, z0), (r, z0 + 1.0), (r, z0 + 150), (0, z0 + 150)])
         for k in range(12):
-            a = math.radians(30 * k)
             korpus = korpus.cut(C.pudlo(-1.2, 1.2, r - 1.5, r + 1, z0 + 110, z0 + 145)
                                 .rotate((0, 0, 0), (0, 0, 1), 30 * k))
         pokr = C.obrot([(0, z0 + 150), (r, z0 + 150), (r, z0 + 185), (r - 6, z0 + 196), (0, z0 + 198)])

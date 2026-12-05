@@ -352,6 +352,12 @@ def podsumuj(klatki, wyniki):
     return naj, styki
 
 
+def _wolno(prefiksy):
+    """„frez i sonda”, „frez, sonda, szczotka i kotwa_wkret” – części, które mogą zejść pod posadzkę."""
+    p = list(prefiksy)
+    return p[0] if len(p) == 1 else ", ".join(p[:-1]) + " i " + p[-1]
+
+
 def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
     L = []
     a = L.append
@@ -381,7 +387,7 @@ def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
       f"{len(za_male)}; {_f(PRZESWIT_MIN, 0)}–{_f(PRZESWIT_UWAGA, 0)} mm (UWAGA – sprawdzić przy montażu): {len(uwaga)}.\n")
     a("Metoda w każdej klatce: drzewa BVH (`mathutils.bvhtree`) → przecięcie trójkątów → objętość wspólna "
       f"modyfikatorem Boolean EXACT (> {_f(TOL_OBJ, 0)} mm³ = kolizja); bez przecięcia – test „część w części” "
-      "(promień) i najmniejszy prześwit; posadzka Z = 0 (frez i sonda mogą zejść niżej).\n")
+      f"(promień) i najmniejszy prześwit; posadzka Z = 0 ({_wolno(man['pod_posadzka_wolno'])} mogą zejść niżej).\n")
     if man.get("uzasadnienie"):
         a(man["uzasadnienie"] + "\n")
     a(f"Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ {_f(PRZESWIT_UWAGA, 0)} mm OK, "

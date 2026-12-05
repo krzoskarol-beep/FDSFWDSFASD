@@ -33,7 +33,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt pytest-cov
+      - run: pip install -r requirements.txt pytest-cov ruff==0.16.9
+      - name: Lint – błędy pyflakes (nieużywane importy i zmienne, niezdefiniowane nazwy); bez stylu (docs/19)
+        run: ruff check --select F --ignore F403,F405 --output-format concise .
       - run: make obliczenia weryfikacja bom symulacja nadzor
       - name: pytest + próg pokrycia (przegląd W5; bez cad/ – wymaga cadquery, testowane w jobie „cad”)
         run: >-

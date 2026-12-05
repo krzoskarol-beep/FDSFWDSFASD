@@ -2,12 +2,11 @@
 import pytest
 
 from autolevel import MARKER, sim as S
-from autolevel.correct import BladKorekcji
 from alw import krazek as K
 from alw.plaski import BladPrzygotowania, glebokosc_max, limit_glebokosci, przygotuj
 from alw.przebieg_drewno import (GLEBOKOSC, graweruj_plasko, maszyna_z_krazkiem, plaskosc, z0_krazkiem,
                                  zadanie)
-from alw.sim_drewno import garb, plyta
+from alw.sim_drewno import plyta
 
 import parametry as P
 

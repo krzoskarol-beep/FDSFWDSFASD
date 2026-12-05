@@ -197,7 +197,6 @@ def rendery(sc, obiekty, katalog: Path, prefiks: str, silnik: str):
             for ob, o, v in obiekty:
                 a0, a1 = v.min(axis=0), v.max(axis=0)
                 poza = np.any(a0 > hi) or np.any(a1 < lo)
-                duzy = np.any((a1 - a0) > 3 * (hi - lo))     # długie profile / szyny zostają (tło)
                 elektr = o["nazwa"].startswith(("skrzynka", "przekaznik")) and nazwa != "elektronika"
                 ob.hide_render = bool(poza or o["grupa"] == "przewody" or elektr)
             widoczne = {o["nazwa"] for ob, o, v in obiekty if not ob.hide_render}

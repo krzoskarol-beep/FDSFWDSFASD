@@ -1,7 +1,7 @@
 # 12. Nadzór pracy – symulacja (generowane: `python -m nadzor raport`)
 
-Wirtualny grblHAL (`nadzor/wirtualny.py`) + materiał + czujnik mocy frezarki; nadzór (`nadzor/nadzorca.py`)
-steruje tylko przez `!`, nadpisanie posuwu 0x91/0x92 i zatrzymanie strumienia. Program: wariant B, 4 rowki
+Wirtualny grblHAL (`../cnc-beton/nadzor/wirtualny.py`) + materiał + czujnik mocy frezarki; nadzór
+(`../cnc-beton/nadzor/nadzorca.py`, wspólny z betonem) steruje tylko przez `!`, nadpisanie posuwu 0x91/0x92 i zatrzymanie strumienia. Program: wariant B, 4 rowki
 300 mm frezem 1/4" na 2 mm, 1500 mm/min. F_dop i współczynniki z docs/02.
 **To symulacja – nie pomiar.** Model mocy: P = P_jałowy + u·MRR/η + szum 3 W.
 

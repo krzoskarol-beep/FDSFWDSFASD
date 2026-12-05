@@ -88,7 +88,7 @@ def dokument(nazwa: str) -> tuple[Path, str]:
     rap = root / "cad" / "out" / "kolizje_blender_1do1.md"
     w = _wynik_ruchu(rap)
     a(f"- test kolizji w ruchu (Blender, model 1:1): {w.replace('**Wynik: ', '**') if w else 'nie uruchomiony'}"
-      + (f" – [raport](../cad/out/kolizje_blender_1do1.md)" if w else ""))
+      + (" – [raport](../cad/out/kolizje_blender_1do1.md)" if w else ""))
     a("")
     a("Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blender_1do1/model_1do1.blend` "
       "(Blender: kolekcje wg zespołów, materiały PBR, w każdym obiekcie właściwości `bom`, `opis`, `material`, "

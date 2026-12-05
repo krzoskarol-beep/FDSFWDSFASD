@@ -6,7 +6,6 @@ zakupów nie może rozjechać się z CAD; brak ceny dla śruby z modelu = błąd
 """
 import csv
 import json
-import math
 import re
 from pathlib import Path
 

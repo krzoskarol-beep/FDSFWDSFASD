@@ -123,6 +123,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `docs/16` | automatyczne zero frezu diamentowego |
 | `docs/17` | serwis, czyszczenie, części zużywalne |
 | `docs/18` | symulacja działania programów w pełnym cyklu (skan → podkładka → wejścia → czujnik → grawer → nadzór → awarie) – `python scripts/symulacja_cyklu.py`; to samo w Blenderze: `cad/out/blender_cykl/grawerka_cykl.blend` (`make blender-cykl`) |
+| `docs/19` | przegląd całego projektu (2026-12-05): błędy poprawione i otwarte, ulepszenia, plan działania |
 | `LICENSE` | licencja projektu i licencje źródeł (grblHAL GPL v3) |
 
 ## Uruchomienie

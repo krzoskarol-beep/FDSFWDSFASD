@@ -10,7 +10,6 @@ Wiersz przeliczenia/szacunku bez ilości i ceny dziedziczy je z bom.csv (`bom_id
 
 python bom/koszt_pl.py
 """
-import csv
 import sys
 from pathlib import Path
 
