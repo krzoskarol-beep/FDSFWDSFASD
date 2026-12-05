@@ -39,62 +39,25 @@ OUT = ROOT / "cad" / "out"
 KOLORY = dict(MB.KOLORY, burlywood=(0.87, 0.72, 0.53))
 
 ZMIANY = [
-    "tor X: 2080 × 620 mm zamiast 2040 × 660 (rzędy kółek X co 101,2 mm – docs/02 rozdz. 3a)",
-    "kółka wózka X: na górnej i dolnej ściance 2080 (Z = oś belki ± 50,6)",
-    "jarzmo nakrętki X nad torem 2080 i pionowo za nakrętką (w PR #17 nad rurą – kolizja z wyższym torem)",
-    "2 stopki środkowe pod osią szyn Y na wspornikach z kątownika 2\" od wewnętrznej ściany szyny (zwis szyn, docs/02 rozdz. 6)",
+    "tor X 2080 × 620 i 2 stopki środkowe na wspornikach z kątownika 2\" – od rewizji K1 przeglądu są w wersji BAZOWEJ "
+    "(../cnc-beton/cad/model.py), tu dziedziczone bez zmian geometrii (porównanie brył: tests/test_model_drewno.py)",
+    "nakrętki X i Y jako bloki antyluzowe (przegląd W7) – dziedziczone z bazy",
     "podkładki antypoślizgowe pod 6 stopkami (nie rysują blatu)",
     "gniazdo czujnika GX16 na płycie wózka X (krążek / sonda / wtyk pracy)",
     "krążek NC na materiale (tylko w ustawieniu Z0), materiał i płyta ofiarna w scenariuszach",
 ]
 
-# ------------------------------------------------------------------ geometria różnic
-Z_KOLO_X_GORA = MB.BELKA_ZC + P.TOR_X_WYS / 2 + P.KOLO_OS_OD_SCIANKI
-Z_KOLO_X_DOL = MB.BELKA_ZC - P.TOR_X_WYS / 2 - P.KOLO_OS_OD_SCIANKI
-# Stopka środkowa pod osią szyny Y. Test kolizji w Blenderze (cad/out/kolizje_blender.md) pokazał, że dawna stopka
-# (|X| 306, półka wspornika do wewnątrz od |X| 296 na Z 35) leżała w drodze schowanej sondy (X do frez + 65,
-# dół 35 mm nad końcem frezu) przy ramie stojącej na materiale (t = 0) i 0,5 mm od osłony – przenikanie do 460 mm³.
-# Teraz: pion kątownika 2"×2"×1/8" na wewnętrznej ścianie szyny (rowek Z 65), półka pozioma na zewnątrz pod szyną,
-# poniżej dolnych kółek Y (dół kółka Z 32,2); trzpień stopki wkręcony w półkę równo z jej górą, kontra pod półką.
-STOPKA_SR_X = MB.RAIL_X                        # oś stopki = oś szyny Y (|X| 330)
-# Model 1:1 (cnc-beton/cad/szczegoly.py): śruba M5×30 dolnego kółka Y z nakrętką kończy się na |X| 317,5 – pion
-# wspornika na samej ścianie szyny (|X| 316,8–320) zahaczał o nią przy przejeździe bramy. Pion odsunięty o 4 mm
-# (2 tulejki Al Ø10 × 4 na śrubach M5): |X| 312,8–316, luz 1,5 mm.
-WSP_DYST = 4.0
-WSP_X = (MB.RAIL_X - 10.0 - WSP_DYST - 3.2, MB.RAIL_X + 10.0)   # |X| 312,8 (pion) … 340 (zewn. ściana szyny)
-# Pion do Z 70 (było 73): test ruchu modelu 1:1 w Blenderze – płyta wózka X (dół Z 72,2) przechodziła 0,5 mm od
-# górnej krawędzi wspornika przy X ±240. Otwór M5 na Z 65 (rowek szyny) – 2,25 mm materiału nad otworem; obciążenie
-# od stopki pcha wspornik w górę, czyli śruba opiera się o dolną krawędź otworu.
-WSP_Z = (25.0, 70.0)                           # półka Z 25–28,2; pion do Z 70
-WSP_T = 3.2                                    # 1/8"
-STOPKA_NAKRETKA_H = 8.0                        # kontra M10 pod półką
+# ------------------------------------------------------------------ geometria (z bazy – jedno źródło: geometria.py)
+Z_KOLO_X_GORA, Z_KOLO_X_DOL = MB.Z_KOLO_X_GORA, MB.Z_KOLO_X_DOL
+STOPKA_SR_X, WSP_DYST, WSP_X, WSP_Z, WSP_T = MB.STOPKA_SR_X, MB.WSP_DYST, MB.WSP_X, MB.WSP_Z, MB.WSP_T
+STOPKA_NAKRETKA_H = MB.STOPKA_NAKRETKA_H
 PODKLADKA_T = P.PODKLADKA_T
-JARZMO_Z0 = MB.BELKA_ZC - 22.0       # dół pionowej płytki jarzma (oś śruby X 22 mm wyżej)
-KAT_JARZMA = (38.0, 25.0)            # kątownik jarzma: półka pozioma, półka pionowa (przycięta)
-# śruby M4 kątowników jarzma od gięcia (model 1:1): przy 22 mm nakrętka k1 pod płytką trafiała w tor 2080 –
-# 32 mm = za torem, nad rurą (11 mm luzu); k2 tak samo (jeden rysunek kątownika)
-JARZMO_K1_DY = 32.0
-JARZMO_K2_DY = 32.0
+JARZMO_Z0, KAT_JARZMA, JARZMO_K1_DY, JARZMO_K2_DY = MB.JARZMO_Z0, MB.KAT_JARZMA, MB.JARZMO_K1_DY, MB.JARZMO_K2_DY
 GX16_U, GX16_V = 130.0, 100.0      # gniazdo na płycie X (u, v od lewego dolnego narożnika) – poza stołem Z i kółkami
-
-
-def _zamien(czesci, nazwa, nowa):
-    return [nowa if c.nazwa == nazwa else c for c in czesci if c.nazwa != nazwa or nowa is not None] \
-        if nowa is not None else [c for c in czesci if c.nazwa != nazwa]
 
 
 def rama():
     c = MB.rama()
-    for s in (-1, 1):
-        x = s * STOPKA_SR_X
-        z_n = WSP_Z[0] - STOPKA_NAKRETKA_H
-        c.append(Czesc(f"stopka_srodkowa_{s:+d}",
-                       cyl_z(0, 8, x, 0, P.PODKLADKA_D / 2).union(cyl_z(8, WSP_Z[0], x, 0, 5))
-                       .union(cyl_z(z_n, WSP_Z[0], x, 0, 9.8)), "black", "rama"))
-        x0, x1 = sorted((s * WSP_X[0], s * WSP_X[1]))
-        xi0, xi1 = sorted((s * WSP_X[0], s * (WSP_X[0] + WSP_T)))
-        wsp = box(x0, x1, -19, 19, WSP_Z[0], WSP_Z[0] + WSP_T).union(box(xi0, xi1, -19, 19, *WSP_Z))
-        c.append(Czesc(f"wspornik_stopki_{s:+d}", wsp, "lightsteelblue", "rama"))
     # podkładki pod wszystkimi stopkami (dolne 3 mm talerza)
     for cz in list(c):
         if cz.nazwa.startswith("stopka"):
@@ -106,35 +69,12 @@ def rama():
 
 
 def brama(ty):
-    c = MB.brama(ty)
-    tor = box(-P.TOR_X_L_DREWNO / 2, P.TOR_X_L_DREWNO / 2, ty + MB.TOR_Y[0], ty + MB.TOR_Y[1],
-              MB.BELKA_ZC - P.TOR_X_WYS / 2, MB.BELKA_ZC + P.TOR_X_WYS / 2)
-    c = [Czesc("tor_X_2080", tor, "gray70", "brama") if x.nazwa == "tor_X_2040" else x for x in c]
-    return c
+    return MB.brama(ty)
 
 
 def wozek_x(tx, ty, tz, sonda_rozlozona=False):
-    c = [x for x in MB.wozek_x(tx, ty, tz, sonda_rozlozona)
-         if not x.nazwa.startswith(("kolo_X", "jarzmo_nakretki_X"))]
+    c = MB.wozek_x(tx, ty, tz, sonda_rozlozona)
     by = ty - MB.FREZ_Y_OD_BELKI
-    # jarzmo nakrętki X: w PR #17 przechodziło 2 mm nad rurą; tor 2080 jest wyższy (do Z 187,2),
-    # więc jarzmo idzie nad torem i schodzi pionowo za nakrętką (wynik kontroli kolizji)
-    zj = MB.BELKA_ZC + P.TOR_X_WYS / 2 + 2.0
-    yn = by + MB.SRUBA_X_DY + 12
-    jarzmo = box(tx - 15, tx + 15, by + MB.PX_Y[1], yn + P.GRUBOSC_PLYTY, zj, zj + P.GRUBOSC_PLYTY).union(
-        box(tx - 15, tx + 15, yn, yn + P.GRUBOSC_PLYTY, JARZMO_Z0, zj))
-    c.append(Czesc("jarzmo_nakretki_X", jarzmo, "steelblue", "wozek_x"))
-    # 2 kątowniki 1,5" (z R4) łączą jarzmo: z tyłem płyty X (nad jarzmem) i w narożu poziomej/pionowej płytki
-    yp, t, zt = by + MB.PX_Y[1], 3.2, zj + P.GRUBOSC_PLYTY
-    k1 = box(tx - 15, tx + 15, yp, yp + t, zt, zt + KAT_JARZMA[1]).union(box(tx - 15, tx + 15, yp, yp + KAT_JARZMA[0], zt, zt + t))
-    k2 = box(tx - 15, tx + 15, yn - t, yn, zj - KAT_JARZMA[1], zj).union(box(tx - 15, tx + 15, yn - KAT_JARZMA[0], yn, zj - t, zj))
-    c.append(Czesc("katownik_jarzma_1", k1, "lightsteelblue", "wozek_x"))
-    c.append(Czesc("katownik_jarzma_2", k2, "lightsteelblue", "wozek_x"))
-    for dx in (-P.BAZA_KOL_X / 2, P.BAZA_KOL_X / 2):
-        for z in (Z_KOLO_X_DOL, Z_KOLO_X_GORA):
-            c.append(Czesc(f"kolo_X_{dx:+.0f}_{z:.0f}",
-                           cyl_y(by + MB.TOR_YC - P.KOLO_W / 2, by + MB.TOR_YC + P.KOLO_W / 2, tx + dx, z, MB.KOLO_R),
-                           "orange", "wozek_x"))
     # gniazdo czujnika GX16 na przedniej ścianie płyty X, u góry z prawej (z dala od osłony i sondy)
     gy = by + MB.PX_Y[0]
     c.append(Czesc("gniazdo_GX16", cyl_y(gy - 25, gy, tx + GX16_U - P.PLYTA_X[0] / 2, MB.PX_Z[0] + GX16_V, 9),
@@ -157,37 +97,19 @@ def zloz(tx=0.0, ty=0.0, tz=5.0, sonda=False):
 
 
 # ------------------------------------------------------------------ kolizje
-PARY_DOZWOLONE = MB.PARY_DOZWOLONE | {
-    ("podkladka", "stopka"), ("wspornik_stopki", "szyna"), ("wspornik_stopki", "stopka_srodkowa"),
-    ("gniazdo_GX16", "plyta_wozka_X"), ("frez", "material"), ("kolo", "tor_X_2080"),
-    ("belka", "tor_X_2080"), ("krazek", "material"),
-    ("katownik_jarzma", "jarzmo"), ("katownik_jarzma", "plyta_wozka_X"),
-}
-
-
-def _dozwolona(a, b):
-    return any((a.startswith(x) and b.startswith(y)) or (a.startswith(y) and b.startswith(x))
-               for x, y in PARY_DOZWOLONE)
+# jawna lista styków bazy + styki drewniane (przegląd W2)
+STYKI = dict(MB.STYKI)
+STYKI.update({
+    ("podkladka", "stopka"): (3.01, "podkładka pod talerzem stopki"),
+    ("gniazdo_GX16", "plyta_wozka_X"): (6.36, "gniazdo w otworze Ø16 płyty X"),
+    ("frez", "material"): (1.01, "frez na głębokości 1 mm w materiale (położenie robocze)"),
+    ("krazek", "material"): (0.0, "krążek leży na materiale"),
+})
+LUZY_PONIZEJ_MIN = dict(MB.LUZY_PONIZEJ_MIN)
 
 
 def kolizje(czesci, tol=1.0):
-    wynik = []
-    bb = {c.nazwa: c.bryla.val().BoundingBox() for c in czesci}
-    for i, a in enumerate(czesci):
-        for b in czesci[i + 1:]:
-            if (a.grupa in ("rama", "material") and b.grupa in ("rama", "material")) or _dozwolona(a.nazwa, b.nazwa):
-                continue
-            A, B = bb[a.nazwa], bb[b.nazwa]
-            if A.xmax < B.xmin or B.xmax < A.xmin or A.ymax < B.ymin or B.ymax < A.ymin or \
-               A.zmax < B.zmin or B.zmax < A.zmin:
-                continue
-            try:
-                v = a.bryla.intersect(b.bryla).val().Volume()
-            except Exception:
-                v = 0.0
-            if v > tol:
-                wynik.append((a.nazwa, b.nazwa, v))
-    return wynik
+    return MB.kolizje(czesci, tol, styki=STYKI, luzy=LUZY_PONIZEJ_MIN, statyczne=("rama", "material"))
 
 
 def g54_zero():
@@ -224,7 +146,8 @@ def raport_kolizji(grubosci=(0.0, 19.0, 40.0)):
         stan = "OK" if not k else "KOLIZJA"
         ok &= not k
         linie.append(f"| {t:g} | {opis} | {x:.1f} | {y:.1f} | {z:.1f} | {stan} | "
-                     + ("; ".join(f"{a}×{b} {v:.0f} mm³" for a, b, v in k) or "–") + " |")
+                     + ("; ".join(f"{a}×{b} " + (f"{v:.0f} mm³" if v >= 0 else f"prześwit {-v:.2f} mm")
+                                  for a, b, v in k) or "–") + " |")
     return ok, linie
 
 
@@ -264,7 +187,7 @@ def main():
         "Zmiany względem modelu z PR #17:\n\n" + "\n".join(f"- {z}" for z in ZMIANY) + "\n\n"
         f"Okno frezu (rama): X {MB.X_OKNO[0]:.1f}…{MB.X_OKNO[1]:.1f}, Y {MB.Y_OKNO[0]:.1f}…{MB.Y_OKNO[1]:.1f}. "
         "Materiał 0 = rama stoi na dużej płycie (materiał pod stopkami); 19 i 40 = deska na płycie ofiarnej "
-        "wewnątrz ramy. Pary stykające się z założenia (kółko–szyna, nakrętka–śruba itp.) pominięte.\n\n"
+        "wewnątrz ramy. Kryterium jak w bazie: prześwit ≥ 2 mm albo styk z jawnej listy w granicy zagłębienia.\n\n"
         "## Pole 400 × 600 z zamontowaną sondą i osłoną\n\n" + "\n".join(tp) + "\n\n"
         "## Kolizje\n\n" + "\n".join(tab) + "\n", encoding="utf-8")
     print("\n".join(tp))

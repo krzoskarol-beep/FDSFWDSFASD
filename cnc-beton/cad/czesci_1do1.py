@@ -154,11 +154,11 @@ def vslot(dlugosc, a=20.0, b=40.0, nazwa_plaszczyzny="XY"):
     return pr
 
 
-def nakretka_t():
-    """Nakrętka T M5 do rowka V-slot (lokalnie: Z = 0 na ściance profilu, +Z w głąb; dł. 10 wzdłuż X)."""
+def nakretka_t(d=5):
+    """Nakrętka T M5 (lub M3) do rowka V-slot (lokalnie: Z = 0 na ściance profilu, +Z w głąb; dł. 10 wzdłuż X)."""
     w = cq.Workplane("XZ").polyline([(x, z) for x, z in NAKRETKA_T]).close().extrude(5, both=True)
     w = w.union(pudlo(-2.9, 2.9, -5, 5, 1.2, 1.86))
-    return w.cut(walec(2.5, 0, 7))          # w poprzek rowka = X, wzdłuż rowka = Y
+    return w.cut(walec(d / 2, 0, 7))        # w poprzek rowka = X, wzdłuż rowka = Y
 
 
 # ------------------------------------------------------------------ połączenie śrubowe
@@ -168,7 +168,9 @@ class Polaczenie:
     Lokalnie: powierzchnia pod łbem Z = 0, materiał 0..grub, trzpień w +Z. Wynik: bryły + liczniki sztuk."""
 
     def __init__(self, d, grub, leb="4762", koniec="nakretka", podkl_leb=False, gwint=None, nyloc=True,
-                 L=None, opis=""):
+                 L=None, opis="", gniazdo=None):
+        """koniec="gniazdo": nakrętka samokontrująca w gnieździe sześciokątnym części (blok nakrętki), bez
+        podkładki; `gniazdo` – odległość dna gniazda (przylgi nakrętki) od powierzchni pod łbem."""
         self.ksztalty, self.sztuki = [], {}
         z = ZL[d]
         h0 = z["hp"] if (podkl_leb and leb != "10642") else 0.0
@@ -178,6 +180,8 @@ class Polaczenie:
             Lw = L or dlugosc_std(Lmin)
         elif koniec == "T":
             Lw = L or dlugosc_std(h0 + grub + 3.5, h0 + grub + T_GLEB_MAX)
+        elif koniec == "gniazdo":
+            Lw = L or dlugosc_std(h0 + gniazdo + z["m_nyl"] + 0.5)
         elif koniec == "gwint":
             Lw = L or dlugosc_std(h0 + grub + 0.6 * gwint, h0 + grub + gwint)
         else:
@@ -198,9 +202,12 @@ class Polaczenie:
             self.ksztalty.append(nakretka(d, grub + z["hp"], nyloc))
             self._licz(f"podkładka M{d} ISO 7089", 1)
             self._licz(f"nakrętka M{d} " + ("samokontrująca ISO 7040" if nyloc else "ISO 4032"), 1)
+        elif koniec == "gniazdo":
+            self.ksztalty.append(nakretka(d, gniazdo, True))
+            self._licz(f"nakrętka M{d} samokontrująca ISO 7040", 1)
         elif koniec == "T":
-            self.ksztalty.append(nakretka_t().translate((0, 0, grub)))
-            self._licz("nakrętka T M5 do V-slot (R6)", 1)
+            self.ksztalty.append(nakretka_t(d).translate((0, 0, grub)))
+            self._licz(f"nakrętka T M{d} do V-slot", 1)
         self.L = Lw
 
     def _licz(self, k, n):
@@ -298,6 +305,21 @@ def sprzeglo(D=19.0, L=25.0, d1=5.0, d2=8.0):
     for z in (4.0, L - 4.0):
         w = w.cut(walec(2.0, 0, D).rotate((0, 0, 0), (1, 0, 0), -90).translate((0, 0, z)))
     return w
+
+
+def blok_antyluzowy():
+    """Blok nakrętki antyluzowej Tr8x8 (BOM N4: OpenBuilds / Rat Rig HW1021GC, POM). Wymiary wg modelu bd_warehouse
+    AcmeAntiBacklashNutBlock8mm: 34 × 33 × 12 (narożniki R3), gwint Tr8 wzdłuż Y w połowie grubości, 2 × Ø5,1 na
+    (±10, −6,5) z pogłębieniem Ø9 × 2 od czoła (+Z) i gniazdem nakrętki M5 (klucz 8, gł. 5) od spodu (−Z), szczelina
+    kasująca luz z wkrętem M5 z boku. Lokalnie: środek bloku w (0, 0, 0), oś śruby = Y, czoło montażowe Z = +6."""
+    b = cq.Workplane("XY").rect(34, 33).extrude(12).translate((0, 0, -6)).edges("|Z").fillet(3)
+    b = b.cut(walec(4.0, -20, 20).rotate((0, 0, 0), (1, 0, 0), 90))
+    b = b.cut(pudlo(-9, 17, 3.5, 8.5, -7, 7)).cut(walec(2.5, -7, 7).translate((-9, 6, 0)))
+    for x in (-10, 10):
+        b = b.cut(walec(2.55, -7, 7).translate((x, -6.5, 0)))
+        b = b.cut(walec(4.5, 4, 7).translate((x, -6.5, 0)))
+        b = b.cut(szesciokat(8.0, -7, -1).translate((x, -6.5, 0)))
+    return b
 
 
 def nakretka_antyluzowa():

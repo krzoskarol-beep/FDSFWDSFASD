@@ -2,15 +2,13 @@
 
 Zmiany względem modelu z PR #17:
 
-- tor X: 2080 × 620 mm zamiast 2040 × 660 (rzędy kółek X co 101,2 mm – docs/02 rozdz. 3a)
-- kółka wózka X: na górnej i dolnej ściance 2080 (Z = oś belki ± 50,6)
-- jarzmo nakrętki X nad torem 2080 i pionowo za nakrętką (w PR #17 nad rurą – kolizja z wyższym torem)
-- 2 stopki środkowe pod osią szyn Y na wspornikach z kątownika 2" od wewnętrznej ściany szyny (zwis szyn, docs/02 rozdz. 6)
+- tor X 2080 × 620 i 2 stopki środkowe na wspornikach z kątownika 2" – od rewizji K1 przeglądu są w wersji BAZOWEJ (../cnc-beton/cad/model.py), tu dziedziczone bez zmian geometrii (porównanie brył: tests/test_model_drewno.py)
+- nakrętki X i Y jako bloki antyluzowe (przegląd W7) – dziedziczone z bazy
 - podkładki antypoślizgowe pod 6 stopkami (nie rysują blatu)
 - gniazdo czujnika GX16 na płycie wózka X (krążek / sonda / wtyk pracy)
 - krążek NC na materiale (tylko w ustawieniu Z0), materiał i płyta ofiarna w scenariuszach
 
-Okno frezu (rama): X -240.0…240.0, Y -388.0…232.0. Materiał 0 = rama stoi na dużej płycie (materiał pod stopkami); 19 i 40 = deska na płycie ofiarnej wewnątrz ramy. Pary stykające się z założenia (kółko–szyna, nakrętka–śruba itp.) pominięte.
+Okno frezu (rama): X -240.0…240.0, Y -388.0…232.0. Materiał 0 = rama stoi na dużej płycie (materiał pod stopkami); 19 i 40 = deska na płycie ofiarnej wewnątrz ramy. Kryterium jak w bazie: prześwit ≥ 2 mm albo styk z jawnej listy w granicy zagłębienia.
 
 ## Pole 400 × 600 z zamontowaną sondą i osłoną
 

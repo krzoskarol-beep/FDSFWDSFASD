@@ -43,7 +43,18 @@ ROZSTAW_SZYN = 660.0    # odległość osi szyn Y (w X); daje >=20 mm luzu dla o
 SZYNA_Y_L = 950.0       # 2040 stojąca (40 w pionie)
 POPRZECZKA_L = ROZSTAW_SZYN + 20.0   # 2040 leżąca pod końcami szyn
 DYSTANS_KOLA = 6.0                   # tulejka między kółkiem a płytą
-TOR_X_L = ROZSTAW_SZYN               # 2040 przykręcona do czoła rury (tor kółek X)
+# Tor X: 2080 (rzędy kółek X co 80 + 2 × 10,6 = 101,2 mm) – w wersji BAZOWEJ od rewizji K1 przeglądu
+# (docs/09: z torem 2040 F_dop 28 N < siła przy typowym betonie ~43 N). Tor 2080 jest wyższy niż rura (80 vs 50,8)
+# i schodzi poniżej górnych kółek wózków Y przy końcach – dlatego 620 mm (wózek X w skrajnym położeniu kończy się
+# na |X| 302,2 < 310). Tak samo jak w ../cnc-drewno (tam od początku).
+TOR_X_PROFIL = "2080"
+TOR_X_WYS = 80.0
+TOR_X_L = 620.0
+ROZSTAW_RZEDOW_KOL_X = TOR_X_WYS + 2 * 10.6       # 101,2 mm (KOLO_OS_OD_SCIANKI niżej)
+P2080_KG_M = 1.92
+P2080_I_SLABA = 3.4e4      # mm4 (oszacowanie 2 × 2040; do sprawdzenia T-M1)
+# Stopki środkowe: pod osią każdej szyny Y w połowie długości (6 stopek) – rewizja K1 (U2 w docs/09).
+STOPKI_SRODKOWE = True
 PRZESTRZEN_PODPOR_Y = SZYNA_Y_L - 40.0  # rozpiętość szyny między podporami (osie poprzeczek)
 
 H_STOPA = 35.0          # wysokość od posadzki do spodu ramy (regulacja 25..60)
@@ -62,7 +73,10 @@ RAMIE_H = (Z_BELKA[0] + Z_BELKA[1]) / 2.0   # ramię siły: koniec frezu (Z=0) -
 
 # ---------------------------------------------------------------- płyty (6061, 1/4")
 GRUBOSC_PLYTY = 6.35
-PLYTA_Y = (150.0, 150.0)      # wózek Y (szer. wzdłuż Y, wys.)
+# Wózek Y: 146 mm wzdłuż Y (było 150). Przegląd W1: przy Y max płyta wózka Y przechodziła 1,15 mm od czoła tylnej
+# poprzeczki (test ruchu 1:1 w Blenderze), bo dawne _TY_MAX liczyło od koła, nie od krawędzi płyty. Węższa płyta
+# daje 3,15 mm bez zmiany ramy (kółka ±60 zostają; otwór Ø7,2 ma 9,4 mm do krawędzi).
+PLYTA_Y = (146.0, 150.0)      # wózek Y (szer. wzdłuż Y, wys.)
 BAZA_KOL_Y = 120.0            # rozstaw kółek wzdłuż Y
 PLYTA_X = (150.0, 150.0)      # wózek X (wzdłuż X, wys.)
 BAZA_KOL_X = 100.0
@@ -119,3 +133,7 @@ BALAST_KG = 22.7           # 2 worki piasku po 25 lb
 TOL_GLEBOKOSC = 0.30    # mm, różnica średniej głębokości: płyta płaska vs pochyła
 TOL_GLEBOKOSC_PP = 0.50 # mm, zakres (max-min) głębokości wzdłuż jednej litery
 TOL_BOK = 0.50          # mm, błąd położenia w XY
+
+# ---------------------------------------------------------------- kryteria geometrii (model i DXF)
+LUZ_MIN = 2.0           # mm, najmniejszy prześwit między częściami, które nie mają się stykać (model 1:1, ruch)
+MOSTEK_MIN = 3.0        # mm, DFM: najmniejszy mostek otwór–otwór i otwór–krawędź w płytach i kątownikach
