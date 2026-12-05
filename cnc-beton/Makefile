@@ -20,6 +20,7 @@ nadzor:
 
 bom:
 	$(PY) bom/bom.py
+	$(PY) bom/koszt_pl.py
 
 symulacja:
 	$(PY) scripts/sim_raport.py

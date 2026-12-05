@@ -30,6 +30,22 @@ pliku jest przepisana z niego. Różnicę robią: konstrukcja bazowa po przeglą
 rozpisanych z numerami, sprzętowy łańcuch bezpieczeństwa (docs/13), przeciwwaga Z (W6) i czujnik długości frezu
 (docs/16). Blokad i odciągu nie wolno ciąć dla ceny.
 
+### Koszt w Polsce (`bom/KOSZT_PL.md` generowane z `bom/ceny_pl.csv` przez `bom/koszt_pl.py`)
+
+Ceny brutto z VAT 23 % ze sklepów PL, każda z linkiem i datą 2026-12-05. Niczego nie kupiono, koszyków nie
+sprawdzano. Ceny sprawdzone są oddzielone od niejednoznacznych, od przeliczeń z USD/EUR (kurs NBP z 2026-09-03 –
+bieżący NIEZWERYFIKOWANE) i od szacunków. Dostawa to szacunek: liczba sklepów × 9,99–26 zł.
+
+| zakres | sprawdzone [zł] | razem z niepewnymi, przeliczeniami, szacunkami i dostawą [zł] |
+|---|---:|---:|
+| **maszyna** | 4162,11 | **5512–6136** |
+| **stanowisko** (+ odkurzacz klasy M 2970 zł, narzędzia, półmaska, bloki 1-2-3, balast) | 7920,42 | **9505–10258** |
+
+Zamiany w UE zmieniają model, a ich wpływ jest NIEZWERYFIKOWANY. Należą do nich: płyty 6,0 mm PA11 zamiast
+6,35 mm 6061 (−16 % sztywności zginania płyt), stół Z z kołnierzem NEMA23 (adapter bez ceny), sprężyna Z
+37,5 N / 38 mm, przekaźnik DIN F&F PK-1P-24V zamiast IoT Power Relay 120 V, przekaźnik prądowy F&F EPP-619
+zasilany 230 V, K2 z cewką 230 V i frezarka Makita RT0702C 230 V. Lista z opisem jest w `bom/KOSZT_PL.md`.
+
 ## Wyniki (wszystko bez maszyny)
 
 | co | wynik | podstawa |
@@ -79,6 +95,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `cad/szczegoly.py`, `cad/czesci_1do1.py` → `docs/12` | model 1:1: śruby, materiały, elektronika, przewody, krańcówki, STEP, Blender (`cad/blender/szczegolowy.py`; też dla `cnc-drewno`) |
 | `cad/plaskie.py` | płyty: DXF (`cad/dxf/`), rysunki z wymiarami, szablony 1:1 PDF, lista cięcia (`docs/08`) |
 | `bom/bom.csv` → `bom/BOM.md` | BOM: cena, ilość, link, data, status ceny, zamienniki |
+| `bom/ceny_pl.csv` → `bom/KOSZT_PL.md` | koszt w Polsce: ceny brutto PL, przeliczenia, zamiany UE i ich wpływ na model |
 | `docs/01` | koncepcja i decyzje |
 | `docs/03` | autolevel: porównanie z bCNC/ioSender, przebieg pracy, reguły bezpieczeństwa |
 | `docs/04` | montaż, elektryka, ustawienia grblHAL, kalibracja, lista kontrolna |

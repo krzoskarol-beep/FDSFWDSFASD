@@ -44,7 +44,7 @@ jobs:
       - name: Wygenerowane pliki zgodne z repozytorium
         run: >-
           git diff --stat --exit-code --
-          docs/02_obliczenia.md docs/09_weryfikacja.md docs/11_nadzor_symulacja.md bom/BOM.md docs/07_symulacja.md
+          docs/02_obliczenia.md docs/09_weryfikacja.md docs/11_nadzor_symulacja.md bom/BOM.md bom/KOSZT_PL.md docs/07_symulacja.md
           docs/18_symulacja_cyklu.md
 
   cad:
