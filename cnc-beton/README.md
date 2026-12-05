@@ -98,7 +98,9 @@ a `make wszystko` przelicza F_dop i posuw.
 
 ## Uruchomienie
 
-Pliki `.blend`, `.step.zip`, `.mp4` i `.glb` są w Git LFS: po sklonowaniu `git lfs install && git lfs pull`.
+Pliki `.blend` (~15 MB) i `.step.zip` (~3 MB) są na razie zwykłymi plikami w gicie. Przeniesienie do Git LFS
+(`git lfs track "*.blend" "*.step.zip" "*.mp4" "*.glb"`) jest przygotowane, ale nie zostało wypchnięte: środowisko,
+w którym powstał ten PR, nie ma dostępu do serwera LFS GitHuba. Po włączeniu LFS: `git lfs install && git lfs pull`.
 
 ```bash
 cd cnc-beton
