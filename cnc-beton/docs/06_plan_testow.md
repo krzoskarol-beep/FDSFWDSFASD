@@ -8,7 +8,7 @@ Kolejność etapów, progi, zatwierdzający i blokady: **docs/14** (odbiór fizy
 |---|---|---|
 | obliczenia mechaniczne (docs/02) | ugięcia, momenty, przyczepność, opadanie Z (przeciwwaga: 0,040 mm najgorzej) | **obliczenia – NIE pomiar** |
 | niezależna weryfikacja (docs/09) | baza = tor X 2080 + stopki środkowe: F_dop 42,4 N (typowe 43,2 N → posuw ≤ 589 mm/min); Monte Carlo XY 72 %, 79 % z ograniczeniem posuwu | **obliczenia – NIE pomiar** |
-| testy programowe (`pytest tests/`) | beton 211, drewno 78; pokrycie kodu beton ≥ 90 % (próg w CI) | **symulacja i logika – NIE pomiar** |
+| testy programowe (`pytest tests/`) | beton 213, drewno 78; pokrycie kodu beton 94 % (próg w CI 90 %) | **symulacja i logika – NIE pomiar** |
 | nadzór pracy (docs/10, docs/11), sekcje z kontrolą poślizgu (docs/15) | wirtualny grblHAL | **symulacja** |
 | czujnik długości frezu (docs/16) | logika pomiaru, przerwania, kalibracja, sesja | **symulacja – czujnik nie zbudowany** |
 | kolizje: model uproszczony (`cad/out/kolizje.md`), akcesoria (`kolizje_akcesoria.md`), model 1:1 (`docs/12`), ruch w Blenderze (`kolizje_blender*.md`) | brak kolizji; prześwity 1–2 mm do sprawdzenia przy montażu (T-K1) | **model – NIE pomiar** |

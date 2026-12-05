@@ -34,7 +34,7 @@ rozpisanych z numerami, sprzętowy łańcuch bezpieczeństwa (docs/13), przeciww
 
 | co | wynik | podstawa |
 |---|---|---|
-| testy programowe | beton **209 passed** (pokrycie 94 %, próg w CI 90 %), drewno **78 passed** | `make testy`, CI |
+| testy programowe | beton **213 passed** (pokrycie 94 %, próg w CI 90 %), drewno **78 passed** | `make testy`, CI |
 | sztywność, konstrukcja bazowa (tor X 2080 + stopki środkowe) | X 0,32 / Y 0,26 / Z 0,14 mm przy 30 N; **F_dop 42,4 N** (typowy beton u 8 → posuw ≤ 589 mm/min); Monte Carlo XY 72 % | obliczenia, docs/09 |
 | poślizg ramy | ruszy przy **116 N** (zapylona, μ 0,35 – założenie); silniki Y przy 350 mA utykają przy 89 N; nadzór wstrzymuje przy 84,8 N | obliczenia, docs/02, docs/09, docs/15 |
 | opadanie Z po zaniku zasilania | przeciwwaga + hamulec: ≤ 0,040 mm w najgorszym przypadku (limit 0,1) | obliczenia, docs/02 |
@@ -72,7 +72,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `autolevel/` | brakujący moduł: siatka, program sondy, log, walidacja mapy, kalibracja frezu, weryfikacja, korekcja Z, symulator |
 | `calc/weryfikacja.py` → `docs/09_weryfikacja.md` | niezależna weryfikacja: pełny łańcuch, bryły sztywne, MES, Monte Carlo, ulepszenia z kosztem |
 | `nadzor/` → `docs/10`, `docs/11` | nadzór pracy grblHAL (moduły wspólne z `cnc-drewno`), wirtualny sterownik, wzorzec poślizgu ramy |
-| `tests/` | 209 testów pytest (próg pokrycia 90 % w CI) |
+| `tests/` | 213 testów pytest (próg pokrycia 90 % w CI) |
 | `scripts/sim_raport.py` → `docs/07_symulacja.md` | symulacja przebiegu na powierzchniach płaskiej/pochylonej/nierównej |
 | `cad/model.py` | edytowalny model parametryczny (CadQuery) → `cad/out/*.step`, kontrola kolizji |
 | `cad/blender/` → `cad/out/kolizje_blender.md` | test kolizji w Blenderze: eksport siatek i kinematyki z modelu, cały ruch, prześwity, animacja `.blend` (też dla `cnc-drewno`) |
