@@ -4,7 +4,7 @@ Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunkó
 
 ## Wynik
 
-- detale: **204** (+ 12 przewodów), drobne złączne i kupne: **316 szt.**
+- detale: **220** (+ 12 przewodów), drobne złączne i kupne: **344 szt.**
 - kolizje montażowe (objętość wspólna > 1 mm³, także każda śruba): **0** w położeniu odniesienia (0.0, -78.0, 25.0) i **0** w 8 położeniach skrajnych (narożniki okna × Z dół / Z bazowania)
 - krańcówki: **4/4** – w położeniu bazowania nic nie dotyka rolki, po nadjeździe 3 mm rolka styka się z celem
 - przewód E6: potrzeba **18,46 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
@@ -118,15 +118,16 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | nakrętka M5 samokontrująca ISO 7040 | 41 |
 | nakrętka M8 ISO 4032 | 4 |
 | nakrętka T M3 do V-slot | 4 |
-| nakrętka T M5 do V-slot | 24 |
+| nakrętka T M5 do V-slot | 32 |
 | podkładka M10 ISO 7089 | 4 |
 | podkładka M3 ISO 7089 | 2 |
 | podkładka M4 ISO 7089 | 8 |
-| podkładka M5 ISO 7089 | 62 |
+| podkładka M5 ISO 7089 | 70 |
 | podkładka M8 ISO 7089 | 4 |
 | tulejka Al Ø10 × 4 (dystans wspornika) | 4 |
 | tulejka dystansowa 6 mm (N1) | 6 |
 | tulejka mimośrodowa 6 mm (N1) | 6 |
+| wkręt do betonu 7,5×60 (R12) | 4 |
 | śruba M3×10 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M3×12 ISO 4762 (imbus, łeb walcowy) | 2 |
 | śruba M3×12 ISO 7380 (imbus, łeb grzybkowy) | 4 |
@@ -135,6 +136,7 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | śruba M3×8 ISO 4762 (imbus, łeb walcowy) | 2 |
 | śruba M4×16 ISO 10642 (imbus, łeb stożkowy) | 2 |
 | śruba M4×16 ISO 7380 (imbus, łeb grzybkowy) | 6 |
+| śruba M5×10 ISO 7380 (imbus, łeb grzybkowy) | 8 |
 | śruba M5×12 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M5×12 ISO 7380 (imbus, łeb grzybkowy) | 8 |
 | śruba M5×16 ISO 7380 (imbus, łeb grzybkowy) | 4 |
@@ -149,7 +151,7 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 
 ## Części i materiały
 
-### rama (50)
+### rama (66)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
@@ -181,6 +183,14 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | stopka_srodkowa_+1_guma | guma (podstawy stopek, podkładki) | R5 | podstawa gumowa stopki |
 | stopka_srodkowa_+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R5 | stopka M10 pod osią szyny (kontra pod półką wspornika) |
 | wspornik_stopki_+1 | aluminium 6061-T6, kątownik 1/8" | R4b | wspornik stopki środkowej – kątownik 2" |
+| kotwa_katownik_-1-1 | stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana | R11 | stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia) |
+| kotwa_wkret_-1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R12 | wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm) |
+| kotwa_katownik_+1-1 | stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana | R11 | stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia) |
+| kotwa_wkret_+1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R12 | wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm) |
+| kotwa_katownik_-1+1 | stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana | R11 | stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia) |
+| kotwa_wkret_-1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R12 | wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm) |
+| kotwa_katownik_+1+1 | stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana | R11 | stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia) |
+| kotwa_wkret_+1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R12 | wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm) |
 | sruby_plyta_narozna_-1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_plyta_narozna_-1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_katowniki_narozne_-1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
@@ -203,6 +213,14 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | sruby_wspornik_stopki_+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_wspornik_stopki_+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | tulejki_wspornik_stopki_+1 | aluminium 6061-T6, kątownik 1/8" | R4b | złączne |
+| sruby_kotwa_katownik_-1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_kotwa_katownik_-1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_kotwa_katownik_+1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_kotwa_katownik_+1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_kotwa_katownik_-1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_kotwa_katownik_-1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_kotwa_katownik_+1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_kotwa_katownik_+1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 
 ### napędy (52)
 
