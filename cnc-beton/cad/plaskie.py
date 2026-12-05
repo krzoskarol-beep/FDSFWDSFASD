@@ -382,6 +382,10 @@ def dxf_ciecie(c: Czesc, sciezka: Path):
     for o in c.otwory:
         if not o.trasuj:
             _otwor_dxf(msp, o, "OTWORY")
+    # sekcja CLASSES: ezdxf dokłada klasy w kolejności zależnej od przebiegu – sortujemy (brak encji proxy,
+    # więc kolejność klas nie zmienia treści), żeby ten sam model dawał te same bajty
+    doc.classes.add_required_classes(doc.dxfversion)
+    doc.classes.classes = type(doc.classes.classes)(sorted(doc.classes.classes.items()))
     doc.saveas(sciezka)
     return doc
 
