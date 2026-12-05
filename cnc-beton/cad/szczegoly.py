@@ -1202,6 +1202,17 @@ def przewody_bryly(trasy):
 # zastępcza nachodzi na sąsiednią). "@sufiks" = ta sama część co A + sufiks (np. silnik_Y_L × silnik_Y_L_pokrywy) – zmierzone na modelu 1:1 w położeniu odniesienia i 8 skrajnych; przekroczenie
 # o > 0,01 mm = KOLIZJA. Pary spoza listy: objętość wspólna > 1 mm³ = KOLIZJA. Złączne zawsze sprawdzane.
 STYKI_1DO1 = {
+    # pary robocze i sztywno skręcone, które test ruchu w Blenderze widzi jako „ruchome” – limit 0: prześwit dozwolony,
+    # każde przenikanie = KOLIZJA (ostrzej niż cad/model.py STYKI dla tych samych par)
+    ("kolo_Y_*[0-9]", "szyna_Y_?"): (0.0, "kółko V toczy się w rowku szyny 2040 (styk roboczy); w modelu przy neutralnym "
+                                         "mimośrodzie profil kółka jest 0,72 mm od ścian rowka – docisk ustawia tulejka "
+                                         "mimośrodowa przy montażu (docs/04)"),
+    ("kolo_X_*[0-9]", "tor_X_*"): (0.0, "jw. dla wózka X na torze 2080"),
+    ("frezarka_RT0701C", "oslona_odciag"): (0.0, "pierścień osłony zaciśnięty na korpusie Ø65 (0,5 mm luzu na promieniu "
+                                                  "w modelu kupnym); para „ruchoma” w Blenderze tylko dlatego, że osłona "
+                                                  "skraca się z Z (szczotka na posadzce)"),
+    ("sonda_*", "oslona_odciag"): (0.0, "wspornik sondy przykręcony do pierścienia osłony (cad/model.py STYKI sonda × "
+                                        "oslona)"),
     ("frezarka_RT0701C_pokrywa", "frezarka_RT0701C"): (0.98, "pokrywa silnika frezarki na korpusie (model kupny)"),
     ("frezarka_RT0701C", "tulejka_nakretka"): (0.0, "tulejka zaciskowa w wrzecionie"),
     ("tulejka_nakretka", "frez_*"): (0.0, "chwyt frezu w tulejce"),
