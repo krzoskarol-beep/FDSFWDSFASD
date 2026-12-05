@@ -125,6 +125,14 @@ WSP_OTW_Z = 65.0                                  # dolny rowek szyny (ścianka 
 WSP_OTW_D = 3.4      # M3 + nakrętka T M3 (przegląd W4: M5 Ø5,5 zostawiał 2,25 mm do krawędzi pionu przyciętego do Z 70)
 STOPKA_NAKRETKA_H = 8.0                           # kontra M10 pod półką
 
+# ------------------------------------------------------------------ stopki kotwiące (opcja, docs/15 rozdz. 6)
+# Kątownik L: pionowa półka na zewnętrznej ścianie poprzeczki (Y = ±(POP_Y + 20)), pozioma na posadzce, na zewnątrz.
+KOTWA_A, KOTWA_T = getattr(P, "KOTWA_KAT", (60.0, 5.0))
+KOTWA_Y0 = POP_Y + 20.0                           # zewnętrzna ściana poprzeczki
+KOTWA_Z_M5 = (P.Z_POPRZECZKA[0] + P.Z_POPRZECZKA[1]) / 2   # rowek w bocznej ścianie 20 mm poprzeczki 2040
+KOTWA_OTW_Y = KOTWA_Y0 + KOTWA_T + (KOTWA_A - KOTWA_T) / 2   # oś wkrętu do betonu (|Y|)
+KOTWA_RAMIE = KOTWA_Z_M5 - KOTWA_T / 2            # ramię zginania półki pionowej: od osi M5 do osi półki na posadzce
+
 # ------------------------------------------------------------------ okno ruchu NARZĘDZIA (sprawdzane kolizjami)
 X_OKNO = (-P.SKOK_X / 2, P.SKOK_X / 2)
 # tył: krawędź płyty wózka Y (nie koło) + LUZ_MIN od czoła tylnej poprzeczki (przegląd W1); koło Y ma więcej luzu

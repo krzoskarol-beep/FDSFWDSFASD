@@ -169,6 +169,9 @@ def raport(wiersze, us=None):
           "ceny takiego koszyka nie sprawdzono.",
           "- Bez ceny (NIEZWERYFIKOWANE, poza sumą): " + "; ".join(f"{w['id']} {w['pozycja_pl']}" for w in brak) + ".",
           "- Pomiar pyłu respirabilnego (docs/14) – NIE WYCENIONY, jak w BOM USA.",
+          f"- **Opcja kotwienia** (R11, R12, R12b – stopki kotwiące, tylko gdy zlecenie wymaga; poza sumą maszyny "
+          f"i stanowiska): {zl(suma(wiersze, (B.KAT_KOTWIENIE,)))} zł + dostawa; młotowiertarka SDS-plus nie w BOM "
+          "(pożyczyć – cena NIEZWERYFIKOWANE).",
           f"- Dla porównania BOM USA (bez podatku) × kurs: maszyna {zl(usd_m * KURS['USD'])} zł, stanowisko "
           f"{zl(usd_s * KURS['USD'])} zł – bez VAT, cła i wysyłki do PL.", ""]
 

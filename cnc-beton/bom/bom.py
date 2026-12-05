@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent
 MODEL_1DO1 = ROOT.parent / "cad" / "out" / "model_1do1.json"
 CEL = (600, 750)
 KAT_MASZYNA = ("rama", "napęd", "wrzeciono", "elektronika", "sonda", "złączne")
+KAT_KOTWIENIE = "kotwienie (opcja)"      # stopki kotwiące – poza ceną maszyny i stanowiska (P.STOPKI_KOTWIACE)
 ZAPAS_PROC, ZAPAS_MIN = 10, 2          # złączne: +10 %, co najmniej +2 szt. (gubią się przy montażu)
 
 # części z listy `zlaczne` modelu 1:1, które nie są normaliami – pozycja BOM, która je pokrywa
@@ -26,6 +27,7 @@ POKRYCIE = {
     "tulejka Al Ø10 × 4 (dystans wspornika)": "R10",
     "tulejka dystansowa 6 mm (N1)": "N1",
     "tulejka mimośrodowa 6 mm (N1)": "N1",
+    "wkręt do betonu 7,5×60 (R12)": "R12",
 }
 
 
@@ -183,7 +185,10 @@ def raport(wiersze):
           "- wysyłka: Amazon – 0 USD przy Prime / zamówieniu ≥ 35 USD; StepperOnline, metals4uonline, Walmart – "
           "do sprawdzenia w koszyku, przyjęty szacunek **15–40 USD** (niesprawdzony);",
           f"- odciąg: pożyczony = 0 USD; kupno DeWalt DWV012 = {s.get('odciąg (kupno)', 0):.2f} USD; "
-          f"wynajem Home Depot = {s.get('odciąg (wynajem)', 0):.2f} USD/dzień (432 USD/tydzień).", "",
+          f"wynajem Home Depot = {s.get('odciąg (wynajem)', 0):.2f} USD/dzień (432 USD/tydzień);",
+          f"- **opcja kotwienia** (R11 kątownik na 4 stopki kotwiące, R12 wkręty do betonu; tylko gdy zlecenie "
+          f"wymaga – poza ceną maszyny i stanowiska): {s.get(KAT_KOTWIENIE, 0):.2f} USD; 8 × M5×10 + 8 nakrętek T "
+          "z modelu 1:1 są w złącznych; młotowiertarka SDS-plus – nie w BOM (docs/15, rozdz. 6).", "",
           ""] + stanowisko(wiersze) + ["## Dlaczego ponad cel", ""]
     top = sorted((w for w in wiersze if w["kategoria"] in KAT_MASZYNA), key=lambda w: -w["koszt"])[:8]
     L += ["Największe pozycje (razem "

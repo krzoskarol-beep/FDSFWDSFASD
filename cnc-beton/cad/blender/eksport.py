@@ -222,7 +222,8 @@ def _projekt_1do1(nazwa, krok):
     root = BETON if nazwa == "beton" else REPO / "cnc-drewno"
     return dict(nazwa=f"cnc-{nazwa} (model 1:1)", M=M, zloz=zloz, pomin=pomin, styk=styk, klatki=K,
                 luzy=MB.LUZY_PONIZEJ_MIN, w_liscie=MB._w_liscie, kolory=S.KOLORY, konstr={},
-                widoki=[], pod_posadzka_wolno=("frez", "sonda", "szczotka"), wyjscie=root / "cad" / "out",
+                # kotwa_wkret: trzpień wkręta do betonu w posadzce (stopki kotwiące – opcja, docs/15 rozdz. 6)
+                widoki=[], pod_posadzka_wolno=("frez", "sonda", "szczotka", "kotwa_wkret"), wyjscie=root / "cad" / "out",
                 h=(0.0, float(np.mean(yo))), okno=dict(x=xo, y=yo, z=(z0, MB.Z_BAZA)), P=pr.P, losowe=8,
                 katalog="blender_1do1_ruch", pamiec={}, tylko_ruchome=True,
                 uzasadnienie="Sprawdzane tylko pary, które poruszają się względem siebie – pary nieruchome (śruba w swojej "

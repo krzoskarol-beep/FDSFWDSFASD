@@ -5,7 +5,7 @@
   -78.0,
   25.0
  ],
- "liczba_detali": 204,
+ "liczba_detali": 220,
  "czesci": [
   {
    "nazwa": "poprzeczka_P",
@@ -480,6 +480,86 @@
    "bom": "R4b",
    "opis": "wspornik stopki środkowej – kątownik 2\"",
    "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_katownik_-1-1",
+   "zespol": "rama",
+   "material": "stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana",
+   "mat": "stal_s235",
+   "bom": "R11",
+   "opis": "stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_wkret_-1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R12",
+   "opis": "wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm)",
+   "sztuki": {
+    "wkręt do betonu 7,5×60 (R12)": 1
+   }
+  },
+  {
+   "nazwa": "kotwa_katownik_+1-1",
+   "zespol": "rama",
+   "material": "stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana",
+   "mat": "stal_s235",
+   "bom": "R11",
+   "opis": "stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_wkret_+1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R12",
+   "opis": "wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm)",
+   "sztuki": {
+    "wkręt do betonu 7,5×60 (R12)": 1
+   }
+  },
+  {
+   "nazwa": "kotwa_katownik_-1+1",
+   "zespol": "rama",
+   "material": "stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana",
+   "mat": "stal_s235",
+   "bom": "R11",
+   "opis": "stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_wkret_-1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R12",
+   "opis": "wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm)",
+   "sztuki": {
+    "wkręt do betonu 7,5×60 (R12)": 1
+   }
+  },
+  {
+   "nazwa": "kotwa_katownik_+1+1",
+   "zespol": "rama",
+   "material": "stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana",
+   "mat": "stal_s235",
+   "bom": "R11",
+   "opis": "stopka kotwiąca – kątownik 60×60×5 × 60 (plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "kotwa_wkret_+1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R12",
+   "opis": "wkręt do betonu 7.5×60 z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ 65 mm)",
+   "sztuki": {
+    "wkręt do betonu 7,5×60 (R12)": 1
+   }
   },
   {
    "nazwa": "plyta_wozka_Y_L",
@@ -1546,6 +1626,98 @@
    }
   },
   {
+   "nazwa": "sruby_kotwa_katownik_-1-1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_kotwa_katownik_-1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_kotwa_katownik_+1-1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_kotwa_katownik_+1-1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_kotwa_katownik_-1+1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_kotwa_katownik_-1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_kotwa_katownik_+1+1",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_kotwa_katownik_+1+1",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 2,
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
    "nazwa": "sruby_plyta_wozka_Y_L_N6",
    "zespol": "brama (oś Y)",
    "material": "stal 10.9 czerniona (śruby imbusowe)",
@@ -2059,15 +2231,16 @@
   "nakrętka M5 samokontrująca ISO 7040": 41,
   "nakrętka M8 ISO 4032": 4,
   "nakrętka T M3 do V-slot": 4,
-  "nakrętka T M5 do V-slot": 24,
+  "nakrętka T M5 do V-slot": 32,
   "podkładka M10 ISO 7089": 4,
   "podkładka M3 ISO 7089": 2,
   "podkładka M4 ISO 7089": 8,
-  "podkładka M5 ISO 7089": 62,
+  "podkładka M5 ISO 7089": 70,
   "podkładka M8 ISO 7089": 4,
   "tulejka Al Ø10 × 4 (dystans wspornika)": 4,
   "tulejka dystansowa 6 mm (N1)": 6,
   "tulejka mimośrodowa 6 mm (N1)": 6,
+  "wkręt do betonu 7,5×60 (R12)": 4,
   "śruba M3×10 ISO 10642 (imbus, łeb stożkowy)": 4,
   "śruba M3×12 ISO 4762 (imbus, łeb walcowy)": 2,
   "śruba M3×12 ISO 7380 (imbus, łeb grzybkowy)": 4,
@@ -2076,6 +2249,7 @@
   "śruba M3×8 ISO 4762 (imbus, łeb walcowy)": 2,
   "śruba M4×16 ISO 10642 (imbus, łeb stożkowy)": 2,
   "śruba M4×16 ISO 7380 (imbus, łeb grzybkowy)": 6,
+  "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 8,
   "śruba M5×12 ISO 10642 (imbus, łeb stożkowy)": 4,
   "śruba M5×12 ISO 7380 (imbus, łeb grzybkowy)": 8,
   "śruba M5×16 ISO 7380 (imbus, łeb grzybkowy)": 4,

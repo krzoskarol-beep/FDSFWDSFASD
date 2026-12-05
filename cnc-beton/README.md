@@ -2,7 +2,7 @@
 
 Przenośna maszyna portalowa do grawerowania logo i napisów w istniejącej, utwardzonej posadzce
 betonowej: pole **400 × 600 mm**, otwarty spód, stoi na posadzce na regulowanych stopkach
-z gumą i balaście (bez wiercenia), 17,3 kg bez balastu (obliczone). Autolevel mechaniczną sondą wychylną.
+z gumą i balaście (bez wiercenia; gdy zlecenie wymaga – 4 zdejmowane stopki kotwiące wkręcane w posadzkę, docs/15 rozdz. 6), 17,3 kg bez balastu (obliczone). Autolevel mechaniczną sondą wychylną.
 
 ![model](docs/img/model_izo.png)
 
@@ -16,13 +16,14 @@ Ceny **sprawdzone** (odczytane w sklepie, z datą) są oddzielone od **szacunkó
 
 | pozycja | sprawdzone [USD] | szacunki [USD] |
 |---|---:|---:|
-| **maszyna**: rama (tor X 2080, stopki środkowe), napęd, frezarka Makita RT0701C z osłoną odciągu, elektronika z blokadami (K1, LADN11, przekaźnik prądowy odciągu, PRCD), sonda, czujnik długości, przeciwwaga Z, złączne z numerami | 1273,49 | 203,50 |
-| **razem maszyna** | **1476,99** | |
+| **maszyna**: rama (tor X 2080, stopki środkowe), napęd, frezarka Makita RT0701C z osłoną odciągu, elektronika z blokadami (K1, LADN11, przekaźnik prądowy odciągu, PRCD), sonda, czujnik długości, przeciwwaga Z, złączne z numerami | 1274,69 | 203,50 |
+| **razem maszyna** | **1478,19** | |
 | odciąg klasy M/HEPA (kupno DWV012) | 799,00 | – |
 | narzędzia montażowe i pomiarowe, półmaska P100, bloki 1-2-3 i balast | 158,56 | 10,00 |
 | dostawa | – | 15–40 |
 | pomiar pyłu respirabilnego (higienista + laboratorium) | – | **NIE WYCENIONE** |
-| **stanowisko** | **2231,05** | **228,50–253,50** → **2460–2485** |
+| **stanowisko** | **2232,25** | **228,50–253,50** → **2461–2486** |
+| opcja kotwienia (R11 kątownik stalowy, R12 wkręty do betonu – tylko gdy zlecenie wymaga, poza sumami) | 82,58 | – |
 
 Cel 600–750 USD nie jest osiągnięty. Poprzednia wersja podawała 984,61 USD (stan przed modelem 1:1) i 1012,60 USD
 (po drugiej szpuli przewodu). Obie kwoty są nieaktualne. Jedyna obowiązująca kwota jest w `bom/BOM.md`, a w tym
@@ -38,8 +39,9 @@ bieżący NIEZWERYFIKOWANE) i od szacunków. Dostawa to szacunek: liczba sklepó
 
 | zakres | sprawdzone [zł] | razem z niepewnymi, przeliczeniami, szacunkami i dostawą [zł] |
 |---|---:|---:|
-| **maszyna** | 4162,11 | **5512–6136** |
-| **stanowisko** (+ odkurzacz klasy M 2970 zł, narzędzia, półmaska, bloki 1-2-3, balast) | 7920,42 | **9505–10258** |
+| **maszyna** | 4162,11 | **5516–6140** |
+| **stanowisko** (+ odkurzacz klasy M 2970 zł, narzędzia, półmaska, bloki 1-2-3, balast) | 7920,42 | **9510–10262** |
+| opcja kotwienia (kątownik 60×60×5, 8 wkrętów Eurotec 7,5×60, wiertło SDS-plus Ø6 – poza sumami) | 78,40 | **78,40** + dostawa; młotowiertarka nie w BOM |
 
 Zamiany w UE zmieniają model, a ich wpływ jest NIEZWERYFIKOWANY. Należą do nich: płyty 6,0 mm PA11 zamiast
 6,35 mm 6061 (−16 % sztywności zginania płyt), stół Z z kołnierzem NEMA23 (adapter bez ceny), sprężyna Z
@@ -56,9 +58,10 @@ Oszczędności (`bom/oszczednosci_pl.csv`, sekcja „Gdzie zaoszczędzić”):
 
 | co | wynik | podstawa |
 |---|---|---|
-| testy programowe | beton **213 passed** (pokrycie 94 %, próg w CI 90 %), drewno **78 passed** | `make testy`, CI |
+| testy programowe | beton **248 passed** (pokrycie 94 %, próg w CI 90 %), drewno **78 passed** | `make testy`, CI |
 | sztywność, konstrukcja bazowa (tor X 2080 + stopki środkowe) | X 0,32 / Y 0,26 / Z 0,14 mm przy 30 N; **F_dop 42,4 N** (typowy beton u 8 → posuw ≤ 589 mm/min); Monte Carlo XY 72 % | obliczenia, docs/09 |
 | poślizg ramy | ruszy przy **116 N** (zapylona, μ 0,35 – założenie); silniki Y przy 350 mA utykają przy 89 N; nadzór wstrzymuje przy 84,8 N | obliczenia, docs/02, docs/09, docs/15 |
+| kotwienie (opcja) | 4 kątowniki 60×60×5 + wkręty do betonu: przy 135 N (szczyt S4) ugięcie ≤ 0,019 mm (kryterium 0,05), docisk M5 z zapasem ×36; nośność wkrętów w posadzce klienta NIEZWERYFIKOWANE – próba 270 N | obliczenia, model, docs/15 rozdz. 6 |
 | opadanie Z po zaniku zasilania | przeciwwaga + hamulec: ≤ 0,040 mm w najgorszym przypadku (limit 0,1) | obliczenia, docs/02 |
 | kolizje | model uproszczony, akcesoria pomiarowe (12 położeń), model 1:1 (8 położeń skrajnych + krańcówki), ruch w Blenderze; styki zamierzone na jawnej liście; prześwit ≥ 2 mm | model, `cad/out/kolizje*.md`, docs/12 |
 | DXF do cięcia | tylko obrys i otwory (otwory „TRASUJ” na osobnej warstwie, niecięte), rysunki z tolerancjami w PDF, kontrola DFM: mostek otwór–krawędź i otwór–otwór ≥ 3 mm | `cad/plaskie.py`, `cad/dxf/`, docs/08 |
@@ -72,7 +75,8 @@ Oszczędności (`bom/oszczednosci_pl.csv`, sekcja „Gdzie zaoszczędzić”):
 135 N, a rama rusza przy 116 N. Wartość 116 N pochodzi z założonego μ 0,35. Nadzór wstrzymuje pracę, ale
 wstrzymanie nie cofa przesunięcia. Dlatego przesunięcie wykrywa kontrola wzorca S7 między sekcjami (docs/15),
 a strefę kruszywa trzeba ciąć wolniej. Dopóki T-B1 nie pokaże ≥ 106 N na zapylonej posadzce, maszyna nie
-przechodzi dalej (docs/14 etap 2).
+przechodzi dalej (docs/14 etap 2). Gdy posadzka nie daje 106 N, a klient zgadza się na 4 otwory Ø6, rama może być
+zakotwiona (docs/15 rozdz. 6) – kontrola wzorca S7 zostaje.
 
 ## Pierwszy krok budowy
 
@@ -94,7 +98,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `autolevel/` | brakujący moduł: siatka, program sondy, log, walidacja mapy, kalibracja frezu, weryfikacja, korekcja Z, symulator |
 | `calc/weryfikacja.py` → `docs/09_weryfikacja.md` | niezależna weryfikacja: pełny łańcuch, bryły sztywne, MES, Monte Carlo, ulepszenia z kosztem |
 | `nadzor/` → `docs/10`, `docs/11` | nadzór pracy grblHAL (moduły wspólne z `cnc-drewno`), wirtualny sterownik, wzorzec poślizgu ramy |
-| `tests/` | 213 testów pytest (próg pokrycia 90 % w CI) |
+| `tests/` | 248 testów pytest (próg pokrycia 90 % w CI) |
 | `scripts/sim_raport.py` → `docs/07_symulacja.md` | symulacja przebiegu na powierzchniach płaskiej/pochylonej/nierównej |
 | `cad/model.py` | edytowalny model parametryczny (CadQuery) → `cad/out/*.step`, kontrola kolizji |
 | `cad/blender/` → `cad/out/kolizje_blender.md` | test kolizji w Blenderze: eksport siatek i kinematyki z modelu, cały ruch, prześwity, animacja `.blend` (też dla `cnc-drewno`) |
@@ -114,7 +118,8 @@ a `make wszystko` przelicza F_dop i posuw.
 | `bom/sprawdz_ceny.py`, `bom/ceny_historia.csv` | kontrola cen: wiek, historia, alarm dryfu |
 | `docs/13` | schemat elektryczny, części, zachowanie przy awariach, co robi elektryk |
 | `docs/14` | odbiór fizyczny: etapy, progi, zatwierdzający, blokady; lista przepisów UE |
-| `docs/15` | mocowanie bez wiercenia, warunki nie-startu, pomiar przyczepności |
+| `docs/15` | mocowanie bez wiercenia, warunki nie-startu, pomiar przyczepności; kotwienie (opcja, rozdz. 6) |
+| `calc/kotwienie.py` → `docs/15` rozdz. 6 | stopki kotwiące: ugięcie kątownika, docisk M5 i wkrętów, rozszerzalność Al–beton |
 | `docs/16` | automatyczne zero frezu diamentowego |
 | `docs/17` | serwis, czyszczenie, części zużywalne |
 | `docs/18` | symulacja działania programów w pełnym cyklu (skan → podkładka → wejścia → czujnik → grawer → nadzór → awarie) – `python scripts/symulacja_cyklu.py`; to samo w Blenderze: `cad/out/blender_cykl/grawerka_cykl.blend` (`make blender-cykl`) |

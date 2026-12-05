@@ -316,10 +316,31 @@ def wspornik_stopki() -> Czesc:
     return c
 
 
+def kotwa_katownik() -> Czesc:
+    """Stopka kotwiąca (opcja P.STOPKI_KOTWIACE) – jak cad/model.py stopki_kotwiace i szczegoly.kotwa_katownik."""
+    a, t, dl = M.KOTWA_A, M.KOTWA_T, P.KOTWA_L
+    c = _katownik("kotwa_katownik", a, a, dl, 4,
+                  f"stopka kotwiąca (OPCJA – tylko gdy zlecenie wymaga kotwienia), odcinek {dl:g} mm kątownika stalowego "
+                  f"{a:g}×{a:g}×{t:g} S235 (R11), krawędzie stępić; półka pozioma na posadzce, pionowa na zewnętrznej "
+                  f"ścianie poprzeczki (2 × M5 × 10 ISO 7380 + podkładka + nakrętka T w bocznym rowku, Z {M.KOTWA_Z_M5:g}); "
+                  f"otwory podłużne pionowe ±{P.KOTWA_FASOLKA:g} mm = zakres regulacji stopek po zakotwieniu. Wiercenie stali: "
+                  "wiertło HSS z chłodzeniem, fasolka = 2 otwory Ø5,5 + pilnik. Malować (posadzka bywa wilgotna)",
+                  "pozioma (na posadzce, wkręt do betonu)", "pionowa (na poprzeczce)", material=f"kątownik stal S235 "
+                  f"{a:g}×{a:g}×{t:g} (R11)")
+    c.otwory.append(Otwor(dl / 2, a - (M.KOTWA_OTW_Y - M.KOTWA_Y0), P.KOTWA_OTW_D,
+                          f"wkręt do betonu {P.KOTWA_WKRET[0]:g}×{P.KOTWA_WKRET[1]:g} (R12)"))
+    for du in (-P.KOTWA_M5_DX, P.KOTWA_M5_DX):
+        c.otwory.append(Otwor(dl / 2 + du, a + M.KOTWA_Z_M5, 5.5, "M5 + nakrętka T, boczny rowek poprzeczki – podłużny",
+                              dl=2 * P.KOTWA_FASOLKA, kier="v"))
+    return c
+
+
 CZESCI = [plyta_wozka_y("R"), plyta_wozka_y("L"), plyta_wozka_x(), plyta_narozna(), wspornik_sondy(),
           ramie_sondy(), jarzmo_X_poziome(), jarzmo_X_pionowe(), katownik_jarzma_k1(), katownik_jarzma_k2(),
           katownik_nakretki_Y(), wspornik_krancowki_X(), podkladka_krancowki_Y(), zderzak_krancowki_Y(),
           wspornik_stopki()]
+# opcja tylko w wersji do betonu – osobna lista, bo ../cnc-drewno buduje swoje CZESCI z tej listy
+CZESCI_KOTWIENIE = [kotwa_katownik()] if getattr(P, "STOPKI_KOTWIACE", False) else []
 
 
 def _odc_odl(p1, p2, q1, q2):
@@ -559,6 +580,10 @@ def lista_ciecia() -> str:
          f"| śruba X | Tr8x8 | {_liczba(L_x, 0)} | 1 | z pręta 800 mm; sprzęgło X wewnątrz prawej płyty (silnik na jej zewn. ścianie) |",
          f"| wspornik stopki środkowej | kątownik Al 2\"×2\"×1/8\" (R4b) | {_liczba(M.WSP_L, 0)} | 2 | półki przyciąć wg rysunku; 2 tulejki Al Ø10 × {_liczba(M.WSP_DYST, 0)} na wspornik |",
          f"| kątownik nakrętki Y | kątownik Al 2\"×2\"×1/8\" (R4b) | {_liczba(M.KNY_L, 0)} | 2 | otwory podłużne wg rysunku |",
+         *([f"| stopka kotwiąca (opcja) | kątownik stal S235 {_liczba(M.KOTWA_A, 0)}×{_liczba(M.KOTWA_A, 0)}×"
+             f"{_liczba(M.KOTWA_T, 0)} (R11) | {_liczba(P.KOTWA_L, 0)} | 4 | odcinki z 1 m kątownika; otwory wg rysunku "
+             f"(1 × Ø{_liczba(P.KOTWA_OTW_D, 1)}, 2 × podłużny Ø5,5); tylko gdy zlecenie wymaga kotwienia |"]
+           if getattr(P, "STOPKI_KOTWIACE", False) else []),
          "| oś sondy | pręt stal Ø6 h6 | 40 | 1 | |",
          "| trzpień sondy | pręt stal Ø6 h6 | 70 | 1 | koniec M6 pod nakrętkę kołpakową (stopka Ø10) |",
          "| blok trzpienia | Al 25×25 | 40 | 1 | Ø10 na wylot wzdłuż (2 tulejki brąz 6×10×10), 2× M4 do ramienia |", "",
@@ -572,7 +597,7 @@ def lista_ciecia() -> str:
           "Kątowniki rysowane w rozwinięciu (półki obok siebie).", "",
           "| część | materiał | wymiar [mm] | szt. | otwory (cięte/wiercone) | w tym podłużne | trasowane z części |",
           "|---|---|---|---:|---:|---:|---:|"]
-    for c in CZESCI:
+    for c in CZESCI + CZESCI_KOTWIENIE:
         T.append(f"| {c.nazwa} | {c.material} | {_liczba(c.w)} × {_liczba(c.h)} | {c.szt} | "
                  f"{sum(not o.trasuj for o in c.otwory)} | {sum(bool(o.dl) and not o.trasuj for o in c.otwory)} | "
                  f"{sum(o.trasuj for o in c.otwory)} |")
@@ -591,7 +616,8 @@ def lista_ciecia() -> str:
           "## Kontrola DFM (wytwarzalność)", "",
           f"Kryterium: mostek otwór–otwór i otwór–krawędź ≥ {_liczba(P.MOSTEK_MIN)} mm (≈ ½ grubości płyty 1/4\"); "
           "otwory podłużne liczone jako kapsuły, otwory trasowane z części kupnych pominięte (położenie po dostawie). "
-          "Sprawdza `sprawdz()` przy każdym `make cad` i test `tests/test_plaskie.py`.", "", dfm_raport(CZESCI), ""]
+          "Sprawdza `sprawdz()` przy każdym `make cad` i test `tests/test_plaskie.py`.", "",
+          dfm_raport(CZESCI + CZESCI_KOTWIENIE), ""]
     return "\n".join(T)
 
 
@@ -614,12 +640,13 @@ def zapisz(czesci, dxf_dir: Path, img: Path, out: Path):
 def main():
     for d in (OUT, DXF_DIR, IMG):
         d.mkdir(parents=True, exist_ok=True)
-    bledy = [b for c in CZESCI for b in sprawdz(c)]
-    zapisz(CZESCI, DXF_DIR, IMG, OUT)
+    wszystkie = CZESCI + CZESCI_KOTWIENIE
+    bledy = [b for c in wszystkie for b in sprawdz(c)]
+    zapisz(wszystkie, DXF_DIR, IMG, OUT)
     (M.ROOT / "docs" / "08_lista_ciecia.md").write_text(lista_ciecia(), encoding="utf-8")
     for b in bledy:
         print("BŁĄD DFM:", b)
-    print(f"DXF do cięcia: {len(CZESCI)} części -> {DXF_DIR}; rysunki -> {OUT / 'rysunki_wymiary.pdf'}, {IMG}; "
+    print(f"DXF do cięcia: {len(wszystkie)} części -> {DXF_DIR}; rysunki -> {OUT / 'rysunki_wymiary.pdf'}, {IMG}; "
           f"szablony -> {OUT / 'szablony_1do1.pdf'}")
     return 1 if bledy else 0
 

@@ -19,6 +19,7 @@ w Tabeli 1, pracodawca musiałby dodatkowo ocenić narażenie (pomiar).
 | filtr | ≥ 99 % (HEPA), automatyczne/ręczne otrząsanie | DeWalt DWV012 (X1) lub wynajem (X2), albo pożyczony równoważny |
 | sprzątanie | odkurzacz HEPA, bez zamiatania na sucho i sprężonego powietrza | procedura E.7 (docs/04) |
 | ochrona osobista | półmaska z filtrami P100 mimo odciągu; okulary; ochronniki słuchu | B1 w BOM |
+| wiercenie otworów kotwiących (opcja, docs/15 rozdz. 6) | Tabela 1 OSHA ma osobną pozycję dla wiertarek ręcznych i młotowiertarek: odciąg przy wiertle (nasadka/osłona), filtr ≥ 99 %, otwory czyścić odkurzaczem, nie sprężonym powietrzem | odkurzacz klasy M jak wyżej + nasadka przy wiertle (nie w BOM – NIEZWERYFIKOWANE), półmaska B1; 4 otwory Ø6 × 65 mm |
 
 **Dlaczego nie zwykły odkurzacz warsztatowy**: typowy „shop vac” ma filtr workowy/kartridżowy
 bez certyfikatu skuteczności dla cząstek respirabilnych i bez otrząsania – drobny pył betonowy

@@ -108,6 +108,27 @@ def rama():
     return c
 
 
+def stopki_kotwiace():
+    """4 kątowniki stalowe 60×60×5 na zewnętrznych ścianach poprzeczek z wkrętem do betonu (docs/15 rozdz. 6).
+    Pionowa półka przy poprzeczce (M5 + nakrętki T w rowku Z 45), pozioma na posadzce, na zewnątrz ramy."""
+    c = []
+    L, A, T = P.KOTWA_L, KOTWA_A, KOTWA_T
+    d, _, _, _ = P.KOTWA_WKRET
+    for sy in (-1, 1):
+        y0, y1 = sorted((sy * KOTWA_Y0, sy * (KOTWA_Y0 + A)))
+        yp0, yp1 = sorted((sy * KOTWA_Y0, sy * (KOTWA_Y0 + T)))
+        for sx in (-1, 1):
+            x = sx * P.KOTWA_X
+            kat = box(x - L / 2, x + L / 2, yp0, yp1, 0, A).union(box(x - L / 2, x + L / 2, y0, y1, 0, T))
+            c.append(Czesc(f"kotwa_katownik_{sx:+d}{sy:+d}", kat, "dimgray", "rama"))
+            yo = sy * KOTWA_OTW_Y
+            # wkręt do betonu: łeb z kołnierzem (SW 13, kołnierz Ø17) na półce + trzpień w otworze półki (część
+            # w betonie poniżej posadzki pominięta – model nie ma brył pod Z = 0)
+            wk = cyl_z(T, T + 7, x, yo, 8.5).union(cyl_z(0, T, x, yo, d / 2))
+            c.append(Czesc(f"kotwa_wkret_{sx:+d}{sy:+d}", wk, "silver", "rama"))
+    return c
+
+
 def stopki_srodkowe():
     """2 stopki pod osią szyn Y w połowie długości na wspornikach z kątownika 2" (rewizja K1, jak ../cnc-drewno)."""
     c = []
@@ -231,7 +252,9 @@ def wozek_x(tx, ty, tz, sonda_rozlozona=False):
 def zloz(tx=0.0, ty=0.0, tz=5.0, sonda=False):
     """Pełny zespół z frezem w (tx, ty, tz) – układ ramy."""
     by = ty - FREZ_Y_OD_BELKI
-    return rama() + brama(by) + wozek_x(tx, ty, tz, sonda)
+    # stopki kotwiące (opcja, docs/15 rozdz. 6) – tu, nie w rama(): ../cnc-drewno składa ramę z rama() i ich nie ma
+    kotwy = stopki_kotwiace() if getattr(P, "STOPKI_KOTWIACE", False) else []
+    return rama() + kotwy + brama(by) + wozek_x(tx, ty, tz, sonda)
 
 
 def zloz_g54(x, y, z=5.0, sonda=False):

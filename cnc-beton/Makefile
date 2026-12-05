@@ -9,6 +9,7 @@ wszystko: obliczenia weryfikacja bom symulacja nadzor testy
 
 obliczenia:
 	$(PY) calc/mechanika.py
+	$(PY) calc/kotwienie.py
 
 # docs/09 – niezależna weryfikacja (pełny łańcuch, bryły sztywne, MES, Monte Carlo, ulepszenia)
 weryfikacja:

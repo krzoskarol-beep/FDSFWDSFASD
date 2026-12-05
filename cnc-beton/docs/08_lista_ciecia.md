@@ -15,6 +15,7 @@ Wszystkie wymiary z `geometria.py` (to samo źródło co obliczenia i model 3D).
 | śruba X | Tr8x8 | 685 | 1 | z pręta 800 mm; sprzęgło X wewnątrz prawej płyty (silnik na jej zewn. ścianie) |
 | wspornik stopki środkowej | kątownik Al 2"×2"×1/8" (R4b) | 38 | 2 | półki przyciąć wg rysunku; 2 tulejki Al Ø10 × 4 na wspornik |
 | kątownik nakrętki Y | kątownik Al 2"×2"×1/8" (R4b) | 38 | 2 | otwory podłużne wg rysunku |
+| stopka kotwiąca (opcja) | kątownik stal S235 60×60×5 (R11) | 60 | 4 | odcinki z 1 m kątownika; otwory wg rysunku (1 × Ø8,5, 2 × podłużny Ø5,5); tylko gdy zlecenie wymaga kotwienia |
 | oś sondy | pręt stal Ø6 h6 | 40 | 1 | |
 | trzpień sondy | pręt stal Ø6 h6 | 70 | 1 | koniec M6 pod nakrętkę kołpakową (stopka Ø10) |
 | blok trzpienia | Al 25×25 | 40 | 1 | Ø10 na wylot wzdłuż (2 tulejki brąz 6×10×10), 2× M4 do ramienia |
@@ -49,6 +50,7 @@ Kątowniki rysowane w rozwinięciu (półki obok siebie).
 | podkladka_krancowki_Y | ścinek płyty Al 6061 1/4" (R3) | 14 × 20 | 2 | 2 | 0 | 0 |
 | zderzak_krancowki_Y | kątownik Al 1,5"×1/8" (R4) | 12 × 54,28 | 2 | 1 | 0 | 0 |
 | wspornik_stopki_srodkowej | kątownik Al 2"×2"×1/8" (R4b) | 38 × 72,2 | 2 | 3 | 0 | 0 |
+| kotwa_katownik | kątownik stal S235 60×60×5 (R11) | 60 × 120 | 4 | 3 | 2 | 0 |
 
 Kątowniki R4 / płaskownik: łącznie katownik_jarzma_k1 30×1 + katownik_jarzma_k2 30×1 + zderzak_krancowki_Y 12×2 = **84 mm** długości (+ rzazy).
 
@@ -77,3 +79,4 @@ Kryterium: mostek otwór–otwór i otwór–krawędź ≥ 3 mm (≈ ½ grubośc
 | podkladka_krancowki_Y | ścinek płyty Al 6061 1/4" (R3) | 3,45 | 'M3 → płyta wózka Y (gwint)' (7.0,5.2) Ø3.4 – krawędź | OK |
 | zderzak_krancowki_Y | kątownik Al 1,5"×1/8" (R4) | 3,25 | 'M5 → ucho KP08 i płyta narożna' (6.0,6.5) Ø5.5 – krawędź | OK |
 | wspornik_stopki_srodkowej | kątownik Al 2"×2"×1/8" (R4b) | 3,3 | 'M3 + nakrętka T M3, rowek Z 65' (9.0,67.2) Ø3.4 – krawędź | OK |
+| kotwa_katownik | kątownik stal S235 60×60×5 (R11) | 7,25 | 'M5 + nakrętka T, boczny rowek poprzeczki – podłużny' (12.0,105.0) Ø5. | OK |

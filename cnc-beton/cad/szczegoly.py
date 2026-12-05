@@ -44,6 +44,8 @@ MATERIALY = {
     "stal_lozysk": ("stal łożyskowa 100Cr6 (łożyska, wkładki)", (0.76, 0.77, 0.80), 1.0, 0.25, 1.0),
     "stal_rura": ("stal A500 – rura 1\"×2\"×14 ga (2,1 mm), surowa", (0.28, 0.29, 0.31), 1.0, 0.6, 1.0),
     "stal_uchwyt": ("stal 3 mm czarna (uchwyt NEMA 17, BOM N8)", (0.13, 0.13, 0.14), 1.0, 0.5, 1.0),
+    "stal_s235": ("stal S235 – kątownik 60×60×5 (stopki kotwiące, BOM R11), malowana", (0.20, 0.22, 0.24), 1.0, 0.55,
+                  1.0),
     "pom_czarny": ("POM (poliacetal) – kółka V", (0.06, 0.06, 0.07), 0.0, 0.4, 1.0),
     "pom_zloty": ("POM – nakrętka antyluzowa (kolor złoty wg oferty)", (0.86, 0.66, 0.22), 0.0, 0.35, 1.0),
     "guma": ("guma (podstawy stopek, podkładki)", (0.04, 0.04, 0.04), 0.0, 0.9, 1.0),
@@ -304,7 +306,8 @@ class Detalizator:
                ("oslona_odciag", self.oslona), ("krociec", self.krociec), ("sonda", self.sonda_cz),
                ("podkladka_stopka", self.podkladka_gumowa), ("wspornik_stopki", self.wspornik_stopki),
                ("gniazdo_GX16", self.gx16), ("material", self.material), ("krazek", self.krazek),
-               ("katownik_nakretki_Y", self.pomin), ("zderzak_krancowki_Y", self.zderzak_y)]
+               ("katownik_nakretki_Y", self.pomin), ("zderzak_krancowki_Y", self.zderzak_y),
+               ("kotwa_katownik", self.kotwa_katownik), ("kotwa_wkret", self.kotwa_wkret)]
         for pre, fn in tab:
             if n.startswith(pre):
                 return fn
@@ -441,6 +444,45 @@ class Detalizator:
         w = _plyta(c.bryla, otw, 10, "X")
         w = w.cut(C.walec(4.25, 0, 100).translate((s * M.STOPKA_SR_X, 0, 0)))
         return [Detal(c.nazwa, w, c.grupa, "al_katownik", "R4b", "wspornik stopki środkowej – kątownik 2\"")]
+
+    def kotwa_katownik(self, c, b):
+        """Stopka kotwiąca (opcja, P.STOPKI_KOTWIACE): kątownik stalowy przykręcony 2 × M5 + nakrętka T do bocznego
+        rowka poprzeczki (fasolki pionowe ±KOTWA_FASOLKA – regulacja wysokości stopek), półka na posadzce z otworem
+        Ø8,5 na wkręt do betonu. Wymiary: geometria.KOTWA_* (jak cad/model.py stopki_kotwiace, plaskie.kotwa_katownik)."""
+        MB, P = self.MB, self.P
+        sx = 1 if b.xmin + b.xmax > 0 else -1
+        sy = 1 if b.ymin + b.ymax > 0 else -1
+        x = sx * P.KOTWA_X
+        T, f = MB.KOTWA_T, P.KOTWA_FASOLKA
+        y_lic = sy * (MB.KOTWA_Y0 + T)               # zewnętrzna powierzchnia ramienia pionowego (pod łbem)
+        y_lo = min(sy * MB.KOTWA_Y0, y_lic)
+        w = c.bryla
+        nos = c.nazwa
+        for dx in (-P.KOTWA_M5_DX, P.KOTWA_M5_DX):
+            fas = C.pudlo(x + dx - 2.75, x + dx + 2.75, y_lo - 1, y_lo + T + 1, MB.KOTWA_Z_M5 - f, MB.KOTWA_Z_M5 + f)
+            for dz in (-f, f):
+                fas = fas.union(C.ustaw(C.walec(2.75, 0, T + 2), "+Y", (x + dx, y_lo - 1, MB.KOTWA_Z_M5 + dz)))
+            w = w.cut(fas)
+            pol = C.Polaczenie(5, T, "7380", "T", podkl_leb=True)
+            self.Z.polaczenie(nos, "rama", pol, "-Y" if sy > 0 else "+Y", (x + dx, y_lic, MB.KOTWA_Z_M5), rowek="X")
+        w = w.cut(C.walec(P.KOTWA_OTW_D / 2, -1, T + 1).translate((x, sy * MB.KOTWA_OTW_Y, 0)))
+        return [Detal(c.nazwa, w, c.grupa, "stal_s235", "R11",
+                      f"stopka kotwiąca – kątownik {MB.KOTWA_A:g}×{MB.KOTWA_A:g}×{T:g} × {P.KOTWA_L:g} "
+                      "(plaskie.kotwa_katownik, DXF; opcja – tylko gdy zlecenie wymaga kotwienia)")]
+
+    def kotwa_wkret(self, c, b):
+        """Wkręt do betonu z łbem sześciokątnym SW13 (Eurotec Rock 7,5) i kołnierzem (BOM R12; Ø kołnierza 17 –
+        przybliżenie, NIEZWERYFIKOWANE): kołnierz na półce kątownika, trzpień
+        w posadzce (pod Z = 0 – poza kontrolą kolizji, posadzka nie jest bryłą modelu)."""
+        MB, P = self.MB, self.P
+        xc, yc = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2
+        d, L, _, _ = P.KOTWA_WKRET
+        T = MB.KOTWA_T
+        w = C.walec(8.5, T, T + 1.5).union(C.szesciokat(13.0, T + 1.5, T + 6.5)).union(C.walec(d / 2, T - L, T))
+        w = w.translate((xc, yc, 0))
+        return [Detal(c.nazwa, w, c.grupa, "stal_ocynk", "R12",
+                      f"wkręt do betonu {d:g}×{L:g} z łbem sześciokątnym i kołnierzem (otwór Ø6, głęb. ≥ "
+                      f"{P.KOTWA_WKRET[2]:g} mm)", {"wkręt do betonu 7,5×60 (R12)": 1})]
 
     def kp08(self, c, b):
         P = self.P

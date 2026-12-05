@@ -55,6 +55,20 @@ P2080_KG_M = 1.92
 P2080_I_SLABA = 3.4e4      # mm4 (oszacowanie 2 × 2040; do sprawdzenia T-M1)
 # Stopki środkowe: pod osią każdej szyny Y w połowie długości (6 stopek) – rewizja K1 (U2 w docs/09).
 STOPKI_SRODKOWE = True
+# Stopki kotwiące (opcja na zadanie, docs/15 rozdz. 6): 4 zdejmowane kątowniki stalowe na zewnętrznych ścianach
+# poprzeczek, pionowa półka na M5 + nakrętki T w rowku poprzeczki (otwory podłużne ± KOTWA_FASOLKA w pionie –
+# opuszczenie do posadzki po wypoziomowaniu), pozioma półka na posadzce z otworem na wkręt do betonu 7,5 × 60
+# (wiertło Ø6). Bez kotwienia kątowników się nie montuje (masa poza masą maszyny). Wersja drewniana ich nie ma.
+STOPKI_KOTWIACE = True
+KOTWA_KAT = (60.0, 5.0)        # kątownik stalowy równoramienny S235 60×60×5 (BOM R11): ramię, grubość
+KOTWA_L = 60.0                 # długość odcinka (wzdłuż X)
+KOTWA_X = 200.0                # |X| osi kątownika – poza balastem (środek poprzeczki) i silnikami Y (|X| ≥ 354)
+KOTWA_M5_DX = 18.0             # 2 × M5 na ± od osi kątownika
+KOTWA_FASOLKA = 5.0            # otwór podłużny M5 ± 5 mm w pionie
+KOTWA_OTW_D = 8.5              # otwór przelotowy na wkręt do betonu 7,5 mm
+KOTWA_WKRET = (7.5, 60.0, 65.0, 20.0)   # wkręt: Ø, długość, min. głębokość otworu, moment [N·m] (karta Klimas ZH 7,5×60)
+KOTWA_BETON_MIN = 100.0        # min. grubość posadzki pod wkrętem (jw.) [mm]
+KOTWA_KRAWEDZ_MIN = 40.0       # min. odległość wkrętu od krawędzi płyty / dylatacji (jw.) [mm]
 PRZESTRZEN_PODPOR_Y = SZYNA_Y_L - 40.0  # rozpiętość szyny między podporami (osie poprzeczek)
 
 H_STOPA = 35.0          # wysokość od posadzki do spodu ramy (regulacja 25..60)
