@@ -4,12 +4,25 @@ Dane twarde (waga, lufa, magazynek, cena, dostępność) pochodzą ze źródeł 
 Oceny miękkie (celność, niezawodność, styl) to szacunki z recenzji/Reddita,
 modelowane jako rozkłady normalne z niepewnością (sd). Pola oznaczone EST
 nie miały źródła i są losowane z szerokiego przedziału.
+
+Zasady modelu (po przeglądzie):
+- Materiał to twardy warunek, nie losowanie: modele bez potwierdzenia, że rama
+  i zamek są ze stali nierdzewnej, NIE wchodzą do rankingu. Są wypisywane
+  osobno (MATERIAL_NIEZWERYFIKOWANY) do ręcznego sprawdzenia u producenta --
+  po potwierdzeniu wystarczy usunąć je z tej listy.
+- Budżet kupującego jest losowany raz na iterację i wspólny dla wszystkich
+  modeli (ten sam kupujący porównuje całą listę).
+- Obok P(najlepszy) liczona jest P(w 0,5 pkt od lidera) -- pokazuje modele
+  praktycznie równie dobre, a nie tylko zwycięzcę.
 """
 import json
+from pathlib import Path
+
 import numpy as np
 
-rng = np.random.default_rng(42)
+HERE = Path(__file__).resolve().parent
 N = 200_000
+SEED = 42
 
 # name, kaliber, waga_g(lo,hi), lufa_in, mag, cena(lo,hi), dostepnosc 0-1,
 # niezawodnosc(m,sd), celnosc(m,sd), styl(m,sd), rdza(m,sd), uwaga
@@ -22,7 +35,7 @@ GUNS = [
     ("S&W 5906", "9mm", (1000, 1150), 4.0, 15, (519, 700), 0.70, (9.0, 0.8), (7.3, 0.9), (7.5, 1.0), (8.0, 0.5), "używany; waga EST"),
     ("Kahr K9", "9mm", (655, 655), 3.5, 7, (810, 1013), 0.90, (7.5, 1.3), (6.0, 1.0), (4.0, 1.0), (8.0, 0.5), "nowy"),
     ("Kahr MK9", "9mm", (627, 627), 3.0, 7, (843.99, 843.99), 1.00, (6.5, 1.6), (5.0, 1.0), (4.0, 1.0), (8.0, 0.5), "na stanie"),
-    ("Walther PPK/S Stainless", ".380", (539, 567), 3.3, 7, (969, 969), 0.60, (7.0, 1.3), (5.5, 1.0), (8.0, 1.0), (8.0, 0.5), "Last Production"),
+    ("Walther PPK/S Stainless", ".380", (666, 666), 3.3, 7, (969, 969), 0.60, (7.0, 1.3), (5.5, 1.0), (8.0, 1.0), (8.0, 0.5), "Last Production; waga katalogowa 23,6 oz"),
     ("SIG P232 SL", ".380", (500, 650), 3.6, 7, (440, 605), 0.60, (8.0, 1.2), (5.5, 1.0), (7.5, 1.0), (6.5, 1.5), "używany; waga EST, rama niepotwierdzona"),
     # --- 1911 / 2011 ze stali nierdzewnej (dodane po zmianie warunków: 1911 dopuszczone) ---
     ("Springfield Garrison 9mm 5\"", "9mm", (1077, 1077), 5.0, 9, (769, 927), 1.00, (8.0, 1.2), (8.5, 0.8), (8.0, 1.0), (8.0, 0.5), "nowy, na stanie"),
@@ -45,21 +58,43 @@ SCENARIOS = {
     "Twój profil (z rozmowy)": [.22, .18, .15, .05, .08, .10, .05, .10, .07],
     "Losowy kupujący":         None,  # wagi zupełnie losowe (Dirichlet 1,...,1)
 }
-# Ryzyko, że rama NIE jest ze stali nierdzewnej (brak potwierdzenia producenta).
-# Jeśli tak wyjdzie, broń nie spełnia Twojego twardego warunku -> zadowolenie x0.5.
-MATERIAL_RISK = {"SIG P232 SL": 0.5, "RIA Rock Standard CS 9mm": 0.3, "Sarsilmaz SAR 7/24": 0.15, "S&W 5906": 0.05, "SIG P226 Elite Stainless": 0.05}
+# Twardy warunek: rama i zamek ze stali nierdzewnej. Modele bez potwierdzenia
+# producenta nie są karane losowo, tylko wyłączone z rankingu do weryfikacji.
+MATERIAL_NIEZWERYFIKOWANY = {
+    "SIG P232 SL": "rama niepotwierdzona (brak potwierdzenia SIG)",
+    "RIA Rock Standard CS 9mm": "materiał ramy niepotwierdzony",
+    "Sarsilmaz SAR 7/24": "materiał zamka do potwierdzenia",
+}
 CAL_IMPULSE = {"9mm": 1.0, ".380": 0.68}  # przybliżony stosunek impulsu odrzutu
+BUDGET_MEDIAN = 1300  # USD, rozkład lognormalny (sigma 0,4)
 
-def clip(x): return np.clip(x, 0, 10)
 
-def sample_scores(g, n):
+def clip(x):
+    return np.clip(x, 0, 10)
+
+
+def split_by_material(guns=GUNS):
+    """Dzieli modele na (zweryfikowane, niezweryfikowane) wg twardego warunku materiału."""
+    verified = [g for g in guns if g[0] not in MATERIAL_NIEZWERYFIKOWANY]
+    unverified = [g for g in guns if g[0] in MATERIAL_NIEZWERYFIKOWANY]
+    return verified, unverified
+
+
+def sample_scores(rng, g, n, budget):
+    """Losuje oceny kryteriów dla jednego modelu.
+
+    `budget` to tablica budżetu kupującego wspólna dla wszystkich modeli
+    w danej iteracji (ten sam kupujący porównuje całą listę).
+    """
+    budget = np.asarray(budget, dtype=float)
+    if budget.shape != (n,):
+        raise ValueError(f"budget musi mieć kształt ({n},), ma {budget.shape}")
     name, cal, (wlo, whi), barrel, cap, (plo, phi), avail, rel, acc, sty, rust, _ = g
     w = rng.uniform(wlo, whi, n) if whi > wlo else np.full(n, float(wlo))
     price = rng.uniform(plo, phi, n) if phi > plo else np.full(n, plo)
     felt = CAL_IMPULSE[cal] / (w / 1000)                      # impuls / masa
     recoil = clip(10 * (1.6 - felt) / (1.6 - 0.7) + rng.normal(0, 0.5, n))
     carry = clip(10 * (1300 - w) / (1300 - 550) - 0.8 * max(barrel - 3.0, 0))
-    budget = rng.lognormal(np.log(1300), 0.4, n)
     price_s = 10 / (1 + np.exp((price - budget) / 250))
     rel_s = clip(rng.normal(*rel, n))
     s = np.stack([
@@ -69,34 +104,61 @@ def sample_scores(g, n):
         clip(rng.normal(*rust, n)),
     ], axis=1)
     lemon = rng.random(n) < np.clip((10 - rel_s) / 30, 0, 0.3)  # trafiony „bubel”
-    wrong_mat = rng.random(n) < MATERIAL_RISK.get(name, 0.0)
-    return s, np.where(lemon, 0.6, 1.0) * np.where(wrong_mat, 0.5, 1.0)
+    return s, np.where(lemon, 0.6, 1.0)
 
-results = {}
-for scen, base in SCENARIOS.items():
-    alpha = np.ones(len(CRIT)) if base is None else np.array(base) * 40
-    W = rng.dirichlet(alpha, N)                               # niepewność preferencji
-    sat = np.empty((N, len(GUNS)))
-    for j, g in enumerate(GUNS):
-        s, lemon = sample_scores(g, N)
-        sat[:, j] = (W * s).sum(1) * lemon
-    best = sat.argmax(1)
-    rows = []
-    for j, g in enumerate(GUNS):
-        rows.append({
-            "model": g[0], "kaliber": g[1], "uwaga": g[11],
-            "p_najlepszy": float((best == j).mean()),
-            "srednie_zadowolenie": float(sat[:, j].mean()),
-            "p10": float(np.percentile(sat[:, j], 10)),
-            "p90": float(np.percentile(sat[:, j], 90)),
-        })
-    rows.sort(key=lambda r: -r["p_najlepszy"])
-    results[scen] = rows
 
-json.dump({"N": N, "kryteria": CRIT, "wagi": SCENARIOS, "wyniki": results},
-          open("/home/user/FDSFWDSFASD/symulacja/wyniki.json", "w"), ensure_ascii=False, indent=1)
-for scen, rows in results.items():
-    print(f"\n== {scen} ==")
-    for r in rows[:5]:
-        print(f"{r['model']:26s} P(najlepszy)={r['p_najlepszy']*100:5.1f}%  "
-              f"zadowolenie={r['srednie_zadowolenie']:.2f}/10 (P10 {r['p10']:.2f}, P90 {r['p90']:.2f})")
+def simulate(n=N, seed=SEED):
+    """Pełna symulacja; zwraca słownik gotowy do zapisu jako wyniki.json."""
+    rng = np.random.default_rng(seed)
+    guns, unverified = split_by_material()
+    results = {}
+    for scen, base in SCENARIOS.items():
+        alpha = np.ones(len(CRIT)) if base is None else np.array(base) * 40
+        W = rng.dirichlet(alpha, n)                           # niepewność preferencji
+        budget = rng.lognormal(np.log(BUDGET_MEDIAN), 0.4, n)  # jeden budżet na iterację
+        sat = np.empty((n, len(guns)))
+        for j, g in enumerate(guns):
+            s, lemon = sample_scores(rng, g, n, budget)
+            sat[:, j] = (W * s).sum(1) * lemon
+        best = sat.argmax(1)
+        near = sat >= sat.max(1, keepdims=True) - 0.5
+        rows = []
+        for j, g in enumerate(guns):
+            rows.append({
+                "model": g[0], "kaliber": g[1], "uwaga": g[11],
+                "p_najlepszy": float((best == j).mean()),
+                "p_blisko_lidera": float(near[:, j].mean()),
+                "srednie_zadowolenie": float(sat[:, j].mean()),
+                "p10": float(np.percentile(sat[:, j], 10)),
+                "p90": float(np.percentile(sat[:, j], 90)),
+            })
+        rows.sort(key=lambda r: -r["p_najlepszy"])
+        results[scen] = rows
+    return {
+        "N": n, "seed": seed, "kryteria": CRIT, "wagi": SCENARIOS,
+        "pominiete_niezweryfikowane": [
+            {"model": g[0], "kaliber": g[1], "powod": MATERIAL_NIEZWERYFIKOWANY[g[0]]}
+            for g in unverified
+        ],
+        "wyniki": results,
+    }
+
+
+def main():
+    payload = simulate()
+    out = HERE / "wyniki.json"
+    out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+    for scen, rows in payload["wyniki"].items():
+        print(f"\n== {scen} ==")
+        for r in rows[:5]:
+            print(f"{r['model']:32s} P(najlepszy)={r['p_najlepszy']*100:5.1f}%  "
+                  f"P(≤0,5 od lidera)={r['p_blisko_lidera']*100:4.0f}%  "
+                  f"zadowolenie={r['srednie_zadowolenie']:.2f}/10 (P10 {r['p10']:.2f}, P90 {r['p90']:.2f})")
+    print("\nPominięte do weryfikacji materiału (poza rankingiem):")
+    for p in payload["pominiete_niezweryfikowane"]:
+        print(f"- {p['model']}: {p['powod']}")
+    print(f"\nZapisano {out}")
+
+
+if __name__ == "__main__":
+    main()
