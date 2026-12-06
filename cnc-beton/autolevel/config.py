@@ -32,6 +32,7 @@ class Konfiguracja:
     max_zakres: float = 12.0           # mm, max - min mapy
     tol_interpolacja: float = 0.15     # mm, próg propozycji zagęszczenia
     tol_weryfikacja: float = 0.10      # mm, punkty kontrolne po przestawieniu ramy
+    max_wiek_weryfikacji_min: float = 60.0  # min; starszy wynik weryfikacji nie dopuszcza korekty (0 = bez limitu)
     tol_pozycja_prb: float = 0.05      # mm, zgodność XY raportu PRB z oczekiwaną
     # korekcja ścieżki
     dlugosc_segmentu: float = 3.0      # mm, podział linii do interpolacji

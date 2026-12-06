@@ -59,8 +59,9 @@ def zapisz(wynik: dict, sciezka) -> None:
     Path(sciezka).write_text(json.dumps(wynik, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
-def wymagaj(sciezka, mapa: Mapa) -> dict:
-    """Warunek uruchomienia korekty: pozytywna weryfikacja TEJ mapy, nowsza niż mapa."""
+def wymagaj(sciezka, mapa: Mapa, cfg: Konfiguracja | None = None, teraz: datetime | None = None) -> dict:
+    """Warunek uruchomienia korekty: pozytywna weryfikacja TEJ mapy, nowsza niż mapa i nie starsza niż
+    cfg.max_wiek_weryfikacji_min – wynik sprzed godzin nie mówi, czy rama stoi tam, gdzie stała przy skanie."""
     try:
         w = json.loads(Path(sciezka).read_text(encoding="utf-8"))
     except FileNotFoundError as e:
@@ -73,4 +74,16 @@ def wymagaj(sciezka, mapa: Mapa) -> dict:
         raise BladWeryfikacji(f"weryfikacja NEGATYWNA (max |Δ| {w.get('max_abs_delta')} mm) – zeskanuj ponownie")
     if w.get("utworzono", "") < mapa.utworzono:
         raise BladWeryfikacji("weryfikacja starsza niż mapa")
+    limit = (cfg or Konfiguracja()).max_wiek_weryfikacji_min
+    if limit > 0:
+        try:
+            utworzono = datetime.fromisoformat(w["utworzono"])
+        except (KeyError, ValueError) as e:
+            raise BladWeryfikacji("plik weryfikacji bez czytelnej daty – powtórz weryfikację") from e
+        if utworzono.tzinfo is None:
+            utworzono = utworzono.replace(tzinfo=timezone.utc)
+        wiek = ((teraz or datetime.now(timezone.utc)) - utworzono).total_seconds() / 60.0
+        if wiek > limit:
+            raise BladWeryfikacji(f"weryfikacja sprzed {wiek:.0f} min (limit {limit:g} min) – powtórz "
+                                  "weryfikacja-program / weryfikacja-sprawdz przed korektą")
     return w

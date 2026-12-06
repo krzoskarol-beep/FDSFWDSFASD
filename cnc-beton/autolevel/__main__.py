@@ -183,7 +183,7 @@ def _wykonaj(a, cfg: Konfiguracja) -> int:
             if not a.weryfikacja:
                 raise verify.BladWeryfikacji("podaj --weryfikacja (wynik weryfikacja-sprawdz) albo "
                                              "--bez-weryfikacji dla pracy na sucho")
-            w = verify.wymagaj(a.weryfikacja, m)
+            w = verify.wymagaj(a.weryfikacja, m, cfg)
             wer = f"weryfikacja={w['max_abs_delta']}"
         linie = Path(a.zadanie).read_text(encoding="utf-8").splitlines()
         wy, r = koryguj(linie, m, kal["oz"], cfg, opis_kal=f"oz={kal['oz']}", weryfikacja=wer)

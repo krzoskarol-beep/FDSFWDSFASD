@@ -66,7 +66,7 @@ python -m autolevel koryguj logo.nc --mapa mapa.json --kalibracja kal.json --wer
 | przerwanie przy błędzie sondy: ALARM, brak kontaktu, zła liczba raportów, XY nie ten punkt, dotyk szybki ≠ wolny | `probe_log.punkty_z_logu` | `test_log_*`, `test_brak_kontaktu_w_logu`, `test_zacieta_sonda_alarm5_frez_nad_betonem` |
 | zakres szukania ≤ \|dz\| − 1: zacięta sonda nie wbije frezu | `probe_program.sprawdz_bezpieczenstwo` | `test_zakres_szukania_nie_pozwala_wbic_frezu` |
 | mapa: brak punktów, NaN, dryft powtórki > 0,05, zakres > 12, nachylenie > 5 %, punkty odstające > 0,6 mm | `heightmap.waliduj` | `test_mapa.py` |
-| weryfikacja po przestawieniu ramy (5 punktów, tol 0,10) wymagana przez `koryguj` | `verify` | `test_weryfikacja_po_przestawieniu_ramy`, `test_cli_od_skanu_do_pliku` |
+| weryfikacja po przestawieniu ramy (5 punktów, tol 0,10) wymagana przez `koryguj`; wynik starszy niż 60 min (`max_wiek_weryfikacji_min`) albo starszy niż mapa nie dopuszcza korekty | `verify` | `test_weryfikacja_po_przestawieniu_ramy`, `test_cli_od_skanu_do_pliku`, `test_weryfikacja_mapy.py` |
 
 ## Ograniczenia (wynik symulacji, docs/07)
 
