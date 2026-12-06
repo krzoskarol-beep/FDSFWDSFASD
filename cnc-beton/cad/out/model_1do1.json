@@ -5,7 +5,7 @@
   -78.0,
   25.0
  ],
- "liczba_detali": 220,
+ "liczba_detali": 244,
  "czesci": [
   {
    "nazwa": "poprzeczka_P",
@@ -560,6 +560,109 @@
    "sztuki": {
     "wkręt do betonu 7,5×60 (R12)": 1
    }
+  },
+  {
+   "nazwa": "posadzka",
+   "zespol": "rama",
+   "material": "beton",
+   "mat": "posadzka",
+   "bom": "",
+   "opis": "posadzka betonowa – płaszczyzna odniesienia Z = 0 (nierówności poza modelem; stopki z regulacją 25–60 mm, przyjęto 35 mm)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "balast_P",
+   "zespol": "rama",
+   "material": "piasek w worku PP (balast P2)",
+   "mat": "balast",
+   "bom": "P2",
+   "opis": "worek piasku 25 lb przewieszony przez poprzeczkę na zewnątrz ramy (docs/15 rozdz. 2)",
+   "sztuki": {
+    "worek piasku 25 lb (P2)": 1
+   }
+  },
+  {
+   "nazwa": "balast_T",
+   "zespol": "rama",
+   "material": "piasek w worku PP (balast P2)",
+   "mat": "balast",
+   "bom": "P2",
+   "opis": "worek piasku 25 lb przewieszony przez poprzeczkę na zewnątrz ramy (docs/15 rozdz. 2)",
+   "sztuki": {
+    "worek piasku 25 lb (P2)": 1
+   }
+  },
+  {
+   "nazwa": "czujnik_dlugosci_korpus",
+   "zespol": "rama",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "S2",
+   "opis": "korpus czujnika z tulejką brąz 6×10×10 (rysunek cad/czujnik_dlugosci.py)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "czujnik_dlugosci_mikrolacznik",
+   "zespol": "rama",
+   "material": "laminat FR4 zielony / tworzywo mikrołącznika",
+   "mat": "pcb_ziel",
+   "bom": "S5",
+   "opis": "mikrołącznik BL pod tłoczkiem (docs/13, docs/16) – położenie przybliżone, aktuator trasować po zbudowaniu czujnika",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "czujnik_dlugosci_tloczek",
+   "zespol": "rama",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "S1",
+   "opis": "tłoczek Ø6 h6 czujnika długości",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "czujnik_dlugosci_kapturek",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "S1",
+   "opis": "kapturek tłoczka – frez dotyka jego wierzchu",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "czujnik_dlugosci_wspornik",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "S2",
+   "opis": "wspornik czujnika długości (rysunek cad/czujnik_dlugosci.py, DXF)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "podkladka_odniesienia",
+   "zespol": "rama",
+   "material": "stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki)",
+   "mat": "stal_nierdz",
+   "bom": "S6",
+   "opis": "podkładka odniesienia: trzpień wzorcowy Ø6 czołem do góry, wierzch 8 mm nad posadzką",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "podkladka_wspornik",
+   "zespol": "rama",
+   "material": "aluminium 6061-T6, kątownik 1/8\"",
+   "mat": "al_katownik",
+   "bom": "S6",
+   "opis": "wspornik podkładki odniesienia do szyny Y",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "wzorzec_poslizgu",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "S7",
+   "opis": "wzorzec poślizgu na posadzce (kostka stalowa, przyklejona taśmą VHB – warstwa kleju poza modelem)",
+   "sztuki": {}
   },
   {
    "nazwa": "plyta_wozka_Y_L",
@@ -1180,6 +1283,15 @@
    "sztuki": {}
   },
   {
+   "nazwa": "waz_odciagu",
+   "zespol": "oś Z i frezarka",
+   "material": "wąż odciągu Ø32 (PCV spiralny)",
+   "mat": "waz",
+   "bom": "W4",
+   "opis": "wąż odciągu Ø32 z króćca w górę (obwiednia sztywna; wąż giętki – zwis poza modelem)",
+   "sztuki": {}
+  },
+  {
    "nazwa": "sonda_schowana",
    "zespol": "oś Z i frezarka",
    "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
@@ -1718,6 +1830,50 @@
    }
   },
   {
+   "nazwa": "sruby_czujnik_dlugosci_wspornik",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×12 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_czujnik_dlugosci_wspornik",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka T M3 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_podkladka_wspornik",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M3×12 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_podkladka_wspornik",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka T M3 do V-slot": 2
+   }
+  },
+  {
    "nazwa": "sruby_plyta_wozka_Y_L_N6",
    "zespol": "brama (oś Y)",
    "material": "stal 10.9 czerniona (śruby imbusowe)",
@@ -2124,8 +2280,8 @@
    "zespol": "elektronika",
    "material": "ABS szary (puszka sterownika) – półprzezroczysty na renderach",
    "mat": "abs_skrzynka",
-   "bom": "E7",
-   "opis": "puszka ABS 250 × 180 × 110",
+   "bom": "E14",
+   "opis": "puszka ABS 300 × 200 × 130",
    "sztuki": {}
   },
   {
@@ -2133,8 +2289,8 @@
    "zespol": "elektronika",
    "material": "ABS szary (puszka sterownika) – półprzezroczysty na renderach",
    "mat": "abs_skrzynka",
-   "bom": "E7",
-   "opis": "pokrywa z otworem Ø22,5 na E-stop",
+   "bom": "E14",
+   "opis": "pokrywa z otworami Ø22,5 na E-stop, START, STOP i przełącznik PRACA/POMIAR",
    "sztuki": {}
   },
   {
@@ -2169,17 +2325,89 @@
    "zespol": "elektronika",
    "material": "tworzywo białe (listwa zaciskowa)",
    "mat": "tw_biale",
-   "bom": "E7",
+   "bom": "E15",
    "opis": "złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik)",
    "sztuki": {}
   },
   {
-   "nazwa": "skrzynka_bezpiecznik",
+   "nazwa": "skrzynka_szyna_DIN",
+   "zespol": "elektronika",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "E15",
+   "opis": "szyna DIN 35 mm pod K1 i K2",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_K1_stycznik",
    "zespol": "elektronika",
    "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
    "mat": "tw_czarne",
    "bom": "E7",
-   "opis": "gniazdo bezpiecznika 5×20 (T 2 A) na przewodzie sieciowym zasilacza",
+   "opis": "K1 stycznik Schneider LC1D09BD (cewka 24 V DC) na szynie DIN – gabaryt katalogowy",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_K1a_LADN11",
+   "zespol": "elektronika",
+   "material": "tworzywo białe (listwa zaciskowa)",
+   "mat": "tw_biale",
+   "bom": "E17",
+   "opis": "K1a blok pomocniczy LADN11 (53-54 NO do wejścia E-stop grblHAL)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_K2_przekaznik",
+   "zespol": "elektronika",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "E9",
+   "opis": "K2 przekaźnik zaniku sieci TE KUP-11A55 w gnieździe DIN – gabaryt przybliżony",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_bezpieczniki_F1_F2",
+   "zespol": "elektronika",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "E15",
+   "opis": "oprawki bezpieczników F1 T 1 A (K1) i F2 T 0,5 A (hamulec Z)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_gniazdo_Q1",
+   "zespol": "elektronika",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "E13",
+   "opis": "Q1 gniazdo IEC C14 z wyłącznikiem głównym i bezpiecznikiem (ścianka +X)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_START",
+   "zespol": "elektronika",
+   "material": "tworzywo zielone (przycisk START)",
+   "mat": "zielony",
+   "bom": "E10",
+   "opis": "SB1 przycisk START (zielony, NO) – załącza K1 (docs/13)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_STOP",
+   "zespol": "elektronika",
+   "material": "tworzywo czerwone (grzybek E-stop)",
+   "mat": "czerwony",
+   "bom": "E10",
+   "opis": "SB2 przycisk STOP (czerwony, NC) – w łańcuchu cewki K1",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "skrzynka_przelacznik_SA1",
+   "zespol": "elektronika",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "E11",
+   "opis": "SA1 przełącznik PRACA/POMIAR (bloki E11 + E16)",
    "sztuki": {}
   },
   {
@@ -2188,7 +2416,7 @@
    "material": "tworzywo czerwone (grzybek E-stop)",
    "mat": "czerwony",
    "bom": "E4",
-   "opis": "wyłącznik awaryjny grzybkowy NC, 2 styki NC (styk 1 → GPIO29, styk 2 → łańcuch zasilania frezarki)",
+   "opis": "wyłącznik awaryjny grzybkowy, 2 styki NC (kanał 1 → cewka K1, kanał 2 → wejście E-stop grblHAL przez K1a, docs/13)",
    "sztuki": {}
   },
   {
@@ -2205,10 +2433,10 @@
    "zespol": "elektronika",
    "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
    "mat": "tw_czarne",
-   "bom": "E7",
+   "bom": "E8",
    "opis": "8 × dławnica PG7",
    "sztuki": {
-    "dławnica PG7 (E7)": 8
+    "dławnica PG7 (E8)": 8
    }
   },
   {
@@ -2222,7 +2450,7 @@
   }
  ],
  "zlaczne": {
-  "dławnica PG7 (E7)": 8,
+  "dławnica PG7 (E8)": 8,
   "krańcówka mechaniczna (E5)": 4,
   "kątownik narożny 2020 (R9)": 8,
   "nakrętka M10 ISO 4032": 10,
@@ -2230,7 +2458,7 @@
   "nakrętka M4 samokontrująca ISO 7040": 8,
   "nakrętka M5 samokontrująca ISO 7040": 41,
   "nakrętka M8 ISO 4032": 4,
-  "nakrętka T M3 do V-slot": 4,
+  "nakrętka T M3 do V-slot": 8,
   "nakrętka T M5 do V-slot": 32,
   "podkładka M10 ISO 7089": 4,
   "podkładka M3 ISO 7089": 2,
@@ -2241,9 +2469,10 @@
   "tulejka dystansowa 6 mm (N1)": 6,
   "tulejka mimośrodowa 6 mm (N1)": 6,
   "wkręt do betonu 7,5×60 (R12)": 4,
+  "worek piasku 25 lb (P2)": 2,
   "śruba M3×10 ISO 10642 (imbus, łeb stożkowy)": 4,
   "śruba M3×12 ISO 4762 (imbus, łeb walcowy)": 2,
-  "śruba M3×12 ISO 7380 (imbus, łeb grzybkowy)": 4,
+  "śruba M3×12 ISO 7380 (imbus, łeb grzybkowy)": 8,
   "śruba M3×16 ISO 4762 (imbus, łeb walcowy)": 6,
   "śruba M3×6 ISO 4762 (imbus, łeb walcowy)": 8,
   "śruba M3×8 ISO 4762 (imbus, łeb walcowy)": 2,

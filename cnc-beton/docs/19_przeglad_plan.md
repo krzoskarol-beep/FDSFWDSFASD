@@ -91,3 +91,25 @@ Kroki 1 i 2 mogą iść równolegle. Kroku 6 nie wolno zacząć bez zatwierdzone
   „blender”, „blender_1do1”).
 - Linki sklepów online (`sprawdz_ceny.py --online`) i bieżący kurs NBP: **NIEZWERYFIKOWANE**.
 - Wszystkie wartości mechaniczne, cieplne i pyłowe: **NIEZWERYFIKOWANE** do czasu pomiarów z docs/14.
+
+## 7. Aktualizacja 2026-12-06: braki modelu (po przeglądzie z pkt 1–6)
+
+Przegląd samego modelu (nie kodu procesowego) znalazł martwe punkty kontroli. Stan po poprawkach:
+
+| # | było | jest |
+|---|---|---|
+| M1 | Czujnik długości, podkładka i wzorzec tylko w modelu uproszczonym; złożenie 1:1 bez nich | `cad/model.py czesci_akcesoriow()` trafia przez `zloz()` do 1:1 i testu ruchu; czujnik ma w 1:1 wspornik ze śrubami i mikrołącznik BL |
+| M2 | Skrzynka 1:1: 250×180×110 bez K1/K2, BOM E14 kupuje 300×200×130 | skrzynka 300×200×130 z K1+LADN11, K2, START/STOP, SA1, Q1, F1/F2 na szynie DIN (docs/13); kontrola montażowa 0 kolizji |
+| M3 | Balastu nie było w modelu w ogóle | 2 worki w złożeniu. Model wykrył przy tym prawdziwą kolizję: worek na środku poprzeczki wchodził we frezarkę i tor X przy skrajnym Y. Worki przewieszone przez poprzeczki na zewnątrz, w X między stopkami kotwiącymi (docs/15 rozdz. 2 pkt 4); prześwity: `geometria.balast_bilans` |
+| M4 | Posadzka nie była bryłą; części pod Z = 0 niewidoczne dla kolizji | posadzka jest bryłą złożenia; wkręty kotew mają jawny styk z posadzką. Nierówności dalej poza modelem (stopki 25–60 mm, przyjęto 35 mm) |
+| M5 | Sonda rozłożona w teście ruchu tylko w przejeździe Z 20 (stopka 5 mm nad posadzką) | doszły klatki dotyku: frez Z 15, stopka na posadzce – w modelu uproszczonym i 1:1 |
+| M6 | Wąż odciągu poza modelem, przewody wyłączone z ruchu bez śladu w złożeniu | wąż jako sztywna obwiednia z króćca w 1:1 (wchodzi do testu ruchu); przewody dalej statycznie (giętkie) – zapisane w docs/12 |
+| M7 | docs/12 bez daty i źródła; docs/19 zamrożone na 2026-12-05 (248 testów) | docs/12 ma stempel generowania (data, commit bazowy, bieżąca liczba funkcji testowych liczona automatycznie) |
+| M8 | Prześwity 1,1 mm w ruchu 1:1 przy budżecie błędów ~1 mm | bez zmian geometrii: to cecha układu kółek V (płyta 1,1 mm od ścianki profilu). Zostaje UWAGA do montażu w raporcie Blendera; zawężenie wymagałoby zmiany wózków, nie modelu |
+
+Wyniki po poprawkach (lokalnie, CadQuery zainstalowane doraźnie): kontrola kolizji modelu uproszczonego
+14/14 OK, akcesoria 12/12 OK, model 1:1: 244 detale, kolizje montażowe 0 w położeniu odniesienia
+i 0 w 8 skrajnych, krańcówki 4/4, eksport Blendera 1:1 przechodzi kinematykę na 969 klatkach z sondą
+w dotyku. Sam test ruchu w Blenderze (bpy) nie był tu uruchamiany – nie ma Blendera w tym środowisku;
+robi go job CI „blender_1do1". R8 z pkt 3 było już zamknięte wcześniej (rysunek czujnika); M1 domyka
+jego obecność w 1:1.

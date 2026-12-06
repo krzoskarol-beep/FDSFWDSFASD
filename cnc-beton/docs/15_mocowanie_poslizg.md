@@ -35,8 +35,11 @@ Masy są obliczone z katalogów i modelu. Zważyć przy montażu (protokół eta
    nie wisieć; posadzki nie trzeba poziomować, bo mapę robi sonda.
 3. **Wszystkie 6 stopek obciążonych**: szczelinomierz 0,05 mm nie wchodzi pod żadną gumę. Stopki środkowe
    dokręcić do styku plus ¼ obrotu nakrętki (docs/04). Stopka środkowa w powietrzu zmienia ugięcie (docs/09).
-4. Balast: 2 worki po 11,35 kg na poprzeczkach przednia/tylna, na środku, na znacznikach (taśma). Worek
-   nie może dotykać toru Y, śruby Y ani przewodów.
+4. Balast: 2 worki po 11,35 kg przewieszone przez poprzeczki przednią/tylną NA ZEWNĄTRZ ramy, na znacznikach
+   (taśma na poprzeczce i posadzce), między stopkami kotwiącymi. Worek na środku poprzeczki wchodził we
+   frezarkę (przód) i tor X (tył) przy skrajnym Y – wykryte modelem po dodaniu balastu do złożenia
+   (`cad/model.py`, `geometria.balast_bilans`). Worek nie może dotykać toru Y, śruby Y ani przewodów,
+   a jego ciężar ma wisieć na poprzeczce, nie leżeć w całości na posadzce obok maszyny.
 5. Wzorzec poślizgu S7: kostka przyklejona taśmą VHB do posadzki w pasie poza polem, w zasięgu sondy, a poza zasięgiem frezu i osłony
    (G54 X 461 ±1, Y 100 ±1; `geometria.WZORZEC_G54`, zapasy w `cad/out/kolizje_akcesoria.md`). Przed klejeniem posadzkę odtłuścić. Docisk 30 s, klej wiąże
    kilka minut. Kostka nie może dotykać ramy.

@@ -16,12 +16,28 @@ from pathlib import Path
 BETON = Path(__file__).resolve().parents[1]
 REPO = BETON.parent
 
+def _stempel() -> str:
+    """Skąd pochodzi ten dokument: commit, data i bieżąca liczba funkcji testowych (nie wpisywane ręcznie)."""
+    import subprocess
+    from datetime import date
+    try:
+        h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True,
+                           text=True, timeout=10).stdout.strip() or "brak gita"
+    except Exception:
+        h = "brak gita"
+    n = sum(1 for p in (BETON / "tests").glob("test_*.py") for w in p.read_text(encoding="utf-8").splitlines()
+            if w.startswith("def test_"))
+    return (f"> Wygenerowano {date.today().isoformat()} na bazie commita `{h}`; funkcji testowych w `tests/`: {n} "
+            "(liczba liczona przy generowaniu – docs/19 podaje stan ze swojego dnia).\n")
+
+
 WIDOKI = [("calosc", "całość – rama, brama, wózek X, oś Z, skrzynka elektroniki i przewody"),
           ("naroznik_y", "narożnik przedni: silnik Y, sprzęgło, KP08, uchwyt N8 pod płytą, stopka M10"),
           ("wozek_y", "wózek Y: płyta, kółka V z tulejkami mimośrodowymi, nakrętka Y na kątowniku, krańcówka Y"),
           ("wozek_x", "wózek X: jarzmo (płytki + kątowniki k1/k2), nakrętka X na kątowniku, kółka X, krańcówka X"),
           ("os_z", "oś Z: stół SFU1605, silnik Z, uchwyt frezarki, krańcówka Z i zderzak, osłona i króciec odciągu"),
-          ("elektronika", "jednostka centralna: puszka ABS, SKR Pico, zasilacz LRS-150-24, IoT Relay, listwa, E-stop, dławnice"),
+          ("elektronika", "jednostka centralna: puszka ABS 300×200×130, SKR Pico, zasilacz LRS-150-24, K1/K2 na "
+                          "szynie DIN, START/STOP/SA1, IoT Relay, dławnice"),
           ("okablowanie", "okablowanie: trasy przewodów silników, krańcówek, sondy i frezarki")]
 
 USTALENIA = [
@@ -43,6 +59,17 @@ USTALENIA = [
      "jedna szpula 50 ft (15,24 m) nie wystarcza."),
     ("Nakrętka antyluzowa", "korpus Ø13 wg ofert; gwinty M3 na PCD 16 zostawiają ~0 mm ścianki do otworu Ø13,5 – "
      "zmierzyć nakrętkę po dostawie, potem trasować otwory (największe ryzyko geometrii)."),
+    ("Skrzynka (E14)", "300×200×130 z szyną DIN: K1 (E7) + LADN11 (E17), K2 (E9), START/STOP (E10), SA1 (E11), "
+     "Q1 (E13), F1/F2 i listwa (E15) – układ z docs/13 sprawdzony kontrolą montażową. Poprzednia puszka "
+     "250×180×110 bez K1/K2 była nieaktualna względem BOM i została zastąpiona."),
+    ("Balast", "worki 25 lb przewieszone przez poprzeczki na zewnątrz ramy, w X między stopkami kotwiącymi. "
+     "Worek na środku poprzeczki wchodził we frezarkę (przód) i w tor X (tył) przy skrajnym Y – kolizję wykrył "
+     "model po dodaniu balastu do złożenia; prześwity liczy geometria.balast_bilans."),
+    ("Akcesoria i posadzka w 1:1", "czujnik długości (z mikrołącznikiem BL), podkładka, wzorzec poślizgu, "
+     "posadzka i balast są w złożeniu 1:1 (przez cad/model.py zloz). Test ruchu ma klatki sondy rozłożonej "
+     "w dotyku (frez Z 15, stopka na posadzce), nie tylko w przejeździe Z 20."),
+    ("Wąż odciągu", "z króćca w górę jako sztywna obwiednia w modelu 1:1 (wchodzi do testu ruchu). Przewody "
+     "elektryczne dalej tylko statycznie – są giętkie, ich zwis w ruchu poza modelem."),
 ]
 
 
@@ -67,6 +94,7 @@ def dokument(nazwa: str) -> tuple[Path, str]:
     a = L.append
     a(f"# Model 1:1 – {'grawerka do betonu' if nazwa == 'beton' else 'wersja drewno'} (generowane: "
       f"`make szczegoly`)\n")
+    a(_stempel())
     a("Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunków płaskich (`cad/plaskie.py`): "
       "każda płyta ma otwory z rysunku DXF, każde połączenie ma śrubę o długości z typoszeregu ISO (dobraną do grubości "
       "pakietu i długości gwintu), podkładki i nakrętki, części kupne mają wymiary z ofert. Skrzynka elektroniki i "
@@ -112,10 +140,11 @@ def dokument(nazwa: str) -> tuple[Path, str]:
         a(f"- **{k}**: {v}")
     a("")
     a("## Jednostka centralna (elektronika)\n")
-    a("Puszka ABS przy narożniku przednim prawym; w środku SKR Pico (grblHAL), zasilacz LRS-150-24 (przez bezpiecznik, "
-      "gniazdo z RCD), listwa zaciskowa łańcucha E-stop, przekaźnik IoT Relay (frezarka – gniazdo normally OFF), "
-      "grzybek E-stop na pokrywie, dławnice PG7 w ściance. Krańcówki NC do GND (przerwa w przewodzie = alarm), "
-      "E-stop rozłącza 24 V przekaźnika frezarki i wejście E-stop sterownika (beton: docs/05, drewno: docs/09).\n")
+    a("Puszka ABS 300×200×130 (E14) przy narożniku przednim prawym; w środku SKR Pico (grblHAL), zasilacz "
+      "LRS-150-24, stycznik K1 z blokiem LADN11 i przekaźnik zaniku sieci K2 na szynie DIN, listwa zaciskowa, "
+      "bezpieczniki F1/F2, gniazdo Q1 z wyłącznikiem głównym; na pokrywie E-stop, START, STOP i przełącznik "
+      "PRACA/POMIAR; przekaźnik IoT Relay (frezarka – gniazdo normally OFF) na zewnątrz przy puszce, dławnice "
+      "PG7 w ściance. Układ i sekwencje: docs/13 (beton).\n")
     a("| element | materiał | BOM | opis |")
     a("|---|---|---|---|")
     for c in d["czesci"]:

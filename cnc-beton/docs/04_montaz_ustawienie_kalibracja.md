@@ -36,7 +36,8 @@ przód = −Y (strona silników Y i operatora).
    z 2 tulejkami, trzpień Ø6 z nakrętką kołpakową M6 (stopka), sprężyna ~3 N, łącznik NC nad trzpieniem.
    Łączniki S_dep (rozłożona) i S_stow (schowana) ustawić tak, by przełączały w ostatnim 1 mm ruchu ramienia,
    gdy zatrzask już „wskoczył”.
-10. **Balast**: 2 worki 25 lb na poprzeczkach (nie na szynach – ugięcie). Montaż na posadzce i warunki startu:
+10. **Balast**: 2 worki 25 lb przewieszone przez poprzeczki na zewnątrz ramy (nie na szynach – ugięcie;
+    nie na środku poprzeczki – kolizja z frezarką i torem X w modelu, docs/15 rozdz. 2 pkt 4). Montaż na posadzce i warunki startu:
     docs/15.
 11. **Przeciwwaga Z** (N11, docs/02 rozdz. 6): bęben sprężyny o stałej sile na łożysku 608 przy płycie Z, taśma do
     wózka stołu Z. Montaż przy **wyłączonym zasilaniu** (hamulec zaciągnięty), wózek na ograniczniku dolnym.

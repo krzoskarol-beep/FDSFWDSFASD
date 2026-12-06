@@ -25,6 +25,8 @@ Okno frezu w układzie ramy: X -240.0…240.0, Y -388.0…232.0. Kryterium: każ
 |---|---|---:|---|
 | kolo_Y* | szyna* | 1.70 | V kółka w rowku szyny 2040 (1,6 mm) |
 | kolo_X* | tor_X* | 1.70 | V kółka w rowku toru 2080 (1,6 mm) |
+| frez* | posadzka* | 3.01 | grawer: koniec frezu pracuje do 3 mm pod powierzchnią posadzki (Z −3 okna) |
+| sonda* | posadzka* | 0.01 | dotyk stopki sondy przy sondowaniu (stopka na Z = 0) |
 | kolo_Y* | plyta_wozka_Y* | 0.00 | kółko na tulejce 6 mm – styk tylko przez śrubę (model: brak) |
 | kolo_X* | plyta_wozka_X* | 0.00 | jw. |
 | nakretka_Y* | sruba_Y* | 8.01 | śruba Tr8 przechodzi przez blok nakrętki |

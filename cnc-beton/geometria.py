@@ -72,6 +72,19 @@ SRUBA_X_KONIEC = (-(PY_X_IN + P.GRUBOSC_PLYTY + KFL08[2] + 3.0), PY_X_IN + P.GRU
 SRUBA_X_L = SRUBA_X_KONIEC[1] - SRUBA_X_KONIEC[0]
 PRET_DZ = 12.0                                    # 2 pręty M8 wewnątrz rury ściągają płyty wózków Y
 
+# ------------------------------------------------------------------ balast i posadzka (model kompletnej maszyny)
+# Worki przewieszone przez poprzeczki na zewnątrz ramy (docs/15 rozdz. 2 pkt 4): wewnętrzna krawędź worka
+# zaczyna się na zewnętrznej ścianie poprzeczki. Na środku poprzeczki worek wchodził we frezarkę (przód)
+# i tor X (tył) przy skrajnym Y – wykryte modelem po dodaniu balastu do złożenia.
+BALAST_Y0 = POP_Y + 20.0                          # zewnętrzna ściana poprzeczki (|Y|)
+
+
+def balast_bilans():
+    """Prześwity worka balastu do ruchomych części przy skrajnym Y [mm] – mają być ≥ LUZ_MIN (bez CAD)."""
+    przod = BALAST_Y0 - (abs(Y_OKNO[0]) + OSLONA_R)          # osłona/frezarka najdalej w −Y
+    tyl = BALAST_Y0 - (TY_MAX + TOR_Y[1])                    # tor X najdalej w +Y (TY_MAX niżej w pliku)
+    return {"balast_od_oslony_przod": przod, "balast_od_toru_tyl": tyl}
+
 # ------------------------------------------------------------------ podpory śrub (do obliczeń – przegląd p. 1)
 # Y: dwa KP08 na płytach narożnych, oś–oś. Silnik przez sprzęgło spiralne nie jest podporą giętną.
 ROZPIETOSC_SRUBY_Y = 2 * KP08_Y

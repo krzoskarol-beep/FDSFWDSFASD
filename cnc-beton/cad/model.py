@@ -129,6 +129,64 @@ def stopki_kotwiace():
     return c
 
 
+def posadzka():
+    """Posadzka jako bryła odniesienia (grupa rama): części pod Z = 0 (trzpień wkrętu kotwy) przestają być
+    niewidoczne dla kontroli kolizji. Płaszczyzna Z = 0 to wierzch posadzki; nierówności celowo poza modelem
+    (stopki mają regulację 25–60 mm, parametry.H_STOPA przyjęte 35 mm)."""
+    return [Czesc("posadzka", box(-780, 820, -780, 620, -P.POSADZKA_GR, 0.0), "gray70", "rama")]
+
+
+def balast():
+    """2 worki piasku po 25 lb przewieszone przez poprzeczki na zewnątrz ramy (docs/15). Worek na środku
+    poprzeczki kolidował z frezarką i torem X przy skrajnym Y – ta kontrola to wykryła."""
+    dx, dy, h = P.BALAST_WYM
+    out = []
+    for s in (-1, 1):
+        y0, y1 = sorted((s * BALAST_Y0, s * (BALAST_Y0 + dy)))
+        out.append(Czesc(f"balast_{'P' if s < 0 else 'T'}", box(-dx / 2, dx / 2, y0, y1, 0.0, h), "black", "rama"))
+    return out
+
+
+def _wzorzec(xw, yw):
+    """Wierzch 2·pol × 2·pol na wysokości h, skos 45° od +X i od +Y (jak nadzor.WzorzecPosadzki)."""
+    pol, skos, h = WZORZEC_WYM
+    sx = (cq.Workplane("XZ").polyline([(-pol, 0), (pol + skos, 0), (pol, h), (-pol, h)]).close()
+          .extrude(-2 * pol).translate((0, -pol, 0)))
+    sy = (cq.Workplane("YZ").polyline([(-pol, 0), (pol + skos, 0), (pol, h), (-pol, h)]).close()
+          .extrude(2 * pol).translate((-pol, 0, 0)))
+    return sx.union(sy).translate((xw, yw, 0))
+
+
+def czesci_akcesoriow():
+    """Akcesoria pomiarowe w układzie ramy (grupa rama): czujnik długości, podkładka, wzorzec poślizgu.
+    Jedno źródło dla cad/akcesoria.py (położenia pracy) i złożenia 1:1 (cad/szczegoly.py przez zloz())."""
+    def _r(xg, yg):
+        x0, y0 = g54_zero()
+        return x0 + xg, y0 + yg
+    out = []
+    x_pion = RAIL_X - 10.0 - WSP_DYST
+    xs, ys = _r(*CZUJNIK_DL_G54)
+    z0, z1 = CZUJNIK_DL_WSP_Z[0], CZUJNIK_DL_H
+    zk = z1 - CZUJNIK_KAPTUREK_H
+    korpus = cyl_z(z0, zk, xs, ys, CZUJNIK_DL_R).cut(cyl_z(z0 - 0.1, zk + 0.1, xs, ys, CZUJNIK_TULEJA_R))
+    out.append(Czesc("czujnik_dlugosci_korpus", korpus, "red", "rama"))
+    out.append(Czesc("czujnik_dlugosci_tloczek", cyl_z(z0 + 1.0, z1 - 0.5, xs, ys, CZUJNIK_TLOCZEK_R), "red", "rama"))
+    out.append(Czesc("czujnik_dlugosci_kapturek", cyl_z(zk, z1, xs, ys, CZUJNIK_DL_R), "red", "rama"))
+    out.append(Czesc("czujnik_dlugosci_wspornik",
+                     box(-x_pion, xs - CZUJNIK_DL_R + 1, ys - 10, ys + 10, *CZUJNIK_DL_WSP_Z).union(
+                         box(-x_pion, -x_pion + WSP_T, ys - 10, ys + 10, CZUJNIK_DL_WSP_Z[0], WSP_Z[1])),
+                     "gray70", "rama"))
+    xp, yp = _r(*PODKLADKA_G54)
+    out.append(Czesc("podkladka_odniesienia", cyl_z(CZUJNIK_DL_WSP_Z[0], PODKLADKA_H, xp, yp, PODKLADKA_R),
+                     "red", "rama"))
+    out.append(Czesc("podkladka_wspornik",
+                     box(xp + PODKLADKA_R - 1, x_pion, yp - 10, yp + 10, 0.5, CZUJNIK_DL_WSP_Z[0]).union(
+                         box(x_pion - WSP_T, x_pion, yp - 10, yp + 10, 0.5, WSP_Z[1])), "gray70", "rama"))
+    xw, yw = _r(*WZORZEC_G54)
+    out.append(Czesc("wzorzec_poslizgu", _wzorzec(xw, yw), "red", "rama"))
+    return out
+
+
 def stopki_srodkowe():
     """2 stopki pod osią szyn Y w połowie długości na wspornikach z kątownika 2" (rewizja K1, jak ../cnc-drewno)."""
     c = []
@@ -254,7 +312,9 @@ def zloz(tx=0.0, ty=0.0, tz=5.0, sonda=False):
     by = ty - FREZ_Y_OD_BELKI
     # stopki kotwiące (opcja, docs/15 rozdz. 6) – tu, nie w rama(): ../cnc-drewno składa ramę z rama() i ich nie ma
     kotwy = stopki_kotwiace() if getattr(P, "STOPKI_KOTWIACE", False) else []
-    return rama() + kotwy + brama(by) + wozek_x(tx, ty, tz, sonda)
+    # kompletna maszyna w położeniu pracy: posadzka, balast i akcesoria pomiarowe (tylko beton – drewno
+    # składa własny zloz() z rama()/brama()/wozek_x(), więc ich nie dziedziczy)
+    return rama() + kotwy + posadzka() + balast() + czesci_akcesoriow() + brama(by) + wozek_x(tx, ty, tz, sonda)
 
 
 def zloz_g54(x, y, z=5.0, sonda=False):
@@ -278,6 +338,8 @@ def _objetosc_wspolna(a: cq.Workplane, b: cq.Workplane) -> float:
 STYKI = {
     ("kolo_Y", "szyna"): (1.7, "V kółka w rowku szyny 2040 (1,6 mm)"),
     ("kolo_X", "tor_X"): (1.7, "V kółka w rowku toru 2080 (1,6 mm)"),
+    ("frez", "posadzka"): (3.01, "grawer: koniec frezu pracuje do 3 mm pod powierzchnią posadzki (Z −3 okna)"),
+    ("sonda", "posadzka"): (0.01, "dotyk stopki sondy przy sondowaniu (stopka na Z = 0)"),
     ("kolo_Y", "plyta_wozka_Y"): (0.0, "kółko na tulejce 6 mm – styk tylko przez śrubę (model: brak)"),
     ("kolo_X", "plyta_wozka_X"): (0.0, "jw."),
     ("nakretka_Y", "sruba_Y"): (8.01, "śruba Tr8 przechodzi przez blok nakrętki"),
@@ -398,7 +460,8 @@ def kolizje(czesci, tol=1.0, **kw):
 def poza_podloga(czesci):
     """Części (poza frezem i szczotką osłony) poniżej posadzki."""
     return [(c.nazwa, c.bryla.val().BoundingBox().zmin) for c in czesci
-            if c.bryla.val().BoundingBox().zmin < -1e-6 and not c.nazwa.startswith(("frez", "sonda"))]
+            if c.bryla.val().BoundingBox().zmin < -1e-6
+            and not c.nazwa.startswith(("frez", "sonda", "posadzka", "kotwa_wkret"))]
 
 
 def polozenia_skrajne():

@@ -6,10 +6,10 @@ Generowane: `python cad/akcesoria.py`. Model uproszczony (`cad/model.py`) + akce
 
 | położenie | X G54 | Y G54 | Z frezu | sonda | stan | najmniejszy prześwit poza stykiem [mm] | naruszenia | styk zamierzony |
 |---|---:|---:|---:|---|---|---|---|---|
-| skan krawędzi −X pola (sonda na posadzce w X 0), frez nad czujnikiem | -60.0 | 300.0 | 15.0 | TAK | OK | 3.0 (czujnik_dlugosci – frez_diamentowy_6mm) | – | – |
-| pomiar frezu – koniec zakresu szukania (tłoczek wciśnięty 3,5 mm) | -62.0 | 300.0 | 8.5 | nie | OK | 4.3 (czujnik_dlugosci_wspornik – frez_diamentowy_6mm) | – | frez* × czujnik_dlugosci |
-| grawer na krawędzi −X pola | 0.0 | 300.0 | -3.0 | nie | OK | 9.0 (czujnik_dlugosci – oslona_odciag) | – | – |
-| skraj okna −X, Z skanu | -70.0 | 300.0 | 15.0 | TAK | OK | 3.0 (czujnik_dlugosci – frez_diamentowy_6mm) | – | – |
+| skan krawędzi −X pola (sonda na posadzce w X 0), frez nad czujnikiem | -60.0 | 300.0 | 15.0 | TAK | OK | 3.0 (czujnik_dlugosci_kapturek – frez_diamentowy_6mm) | – | – |
+| pomiar frezu – koniec zakresu szukania (tłoczek wciśnięty 3,5 mm) | -62.0 | 300.0 | 8.5 | nie | OK | 0.0 (czujnik_dlugosci_tloczek – frez_diamentowy_6mm) | – | frez* × czujnik_dlugosci |
+| grawer na krawędzi −X pola | 0.0 | 300.0 | -3.0 | nie | OK | 9.0 (czujnik_dlugosci_korpus – oslona_odciag) | – | – |
+| skraj okna −X, Z skanu | -70.0 | 300.0 | 15.0 | TAK | OK | 3.0 (czujnik_dlugosci_kapturek – frez_diamentowy_6mm) | – | – |
 | sonda na podkładce | 402.0 | 300.0 | 23.0 | TAK | OK | 5.0 (podkladka_wspornik – sonda_trzpien) | – | sonda* × podkladka_odniesienia |
 | grawer na krawędzi +X pola przy podkładce | 400.0 | 300.0 | -3.0 | nie | OK | 14.0 (podkladka_odniesienia – oslona_odciag) | – | – |
 | skraj okna +X nisko przy podkładce | 410.0 | 300.0 | -3.0 | nie | OK | 4.0 (podkladka_odniesienia – oslona_odciag) | – | – |

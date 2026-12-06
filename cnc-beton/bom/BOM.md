@@ -47,7 +47,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | E11 | Przełącznik 22 mm PRACA/POMIAR, 2 położenia stałe, 1NO+1NC (Alpinetech CS22) | 1 | 1× op. 1 | 10.95 | 10.95 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00FLZ7E4E) | CZKE LA38A-11X21 18,01 (B0B2MV3ZKK) | docs/13: styk przełączny (NO+NC) przełącza wejście sondy: PRACA – sonda boczna, POMIAR – NC czujnika długości; drugi blok (E16): NC rozłącza sterowanie przekaźnika frezarki, NO – wejście „pomiar” |
 | E12 | Czujnik prądu odciągu Functional Devices RIBXGTA (dzielony rdzeń, próg 0,75–150 A, styk NO) | 1 | 1× op. 1 | 40.56 | 40.56 | sprawdzona | [Kele](https://www.kele.com/product/power-monitoring-and-protection/current-switches/functional-devices/ribxgta) | NK Technologies ASM-NOU-OU-SP (B005S71QHG) – cena do sprawdzenia | w łańcuchu cewki K1: odciąg stoi -> K1 odpada (frezarka stop, hamulec Z); test przed zmianą (docs/13); próg i parametry wyjścia z karty katalogowej – potwierdzić przed zakupem |
 | E13 | Gniazdo IEC C14 z wyłącznikiem i oprawką bezpiecznika 5×20 (Aexit) | 1 | 1× op. 1 | 6.72 | 6.72 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07L6B5C4W) | uxcell 8,09 (B00511QVVK) | wyłącznik główny skrzynki; bezpieczniki sterowania T 1 A i hamulca T 0,5 A – w E15 |
-| E14 | Obudowa ABS IP67 300×200×130 z płytą montażową i szyną DIN (LuSumtly) | 1 | 1× op. 1 | 35.99 | 35.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DZ6K5DMV) | Zulkit 300×200×160 44,99 (B081M1MVJ6) | model 1:1 ma jeszcze skrzynkę 250×180×110 bez K1/K2 – NIEZWERYFIKOWANE rozmieszczenie (docs/13) |
+| E14 | Obudowa ABS IP67 300×200×130 z płytą montażową i szyną DIN (LuSumtly) | 1 | 1× op. 1 | 35.99 | 35.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DZ6K5DMV) | Zulkit 300×200×160 44,99 (B081M1MVJ6) | model 1:1: skrzynka 300×200×130 z K1/K2 na szynie DIN – rozmieszczenie sprawdzone kontrolą montażową (docs/12), przed zakupem potwierdzić otwory płyty montażowej |
 | E15 | Drobne: przewód sieciowy 3×1,5 mm² 3 m z wtyczką, zaciski DIN, tulejki, oprawki i bezpieczniki T 1 A / T 0,5 A, warystor 33 V na cewkę hamulca | 1 | 1× op. 1 | 25.00 | 25.00 | szacunek | - |  | NIE sprawdzone – szacunek; bez diody gaszącej na hamulcu (wydłuża zadziałanie) |
 | E16 | Blok stykowy 22 mm 1NO+1NC dokładany do przełącznika E11 | 1 | 1× op. 1 | 6.00 | 6.00 | szacunek | - | przełącznik 2-położeniowy 2NO+2NC w jednym | NIE sprawdzone – szacunek; zgodność mocowania z CS22 potwierdzić przed zakupem |
 | E17 | Blok styków pomocniczych Schneider LADN11 (1NO+1NC, czołowy) do K1 | 1 | 1× op. 1 | 15.00 | 15.00 | szacunek | - | LADN20 (2NO) | NIE sprawdzone – szacunek; NO 53-54 szeregowo z E-stop kanał 2 do wejścia E-stop grblHAL (GPIO29); sygnał niskoprądowy – ocena elektryka (docs/13) |
@@ -61,7 +61,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | S6 | Trzpień wzorcowy Ø6×40 hartowany 60 HRC DIN 6325 (10 szt.) | 2 | 1× op. 10 | 14.38 | 14.38 | sprawdzona | [Amazon](https://www.amazon.com/dp/B078Z7CK77) | uxcell 30 szt. 14,99 (B0DHH4N6KJ) – bez tolerancji h6 | 1 – podkładka odniesienia (czołem do góry, G54 X 462 Y 300, wierzch 8 mm nad posadzką), 1 – kalibracja czujnika długości (docs/16) |
 | S7 | Wzorzec poślizgu na posadzce: kostka stalowa 14×14×10 (wierzch 4×4, skosy 45° 10 mm od +X i +Y) + taśma VHB | 1 | 1× op. 1 | 20.00 | 20.00 | szacunek | warsztat |  | NIE sprawdzone – szacunek; wymiary geometria.WZORZEC_*, położenie G54 X 461 Y 100 ±1 mm (docs/15, docs/16); przyklejana, bez wiercenia |
 | P1 | Bloki 1-2-3 (para) | 1 | 1× op. 1 | 19.00 | 19.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0000AY61E) |  | kalibracja, prostopadłość |
-| P2 | Balast: 2 worki piasku 25 lb | 2 | 2× op. 1 | 5.00 | 10.00 | szacunek | sklep budowlany |  | NIE sprawdzone – szacunek |
+| P2 | Balast: 2 worki piasku 25 lb | 2 | 2× op. 1 | 5.00 | 10.00 | szacunek | sklep budowlany |  | NIE sprawdzone – szacunek, przewieszane przez poprzeczki na zewnątrz ramy (docs/15 – na środku poprzeczki kolizja w modelu) |
 | X1 | DeWalt DWV012 – odkurzacz klasy M/HEPA z otrząsaniem filtra | 1 | 1× op. 1 | 799.00 | 799.00 | sprawdzona | [walltools](https://walltools.com/dewalt-10-gallon-wet-dry-hepa-dust-extractor-DEWA-dwv012/) |  | poza kosztem maszyny – założenie: pożyczony |
 | X2 | Karcher – odkurzacz do szlifierki do betonu, wynajem 1 dzień | 1 | 1× op. 1 | 144.00 | 144.00 | sprawdzona | [Home Depot Rental](https://www.homedepot.com/p/rental/Karcher-17-Gal-Concrete-Grinder-Dust-Vaccum-Rental-1-667-310-0/316821881) | tydzień 432,00 |  DeWalt drywall dust vac 140/dzień (316821731);dostępność zależy od oddziału |
 | B1 | Półmaska 3M 6291 z filtrami P100 (2091) | 1 | 1× op. 1 | 27.99 | 27.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B000FTEDMM) | 3M 6200 24,71 + filtry 2091 23,48 | obowiązkowa mimo odciągu (docs/05) |
@@ -83,7 +83,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | Z12 | śruba M3×8 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 8 mm | 2 | 4× op. 1 | 0.06 | 0.24 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6379) | dowolna nierdzewna A2 tej normy | nr 6379; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
 | Z13 | śruba M3×10 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M3-0.5 × 10 mm | 4 | 6× op. 1 | 0.07 | 0.42 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=7214) | dowolna nierdzewna A2 tej normy | nr 7214; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
 | Z14 | śruba M3×12 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 2 | 4× op. 1 | 0.06 | 0.24 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6381) | dowolna nierdzewna A2 tej normy | nr 6381; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
-| Z15 | śruba M3×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 4 | 6× op. 1 | 0.07 | 0.42 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=7221) | dowolna nierdzewna A2 tej normy | nr 7221; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
+| Z15 | śruba M3×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 8 | 10× op. 1 | 0.07 | 0.70 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=7221) | dowolna nierdzewna A2 tej normy | nr 7221; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
 | Z16 | śruba M3×16 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 16 mm | 6 | 8× op. 1 | 0.06 | 0.48 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6382) | dowolna nierdzewna A2 tej normy | nr 6382; model 1:1: 6 szt., kupić 8 (+10 %, min. +2) |
 | Z17 | śruba M4×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 6 | 8× op. 1 | 0.11 | 0.88 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6625) | dowolna nierdzewna A2 tej normy | nr 6625; model 1:1: 6 szt., kupić 8 (+10 %, min. +2) |
 | Z18 | śruba M4×16 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 2 | 4× op. 1 | 0.15 | 0.60 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6666) | dowolna nierdzewna A2 tej normy | nr 6666; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
@@ -115,9 +115,9 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | odciąg (wynajem) | 144.00 |
 | bezpieczeństwo | 27.99 |
 | narzędzia | 111.57 |
-| złączne | 36.79 |
+| złączne | 37.07 |
 
-**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1478.19 USD** (w tym 203.50 USD pozycji szacowanych).
+**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1478.47 USD** (w tym 203.50 USD pozycji szacowanych).
 
 - z frezarką Makita RT0701C (170,51): **1478 USD** – cel 600–750 USD przekroczony o 728 USD;
 - z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **1378 USD** – nadal ponad celem;
@@ -133,14 +133,14 @@ Ceny **sprawdzone** (odczytane ze sklepu, data w tabeli) oddzielone od **szacunk
 
 | składnik | sprawdzone [USD] | szacunki i niejednoznaczne [USD] |
 |---|---:|---:|
-| maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, złączne) | 1274.69 | 203.50 |
+| maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, złączne) | 1274.97 | 203.50 |
 | odciąg klasy M/HEPA – kupno DeWalt DWV012 | 799.00 | 0.00 |
 | narzędzia montażowe i pomiarowe (T1–T4) | 111.57 | 0.00 |
 | ochrona osobista (półmaska P100) | 27.99 | 0.00 |
 | pomocnicze (bloki 1-2-3, balast) | 19.00 | 10.00 |
 | dostawa (Amazon Prime 0; StepperOnline, metals4uonline, Walmart, McMaster, Kele) | – | 15–40 |
 | pomiar pyłu respirabilnego (pompka osobista + cyklon, analiza krzemionki w laboratorium, docs/14) | – | **NIE WYCENIONE** |
-| **razem** | **2232.25** | **228.50–253.50** |
+| **razem** | **2232.53** | **228.50–253.50** |
 
 **Stanowisko: 2461–2486 USD** bez pomiaru pyłu (usługa higienisty pracy – cena nieznana, wymagana przed pracą u klienta). Ceny są z USA; w UE trzeba przeliczyć z lokalnych sklepów (napięcie 230 V: K2 i frezarka w wersji 230 V).
 

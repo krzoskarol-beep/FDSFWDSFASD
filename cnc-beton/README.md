@@ -17,7 +17,7 @@ Ceny **sprawdzone** (odczytane w sklepie, z datą) są oddzielone od **szacunkó
 | pozycja | sprawdzone [USD] | szacunki [USD] |
 |---|---:|---:|
 | **maszyna**: rama (tor X 2080, stopki środkowe), napęd, frezarka Makita RT0701C z osłoną odciągu, elektronika z blokadami (K1, LADN11, przekaźnik prądowy odciągu, PRCD), sonda, czujnik długości, przeciwwaga Z, złączne z numerami | 1274,69 | 203,50 |
-| **razem maszyna** | **1478,19** | |
+| **razem maszyna** | **1478,47** | |
 | odciąg klasy M/HEPA (kupno DWV012) | 799,00 | – |
 | narzędzia montażowe i pomiarowe, półmaska P100, bloki 1-2-3 i balast | 158,56 | 10,00 |
 | dostawa | – | 15–40 |
@@ -99,7 +99,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `autolevel/` | brakujący moduł: siatka, program sondy, log, walidacja mapy, kalibracja frezu, weryfikacja, korekcja Z, symulator |
 | `calc/weryfikacja.py` → `docs/09_weryfikacja.md` | niezależna weryfikacja: pełny łańcuch, bryły sztywne, MES, Monte Carlo, ulepszenia z kosztem |
 | `nadzor/` → `docs/10`, `docs/11` | nadzór pracy grblHAL (moduły wspólne z `cnc-drewno`), wirtualny sterownik, wzorzec poślizgu ramy |
-| `tests/` | 298 testów pytest (próg pokrycia 90 % w CI) |
+| `tests/` | 317 testów pytest (próg pokrycia 90 % w CI) |
 | `scripts/sim_raport.py` → `docs/07_symulacja.md` | symulacja przebiegu na powierzchniach płaskiej/pochylonej/nierównej |
 | `cad/model.py` | edytowalny model parametryczny (CadQuery) → `cad/out/*.step`, kontrola kolizji |
 | `cad/blender/` → `cad/out/kolizje_blender.md` | test kolizji w Blenderze: eksport siatek i kinematyki z modelu, cały ruch, prześwity, animacja `.blend` (też dla `cnc-drewno`) |

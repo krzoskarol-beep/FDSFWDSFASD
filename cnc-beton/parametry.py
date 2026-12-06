@@ -160,6 +160,11 @@ EA_PASEK_GT2_6 = 9.0e3  # N, pasek GT2 6 mm z włóknem szklanym (zakres 7..12 k
 MI_GUMA_BETON_CZYSTY = 0.6
 MI_GUMA_BETON_PYL = 0.35   # zapylona posadzka – wartość projektowa
 BALAST_KG = 22.7           # 2 worki piasku po 25 lb
+# Worek przewieszony przez poprzeczkę NA ZEWNĄTRZ ramy (model cad/model.py wykrył, że worek na środku
+# poprzeczki wchodzi we frezarkę i tor X przy skrajnym Y): długość wzdłuż X, głębokość na zewnątrz, wysokość.
+# Ciężar dalej spoczywa na poprzeczce (przewieszenie), a bryła worka stoi na posadzce poza oknem ruchu.
+BALAST_WYM = (320.0, 260.0, 90.0)   # X między stopkami kotwiącymi (|X| 170–230, KOTWA_X) – sprawdza model
+POSADZKA_GR = 50.0         # grubość bryły posadzki w modelu (sama płaszczyzna Z = 0 jest odniesieniem)
 
 # ---------------------------------------------------------------- tolerancje celu
 TOL_GLEBOKOSC = 0.30    # mm, różnica średniej głębokości: płyta płaska vs pochyła

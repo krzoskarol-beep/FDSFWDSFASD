@@ -77,6 +77,9 @@ def trajektoria(okno_x, okno_y, z_dol, z_gora, sonda_x, sonda_y, z_sonda, krok, 
             K.append(dict(odc=pre + "ruch Z w narożnikach i środku", tx=round(x, 3), ty=round(y, 3), tz=round(z[0], 3),
                           sonda=False, t=t, oczekiwana=False, konstr=None))
     dodaj(pre + "sonda rozłożona – obwód pola sondowania", _prostokat(sonda_x, sonda_y, krok), z_sonda, sonda=True)
+    # dotyk: stopka sondy na posadzce (frez 5 mm niżej niż przy przejeździe) – tak naprawdę pracuje skan
+    dodaj(pre + "sonda rozłożona – obwód pola sondowania, dotyk (stopka na posadzce)",
+          _prostokat(sonda_x, sonda_y, krok), z_sonda - 5.0, sonda=True)
     for (opis, x, y, z, s) in skrajne:
         dodaj(pre + f"położenia skrajne z cad/model.py ({opis})", [(x, y)], z, sonda=s)
     for (opis, x, y, z, s, *konstr) in kontrola:
@@ -117,7 +120,7 @@ def projekt_beton(krok):
                 widoki=[dict(nazwa="kp08_y_max", opis="łożysko KP08 i płyta wózka Y przy Y max po poprawce KP08_DY",
                              tx=xo[1], ty=yo[1], tz=-3.0, t=None, sonda=False,
                              czesci=["lozysko_KP08_+1+1", "plyta_wozka_Y_R"])],
-                pod_posadzka_wolno=("frez", "sonda"), wyjscie=BETON / "cad" / "out",
+                pod_posadzka_wolno=("frez", "sonda", "posadzka", "kotwa_wkret"), wyjscie=BETON / "cad" / "out",
                 h=(0.0, float(np.mean(yo))), okno=dict(x=xo, y=yo, z=(-3.0, 60.0)), P=P)
 
 
@@ -176,12 +179,17 @@ def _projekt_1do1(nazwa, krok):
     zg = 60.0 if nazwa == "beton" else t + 35.0
     K = []
 
-    def dodaj(odc, pkt, tz, oczekiwana=False):
+    def dodaj(odc, pkt, tz, oczekiwana=False, sonda=False):
         for x, y in pkt:
-            K.append(dict(odc=odc, tx=round(x, 3), ty=round(y, 3), tz=round(tz, 3), sonda=False, t=t,
+            K.append(dict(odc=odc, tx=round(x, 3), ty=round(y, 3), tz=round(tz, 3), sonda=sonda, t=t,
                           oczekiwana=oczekiwana, konstr=None))
     dodaj("obwód okna frezu, Z dół", _prostokat(xo, yo, 2 * krok), z0)
     dodaj("obwód okna frezu, Z góra", _prostokat(xo, yo, 2 * krok), zg)
+    if nazwa == "beton":
+        # sonda rozłożona w pracy: przejazd (stopka 5 mm nad posadzką) i dotyk (stopka na posadzce, frez Z 15)
+        sx = (xo[0], xo[1] - 1)
+        dodaj("sonda rozłożona – obwód pola sondowania, przejazd", _prostokat(sx, yo, 2 * krok), 20.0, sonda=True)
+        dodaj("sonda rozłożona – obwód pola sondowania, dotyk", _prostokat(sx, yo, 2 * krok), 15.0, sonda=True)
     for y in np.linspace(*yo, 3):
         dodaj("raster wzdłuż X, Z dół", _odcinek((xo[0], y), (xo[1], y), 8 * krok), z0)
     for x, y in [(xo[i], yo[j]) for i in (0, 1) for j in (0, 1)]:
@@ -222,8 +230,9 @@ def _projekt_1do1(nazwa, krok):
     root = BETON if nazwa == "beton" else REPO / "cnc-drewno"
     return dict(nazwa=f"cnc-{nazwa} (model 1:1)", M=M, zloz=zloz, pomin=pomin, styk=styk, klatki=K,
                 luzy=MB.LUZY_PONIZEJ_MIN, w_liscie=MB._w_liscie, kolory=S.KOLORY, konstr={},
-                # kotwa_wkret: trzpień wkręta do betonu w posadzce (stopki kotwiące – opcja betonu, docs/15 rozdz. 6)
-                widoki=[], pod_posadzka_wolno=("frez", "sonda", "szczotka") + (("kotwa_wkret",) if nazwa == "beton" else ()),
+                # kotwa_wkret: trzpień wkręta do betonu w posadzce (stopki kotwiące – opcja betonu, docs/15 rozdz. 6);
+                # posadzka: bryła odniesienia z modelu (tylko beton)
+                widoki=[], pod_posadzka_wolno=("frez", "sonda", "szczotka", "posadzka") + (("kotwa_wkret",) if nazwa == "beton" else ()),
                 wyjscie=root / "cad" / "out",
                 h=(0.0, float(np.mean(yo))), okno=dict(x=xo, y=yo, z=(z0, MB.Z_BAZA)), P=pr.P, losowe=8,
                 katalog="blender_1do1_ruch", pamiec={}, tylko_ruchome=True,

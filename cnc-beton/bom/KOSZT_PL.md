@@ -10,16 +10,16 @@ Kurs: USD 3,7224 zł, EUR 4,3211 zł (NBP, tabela 171/A/NBP/2026 z 2026-09-03). 
 
 | zakres | sprawdzone | niejednoznaczne | przeliczenia z USD/EUR | szacunki | dostawa (szacunek) | razem |
 |---|---:|---:|---:|---:|---:|---:|
-| **maszyna** (rama, napęd, wrzeciono, elektronika z blokadami, sonda, złączne) | 4 162,11 | 187,89 | 608,86 | 167,51 | 389,61 – 1 014,00 | **5 515,98 – 6 140,37** |
-| **stanowisko** (maszyna + odciąg klasy M – kupno, narzędzia, półmaska, bloki 1-2-3, balast) | 7 920,42 | 306,27 | 608,86 | 204,73 | 469,53 – 1 222,00 | **9 509,81 – 10 262,28** |
+| **maszyna** (rama, napęd, wrzeciono, elektronika z blokadami, sonda, złączne) | 4 162,11 | 187,89 | 609,90 | 167,51 | 389,61 – 1 014,00 | **5 517,02 – 6 141,41** |
+| **stanowisko** (maszyna + odciąg klasy M – kupno, narzędzia, półmaska, bloki 1-2-3, balast) | 7 920,42 | 306,27 | 609,90 | 204,73 | 469,53 – 1 222,00 | **9 510,85 – 10 263,32** |
 
-- **Maszyna: 5 515,98 – 6 140,37 zł**, z czego ceny sprawdzone w PL: 4 162,11 zł (81 %). Reszta to ceny niepewne, przeliczone albo szacowane.
-- **Stanowisko: 9 509,81 – 10 262,28 zł**; sam odkurzacz klasy M to 2 970,00 zł. Wynajem zamiast kupna: 100,00 zł/doba + kaucja 500 zł (stanowisko bez odkurzacza: 6 539,81 – 7 292,28 zł + wynajem).
+- **Maszyna: 5 517,02 – 6 141,41 zł**, z czego ceny sprawdzone w PL: 4 162,11 zł (81 %). Reszta to ceny niepewne, przeliczone albo szacowane.
+- **Stanowisko: 9 510,85 – 10 263,32 zł**; sam odkurzacz klasy M to 2 970,00 zł. Wynajem zamiast kupna: 100,00 zł/doba + kaucja 500 zł (stanowisko bez odkurzacza: 6 540,85 – 7 293,32 zł + wynajem).
 - Dostawa: 39 sklepów z ceną w zł dla maszyny (47 dla stanowiska) × 9,99–26,00 zł (najniższa i najwyższa stawka odczytana w tych sklepach) – **szacunek**; darmowe progi i odbiór osobisty mogą ją obniżyć. Wysyłka z zagranicy (Bolt Depot, Amazon USA, Amatec NL) i cło – NIEZWERYFIKOWANE, nie wliczone. Zebranie zamówienia w mniejszej liczbie sklepów (np. TME, TIM) może obniżyć dostawę – dostępności wszystkich pozycji tam ani ceny takiego koszyka nie sprawdzono.
 - Bez ceny (NIEZWERYFIKOWANE, poza sumą): N10b Adapter kołnierza NEMA23→NEMA17 + sprzęgło 5×10 mm do stołu Z.
 - Pomiar pyłu respirabilnego (docs/14) – NIE WYCENIONY, jak w BOM USA.
 - **Opcja kotwienia** (R11, R12, R12b – stopki kotwiące, tylko gdy zlecenie wymaga; poza sumą maszyny i stanowiska): 78,40 zł + dostawa; młotowiertarka SDS-plus nie w BOM (pożyczyć – cena NIEZWERYFIKOWANE).
-- Dla porównania BOM USA (bez podatku) × kurs: maszyna 5 502,41 zł, stanowisko 9 104,06 zł – bez VAT, cła i wysyłki do PL.
+- Dla porównania BOM USA (bez podatku) × kurs: maszyna 5 503,46 zł, stanowisko 9 105,10 zł – bez VAT, cła i wysyłki do PL.
 
 ## Gdzie zaoszczędzić (także z Chin)
 
@@ -37,8 +37,8 @@ Import spoza UE: VAT 23 % + **3,00 € cła** (od 2026-07-01) i **2,00 € opła
 
 Różnica „−” = taniej niż obecnie, „+” = drożej (nie opłaca się).
 
-- **Maszyna z opłacalnymi zamianami (O2, O3, O4, O5): 4 988,43 – 5 612,82 zł** (−527,55 zł). Wszystkie te zamiany są niejednoznaczne i część zmienia model.
-- **Stanowisko (O1, O2, O3, O4, O5): 8 025,81 – 8 778,28 zł** (−1 484,00 zł); największa pewna oszczędność to odkurzacz klasy M kupiony taniej w PL (O1, cena sprawdzona).
+- **Maszyna z opłacalnymi zamianami (O2, O3, O4, O5): 4 989,47 – 5 613,86 zł** (−527,55 zł). Wszystkie te zamiany są niejednoznaczne i część zmienia model.
+- **Stanowisko (O1, O2, O3, O4, O5): 8 026,85 – 8 779,32 zł** (−1 484,00 zł); największa pewna oszczędność to odkurzacz klasy M kupiony taniej w PL (O1, cena sprawdzona).
 - **Nie kupować z Chin:** K1 (E7), K2 (E9), E-stop (E4), PRCD (E18), przekaźnik prądowy (E12), zasilacz (E2), gniazda i przewód 230 V (E3b, E13, E15), frezarka (W1), odkurzacz klasy M (X1), półmaska (B1) – to łańcuch bezpieczeństwa i sieć 230 V; potrzebne oznakowanie CE i dystrybutor w UE (podróbki styczników, brak odpowiedzialnego podmiotu w UE).
 - Długie i ciężkie części (profile V-slot, rura, śruby Tr8 1000 mm, płyty) – dostawy z Chin dla nich nie wyceniono; ceny Tr8 na AliExpress podane tylko jako zakres 1,60–30,99 $ dla długości 100–1200 mm, więc ceny 1000 mm nie da się odczytać – NIEZWERYFIKOWANE.
 
@@ -57,7 +57,7 @@ Różnica „−” = taniej niż obecnie, „+” = drożej (nie opłaca się).
 | odciąg (wynajem) | 100,00 | 0,00 | 0,00 | 0,00 | **100,00** |
 | bezpieczeństwo | 122,00 | 0,00 | 0,00 | 0,00 | **122,00** |
 | narzędzia | 666,31 | 0,00 | 0,00 | 0,00 | **666,31** |
-| złączne | 0,00 | 0,00 | 136,95 | 0,00 | **136,95** |
+| złączne | 0,00 | 0,00 | 137,99 | 0,00 | **137,99** |
 
 ## Zamiany względem BOM USA, wpływ na model i uwagi
 
@@ -205,7 +205,7 @@ Części inne niż w `bom/bom.csv` (wymiar, napięcie, sposób montażu). Model 
 | Z12 | Z12 | śruba M3×8 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 8 mm | 2 | 4× op. 1 | 0,06 USD | 0,89 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6379) | 2026-12-05 |
 | Z13 | Z13 | śruba M3×10 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M3-0.5 × 10 mm | 4 | 6× op. 1 | 0,07 USD | 1,56 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=7214) | 2026-12-05 |
 | Z14 | Z14 | śruba M3×12 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 2 | 4× op. 1 | 0,06 USD | 0,89 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6381) | 2026-12-05 |
-| Z15 | Z15 | śruba M3×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 4 | 6× op. 1 | 0,07 USD | 1,56 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=7221) | 2026-12-05 |
+| Z15 | Z15 | śruba M3×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 8 | 10× op. 1 | 0,07 USD | 2,61 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=7221) | 2026-12-05 |
 | Z16 | Z16 | śruba M3×16 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 16 mm | 6 | 8× op. 1 | 0,06 USD | 1,79 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6382) | 2026-12-05 |
 | Z17 | Z17 | śruba M4×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 6 | 8× op. 1 | 0,11 USD | 3,28 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6625) | 2026-12-05 |
 | Z18 | Z18 | śruba M4×16 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 2 | 4× op. 1 | 0,15 USD | 2,23 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6666) | 2026-12-05 |

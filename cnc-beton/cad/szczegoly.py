@@ -70,6 +70,9 @@ MATERIALY = {
     "przewod_sygnal": ("przewód 22 AWG 4-żyłowy ekranowany (E6) – krańcówki, sonda", (0.30, 0.45, 0.80), 0.0, 0.6, 1.0),
     "przewod_230": ("przewód zasilający 3 × 1 mm² (230/120 V AC)", (0.92, 0.92, 0.92), 0.0, 0.6, 1.0),
     "przewod_24": ("przewód 2 × 0,75 mm² (24 V DC, sterowanie przekaźnika)", (0.75, 0.10, 0.10), 0.0, 0.6, 1.0),
+    "balast": ("piasek w worku PP (balast P2)", (0.76, 0.66, 0.45), 0.0, 0.9, 1.0),
+    "zielony": ("tworzywo zielone (przycisk START)", (0.10, 0.60, 0.20), 0.0, 0.5, 1.0),
+    "waz": ("wąż odciągu Ø32 (PCV spiralny)", (0.15, 0.15, 0.17), 0.0, 0.7, 1.0),
     "drewno": ("drewno (materiał obrabiany)", (0.80, 0.62, 0.40), 0.0, 0.7, 1.0),
     "posadzka": ("beton", (0.55, 0.55, 0.53), 0.0, 0.9, 1.0),
 }
@@ -305,6 +308,9 @@ class Detalizator:
                ("oslona_odciag", self.oslona), ("krociec", self.krociec), ("sonda", self.sonda_cz),
                ("podkladka_stopka", self.podkladka_gumowa), ("wspornik_stopki", self.wspornik_stopki),
                ("gniazdo_GX16", self.gx16), ("material", self.material), ("krazek", self.krazek),
+               ("posadzka", self.posadzka_cz), ("balast", self.balast_cz), ("czujnik_dlugosci", self.czujnik_dl),
+               ("podkladka_odniesienia", self.podkladka_odn), ("podkladka_wspornik", self.podkladka_wsp),
+               ("wzorzec_poslizgu", self.wzorzec_cz),
                ("katownik_nakretki_Y", self.pomin), ("zderzak_krancowki_Y", self.zderzak_y),
                ("kotwa_katownik", self.kotwa_katownik), ("kotwa_wkret", self.kotwa_wkret)]
         for pre, fn in tab:
@@ -1013,7 +1019,13 @@ class Detalizator:
         z_ob = self._z_obejmy - 15.0                 # koniec kolana 15 mm pod obejmą
         pts = [(xc, yc, z0), (xc, yc, z_ob - 25.0), (tx + ux * d2, ty + uy * d2, z_ob), (tx + ux * d2, ty + uy * d2, z1)]
         w = C.rura_lamana(pts, 16.0, 14.0)
-        return [Detal(c.nazwa, w, c.grupa, "pvc", "W4", "króciec odciągu Ø32 z kolanem (wąż 1¼\") – omija obejmę")]
+        # wąż do odciągu: z króćca pionowo w górę i odgięcie w −X (najkrótsza droga do odkurzacza nad maszyną).
+        # Bryła sztywna = obwiednia najgorszego przypadku; prawdziwy wąż jest giętki i zwisa niżej.
+        gx, gy = tx + ux * d2, ty + uy * d2
+        waz = C.rura_lamana([(gx, gy, z1), (gx, gy, z1 + 200.0), (gx - 170.0, gy, z1 + 235.0)], 19.0, 16.0)
+        return [Detal(c.nazwa, w, c.grupa, "pvc", "W4", "króciec odciągu Ø32 z kolanem (wąż 1¼\") – omija obejmę"),
+                Detal("waz_odciagu", waz, c.grupa, "waz", "W4",
+                      "wąż odciągu Ø32 z króćca w górę (obwiednia sztywna; wąż giętki – zwis poza modelem)")]
 
     def sonda_cz(self, c, b):
         mat = {"sonda_trzpien": "stal_nierdz", "sonda_stopka": "stal_ocynk"}.get(c.nazwa, "al_plyta")
@@ -1057,7 +1069,62 @@ class Detalizator:
             self._krancowka_z_dane = None
         return out
 
-    # ---------------------------------------------------------- skrzynka sterownika (propozycja)
+    # ---------------------------------------------------------- otoczenie i akcesoria (tylko beton, z model.zloz)
+    def posadzka_cz(self, c, b):
+        return [Detal(c.nazwa, c.bryla, c.grupa, "posadzka", "",
+                      "posadzka betonowa – płaszczyzna odniesienia Z = 0 (nierówności poza modelem; stopki z "
+                      "regulacją 25–60 mm, przyjęto 35 mm)")]
+
+    def balast_cz(self, c, b):
+        return [Detal(c.nazwa, c.bryla, c.grupa, "balast", "P2",
+                      "worek piasku 25 lb przewieszony przez poprzeczkę na zewnątrz ramy (docs/15 rozdz. 2)",
+                      {"worek piasku 25 lb (P2)": 1})]
+
+    def czujnik_dl(self, c, b):
+        MB = self.MB
+        xc, yc = (b.xmin + b.xmax) / 2, (b.ymin + b.ymax) / 2
+        if c.nazwa.endswith("_wspornik"):
+            xf = -(MB.RAIL_X - 10.0 - MB.WSP_DYST - MB.WSP_T)     # lico pionu od strony maszyny (jak wspornik_stopki)
+            w = c.bryla
+            for dy in (-6.0, 6.0):
+                w = w.cut(C.ustaw(C.walec(1.7, -1, MB.WSP_T + 2), "-X", (xf, yc + dy, MB.WSP_OTW_Z)))
+                pol = C.Polaczenie(3, MB.WSP_T + MB.WSP_DYST, "7380", "T")
+                self.Z.polaczenie(c.nazwa, c.grupa, pol, "-X", (xf, yc + dy, MB.WSP_OTW_Z), rowek="Y")
+            return [Detal(c.nazwa, w, c.grupa, "al_katownik", "S2",
+                          "wspornik czujnika długości (rysunek cad/czujnik_dlugosci.py, DXF)")]
+        if c.nazwa.endswith("_korpus"):
+            sw = C.pudlo(xc + MB.CZUJNIK_DL_R + 2, xc + MB.CZUJNIK_DL_R + 8, yc - 8, yc + 8, b.zmin, b.zmin + 10)
+            return [Detal(c.nazwa, c.bryla, c.grupa, "stal_nierdz", "S2",
+                          "korpus czujnika z tulejką brąz 6×10×10 (rysunek cad/czujnik_dlugosci.py)"),
+                    Detal("czujnik_dlugosci_mikrolacznik", sw, c.grupa, "pcb_ziel", "S5",
+                          "mikrołącznik BL pod tłoczkiem (docs/13, docs/16) – położenie przybliżone, aktuator "
+                          "trasować po zbudowaniu czujnika")]
+        mat, bom, opis = {"_tloczek": ("stal_nierdz", "S1", "tłoczek Ø6 h6 czujnika długości"),
+                          "_kapturek": ("stal_ocynk", "S1", "kapturek tłoczka – frez dotyka jego wierzchu")}.get(
+                              c.nazwa[len("czujnik_dlugosci"):], ("stal_nierdz", "S1–S5", "czujnik długości"))
+        return [Detal(c.nazwa, c.bryla, c.grupa, mat, bom, opis)]
+
+    def podkladka_odn(self, c, b):
+        return [Detal(c.nazwa, c.bryla, c.grupa, "stal_nierdz", "S6",
+                      "podkładka odniesienia: trzpień wzorcowy Ø6 czołem do góry, wierzch 8 mm nad posadzką")]
+
+    def podkladka_wsp(self, c, b):
+        MB = self.MB
+        yc = (b.ymin + b.ymax) / 2
+        xf = MB.RAIL_X - 10.0 - MB.WSP_DYST - MB.WSP_T
+        w = c.bryla
+        for dy in (-6.0, 6.0):
+            w = w.cut(C.ustaw(C.walec(1.7, -1, MB.WSP_T + 2), "+X", (xf, yc + dy, MB.WSP_OTW_Z)))
+            pol = C.Polaczenie(3, MB.WSP_T + MB.WSP_DYST, "7380", "T")
+            self.Z.polaczenie(c.nazwa, c.grupa, pol, "+X", (xf, yc + dy, MB.WSP_OTW_Z), rowek="Y")
+        return [Detal(c.nazwa, w, c.grupa, "al_katownik", "S6", "wspornik podkładki odniesienia do szyny Y")]
+
+    def wzorzec_cz(self, c, b):
+        return [Detal(c.nazwa, c.bryla, c.grupa, "stal_ocynk", "S7",
+                      "wzorzec poślizgu na posadzce (kostka stalowa, przyklejona taśmą VHB – warstwa kleju "
+                      "poza modelem)")]
+
+    # ---------------------------------------------------------- skrzynka sterownika (docs/13, BOM E14)
     def skrzynka(self):
         S = SKRZYNKA
         x0, y0 = S["x0"], S["y0"]
@@ -1068,8 +1135,11 @@ class Detalizator:
         pok = pok.cut(C.walec(11.25, Z - 6, Z + 1).translate(S["estop"] + (0,)))
         for (yg, _) in S["dlawnice"]:
             korp = korp.cut(C.ustaw(C.walec(6.25, -1, 5), "+X", (x0 - 1, yg, S["z_dlawnic"])))
-        out = [Detal("skrzynka_korpus", korp, "rama", "abs_skrzynka", "E7", f"puszka ABS {X:.0f} × {Y:.0f} × {Z:.0f}"),
-               Detal("skrzynka_pokrywa", pok, "rama", "abs_skrzynka", "E7", "pokrywa z otworem Ø22,5 na E-stop")]
+        for p in S["przyciski"]:
+            pok = pok.cut(C.walec(11.25, Z - 6, Z + 1).translate((p[0], S["estop"][1], 0)))
+        out = [Detal("skrzynka_korpus", korp, "rama", "abs_skrzynka", "E14", f"puszka ABS {X:.0f} × {Y:.0f} × {Z:.0f}"),
+               Detal("skrzynka_pokrywa", pok, "rama", "abs_skrzynka", "E14",
+                     "pokrywa z otworami Ø22,5 na E-stop, START, STOP i przełącznik PRACA/POMIAR")]
         px, py = S["zasilacz"]
         out.append(Detal("skrzynka_zasilacz_LRS-150-24", C.pudlo(px, px + 159, py, py + 97, t, t + 30), "rama", "stal_perf",
                          "E2", "Mean Well LRS-150-24 (159 × 97 × 30), 24 V 6,5 A"))
@@ -1082,21 +1152,43 @@ class Detalizator:
         lx, ly = S["listwa"]
         out.append(Detal("skrzynka_listwa_zaciskowa", C.zlacz([C.pudlo(lx + 8.5 * i, lx + 8.5 * i + 8, ly, ly + 30, t,
                                                                          t + 18) for i in range(10)]),
-                         "rama", "tw_biale", "E7", "złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik)"))
-        fx, fy = S["bezpiecznik"]
-        out.append(Detal("skrzynka_bezpiecznik", C.ustaw(C.walec(6, 0, 30), "+X", (fx, fy, t + 8)), "rama", "tw_czarne",
-                         "E7", "gniazdo bezpiecznika 5×20 (T 2 A) na przewodzie sieciowym zasilacza"))
+                         "rama", "tw_biale", "E15", "złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik)"))
+        # szyna DIN pod K1/K2, stycznik K1 z blokiem LADN11 i przekaźnik zaniku sieci K2 (docs/13)
+        kx, ky = S["k1"]
+        out.append(Detal("skrzynka_szyna_DIN", C.pudlo(kx - 5, kx + 95, ky - 5, ky + 82, t, t + 2.5), "rama",
+                         "stal_ocynk", "E15", "szyna DIN 35 mm pod K1 i K2"))
+        out.append(Detal("skrzynka_K1_stycznik", C.pudlo(kx, kx + 45, ky, ky + 77, t + 2.5, t + 88.5), "rama",
+                         "tw_czarne", "E7", "K1 stycznik Schneider LC1D09BD (cewka 24 V DC) na szynie DIN – "
+                         "gabaryt katalogowy"))
+        out.append(Detal("skrzynka_K1a_LADN11", C.pudlo(kx, kx + 45, ky, ky + 77, t + 88.5, t + 100), "rama",
+                         "tw_biale", "E17", "K1a blok pomocniczy LADN11 (53-54 NO do wejścia E-stop grblHAL)"))
+        k2x, k2y = S["k2"]
+        out.append(Detal("skrzynka_K2_przekaznik", C.pudlo(k2x, k2x + 27, k2y, k2y + 42, t + 2.5, t + 43.5), "rama",
+                         "tw_czarne", "E9", "K2 przekaźnik zaniku sieci TE KUP-11A55 w gnieździe DIN – gabaryt "
+                         "przybliżony"))
+        fx, fy = S["bezpieczniki"]
+        out.append(Detal("skrzynka_bezpieczniki_F1_F2", C.zlacz([C.pudlo(fx + 25 * i, fx + 25 * i + 20, fy, fy + 25,
+                                                                          t, t + 20) for i in range(2)]),
+                         "rama", "tw_czarne", "E15", "oprawki bezpieczników F1 T 1 A (K1) i F2 T 0,5 A (hamulec Z)"))
+        qx, qy = S["q1"]
+        out.append(Detal("skrzynka_gniazdo_Q1", C.pudlo(qx, qx + 27, qy, qy + 40, t + 5, t + 35), "rama", "tw_czarne",
+                         "E13", "Q1 gniazdo IEC C14 z wyłącznikiem głównym i bezpiecznikiem (ścianka +X)"))
+        ey = S["estop"][1]
+        for (bx, mat, bom, opis), nm in zip(S["przyciski"],
+                                            ("skrzynka_START", "skrzynka_STOP", "skrzynka_przelacznik_SA1")):
+            out.append(Detal(nm, C.walec(14, Z, Z + 10).union(C.walec(9, Z - 25, Z)).translate((bx, ey, 0)),
+                             "rama", mat, bom, opis))
         ex, ey = S["estop"]
         out.append(Detal("skrzynka_E-stop", C.walec(20, Z, Z + 18).union(C.walec(14, Z - 38, Z)).translate((ex, ey, 0)),
-                         "rama", "czerwony", "E4", "wyłącznik awaryjny grzybkowy NC, 2 styki NC (styk 1 → GPIO29, "
-                         "styk 2 → łańcuch zasilania frezarki)"))
+                         "rama", "czerwony", "E4", "wyłącznik awaryjny grzybkowy, 2 styki NC (kanał 1 → cewka K1, "
+                         "kanał 2 → wejście E-stop grblHAL przez K1a, docs/13)"))
         out.append(Detal("skrzynka_E-stop_tabliczka", C.tuleja(30, 11.5, Z, Z + 1.5).translate((ex, ey, 0)), "rama", "zolty",
                          "E4", "tabliczka E-stop"))
         dl = []
         for (yg, _) in S["dlawnice"]:
             dl.append(C.ustaw(C.dlawnica_pg7(), "-X", (x0, yg, S["z_dlawnic"])))
-        out.append(Detal("skrzynka_dlawnice", C.zlacz(dl), "rama", "tw_czarne", "E7",
-                         f"{len(S['dlawnice'])} × dławnica PG7", {"dławnica PG7 (E7)": len(S["dlawnice"])}))
+        out.append(Detal("skrzynka_dlawnice", C.zlacz(dl), "rama", "tw_czarne", "E8",
+                         f"{len(S['dlawnice'])} × dławnica PG7", {"dławnica PG7 (E8)": len(S["dlawnice"])}))
         rx, ry, rz = S["przekaznik"]
         prz = C.pudlo(rx, rx + 140, ry, ry + 75, 0, rz)
         for i in range(4):
@@ -1107,12 +1199,16 @@ class Detalizator:
 
 
 # ------------------------------------------------------------------ skrzynka i przewody (propozycja, układ ramy)
-SKRZYNKA = dict(x0=450.0, y0=-640.0, wym=(250.0, 180.0, 110.0), z_dlawnic=80.0,
+SKRZYNKA = dict(x0=450.0, y0=-640.0, wym=(300.0, 200.0, 130.0), z_dlawnic=80.0,
                 dlawnice=[(-628.0 + 21 * i, n) for i, n in enumerate(
                     ["silnik Y L", "silnik Y R", "pętla bramy (X, Z, krańcówki, sonda)", "krańcówka Y L",
                      "krańcówka Y R", "rezerwa", "rezerwa", "24 V do przekaźnika"])],
-                zasilacz=(462.0, -632.0), skr=(462.0, -525.0), listwa=(560.0, -520.0), bezpiecznik=(640.0, -620.0),
-                estop=(660.0, -500.0), przekaznik=(460.0, -430.0, 55.0))
+                zasilacz=(462.0, -632.0), skr=(635.0, -625.0), listwa=(575.0, -530.0),
+                k1=(470.0, -530.0), k2=(525.0, -530.0), bezpieczniki=(670.0, -530.0), q1=(720.0, -610.0),
+                estop=(660.0, -500.0), przekaznik=(460.0, -430.0, 55.0),
+                przyciski=[(490.0, "zielony", "E10", "SB1 przycisk START (zielony, NO) – załącza K1 (docs/13)"),
+                           (530.0, "czerwony", "E10", "SB2 przycisk STOP (czerwony, NC) – w łańcuchu cewki K1"),
+                           (570.0, "tw_czarne", "E11", "SA1 przełącznik PRACA/POMIAR (bloki E11 + E16)")])
 
 
 def trasy_przewodow(det: list, D: Detalizator, polozenia_skrajne=None):
@@ -1269,6 +1365,13 @@ STYKI_1DO1 = {
     ("silnik_*", "@_zlacze"): (0.50, "złącze silnika wpuszczone w pokrywę (model kupny)"),
     ("silnik_*_pokrywy", "silnik_*_walek"): (0.0, "wałek w pokrywie"),
     ("silnik_*_pokrywy", "silnik_*_zlacze"): (0.0, "złącze przy pokrywie"),
+    ("frez_*", "posadzka"): (3.01, "grawer: koniec frezu pracuje do 3 mm pod powierzchnią posadzki (Z −3 okna)"),
+    ("czujnik_dlugosci_korpus", "czujnik_dlugosci_wspornik"): (1.01, "korpus osadzony w półce wspornika "
+                                                                     "(zakładka obrysów 1 mm z modelu uproszczonego)"),
+    ("czujnik_dlugosci_tloczek", "czujnik_dlugosci_kapturek"): (3.51, "kapturek osadzony na tłoczku"),
+    ("kotwa_wkret*", "posadzka"): (7.51, "trzpień wkrętu do betonu w posadzce (otwór Ø6 – bryła posadzki jest "
+                                          "pełna, wiercenia nie modelujemy)"),
+    ("waz_odciagu", "krociec_odciagu"): (19.01, "wąż nasunięty na króciec Ø32"),
     ("skrzynka_E-stop_tabliczka", "skrzynka_E-stop"): (1.50, "tabliczka pod grzybkiem E-stop"),
     ("skrzynka_E-stop", "skrzynka_pokrywa"): (2.50, "korpus E-stop w otworze Ø22 pokrywy (model: pełna pokrywa)"),
     ("skrzynka_E-stop_tabliczka", "skrzynka_pokrywa"): (0.0, "tabliczka na pokrywie"),
