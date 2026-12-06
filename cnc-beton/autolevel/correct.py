@@ -4,17 +4,23 @@ Wejście: G-code z CAM, w którym Z = 0 to powierzchnia betonu, Z < 0 to głębo
 Wyjście: G-code, w którym każdy punkt ma Z_out = Z_in + h(x, y), h = z_wyzw - oz.
 
 Reguły bezpieczeństwa (każda ma test w tests/test_korekcja.py):
-1. Brak ekstrapolacji: punkt z Z_in < min_wysokosc_przejazdu poza mapą -> błąd.
-2. Przejazdy G0 w XY tylko na wysokości >= min_wysokosc_przejazdu i zawsze płasko
+1. Brak ekstrapolacji: punkt z Z_in < min_wysokosc_przejazdu poza mapą -> błąd. Ruch powyżej tej wysokości,
+   który zaczyna się, kończy albo przebiega poza mapą, idzie na Z = z_max: posadzka nie jest tam zmierzona,
+   a walidacja mapy ogranicza nachylenie tylko wewnątrz niej, więc „h_max + Z_in” nie daje tam żadnego zapasu.
+2. Przejazdy G0 w XY tylko na wysokości >= min_wysokosc_przejazdu i wewnątrz mapy zawsze płasko
    nad MAKSIMUM mapy (Z_out = h_max + Z_in), z podniesieniem przed ruchem w bok.
 3. Plik już skorygowany (znacznik ALCNC-CORRECTED) -> odmowa (brak podwójnej korekty).
    Na początku pliku G49 i przywrócenie G54 z chwili skanu – żadne offsety
    sendera/sterownika nie dodają się do korekty.
 4. Na początku pliku (po podniesieniu Z) i przed każdym M3/M4 test „sonda schowana”: G91 G38.5 Z1 – przy rozłożonej sondzie
    obwód sondy jest zamknięty (niewyzwolony), a G38.4/5 wymaga stanu wyzwolonego
-   na starcie, więc grblHAL zatrzymuje program ALARMEM 4 zanim ruszy wrzeciono.
+   na starcie, więc grblHAL zatrzymuje program ALARMEM 4 zanim ruszy wrzeciono. Po teście frez wraca o 1 mm w dół
+   (G0 Z-1 jeszcze w G91), więc kolejne testy nie podnoszą Z ponad z_max.
 5. Kody zmieniające układ współrzędnych, jednostki, tryb przyrostowy, zmianę
    narzędzia lub sondowanie w pliku zadania -> błąd (zamiast cichej interpretacji).
+6. Ruch roboczy bez posuwu F z pliku zadania -> błąd: F z testu sondy (G38.5 … F) jest w grblHAL modalne, więc bez
+   tej reguły plik bez F pojechałby posuwem testu. M3/M4 bez dodatnich obrotów S -> błąd: nadzór (nadzor/) poznaje
+   pracę frezarki po obrotach w raporcie stanu.
 """
 from __future__ import annotations
 
@@ -62,6 +68,7 @@ class Raport:
     linie_wy: int = 0
     ruchy_skrawania: int = 0
     blokady_sondy: int = 0
+    ruchy_poza_mapa: int = 0
     h_min: float = 0.0
     h_max: float = 0.0
     z_out_min: float = math.inf
@@ -83,6 +90,7 @@ class Korektor:
         self.z_in = None
         self.z_out = None
         self.f = None
+        self.s = None
         self.ostatni_f_wy = None
         self.tryb = 0
         self.wy: list[str] = []
@@ -97,11 +105,19 @@ class Korektor:
         if self.m.wewnatrz(x, y):
             return z_in + self.h(x, y)
         if z_in >= self.cfg.min_wysokosc_przejazdu:
-            return z_in + self.h_max
+            return self.poza_mapa()
         raise BladKorekcji(
             f"{ctx}: punkt ({x:.3f}, {y:.3f}) na Z={z_in:.3f} jest poza mapą "
             f"X[{self.m.xs[0]:.1f}..{self.m.xs[-1]:.1f}] Y[{self.m.ys[0]:.1f}..{self.m.ys[-1]:.1f}] "
             "– brak ekstrapolacji; rozszerz skan albo przesuń ramę")
+
+    def poza_mapa(self):
+        """Z dla ruchu nad niezmierzoną posadzką: najwyższe dozwolone położenie osi."""
+        if not self.r.ruchy_poza_mapa:
+            self.r.ostrzezenia.append(
+                f"ruchy poza mapą prowadzone na Z={fmt(self.cfg.z_max)} (z_max) – posadzka nie jest tam zmierzona")
+        self.r.ruchy_poza_mapa += 1
+        return self.cfg.z_max
 
     # ------------------------------------------------------------ wyjście
     def emit(self, s):
@@ -110,13 +126,16 @@ class Korektor:
     def ruch(self, g, x, y, z, ctx):
         if z > self.cfg.z_max + 1e-9:
             raise BladKorekcji(f"{ctx}: Z={z:.3f} ponad z_max={self.cfg.z_max} (h_max={self.h_max:.3f})")
+        if g == 1 and (self.f is None or self.f <= 0):
+            raise BladKorekcji(f"{ctx}: ruch roboczy bez posuwu F – plik z CAM musi podać F przed pierwszym G1/G2/G3 "
+                               "(inaczej obowiązywałby posuw testu sondy)")
         czesci = [f"G{g}"]
         if x is not None:
             czesci.append("X" + fmt(x))
         if y is not None:
             czesci.append("Y" + fmt(y))
         czesci.append("Z" + fmt(z))
-        if g == 1 and self.f is not None and self.f != self.ostatni_f_wy:
+        if g == 1 and self.f != self.ostatni_f_wy:
             czesci.append("F" + fmt(self.f))
             self.ostatni_f_wy = self.f
         self.emit(" ".join(czesci))
@@ -127,9 +146,8 @@ class Korektor:
     def blokada_sondy(self):
         self.emit("(ALCNC: test 'sonda schowana' - przy rozlozonej sondzie ALARM 4, wrzeciono nie ruszy)")
         self.emit(f"G91 G38.5 Z1 F{fmt(self.cfg.posuw_blokady)}")
+        self.emit("G0 Z-1")
         self.emit("G90")
-        if self.z_out is not None:
-            self.z_out += 1.0
         self.ostatni_f_wy = None
         self.r.blokady_sondy += 1
 
@@ -139,19 +157,28 @@ class Korektor:
         if z1_in is None:
             z1_in = self.z_in
         if zmiana_xy:
-            if z1_in is None or z1_in < self.cfg.min_wysokosc_przejazdu:
+            if z1_in is not None and z1_in < self.cfg.min_wysokosc_przejazdu:
                 raise BladKorekcji(f"{ctx}: przejazd G0 w XY na Z={z1_in} poniżej "
                                    f"{self.cfg.min_wysokosc_przejazdu} mm nad powierzchnią")
-            z_bezp = self.h_max + z1_in
-            if self.z_out is None or self.z_out < z_bezp - 1e-9:
-                self.ruch(0, None, None, z_bezp, ctx)
             nx = x1 if x1 is not None else self.x
             ny = y1 if y1 is not None else self.y
             if nx is None or ny is None:
                 raise BladKorekcji(f"{ctx}: pierwszy przejazd musi podać X i Y")
-            self.ruch(0, nx, ny, max(self.z_out, z_bezp), ctx)
-            if self.z_out > z_bezp + 1e-9:
-                self.ruch(0, None, None, z_bezp, ctx)
+            cel_w_mapie = self.m.wewnatrz(nx, ny)
+            # mapa jest prostokątem, więc odcinek między dwoma punktami wewnątrz niej też leży wewnątrz
+            w_mapie = cel_w_mapie and self.x is not None and self.m.wewnatrz(self.x, self.y)
+            if w_mapie and z1_in is not None:
+                z_przejazd = self.h_max + z1_in
+            elif self.x is None or z1_in is None:
+                z_przejazd = self.cfg.z_max        # start programu: położenie albo wysokość jeszcze nieznane
+            else:
+                z_przejazd = self.poza_mapa()
+            if self.z_out is None or self.z_out < z_przejazd - 1e-9:
+                self.ruch(0, None, None, z_przejazd, ctx)
+            self.ruch(0, nx, ny, max(self.z_out, z_przejazd), ctx)
+            # zjazd tylko nad zmierzoną posadzką i tylko, gdy program podał już wysokość
+            if cel_w_mapie and z1_in is not None and abs(self.z_out - (self.h_max + z1_in)) > 1e-9:
+                self.ruch(0, None, None, self.h_max + z1_in, ctx)
             self.x, self.y, self.z_in = nx, ny, z1_in
             return
         # tylko Z
@@ -269,7 +296,9 @@ class Korektor:
                 raise BladKorekcji(f"{ctx}: K – łuki poza płaszczyzną XY")
             elif lit == "F":
                 self.f = val
-            elif lit in "ST":
+            elif lit == "S":
+                self.s = val
+            elif lit == "T":
                 pass
             elif lit == "P":
                 pass
@@ -281,11 +310,16 @@ class Korektor:
             p = [v for l, v in ws if l == "P"]
             self.emit(f"G4 P{fmt(p[0] if p else 0)}")
             return
+        wrzeciono = [kod for kod in m_kody if kod in (3, 4)]
+        if wrzeciono and (self.s is None or self.s <= 0):
+            raise BladKorekcji(f"{ctx}: M{wrzeciono[0]} bez obrotów S – podaj S (np. S25000) w tej linii albo wcześniej; "
+                               "nadzór poznaje pracę frezarki po obrotach w raporcie stanu")
+        if any(l == "S" for l, _ in ws) and not wrzeciono:
+            self.emit(f"S{fmt(self.s)}")
         for kod in m_kody:
             if kod in (3, 4):
                 self.blokada_sondy()
-                s = [v for l, v in ws if l == "S"]
-                self.emit(f"M{kod}" + (f" S{fmt(s[0])}" if s else ""))
+                self.emit(f"M{kod} S{fmt(self.s)}")
                 self.emit(f"G4 P{fmt(self.cfg.rozkrecenie_s)}")
             else:
                 self.emit(f"M{kod}")

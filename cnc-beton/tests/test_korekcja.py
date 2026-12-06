@@ -28,11 +28,18 @@ ZADANIE = ["G21 G90 G17", "G0 Z5", "G0 X50 Y50", "M3 S20000", "G1 Z-0.8 F100",
 
 
 def ruchy(wy):
-    """(G, X, Y, Z) każdego ruchu wyjścia z pełną pozycją."""
+    """(G, X, Y, Z) każdego ruchu wyjścia z pełną pozycją. Test sondy (G91 … G90: +1 mm i powrót) pominięty."""
     x = y = z = None
     out = []
+    przyrostowo = False
     for l in wy:
+        if l.startswith("G91"):
+            przyrostowo = True
+        elif l.startswith("G90"):
+            przyrostowo = False
         ws = dict(slowa(l)) if slowa(l) else {}
+        if przyrostowo:
+            continue
         if "G" in ws and ws["G"] in (0, 1) and ("X" in ws or "Y" in ws or "Z" in ws):
             x, y, z = ws.get("X", x), ws.get("Y", y), ws.get("Z", z)
             out.append((int(ws["G"]), x, y, z))
@@ -83,8 +90,8 @@ def test_ciecie_poza_mapa_blad_przejazd_poza_mapa_ok(cfg):
     with pytest.raises(BladKorekcji, match="poza mapą"):
         koryguj(["G0 Z5", "G0 X390 Y10", "G1 Z-0.5 F100", "G1 X420 Y10"], m, OZ, cfg)
     wy, _ = koryguj(["G0 Z5", "G0 X-20 Y-20", "G0 Z3", "G0 X10 Y10"], m, OZ, cfg)
-    h_max = max(m.wartosci()) - OZ
-    assert all(z >= h_max + 3 - 1e-9 for g, x, y, z in ruchy(wy) if x is not None and x < 0)
+    poza = [z for g, x, y, z in ruchy(wy) if x is not None and x < 0]
+    assert poza and all(z == cfg.z_max for z in poza)
 
 
 def test_podwojna_korekta_odrzucona(cfg):
@@ -106,7 +113,7 @@ def test_blokada_sondy_przed_kazdym_m3_m4(cfg):
     assert r.blokady_sondy == 3          # start pliku + 2x wrzeciono
     for k, l in enumerate(wy):
         if re.match(r"^M[34](\s|$)", l):
-            assert wy[k - 2].startswith("G91 G38.5 Z1") and wy[k - 1] == "G90"
+            assert wy[k - 3].startswith("G91 G38.5 Z1") and wy[k - 2] == "G0 Z-1" and wy[k - 1] == "G90"
             assert wy[k + 1].startswith("G4 P")
     # F z blokady nie może zostać jako posuw skrawania: kolejny G1 musi mieć własne F
     pierwszy_g1 = next(l for l in wy if re.match(r"^G1\s", l))
@@ -161,3 +168,80 @@ def test_mapa_niekompletna(cfg):
 
 def test_obszar_skrawania():
     assert obszar_skrawania(ZADANIE) == pytest.approx((50, 350, 50, 550))
+
+
+# ------------------------------------------------------------------ przegląd 2: ruchy poza mapą, F, S, kolejność z CAM
+def _mala_mapa(f):
+    m = Mapa.siatka(240, 380, 5, 390, 470, 5, sonda_dx=60, wco_g54=[100, 50, -80])
+    for i, j, x, y in m.punkty():
+        m.z_wyzw[j][i] = OZ + f(x, y)
+    return m
+
+
+def test_przejazd_poza_mapa_na_z_max_nie_wjezdza_w_posadzke(cfg):
+    """Mapa tylko wokół napisu, posadzka wznosi się 3 % w stronę X0 (walidacja dopuszcza 5 %): końcowe „G0 X0 Y0”
+    z CAM na Z 5 szło na h_max + 5 = 6,8 mm przy posadzce na +9 mm. Teraz poza mapą frez jedzie na z_max."""
+    from autolevel import sim as S
+
+    f = lambda x, y: -0.03 * (x - 300)       # noqa: E731
+    m = _mala_mapa(f)
+    m.waliduj(cfg)
+    zad = ["G21 G90", "G0 Z5", "G0 X250 Y400", "M3 S25000", "G1 Z-0.8 F100", "G1 X370 Y460 F600", "G0 Z5", "M5",
+           "G0 X0 Y0", "M30"]
+    wy, r = koryguj(zad, m, OZ, cfg)
+    assert r.ruchy_poza_mapa == 1 and any("poza mapą" in o for o in r.ostrzezenia)
+    koniec = [(g, x, y, z) for g, x, y, z in ruchy(wy)][-2:]
+    assert koniec[0][3] == cfg.z_max and koniec[1] == (0, 0, 0, cfg.z_max)     # najpierw w górę, potem w bok
+    sm = S.SimMaszyna(S.Powierzchnia(f))
+    sm.w = [0.0, 0.0, cfg.z_max]
+    sm.wykonaj(wy)                            # Naruszenie = frez w betonie
+    assert sm.w[:2] == [0, 0] and sm.w[2] - f(0, 0) > 40.0
+
+
+def test_powrot_z_poza_mapy_zjezdza_dopiero_nad_mapa(cfg):
+    wy, _ = koryguj(["G0 Z5", "G0 X10 Y10", "G0 X-30 Y10", "G0 X20 Y20"], mapa(POCHYLONA), OZ, cfg)
+    r = ruchy(wy)
+    assert r[-3][1:] == (-30, 10, cfg.z_max) and r[-2][1:] == (20, 20, cfg.z_max)
+    assert r[-1][1:3] == (20, 20) and r[-1][3] < cfg.z_max
+
+
+def test_ruch_roboczy_bez_f_to_blad(cfg):
+    with pytest.raises(BladKorekcji, match="bez posuwu F"):
+        koryguj(["G0 Z5", "G0 X50 Y50", "M3 S25000", "G1 Z-0.8", "G1 X350 Y50"], mapa(PLASKA), OZ, cfg)
+    with pytest.raises(BladKorekcji, match="bez posuwu F"):
+        koryguj(["G0 Z5", "G0 X50 Y50", "M3 S25000", "G1 Z-0.8 F0"], mapa(PLASKA), OZ, cfg)
+
+
+def test_obroty_s_wymagane_i_modalne(cfg):
+    with pytest.raises(BladKorekcji, match="bez obrotów S"):
+        koryguj(["G0 Z5", "G0 X50 Y50", "M3", "G1 Z-0.8 F100"], mapa(PLASKA), OZ, cfg)
+    with pytest.raises(BladKorekcji, match="bez obrotów S"):
+        koryguj(["G0 Z5", "G0 X50 Y50", "M3 S0", "G1 Z-0.8 F100"], mapa(PLASKA), OZ, cfg)
+    wy, _ = koryguj(["S25000", "G0 Z5", "G0 X50 Y50", "M3", "G1 Z-0.8 F100", "S18000", "G0 Z5", "M5"],
+                    mapa(PLASKA), OZ, cfg)
+    assert "M3 S25000" in wy and "S18000" in wy
+    assert wy.index("S25000") < wy.index("M3 S25000") < wy.index("S18000")
+
+
+@pytest.mark.parametrize("poczatek", [
+    ["G21 G90", "S25000 M3", "G0 X50 Y50", "G0 Z5"],                 # wrzeciono i XY przed pierwszym Z
+    ["G21 G90", "G0 Z5", "M3 S25000", "G0 X50 Y50"],                 # wrzeciono między Z a XY
+    ["G21 G90", "G0 X50 Y50", "G0 Z5", "M3 S25000"],                 # XY przed Z
+], ids=["m3_xy_z", "z_m3_xy", "xy_z_m3"])
+def test_kolejnosc_poczatku_z_roznych_postprocesorow(poczatek, cfg):
+    m = mapa(POCHYLONA)
+    wy, r = koryguj(poczatek + ["G1 Z-0.5 F100", "G1 X60 F600", "G0 Z5", "M5", "M30"], m, OZ, cfg)
+    assert r.z_out_max <= cfg.z_max
+    rr = ruchy(wy)
+    i_xy = next(i for i, (_, x, _, _) in enumerate(rr) if x is not None)
+    assert all(z >= cfg.z_max - 1 for _, _, _, z in rr[:i_xy + 1])            # do pierwszego XY tylko wysoko
+    assert rr[i_xy][1:3] == (50, 50)
+    ciecia = [(x, y, z) for g, x, y, z in rr if g == 1 and z < POCHYLONA(x, y)]
+    assert ciecia and all(z - POCHYLONA(x, y) == pytest.approx(-0.5, abs=1e-4) for x, y, z in ciecia)
+
+
+def test_wiele_m3_nie_podnosi_z_ponad_z_max(cfg):
+    zad = ["G0 Z5", "G0 X50 Y50"] + ["M3 S25000", "M5"] * 4 + ["M3 S25000", "G1 Z-0.5 F100", "G0 Z5", "M5"]
+    wy, r = koryguj(zad, mapa(PLASKA), OZ, cfg)
+    assert r.blokady_sondy == 6 and r.z_out_max <= cfg.z_max
+    assert wy.count("G0 Z-1") == 6
