@@ -1,6 +1,6 @@
 # 16. Automatyczne zero frezu diamentowego – czujnik długości, podkładka, garb pod frezem
 
-Kod: `autolevel/dlugosc_frezu.py` (pomiar, kalibracja, sesja), `autolevel/wejscia.py` (garb pod frezem).
+Kod: `autolevel/dlugosc_frezu.py` (pomiar, kalibracja, sesja), `autolevel/grbl_maszyna.py` (ten sam pomiar przez port grblHAL), `autolevel/wejscia.py` (garb pod frezem). Pomiar na maszynie: komenda `python -m autolevel pomiar-frez` (rozdz. 5).
 Testy: `tests/test_dlugosc_frezu.py` (23), `tests/test_wejscia.py`. Kolizje: `cad/akcesoria.py` →
 `cad/out/kolizje_akcesoria.md`. Elektryka: docs/13. **Czujnik nie jest zbudowany – wszystko NIEZWERYFIKOWANE na
 sprzęcie** (T-L1, T-L2).
@@ -45,9 +45,9 @@ i kapturek jako osobne bryły.
 **Ograniczenia:**
 - frez nie może schodzić poniżej Z 15 w pasie G54 X < −10. Pliki CAM i tak tnie się tylko nad mapą (`correct.py`),
   ale ręczny jog operatora tego nie pilnuje;
-- czujnika nie ma w złożeniu 1:1 ani w teście ruchu Blendera. Pozycja odniesienia modelu 1:1 stawia wózek Y
-  na wsporniku czujnika, a test ruchu zjeżdża na Z −3 w całym oknie – oba ruchy frez ma zakazane
-  (docs/16, pas X < −10). Kolizje akcesorium sprawdzają położenia, w których maszyna naprawdę pracuje.
+- czujnik, podkładka i wzorzec są w złożeniu 1:1 i w teście ruchu (docs/19 pkt 7, M1/M5), ale zakaz
+  schodzenia frezu poniżej Z 15 w pasie X < −10 dotyczy operatora (jog), nie programów: test ruchu zjeżdża
+  na Z −3 w oknie pola, a kolizje akcesoriów sprawdzają położenia, w których maszyna naprawdę pracuje.
 
 ## 3. Czujnik długości – wymagania konstrukcyjne
 
@@ -64,7 +64,9 @@ i kapturek jako osobne bryły.
 Podkładka leży poza zasięgiem frezu, więc D liczy się przez wspólny punkt P (`kalibruj_przez_punkt`):
 1. Blok 1-2-3 (P1) położyć na posadzce w polu. Sonda rozłożona.
 2. Sonda dotyka podkładki: `zp_pod`. Sonda dotyka wierzchu bloku: `z_sonda_p`.
-3. Sonda schowana, trzpień wzorcowy (S6) w tulei, przełącznik na POMIAR. `zmierz_frez` na trzpieniu daje `z_cz_wzorca`.
+3. Sonda schowana, trzpień wzorcowy (S6) w tulei, przełącznik na POMIAR. Pomiar trzpienia na czujniku daje
+   `z_cz_wzorca` (ten sam program pomiaru co w rozdz. 5; przy pierwszej kalibracji D wartość odczytuje się
+   z przebiegu pomiaru i zapisuje do pliku kalibracji – osobnej komendy kalibracji D nie ma).
 4. Trzpień nad blokiem, szczelinomierz 0,10 mm. Zjazd krokiem 0,01 mm, aż szczelinomierz zacznie stawiać opór
    (próba bibułki): `z_trz_p`.
 5. Drugi komplet: sonda rozłożona ponownie, trzpień wyjęty i włożony, blok w innym miejscu. Oba D mają się
@@ -78,7 +80,14 @@ Podkładka leży poza zasięgiem frezu, więc D liczy się przez wspólny punkt 
 
 1. STOP (K1 odpada – frezarka bez napięcia), wymiana frezu, wysięg suwmiarką.
 2. START, przełącznik **POMIAR**: przekaźnik frezarki rozłączony sprzętowo, wejście sondy na NC czujnika.
-3. `zmierz_frez`:
+3. Pomiar komendą (zapisuje wynik do sesji; `--x/--y/--z-cz-nom` podać, gdy G53 tłoczka po bazowaniu
+   różni się od domyślnego stanowiska – T-L1):
+
+   ```bash
+   python -m autolevel pomiar-frez --port /dev/ttyACM0 --sesja sesja.json --narzedzie "frez fi6"
+   ```
+
+   Sam pomiar (`zmierz_frez` przez adapter grblHAL):
    - przed każdym ruchem sprawdza wejścia: POMIAR, wrzeciono stoi, stan styków;
    - dojazd G38.3 nad czujnik (za długi frez zatrzyma się na tłoczku, nie na korpusie);
    - dotyk szybki, potem **dwa dotknięcia wolne**; rozrzut ≤ 0,010 mm;
@@ -94,8 +103,8 @@ Podkładka leży poza zasięgiem frezu, więc D liczy się przez wspólny punkt 
 | BRAK_SYGNALU | brak przełączenia w zakresie (za krótki frez, brak frezu) |
 | POZA_ZAKRESEM | przełączenie poza oknem wysięgu (za długi frez) |
 
-5. Przełącznik na **PRACA**, sonda zostaje schowana; `Sesja.nowy_frez` zapisuje wynik i od tej chwili
-   `Sesja.oz` znów działa.
+5. Przełącznik na **PRACA**, sonda zostaje schowana; komenda zapisała wynik do sesji (`Sesja.nowy_frez`)
+   i od tej chwili `Sesja.oz` znów działa. Tę sesję podaje się potem jako `--kalibracja` w `nadzor uruchom`.
 
 ## 6. Garb pod frezem, którego boczna sonda nie widzi
 

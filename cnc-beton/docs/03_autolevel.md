@@ -24,9 +24,11 @@ Mapę zapisaną w ioSender (`.map`) można zaimportować (`wczytaj-iosender`) �
 - XY punktów mapy = miejsca na betonie (współrzędne końca frezu, G54). Program sondy podjeżdża
   narzędziem do (x − dx, y − dy), żeby stopka sondy stanęła w (x, y).
 - `z_wyzw` = Z narzędzia (G54) w chwili wyzwolenia sondy (wolny, drugi dotyk). Mapa nie zależy od frezu.
-- Kalibracja frezu (po każdej wymianie): frez dotyka betonu przez szczelinomierz w 1–3 punktach wewnątrz
-  mapy → `oz = z_mapy(P) − (z_frezu − f)`. Powtarzalność rozkładania sondy nie wpływa na głębokość
-  (test `test_powtarzalnosc_rozkladania_sondy_nie_wplywa_na_glebokosc`).
+- Kalibracja frezu (po każdej wymianie) – **wariant ręczny (zapasowy)**: frez dotyka betonu przez
+  szczelinomierz w 1–3 punktach wewnątrz mapy → `oz = z_mapy(P) − (z_frezu − f)`. Powtarzalność
+  rozkładania sondy nie wpływa na głębokość (test `test_powtarzalnosc_rozkladania_sondy_nie_wplywa_na_glebokosc`).
+  **Metoda docelowa to czujnik długości i plik sesji (docs/16)** – `nadzor uruchom` przyjmuje jako
+  `--kalibracja` zarówno plik tego wariantu ręcznego, jak i sesję czujnika.
 - Plik z CAM: Z = 0 na powierzchni betonu, Z < 0 głębokość, mm, G90, G17, układ G54, bez M6.
 
 ## Przebieg pracy
@@ -51,6 +53,20 @@ python -m autolevel weryfikacja-sprawdz mapa.json wlog.txt -o wer.json
 python -m autolevel koryguj logo.nc --mapa mapa.json --kalibracja kal.json --weryfikacja wer.json -o logo_al.nc
 ```
 
+### Ścieżka docelowa na maszynie
+
+Powyższy przebieg przygotowuje mapę i weryfikację. Gotowego pliku po `koryguj` **nie wysyła się
+ioSenderem do pracy pod nadzorem**: docelowo zadanie uruchamia nadzór (docs/10), który sam dzieli plik
+z CAM na sekcje, koryguje każdą z osobna (z `G10` ze skanu) i mierzy wzorzec poślizgu między sekcjami:
+
+```bash
+python -m autolevel pomiar-frez --port /dev/ttyACM0 --sesja sesja.json   # długość frezu z czujnika (docs/16)
+python -m nadzor uruchom --port /dev/ttyACM0 --czujnik /dev/ttyACM1 --plik logo.nc \
+    --mapa mapa.json --kalibracja sesja.json --weryfikacja wer.json
+```
+
+`koryguj` zostaje do pracy na sucho, podglądu wyniku i symulacji. ioSender dalej służy do ruchu ręcznego,
+bazowania i `$#` przy skanie – nie do wysyłania skorygowanego zadania.
 ## Reguły bezpieczeństwa w kodzie (każda ma test)
 
 | reguła | gdzie | test |

@@ -135,7 +135,7 @@ w którym powstał ten PR, nie ma dostępu do serwera LFS GitHuba. Po włączeni
 
 ```bash
 cd cnc-beton
-pip install -r requirements.txt      # numpy, matplotlib, ezdxf, pytest
+pip install -r requirements.txt      # numpy, matplotlib, ezdxf, pytest, pyserial (port maszyny i czujnika)
 make wszystko                        # obliczenia, weryfikacja, BOM, symulacja, nadzór, testy
 pip install cadquery && make cad     # model 3D, STEP, DXF, rysunki, kolizje
 make blender BPY=python3.11          # Blender jako moduł (pip install bpy): kolizje w całym ruchu
