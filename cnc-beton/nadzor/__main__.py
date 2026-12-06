@@ -2,8 +2,10 @@
 
 python -m nadzor raport            -> docs/11_nadzor_symulacja.md (scenariusze na wirtualnym grblHAL)
 python -m nadzor prompt S3         -> tekst dla modelu językowego z dziennika scenariusza (tylko propozycje)
-python -m nadzor uruchom --port /dev/ttyACM0 --plik zadanie.nc [--bez-czujnika]
-                                   -> praca na prawdziwym sterowniku (pyserial). NIE uruchamiane w tym repo:
+python -m nadzor uruchom --port /dev/ttyACM0 --plik zadanie.nc --mapa mapa.json --kalibracja kal.json
+                       --weryfikacja wer.json [--bez-czujnika]
+                                   -> plik z CAM, korekta każdej sekcji (z G10), wzorzec na posadzce.
+                                      Operator rozkłada i chowa sondę na polecenie. NIE uruchamiane w tym repo:
                                       najpierw kroki z docs/10 rozdz. 6 (E-stop, lampka zamiast frezarki).
 """
 from __future__ import annotations
@@ -122,8 +124,14 @@ def main(argv=None):
     pp.add_argument("scenariusz")
     pu = sub.add_parser("uruchom")
     pu.add_argument("--port", required=True)
-    pu.add_argument("--plik", required=True)
-    pu.add_argument("--bez-czujnika", action="store_true")
+    pu.add_argument("--plik", required=True, help="G-code z CAM, przed korektą autolevel")
+    pu.add_argument("--mapa", help="mapa ze skanu; bez niej uruchom nie startuje")
+    pu.add_argument("--kalibracja", help="plik oz albo sesja z pomiarem czujnika długości")
+    pu.add_argument("--weryfikacja")
+    pu.add_argument("--bez-weryfikacji", action="store_true")
+    pu.add_argument("--kontury", type=int, default=2)
+    pu.add_argument("--bez-czujnika", action="store_true",
+                    help="bez reguł siły; sekcje, alarm i wzorzec działają")
     a = ap.parse_args(argv)
     if a.cmd == "raport":
         raport()
@@ -131,17 +139,80 @@ def main(argv=None):
         r = uruchom(a.scenariusz)
         print(prompt_dla_ai(r["pods"], r["propozycje"], KONTEKST, maszyna=MASZYNA))
     else:
-        if not a.bez_czujnika:
-            print("Czujnik mocy: podłącz własny odczyt (obiekt z metodą odczyt(t) -> (t, W)) w kodzie – "
-                  "albo --bez-czujnika (działają reguły alarm/błąd/sonda). Do betonu czujnik ≥ 10 Hz (docs/10).",
-                  file=sys.stderr)
-            return 2
-        n = Nadzorca(TransportSzeregowy(a.port), None, ustawienia())
-        w = n.wykonaj(Path(a.plik).read_text().splitlines())
-        print(w.koniec)
-        for e in w.zdarzenia:
-            print(f"{e['t']:.1f} s {e['typ']}: {e['opis']}")
+        return uruchom_na_porcie(a)
     return 0
+
+
+def uruchom_na_porcie(a, nadzorca=None, pytaj=None):
+    """Korekta sekcjami i wzorzec. `nadzorca` zamiast portu – test na wirtualnym grblHAL.
+
+    Zwraca kod wyjścia. Przy przekazanym nadzorcy dopisuje przebieg do `a` nie da się; funkcja zwraca
+    (kod, wynik) gdy nadzorca nie jest None, inaczej sam kod."""
+    from autolevel.config import Konfiguracja
+    from autolevel.correct import koryguj
+    from autolevel.heightmap import Mapa
+    from autolevel import toolcal, verify
+
+    from .scenariusze import WzorzecPosadzki, sonda_reczna, sonda_wirtualna
+    from .sekcje import wykonaj_sekcjami
+
+    if not a.bez_czujnika:
+        print("Czujnik mocy nie jest podłączony: reguły siły nie działają. Podaj --bez-czujnika, "
+              "jeśli świadomie zostawiasz tylko alarm, sondę i wzorzec. Do betonu czujnik ≥ 10 Hz (docs/10).",
+              file=sys.stderr)
+        return 2 if nadzorca is None else (2, None)
+    if not a.mapa or not a.kalibracja:
+        print("Podaj --mapa i --kalibracja. --plik to G-code z CAM; korektę sekcji robi nadzór.", file=sys.stderr)
+        return 2 if nadzorca is None else (2, None)
+    cfg = Konfiguracja()
+    mapa = Mapa.wczytaj(a.mapa)
+    mapa.waliduj(cfg)
+    kal = toolcal.wczytaj(a.kalibracja, mapa) if _kalibracja_oz(a.kalibracja) else _oz_z_sesji(a.kalibracja, mapa)
+    if a.bez_weryfikacji:
+        pass
+    elif not a.weryfikacja:
+        print("Podaj --weryfikacja (świeższy wynik niż mapa, limit wieku w konfiguracji) albo --bez-weryfikacji.",
+              file=sys.stderr)
+        return 2 if nadzorca is None else (2, None)
+    else:
+        verify.wymagaj(a.weryfikacja, mapa, cfg)
+    n = nadzorca if nadzorca is not None else Nadzorca(TransportSzeregowy(a.port), None, ustawienia())
+    wz = getattr(getattr(n, "tr", None), "wzorzec", None) or WzorzecPosadzki()
+    if pytaj is None:
+        pytaj = input
+    # Wirtualny grbl składa sondę sam. Na kablu robi to operator i nadzór sprawdza Pn w raporcie.
+    sonda = sonda_wirtualna(n.tr) if hasattr(n.tr, "sonda_rozlozona") else sonda_reczna(pytaj, *wz_sonda(n))
+
+    def przygotuj(sek, mapa=mapa, oz=kal["oz"], cfg=cfg):
+        return koryguj(sek, mapa, oz, cfg)[0]
+
+    linie = Path(a.plik).read_text(encoding="utf-8").splitlines()
+    wyn = wykonaj_sekcjami(n, wz, linie, a.kontury, sonda=sonda, przygotuj=przygotuj, wco=mapa.wco_g54)
+    print(wyn["koniec"], f"sekcje {wyn['wykonane']}/{wyn['sekcji']}")
+    for e in wyn["zdarzenia"]:
+        print(f"{e['t']:.1f} s {e['typ']}: {e['opis']}")
+    return (0 if wyn["koniec"] == "zakonczone" else 3) if nadzorca is None else (
+        0 if wyn["koniec"] == "zakonczone" else 3, wyn)
+
+
+def _kalibracja_oz(sciezka):
+    import json
+    return json.loads(Path(sciezka).read_text(encoding="utf-8")).get("format") != "alcnc-sesja/1"
+
+
+def _oz_z_sesji(sciezka, mapa):
+    from autolevel.dlugosc_frezu import Sesja
+    ses = Sesja.wczytaj(sciezka)
+    return {"oz": ses.oz(mapa.skrot())}
+
+
+def wz_sonda(n):
+    """(dx, dy, dz) stopki. Z wirtualnej maszyny albo z geometrii betonu."""
+    tr = getattr(n, "tr", None)
+    if tr is not None and getattr(tr, "sonda", None):
+        return tr.sonda
+    import geometria as GE
+    return (GE.P.SONDA_DX, 0.0, GE.P.SONDA_DZ_NOM)
 
 
 if __name__ == "__main__":

@@ -82,8 +82,9 @@ class WirtualnyGrblBeton(WirtualnyGrbl):
     cała rama przesuwa się po posadzce (MPos i krańcówki bez zmian, posadzka i wzorzec względem maszyny tak).
 
     Wejście sondy jak w docs/04: schowana (`sonda_rozlozona = False`) -> aktywne; rozłożona -> aktywne tylko,
-    gdy stopka dotyka wzorca albo posadzki (Z 0). Usterka `sonda_od_linii: n` znaczy tu: od linii n obwód sondy
-    jest zamknięty (sonda opadła do położenia rozłożonego albo przewód zwarty do GND) – wejście nieaktywne."""
+    gdy stopka dotyka wzorca albo posadzki. Wzorzec i posadzka są w układzie roboczym (G54): po `G10 L2 P1`
+    Z 0 zostaje na posadzce, a nie w Z maszynowym 0. Usterka `sonda_od_linii: n` znaczy tu: od linii n obwód
+    sondy jest zamknięty (sonda opadła albo przewód zwarty do GND) – wejście nieaktywne."""
 
     def __init__(self, *a, wzorzec=None, sonda=None, **kw):
         self.wzorzec = wzorzec or WzorzecPosadzki()
@@ -100,7 +101,8 @@ class WirtualnyGrblBeton(WirtualnyGrbl):
             return False
         if not self.sonda_rozlozona:
             return True
-        x, y, z = self.rzeczywista()
+        mx, my, mz = self.rzeczywista()
+        x, y, z = mx - self.wco[0], my - self.wco[1], mz - self.wco[2]
         dx, dy, dz = self.sonda
         pod_stopka = max(0.0, self.wzorzec.wysokosc(x + dx + self.rama[0], y + dy + self.rama[1]))
         return z + dz <= pod_stopka + 1e-9

@@ -164,18 +164,23 @@ def _wynik(n, koniec, sekcji, wykonane, przes):
 
 
 def wykonaj_sekcjami(n, wzorzec, program, konturow_na_sekcje=2, tol=TOL_RAMY, sesja=None, sonda=None,
-                     przygotuj=None):
+                     przygotuj=None, wco=None):
     """n: Nadzorca (sterownik), wzorzec: WzorzecPosadzki, program: G-code z CAM.
 
     sonda: `SondaBoczna` – wzorzec mierzy stopka sondy rozkładana na czas pomiaru (maszyna do betonu, docs/04);
     None – sonduje koniec frezu (maszyna z krążkiem). przygotuj: funkcja sekcja -> linie do wysłania (korekta
-    autolevel); wyjątek z niej przerywa wszystko przed pierwszym ruchem maszyny.
+    autolevel, łącznie z `G10`); wyjątek z niej przerywa wszystko przed pierwszym ruchem maszyny.
+    wco: (X, Y, Z) offsetu G54 ze skanu. Wysyłane raz, przed pierwszym pomiarem wzorca, i zostaje w pliku
+    sekcji. Oba pomiary wzorca są wtedy w tym samym układzie.
     Zwraca słownik z przebiegiem; nie wznawia po STOP. `koniec`: zakonczone | poslizg | brak_wzorca | sonda |
     wynik nadzoru sekcji (alarm, wstrzymane, blad…)."""
     sekcje = podziel_na_sekcje(program, konturow_na_sekcje)
     if przygotuj is not None:
         sekcje = [list(przygotuj(s)) for s in sekcje]
     przes = []
+    if wco is not None:
+        x, y, z = wco
+        n.wyslij([f"G10 L2 P1 X{x:.4f} Y{y:.4f} Z{z:.4f}", "G54"])
 
     def pomiar(kiedy):
         try:
