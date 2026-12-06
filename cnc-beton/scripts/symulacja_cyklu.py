@@ -38,7 +38,7 @@ from autolevel.przebieg import GLEBOKOSC, graweruj, rozloz, skanuj, sonduj_punkt
 from autolevel.wejscia import program_wejsc, sprawdz_wejscia  # noqa: E402
 from nadzor.analiza import podsumowanie, prompt_dla_ai, propozycje  # noqa: E402
 from nadzor.nadzorca import Nadzorca  # noqa: E402
-from nadzor.scenariusze import POSUW, WirtualnyGrblBeton, program_rowki, ustawienia  # noqa: E402
+from nadzor.scenariusze import POSUW, WirtualnyGrblBeton, program_rowki, sonda_wirtualna, ustawienia  # noqa: E402
 from nadzor.sekcje import wykonaj_sekcjami  # noqa: E402
 from nadzor.wirtualny import CzujnikMocy, Material  # noqa: E402
 import geometria as G  # noqa: E402
@@ -217,7 +217,7 @@ def przebieg(klasa_maszyny=S.SimMaszyna, klasa_czujnika=SimCzujnik, zapis=None):
         n = Nadzorca(mg, CzujnikMocy(mg, p_jalowy=ust.p_jalowy, sprawnosc=ust.sprawnosc, szum=ust.szum), ust)
         if us:
             ses.nowa_mapa(m.skrot(), zp_pod)      # ta sama sesja: mapa ważna przed zadaniem
-        r = wykonaj_sekcjami(n, mg.wzorzec, program_rowki(n=6), 2, sesja=ses)
+        r = wykonaj_sekcjami(n, mg.wzorzec, program_rowki(n=6), 2, sesja=ses, sonda=sonda_wirtualna(mg))
         pods = podsumowanie(n.w, ust, POSUW)
         prz = ", ".join(f"({d[0]:+.3f};{d[1]:+.3f})" for d in r["przesuniecia"])
         log(f"- {nazwa}: koniec = {r['koniec']}, sekcje {r['wykonane']}/{r['sekcji']}, przesunięcie wzorca "

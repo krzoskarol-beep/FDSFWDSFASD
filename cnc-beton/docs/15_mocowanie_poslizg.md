@@ -94,9 +94,19 @@ do dziennika zadania.
 ## 5. Kontrola między sekcjami zadania (oprogramowanie, działa bez AI)
 
 `nadzor/sekcje.py` (test `tests/test_sekcje.py`):
-1. Program dzieli się na sekcje po 2 pełne kontury. Każda sekcja zaczyna się od M3, a kończy M5 i Z w górze.
+1. Plik **z CAM** (przed korektą autolevel) dzieli się na sekcje po 2 pełne kontury. Każda sekcja włącza
+   wrzeciono z obrotami z CAM, a kończy M5 i Z w górze; kolejność `M3` / `G0 Z` / `G0 X Y` na początku pliku
+   i liczba bloków `M3…M5` nie mają znaczenia. Koniec pliku (odjazd, `M30`) trafia tylko do ostatniej sekcji.
+   Plik już skorygowany, z `G91`, sondowaniem, `M0`/`M6` albo cięciem przy wyłączonym wrzecionie jest
+   odrzucany z podaniem przyczyny.
+   Korekta autolevel wykonuje się **dla każdej sekcji osobno** (`przygotuj` w `wykonaj_sekcjami`), zanim ruszy
+   pierwsza – błąd korekty którejkolwiek sekcji zatrzymuje wszystko przed pierwszym ruchem. Każda sekcja ma
+   więc własny test „sonda schowana” (`G38.5`) i własne przejazdy na `z_max`.
 2. Przed pierwszą sekcją sonda mierzy wzorzec S7 (wierzch i dwa skosy 45°). Skos przelicza przesunięcie
-   XY na różnicę Z, więc sonda Z mierzy też X i Y.
+   XY na różnicę Z, więc sonda Z mierzy też X i Y. Mierzy **stopka sondy bocznej**: oś Z jedzie w górę,
+   operator rozkłada sondę (`SondaBoczna.rozloz`), nad punkty wzorca jedzie stopka (frez 60 mm obok), po
+   pomiarze operator chowa sondę. Nadzór sprawdza wejście sondy w raporcie: po rozłożeniu brak `Pn:P`, po
+   schowaniu `Pn:P`. Niezgodność = STOP (koniec „sonda”), bo frezarka nie może ruszyć z rozłożoną sondą.
 3. Po każdej sekcji pomiar wzorca się powtarza. Przesunięcie > **0,05 mm** w X lub Y oznacza STOP:
    - kolejne sekcje nie są wysyłane;
    - mapa autolevel jest unieważniona (`Sesja.nowa_rama`);

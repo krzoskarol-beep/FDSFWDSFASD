@@ -44,6 +44,10 @@ class TransportSzeregowy:
     def krok(self, dt):
         time.sleep(dt)
 
+    def czas(self):
+        """Zegar nadzoru: czas rzeczywisty, nie liczba obiegów pętli (obieg trwa dłużej niż dt)."""
+        return time.monotonic()
+
 
 def _l(x, n=1):
     return f"{x:.{n}f}".replace(".", ",").replace("-", "−")
@@ -68,7 +72,8 @@ def raport():
         ev = r["wynik"].zdarzenia
         reakcja = "; ".join(f"{_l(e['t'])} s {e['typ']}" for e in ev[:3]) + (" …" if len(ev) > 3 else "") or "—"
         if r["id"] in KONTROLA:
-            k = "; ".join(f"krańcówka {o} {_l(d, 3)}" if o != "Z" else f"krążek Z {_l(d, 3)}" for o, d, _ in r["kontrola"])
+            k = "; ".join(f"krańcówka {o} {_l(d, 3)}" if o != "Z" else f"wierzch wzorca Z {_l(d, 3)}"
+                          for o, d, _ in r["kontrola"])
             rx, ry = r["rama"]
             reakcja = f"{k}; wzorzec X {_l(rx + 0.0, 3)}, Y {_l(ry + 0.0, 3)} mm → {ev[-1]['typ'] if ev else 'OK'}"
         u = _l(p["u_mediana_J_mm3"], 2) if p["u_mediana_J_mm3"] is not None else "—"
@@ -94,8 +99,9 @@ def raport():
               if s4["sila_maks_N"] > W.poslizg()["F_slizg"] else ""),
           "- **Frez wysunięty (S6):** wykryty po 2 s braku mocy. W betonie sygnał jest silny (oczekiwane ≥ 100 W przy "
           "u ≥ 2), więc reguła działa także dla lekkich przejść – inaczej niż napisy V-bitem w drewnie.",
-          "- **Alarm, sonda (S7, S8):** zatrzymanie natychmiast. Pn:P w trakcie pracy oznacza, że sonda autolevel "
-          "(stopka 15 mm poniżej frezu) jest opuszczona albo przewód zwiera – dalsza praca wbiłaby ją w posadzkę.",
+          "- **Alarm, sonda (S7, S8):** zatrzymanie natychmiast. Schowana sonda autolevel rozwiera obwód (S_dep), "
+          "więc przez całe zadanie raport ma pokazywać Pn:P (docs/04). Brak P przy pracującej frezarce oznacza, że "
+          "sonda (stopka 15 mm poniżej frezu) jest rozłożona albo przewód zwiera – dalsza praca wbiłaby ją w posadzkę.",
           "- **Awaria czujnika (S9):** adaptacja wyłączona, posuw zostaje na ostatnim bezpiecznym poziomie.",
           "- **Zgubione kroki (S10) i poślizg ramy (S11):** w trakcie pracy niewidoczne. Po zadaniu: krańcówki widzą "
           "tylko zgubione kroki (jadą razem z ramą); **poślizg ramy widzi wyłącznie wzorzec przyklejony do posadzki** "

@@ -133,8 +133,11 @@ G54 z chwili skanu.
 3. Skan: podnieś Z → rozłóż sondę → program sondy → `wczytaj-log` → **dotyk podkładki odniesienia (zp_pod)**
    → punkty wejścia frezu (`wejscia`, docs/16 rozdz. 6) → schowaj sondę.
 4. Przełącznik POMIAR → pomiar frezu (`zmierz_frez`) → przełącznik PRACA.
-5. `koryguj`, plik w ioSender **bez** mapy wysokości; półmaska P100; strefa 2 m.
-6. Praca **sekcjami** z kontrolą wzorca na posadzce (`nadzor.sekcje`, docs/15 rozdz. 5). STOP po poślizgu:
+5. Półmaska P100; strefa 2 m. Plik z CAM **bez** mapy wysokości w ioSender. Weryfikacja mapy nie starsza niż
+   60 min (`max_wiek_weryfikacji_min`) – po przerwie powtórzyć `weryfikacja-program` / `weryfikacja-sprawdz`.
+6. Praca **sekcjami** z kontrolą wzorca na posadzce (`nadzor.sekcje`, docs/15 rozdz. 5): plik z CAM jest
+   dzielony na sekcje, każda sekcja korygowana (`koryguj`) osobno. Wzorzec mierzy stopka sondy: rozłóż sondę
+   na polecenie programu, po pomiarze schowaj – w raporcie musi wrócić `Pn:P`. STOP po poślizgu:
    balast i stopki, `$H`, nowe G54, skan, podkładka; frezu nie mierzy się ponownie.
 7. Wymiana frezu: STOP → wymiana → START → POMIAR → `zmierz_frez` → PRACA. Mapa zostaje.
 8. Po zadaniu: pomiar głębokości w 4 punktach, sprzątanie odkurzaczem M (docs/17).

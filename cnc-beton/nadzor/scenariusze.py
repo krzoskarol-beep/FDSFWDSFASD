@@ -5,12 +5,17 @@ Różnice względem drewna:
 - F_dop = min(siła z pełnego łańcucha ugięć, ½ siły poślizgu ramy) – calc/weryfikacja.py,
 - **poślizg ramy po posadzce** – krańcówki go nie widzą (jadą razem z ramą), sondowanie Z na płaskiej
   posadzce też nie. Wykrywa go wzorzec ze skosami 45° przyklejony do posadzki (`WzorzecPosadzki`):
-  na skosie przesunięcie w X/Y zmienia wysokość dotyku sondy o tyle samo.
+  na skosie przesunięcie w X/Y zmienia wysokość dotyku sondy o tyle samo,
+- **sonda boczna zamiast krążka** (docs/04): stopka SONDA_DX obok frezu i |SONDA_DZ_NOM| poniżej jego końca,
+  rozkładana i chowana ręcznie. Wejście sondy: schowana -> Pn:P, rozłożona i wolna -> brak P, stopka dociśnięta
+  -> Pn:P. Dlatego w trakcie pracy P ma być widoczne (`Ustawienia.sonda_schowana_pn`), a wzorzec mierzy się
+  stopką, nie frezem (`SondaBoczna`, `pomiar_wzorca`).
 """
 from __future__ import annotations
 
 import math
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from typing import Callable
 
 from .analiza import podsumowanie, propozycje
 from .nadzorca import Nadzorca, Ustawienia, kontrola_zgubionych_krokow
@@ -35,6 +40,7 @@ def ustawienia(**kw):
     f_dop = min(f_lancuch, f_slizg / 2)
     kw.setdefault("f_dop", f_dop)
     kw.setdefault("f_stop", min(2 * f_dop, 0.8 * f_slizg))
+    kw.setdefault("sonda_schowana_pn", True)
     return Ustawienia(d_narz=D_NARZ, obroty=OBROTY, k_szczyt=1.0, k_r=1.0, u_min=2.0, **kw)
 
 
@@ -62,25 +68,44 @@ class WzorzecPosadzki:
         return [("wierzch", self.x, self.y), ("skos X", self.x + s, self.y), ("skos Y", self.x, self.y + s)]
 
 
-class WirtualnyGrblBeton(WirtualnyGrbl):
-    """Wirtualny grblHAL + wzorzec na posadzce + usterka `poslizg_ramy: (n, dx, dy)` – po linii n cała
-    rama przesuwa się po posadzce (MPos i krańcówki bez zmian, posadzka i wzorzec względem maszyny tak)."""
+def _sonda_z_parametrow():
+    """(dx, dy, dz) stopki sondy względem końca frezu – z parametry.py wersji do betonu."""
+    import sys
+    from pathlib import Path
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    import geometria as GE
+    return (GE.P.SONDA_DX, 0.0, GE.P.SONDA_DZ_NOM)
 
-    def __init__(self, *a, wzorzec=None, **kw):
+
+class WirtualnyGrblBeton(WirtualnyGrbl):
+    """Wirtualny grblHAL + wzorzec na posadzce + sonda boczna + usterka `poslizg_ramy: (n, dx, dy)` – po linii n
+    cała rama przesuwa się po posadzce (MPos i krańcówki bez zmian, posadzka i wzorzec względem maszyny tak).
+
+    Wejście sondy jak w docs/04: schowana (`sonda_rozlozona = False`) -> aktywne; rozłożona -> aktywne tylko,
+    gdy stopka dotyka wzorca albo posadzki (Z 0). Usterka `sonda_od_linii: n` znaczy tu: od linii n obwód sondy
+    jest zamknięty (sonda opadła do położenia rozłożonego albo przewód zwarty do GND) – wejście nieaktywne."""
+
+    def __init__(self, *a, wzorzec=None, sonda=None, **kw):
         self.wzorzec = wzorzec or WzorzecPosadzki()
+        self.sonda = tuple(sonda or _sonda_z_parametrow())
         super().__init__(*a, **kw)
 
     def reset_twardy(self):
         self.rama = [0.0, 0.0]          # przesunięcie ramy względem posadzki
+        self.sonda_rozlozona = False
         return super().reset_twardy()
 
-    def pn(self):
-        s = super().pn()
-        if "P" not in s:
-            x, y, z = self.rzeczywista()
-            if z <= self.wzorzec.wysokosc(x + self.rama[0], y + self.rama[1]) + 1e-9:
-                s += "P"
-        return s
+    def sonda_aktywna(self):
+        if self.wykonane >= self.u.get("sonda_od_linii", 10**9):
+            return False
+        if not self.sonda_rozlozona:
+            return True
+        x, y, z = self.rzeczywista()
+        dx, dy, dz = self.sonda
+        pod_stopka = max(0.0, self.wzorzec.wysokosc(x + dx + self.rama[0], y + dy + self.rama[1]))
+        return z + dz <= pod_stopka + 1e-9
 
     def _usterki_po_linii(self):
         super()._usterki_po_linii()
@@ -89,15 +114,60 @@ class WirtualnyGrblBeton(WirtualnyGrbl):
             self.rama = [self.rama[0] + pr[1], self.rama[1] + pr[2]]
 
 
-def pomiar_wzorca(n: Nadzorca, wz: WzorzecPosadzki, z_start=12.0, zakres=10.0, posuw=60.0):
-    """Trzy sondowania G38.2 na wzorcu. Zwraca {nazwa: Z dotknięcia} (None – brak dotknięcia)."""
+class BladSondy(RuntimeError):
+    """Sonda boczna nie jest w położeniu, którego wymaga następny krok (wejście sondy mówi co innego)."""
+
+
+@dataclass
+class SondaBoczna:
+    """Sonda wychylna obok frezu. `rozloz` i `schowaj` wykonuje operator (albo siłownik) i wracają, gdy ramię stoi;
+    nadzór sam nie zakłada, że się udało – sprawdza wejście sondy w raporcie (schowana = Pn:P, rozłożona = brak P)."""
+    rozloz: Callable[[], None]
+    schowaj: Callable[[], None]
+    dx: float
+    dy: float
+    dz: float                       # stopka względem końca frezu (ujemne = poniżej)
+
+
+def sonda_wirtualna(m: WirtualnyGrblBeton) -> SondaBoczna:
+    def ustaw(stan):
+        m.sonda_rozlozona = stan
+    return SondaBoczna(lambda: ustaw(True), lambda: ustaw(False), *m.sonda)
+
+
+def sonda_reczna(pytaj: Callable[[str], object], dx: float, dy: float, dz: float) -> SondaBoczna:
+    """Operator rozkłada i chowa sondę; `pytaj(tekst)` czeka na potwierdzenie (np. `input`)."""
+    return SondaBoczna(lambda: pytaj("ROZŁÓŻ sondę do oporu i potwierdź [Enter]: "),
+                       lambda: pytaj("SCHOWAJ sondę do oporu i potwierdź [Enter]: "), dx, dy, dz)
+
+
+def pomiar_wzorca(n: Nadzorca, wz: WzorzecPosadzki, z_start=12.0, zakres=10.0, posuw=60.0, sonda: SondaBoczna = None):
+    """Trzy sondowania G38.2 na wzorcu. Zwraca {nazwa: Z dotknięcia} (None – brak dotknięcia).
+
+    z_start to wysokość elementu sondującego nad posadzką. Bez `sonda` sonduje koniec frezu (maszyna z krążkiem).
+    Z `sonda` nad punkty jedzie stopka: frez stoi o (dx, dy) obok i |dz| wyżej, przed rozłożeniem oś Z idzie w górę
+    (ramię sięga |dz| poniżej frezu), a po pomiarze sonda musi wrócić do położenia schowanego. Wejście sondy
+    niezgodne z położeniem ramienia -> BladSondy (nic więcej nie jest wysyłane)."""
+    dx, dy, dz = (sonda.dx, sonda.dy, sonda.dz) if sonda else (0.0, 0.0, 0.0)
+    zt = z_start - dz
+    if sonda:
+        n.wyslij(["G90", f"G0 Z{zt:.3f}"])
+        sonda.rozloz()
+        if n.wejscie_sondy():
+            raise BladSondy("po rozłożeniu wejście sondy nadal aktywne (Pn:P) – ramię nie doszło do położenia "
+                            "roboczego albo przerwa w obwodzie; wzorzec niezmierzony")
     out = {}
     for nazwa, x, y in wz.punkty():
         n.w.pozycja_prb = None
-        n.wyslij(["G90", f"G0 Z{z_start:.3f}", f"G0 X{x:.3f} Y{y:.3f}",
-                  f"G38.2 Z{z_start - zakres:.3f} F{posuw:g}", f"G0 Z{z_start:.3f}"])
+        n.wyslij(["G90", f"G0 Z{zt:.3f}", f"G0 X{x - dx:.3f} Y{y - dy:.3f}",
+                  f"G38.2 Z{zt - zakres:.3f} F{posuw:g}", f"G0 Z{zt:.3f}"])
         out[nazwa] = n.w.pozycja_prb[2] if n.w.pozycja_prb else None
-    n.wyslij([f"G0 Z{z_start:.3f}", "G0 X0 Y0"])     # odjazd znad wzorca na bezpiecznej wysokości
+    n.wyslij([f"G0 Z{zt:.3f}", "G0 X0 Y0"])          # odjazd znad wzorca na bezpiecznej wysokości
+    if sonda:
+        sonda.schowaj()
+        if not n.wejscie_sondy():
+            raise BladSondy("po schowaniu brak Pn:P – sonda nie jest schowana; frezarka nie może ruszyć "
+                            "(test G38.5 w pliku zadania dałby ALARM 4)")
     return out
 
 
@@ -133,7 +203,7 @@ SCENARIUSZE = [
     ("S5", "to samo ziarno, czujnik 1 Hz (gniazdko z pomiarem)", dict(u=5.0, sek=KRUSZYWO), {}, 1.0, True),
     ("S6", "frez wysunięty z tulejki / złamany od linii 10", dict(u=5.0), {"frez_zlamany_od_linii": 10}, 0.1, True),
     ("S7", "ALARM:1 po linii 9 (krańcówka / E-stop)", dict(u=5.0), {"alarm_linia": 9}, 0.1, True),
-    ("S8", "Pn:P od linii 8 (sonda opuszczona albo zwarcie przewodu)", dict(u=5.0), {"sonda_od_linii": 8}, 0.1, True),
+    ("S8", "brak Pn:P od linii 8 (sonda rozłożona albo zwarcie przewodu)", dict(u=5.0), {"sonda_od_linii": 8}, 0.1, True),
     ("S9", "czujnik mocy przestaje odpowiadać po 10 s (beton u 8)", dict(u=8.0), {"czujnik_off_od": 10.0}, 0.1, True),
     ("S10", "zgubione kroki Y +0,30 mm po linii 10 – kontrola po zadaniu", dict(u=5.0),
      {"zgubione_kroki": (10, 0.0, 0.30, 0.0)}, 0.1, True),
@@ -151,15 +221,18 @@ def uruchom(sid, ust=None):
     cz = CzujnikMocy(m, p_jalowy=ust.p_jalowy, sprawnosc=ust.sprawnosc, szum=ust.szum, okres=okres)
     n = Nadzorca(m, cz, ust)
     kontrola = rama = None
+    sonda = sonda_wirtualna(m)
     if sid in KONTROLA:
-        przed = {"X": n.punkt_krancowki("X"), "Y": n.punkt_krancowki("Y", start=-310.0), "Z": n.punkt_krazka()}
-        wz_przed = pomiar_wzorca(n, m.wzorzec)
+        # odniesienie Z to wierzch wzorca: krążka pod frezem tu nie ma, a schowana sonda nie sonduje (ALARM 4)
+        wz_przed = pomiar_wzorca(n, m.wzorzec, sonda=sonda)
+        przed = {"X": n.punkt_krancowki("X"), "Y": n.punkt_krancowki("Y", start=-310.0), "Z": wz_przed["wierzch"]}
         m.uzbroj(usterki)                     # usterka liczona od początku zadania
     w = n.wykonaj(program_rowki())
     if sid in KONTROLA and w.koniec == "zakonczone":
-        po = {"X": n.punkt_krancowki("X"), "Y": n.punkt_krancowki("Y", start=-310.0), "Z": n.punkt_krazka()}
+        wz_po = pomiar_wzorca(n, m.wzorzec, sonda=sonda)
+        po = {"X": n.punkt_krancowki("X"), "Y": n.punkt_krancowki("Y", start=-310.0), "Z": wz_po["wierzch"]}
         kontrola = kontrola_zgubionych_krokow(przed, po)
-        rama = przesuniecie_ramy(wz_przed, pomiar_wzorca(n, m.wzorzec))
+        rama = przesuniecie_ramy(wz_przed, wz_po)
         for os_, d, ok in kontrola:
             if not ok:
                 n.zdarzenie("ZGUBIONE KROKI", f"krańcówka {os_} przesunięta o {d:+.3f} mm – przed kolejnym zadaniem $H")

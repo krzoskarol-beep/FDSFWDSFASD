@@ -28,9 +28,9 @@ Posadzka: nierówna: pochylenie 0.4%, falowanie ±0.5 mm/λ900, garb 0.8 mm σ40
 3. Grawer nowym frezem, ta sama mapa: głębokość 0.786…0.811, max błąd 0.014 mm. Ze starym oz (bez pomiaru) byłoby 1.286…1.311 mm.
 
 ## C. Nadzór: wysyłanie sekcjami z kontrolą wzorca na posadzce (wirtualny grblHAL + moc)
-- bez poślizgu: koniec = zakonczone, sekcje 3/3, przesunięcie wzorca po sekcjach [mm]: (-0.002;-0.002), (+0.002;+0.002), (-0.004;-0.004); siła maks. 27.6 N (F_dop 42.4 N), nadpisanie posuwu mediana 100 %; wrzeciono po końcu: stoi.
-- poślizg ramy X +0,40 mm w 1. sekcji: koniec = poslizg, sekcje 1/3, przesunięcie wzorca po sekcjach [mm]: (+0.398;-0.002); siła maks. 27.6 N (F_dop 42.4 N), nadpisanie posuwu mediana 100.0 %; wrzeciono po końcu: stoi.
-  Zdarzenie: POŚLIZG RAMY – STOP – po sekcji 1/3: wzorzec przesunięty o X +0.398, Y -0.002 mm; kolejne sekcje NIE wysłane. Wymagane: kontrola balastu i stopek, $H, nowe G54, skan, pomiar podkładki; sekcja do oceny
+- bez poślizgu: koniec = zakonczone, sekcje 3/3, przesunięcie wzorca po sekcjach [mm]: (-0.001;-0.001), (-0.001;-0.001), (-0.000;-0.000); siła maks. 27.6 N (F_dop 42.4 N), nadpisanie posuwu mediana 100 %; wrzeciono po końcu: stoi.
+- poślizg ramy X +0,40 mm w 1. sekcji: koniec = poslizg, sekcje 1/3, przesunięcie wzorca po sekcjach [mm]: (+0.399;-0.001); siła maks. 27.6 N (F_dop 42.4 N), nadpisanie posuwu mediana 100.0 %; wrzeciono po końcu: stoi.
+  Zdarzenie: POŚLIZG RAMY – STOP – po sekcji 1/3: wzorzec przesunięty o X +0.399, Y -0.001 mm; kolejne sekcje NIE wysłane. Wymagane: kontrola balastu i stopek, $H, nowe G54, skan, pomiar podkładki; sekcja do oceny
   Sesja po poślizgu: BladPomiaru MAPA – wymagany nowy skan i dotyk podkładki.
 
 ## D. Usterka czujnika długości: przerwany przewód NC
@@ -41,5 +41,5 @@ Garb 0,6 mm σ 4 mm w (120.5;218.8) – środek oczka siatki. Walidacja mapy: OK
 
 ## F. Tekst dla modelu językowego (po zadaniu, tylko odczyt)
 Wnioski reguł deterministycznych (1):
-- Pomiar: energia skrawania u ≈ 4.998 J/mm³ z dziennika – wpisać do parametrów tego materiału i przeliczyć obliczenia (`make wszystko`).
+- Pomiar: energia skrawania u ≈ 4.996 J/mm³ z dziennika – wpisać do parametrów tego materiału i przeliczyć obliczenia (`make wszystko`).
 Prompt: 1115 znaków; nie jest nigdzie wysyłany. Model może tylko proponować – zatwierdza człowiek.

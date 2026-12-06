@@ -43,6 +43,10 @@ class Ustawienia:
     okres_statusu: float = 0.1     # s
     szybki: float = 3000.0         # mm/min – `$110`, rozróżnia G0 od G1 w raporcie
     adaptacja: bool = True         # False = tylko zapis mocy/siły (porównanie „bez nadzoru”)
+    # Co znaczy litera P w Pn raportu w trakcie pracy. False (drewno): krążek NC wpięty w gniazdo – P = usterka.
+    # True (beton, docs/04): schowana sonda boczna rozwiera obwód (S_dep), więc P ma być widoczne przez całe
+    # zadanie, a usterką jest jego BRAK (sonda rozłożona albo przewód zwarty do GND).
+    sonda_schowana_pn: bool = False
 
 
 @dataclass
@@ -60,6 +64,10 @@ class Nadzorca:
         self.cz = czujnik
         self.u = ust or Ustawienia()
         self.dt = dt
+        # Transport z zegarem (`czas()`, port szeregowy) – progi czasowe reguł liczone w czasie rzeczywistym;
+        # bez niego (wirtualny grblHAL) czas to suma kroków symulacji.
+        self._zegar = getattr(transport, "czas", None)
+        self._t0 = self._zegar() if self._zegar else 0.0
         self.t = 0.0
         self.stan = None
         self.wco = None
@@ -111,7 +119,9 @@ class Nadzorca:
             if rodzaj == "error":
                 # linie za błędną są już w buforze i wykonałyby się – wstrzymaj i oddaj decyzję człowiekowi
                 self.rt(RT_WSTRZYMAJ)
-                self.zdarzenie("STOP", f"error:{wart} – strumień zatrzymany, ruch wstrzymany", kod=wart)
+                self.zdarzenie("STOP", f"error:{wart} – strumień zatrzymany, ruch wstrzymany. Linie wysłane przed "
+                                       "błędem zostały w buforze sterownika: NIE wznawiać (~), tylko reset (Ctrl-X) "
+                                       "i ocena przez operatora", kod=wart)
                 self.w.koniec = "błąd"
         elif rodzaj == "alarm":
             if strumien:
@@ -130,12 +140,22 @@ class Nadzorca:
 
     def _regula_sondy(self, strumien):
         s = self.stan
-        if s and "P" in s.pn and s.stan == "Run" and s.obroty:
-            self.rt(RT_WSTRZYMAJ)
-            if strumien:
-                strumien.zatrzymaj("sonda aktywna w trakcie pracy")
-            self.zdarzenie("WSTRZYMANIE", "sonda/krążek aktywny przy pracującej frezarce (Pn:P) – sprawdzić gniazdo GX16")
-            self.w.koniec = "wstrzymane"
+        if not (s and s.stan == "Run" and s.obroty):
+            return
+        if ("P" in s.pn) == self.u.sonda_schowana_pn:
+            return
+        self.rt(RT_WSTRZYMAJ)
+        if self.u.sonda_schowana_pn:
+            powod = "sonda nie jest schowana w trakcie pracy"
+            opis = ("brak Pn:P przy pracującej frezarce – sonda boczna nie jest schowana albo przewód sondy zwarty "
+                    "(schowana sonda ma dawać Pn:P: łącznik S_dep rozwarty, $6=1 – docs/04)")
+        else:
+            powod = "sonda aktywna w trakcie pracy"
+            opis = "sonda/krążek aktywny przy pracującej frezarce (Pn:P) – sprawdzić gniazdo GX16"
+        if strumien:
+            strumien.zatrzymaj(powod)
+        self.zdarzenie("WSTRZYMANIE", opis)
+        self.w.koniec = "wstrzymane"
 
     def _reguly_mocy(self, strumien):
         if not self._adaptacja:
@@ -204,7 +224,7 @@ class Nadzorca:
         if strumien:
             strumien.pompuj()
         self.tr.krok(self.dt)
-        self.t += self.dt
+        self.t = self._zegar() - self._t0 if self._zegar else self.t + self.dt
         if self.t - self._t_status >= self.u.okres_statusu:
             self.rt(RT_STATUS)
             self._t_status = self.t
@@ -243,6 +263,11 @@ class Nadzorca:
             if self.nr_statusu >= nr0 + 2 and self.stan.stan in ("Idle", "Alarm"):
                 return self.stan.stan
         return "limit"
+
+    def wejscie_sondy(self):
+        """Stan wejścia sondy (litera P w Pn) z raportu wysłanego po zatrzymaniu maszyny."""
+        self._czekaj_bezczynny()
+        return "P" in self.stan.pn
 
     def wyslij(self, linie):
         st = Strumien(linie, self.tr)

@@ -30,8 +30,8 @@ sterowniku.**
 | reguła | wejście | warunek | akcja | scenariusz (docs/11) |
 |---|---|---|---|---|
 | R1 alarm | odpowiedź `ALARM:n` | zawsze | strumień zatrzymany, opis alarmu w dzienniku | S7 |
-| R2 błąd | odpowiedź `error:n` | zawsze | `!`, strumień zatrzymany | test wspólny |
-| R2b sonda | `Pn:P` w raporcie | sonda aktywna przy pracującej frezarce | `!` – stopka sondy jest 15 mm pod frezem, dalsza praca wbije ją w posadzkę | S8 |
+| R2 błąd | odpowiedź `error:n` | zawsze | `!`, strumień zatrzymany; linie wysłane przed błędem zostają w buforze grblHAL, więc operator **nie wznawia** (`~`), tylko resetuje | `test_error_mowi_ze_nie_wolno_wznawiac` |
+| R2b sonda | `Pn` w raporcie | **brak `P`** przy pracującej frezarce. Schowana sonda rozwiera obwód (S_dep, `$6=1`), więc `Pn:P` ma być widoczne przez całe zadanie (T-E2); brak P = sonda rozłożona albo przewód zwarty do GND | `!` – stopka sondy jest 15 mm pod frezem, dalsza praca wbije ją w posadzkę | S8, `test_rozlozona_sonda_wstrzymuje_zaraz_po_starcie_wrzeciona` |
 | R3 siła | moc frezarki → siła | F > F_dop (42,4 N) | nadpisanie posuwu −10 % (co ≥ 0,6 s, najniżej 50 %) | S3 |
 | R3 siła | jw. | F > 84,8 N albo F > 1,2·F_dop przy posuwie 50 % | `!` wstrzymanie | S4 |
 | R4 powrót | jw. | F < 0,7·F_dop przez 2 s, **tylko w trakcie skrawania** | +10 %, najwyżej 100 % | S3 |
@@ -70,7 +70,7 @@ płaskiej posadzce też nie.
 |---|---|---|
 | zapobieganie 1 | prąd silników Y 350 mA: silnik utyka (89 N) przed poślizgiem (116 N) także przy postoju | docs/02 rozdz. 9, docs/04, poprawka z docs/09 rozdz. 4 |
 | zapobieganie 2 | nadzór: wstrzymanie przy 84,8 N, posuw w dół od 42,4 N | R3 |
-| wykrycie (po zadaniu albo co N rowków) | **wzorzec na posadzce**: kostka stalowa ze skosami 45° przyklejona taśmą dwustronną poza polem; 3 sondowania Z (wierzch, skos X, skos Y) przed i po. Na skosie 45° przesunięcie o d zmienia wysokość dotyku o d; wierzch odejmuje podniesienie ramy | `scenariusze.py: WzorzecPosadzki, pomiar_wzorca, przesuniecie_ramy`, S11 |
+| wykrycie (po zadaniu albo co N rowków) | **wzorzec na posadzce**: kostka stalowa ze skosami 45° przyklejona taśmą dwustronną poza polem; 3 sondowania Z (wierzch, skos X, skos Y) przed i po, **stopką sondy bocznej** (frez stoi 60 mm obok i 15 mm wyżej; sondę rozkłada się na czas pomiaru, a nadzór sprawdza w raporcie, że po pomiarze znów jest schowana). Na skosie 45° przesunięcie o d zmienia wysokość dotyku o d; wierzch odejmuje podniesienie ramy | `scenariusze.py: WzorzecPosadzki, pomiar_wzorca, przesuniecie_ramy`, S11 |
 | rozróżnienie | krańcówki przesunięte → zgubione kroki (S10); krańcówki bez zmian, wzorzec przesunięty → rama (S11) | `uruchom()` |
 
 W symulacji wstrzyknięte 0,40 mm poślizgu w X wyszło jako 0,400 mm, a krańcówki pokazały −0,003 mm.

@@ -133,3 +133,131 @@ def test_prompt_dla_betonu_tylko_doradczy(sc):
     from nadzor.__main__ import KONTEKST, MASZYNA
     txt = prompt_dla_ai(sc["S3"]["pods"], sc["S3"]["propozycje"], KONTEKST, maszyna=MASZYNA)
     assert "do betonu" in txt and "tylko propozycje" in txt and "E-stopu" in txt and "odciąg" in txt
+
+
+# ------------------------------------------------------------------ sonda boczna: znaczenie Pn:P (docs/04)
+def test_schowana_sonda_daje_pn_p_i_nie_wstrzymuje_pracy(sc):
+    m = WirtualnyGrblBeton(Material(d_narz=6.0))
+    assert not m.sonda_rozlozona and "P" in m.pn()                # stan spoczynkowy na maszynie do betonu
+    assert ustawienia().sonda_schowana_pn
+    assert sc["S1"]["pods"]["koniec"] == "zakonczone"             # całe zadanie z Pn:P w każdym raporcie
+
+
+def test_s8_brak_pn_p_przy_pracy_wstrzymuje(sc):
+    w = sc["S8"]["wynik"]
+    assert [e["typ"] for e in w.zdarzenia] == ["WSTRZYMANIE"]
+    assert "brak Pn:P" in w.zdarzenia[0]["opis"] and "$6=1" in w.zdarzenia[0]["opis"]
+
+
+def test_rozlozona_sonda_wstrzymuje_zaraz_po_starcie_wrzeciona():
+    m = WirtualnyGrblBeton(Material(d_narz=6.0, u=5.0))
+    n = Nadzorca(m, None, ustawienia())
+    n.wyslij(["G90", "G0 Z40"])
+    m.sonda_rozlozona = True                                      # operator zapomniał schować sondę po skanie
+    assert "P" not in m.pn()
+    w = n.wykonaj(program_rowki())
+    assert w.koniec == "wstrzymane"
+    assert m.rzeczywista()[2] + m.sonda[2] > 0                    # stopka (15 mm pod frezem) nie doszła do posadzki
+
+
+def test_regula_sondy_dla_krazka_bez_zmian():
+    """Domyślne ustawienia (frezarka do drewna z krążkiem): Pn:P w trakcie pracy to usterka, brak P to norma."""
+    from nadzor.nadzorca import Ustawienia
+    from nadzor.wirtualny import WirtualnyGrbl
+    assert not Ustawienia().sonda_schowana_pn
+    prog = ["G90", "M3 S10000", "G1 X20 F600", "G1 X0", "M5"]
+    assert Nadzorca(WirtualnyGrbl(), None, Ustawienia()).wykonaj(prog).koniec == "zakonczone"
+    w = Nadzorca(WirtualnyGrbl(usterki={"sonda_od_linii": 2}), None, Ustawienia()).wykonaj(prog)
+    assert w.koniec == "wstrzymane" and "Pn:P" in w.zdarzenia[-1]["opis"]
+
+
+# ------------------------------------------------------------------ wirtualny grblHAL: G38.5, stan sondy, G54
+def _odp(m, linie, t=30.0):
+    """Wysyła linie do wirtualnego grblHAL i zwraca wszystkie odpowiedzi."""
+    for ln in linie:
+        m.zapisz((ln + "\n").encode())
+    out = []
+    for _ in range(int(t / 0.02)):
+        m.krok(0.02)
+        out += m.czytaj_linie()
+    return out
+
+
+def test_g38_5_schowana_przechodzi_rozlozona_alarm_4():
+    """Test „sonda schowana” z pliku po korekcie: G91 G38.5 Z1, G0 Z-1, G90."""
+    test = ["G91 G38.5 Z1 F200", "G0 Z-1", "G90"]
+    m = WirtualnyGrblBeton(Material(d_narz=6.0))
+    z0 = m.mpos[2]
+    odp = _odp(m, test)
+    assert not [o for o in odp if o.startswith("ALARM")] and odp.count("ok") == 3
+    assert any(o.startswith("[PRB:") and o.endswith(":0]") for o in odp)       # stan się nie zmienił – bez błędu
+    assert m.mpos[2] == pytest.approx(z0)                                       # +1 mm i powrót
+    m = WirtualnyGrblBeton(Material(d_narz=6.0))
+    _odp(m, ["G90", "G0 Z40"], t=3.0)
+    m.sonda_rozlozona = True
+    odp = _odp(m, test)
+    assert "ALARM:4" in odp and m.stan == "Alarm"
+    assert m.mpos[2] == pytest.approx(40.0)                                     # ruch nie ruszył
+
+
+def test_g38_2_wymaga_nieaktywnej_sondy():
+    m = WirtualnyGrblBeton(Material(d_narz=6.0))                                # schowana = wejście aktywne
+    assert "ALARM:4" in _odp(m, ["G90", "G38.2 Z-10 F60"])
+
+
+def test_g10_ustawia_g54_i_pole_wco():
+    from nadzor.wirtualny import WirtualnyGrbl
+    m = WirtualnyGrbl()
+    n = Nadzorca(m, None)
+    n.wyslij(["G10 L2 P1 X100 Y50 Z-20", "G90", "G0 X10 Y5 Z3"])
+    assert m.mpos == pytest.approx([110.0, 55.0, -17.0])
+    assert n.wco == pytest.approx((100.0, 50.0, -20.0))
+    assert n.stan.pozycja_robocza(n.wco) == pytest.approx((10.0, 5.0, 3.0))
+    assert "error:20" in _odp(WirtualnyGrbl(), ["G10 L20 P1 X0"])               # inne warianty G10 nieobsługiwane
+    m.reset_twardy()
+    assert m.wco == [0.0, 0.0, 0.0]
+
+
+def test_moc_skrawania_liczona_od_z0_ukladu_roboczego():
+    from nadzor.wirtualny import WirtualnyGrbl
+    moce = []
+    for wco_z in (0.0, -30.0):
+        m = WirtualnyGrbl(Material(d_narz=6.0, u=5.0))
+        n = Nadzorca(m, None)
+        n.wyslij([f"G10 L2 P1 Z{wco_z:g}", "G90", "M3 S25000", "G1 Z-0.5 F100"])
+        m.zapisz(b"G1 X50 F600\n")
+        for _ in range(50):
+            m.krok(0.02)
+        moce.append(m.moc_skrawania_mech())
+    assert moce[0] > 0 and moce[1] == pytest.approx(moce[0])
+
+
+# ------------------------------------------------------------------ zegar nadzoru
+def test_czas_nadzoru_z_zegara_transportu():
+    """Port szeregowy: obieg pętli trwa dłużej niż dt – progi czasowe reguł mają liczyć czas rzeczywisty."""
+    class WolnyTransport(Rejestrator):
+        def __init__(self, m):
+            super().__init__(m)
+            self.zegar = 1000.0
+
+        def krok(self, dt):
+            super().krok(dt)
+            self.zegar += 3 * dt                                  # sleep(dt) + obsługa portu
+
+        def czas(self):
+            return self.zegar
+
+    m = WirtualnyGrblBeton(Material(d_narz=6.0, u=5.0))
+    tr = WolnyTransport(m)
+    n = Nadzorca(tr, None, ustawienia())
+    n.wyslij(["G90", "G0 X1"])
+    assert n.t == pytest.approx(tr.zegar - 1000.0) and n.t > 0
+    kroki = round(n.t / (3 * n.dt))
+    assert n.t == pytest.approx(3 * n.dt * kroki)                 # 3× więcej niż suma dt
+
+
+def test_error_mowi_ze_nie_wolno_wznawiac():
+    from nadzor.wirtualny import WirtualnyGrbl
+    w = Nadzorca(WirtualnyGrbl(), None).wykonaj(["G90", "G1 X10", "G0 X0"])     # G1 bez F -> error:22
+    assert w.koniec == "błąd"
+    assert "error:22" in w.zdarzenia[-1]["opis"] and "NIE wznawiać" in w.zdarzenia[-1]["opis"]
