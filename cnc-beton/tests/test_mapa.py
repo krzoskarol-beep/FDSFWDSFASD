@@ -80,6 +80,28 @@ def test_garb_potwierdzony_daje_ostrzezenie_i_zageszczenie(cfg):
     assert g.z_wyzw[g.ys.index(300)][g.xs.index(200)] == pytest.approx(15.9)  # potwierdzony: zostaje 1. pomiar
 
 
+def test_zageszczenie_na_siatce_nierownomiernej_nie_bierze_pochylenia_za_krzywizne(cfg):
+    """Po dodaniu linii X 150 odstępy to 100/50 mm; samo pochylenie 4 % dawało wtedy propozycję 4 kolejnych linii."""
+    f = lambda x, y: 15 + 0.04 * x - 0.01 * y        # noqa: E731
+    m = mapa_z(f)
+    assert m.propozycja_zageszczenia(cfg.tol_interpolacja) == ([], [])
+    g = m.zageszczona([150.0], [75.0])
+    for i, j, x, y in g.punkty():
+        g.z_wyzw[j][i] = f(x, y)
+    assert g.propozycja_zageszczenia(cfg.tol_interpolacja) == ([], [])
+
+
+def test_zageszczenie_ocenia_kazdy_przedzial_jego_szerokoscia(cfg):
+    """Krzywizna 2·10⁻⁴ 1/mm: błąd h²·f''/8 to 0,25 mm w oczku 100 mm (> 0,15) i 0,06 mm w oczku 50 mm."""
+    f = lambda x, y: 15 + 1e-4 * (x - 200) ** 2      # noqa: E731
+    m = mapa_z(f)
+    assert m.propozycja_zageszczenia(cfg.tol_interpolacja) == ([50, 150, 250, 350], [])
+    g = m.zageszczona([150.0], [])
+    for i, j, x, y in g.punkty():
+        g.z_wyzw[j][i] = f(x, y)
+    assert g.propozycja_zageszczenia(cfg.tol_interpolacja) == ([50, 250, 350], [])
+
+
 def test_zapis_odczyt_i_suma_kontrolna(tmp_path):
     m = mapa_z(lambda x, y: 15 + 0.001 * x)
     m.wco_g54 = [100, 50, -80]

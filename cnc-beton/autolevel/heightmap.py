@@ -263,23 +263,27 @@ class Mapa:
     def propozycja_zageszczenia(self, tol) -> tuple[list[float], list[float]]:
         """Linie X/Y do dodania tam, gdzie krzywizna sugeruje błąd interpolacji > tol.
 
-        Dla paraboli przez trzy węzły (krok h, druga pochodna f'') druga różnica
-        d2 = h^2 f'', a maksymalny błąd interpolacji liniowej w przedziale to
-        h^2 f''/8 = |d2|/8. Linie dodajemy w obu przedziałach sąsiadujących z węzłem.
+        Parabola przez trzy węzły o odstępach h1, h2 ma drugą pochodną
+        f'' = 2·(z0·h2 − z1·(h1 + h2) + z2·h1) / (h1·h2·(h1 + h2)), a błąd interpolacji liniowej w przedziale
+        o szerokości h to h²·|f''|/8 (przy równym kroku |z0 − 2·z1 + z2|/8). Każdy z dwóch przedziałów przy węźle
+        jest oceniany swoją szerokością – po zagęszczeniu siatka jest nierównomierna i zwykła druga różnica
+        brałaby samo pochylenie posadzki za krzywiznę.
         """
+        def linie(os_, z):
+            nowe = set()
+            for k in range(1, len(os_) - 1):
+                h1, h2 = os_[k] - os_[k - 1], os_[k + 1] - os_[k]
+                f2 = 2 * (z(k - 1) * h2 - z(k) * (h1 + h2) + z(k + 1) * h1) / (h1 * h2 * (h1 + h2))
+                for a, h in ((k - 1, h1), (k, h2)):
+                    if h * h * abs(f2) / 8 > tol:
+                        nowe.add(round((os_[a] + os_[a + 1]) / 2, 3))
+            return nowe
+
         nowe_x, nowe_y = set(), set()
         for j in range(self.ny):
-            for i in range(1, self.nx - 1):
-                d2 = self.z_wyzw[j][i - 1] - 2 * self.z_wyzw[j][i] + self.z_wyzw[j][i + 1]
-                if abs(d2) / 8 > tol:
-                    nowe_x.add(round((self.xs[i - 1] + self.xs[i]) / 2, 3))
-                    nowe_x.add(round((self.xs[i] + self.xs[i + 1]) / 2, 3))
+            nowe_x |= linie(self.xs, lambda i, j=j: self.z_wyzw[j][i])
         for i in range(self.nx):
-            for j in range(1, self.ny - 1):
-                d2 = self.z_wyzw[j - 1][i] - 2 * self.z_wyzw[j][i] + self.z_wyzw[j + 1][i]
-                if abs(d2) / 8 > tol:
-                    nowe_y.add(round((self.ys[j - 1] + self.ys[j]) / 2, 3))
-                    nowe_y.add(round((self.ys[j] + self.ys[j + 1]) / 2, 3))
+            nowe_y |= linie(self.ys, lambda j, i=i: self.z_wyzw[j][i])
         for i, j in self.potwierdzone:
             for k, os_, nowe in ((i, self.xs, nowe_x), (j, self.ys, nowe_y)):
                 if k > 0:
