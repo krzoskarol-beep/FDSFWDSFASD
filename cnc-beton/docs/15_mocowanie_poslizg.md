@@ -74,11 +74,18 @@ Każdy punkt jest twardym warunkiem. Operator odhacza listę w ioSender, zanim u
 - **Powtórzenia**: 5 na kierunek i nawierzchnię, po każdym rama wraca na miejsce i stopki są sprawdzane.
   Razem 40 prób.
 - **Wynik**: F_poślizgu = min po kierunkach z (średnia − 2 σ) dla nawierzchni zapylonej. μ = F / (m·g).
-- **Kryterium**: F_poślizgu ≥ **106 N**. Wtedy próg wstrzymania nadzoru f_stop = 84,8 N (docs/11) jest
-  ≤ 0,8 × F_poślizgu. Dodatkowo siła utknięcia silników Y (T-M4, postój i ruch) < 0,8 × F_poślizgu.
+- **Próba obrotowa** (dodana po docs/09 rozdz. 4): siła skrawania działa przy frezie, a nie w osi ramy, więc
+  rama może ruszyć obrotem wokół jednej stopki przy sile mniejszej niż w przesunięciu (obliczenie: 78 N
+  zamiast 116 N, przy równym nacisku na stopki – oszacowanie). Wózek ustawić tak, by frez stał w narożniku
+  pola X max / Y min. Pas wokół płyty wózka Z, jak najniżej, ciągnięcie poziomo, prostopadle do odcinka
+  frez – stopka narożna tylna lewa (i lustrzanie: narożnik X min / Y min, stopka tylna prawa). Czujnik
+  zegarowy na stopce narożnej przedniej po stronie frezu. 5 powtórzeń na stronę, nawierzchnia zapylona.
+- **Kryterium**: F_poślizgu w przesunięciu ≥ **106 N** oraz siła ruszenia w próbie obrotowej ≥ **78 N**.
+  Wtedy próg wstrzymania nadzoru f_stop = 62,4 N (docs/11) jest ≤ 0,8 × siła ruszenia ramy. Dodatkowo siła
+  utknięcia silników Y (T-M4, postój i ruch) < 0,8 × F_poślizgu.
   Wynik zmierzony wpisać do `parametry.py` (MI_GUMA_BETON_PYL) i przeliczyć docs/02 i docs/09.
   Do tego czasu obowiązują wartości projektowe.
-- **Przy wyniku < 106 N**:
+- **Przy wyniku < 106 N albo < 78 N w próbie obrotowej**:
   - więcej balastu, przy czym próba powtarza się z nową masą;
   - inna guma stopek;
   - mniejszy posuw, bo F_dop maleje razem z poślizgiem.
@@ -86,7 +93,8 @@ Każdy punkt jest twardym warunkiem. Operator odhacza listę w ioSender, zanim u
 
 ### 4b. Na miejscu u klienta (każda nowa posadzka): próba skrócona
 
-Po montażu (rozdz. 2) dynamometr na poprzeczce, ciągnięcie w +X i +Y do **106 N** i puszczenie. Przesunięcie
+Po montażu (rozdz. 2) dynamometr na poprzeczce, ciągnięcie w +X i +Y do **106 N** i puszczenie, potem próba
+obrotowa z 4a (frez w narożniku pola) do **78 N** i puszczenie. Przesunięcie
 mierzy się sondą na wzorcu S7 (pomiar przed i po; funkcja `nadzor.scenariusze.pomiar_wzorca`). Przesunięcie
 > 0,05 mm w którąkolwiek stronę oznacza: **nie zaczynać** na tej posadzce bez zmian z rozdz. 4a. Wynik idzie
 do dziennika zadania.

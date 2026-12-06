@@ -103,3 +103,40 @@ def test_raport_generuje_sie_bez_kropek_dziesietnych_w_tabelach():
     tabele = [l for l in txt.splitlines() if l.startswith("|") and "e-0" not in l]
     import re
     assert not [l for l in tabele if re.search(r"\d\.\d", l)]
+
+
+# ------------------------------------------------------------------ poślizg ramy z obrotem (docs/09 rozdz. 4)
+def test_k_obrotu_przypadek_analityczny():
+    """Dwie stopki (±a, 0), siła w (L, 0) wzdłuż Y: obrót wokół dalszej stopki, F·(L + a) = f·2a -> k = a/(L + a)."""
+    a, L = 100.0, 300.0
+    for kierunek in ("Y", None):
+        k, srodek, punkt = W.k_obrotu([(-a, 0.0), (a, 0.0)], [(L, 0.0)], kierunek)
+        assert k == pytest.approx(a / (L + a), abs=1e-6)
+        assert srodek == pytest.approx((-a, 0.0)) and punkt == (L, 0.0)
+    # siła wzdłuż linii stopek nie ma ramienia względem żadnego środka na tej linii -> zostaje samo przesunięcie
+    assert W.k_obrotu([(-a, 0.0), (a, 0.0)], [(0.0, 0.0)], "X")[0] == pytest.approx(1.0, abs=0.02)
+    assert W.k_obrotu([(-a, 0.0), (a, 0.0)], [(0.0, 0.0)], "Y")[0] == pytest.approx(1.0, abs=0.02)
+
+
+def test_k_obrotu_zaden_srodek_nie_daje_mniej():
+    """Wynik jest minimum: losowe środki obrotu dają siłę co najmniej taką samą."""
+    stopki = np.array(W.stopki_xy())
+    narozniki = np.array([(x, y) for x in G.X_OKNO for y in G.Y_OKNO])
+    k, _, _ = W.wspolczynnik_obrotu()
+    rng = np.random.default_rng(7)
+    c = rng.uniform(-3000, 3000, size=(20000, 2))
+    licznik = np.linalg.norm(stopki[None] - c[:, None], axis=2).mean(axis=1)
+    ramie = np.linalg.norm(narozniki[None] - c[:, None], axis=2).max(axis=1)
+    assert (licznik / ramie).min() >= k - 1e-9
+
+
+def test_poslizg_z_obrotem_i_progi_nadzoru():
+    ps = W.poslizg()
+    assert len(W.stopki_xy()) == 6
+    assert 0.5 < ps["k_obrot"] < 0.8 and ps["F_obrot"] == pytest.approx(ps["k_obrot"] * ps["F_slizg"])
+    assert ps["F_obrot"] <= min(ps["F_obrot_X"], ps["F_obrot_Y"]) <= ps["F_slizg"]   # dowolny kierunek = najgorszy
+    assert W.f_dop_pracy() == pytest.approx(min(W.ocena(W.REK)["f_dop"], ps["F_obrot"] / 2))
+    assert W.f_stop_pracy() <= 0.8 * ps["F_obrot"] + 1e-9
+    assert W.posuw_dopuszczalny() == pytest.approx(600 * W.f_dop_pracy() / W.sila_typowa())
+    # stan projektu (docs/19 R15): Y utyka przed ruszeniem ramy, X nie
+    assert ps["F_stat_nowy"] < ps["F_obrot_Y"] and ps["F_stat_X"] > ps["F_obrot_X"]

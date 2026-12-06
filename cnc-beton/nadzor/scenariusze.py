@@ -27,7 +27,8 @@ OBROTY = 25000.0
 
 
 def ustawienia(**kw):
-    """F_dop i współczynniki z calc/weryfikacja.py (pełny łańcuch, konstrukcja z docs/02 + U4)."""
+    """F_dop i współczynniki z calc/weryfikacja.py: pełny łańcuch ugięć (konstrukcja z docs/02 + U4) i siła,
+    przy której rama rusza obrotem (frez w narożniku pola – mniej niż poślizg w czystym przesunięciu)."""
     import sys
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
@@ -35,11 +36,8 @@ def ustawienia(**kw):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
     import weryfikacja as W
-    f_lancuch = W.ocena(W.REK)["f_dop"]
-    f_slizg = W.poslizg()["F_slizg"]
-    f_dop = min(f_lancuch, f_slizg / 2)
-    kw.setdefault("f_dop", f_dop)
-    kw.setdefault("f_stop", min(2 * f_dop, 0.8 * f_slizg))
+    kw.setdefault("f_dop", W.f_dop_pracy())
+    kw.setdefault("f_stop", W.f_stop_pracy())
     kw.setdefault("sonda_schowana_pn", True)
     return Ustawienia(d_narz=D_NARZ, obroty=OBROTY, k_szczyt=1.0, k_r=1.0, u_min=2.0, **kw)
 

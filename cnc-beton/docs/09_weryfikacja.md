@@ -107,6 +107,15 @@ ostrożniejszy i to on wyznacza F_dop; kółka promieniowo jak w docs/02 – bez
   mogła zsunąć się pierwsza (np. narzędzie zaczepi przy wjeździe w materiał).
   Poprawka (U4, wprowadzona w `mechanika.przyczepnosc` i docs/04): prąd Y = 0,8 × poślizg / siła z momentu
   trzymającego = 18,3 % → **350 mA** (w dół) → utknięcie statyczne 89 N. Zapas momentu na B: 1,93 (było 2,59); wariant C w osi Y silnik zatrzyma – C tylko z nadzorem siły.
+- **Rama może ruszyć obrotem – tego docs/02 nie liczy.** Poślizg wyżej to przesunięcie całej ramy (116 N = μ·N). Siła skrawania działa w miejscu frezu, więc daje też moment względem pionu
+  i rama rusza obrotem wokół jednej ze stopek przy mniejszej sile. Oszacowanie (`wspolczynnik_obrotu`: równy
+  nacisk na 6 stopek, frez w narożniku pola X 240 Y -388, najgorszy kierunek siły, obrót wokół
+  stopki X -398 Y 467): **78 N = 67 %** siły z przesunięcia; dla siły wzdłuż Y 101 N, wzdłuż X 88 N. Skutki:
+  - nadzór i CAM liczą od tej wartości: F_dop pracy = min(łańcuch 42,4 N, ½·78,0 N) = **39,0 N**, wstrzymanie przy **62,4 N** (0,8 × 78,0 N);
+  - silniki Y utykają przy 89 N – nadal poniżej siły ruszenia w kierunku Y (101 N), ale zapas wynosi 0,89 zamiast założonych 0,8;
+  - silnik X przy 1200 mA utyka przy 153 N – **powyżej** siły ruszenia w kierunku X (88 N) i powyżej samego przesunięcia (116 N). Reguła „silnik utknie, zanim rama się przesunie” obejmuje tylko oś Y; przy zakleszczeniu frezu w ruchu X ruszy rama. **Do decyzji** (docs/19 R15): prąd X albo kotwienie.
+  Rozkład nacisku na stopki zależy od położenia balastu i wózka, więc to oszacowanie: **NIEZWERYFIKOWANE**,
+  rozstrzyga próba obrotowa (ciągnięcie przy frezie w narożniku pola, docs/15 rozdz. 4a).
 - Prędkość krytyczna śruby Y (890 mm): 931 obr/min; 3000 mm/min = 375 obr/min = 40 % prędkości krytycznej – bezpieczne.
 
 ## 5. Monte Carlo
@@ -154,14 +163,14 @@ ostrożniejszy i to on wyznacza F_dop; kółka promieniowo jak w docs/02 – bez
 U4 (prąd Y 350 mA) jest wprowadzone do docs/02 i docs/04 – kosztuje trochę sztywności napędu Y (silnik
 przy mniejszym prądzie jest miększy), stąd różnica między dwoma pierwszymi wierszami.
 
-**Od rewizji K1 baza = U1 + U2** (CAD, DXF, BOM, model 1:1). F_dop bazy **42,4 N** wobec siły przejazdu z docs/02 przy typowym u = 8 J/mm³: **43,2 N** – baza mieści się w tolerancji przy typowym betonie **tylko po obniżeniu posuwu**. Dlatego posuw ustawia się tak, by Fxy ≤ F_dop: przy u = 8 J/mm³ i głębokości przejazdu 0,5 mm posuw ≤ **589 mm/min** (docs/02 zakłada 600). Twarde kruszywo (u do 25 J/mm³) – posuw ≤ 188 mm/min albo płytsze przejazdy. U3 tylko gdy T-M3 pokaże luz > 0,08 mm. U5 (nadzór mocy frezarki, docs/10) – jedyna ochrona przed lokalnym wzrostem siły 2–3×, której konstrukcja nie da. Wszystko to obliczenia – **NIEZWERYFIKOWANE** pomiarem (T-M1, T-M2, T-F1).
+**Od rewizji K1 baza = U1 + U2** (CAD, DXF, BOM, model 1:1). F_dop bazy **42,4 N** wobec siły przejazdu z docs/02 przy typowym u = 8 J/mm³: **43,2 N** – baza mieści się w tolerancji przy typowym betonie **tylko po obniżeniu posuwu**. Dlatego posuw ustawia się tak, by Fxy ≤ F_dop pracy (39,0 N – mniejsza z F_dop bazy i połowy siły ruszenia ramy z obrotem, rozdz. 4): przy u = 8 J/mm³ i głębokości przejazdu 0,5 mm posuw ≤ **542 mm/min** (docs/02 zakłada 600). Twarde kruszywo (u do 25 J/mm³) – posuw ≤ 173 mm/min albo płytsze przejazdy. U3 tylko gdy T-M3 pokaże luz > 0,08 mm. U5 (nadzór mocy frezarki, docs/10) – jedyna ochrona przed lokalnym wzrostem siły 2–3×, której konstrukcja nie da. Wszystko to obliczenia – **NIEZWERYFIKOWANE** pomiarem (T-M1, T-M2, T-F1).
 
 ## 7. Wniosek
 
 | co | wynik | rozstrzyga |
 |---|---|---|
 | XY w B przed K1 (7db979a) | X 0,485 + ½ luzu 0,047 mm → **nie mieści się** w 0,50; F_dop 28,0 N (-7 % vs B). docs/02 pomijało największe składniki | T-M1, T-M2 |
-| XY w B – baza po K1 (tor 2080 + stopki) | X 0,320 + ½ luzu 0,047 mm → mieści się; F_dop 42,4 N (+41 % vs B); typowe u = 8 J/mm³ → 43,2 N: posuw ≤ 589 mm/min | T-M1, T-M2, T-F1 |
+| XY w B – baza po K1 (tor 2080 + stopki) | X 0,320 + ½ luzu 0,047 mm → mieści się; F_dop 42,4 N (+41 % vs B); typowe u = 8 J/mm³ → 43,2 N: posuw ≤ 542 mm/min | T-M1, T-M2, T-F1 |
 | Z w B (baza) | 0,138 mm zamiast 0,048 mm z docs/02 – płytszy grawer; część stała korygowana po T-G2, zmiana Fz wzdłuż litery wchodzi w TOL_GLEBOKOSC_PP | T-G2 |
 | belka, szyny (wzory) | MES zgodny | — |
 | reguła prądu Y | silnik statycznie silniejszy niż poślizg – **poprawione (350 mA)** | T-B1 |

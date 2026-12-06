@@ -61,7 +61,8 @@ def raport():
          "Wirtualny grblHAL (`nadzor/wirtualny.py`) + beton + czujnik mocy frezarki + wzorzec na posadzce; nadzór",
          "(`nadzor/nadzorca.py`) steruje tylko przez `!`, nadpisanie posuwu 0x91/0x92 i zatrzymanie strumienia.",
          f"Program: wariant B, 4 rowki 150 mm frezem diamentowym fi 6 na 0,5 mm, {prog[6].split('F')[-1]} mm/min.",
-         f"F_dop = {_l(ust.f_dop)} N (pełny łańcuch ugięć z docs/09, ≤ ½ poślizgu ramy), wstrzymanie powyżej "
+         f"F_dop = {_l(ust.f_dop)} N (mniejsza z: pełny łańcuch ugięć {_l(W.ocena(W.REK)['f_dop'])} N i ½ siły, przy "
+         f"której rama rusza obrotem, {_l(W.poslizg()['F_obrot'])} N – docs/09 rozdz. 4), wstrzymanie powyżej "
          f"{_l(ust.f_stop)} N.",
          "**To symulacja – nie pomiar.** Model mocy: P = P_jałowy + u·MRR/η + szum 3 W.\n",
          "| id | scenariusz | koniec | czas [s] | siła maks. [N] | czas > F_dop [s] | posuw (mediana) | u z dziennika | reakcja nadzoru |",
@@ -91,12 +92,13 @@ def raport():
           f"- **Ziarno granitu (S4 vs S5):** czujnik 10 Hz wstrzymuje od razu po wejściu frezu w ziarno (siła "
           f"{s4['sila_maks_N']:.0f} N > {_l(ust.f_stop, 0)} N); gniazdko 1 Hz ziarna **nie widzi** (zapisane maks. "
           f"{s5['sila_maks_N']:.0f} N, a rzeczywista siła w ziarnie dochodzi do {s4['sila_maks_N']:.0f} N; "
-          f"rama rusza przy {_l(W.poslizg()['F_slizg'], 0)} N – docs/09). Do betonu czujnik ≥ 10 Hz jest warunkiem, "
+          f"rama rusza przy {_l(W.poslizg()['F_obrot'], 0)} N z obrotem, {_l(W.poslizg()['F_slizg'], 0)} N w samym "
+          f"przesunięciu – docs/09). Do betonu czujnik ≥ 10 Hz jest warunkiem, "
           "nie opcją." + (
               f" Uwaga: przy 600 mm/min ostatnia próbka przed wstrzymaniem ({s4['sila_maks_N']:.0f} N) jest powyżej "
               "siły poślizgu ramy – wstrzymanie nie wyklucza przesunięcia, dlatego po każdym wstrzymaniu obowiązuje "
               "kontrola punktu odniesienia na posadzce (docs/15), a w strefie kruszywa posuw z CAM jak wyżej."
-              if s4["sila_maks_N"] > W.poslizg()["F_slizg"] else ""),
+              if s4["sila_maks_N"] > W.poslizg()["F_obrot"] else ""),
           "- **Frez wysunięty (S6):** wykryty po 2 s braku mocy. W betonie sygnał jest silny (oczekiwane ≥ 100 W przy "
           "u ≥ 2), więc reguła działa także dla lekkich przejść – inaczej niż napisy V-bitem w drewnie.",
           "- **Alarm, sonda (S7, S8):** zatrzymanie natychmiast. Schowana sonda autolevel rozwiera obwód (S_dep), "

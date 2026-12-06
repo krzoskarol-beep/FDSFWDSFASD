@@ -12,6 +12,7 @@ Nic tu nie jest pomiarem.
 from __future__ import annotations
 
 import contextlib
+import functools
 import math
 import sys
 from dataclasses import dataclass, replace
@@ -332,14 +333,92 @@ def sila_utkniecia_y(prad):
     return 2 * 2 * math.pi * P.SILNIK_T_TRZYM * prad * P.SRUBA_SPRAWNOSC / (P.SRUBA_SKOK_XY * 1e-3)
 
 
+def stopki_xy():
+    """Stopki w układzie ramy (jak w cad/model.py): 4 narożne i – w konstrukcji bazowej – 2 środkowe."""
+    y = GE.POP_Y + GE.STOPKA_DY
+    s = [(sx * GE.STOPKA_X, sy * y) for sx in (-1, 1) for sy in (-1, 1)]
+    if P.STOPKI_SRODKOWE:
+        s += [(-GE.STOPKA_SR_X, 0.0), (GE.STOPKA_SR_X, 0.0)]
+    return s
+
+
+def sila_utkniecia_x(prad):
+    """Statyczna siła utknięcia osi X (1 silnik, ta sama śruba co Y) [N]."""
+    return sila_utkniecia_y(prad) / 2
+
+
+def k_obrotu(stopki, punkty, kierunek=None):
+    """Najmniejsza siła ruszająca ramę obrotem, jako ułamek siły poślizgu w czystym przesunięciu (Σ fᵢ = μ·N).
+
+    stopki: [(x, y)] z równym naciskiem; punkty: możliwe miejsca przyłożenia siły (narożniki pola frezu);
+    kierunek: None – najgorszy kierunek w płaszczyźnie, "X"/"Y" – siła wzdłuż osi.
+    Dla chwilowego środka obrotu c praca siły równa się pracy tarcia stopek:
+        F(c) = Σ fᵢ·|rᵢ − c| / ramię(c),   ramię = |p − c| (kierunek dowolny) albo |p − c| w drugiej osi.
+    Granicą jest minimum po c (twierdzenie o oszacowaniu górnym; c → ∞ daje przesunięcie, czyli wynik 1).
+    Zwraca (k ≤ 1, środek obrotu, punkt przyłożenia siły)."""
+    stopki, punkty = np.array(stopki, dtype=float), np.array(punkty, dtype=float)
+
+    def wsp(c):
+        licznik = np.linalg.norm(stopki[None] - c[:, None], axis=2).mean(axis=1)
+        if kierunek is None:
+            odl = np.linalg.norm(punkty[None] - c[:, None], axis=2)
+        else:
+            os_ = 1 if kierunek == "X" else 0              # siła wzdłuż X obraca ramieniem w Y i odwrotnie
+            odl = np.abs(punkty[None, :, os_] - c[:, None, os_])
+        return licznik / np.maximum(odl.max(axis=1), 1e-9), odl.argmax(axis=1)
+
+    kandydaci = [stopki]                                   # minimum zwykle leży dokładnie w stopce (obrót wokół niej)
+    rozmiar = 10.0 * max(np.abs(stopki).max(), np.abs(punkty).max(), 1.0)
+    lo, hi = np.array([-rozmiar, -rozmiar]), np.array([rozmiar, rozmiar])
+    for _ in range(8):                                     # siatka zagęszczana wokół najlepszego punktu
+        xs, ys = np.linspace(lo[0], hi[0], 81), np.linspace(lo[1], hi[1], 81)
+        c = np.array([(x, y) for x in xs for y in ys])
+        k, _ = wsp(c)
+        najl = c[k.argmin()]
+        kandydaci.append(najl[None])
+        zakres = (hi - lo) / 8
+        lo, hi = najl - zakres, najl + zakres
+    c = np.concatenate(kandydaci)
+    k, nr = wsp(c)
+    i = int(k.argmin())
+    return min(1.0, float(k[i])), tuple(float(v) for v in c[i]), tuple(float(v) for v in punkty[nr[i]])
+
+
+@functools.lru_cache(maxsize=None)
+def wspolczynnik_obrotu(kierunek=None):
+    """`k_obrotu` dla tej maszyny: stopki z modelu, frez w narożnikach pola pracy.
+
+    Siła skrawania działa w miejscu frezu, zwykle poza środkiem ramy, więc daje też moment względem pionu. Rama na
+    stopkach z tarciem rusza wtedy obrotem przy sile mniejszej niż μ·N z docs/02.
+    Założenie: nacisk rozłożony równo na stopki. Rzeczywisty rozkład zależy od położenia balastu i wózka – to
+    oszacowanie do potwierdzenia próbą ciągnięcia przy frezie w narożniku pola (docs/15 rozdz. 4a)."""
+    return k_obrotu(stopki_xy(), [(x, y) for x in GE.X_OKNO for y in GE.Y_OKNO], kierunek)
+
+
 def poslizg():
-    """Reguła prądu Y: stara (tylko moment w ruchu, 75 obr/min) vs poprawiona (też moment trzymający)."""
+    """Reguła prądu Y: stara (tylko moment w ruchu, 75 obr/min) vs poprawiona (też moment trzymający).
+    F_slizg – rama przesuwa się bez obrotu (docs/02); F_obrot – rusza obrotem przy sile w narożniku pola."""
     _, _, reg = M.przyczepnosc()
     F_slizg = reg["F_slizg"]
     prad_stary = 0.8 * F_slizg / reg["F_Y_dyn"]
+    k, srodek, naroznik = wspolczynnik_obrotu()
     return {"F_slizg": F_slizg, "prad_stary": prad_stary, "F_dyn_stary": reg["F_Y_dyn"] * prad_stary,
             "F_stat_stary": sila_utkniecia_y(prad_stary), "prad_stat": prad_stat_y(),
-            "prad_docs02": reg["prad_frac"], "F_stat_nowy": sila_utkniecia_y(REK.prad_y)}
+            "prad_docs02": reg["prad_frac"], "F_stat_nowy": sila_utkniecia_y(REK.prad_y),
+            "k_obrot": k, "F_obrot": k * F_slizg, "srodek_obrotu": srodek, "naroznik_obrotu": naroznik,
+            "F_obrot_X": wspolczynnik_obrotu("X")[0] * F_slizg, "F_obrot_Y": wspolczynnik_obrotu("Y")[0] * F_slizg,
+            "F_stat_X": sila_utkniecia_x(REK.prad_x)}
+
+
+def f_dop_pracy(kon=REK):
+    """F_dop, od której nadzór zwalnia, a CAM dobiera posuw: mniejsza z dwóch granic – dokładność rowka (pełny
+    łańcuch ugięć) i połowa siły, przy której rama może ruszyć obrotem."""
+    return min(ocena(kon)["f_dop"], poslizg()["F_obrot"] / 2)
+
+
+def f_stop_pracy(kon=REK):
+    """Próg wstrzymania nadzoru: 2·F_dop, nie więcej niż 0,8 siły ruszenia ramy z obrotem."""
+    return min(2 * f_dop_pracy(kon), 0.8 * poslizg()["F_obrot"])
 
 
 def prad_stat_y():
@@ -426,8 +505,8 @@ def sila_typowa(u=8.0):
 
 
 def posuw_dopuszczalny(kon=REK, u=8.0):
-    """Posuw [mm/min], przy którym Fxy = F_dop (siła ∝ objętość skrawana ∝ posuw przy stałej głębokości)."""
-    return 600.0 * ocena(kon)["f_dop"] / sila_typowa(u)
+    """Posuw [mm/min], przy którym Fxy = F_dop pracy (siła ∝ objętość skrawana ∝ posuw przy stałej głębokości)."""
+    return 600.0 * f_dop_pracy(kon) / sila_typowa(u)
 
 
 # ------------------------------------------------------------------ raport
@@ -523,6 +602,27 @@ def raport():
     a(f"  trzymającego = {f(100 * ps['prad_stat'], 1)} % → **350 mA** (w dół) → utknięcie statyczne {f(ps['F_stat_nowy'], 0)} N."
       f" Zapas momentu na B: {f(zapas_b_przy_pradzie(REK.prad_y), 2)} (było {f(zapas_b_przy_pradzie(0.235), 2)});"
       " wariant C w osi Y silnik zatrzyma – C tylko z nadzorem siły.")
+    sx, sy = ps["srodek_obrotu"]
+    nx, ny = ps["naroznik_obrotu"]
+    a("- **Rama może ruszyć obrotem – tego docs/02 nie liczy.** Poślizg wyżej to przesunięcie całej ramy "
+      f"({f(ps['F_slizg'], 0)} N = μ·N). Siła skrawania działa w miejscu frezu, więc daje też moment względem pionu")
+    a("  i rama rusza obrotem wokół jednej ze stopek przy mniejszej sile. Oszacowanie (`wspolczynnik_obrotu`: równy")
+    a(f"  nacisk na {len(stopki_xy())} stopek, frez w narożniku pola X {f(nx, 0)} Y {f(ny, 0)}, najgorszy kierunek siły, obrót wokół")
+    a(f"  stopki X {f(sx, 0)} Y {f(sy, 0)}): **{f(ps['F_obrot'], 0)} N = {f(100 * ps['k_obrot'], 0)} %** siły z przesunięcia; "
+      f"dla siły wzdłuż Y {f(ps['F_obrot_Y'], 0)} N, wzdłuż X {f(ps['F_obrot_X'], 0)} N. Skutki:")
+    a(f"  - nadzór i CAM liczą od tej wartości: F_dop pracy = min(łańcuch {f(ocena(REK)['f_dop'], 1)} N, ½·{f(ps['F_obrot'], 1)} N) = "
+      f"**{f(f_dop_pracy(), 1)} N**, wstrzymanie przy **{f(f_stop_pracy(), 1)} N** (0,8 × {f(ps['F_obrot'], 1)} N);")
+    a(f"  - silniki Y utykają przy {f(ps['F_stat_nowy'], 0)} N – "
+      + (f"nadal poniżej siły ruszenia w kierunku Y ({f(ps['F_obrot_Y'], 0)} N), ale zapas wynosi "
+         f"{f(ps['F_stat_nowy'] / ps['F_obrot_Y'], 2)} zamiast założonych 0,8;" if ps["F_stat_nowy"] < ps["F_obrot_Y"] else
+         f"**powyżej** siły ruszenia w kierunku Y ({f(ps['F_obrot_Y'], 0)} N) – reguła prądu Y nie jest spełniona;"))
+    a(f"  - silnik X przy {f(REK.prad_x * P.SILNIK_I_NOM * 1000, 0)} mA utyka przy {f(ps['F_stat_X'], 0)} N – "
+      + (f"**powyżej** siły ruszenia w kierunku X ({f(ps['F_obrot_X'], 0)} N) i powyżej samego przesunięcia "
+         f"({f(ps['F_slizg'], 0)} N). Reguła „silnik utknie, zanim rama się przesunie” obejmuje tylko oś Y; "
+         "przy zakleszczeniu frezu w ruchu X ruszy rama. **Do decyzji** (docs/19 R15): prąd X albo kotwienie."
+         if ps["F_stat_X"] > ps["F_obrot_X"] else f"poniżej siły ruszenia w kierunku X ({f(ps['F_obrot_X'], 0)} N)."))
+    a("  Rozkład nacisku na stopki zależy od położenia balastu i wózka, więc to oszacowanie: **NIEZWERYFIKOWANE**,")
+    a("  rozstrzyga próba obrotowa (ciągnięcie przy frezie w narożniku pola, docs/15 rozdz. 4a).")
     nc = M.predkosc_krytyczna_sruby(P.SRUBA_D_RDZEN, GE.ROZPIETOSC_SRUBY_Y)
     a(f"- Prędkość krytyczna śruby Y ({f(GE.ROZPIETOSC_SRUBY_Y, 0)} mm): {f(nc, 0)} obr/min; 3000 mm/min = 375 obr/min "
       f"= {100 * 375 / nc:.0f} % prędkości krytycznej – bezpieczne.\n")
@@ -575,7 +675,8 @@ def raport():
     a(f"**Od rewizji K1 baza = U1 + U2** (CAD, DXF, BOM, model 1:1). F_dop bazy **{f(ob['f_dop'], 1)} N** wobec siły "
       f"przejazdu z docs/02 przy typowym u = 8 J/mm³: **{f(Ft, 1)} N** – baza mieści się w tolerancji przy typowym "
       f"betonie {'z zapasem ' + f(100 * (ob['f_dop'] / Ft - 1), 0) + ' %' if ob['f_dop'] >= Ft else '**tylko po obniżeniu posuwu**'}. "
-      f"Dlatego posuw ustawia się tak, by Fxy ≤ F_dop: przy u = 8 J/mm³ i głębokości przejazdu 0,5 mm posuw "
+      f"Dlatego posuw ustawia się tak, by Fxy ≤ F_dop pracy ({f(f_dop_pracy(), 1)} N – mniejsza z F_dop bazy i połowy "
+      f"siły ruszenia ramy z obrotem, rozdz. 4): przy u = 8 J/mm³ i głębokości przejazdu 0,5 mm posuw "
       f"≤ **{f(posuw_dopuszczalny(), 0)} mm/min** (docs/02 zakłada 600). Twarde kruszywo (u do 25 J/mm³) – posuw ≤ "
       f"{f(posuw_dopuszczalny(u=25.0), 0)} mm/min albo płytsze przejazdy. U3 tylko gdy T-M3 pokaże luz > 0,08 mm. "
       "U5 (nadzór mocy frezarki, docs/10) – jedyna ochrona przed lokalnym wzrostem siły 2–3×, której konstrukcja nie da. "

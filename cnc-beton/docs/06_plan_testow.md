@@ -7,7 +7,7 @@ Kolejność etapów, progi, zatwierdzający i blokady: **docs/14** (odbiór fizy
 | zakres | wynik | status |
 |---|---|---|
 | obliczenia mechaniczne (docs/02) | ugięcia, momenty, przyczepność, opadanie Z (przeciwwaga: 0,040 mm najgorzej) | **obliczenia – NIE pomiar** |
-| niezależna weryfikacja (docs/09) | baza = tor X 2080 + stopki środkowe: F_dop 42,4 N (typowe 43,2 N → posuw ≤ 589 mm/min); Monte Carlo XY 72 %, 79 % z ograniczeniem posuwu | **obliczenia – NIE pomiar** |
+| niezależna weryfikacja (docs/09) | baza = tor X 2080 + stopki środkowe: F_dop 42,4 N z dokładności, do pracy 39,0 N (½ siły ruszenia ramy obrotem; typowe 43,2 N → posuw ≤ 542 mm/min); Monte Carlo XY 72 %, 79 % z ograniczeniem posuwu | **obliczenia – NIE pomiar** |
 | testy programowe (`pytest tests/`) | beton 213, drewno 78; pokrycie kodu beton 94 % (próg w CI 90 %) | **symulacja i logika – NIE pomiar** |
 | nadzór pracy (docs/10, docs/11), sekcje z kontrolą poślizgu (docs/15) | wirtualny grblHAL | **symulacja** |
 | czujnik długości frezu (docs/16) | logika pomiaru, przerwania, kalibracja, sesja | **symulacja – czujnik nie zbudowany** |
@@ -22,7 +22,7 @@ Każdy test ma kryterium; niespełnione kryterium blokuje kolejne kroki.
 | id | co | jak | kryterium |
 |---|---|---|---|
 | **T-F1** | siły i moc skrawania | frezarka w obejmie na sztywnym stojaku nad płytą betonową na wadze/z wagą hakową; przejazdy 0,3 / 0,5 mm, posuw 300/600 mm/min; watomierz (Kill-A-Watt) na zasilaniu | Fxy ≤ 30 N i moc ≤ 300 W przy 0,5 mm/600 – inaczej zmniejszyć przejazd (warianty z docs/02) |
-| **T-B1** | tarcie ramy o posadzkę | plan w docs/15 rozdz. 4a: balast docelowy, czysta i zapylona (20 g/m²), ±X i ±Y, 5 prób, początek poślizgu z czujnika zegarowego na osobnym ciężarku | F_poślizgu (zapylona, min z kierunków, średnia − 2σ) ≥ **106 N**; siła utknięcia Y (T-M4) < 0,8 × F_poślizgu |
+| **T-B1** | tarcie ramy o posadzkę | plan w docs/15 rozdz. 4a: balast docelowy, czysta i zapylona (20 g/m²), ±X i ±Y, 5 prób, początek poślizgu z czujnika zegarowego na osobnym ciężarku | F_poślizgu (zapylona, min z kierunków, średnia − 2σ) ≥ **106 N**; **próba obrotowa** (siła przy frezie w narożniku pola, docs/15 rozdz. 4a) ≥ **78 N**; siła utknięcia Y (T-M4) < 0,8 × F_poślizgu |
 | **T-E1** | E-stop i STOP | wciśnięcie w ruchu (lampka w gnieździe E3 zamiast frezarki); osobno kanał 1 (K1) i kanał 2 (wejście grblHAL) – odpięcie jednego kanału | lampka gaśnie i ruch staje < 0,5 s; po zwolnieniu nic nie rusza bez START i resetu; każdy kanał osobno wyłącza swoją część (docs/13 rozdz. 4) |
 | **T-E2** | stany sondy | `?` w konsoli: schowana → `Pn:P`; rozłożona → brak P; wciśnięty trzpień → P | 3/3 |
 | **T-E3** | blokada sondy | (a) plik z `koryguj` uruchomiony przy rozłożonej sondzie → ALARM 4 zaraz po podniesieniu Z; (b) `M3` ręcznie przy rozłożonej sondzie → lampka w gnieździe przekaźnika **nie** świeci | (a) i (b) |
@@ -87,6 +87,7 @@ Każda zmiana progu po rozpoczęciu prób wymaga wpisu tutaj (data, kto, było �
 | 2026-12-04 | prąd Y `$141` | 470 mA | 350 mA | docs/09 rozdz. 4: siła przy postoju z momentu trzymającego przekraczała 0,8 × poślizg |
 | 2026-12-05 | T-K1 prześwit płyta wózka Y – poprzeczka tylna | 1,2 mm („≥ 1 mm”) | ≥ 2 mm (LUZ_MIN) | przegląd W1: zapas z montażu i ugięcia ~1 mm |
 | 2026-12-05 | konstrukcja bazowa w T-M1/T-M2 | U1/U2 jako opcje po teście | tor X 2080 + stopki środkowe w bazie | przegląd K1: baza nie mieściła się w tolerancji (F_dop 28 N < 30 N) |
-| 2026-12-05 | T-B1 | μ ≥ 0,35 | F_poślizgu ≥ 106 N (min. z ±X/±Y, średnia − 2σ) | kryterium w sile, wprost z progu nadzoru f_stop = 84,8 N ≤ 0,8 × poślizg (docs/15) |
+| 2026-12-05 | T-B1 | μ ≥ 0,35 | F_poślizgu ≥ 106 N (min. z ±X/±Y, średnia − 2σ) | kryterium w sile, wprost z ówczesnego progu nadzoru f_stop = 84,8 N ≤ 0,8 × poślizg (docs/15) |
+| 2026-12-06 | T-B1 próba obrotowa (nowa) | – | siła ruszenia przy frezie w narożniku pola ≥ 78 N | docs/09 rozdz. 4: rama rusza obrotem przy ok. 67 % siły z przesunięcia; próg nadzoru f_stop obniżony do 62,4 N = 0,8 × 78 N. Kryterium 106 N zostaje jako dolna granica μ |
 | 2026-12-05 | T-Z1 (nowe) | – | opadanie ≤ 0,1 mm | przegląd W6 |
 | 2026-12-05 | T-L1, T-L2, T-E4…T-E8, T-P2, T-G4, T-G5 (nowe) | – | jak w tabeli | zlecenie pkt 2, 4, 6 |
