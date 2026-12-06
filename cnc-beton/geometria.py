@@ -183,12 +183,31 @@ CZUJNIK_DL_G54 = (-62.0, 300.0)                      # oś tłoczka
 CZUJNIK_DL_R = 8.0                                   # promień obrysu korpusu z tłoczkiem
 CZUJNIK_DL_H = Z_FREZU_PRZY_DOTYKU_SONDY - P.LUZ_MIN - 1.0    # 12 mm – wierzch kapturka tłoczka nad posadzką
 CZUJNIK_DL_WSP_Z = (3.0, 7.0)                        # płaskownik wspornika do szyny Y (−X)
+# Rysunek wykonawczy (cad/czujnik_dlugosci.py → DXF i docs/img). Korpus, tłoczek i kapturek mieszczą się
+# w obrysie Ø16 × wysokość do CZUJNIK_DL_H, więc prześwity z akcesoria_bilans() zostają.
+CZUJNIK_KAPTUREK_H = 4.0                             # pełna tarcza na wierzchu (frez dotyka jej, nie korpusu)
+CZUJNIK_TLOCZEK_R = 3.0                              # pręt Ø6 h6 (S1)
+CZUJNIK_TULEJA_R = 5.0                               # tulejka brąz 6×10×10: otwór korpusu Ø10
+CZUJNIK_SKOK = 6.5                                   # od przełączenia do twardego oporu (Stanowisko.skok_tloczka)
 PODKLADKA_G54 = (462.0, 300.0)                       # trzpień wzorcowy Ø6 (S6) czołem do góry
 PODKLADKA_R = 3.0
 PODKLADKA_H = 8.0
 WZORZEC_G54 = (461.0, 100.0)                         # środek wierzchu wzorca poślizgu S7 (posadzka, taśma VHB)
 WZORZEC_WYM = (2.0, 10.0, 10.0)                      # (pół wierzchu, szer. skosu 45°, wysokość) – nadzor.WzorzecPosadzki
 OKNO_G54_X = (X_OKNO[0] - (X_OKNO[0] + 70.0), X_OKNO[1] - (X_OKNO[0] + 70.0))   # zasięg frezu w G54: (−70, 410)
+
+
+def czujnik_wspornik():
+    """Wspornik czujnika długości w układzie ramy: półka pozioma od pionu przy szynie Y (−X) do korpusu.
+
+    Zwraca (długość półki, szerokość, wysokość pionu, grubość blachy) [mm]. Pion stoi WSP_DYST od lica szyny
+    (jak wspornik stopki środkowej) i sięga Z WSP_Z[1]; półka leży na CZUJNIK_DL_WSP_Z. Te same liczby
+    składa cad/akcesoria.py i rysuje cad/czujnik_dlugosci.py."""
+    x0, _ = g54_zero()
+    xs = x0 + CZUJNIK_DL_G54[0]
+    x_pion = RAIL_X - 10.0 - WSP_DYST
+    polka = (xs - CZUJNIK_DL_R + 1.0) - (-x_pion)
+    return polka, 20.0, WSP_Z[1] - CZUJNIK_DL_WSP_Z[0], WSP_T
 
 
 def akcesoria_bilans():

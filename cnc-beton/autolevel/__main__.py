@@ -13,7 +13,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import toolcal, verify
+from . import cykl, toolcal, verify
 from .config import Konfiguracja
 from .correct import BladKorekcji, koryguj, obszar_skrawania
 from .heightmap import BladMapy, Mapa
@@ -94,6 +94,11 @@ def main(argv=None) -> int:
     s.add_argument("mapa"); s.add_argument("log"); s.add_argument("--wco")
     s.add_argument("-o", required=True)
 
+    s = sub.add_parser("cykl", help="symulator: CAM → skan → pomiar frezu (grblHAL) → sekcje; zapis sesji")
+    s.add_argument("zadanie")
+    s.add_argument("--sesja", required=True)
+    s.add_argument("--glebokosc", type=float, default=0.5)
+
     s = sub.add_parser("koryguj", help="korekcja Z ścieżki grawerowania")
     s.add_argument("zadanie"); s.add_argument("--mapa", required=True)
     s.add_argument("--kalibracja", required=True); s.add_argument("--weryfikacja")
@@ -173,6 +178,12 @@ def _wykonaj(a, cfg: Konfiguracja) -> int:
         for u in w["uwagi"]:
             print("  uwaga:", u)
         return 0 if w["ok"] else 3
+    elif a.cmd == "cykl":
+        linie = Path(a.zadanie).read_text(encoding="utf-8").splitlines()
+        w = cykl.wykonaj(linie, a.sesja, cfg, glebokosc=a.glebokosc)
+        print(f"koniec {w['koniec']}, sekcje {w['sekcje']}, oz {w['oz']:.3f} mm, "
+              f"max błąd głębokości {w['glebokosc_max_blad']:.3f} mm; sesja {a.sesja}")
+        return 0 if w["koniec"] == "zakonczone" and w["glebokosc_max_blad"] <= 0.05 else 3
     elif a.cmd == "koryguj":
         m = Mapa.wczytaj(a.mapa)
         m.waliduj(cfg)

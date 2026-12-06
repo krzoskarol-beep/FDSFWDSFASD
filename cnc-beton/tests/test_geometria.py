@@ -111,5 +111,8 @@ def test_akcesoria_pomiarowe_bilans_i_zgodnosc():
     zakres = st.sprawdz()
     assert zakres < st.skok_tloczka - 1.0
     assert G.CZUJNIK_DL_H - st.skok_tloczka > G.CZUJNIK_DL_WSP_Z[0]      # twardy opór nad wspornikiem, nie posadzka
+    polka, szer, pion, blacha = G.czujnik_wspornik()
+    assert polka > 20 and szer == 20 and pion > 40 and blacha == G.WSP_T
+    assert G.CZUJNIK_KAPTUREK_H < G.CZUJNIK_DL_H - G.CZUJNIK_DL_WSP_Z[1]
     w = WzorzecPosadzki()
     assert (w.pol, w.skos, w.h) == G.WZORZEC_WYM

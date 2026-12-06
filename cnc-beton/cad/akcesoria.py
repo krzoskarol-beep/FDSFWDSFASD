@@ -44,8 +44,17 @@ def czesci_akcesoriow():
     out = []
     x_pion = G.RAIL_X - 10.0 - G.WSP_DYST                  # 316: lico pionu od strony szyny
     xs, ys = _rama(*G.CZUJNIK_DL_G54)
-    out.append(M.Czesc("czujnik_dlugosci", M.cyl_z(G.CZUJNIK_DL_WSP_Z[0], G.CZUJNIK_DL_H, xs, ys, G.CZUJNIK_DL_R),
+    # Korpus (rura), tłoczek i kapturek – osobne bryły w tym samym obrysie co dawny walec (prześwity bez zmian).
+    # Rysunek: cad/czujnik_dlugosci.py. Do złożenia 1:1 (cad/szczegoly.py) czujnik nie wchodzi: pozycja odniesienia
+    # stawia wózek Y na tym wsporniku, a test ruchu zjeżdża na Z −3 w całym oknie.
+    z0, z1 = G.CZUJNIK_DL_WSP_Z[0], G.CZUJNIK_DL_H
+    zk = z1 - G.CZUJNIK_KAPTUREK_H
+    korpus = (M.cyl_z(z0, zk, xs, ys, G.CZUJNIK_DL_R)
+              .cut(M.cyl_z(z0 - 0.1, zk + 0.1, xs, ys, G.CZUJNIK_TULEJA_R)))
+    out.append(M.Czesc("czujnik_dlugosci_korpus", korpus, "red", "rama"))
+    out.append(M.Czesc("czujnik_dlugosci_tloczek", M.cyl_z(z0 + 1.0, z1 - 0.5, xs, ys, G.CZUJNIK_TLOCZEK_R),
                        "red", "rama"))
+    out.append(M.Czesc("czujnik_dlugosci_kapturek", M.cyl_z(zk, z1, xs, ys, G.CZUJNIK_DL_R), "red", "rama"))
     out.append(M.Czesc("czujnik_dlugosci_wspornik",
                        M.box(-x_pion, xs - G.CZUJNIK_DL_R + 1, ys - 10, ys + 10, *G.CZUJNIK_DL_WSP_Z).union(
                            M.box(-x_pion, -x_pion + G.WSP_T, ys - 10, ys + 10, G.CZUJNIK_DL_WSP_Z[0], G.WSP_Z[1])),
@@ -117,7 +126,7 @@ def raport():
             if styk is None:
                 return False
             a, b = (r["a"], r["b"]) if r["a"] in nazwy else (r["b"], r["a"])
-            return a == styk[1] and b.startswith(styk[0])
+            return a.startswith(styk[1]) and b.startswith(styk[0])
         zle = [r for r in M.analiza_par(cz) if (r["a"] in nazwy) != (r["b"] in nazwy) and not r["ok"]
                and not zamierzony(r)]
         najm = _najblizej(akc, [c for c in cz if c.grupa != "rama"], pomin=styk)

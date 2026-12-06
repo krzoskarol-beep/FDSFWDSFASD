@@ -1,9 +1,11 @@
 """Wirtualny grblHAL + materiał + czujnik mocy frezarki – do testów nadzoru bez maszyny.
 
-Model uproszczony (bez przyspieszeń): bufor RX z liczeniem znaków, kolejka planera, G0/G1/G38.2/G38.5/$J,
-M3/M5, G90/G91, G4, G10 L2 P1 (offset G54, pole WCO w raporcie), nadpisanie posuwu, wstrzymanie, reset,
-krańcówki X/Y w Pn, sonda (krążek) w Pn. Sondowanie sprawdza stan początkowy wejścia jak grblHAL: G38.2 przy
-aktywnej sondzie i G38.5 przy nieaktywnej kończą się ALARM:4.
+Model uproszczony (bez przyspieszeń): bufor RX z liczeniem znaków, kolejka planera, G0/G1/G38.2/G38.3/G38.5/$J,
+M3/M5, G90/G91, G53 (jeden blok, współrzędne maszynowe), G4, G10 L2 P1 (offset G54, pole WCO w raporcie),
+M66 P n L0 (odczyt wejścia pomocniczego, odpowiedź `[PIN:n:0|1]`), nadpisanie posuwu, wstrzymanie, reset,
+krańcówki X/Y w Pn, sonda (krążek) w Pn. Sondowanie sprawdza stan początkowy wejścia jak grblHAL: G38.2 i G38.3
+przy aktywnej sondzie oraz G38.5 przy nieaktywnej kończą się ALARM:4. G38.3 bez zmiany stanu kończy się
+`[PRB:…:0]` bez alarmu.
 Usterki do wstrzyknięcia (słownik `usterki`):
   alarm_linia: n           – ALARM:1 po wykonaniu linii n (np. krańcówka / E-stop),
   sonda_od_linii: n        – Pn:P aktywne od linii n (krążek w gnieździe, zwarcie sondy),
@@ -94,6 +96,10 @@ class WirtualnyGrbl:
         """Stan wejścia sondy (litera P w Pn). Tu: frez na krążku albo usterka `sonda_od_linii`."""
         return self.rzeczywista()[2] <= self.krazek_z or self.wykonane >= self.u.get("sonda_od_linii", 10**9)
 
+    def pin(self, nr: int) -> bool:
+        """Wejście pomocnicze M66 P<nr> (czujnik długości: P0 = styk NO, P1 = przełącznik POMIAR). Tu: wyłączone."""
+        return False
+
     # ----------------------------------------------------------- transport
     def zapisz(self, dane: bytes):
         for b in dane:
@@ -146,7 +152,7 @@ class WirtualnyGrbl:
     def raport(self):
         x, y, z = self.mpos
         posuw = 0.0
-        if self.aktywny and self.stan == "Run" and self.aktywny[0] in ("ruch", "sonda", "sonda_od", "jog"):
+        if self.aktywny and self.stan == "Run" and self.aktywny[0] in ("ruch", "sonda", "sonda_cicho", "sonda_od", "jog"):
             f = self.aktywny[2]
             posuw = (self.szybki if f is None else f) * (1 if f is None else self.ov / 100)
         bf = (self.bloki_max - len(self.plan), self.rx_max - len(self.rx))
@@ -198,6 +204,10 @@ class WirtualnyGrbl:
                 self.plan.append(("wrzeciono", True, nr))
             if x in (5, 2, 30):
                 self.plan.append(("wrzeciono", False, nr))
+            if x == 66:
+                p = int(float(slownik.get("P", "0")))
+                self.wyjscie.append(f"[PIN:{p}:{1 if self.pin(p) else 0}]")
+                return "ok"
         if 4 in g:
             p = dict(slowa).get("P")
             self.plan.append(("czekaj", float(p or 0), nr))
@@ -211,14 +221,18 @@ class WirtualnyGrbl:
         if osie:
             baza = self._cel_konca_planu()
             wco = self._wco_konca_planu()
-            cel = [baza[i] + osie.get(a, 0.0) if g91_lok else (osie[a] + wco[i] if a in osie else baza[i])
-                   for i, a in enumerate("XYZ")]
+            if 53 in g and not g91_lok:
+                cel = [osie[a] if a in osie else baza[i] for i, a in enumerate("XYZ")]
+            else:
+                cel = [baza[i] + osie.get(a, 0.0) if g91_lok else (osie[a] + wco[i] if a in osie else baza[i])
+                       for i, a in enumerate("XYZ")]
             if jog:
                 self.plan.append(("jog", cel, f_lok, nr))
-            elif 38.2 in g or 38.5 in g:
+            elif 38.2 in g or 38.3 in g or 38.5 in g:
                 if self.F <= 0:
                     return "error:22"
-                self.plan.append(("sonda" if 38.2 in g else "sonda_od", cel, self.F, nr))
+                rodzaj = "sonda" if 38.2 in g else ("sonda_cicho" if 38.3 in g else "sonda_od")
+                self.plan.append((rodzaj, cel, self.F, nr))
             elif 0 in g:
                 self.plan.append(("ruch", cel, None, nr))
             else:
@@ -230,7 +244,7 @@ class WirtualnyGrbl:
 
     def _cel_konca_planu(self):
         for b in reversed(self.plan):
-            if b[0] in ("ruch", "sonda", "sonda_od", "jog"):
+            if b[0] in ("ruch", "sonda", "sonda_cicho", "sonda_od", "jog"):
                 return list(b[1])
         if self.aktywny and self.aktywny[0] in ("ruch", "jog"):
             return list(self.aktywny[1])
@@ -266,7 +280,8 @@ class WirtualnyGrbl:
                 self.stan = "Jog" if self.aktywny[0] == "jog" else "Run"
                 if self.aktywny[0] == "czekaj":
                     self.czekaj = self.aktywny[1]
-                elif self.aktywny[0] in ("sonda", "sonda_od") and self.sonda_aktywna() == (self.aktywny[0] == "sonda"):
+                elif self.aktywny[0] in ("sonda", "sonda_cicho", "sonda_od") and \
+                        self.sonda_aktywna() != (self.aktywny[0] == "sonda_od"):
                     self._alarm(4)             # sonda nie w stanie początkowym – ruch nie rusza
                     return
             b = self.aktywny
@@ -303,7 +318,7 @@ class WirtualnyGrbl:
         for i in range(n):
             if L > 0:
                 self.mpos = [m + x / L * s / n for m, x in zip(self.mpos, d)]
-            if rodzaj in ("sonda", "sonda_od") and self.sonda_aktywna() == (rodzaj == "sonda"):
+            if rodzaj in ("sonda", "sonda_cicho", "sonda_od") and self.sonda_aktywna() == (rodzaj != "sonda_od"):
                 self.wyjscie.append("[PRB:{:.3f},{:.3f},{:.3f}:1]".format(*self.mpos))
                 self.aktywny = None
                 return max(0.0, dt - (i + 1) * s / n / v)
@@ -313,7 +328,7 @@ class WirtualnyGrbl:
             if rodzaj == "sonda":
                 self._alarm(5)
                 return 0.0
-            if rodzaj == "sonda_od":           # G38.5: brak zmiany stanu to nie błąd
+            if rodzaj in ("sonda_od", "sonda_cicho"):   # G38.5 i G38.3: brak zmiany stanu to nie błąd
                 self.wyjscie.append("[PRB:{:.3f},{:.3f},{:.3f}:0]".format(*self.mpos))
             return max(0.0, dt - L / v)
         return 0.0

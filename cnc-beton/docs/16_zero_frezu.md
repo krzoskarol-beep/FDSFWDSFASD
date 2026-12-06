@@ -37,12 +37,17 @@ Wsporniki czujnika i podkładki: płaskownik Al nisko (Z 3–7 mm) i pion przy w
 4 mm, jak wspornik stopki środkowej. Płyty wózków Y jeżdżą po zewnętrznej stronie szyny. Pierwsza wersja z pionem
 na zewnętrznym licu kolidowała z płytą wózka Y (wykryte w `cad/akcesoria.py`).
 
+**Rysunek wykonawczy** (korpus, tłoczek, kapturek, wspornik) jest generowany z tych samych liczb:
+`python cad/czujnik_dlugosci.py` → `cad/dxf/czujnik_dlugosci_wspornik.dxf` (rozwinięcie do cięcia)
+i `docs/img/czujnik_dlugosci.png` (widok boczny). Model kolizji (`cad/akcesoria.py`) ma korpus, tłoczek
+i kapturek jako osobne bryły.
+
 **Ograniczenia:**
 - frez nie może schodzić poniżej Z 15 w pasie G54 X < −10. Pliki CAM i tak tnie się tylko nad mapą (`correct.py`),
   ale ręczny jog operatora tego nie pilnuje;
-- akcesoriów nie ma w modelu 1:1 ani w teście ruchu Blendera (tam frez obiega okno nisko);
-- rysunek wykonawczy czujnika (korpus, tłoczek, wspornik) nie istnieje. Są tylko obrysy i wymiary
-  z geometria.py. **To blokuje budowę czujnika.**
+- czujnika nie ma w złożeniu 1:1 ani w teście ruchu Blendera. Pozycja odniesienia modelu 1:1 stawia wózek Y
+  na wsporniku czujnika, a test ruchu zjeżdża na Z −3 w całym oknie – oba ruchy frez ma zakazane
+  (docs/16, pas X < −10). Kolizje akcesorium sprawdzają położenia, w których maszyna naprawdę pracuje.
 
 ## 3. Czujnik długości – wymagania konstrukcyjne
 
