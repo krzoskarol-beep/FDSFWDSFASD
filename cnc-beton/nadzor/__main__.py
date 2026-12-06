@@ -22,7 +22,7 @@ from .scenariusze import KONTROLA, SCENARIUSZE, program_rowki, uruchom, ustawien
 ROOT = Path(__file__).resolve().parents[1]
 MASZYNA = "przenośnej grawerki CNC do betonu stawianej na posadzce"
 KONTEKST = ("brama na stopkach z gumą + balast 22,7 kg (rama może się przesunąć po posadzce), belka stalowa, "
-            "tor X 2040, śruby Tr8x8, prąd Y ograniczony (silnik ma utknąć przed poślizgiem ramy), Makita RT0701C "
+            "tor X 2080, śruby Tr8x8, prąd Y ograniczony (silnik ma utknąć przed poślizgiem ramy), Makita RT0701C "
             "25000 obr/min, frez diamentowy fi 6, przejście 0,5 mm, tolerancja XY 0,5 mm i głębokości 0,3 mm, "
             "F_dop z docs/09; pył krzemionkowy – odciąg klasy M obowiązkowy (docs/05)")
 
@@ -130,8 +130,11 @@ def main(argv=None):
     pu.add_argument("--weryfikacja")
     pu.add_argument("--bez-weryfikacji", action="store_true")
     pu.add_argument("--kontury", type=int, default=2)
+    pu.add_argument("--czujnik", help="port czujnika mocy (SCT-013 + RP2040, linie z mocą w W – docs/10)")
     pu.add_argument("--bez-czujnika", action="store_true",
                     help="bez reguł siły; sekcje, alarm i wzorzec działają")
+    pu.add_argument("--dziennik", help="plik dziennika JSONL (domyślnie dziennik-<data>.jsonl przy porcie)")
+    pu.add_argument("--licznik", default="serwis.json", help="skumulowany licznik serwisu (docs/17)")
     a = ap.parse_args(argv)
     if a.cmd == "raport":
         raport()
@@ -153,13 +156,13 @@ def uruchom_na_porcie(a, nadzorca=None, pytaj=None):
     from autolevel.heightmap import Mapa
     from autolevel import toolcal, verify
 
-    from .scenariusze import WzorzecPosadzki, sonda_reczna, sonda_wirtualna
+    from .scenariusze import sonda_reczna, sonda_wirtualna
     from .sekcje import wykonaj_sekcjami
 
-    if not a.bez_czujnika:
-        print("Czujnik mocy nie jest podłączony: reguły siły nie działają. Podaj --bez-czujnika, "
-              "jeśli świadomie zostawiasz tylko alarm, sondę i wzorzec. Do betonu czujnik ≥ 10 Hz (docs/10).",
-              file=sys.stderr)
+    if not a.bez_czujnika and not getattr(a, "czujnik", None) and not (nadzorca is not None and nadzorca.cz is not None):
+        print("Czujnik mocy nie jest podłączony: reguły siły nie działają. Podaj --czujnik PORT "
+              "(przekładnik ≥ 10 Hz, docs/10) albo --bez-czujnika, jeśli świadomie zostawiasz tylko "
+              "alarm, sondę i wzorzec.", file=sys.stderr)
         return 2 if nadzorca is None else (2, None)
     if not a.mapa or not a.kalibracja:
         print("Podaj --mapa i --kalibracja. --plik to G-code z CAM; korektę sekcji robi nadzór.", file=sys.stderr)
@@ -176,8 +179,13 @@ def uruchom_na_porcie(a, nadzorca=None, pytaj=None):
         return 2 if nadzorca is None else (2, None)
     else:
         verify.wymagaj(a.weryfikacja, mapa, cfg)
-    n = nadzorca if nadzorca is not None else Nadzorca(TransportSzeregowy(a.port), None, ustawienia())
-    wz = getattr(getattr(n, "tr", None), "wzorzec", None) or WzorzecPosadzki()
+    if nadzorca is not None:
+        n = nadzorca
+    else:
+        from .czujnik import CzujnikSzeregowy
+        cz = CzujnikSzeregowy(TransportSzeregowy(a.czujnik)) if getattr(a, "czujnik", None) else None
+        n = Nadzorca(TransportSzeregowy(a.port), cz, ustawienia())
+    wz = getattr(getattr(n, "tr", None), "wzorzec", None) or wzorzec_z_geometrii()
     if pytaj is None:
         pytaj = input
     # Wirtualny grbl składa sondę sam. Na kablu robi to operator i nadzór sprawdza Pn w raporcie.
@@ -191,8 +199,27 @@ def uruchom_na_porcie(a, nadzorca=None, pytaj=None):
     print(wyn["koniec"], f"sekcje {wyn['wykonane']}/{wyn['sekcji']}")
     for e in wyn["zdarzenia"]:
         print(f"{e['t']:.1f} s {e['typ']}: {e['opis']}")
+    dziennik = getattr(a, "dziennik", None)
+    if dziennik is None and nadzorca is None:
+        from datetime import datetime
+        dziennik = f"dziennik-{datetime.now():%Y%m%d-%H%M%S}.jsonl"
+    if dziennik:
+        from .analiza import aktualizuj_licznik, zapisz_dziennik
+        n.w.droga_z_mm = round(n.droga_z, 2)
+        zapisz_dziennik(n.w, dziennik)
+        licz = aktualizuj_licznik(getattr(a, "licznik", None) or "serwis.json", n.w, n.u.skok_z)
+        print(f"dziennik {dziennik}; licznik serwisu: zadania {licz['zadania']}, sprężyna przeciwwagi "
+              f"{licz['cykle_sprezyny']:.2f}/3000 cykli, droga Z {licz['droga_z_mm']:.0f} mm (docs/17)")
     return (0 if wyn["koniec"] == "zakonczone" else 3) if nadzorca is None else (
         0 if wyn["koniec"] == "zakonczone" else 3, wyn)
+
+
+def wzorzec_z_geometrii():
+    """Wzorzec poślizgu S7 tam, gdzie naprawdę stoi: geometria.WZORZEC_G54 (nie środek pola z symulacji)."""
+    import geometria as GE
+    from .scenariusze import WzorzecPosadzki
+    pol, skos, h = GE.WZORZEC_WYM
+    return WzorzecPosadzki(x=GE.WZORZEC_G54[0], y=GE.WZORZEC_G54[1], h=h, pol=pol, skos=skos)
 
 
 def _kalibracja_oz(sciezka):

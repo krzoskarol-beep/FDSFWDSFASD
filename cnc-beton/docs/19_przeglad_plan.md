@@ -1,4 +1,4 @@
-# 19. Przegląd całego projektu: błędy, ulepszenia, plan działania (stan 2026-12-05)
+# 19. Przegląd całego projektu: błędy, ulepszenia, plan działania (stan 2026-12-05; aktualizacje: pkt 7 i 8)
 
 Zakres: `cnc-beton/` i `cnc-drewno/` (PR #17). Pozostałe katalogi repozytorium (`gps-app`, `eq-app`, `scraper`)
 to osobne aplikacje i ten przegląd ich nie obejmuje. Niczego nie kupiono i nie uruchomiono sprzętu. Każda liczba
@@ -41,7 +41,7 @@ wartości mechaniczne mają status **NIEZWERYFIKOWANE** do czasu odbioru (docs/1
 | R6 | wysoki | Pomiar pyłu respirabilnego (higienista + laboratorium) | koszt **NIE WYCENIONY**, a bez niego nie ma pracy u klienta | zapytanie ofertowe do laboratorium akredytowanego | README, docs/14 rozdz. 4 |
 | R7 | średni | Temperatura a próg poślizgu S7 (`TOL_RAMY` 0,05 mm). Rama aluminiowa rośnie względem betonu o ok. 11·10⁻⁶ 1/K. Wzorzec leży 291 mm w X od środka ramy (G54 461 mm, zero G54 w X −170 mm). Jeśli rama rośnie od środka, daje to 3,2 µm/K, czyli próg przy ≈ 16 K. Jeśli od przeciwnej szyny Y (330 + 291 = 621 mm), daje 6,8 µm/K, czyli ≈ 7 K | możliwy fałszywy alarm poślizgu przy długiej pracy w nieogrzewanej hali. Punkt stały ramy na posadzce jest nieznany: **NIEZWERYFIKOWANE** | w etapie 5 zapisywać temperaturę hali przy każdym pomiarze wzorca. Jeśli dryf rośnie z ΔT, dodać do nadzoru nowy pomiar bazowy po zmianie temperatury | docs/15 pkt 8, `nadzor/sekcje.py` |
 | R8 | średni | Czujnik długości frezu nie ma rysunku wykonawczego | kolizje akcesoriów są sprawdzone tylko na bryle zastępczej | rysunek z `geometria.py` (CZUJNIK_DL_*), DXF wspornika, test kolizji 1:1 | `cad/akcesoria.py`, docs/16 |
-| R9 | średni | Koszt maszyny 1478,19 USD przy celu 600–750 USD | cel nieosiągalny bez zmiany wymagań (blokad i odciągu nie wolno ciąć) | ulepszenia U4–U5 i decyzja właściciela: zmienić cel albo zakres | bom/BOM.md „Dlaczego ponad cel” |
+| R9 | średni | Koszt maszyny 1478,47 USD przy celu 600–750 USD | cel nieosiągalny bez zmiany wymagań (blokad i odciągu nie wolno ciąć) | ulepszenia U4–U5 i decyzja właściciela: zmienić cel albo zakres | bom/BOM.md „Dlaczego ponad cel” |
 | R10 | średni | Kurs NBP z tabeli 171/A/NBP/2026 (2026-09-03), dziś ma 3 miesiące. Ceny PL i USD są ze stanu z grudnia 2026 | koszt PL może się różnić. Bieżący kurs: **NIEZWERYFIKOWANE** (api.nbp.pl zablokowane w tym środowisku) | przed zakupem: nowy kurs w `bom/koszt_pl.py`, ceny potwierdzone w koszyku, `sprawdz_ceny.py --zapisz` | bom/koszt_pl.py |
 | R11 | średni | Zamienniki PL/UE z `ceny_pl.csv` nie są w modelu (wymiary, otwory, masa) | po zamianie części model i kolizje mogą nie odpowiadać temu, co zostanie kupione | dla każdej przyjętej zamiany: wymiar w `parametry.py` i ponowne `make szczegoly blender-1do1` | bom/KOSZT_PL.md kolumna „wpływ na model” |
 | R12 | niski | Repozytorium bez Git LFS. `.git` ma 265 MB (pliki .blend, STEP, rendery). Przeniesienie jest opisane w README, ale nie włączone: środowisko PR nie ma dostępu do serwera LFS | każdy nowy render powiększa historię na stałe | U7 | – |
@@ -113,3 +113,16 @@ i 0 w 8 skrajnych, krańcówki 4/4, eksport Blendera 1:1 przechodzi kinematykę 
 w dotyku. Sam test ruchu w Blenderze (bpy) nie był tu uruchamiany – nie ma Blendera w tym środowisku;
 robi go job CI „blender_1do1". R8 z pkt 3 było już zamknięte wcześniej (rysunek czujnika); M1 domyka
 jego obecność w 1:1.
+
+## 8. Aktualizacja 2026-12-06 (2): ścieżka na fizyczny sprzęt
+
+Powtórny audyt kodu procesowego (po pkt 7) znalazł martwe punkty w drodze „na port", niewidoczne
+w symulacjach. Stan po poprawkach (testy: `tests/test_sprzet.py`):
+
+| # | było | jest |
+|---|---|---|
+| S1 | `nadzor uruchom` na porcie brał wzorzec poślizgu z domyślnego (150, 60) świata wirtualnego sterownika; wzorzec stoi w G54 (461, 100) | `nadzor.__main__.wzorzec_z_geometrii()` z `geometria.WZORZEC_G54/WZORZEC_WYM`; test z transportem bez własnego wzorca |
+| S2 | Pomiar długości frezu tylko na symulatorze: `MaszynaGrbl` wymagał atrybutów wirtualnego sterownika, komendy na port nie było | `_ruchy` czeka na porcie na `ok` + PRB + świeży status Idle (samo `ok` to tylko przyjęcie do planera), parsowanie raportu bez segmentu Pn/FS nie wywraca odczytu; nowa komenda `python -m autolevel pomiar-frez --port … --sesja …` |
+| S3 | Fizyczny czujnik mocy bez sterownika: `uruchom` na porcie wymuszał `--bez-czujnika`, więc reguły siły na maszynie nie działały | protokół w docs/10 rozdz. 6 (linie z mocą w W, 20 Hz), `nadzor/czujnik.py CzujnikSzeregowy`, opcja `--czujnik PORT`; sprzęt dalej poza kosztem maszyny (jak dotąd w docs/10), firmware RP2040 po stronie wykonawcy wg protokołu |
+| S4 | Dziennik pracy nie był zapisywany (`zapisz_dziennik` bez wywołania), a obiecywany w docs/17 licznik cykli sprężyny nie istniał | `uruchom` zapisuje dziennik JSONL (na porcie domyślnie `dziennik-<data>.jsonl`) i aktualizuje `serwis.json`: zadania, czas, droga Z z raportów stanu i cykle sprężyny (wymiana po 3000, docs/17) |
+| S5 | Liczby w tekstach: README „298 passed / 94 %", kontekst AI „tor X 2040", koszt R9 z poprzedniej regeneracji | 325 passed / 95 %, tor X 2080, koszt zgodny z BOM; liczbę testów w README pilnuje teraz test (zlicza zebrane testy) |

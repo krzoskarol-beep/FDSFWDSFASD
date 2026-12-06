@@ -74,8 +74,44 @@ def prompt_dla_ai(pods, props, kontekst="", maszyna="małej frezarki CNC do drew
     )
 
 
+def statystyki_serwisowe(wynik, skok_z=100.0):
+    """Zużycie z jednego zadania: czas, droga Z i cykle sprężyny przeciwwagi (docs/17).
+
+    Pełny cykl sprężyny = wysunięcie i powrót o pełny skok, czyli droga 2 × skok_z. Droga pochodzi
+    z raportów stanu nadzoru (`Wynik.droga_z_mm`); dla starszych wyników liczymy ją z próbek."""
+    droga = getattr(wynik, "droga_z_mm", 0.0)
+    if not droga and getattr(wynik, "probki", None):
+        droga = sum(abs(b[4] - a[4]) for a, b in zip(wynik.probki, wynik.probki[1:])
+                    if a[4] is not None and b[4] is not None)
+    return {"czas_s": round(getattr(wynik, "czas", 0.0) or 0.0, 1), "droga_z_mm": round(droga, 2),
+            "cykle_sprezyny": round(droga / (2 * skok_z), 4) if skok_z > 0 else 0.0}
+
+
+def aktualizuj_licznik(sciezka, wynik, skok_z=100.0):
+    """Skumulowany licznik serwisu (format alcnc-serwis/1): zadania, czas, droga Z, cykle sprężyny.
+
+    docs/17: wymiana sprężyny po 3000 pełnych cyklach – bez tego pliku nie ma z czego ich liczyć."""
+    licz = {"format": "alcnc-serwis/1", "zadania": 0, "czas_s": 0.0, "droga_z_mm": 0.0, "cykle_sprezyny": 0.0}
+    try:
+        with open(sciezka, encoding="utf-8") as f:
+            stary = json.load(f)
+        if stary.get("format") == "alcnc-serwis/1":
+            licz.update({k: stary.get(k, licz[k]) for k in licz if k != "format"})
+    except (ValueError, OSError):
+        pass
+    s = statystyki_serwisowe(wynik, skok_z)
+    licz["zadania"] += 1
+    for k in ("czas_s", "droga_z_mm", "cykle_sprezyny"):
+        licz[k] = round(licz[k] + s[k], 4)
+    with open(sciezka, "w", encoding="utf-8") as f:
+        f.write(json.dumps(licz, indent=1, ensure_ascii=False))
+    return licz
+
+
 def zapisz_dziennik(wynik, sciezka):
     with open(sciezka, "w", encoding="utf-8") as f:
+        f.write(json.dumps({"rodzaj": "wynik", "koniec": wynik.koniec,
+                            **statystyki_serwisowe(wynik)}, ensure_ascii=False) + "\n")
         for e in wynik.zdarzenia:
             f.write(json.dumps({"rodzaj": "zdarzenie", **e}, ensure_ascii=False) + "\n")
         for p in wynik.probki:

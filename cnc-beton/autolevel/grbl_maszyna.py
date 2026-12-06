@@ -89,17 +89,37 @@ class MaszynaGrbl:
         self.dt = dt
 
     def _ruchy(self, linie, t_max=120.0):
+        """Wyślij linie i czekaj na koniec ruchu. Wirtualny sterownik zgłasza stan atrybutami; port szeregowy
+        (transport bez `stan`/`plan`) jest odpytywany komendą `?`, a koniec to: `ok` dla każdej linii,
+        raport PRB dla sondowań i świeży status Idle – samo `ok` znaczy tylko przyjęcie do planera."""
         for ln in linie:
             self.m.zapisz((ln + "\n").encode())
-        out, t = [], 0.0
+        wirtualny = all(hasattr(self.m, a) for a in ("stan", "plan", "rx", "aktywny"))
+        sondowanie = any("G38" in ln for ln in linie)
+        out, t, oks, idle, nastepny_raport = [], 0.0, 0, False, 0.0
         while t < t_max:
             self.m.krok(self.dt)
             t += self.dt
-            out += self.m.czytaj_linie()
-            if self.m.stan == "Alarm":
+            nowe = self.m.czytaj_linie()
+            out += nowe
+            oks += sum(1 for s in nowe if s == "ok")
+            if any(s.startswith("ALARM:") or s.startswith("<Alarm") for s in nowe):
                 break
-            if self.m.stan == "Idle" and not self.m.plan and not self.m.rx and self.m.aktywny is None and out:
-                break
+            if wirtualny:
+                if self.m.stan == "Alarm":
+                    break
+                if self.m.stan == "Idle" and not self.m.plan and not self.m.rx and self.m.aktywny is None and out:
+                    break
+            else:
+                if any(s.startswith("<Idle") for s in nowe):
+                    idle = True
+                if oks >= len(linie) and idle and (not sondowanie or any(s.startswith("[PRB:") for s in out)):
+                    break
+                if t >= nastepny_raport:
+                    self.m.zapisz(b"?")
+                    nastepny_raport = t + 0.1
+        else:
+            raise BladPomiaru("CZAS", f"brak zakończenia ruchu po {t_max:g} s (linie: {', '.join(linie)})")
         if any(s.startswith("ALARM:") for s in out):
             raise BladPomiaru("ALARM", " ".join(s for s in out if s.startswith("ALARM:")))
         return out
@@ -108,9 +128,12 @@ class MaszynaGrbl:
         self.m.zapisz(b"?")
         self.m.krok(self.dt)
         linie = self.m.czytaj_linie() + self._ruchy(["M66 P0 L0", "M66 P1 L0"])
-        status = next(s for s in linie if s.startswith("<"))
-        pn = status.split("|Pn:")[1].split("|")[0]
-        fs = status.split("|FS:")[1].split("|")[0]
+        status = next((s for s in linie if s.startswith("<")), None)
+        if status is None:
+            raise BladPomiaru("BRAK_STATUSU", "sterownik nie przysłał raportu stanu na zapytanie `?`")
+        # grblHAL pomija segment Pn, gdy żadne wejście nie jest aktywne, a FS przy zatrzymanym wrzecionie
+        pn = status.split("|Pn:")[1].split("|")[0].rstrip(">") if "|Pn:" in status else ""
+        fs = status.split("|FS:")[1].split("|")[0].rstrip(">") if "|FS:" in status else ""
         obroty = float(fs.split(",")[1]) if "," in fs else 0.0
         piny = {}
         for s in linie:

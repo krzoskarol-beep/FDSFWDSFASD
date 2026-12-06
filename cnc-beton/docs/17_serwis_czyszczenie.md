@@ -30,7 +30,7 @@ jak pył budowlany zawierający krzemionkę (przepisy lokalne).
 | gumy stopek | R5 | twardnienie, pęknięcia, pył wbity w gumę; próba ciągnięcia < 106 N (docs/15) | co 3 miesiące oględziny |
 | taśma VHB wzorca S7 | S7 | wzorzec nie trzyma się posadzki – nowa taśma przy każdym nowym miejscu | każde ustawienie |
 | mikrołączniki sondy / czujnika / krańcówek | S5, E5 | nieciągłe przełączanie, T-S1 / T-L1 poza progiem | wg testów |
-| sprężyna przeciwwagi Z | N11 | niewyważenie > 2 × 0,5 N po regulacji (docs/04 D.7); producent podaje 3000 cykli wysuwu dla tej sprężyny | sprawdzać co miesiąc; wymiana po 3000 pełnych cyklach Z (licznik z dziennika) |
+| sprężyna przeciwwagi Z | N11 | niewyważenie > 2 × 0,5 N po regulacji (docs/04 D.7); producent podaje 3000 cykli wysuwu dla tej sprężyny | sprawdzać co miesiąc; wymiana po 3000 pełnych cyklach Z (licznik `serwis.json` aktualizowany przez `nadzor uruchom`: droga Z z raportów stanu / (2 × skok Z)) |
 | hamulec Z | N9b | test opadania > 0,1 mm (docs/04 D.7) | co miesiąc test |
 | szczotki silnika frezarki | W1 | wg instrukcji Makita | wg producenta |
 

@@ -117,13 +117,21 @@ przelicza `make wszystko`.
 |---|---|---|
 | komputer ze strumieniem (posiadany laptop) | nadzór + strumień G-code | 0 |
 | przekładnik prądowy SCT-013-030 + RP2040 (Pico), 20 Hz przez USB | moc frezarki do R3–R5 | ~15 (szac., niesprawdzone) |
+
+Protokół czujnika (od 2026-12-06 sterownik jest w repozytorium: `nadzor/czujnik.py`): RP2040 wysyła
+przez USB-CDC jedną próbkę na linię – moc w watach jako liczbę (np. `183.4`), docelowo 20 Hz; linie
+od `#` to komentarze. Komputer niczego do czujnika nie wysyła. Przeliczenie prądu na moc kalibruje się
+watomierzem (T-N1); zamilknięcie czujnika nadzór wykrywa po czasie próbki (reguła R6). Uruchomienie:
+`python -m nadzor uruchom --port /dev/ttyACM0 --czujnik /dev/ttyACM1 …`; bez `--czujnik` start wymaga
+świadomego `--bez-czujnika`. Każde uruchomienie zapisuje dziennik JSONL i aktualizuje licznik serwisu
+`serwis.json` (droga Z i cykle sprężyny przeciwwagi z docs/17).
 | zamknięty adapter z rozdzielonymi żyłami (przewodu sieciowego się nie rozbiera) | żeby objąć jedną żyłę | ~15 (szac.) |
 | wzorzec: kostka stalowa ~20×20×10 ze skosami 45° (frezowana/szlifowana albo kupna) + taśma | wykrycie poślizgu ramy | ~10–20 (szac.) |
 
 ## 7. Pierwsze uruchomienie na sprzęcie (kolejność; nic z tego nie było wykonane)
 
 1. Lampka zamiast frezarki w gnieździe przekaźnika, E-stop sprawdzony (T-E1).
-2. `python -m nadzor uruchom --bez-czujnika` na pliku bez skrawania: strumień bez `error`, ręczne opuszczenie
+2. `python -m nadzor uruchom --bez-czujnika` na pliku bez skrawania (potem to samo z `--czujnik`): strumień bez `error`, ręczne opuszczenie
    sondy przy „wrzecionie ON” → `!` (R2b).
 3. T-N1: kalibracja mocy – P_jałowy, potem przejazd B w płycie chodnikowej → η, u. Wpisać do `Ustawienia`.
 4. Przejazdy B z ręką na E-stopie; porównać nadpisanie posuwu z S3.

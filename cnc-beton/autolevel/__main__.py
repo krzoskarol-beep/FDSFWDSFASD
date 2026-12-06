@@ -15,6 +15,7 @@ from pathlib import Path
 
 from . import cykl, toolcal, verify
 from .config import Konfiguracja
+from .dlugosc_frezu import BladPomiaru
 from .correct import BladKorekcji, koryguj, obszar_skrawania
 from .heightmap import BladMapy, Mapa
 from .iosender import wczytaj_map
@@ -99,6 +100,16 @@ def main(argv=None) -> int:
     s.add_argument("--sesja", required=True)
     s.add_argument("--glebokosc", type=float, default=0.5)
 
+    s = sub.add_parser("pomiar-frez", help="maszyna: pomiar długości frezu czujnikiem przez port grblHAL; "
+                                           "wynik dopisywany do sesji (docs/16)")
+    s.add_argument("--port", required=True)
+    s.add_argument("--sesja", required=True, help="istniejąca sesja albo nowa (wtedy podaj --kalibracja)")
+    s.add_argument("--kalibracja", help="plik alcnc-czujnik/1 ze stałą D, gdy sesji jeszcze nie ma")
+    s.add_argument("--narzedzie", default="")
+    s.add_argument("--x", type=float, help="G53 X tłoczka po bazowaniu (T-L1; domyślnie z geometrii stanowiska)")
+    s.add_argument("--y", type=float, help="G53 Y tłoczka po bazowaniu (T-L1)")
+    s.add_argument("--z-cz-nom", type=float, help="nominalne Z przełączenia czujnika w G53")
+
     s = sub.add_parser("koryguj", help="korekcja Z ścieżki grawerowania")
     s.add_argument("zadanie"); s.add_argument("--mapa", required=True)
     s.add_argument("--kalibracja", required=True); s.add_argument("--weryfikacja")
@@ -110,7 +121,8 @@ def main(argv=None) -> int:
     cfg = Konfiguracja.wczytaj(a.config)
     try:
         return _wykonaj(a, cfg)
-    except (BladMapy, BladKorekcji, BladProgramu, toolcal.BladKalibracji, verify.BladWeryfikacji) as e:
+    except (BladMapy, BladKorekcji, BladProgramu, toolcal.BladKalibracji, verify.BladWeryfikacji,
+            BladPomiaru) as e:
         print(f"BŁĄD: {e}", file=sys.stderr)
         return 2
 
@@ -178,6 +190,8 @@ def _wykonaj(a, cfg: Konfiguracja) -> int:
         for u in w["uwagi"]:
             print("  uwaga:", u)
         return 0 if w["ok"] else 3
+    elif a.cmd == "pomiar-frez":
+        return _pomiar_frez(a)
     elif a.cmd == "cykl":
         linie = Path(a.zadanie).read_text(encoding="utf-8").splitlines()
         w = cykl.wykonaj(linie, a.sesja, cfg, glebokosc=a.glebokosc)
@@ -203,6 +217,35 @@ def _wykonaj(a, cfg: Konfiguracja) -> int:
               f"ruchów skrawania {r.ruchy_skrawania}; blokad sondy {r.blokady_sondy}")
         for o in r.ostrzezenia:
             print("  ostrzeżenie:", o)
+    return 0
+
+
+def _pomiar_frez(a) -> int:
+    """Pomiar długości frezu na maszynie: ten sam `zmierz_frez` co w symulatorze, przez port grblHAL."""
+    import json
+    from pathlib import Path
+
+    from nadzor.__main__ import TransportSzeregowy
+
+    from .dlugosc_frezu import Sesja, Stanowisko, zmierz_frez
+    from .grbl_maszyna import MaszynaGrbl
+    st = Stanowisko()
+    if a.x is not None:
+        st.x = a.x
+    if a.y is not None:
+        st.y = a.y
+    if a.z_cz_nom is not None:
+        st.z_cz_nom = a.z_cz_nom
+    if Path(a.sesja).is_file():
+        ses = Sesja.wczytaj(a.sesja)
+    elif a.kalibracja:
+        ses = Sesja(json.loads(Path(a.kalibracja).read_text(encoding="utf-8")))
+    else:
+        raise BladPomiaru("KALIBRACJA", "brak sesji i --kalibracja ze stałą D czujnika (docs/16)")
+    pomiar = zmierz_frez(MaszynaGrbl(TransportSzeregowy(a.port)), st, a.narzedzie)
+    ses.nowy_frez(pomiar)
+    ses.zapisz(a.sesja)
+    print(f"z_cz = {pomiar['z_cz']:.3f} mm (rozrzut {pomiar['rozrzut']:.4f}); sesja {a.sesja}")
     return 0
 
 

@@ -1,0 +1,154 @@
+"""Ścieżki na fizyczny sprzęt: wzorzec z geometrii, czujnik mocy, port szeregowy, dziennik i licznik."""
+import json
+from types import SimpleNamespace
+
+import pytest
+
+
+def test_wzorzec_na_porcie_z_geometrii_nie_z_symulacji():
+    """Transport szeregowy nie ma własnego wzorca – uruchom ma wziąć ten z geometria.WZORZEC_G54,
+    a nie domyślny (150, 60) ze świata wirtualnego sterownika."""
+    import geometria as GE
+    from nadzor.__main__ import wzorzec_z_geometrii
+    wz = wzorzec_z_geometrii()
+    assert (wz.x, wz.y) == GE.WZORZEC_G54
+    assert (wz.pol, wz.skos, wz.h) == GE.WZORZEC_WYM
+
+
+class _PortLinii:
+    def __init__(self, linie):
+        self.linie = list(linie)
+
+    def czytaj_linie(self):
+        w, self.linie = self.linie, []
+        return w
+
+
+def test_czujnik_szeregowy_parsuje_moc_i_pamieta_czas_probki():
+    from nadzor.czujnik import CzujnikSzeregowy
+    cz = CzujnikSzeregowy(_PortLinii(["# RP2040 start", "183,4", "smieci", ""]))
+    assert cz.odczyt(10.0) == (10.0, 183.4)
+    assert cz.bledne == 1
+    assert cz.odczyt(11.0) == (10.0, 183.4)          # brak nowych linii: próbka starzeje się (nadzór to wykryje)
+    cz.tr = _PortLinii(["250.0"])
+    assert cz.odczyt(11.5) == (11.5, 250.0)
+
+
+class FalszywyPortGrbl:
+    """grblHAL po kablu: odpowiada `ok` i raportem na `?`, ale nie ma atrybutów wirtualnego sterownika."""
+
+    def __init__(self):
+        self.wyj = []
+        self.mpos = [0.0, 0.0, -2.0]
+
+    def zapisz(self, dane):
+        if dane == b"?":
+            self.wyj.append(f"<Idle|MPos:{','.join(f'{v:.3f}' for v in self.mpos)}|FS:0,0>")
+            return
+        for ln in dane.decode().splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            if s.startswith("M66"):
+                p = int(s.split("P")[1].split()[0])
+                self.wyj.append(f"[PIN:{p}:{'1' if p == 1 else '0'}]")
+            elif "G38" in s:
+                self.wyj.append(f"[PRB:{self.mpos[0]:.3f},{self.mpos[1]:.3f},{self.mpos[2]:.3f}:1]")
+            self.wyj.append("ok")
+
+    def czytaj_linie(self):
+        w, self.wyj = self.wyj, []
+        return w
+
+    def krok(self, dt):
+        pass
+
+
+def test_maszyna_grbl_na_porcie_szeregowym():
+    from autolevel.dlugosc_frezu import Wejscia
+    from autolevel.grbl_maszyna import MaszynaGrbl
+    m = MaszynaGrbl(FalszywyPortGrbl())
+    m.jedz(x=-62.0, y=300.0)                                   # koniec dopiero po Idle, nie po samym `ok`
+    assert m.szukaj(-60.0, 100.0) == (True, -2.0)
+    w = m.wejscia()                                            # raport bez segmentu Pn nie wywraca odczytu
+    assert w == Wejscia(sonda=False, czujnik_no=False, pomiar=True, wrzeciono=False)
+
+
+def test_cli_pomiar_frez_zapisuje_sesje(tmp_path, monkeypatch):
+    import nadzor.__main__ as NM
+    from autolevel.__main__ import main
+    from autolevel.dlugosc_frezu import Sesja, Stanowisko
+    from autolevel.grbl_maszyna import WirtualnyCzujnik
+    st = Stanowisko()
+    ster = WirtualnyCzujnik(st, h_cz=0.0)
+    monkeypatch.setattr(NM, "TransportSzeregowy", lambda port: ster)
+    kal = tmp_path / "kal.json"
+    kal.write_text(json.dumps({"format": "alcnc-czujnik/1", "D": -4.0}), encoding="utf-8")
+    sesja = tmp_path / "sesja.json"
+    assert main(["pomiar-frez", "--port", " wirtualny", "--sesja", str(sesja),
+                 "--kalibracja", str(kal), "--narzedzie", "frez A"]) == 0
+    s = Sesja.wczytaj(sesja)
+    assert s.frez["narzedzie"] == "frez A"
+    assert s.frez["z_cz"] == pytest.approx(st.z_cz_nom, abs=0.05)
+
+
+def test_licznik_serwisu_sumuje_cykle_sprezyny(tmp_path):
+    from nadzor.analiza import aktualizuj_licznik
+    w = SimpleNamespace(czas=12.0, droga_z_mm=400.0, probki=[])
+    p = tmp_path / "serwis.json"
+    aktualizuj_licznik(p, w, skok_z=100.0)
+    licz = aktualizuj_licznik(p, w, skok_z=100.0)
+    assert licz["zadania"] == 2
+    assert licz["cykle_sprezyny"] == pytest.approx(4.0)       # 2 zadania × 400 mm / (2 × 100 mm)
+
+
+def test_nadzor_liczy_droge_z_z_raportow():
+    from nadzor.scenariusze import uruchom
+    w = uruchom("S1")["wynik"]
+    assert w.droga_z_mm > 0
+
+
+def _cam(n=2):
+    L = ["G21 G90", "M3 S25000", "G4 P1", "G0 Z5"]
+    for i in range(n):
+        y = 80.0 + 20.0 * i
+        L += [f"G0 X80 Y{y:.0f}", "G1 Z-0.50 F100", "G1 X160 F600", "G0 Z5"]
+    return L + ["M5", "M30"]
+
+
+def test_uruchom_zapisuje_dziennik_i_licznik(tmp_path):
+    from datetime import datetime, timezone
+
+    from autolevel import sim as S
+    from autolevel import toolcal
+    from autolevel.config import Konfiguracja
+    from autolevel.cykl import SONDA_DZ
+    from autolevel.przebieg import skanuj
+    from nadzor.__main__ import uruchom_na_porcie
+    from nadzor.nadzorca import Nadzorca
+    from nadzor.scenariusze import WirtualnyGrblBeton, ustawienia
+    from nadzor.wirtualny import Material
+    pw = S.nachylona(ax=0.004, ay=-0.002)
+    cfg = Konfiguracja()
+    m, _ = skanuj(pw, cfg, x0=70, x1=170, y0=70, y1=150, krok=50, maszyna=S.SimMaszyna(pw, sonda_dz=SONDA_DZ))
+    mapa = tmp_path / "mapa.json"
+    m.zapisz(mapa)
+    kal = tmp_path / "kal.json"
+    toolcal.zapisz({"format": "alcnc-toolcal/1", "oz": 15.0, "mapa": m.skrot(), "rozrzut": 0.0,
+                    "punkty": [], "narzedzie": "test"}, kal)
+    z = tmp_path / "zadanie.nc"
+    z.write_text("\n".join(_cam()) + "\n", encoding="utf-8")
+    wer = tmp_path / "wer.json"
+    wer.write_text(json.dumps({"format": "alcnc-verify/1", "mapa": m.skrot(), "ok": True, "max_abs_delta": 0.01,
+                               "utworzono": datetime.now(timezone.utc).isoformat()}), encoding="utf-8")
+    mg = WirtualnyGrblBeton(Material(d_narz=6.0, u=5.0))
+    n = Nadzorca(mg, None, ustawienia())
+    dz, licz = tmp_path / "dziennik.jsonl", tmp_path / "serwis.json"
+    a = SimpleNamespace(bez_czujnika=True, czujnik=None, mapa=str(mapa), kalibracja=str(kal),
+                        weryfikacja=str(wer), bez_weryfikacji=False, plik=str(z), kontury=2, port=None,
+                        dziennik=str(dz), licznik=str(licz))
+    kod, wyn = uruchom_na_porcie(a, nadzorca=n, pytaj=lambda t: None)
+    assert kod == 0 and wyn["koniec"] == "zakonczone"
+    assert dz.is_file() and dz.stat().st_size > 0
+    s = json.loads(licz.read_text(encoding="utf-8"))
+    assert s["zadania"] == 1 and s["droga_z_mm"] > 0 and s["cykle_sprezyny"] > 0

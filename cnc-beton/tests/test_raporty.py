@@ -83,3 +83,16 @@ def test_liczby_w_readme_i_docs10_zgodne_z_kodem():
         assert f"{_pl(u.f_dop, 1)} N" in tekst
         assert not re.search(r"\b11[34] N", tekst)
     assert f"{_pl(u.f_stop, 1)} N" in d10
+
+
+def test_liczba_testow_w_readme_zgodna_z_pytest():
+    """README podaje liczbę testów z sufitem – ma być równa liczbie, którą zbiera pytest (nie funkcji:
+    parametryzacja robi z funkcji więcej testów). Rozjazd 298/325 z przeglądu nie ma prawa wrócić."""
+    import re
+    import subprocess
+    w = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "tests"],
+                       cwd=ROOT, capture_output=True, text=True, timeout=300)
+    n = int(re.search(r"(\d+) tests collected", w.stdout).group(1))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"beton **{n} passed**" in readme
+    assert f"{n} testów pytest" in readme

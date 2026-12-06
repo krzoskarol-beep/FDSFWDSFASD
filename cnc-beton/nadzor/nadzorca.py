@@ -47,6 +47,7 @@ class Ustawienia:
     # True (beton, docs/04): schowana sonda boczna rozwiera obwód (S_dep), więc P ma być widoczne przez całe
     # zadanie, a usterką jest jego BRAK (sonda rozłożona albo przewód zwarty do GND).
     sonda_schowana_pn: bool = False
+    skok_z: float = 100.0          # mm – pełny skok Z; licznik cykli sprężyny przeciwwagi (docs/17)
 
 
 @dataclass
@@ -56,6 +57,7 @@ class Wynik:
     probki: list = field(default_factory=list)    # (t, stan, x, y, z, posuw, ov, moc, sila)
     pozycja_prb: tuple | None = None
     czas: float = 0.0
+    droga_z_mm: float = 0.0        # suma |ΔZ| z raportów stanu – zużycie sprężyny przeciwwagi (docs/17)
 
 
 class Nadzorca:
@@ -78,6 +80,8 @@ class Nadzorca:
         self._adaptacja = czujnik is not None
         self._t_status = -1e9
         self.nr_statusu = 0
+        self.droga_z = 0.0
+        self._poprz_mpos = None
         self._sily = deque(maxlen=3)       # mediana z 3 odczytów – pojedynczy szum nie zmienia posuwu
         self._t_odczyt = None
         self.w = Wynik()
@@ -131,6 +135,10 @@ class Nadzorca:
         elif rodzaj == "status" and wart:
             self.stan = wart
             self.nr_statusu += 1
+            if wart.mpos:
+                if self._poprz_mpos is not None:
+                    self.droga_z += abs(wart.mpos[2] - self._poprz_mpos[2])
+                self._poprz_mpos = wart.mpos
             if wart.wco:
                 self.wco = wart.wco
             if wart.ov:
@@ -250,6 +258,7 @@ class Nadzorca:
         else:
             self.w.koniec = "limit czasu"
         self.w.czas = round(self.t, 2)
+        self.w.droga_z_mm = round(self.droga_z, 2)
         if self.tr.__dict__.get("przepelnienie"):
             self.zdarzenie("BŁĄD", "przepełnienie bufora RX – strumień nie liczy znaków poprawnie")
         return self.w
