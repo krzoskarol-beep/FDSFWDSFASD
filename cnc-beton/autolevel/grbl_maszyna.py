@@ -102,7 +102,12 @@ class MaszynaGrbl:
             t += self.dt
             nowe = self.m.czytaj_linie()
             out += nowe
-            oks += sum(1 for s in nowe if s == "ok")
+            for s in nowe:                  # kolejność ma znaczenie: Idle liczy się tylko po ostatnim `ok`
+                if s == "ok":
+                    oks += 1
+                elif s.startswith("<"):
+                    # raport sprzed przyjęcia linii (albo Run po nim) nie oznacza końca ruchu
+                    idle = s.startswith("<Idle") and oks >= len(linie)
             if any(s.startswith("ALARM:") or s.startswith("<Alarm") for s in nowe):
                 break
             if wirtualny:
@@ -111,8 +116,6 @@ class MaszynaGrbl:
                 if self.m.stan == "Idle" and not self.m.plan and not self.m.rx and self.m.aktywny is None and out:
                     break
             else:
-                if any(s.startswith("<Idle") for s in nowe):
-                    idle = True
                 if oks >= len(linie) and idle and (not sondowanie or any(s.startswith("[PRB:") for s in out)):
                     break
                 if t >= nastepny_raport:

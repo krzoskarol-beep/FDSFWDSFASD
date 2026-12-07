@@ -5,7 +5,7 @@
   -78.0,
   25.0
  ],
- "liczba_detali": 244,
+ "liczba_detali": 259,
  "czesci": [
   {
    "nazwa": "poprzeczka_P",
@@ -40,7 +40,7 @@
    "material": "aluminium 6063-T5 anodowane (profil V-slot)",
    "mat": "al_profil",
    "bom": "R1",
-   "opis": "profil 2040 V-slot, 950 mm, oś Y",
+   "opis": "profil 2040 V-slot, 950 mm, oś Y; czoło przednie: 2 × gwint M5 × 14 (złącze ślepe słupa masztu)",
    "sztuki": {}
   },
   {
@@ -560,6 +560,82 @@
    "sztuki": {
     "wkręt do betonu 7,5×60 (R12)": 1
    }
+  },
+  {
+   "nazwa": "maszt_slup",
+   "zespol": "maszt i zawieszenie",
+   "material": "aluminium 6063-T5 anodowane (profil V-slot)",
+   "mat": "al_profil",
+   "bom": "R1",
+   "opis": "profil 2040 V-slot, 1000 mm, oś Z; przednia ściana: 4 × Ø6 × 34 przez oba rdzenie do rowka tylnej ściany – dostęp klucza imbusowego 3 mm do łbów złączy ślepych – słup masztu (5. sztaba zestawu R1, bez cięcia)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "katownik_masztu",
+   "zespol": "maszt i zawieszenie",
+   "material": "aluminium – odlew (obejma, kątowniki narożne)",
+   "mat": "al_odlew",
+   "bom": "R9",
+   "opis": "kątownik narożny 20×20×20 słupa masztu (9. z zestawu R9)",
+   "sztuki": {
+    "kątownik narożny 2020 (R9)": 1
+   }
+  },
+  {
+   "nazwa": "opaska_weza",
+   "zespol": "maszt i zawieszenie",
+   "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
+   "mat": "tw_czarne",
+   "bom": "M2",
+   "opis": "opaska kablowa 300 × 7,6 mm (M2) – wąż odciągu do słupa masztu (punkt stały gałęzi)",
+   "sztuki": {
+    "opaska kablowa 300 mm (M2)": 1
+   }
+  },
+  {
+   "nazwa": "maszt_ramie",
+   "zespol": "maszt i zawieszenie",
+   "material": "aluminium 6063-T5 anodowane (profil V-slot)",
+   "mat": "al_profil",
+   "bom": "R1",
+   "opis": "profil 2040 V-slot, 300 mm, oś Y; czoło: 2 × gwint M5 × 14 (złącze ślepe ze słupem) – ramię masztu (z reszty sztaby poprzeczki)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "balanser_glowica",
+   "zespol": "maszt i zawieszenie",
+   "material": "balanser sprężynowy – korpus stalowy malowany (bryła zastępcza)",
+   "mat": "balanser",
+   "bom": "M1",
+   "opis": "balanser sprężynowy 0,5–1,5 kg z linką – bryła zastępcza, wymiary NIEZWERYFIKOWANE",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "balanser_glowica_zawiesie",
+   "zespol": "maszt i zawieszenie",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "M1",
+   "opis": "zawiesie: tuleja 10 mm na M5 + płaskownik 3 mm do ucha balansera",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "balanser_brama",
+   "zespol": "maszt i zawieszenie",
+   "material": "balanser sprężynowy – korpus stalowy malowany (bryła zastępcza)",
+   "mat": "balanser",
+   "bom": "M1",
+   "opis": "balanser sprężynowy 0,5–1,5 kg z linką – bryła zastępcza, wymiary NIEZWERYFIKOWANE",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "balanser_brama_zawiesie",
+   "zespol": "maszt i zawieszenie",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "M1",
+   "opis": "zawiesie: tuleja 10 mm na M5 + płaskownik 3 mm do ucha balansera",
+   "sztuki": {}
   },
   {
    "nazwa": "posadzka",
@@ -1283,15 +1359,6 @@
    "sztuki": {}
   },
   {
-   "nazwa": "waz_odciagu",
-   "zespol": "oś Z i frezarka",
-   "material": "wąż odciągu Ø32 (PCV spiralny)",
-   "mat": "waz",
-   "bom": "W4",
-   "opis": "wąż odciągu Ø32 z króćca w górę (obwiednia sztywna; wąż giętki – zwis poza modelem)",
-   "sztuki": {}
-  },
-  {
    "nazwa": "sonda_schowana",
    "zespol": "oś Z i frezarka",
    "material": "aluminium 6061-T6, blacha 1/4\" (6,35 mm)",
@@ -1827,6 +1894,96 @@
    "sztuki": {
     "podkładka M5 ISO 7089": 2,
     "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_slup_masztu",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "sruby_katownik_masztu",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×8 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "nakretki_katownik_masztu",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "nakrętka T M5 do V-slot": 2
+   }
+  },
+  {
+   "nazwa": "sruby_ramie_masztu",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 2
+   }
+  },
+  {
+   "nazwa": "sruby_zawiesie_balanser_glowica",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×16 ISO 4762 (imbus, łeb walcowy)": 1
+   }
+  },
+  {
+   "nazwa": "nakretki_zawiesie_balanser_glowica",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 1,
+    "nakrętka T M5 do V-slot": 1
+   }
+  },
+  {
+   "nazwa": "sruby_zawiesie_balanser_brama",
+   "zespol": "rama",
+   "material": "stal 10.9 czerniona (śruby imbusowe)",
+   "mat": "stal_czarna",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "śruba M5×16 ISO 4762 (imbus, łeb walcowy)": 1
+   }
+  },
+  {
+   "nazwa": "nakretki_zawiesie_balanser_brama",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "R6",
+   "opis": "złączne",
+   "sztuki": {
+    "podkładka M5 ISO 7089": 1,
+    "nakrętka T M5 do V-slot": 1
    }
   },
   {
@@ -2434,9 +2591,9 @@
    "material": "tworzywo czarne (złącza, dławnice, przekaźnik IoT)",
    "mat": "tw_czarne",
    "bom": "E8",
-   "opis": "8 × dławnica PG7",
+   "opis": "10 × dławnica PG7",
    "sztuki": {
-    "dławnica PG7 (E8)": 8
+    "dławnica PG7 (E8)": 10
    }
   },
   {
@@ -2450,20 +2607,21 @@
   }
  ],
  "zlaczne": {
-  "dławnica PG7 (E8)": 8,
+  "dławnica PG7 (E8)": 10,
   "krańcówka mechaniczna (E5)": 4,
-  "kątownik narożny 2020 (R9)": 8,
+  "kątownik narożny 2020 (R9)": 9,
   "nakrętka M10 ISO 4032": 10,
   "nakrętka M3 samokontrująca ISO 7040": 2,
   "nakrętka M4 samokontrująca ISO 7040": 8,
   "nakrętka M5 samokontrująca ISO 7040": 41,
   "nakrętka M8 ISO 4032": 4,
   "nakrętka T M3 do V-slot": 8,
-  "nakrętka T M5 do V-slot": 32,
+  "nakrętka T M5 do V-slot": 36,
+  "opaska kablowa 300 mm (M2)": 1,
   "podkładka M10 ISO 7089": 4,
   "podkładka M3 ISO 7089": 2,
   "podkładka M4 ISO 7089": 8,
-  "podkładka M5 ISO 7089": 70,
+  "podkładka M5 ISO 7089": 72,
   "podkładka M8 ISO 7089": 4,
   "tulejka Al Ø10 × 4 (dystans wspornika)": 4,
   "tulejka dystansowa 6 mm (N1)": 6,
@@ -2478,9 +2636,10 @@
   "śruba M3×8 ISO 4762 (imbus, łeb walcowy)": 2,
   "śruba M4×16 ISO 10642 (imbus, łeb stożkowy)": 2,
   "śruba M4×16 ISO 7380 (imbus, łeb grzybkowy)": 6,
-  "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 8,
+  "śruba M5×10 ISO 7380 (imbus, łeb grzybkowy)": 12,
   "śruba M5×12 ISO 10642 (imbus, łeb stożkowy)": 4,
   "śruba M5×12 ISO 7380 (imbus, łeb grzybkowy)": 8,
+  "śruba M5×16 ISO 4762 (imbus, łeb walcowy)": 2,
   "śruba M5×16 ISO 7380 (imbus, łeb grzybkowy)": 4,
   "śruba M5×20 ISO 10642 (imbus, łeb stożkowy)": 8,
   "śruba M5×20 ISO 4762 (imbus, łeb walcowy)": 12,
@@ -2489,155 +2648,268 @@
   "śruba M5×30 ISO 4762 (imbus, łeb walcowy)": 12,
   "śruba M5×30 ISO 7380 (imbus, łeb grzybkowy)": 4,
   "śruba M5×35 ISO 4762 (imbus, łeb walcowy)": 1,
-  "śruba M5×8 ISO 7380 (imbus, łeb grzybkowy)": 16
+  "śruba M5×8 ISO 7380 (imbus, łeb grzybkowy)": 18
  },
  "przewody": [
   {
-   "nazwa": "przewod_silnik_Y_L",
-   "mat": "przewod_silnik",
-   "r": 2.6,
-   "od": "silnik Y L",
-   "do": "SKR Pico – sterownik Y",
-   "bom": "E6",
-   "trasa": "po posadzce przed ramą (osłona przejazdowa / taśma), dławnica",
-   "dl_mod_m": 1.0136491246732178,
-   "dl_max_m": 1.0136491246732178,
-   "dl_ciecia_m": 1.47
+   "nazwa": "waz_odciagu",
+   "rodzaj": "waz",
+   "mat": "waz",
+   "r": 20.0,
+   "od": "króciec osłony (W4)",
+   "do": "odkurzacz X1 (dalej po posadzce, poza modelem)",
+   "bom": "X1",
+   "trasa": "siodło balansera głowicy, obejma na słupie, posadzka przed maszyną",
+   "styk": [
+    "krociec_odciagu"
+   ],
+   "siodlo_z": 772.338909841828,
+   "siodlo_z_min": 510.39921575738117,
+   "galaz_m": 1.1047349807067675,
+   "dl_mod_m": 1.73640052666171,
+   "dl_max_m": 1.73640052666171,
+   "dl_ciecia_m": 2.3
   },
   {
-   "nazwa": "przewod_silnik_Y_R",
-   "mat": "przewod_silnik",
-   "r": 2.6,
-   "od": "silnik Y R",
-   "do": "SKR Pico – sterownik E (Y2)",
-   "bom": "E6",
-   "trasa": "po posadzce przed ramą (osłona przejazdowa / taśma), dławnica",
-   "dl_mod_m": 0.17485139736788233,
-   "dl_max_m": 0.17485139736788233,
-   "dl_ciecia_m": 0.5
-  },
-  {
-   "nazwa": "przewod_krancowka_Y_L",
-   "mat": "przewod_sygnal",
-   "r": 2.6,
-   "od": "krańcówka Y L",
-   "do": "SKR Pico Y-STOP",
-   "bom": "E6",
-   "trasa": "pod rurą belki (opaski), pętla bramy, dławnica",
-   "dl_mod_m": 1.9257476132397993,
-   "dl_max_m": 2.182804147726317,
-   "dl_ciecia_m": 2.81
-  },
-  {
-   "nazwa": "przewod_krancowka_Y_R",
-   "mat": "przewod_sygnal",
-   "r": 2.6,
-   "od": "krańcówka Y R",
-   "do": "SKR Pico E0-STOP (Y2)",
-   "bom": "E6",
-   "trasa": "pętla bramy, dławnica",
-   "dl_mod_m": 1.0491995144793043,
-   "dl_max_m": 1.306256048965822,
-   "dl_ciecia_m": 1.8
-  },
-  {
-   "nazwa": "przewod_silnik_X",
-   "mat": "przewod_silnik",
-   "r": 2.6,
-   "od": "silnik X",
-   "do": "SKR Pico – sterownik X",
-   "bom": "E6",
-   "trasa": "pętla bramy, dławnica",
-   "dl_mod_m": 0.984993690341629,
-   "dl_max_m": 1.242835853858963,
-   "dl_ciecia_m": 1.73
-  },
-  {
-   "nazwa": "przewod_krancowka_X",
-   "mat": "przewod_sygnal",
-   "r": 2.6,
-   "od": "krańcówka X",
-   "do": "SKR Pico X-STOP",
-   "bom": "E6",
-   "trasa": "przez krawędź płyty R, pętla bramy",
-   "dl_mod_m": 1.0407810996162512,
-   "dl_max_m": 1.2978376341027689,
-   "dl_ciecia_m": 1.79
+   "nazwa": "linka_balansera_glowica",
+   "rodzaj": "linka",
+   "mat": "stal_ocynk",
+   "r": 1.0,
+   "od": "balanser głowicy (M1)",
+   "do": "siodło węża",
+   "bom": "M1",
+   "trasa": "pion pod balanserem",
+   "styk": [
+    "balanser_glowica"
+   ],
+   "dl_mod_m": 0.09466109015817199,
+   "dl_max_m": 0.3566007842426188,
+   "dl_ciecia_m": 0.71
   },
   {
    "nazwa": "przewod_silnik_Z",
+   "rodzaj": "przewod",
    "mat": "przewod_silnik",
    "r": 2.6,
    "od": "silnik Z",
    "do": "SKR Pico – sterownik Z",
    "bom": "E6",
-   "trasa": "pętla wózka X, pętla bramy, dławnica",
-   "dl_mod_m": 1.5808478747458932,
-   "dl_max_m": 2.01319289275161,
-   "dl_ciecia_m": 2.62
+   "styk": [
+    "silnik_Z",
+    "skrzynka_dlawnice"
+   ],
+   "trasa": "opaski do węża odciągu (siodło balansera głowicy), słup, własna dławnica",
+   "dl_mod_m": 1.4685832391283704,
+   "dl_max_m": 1.5530008519665888,
+   "dl_ciecia_m": 2.09
   },
   {
    "nazwa": "przewod_krancowka_Z",
+   "rodzaj": "przewod",
    "mat": "przewod_sygnal",
    "r": 2.6,
-   "od": "krancowka Z",
+   "od": "krańcówka Z",
    "do": "SKR Pico Z-STOP",
    "bom": "E6",
-   "trasa": "pętla wózka X, pętla bramy, dławnica",
-   "dl_mod_m": 1.6950284456696447,
-   "dl_max_m": 2.1287174812955114,
-   "dl_ciecia_m": 2.75
+   "styk": [
+    "krancowka_Z",
+    "sruby_krancowka_Z",
+    "skrzynka_dlawnice"
+   ],
+   "trasa": "opaski do węża odciągu (siodło balansera głowicy), słup, własna dławnica",
+   "dl_mod_m": 1.568167648888375,
+   "dl_max_m": 1.6525852617265933,
+   "dl_ciecia_m": 2.2
   },
   {
    "nazwa": "przewod_sonda",
+   "rodzaj": "przewod",
    "mat": "przewod_sygnal",
    "r": 2.6,
    "od": "sonda",
    "do": "SKR Pico probe GPIO22 + S_stow w łańcuchu 24 V",
    "bom": "E6",
-   "trasa": "pętla wózka X, pętla bramy, dławnica (3 żyły: trzpień NC + S_dep, S_stow)",
-   "dl_mod_m": 1.8861304422375313,
-   "dl_max_m": 2.3430408623614563,
-   "dl_ciecia_m": 2.99
+   "styk": [
+    "sonda_",
+    "skrzynka_dlawnice"
+   ],
+   "trasa": "opaski do węża odciągu (siodło balansera głowicy), słup, własna dławnica",
+   "dl_mod_m": 1.829908267605134,
+   "dl_max_m": 1.942325880443352,
+   "dl_ciecia_m": 2.53
   },
   {
    "nazwa": "przewod_frezarka",
+   "rodzaj": "przewod",
    "mat": "przewod_230",
    "r": 3.5,
    "od": "frezarka (przewód fabryczny 2,5 m)",
    "do": "IoT Relay – gniazdo normally OFF",
    "bom": "W1",
-   "trasa": "osobna pętla nad sygnałowymi (230/120 V, nie w jednej osłonie z E6)",
-   "dl_mod_m": 1.5956335278709053,
-   "dl_max_m": 2.033049231347206,
-   "dl_ciecia_m": 2.64
+   "trasa": "opaski do węża po stronie przeciwnej niż E6, z węża wprost do przekaźnika",
+   "styk": [
+    "frezarka_RT0701C",
+    "przekaznik_IoT"
+   ],
+   "dl_mod_m": 1.475621608396783,
+   "dl_max_m": 1.5346509141767701,
+   "dl_ciecia_m": 2.06
+  },
+  {
+   "nazwa": "linka_balansera_brama",
+   "rodzaj": "linka",
+   "mat": "stal_ocynk",
+   "r": 1.0,
+   "od": "balanser bramy (M1)",
+   "do": "siodło wiązki bramy",
+   "bom": "M1",
+   "trasa": "pion pod balanserem",
+   "styk": [
+    "balanser_brama"
+   ],
+   "dl_mod_m": 0.0964335192277581,
+   "dl_max_m": 0.24535874816835485,
+   "dl_ciecia_m": 0.58
+  },
+  {
+   "nazwa": "przewod_silnik_X",
+   "rodzaj": "przewod",
+   "mat": "przewod_silnik",
+   "r": 2.6,
+   "od": "silnik X",
+   "do": "SKR Pico – sterownik X",
+   "bom": "E6",
+   "styk": [
+    "silnik_X",
+    "skrzynka_dlawnice"
+   ],
+   "trasa": "siodło balansera bramy, słup, posadzka, własna dławnica",
+   "dl_mod_m": 1.890891180270456,
+   "dl_max_m": 1.890891180270456,
+   "dl_ciecia_m": 2.47
+  },
+  {
+   "nazwa": "przewod_krancowka_X",
+   "rodzaj": "przewod",
+   "mat": "przewod_sygnal",
+   "r": 2.6,
+   "od": "krańcówka X",
+   "do": "SKR Pico X-STOP",
+   "bom": "E6",
+   "styk": [
+    "krancowka_X",
+    "skrzynka_dlawnice"
+   ],
+   "trasa": "siodło balansera bramy, słup, posadzka, własna dławnica",
+   "dl_mod_m": 1.9440941660474482,
+   "dl_max_m": 1.9440941660474482,
+   "dl_ciecia_m": 2.54
+  },
+  {
+   "nazwa": "przewod_krancowka_Y_R",
+   "rodzaj": "przewod",
+   "mat": "przewod_sygnal",
+   "r": 2.6,
+   "od": "krańcówka Y R",
+   "do": "SKR Pico E0-STOP (Y2)",
+   "bom": "E6",
+   "styk": [
+    "krancowka_Y_R",
+    "krancowka_podkladka_Y_R",
+    "skrzynka_dlawnice"
+   ],
+   "trasa": "siodło balansera bramy, słup, posadzka, własna dławnica",
+   "dl_mod_m": 1.928230444044662,
+   "dl_max_m": 1.928230444044662,
+   "dl_ciecia_m": 2.52
+  },
+  {
+   "nazwa": "przewod_krancowka_Y_L",
+   "rodzaj": "przewod",
+   "mat": "przewod_sygnal",
+   "r": 2.6,
+   "od": "krańcówka Y L",
+   "do": "SKR Pico Y-STOP",
+   "bom": "E6",
+   "styk": [
+    "krancowka_Y_L",
+    "krancowka_podkladka_Y_L",
+    "skrzynka_dlawnice"
+   ],
+   "trasa": "siodło balansera bramy, słup, posadzka, własna dławnica",
+   "dl_mod_m": 2.8836815342605613,
+   "dl_max_m": 2.8836815342605613,
+   "dl_ciecia_m": 3.62
+  },
+  {
+   "nazwa": "przewod_silnik_Y_L",
+   "rodzaj": "przewod",
+   "mat": "przewod_silnik",
+   "r": 2.6,
+   "od": "silnik Y L",
+   "do": "SKR Pico – sterownik Y",
+   "bom": "E6",
+   "trasa": "po posadzce przed ramą i przed workiem balastu (osłona przejazdowa / taśma), dławnica",
+   "styk": [
+    "silnik_Y_L",
+    "skrzynka_dlawnice"
+   ],
+   "dl_mod_m": 1.2524496482325302,
+   "dl_max_m": 1.2524496482325302,
+   "dl_ciecia_m": 1.74
+  },
+  {
+   "nazwa": "przewod_silnik_Y_R",
+   "rodzaj": "przewod",
+   "mat": "przewod_silnik",
+   "r": 2.6,
+   "od": "silnik Y R",
+   "do": "SKR Pico – sterownik E (Y2)",
+   "bom": "E6",
+   "trasa": "po posadzce przed ramą i przed workiem balastu (osłona przejazdowa / taśma), dławnica",
+   "styk": [
+    "silnik_Y_R",
+    "skrzynka_dlawnice"
+   ],
+   "dl_mod_m": 0.19338857423172515,
+   "dl_max_m": 0.19338857423172515,
+   "dl_ciecia_m": 0.52
   },
   {
    "nazwa": "przewod_24V_przekaznik",
+   "rodzaj": "przewod",
    "mat": "przewod_24",
    "r": 2.0,
    "od": "listwa: łańcuch E-stop → S_stow",
    "do": "IoT Relay wejście „+/−” (− do FAN1/GPIO17)",
    "bom": "E7",
-   "trasa": "w skrzynce i po posadzce",
-   "dl_mod_m": 0.26299607428663435,
-   "dl_max_m": 0.26299607428663435,
-   "dl_ciecia_m": 0.6
+   "trasa": "z dławnicy po posadzce do przekaźnika",
+   "styk": [
+    "skrzynka_dlawnice",
+    "przekaznik_IoT"
+   ],
+   "dl_mod_m": 0.2813303437365925,
+   "dl_max_m": 0.2813303437365925,
+   "dl_ciecia_m": 0.62
   },
   {
    "nazwa": "przewod_siec_zasilacz",
+   "rodzaj": "przewod",
    "mat": "przewod_230",
    "r": 3.5,
    "od": "zasilacz LRS-150-24 (przez bezpiecznik)",
    "do": "gniazdo sieciowe (z RCD)",
    "bom": "E7",
    "trasa": "osobna dławnica w ściance +X",
+   "styk": [
+    "skrzynka_korpus"
+   ],
    "dl_mod_m": 0.1662826420446914,
    "dl_max_m": 0.1662826420446914,
    "dl_ciecia_m": 0.49
   }
  ],
- "e6_potrzeba_m": 18.46,
+ "e6_potrzeba_m": 20.23,
  "e6_w_bom_m": 30.48,
  "kolizje_montazowe": [],
  "polozenia_skrajne": 8,
@@ -2685,5 +2957,32 @@
    "uchwyt silnika Y",
    "podstawa uchwytu N8 musi leżeć POD płytą narożną (oś silnika 15 mm nad płytą = wysokość osi KP08; zwykły uchwyt na płycie dałby oś ~25 mm wyżej) i być skrócona do 22 mm – inaczej trafia w dolną nakrętkę stopki M10"
   ]
- ]
+ ],
+ "kolizje_przewodow": [],
+ "zawieszenie": {
+  "glowica": {
+   "siodlo_z_max": 860.0,
+   "siodlo_z_min": 510.39921575738117,
+   "skok": 349.60078424261883,
+   "galaz_m": 1.1047349807067675
+  },
+  "brama": {
+   "siodlo_z_max": 860.0,
+   "siodlo_z_min": 638.6412518316451,
+   "skok": 221.35874816835485,
+   "galaz_m": 1.160645758239363
+  },
+  "linki": {
+   "linka_balansera_glowica": {
+    "min_m": 0.007,
+    "max_m": 0.357,
+    "skok_m": 0.35
+   },
+   "linka_balansera_brama": {
+    "min_m": 0.024,
+    "max_m": 0.245,
+    "skok_m": 0.221
+   }
+  }
+ }
 }

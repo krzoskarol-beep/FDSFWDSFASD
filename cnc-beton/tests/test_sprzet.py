@@ -153,3 +153,43 @@ def test_uruchom_zapisuje_dziennik_i_licznik(tmp_path):
     assert dz.is_file() and dz.stat().st_size > 0
     s = json.loads(licz.read_text(encoding="utf-8"))
     assert s["zadania"] == 1 and s["droga_z_mm"] > 0 and s["cykle_sprezyny"] > 0
+
+
+class _PortZRuchem:
+    """grblHAL po kablu z ruchem trwającym `n_run` raportów: najpierw stary raport Idle (wysłany zanim sterownik
+    przyjął linię), potem `ok`, potem Run, na końcu Idle."""
+
+    def __init__(self, n_run=5):
+        self.wyj = ["<Idle|MPos:0.000,0.000,0.000|FS:0,0>"]       # raport sprzed ruchu, już w buforze portu
+        self.n_run = n_run
+        self.ruch = False
+        self.raporty_run = 0
+
+    def zapisz(self, dane):
+        if dane == b"?":
+            if self.ruch and self.raporty_run < self.n_run:
+                self.raporty_run += 1
+                self.wyj.append("<Run|MPos:1.000,0.000,0.000|FS:500,0>")
+            else:
+                self.ruch = False
+                self.wyj.append("<Idle|MPos:5.000,0.000,0.000|FS:0,0>")
+            return
+        for ln in dane.decode().splitlines():
+            if ln.strip():
+                self.ruch = True
+                self.wyj.append("ok")
+
+    def czytaj_linie(self):
+        w, self.wyj = self.wyj, []
+        return w
+
+    def krok(self, dt):
+        pass
+
+
+def test_koniec_ruchu_dopiero_po_idle_nowszym_niz_ok():
+    """Raport Idle sprzed przyjęcia linii nie może zakończyć czekania – maszyna jeszcze jedzie."""
+    from autolevel.grbl_maszyna import MaszynaGrbl
+    port = _PortZRuchem(n_run=5)
+    MaszynaGrbl(port)._ruchy(["G90", "G53 G0 X5"])
+    assert port.raporty_run == 5 and not port.ruch

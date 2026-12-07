@@ -550,14 +550,26 @@ def dfm_raport(czesci) -> str:
 
 
 # ------------------------------------------------------------------ lista cięcia
+def _otw_slupa():
+    """Wysokości otworów dostępowych słupa masztu od jego dolnego czoła (osie komór szyny Y i ramienia 2040)."""
+    z0 = M.MASZT_Z[0]
+    return [P.Z_SZYNA[0] + d - z0 for d in (10.0, 30.0)] + [M.RAMIE_Z[0] + d - z0 for d in (10.0, 30.0)]
+
+
 def lista_ciecia() -> str:
     kerf = 3.0
+    maszt = bool(getattr(P, "MASZT", False))
     profile = [("szyna Y 2040", P.SZYNA_Y_L, 2), ("poprzeczka 2040", P.POPRZECZKA_L, 2)]
+    if maszt:                       # słup = cała sztaba (bez rzazu), ramię z reszty
+        profile += [("słup masztu 2040", P.MASZT_H, 1), ("ramię masztu 2040", P.MASZT_RAMIE_L, 1)]
+
+    def zuzyte(s):                  # element na całą sztabę nie ma rzazu
+        return sum(L + (kerf if L < 1000 else 0.0) for _, L in s)
     sztaby = []                     # plan cięcia sztab 1000 mm (first-fit decreasing)
     for nazwa, L, n in sorted(profile, key=lambda p: -p[1]):
         for _ in range(n):
             for s in sztaby:
-                if sum(x[1] + kerf for x in s) + L <= 1000:
+                if zuzyte(s) + L <= 1000:
                     s.append((nazwa, L)); break
             else:
                 sztaby.append([(nazwa, L)])
@@ -573,6 +585,11 @@ def lista_ciecia() -> str:
          "| element | materiał | długość [mm] | szt. | obróbka |", "|---|---|---:|---:|---|",
          f"| szyna Y | 2040 V-slot | {_liczba(P.SZYNA_Y_L)} | 2 | końce gwintować M5 (otwory centralne); planować do kąta 90° |",
          f"| poprzeczka | 2040 V-slot | {_liczba(P.POPRZECZKA_L)} | 2 | jw. |",
+         *([f"| słup masztu | 2040 V-slot | {_liczba(P.MASZT_H)} | 1 | bez cięcia; od przedniej ściany 20 mm, w osi: 4 × Ø6 "
+             f"głębokości 34 (przez oba rdzenie do rowka tylnej ściany, wiertarka stołowa) na klucz imbusowy 3 mm, na wysokości " + ", ".join(_liczba(z, 0) for z in _otw_slupa()) +
+             " mm od dolnego czoła (osie złączy ślepych z szyną Y i ramieniem) |",
+            f"| ramię masztu | 2040 V-slot | {_liczba(P.MASZT_RAMIE_L)} | 1 | z reszty sztaby poprzeczki; czoło przy słupie: "
+            f"2 × gwint M5 × 14 w otworach centralnych |"] if maszt else []),
          f"| tor X | **2080** V-slot | {_liczba(P.TOR_X_L)} | 1 | 6× Ø5,5 na wylot przez rdzeń w osi środkowego rowka, rozstaw 110 mm od środka |",
          f"| belka | rura stal 1\"×2\"×14 ga (A500) | {_liczba(P.BELKA_L, 1)} | 1 | końce planować prostopadle (±0,1 mm – od tego zależy prostopadłość bramy); 6× Ø7,0 w ścianie przedniej pod nitonakrętki M5 (współosiowo z otworami toru X) |",
          f"| pręty ściągające | pręt gwintowany M8 ocynk | {_liczba(L_pret, 0)} | 2 | + 4 nakrętki M8 + 4 podkładki |",
@@ -589,7 +606,7 @@ def lista_ciecia() -> str:
          "| blok trzpienia | Al 25×25 | 40 | 1 | Ø10 na wylot wzdłuż (2 tulejki brąz 6×10×10), 2× M4 do ramienia |", "",
          "### Plan cięcia sztab 2040 × 1000 mm (rzaz 3 mm)", ""]
     for k, s in enumerate(sztaby, 1):
-        reszta = 1000 - sum(x[1] + kerf for x in s)
+        reszta = max(0.0, 1000 - zuzyte(s))
         T.append(f"- sztaba {k}: " + " + ".join(f"{n} {_liczba(L, 0)}" for n, L in s) + f" → reszta {_liczba(reszta, 0)} mm")
     T += ["", f"Potrzeba sztab 2040: **{len(sztaby)}** (zestaw 5 × 1000 mm z BOM). Tor 2080: 1 sztaba 1000 mm → "
           f"{_liczba(P.TOR_X_L, 0)} mm + reszta {_liczba(1000 - P.TOR_X_L - kerf, 0)} mm.", "",

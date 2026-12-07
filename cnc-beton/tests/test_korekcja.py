@@ -113,7 +113,7 @@ def test_blokada_sondy_przed_kazdym_m3_m4(cfg):
     assert r.blokady_sondy == 3          # start pliku + 2x wrzeciono
     for k, l in enumerate(wy):
         if re.match(r"^M[34](\s|$)", l):
-            assert wy[k - 3].startswith("G91 G38.5 Z1") and wy[k - 2] == "G0 Z-1" and wy[k - 1] == "G90"
+            assert wy[k - 3].startswith("G91 G38.5 Z1") and wy[k - 2] == "G90" and wy[k - 1].startswith("G0 Z")
             assert wy[k + 1].startswith("G4 P")
     # F z blokady nie może zostać jako posuw skrawania: kolejny G1 musi mieć własne F
     pierwszy_g1 = next(l for l in wy if re.match(r"^G1\s", l))
@@ -244,4 +244,16 @@ def test_wiele_m3_nie_podnosi_z_ponad_z_max(cfg):
     zad = ["G0 Z5", "G0 X50 Y50"] + ["M3 S25000", "M5"] * 4 + ["M3 S25000", "G1 Z-0.5 F100", "G0 Z5", "M5"]
     wy, r = koryguj(zad, mapa(PLASKA), OZ, cfg)
     assert r.blokady_sondy == 6 and r.z_out_max <= cfg.z_max
-    assert wy.count("G0 Z-1") == 6
+    powroty = [wy[i + 2] for i, l in enumerate(wy) if l.startswith("G91 G38.5")]
+    assert len(powroty) == 6 and all(re.match(r"^G0 Z\d", z) for z in powroty)   # bezwzględnie, nie „G0 Z-1”
+
+
+def test_powrot_po_tescie_sondy_bezwzgledny(cfg):
+    """G38.5 może skończyć się przed 1 mm (styk zmieni stan w trakcie) – powrót musi iść na wysokość sprzed testu
+    w G90, inaczej frez zjechałby poniżej niej."""
+    wy, _ = koryguj(["G0 Z5", "G0 X50 Y50", "M3 S25000", "G1 Z-0.5 F100", "G0 Z5", "M5"], mapa(PLASKA), OZ, cfg)
+    for i, l in enumerate(wy):
+        if l.startswith("G91 G38.5"):
+            z_przed = next(float(re.search(r"Z(-?[\d.]+)", x).group(1)) for x in reversed(wy[:i])
+                           if re.match(r"^G[01]\b.*Z", x))
+            assert wy[i + 1] == "G90" and float(wy[i + 2].split("Z")[1]) == pytest.approx(z_przed)

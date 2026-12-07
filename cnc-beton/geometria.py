@@ -146,6 +146,22 @@ KOTWA_Z_M5 = (P.Z_POPRZECZKA[0] + P.Z_POPRZECZKA[1]) / 2   # rowek w bocznej śc
 KOTWA_OTW_Y = KOTWA_Y0 + KOTWA_T + (KOTWA_A - KOTWA_T) / 2   # oś wkrętu do betonu (|Y|)
 KOTWA_RAMIE = KOTWA_Z_M5 - KOTWA_T / 2            # ramię zginania półki pionowej: od osi M5 do osi półki na posadzce
 
+# ------------------------------------------------------------------ maszt zawieszenia (P.MASZT, docs/12)
+# Słup 2040 pionowo (20 wzdłuż X nad szyną Y, 40 wzdłuż Y przed poprzeczką), stoi na płycie narożnej; ramię 2040
+# (40 w pionie) na szczycie słupa, w stronę środka ramy. Balansery wiszą pod ramieniem (rowek dolny, M5 + nakrętka T).
+if getattr(P, "MASZT", False):
+    _msx, _msy = P.MASZT_NAROZNIK
+    MASZT_X = (_msx * RAIL_X - 10.0, _msx * RAIL_X + 10.0)                   # nad szyną Y
+    MASZT_Y = tuple(sorted((_msy * (POP_Y + 20.0), _msy * (POP_Y + 60.0))))  # przed zewn. ścianą poprzeczki
+    MASZT_Z = (P.Z_POPRZECZKA[0], P.Z_POPRZECZKA[0] + P.MASZT_H)            # na płycie narożnej
+    RAMIE_Y = tuple(sorted((_msy * (POP_Y + 20.0), _msy * (POP_Y + 20.0 - P.MASZT_RAMIE_L))))
+    RAMIE_Z = (MASZT_Z[1] - 40.0, MASZT_Z[1])
+    _koniec = _msy * (POP_Y + 20.0 - P.MASZT_RAMIE_L)
+    BALANSER_Y = tuple(_koniec + _msy * d for d in P.MASZT_BALANSERY)       # głowica, brama (od końca ku słupowi)
+    _bd, _bs, _bz, _bh = P.BALANSER_WYM
+    BALANSER_Z = (RAMIE_Z[0] - _bz - _bh, RAMIE_Z[0] - _bz)                 # korpus; linka wychodzi od spodu
+    BALANSER_LINKA = [(_msx * RAIL_X, y, BALANSER_Z[0]) for y in BALANSER_Y]
+
 # ------------------------------------------------------------------ okno ruchu NARZĘDZIA (sprawdzane kolizjami)
 X_OKNO = (-P.SKOK_X / 2, P.SKOK_X / 2)
 # tył: krawędź płyty wózka Y (nie koło) + LUZ_MIN od czoła tylnej poprzeczki (przegląd W1); koło Y ma więcej luzu

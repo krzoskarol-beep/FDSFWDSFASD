@@ -187,6 +187,19 @@ def czesci_akcesoriow():
     return out
 
 
+def maszt():
+    """Maszt zawieszenia przewodów i węża odciągu (P.MASZT, docs/12 „Zawieszenie”): słup 2040 na płycie narożnej
+    przed poprzeczką, ramię 2040 nad polem, dwa balansery sprężynowe pod ramieniem (bryły zastępcze)."""
+    bd, bs, _, _ = P.BALANSER_WYM
+    xc = (MASZT_X[0] + MASZT_X[1]) / 2
+    c = [Czesc("maszt_slup", box(*MASZT_X, *MASZT_Y, *MASZT_Z), "silver", "rama"),
+         Czesc("maszt_ramie", box(*MASZT_X, *RAMIE_Y, *RAMIE_Z), "silver", "rama")]
+    for n, y in zip(("glowica", "brama"), BALANSER_Y):
+        c.append(Czesc(f"balanser_{n}", cyl_x(xc - bs / 2, xc + bs / 2, y, sum(BALANSER_Z) / 2, bd / 2)
+                       .union(box(xc - 3, xc + 3, y - 3, y + 3, BALANSER_Z[1], RAMIE_Z[0])), "gold", "rama"))
+    return c
+
+
 def stopki_srodkowe():
     """2 stopki pod osią szyn Y w połowie długości na wspornikach z kątownika 2" (rewizja K1, jak ../cnc-drewno)."""
     c = []
@@ -312,6 +325,7 @@ def zloz(tx=0.0, ty=0.0, tz=5.0, sonda=False):
     by = ty - FREZ_Y_OD_BELKI
     # stopki kotwiące (opcja, docs/15 rozdz. 6) – tu, nie w rama(): ../cnc-drewno składa ramę z rama() i ich nie ma
     kotwy = stopki_kotwiace() if getattr(P, "STOPKI_KOTWIACE", False) else []
+    kotwy += maszt() if getattr(P, "MASZT", False) else []          # jw. – wersja drewniana masztu nie ma
     # kompletna maszyna w położeniu pracy: posadzka, balast i akcesoria pomiarowe (tylko beton – drewno
     # składa własny zloz() z rama()/brama()/wozek_x(), więc ich nie dziedziczy)
     return rama() + kotwy + posadzka() + balast() + czesci_akcesoriow() + brama(by) + wozek_x(tx, ty, tz, sonda)

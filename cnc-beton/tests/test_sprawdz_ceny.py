@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bom"))
 import sprawdz_ceny as S  # noqa: E402
 
 D = dt.date(2026, 12, 5)
+STAN_REPO = dt.date(2026, 12, 7)   # najnowsza data sprawdzenia w bom.csv (M1, M2: 2026-12-06) nie może być z przyszłości
 
 
 def _p(k="A1", cena=10.0, data="2026-12-05", link="https://x.test/a", status="sprawdzona"):
@@ -24,7 +25,7 @@ def _h(*ceny, link="https://x.test/a"):
 
 def test_repozytorium_bez_bledow():
     """Każda cena w bom.csv i katalogu ma wpis w historii; CI pada przy niezapisanej zmianie."""
-    b, _, _ = S.kontrola(S.pozycje(), S.historia(), D)
+    b, _, _ = S.kontrola(S.pozycje(), S.historia(), STAN_REPO)
     assert b == []
     h = S.historia()
     assert [w["cena_opak_usd"] for w in h["N2"]] == ["30.39", "28.89"]          # przegląd W3: zmiana N2 zapisana

@@ -16,13 +16,13 @@ Ceny **sprawdzone** (odczytane w sklepie, z datą) są oddzielone od **szacunkó
 
 | pozycja | sprawdzone [USD] | szacunki [USD] |
 |---|---:|---:|
-| **maszyna**: rama (tor X 2080, stopki środkowe), napęd, frezarka Makita RT0701C z osłoną odciągu, elektronika z blokadami (K1, LADN11, przekaźnik prądowy odciągu, PRCD), sonda, czujnik długości, przeciwwaga Z, złączne z numerami | 1274,69 | 203,50 |
-| **razem maszyna** | **1478,47** | |
+| **maszyna**: rama (tor X 2080, stopki środkowe), napęd, frezarka Makita RT0701C z osłoną odciągu, elektronika z blokadami (K1, LADN11, przekaźnik prądowy odciągu, PRCD), sonda, czujnik długości, przeciwwaga Z, maszt z 2 balanserami (wąż i przewody w powietrzu), złączne z numerami | 1323,16 | 203,50 |
+| **razem maszyna** | **1526,66** | |
 | odciąg klasy M/HEPA (kupno DWV012) | 799,00 | – |
 | narzędzia montażowe i pomiarowe, półmaska P100, bloki 1-2-3 i balast | 158,56 | 10,00 |
 | dostawa | – | 15–40 |
 | pomiar pyłu respirabilnego (higienista + laboratorium) | – | **NIE WYCENIONE** |
-| **stanowisko** | **2232,25** | **228,50–253,50** → **2461–2486** |
+| **stanowisko** | **2280,72** | **228,50–253,50** → **2509–2534** |
 | opcja kotwienia (R11 kątownik stalowy, R12 wkręty do betonu – tylko gdy zlecenie wymaga, poza sumami) | 82,58 | – |
 
 Cel 600–750 USD nie jest osiągnięty. Poprzednia wersja podawała 984,61 USD (stan przed modelem 1:1) i 1012,60 USD
@@ -33,14 +33,14 @@ rozpisanych z numerami, sprzętowy łańcuch bezpieczeństwa (docs/13), przeciww
 
 ### Koszt w Polsce (`bom/KOSZT_PL.md` generowane z `bom/ceny_pl.csv` przez `bom/koszt_pl.py`)
 
-Ceny brutto z VAT 23 % ze sklepów PL, każda z linkiem i datą 2026-12-05. Niczego nie kupiono, koszyków nie
+Ceny brutto z VAT 23 % ze sklepów PL, każda z linkiem i datą 2026-12-05 (balansery i opaski masztu M1, M2: 2026-12-06). Niczego nie kupiono, koszyków nie
 sprawdzano. Ceny sprawdzone są oddzielone od niejednoznacznych, od przeliczeń z USD/EUR (kurs NBP z 2026-09-03 –
 bieżący NIEZWERYFIKOWANE) i od szacunków. Dostawa to szacunek: liczba sklepów × 9,99–26 zł.
 
 | zakres | sprawdzone [zł] | razem z niepewnymi, przeliczeniami, szacunkami i dostawą [zł] |
 |---|---:|---:|
-| **maszyna** | 4162,11 | **5516–6140** |
-| **stanowisko** (+ odkurzacz klasy M 2970 zł, narzędzia, półmaska, bloki 1-2-3, balast) | 7920,42 | **9510–10262** |
+| **maszyna** | 4361,42 | **5741–6398** |
+| **stanowisko** (+ odkurzacz klasy M 2970 zł, narzędzia, półmaska, bloki 1-2-3, balast) | 8119,73 | **9735–10520** |
 | opcja kotwienia (kątownik 60×60×5, 8 wkrętów Eurotec 7,5×60, wiertło SDS-plus Ø6 – poza sumami) | 78,40 | **78,40** + dostawa; młotowiertarka nie w BOM |
 
 Zamiany w UE zmieniają model, a ich wpływ jest NIEZWERYFIKOWANY. Należą do nich: płyty 6,0 mm PA11 zamiast
@@ -58,7 +58,7 @@ Oszczędności (`bom/oszczednosci_pl.csv`, sekcja „Gdzie zaoszczędzić”):
 
 | co | wynik | podstawa |
 |---|---|---|
-| testy programowe | beton **326 passed** (pokrycie 95 %, próg w CI 90 %), drewno **78 passed** | `make testy`, CI |
+| testy programowe | beton **328 passed** (pokrycie 95 %, próg w CI 90 %), drewno **78 passed** | `make testy`, CI |
 | sztywność, konstrukcja bazowa (tor X 2080 + stopki środkowe) | X 0,32 / Y 0,26 / Z 0,14 mm przy 30 N; **F_dop 42,4 N** z dokładności, do pracy 39,0 N (typowy beton u 8 → posuw ≤ 542 mm/min); Monte Carlo XY 72 % | obliczenia, docs/09 |
 | poślizg ramy | przesunie się przy **116 N** (zapylona, μ 0,35 – założenie), a obrotem ruszy już przy ok. **78 N**, gdy frez pracuje w narożniku pola (oszacowanie, docs/09 rozdz. 4); silniki Y przy 350 mA utykają przy 89 N, silnik X przy 1200 mA dopiero przy 153 N (otwarte, docs/19 R15); nadzór zwalnia od 39,0 N i wstrzymuje przy 62,4 N | obliczenia, docs/02, docs/09, docs/15 |
 | kotwienie (opcja) | 4 kątowniki 60×60×5 + wkręty do betonu: przy 135 N (szczyt S4) ugięcie ≤ 0,019 mm (kryterium 0,05), docisk M5 z zapasem ×36; nośność wkrętów w posadzce klienta NIEZWERYFIKOWANE – próba 270 N | obliczenia, model, docs/15 rozdz. 6 |
@@ -99,7 +99,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `autolevel/` | brakujący moduł: siatka, program sondy, log, walidacja mapy, kalibracja frezu, weryfikacja, korekcja Z, symulator |
 | `calc/weryfikacja.py` → `docs/09_weryfikacja.md` | niezależna weryfikacja: pełny łańcuch, bryły sztywne, MES, Monte Carlo, ulepszenia z kosztem |
 | `nadzor/` → `docs/10`, `docs/11` | nadzór pracy grblHAL (moduły wspólne z `cnc-drewno`), wirtualny sterownik, wzorzec poślizgu ramy |
-| `tests/` | 326 testów pytest (próg pokrycia 90 % w CI) |
+| `tests/` | 328 testów pytest (próg pokrycia 90 % w CI) |
 | `scripts/sim_raport.py` → `docs/07_symulacja.md` | symulacja przebiegu na powierzchniach płaskiej/pochylonej/nierównej |
 | `cad/model.py` | edytowalny model parametryczny (CadQuery) → `cad/out/*.step`, kontrola kolizji |
 | `cad/blender/` → `cad/out/kolizje_blender.md` | test kolizji w Blenderze: eksport siatek i kinematyki z modelu, cały ruch, prześwity, animacja `.blend` (też dla `cnc-drewno`) |

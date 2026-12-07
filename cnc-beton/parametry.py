@@ -69,6 +69,24 @@ KOTWA_OTW_D = 8.5              # otwór przelotowy na wkręt do betonu 7,5 mm
 KOTWA_WKRET = (7.5, 60.0, 65.0, 20.0)   # wkręt: Ø, długość, min. głębokość otworu, moment [N·m] (karta Klimas ZH 7,5×60)
 KOTWA_BETON_MIN = 100.0        # min. grubość posadzki pod wkrętem (jw.) [mm]
 KOTWA_KRAWEDZ_MIN = 40.0       # min. odległość wkrętu od krawędzi płyty / dylatacji (jw.) [mm]
+# Maszt z zawieszeniem przewodów i węża odciągu (przegląd 2026-12-06, docs/12 „Zawieszenie”): pętle przewodów
+# stały w powietrzu, a króciec odciągu kończył się bez węża. Słup = 5. sztaba 2040 z zestawu R1 (cała, 1000 mm),
+# ramię 300 mm z reszty poprzeczki (317 mm). Mocowanie: złącza ślepe 2 × M5 do czoła szyny Y i do ramienia + 9. kątownik
+# R9 słup ↔ poprzeczka (bez zmian w płycie narożnej). Z ramienia dwa balansery sprężynowe 0,5–1,5 kg (M1): głowica
+# (przewody Z, sonda, frezarka, wąż odciągu) i brama (silnik X, krańcówki X i Y). Siły zawieszenia zamykają się
+# w ramie (słup na ramie), nie przesuwają jej po posadzce. Wersja drewniana masztu nie ma.
+MASZT = True
+MASZT_NAROZNIK = (1, -1)       # narożnik (znak X, znak Y): przedni prawy – przy skrzynce sterownika
+MASZT_H = 1000.0               # słup: cała sztaba 2040 (od spodu poprzeczki w górę)
+MASZT_RAMIE_L = 300.0          # ramię nad polem (w stronę środka ramy wzdłuż Y)
+MASZT_BALANSERY = (40.0, 180.0)   # odległość zawieszenia balansera od końca ramienia: głowica, brama
+BALANSER_WYM = (75.0, 50.0, 30.0, 75.0)   # korpus Ø, szer., zawiesie (hak), wys. korpusu – bryła zastępcza,
+#                                          wymiary NIEZWERYFIKOWANE (karty B08VN28LDP i Satra S-SP501 ich nie podają)
+WAZ_D = 40.0                   # wąż odkurzacza 1¼" – średnica zewnętrzna NIEZWERYFIKOWANE (zależy od odkurzacza)
+Q_NAD_SILNIKIEM_Z = 80.0       # punkt zebrania wiązki głowicy (opaska) nad silnikiem Z
+MASZT_WAZ_F_Z = 380.0          # wąż: punkt stały (opaska M2) na ścianie +X słupa – nad nim gałąź do siodła
+MASZT_BRAMA_F_Z = 400.0        # wiązka bramy: punkt stały na tylnej ścianie słupa (opaska M2) – nad nim gałąź do siodła
+SIODLO_POD_BALANSEREM = 30.0   # najwyższe położenie siodła (linka zwinięta) – odstęp od spodu korpusu balansera
 PRZESTRZEN_PODPOR_Y = SZYNA_Y_L - 40.0  # rozpiętość szyny między podporami (osie poprzeczek)
 
 H_STOPA = 35.0          # wysokość od posadzki do spodu ramy (regulacja 25..60)

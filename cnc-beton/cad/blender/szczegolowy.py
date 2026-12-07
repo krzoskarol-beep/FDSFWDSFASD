@@ -41,6 +41,9 @@ WIDOKI = [
      "E-stop 2 × NC, dławnice PG7, przekaźnik IoT", ["skrzynka", "przekaznik"], -60, 55, 1.15, "pelny"),
     ("okablowanie", "trasy przewodów (pozostałe części półprzezroczyste): silniki – czarne, krańcówki/sonda – niebieskie, "
      "230 V – białe, 24 V – czerwone", None, -58, 30, 1.08, "przewody"),
+    # beton z masztem (tryb "kadr": kadr wg filtru, widać całą maszynę z przewodami i wężem); w drewnie pomijany
+    ("maszt", "maszt zawieszenia: słup i ramię 2040, balansery, siodła na linkach, wąż odciągu, wiązki głowicy i bramy",
+     ["maszt", "balanser", "opaska_weza", "frezarka_RT0701C_pokrywa"], -62, 14, 1.12, "kadr"),
 ]
 
 
@@ -191,7 +194,9 @@ def rendery(sc, obiekty, katalog: Path, prefiks: str, silnik: str):
                         m.surface_render_method = "BLENDED"
                     mats_pp[k] = m
                 ob.material_slots[0].material = mats_pp[k]
-        if filtr is not None:                           # zbliżenie: tylko części w otoczeniu kadru, bez przewodów
+        if filtr is not None and not any(_pasuje(o, filtr) for ob, o, v in obiekty):
+            continue                                    # widok dla części, których w tym projekcie nie ma
+        if filtr is not None and tryb != "kadr":        # zbliżenie: tylko części w otoczeniu kadru, bez przewodów
             pts = np.array([q for ob, o, v in obiekty if _pasuje(o, filtr) for q in (v.min(axis=0), v.max(axis=0))])
             lo, hi = pts.min(axis=0) - OTOCZENIE, pts.max(axis=0) + OTOCZENIE
             for ob, o, v in obiekty:

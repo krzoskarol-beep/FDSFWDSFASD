@@ -1,4 +1,4 @@
-# 19. Przegląd całego projektu: błędy, ulepszenia, plan działania (stan 2026-12-05; aktualizacje: pkt 7–10)
+# 19. Przegląd całego projektu: błędy, ulepszenia, plan działania (stan 2026-12-05; aktualizacje: pkt 7–11)
 
 Zakres: `cnc-beton/` i `cnc-drewno/` (PR #17). Pozostałe katalogi repozytorium (`gps-app`, `eq-app`, `scraper`)
 to osobne aplikacje i ten przegląd ich nie obejmuje. Niczego nie kupiono i nie uruchomiono sprzętu. Każda liczba
@@ -41,7 +41,7 @@ wartości mechaniczne mają status **NIEZWERYFIKOWANE** do czasu odbioru (docs/1
 | R6 | wysoki | Pomiar pyłu respirabilnego (higienista + laboratorium) | koszt **NIE WYCENIONY**, a bez niego nie ma pracy u klienta | zapytanie ofertowe do laboratorium akredytowanego | README, docs/14 rozdz. 4 |
 | R7 | średni | Temperatura a próg poślizgu S7 (`TOL_RAMY` 0,05 mm). Rama aluminiowa rośnie względem betonu o ok. 11·10⁻⁶ 1/K. Wzorzec leży 291 mm w X od środka ramy (G54 461 mm, zero G54 w X −170 mm). Jeśli rama rośnie od środka, daje to 3,2 µm/K, czyli próg przy ≈ 16 K. Jeśli od przeciwnej szyny Y (330 + 291 = 621 mm), daje 6,8 µm/K, czyli ≈ 7 K | możliwy fałszywy alarm poślizgu przy długiej pracy w nieogrzewanej hali. Punkt stały ramy na posadzce jest nieznany: **NIEZWERYFIKOWANE** | w etapie 5 zapisywać temperaturę hali przy każdym pomiarze wzorca. Jeśli dryf rośnie z ΔT, dodać do nadzoru nowy pomiar bazowy po zmianie temperatury | docs/15 pkt 8, `nadzor/sekcje.py` |
 | R8 | średni | Mikrołącznik czujnika w modelu 1:1 ma **przybliżone** położenie; rysunek wspornika jest | DXF `cad/dxf/czujnik_dlugosci_wspornik.dxf` i `cad/czujnik_dlugosci.py`; po zbudowaniu czujnika trasować przewód BL | `cad/szczegoly.py`, docs/16 |
-| R9 | średni | Koszt maszyny 1478,47 USD przy celu 600–750 USD | cel nieosiągalny bez zmiany wymagań (blokad i odciągu nie wolno ciąć) | ulepszenia U4–U5 i decyzja właściciela: zmienić cel albo zakres | bom/BOM.md „Dlaczego ponad cel” |
+| R9 | średni | Koszt maszyny 1526,66 USD przy celu 600–750 USD | cel nieosiągalny bez zmiany wymagań (blokad i odciągu nie wolno ciąć) | ulepszenia U4–U5 i decyzja właściciela: zmienić cel albo zakres | bom/BOM.md „Dlaczego ponad cel” |
 | R10 | średni | Kurs NBP z tabeli 171/A/NBP/2026 (2026-09-03), dziś ma 3 miesiące. Ceny PL i USD są ze stanu z grudnia 2026 | koszt PL może się różnić. Bieżący kurs: **NIEZWERYFIKOWANE** (api.nbp.pl zablokowane w tym środowisku) | przed zakupem: nowy kurs w `bom/koszt_pl.py`, ceny potwierdzone w koszyku, `sprawdz_ceny.py --zapisz` | bom/koszt_pl.py |
 | R11 | średni | Zamienniki PL/UE z `ceny_pl.csv` nie są w modelu (wymiary, otwory, masa) | po zamianie części model i kolizje mogą nie odpowiadać temu, co zostanie kupione | dla każdej przyjętej zamiany: wymiar w `parametry.py` i ponowne `make szczegoly blender-1do1` | bom/KOSZT_PL.md kolumna „wpływ na model” |
 | R12 | niski | Repozytorium bez Git LFS. `.git` ma 265 MB (pliki .blend, STEP, rendery). Przeniesienie jest opisane w README, ale nie włączone: środowisko PR nie ma dostępu do serwera LFS | każdy nowy render powiększa historię na stałe | U7 | – |
@@ -71,7 +71,7 @@ z wynikiem spełniającym próg.
 
 | krok | co | kto | warunek przejścia | ulepszenia / ryzyka |
 |---|---|---|---|---|
-| 0 | Decyzja o celu kosztowym: przyjąć ≈ 1480 USD (≈ 5,5–6,1 tys. zł) albo zmniejszyć zakres | właściciel | decyzja zapisana w README | R9, U4 |
+| 0 | Decyzja o celu kosztowym: przyjąć ≈ 1527 USD (≈ 5,7–6,4 tys. zł) albo zmniejszyć zakres | właściciel | decyzja zapisana w README | R9, U4 |
 | 1 | Projekt E-stop kat. 1 (K1 odcina sterowniki) i ocena ryzyka EN ISO 12100 / PLr | specjalista ds. bezpieczeństwa maszyn | schemat zatwierdzony, zmiany w docs/13 i BOM | R1, R2 |
 | 2 | Zakup części tylko na jedną oś (Y) i skrzynkę elektryczną. Przed zakupem: nowy kurs NBP i ceny w koszyku | właściciel | `sprawdz_ceny.py` bez błędów po `--zapisz` | R10 |
 | 3 | Etap 0 docs/14: przegląd elektryczny | elektryk | protokół z pomiarami PE, izolacji, RCD | R4 |
@@ -151,3 +151,47 @@ Po C3 geometria czujnika (X −66) była w `geometria.py` i w Blenderze z CI, al
 | Test regresji | `tests/test_cykl_blender.py::test_cykl_json_w_repozytorium_zgodny_z_geometria` |
 | Job „szczegoly” w CI | po `--bez-step`: `dok_1do1.py`, `cykl_do_blendera.py`, `git diff --exit-code` na `model_1do1.json`, `cykl.json`, `docs/12` |
 | STEP 1:1 | poza CI (`--bez-step`); po zmianie geometrii: `python cad/szczegoly.py beton` (bez flagi) → `cad/out/grawerka_1do1.step.zip` |
+
+## 11. Aktualizacja 2026-12-07 (2): inspekcja „z boku” – odciąg, przewody, maszt; przegląd gałęzi `cursor/grawerka-poprawki-1816`
+
+Inspekcja modelu 1:1 w widokach ortogonalnych (jak inspektor na odbiorze), potem scalenie z commitami z gałęzi
+`cursor/grawerka-poprawki-1816` (pkt 7–10) i ich przegląd. Niczego nie kupiono i nie uruchomiono sprzętu.
+
+### 11.1 Znalezione w modelu i poprawione
+
+| # | było | jest |
+|---|---|---|
+| I1 | Króciec odciągu kończył się w powietrzu; po M6 (pkt 7) wąż to sztywna obwiednia 200 mm w górę i 170 mm w −X – dalej bez podparcia, bez połączenia z odkurzaczem, a giętki wąż w rzeczywistości opadłby na materiał | **maszt** w przednim prawym narożniku (`parametry.MASZT`): słup 2040 × 1000 (5. sztaba R1), ramię 300 (reszta poprzeczki), 2 balansery sprężynowe M1. Wąż z króćca 70 mm w górę, przez siodło (luźny pierścień) na lince balansera głowicy, do opaski na słupie (380 mm), po posadzce do odkurzacza. Gałąź ma stałą długość 1,10 m; siodło 860 → 510 mm w 8 położeniach skrajnych (skok 350 mm) |
+| I2 | Pętle przewodów głowicy i bramy stały w powietrzu jako łuki bez podparcia | wiązka głowicy (silnik Z, krańcówka Z, sonda) opaskami do węża, frezarka 230 V po drugiej stronie węża; wiązka bramy przez siodło balansera 2 (skok 221 mm, gałąź 1,16 m) do słupa i po posadzce |
+| I3 | Przewody przenikały części: krańcówka Y L przez sprzęgło X, wałek silnika X, wspornik i płytę wózka; sonda i krańcówka Z przez pokrywę silnika Z; 24 V przez ściankę skrzynki; krańcówka X przez wspornik i płytę; przewód frezarki przez jej pokrywę. Nic tego nie sprawdzało | nowe trasy + `kontrola_przewodow` (odcinek po odcinku, objętość wspólna > 0,5 mm³) w położeniu odniesienia i w 8 skrajnych – wynik w docs/12, przenikanie = błąd kodu wyjścia |
+| I4 | Jedna dławnica PG7 na ~5 przewodów (nie uszczelnia) | 10 dławnic E8 (jedna na przewód) w ściance skrzynki E14 |
+| I5 | Otwór dostępowy złącza ślepego w słupie tylko w przedniej ściance – klucz nie dochodzi do łba w rowku tylnej ściany przez dwa rdzenie 2040 | Ø6 × 34 od przedniej ściany przez oba rdzenie (docs/08, wiertarka stołowa) |
+| I6 | Po scaleniu z pkt 7: przewód silnika Y L szedł po posadzce przez nowy worek balastu | obejście przed workiem (15 mm odstępu), trasa liczona z bryły worka |
+| I7 | BOM bez części zawieszenia | M1 balanser × 2 (Amazon 21,44 USD; PL Satra S-SP501 56,58 zł, linka 1,6 m), M2 opaski 300 × 7,6 (29 szt. z paczki 100); R1 5 szt., R6 36, R9 9, E8 10; lista cięcia ze słupem i ramieniem |
+
+### 11.2 Przegląd zmian z gałęzi `cursor/grawerka-poprawki-1816`
+
+Testy na tej gałęzi przed scaleniem: beton 326 passed, drewno 78 passed, ruff (F) czysty. CI: 8 jobów zielonych,
+1 czerwony (szczegoly).
+
+| # | gdzie | problem | poprawka |
+|---|---|---|---|
+| P1 | `cad/dok_1do1.py _stempel` → job CI „szczegoly” | docs/12 wpisywał hash bieżącego commita i dzisiejszą datę, a CI generuje plik ponownie i porównuje z repozytorium. Zatwierdzony plik ma zawsze hash commita poprzedniego (i datę z dnia generowania), więc ten krok nie mógł przejść – stąd czerwony job na 652582c | stempel bez hasha i daty (liczba testów zostaje) |
+| P2 | `autolevel/grbl_maszyna.py MaszynaGrbl._ruchy` (port szeregowy) | flaga „Idle” zapamiętywana na stałe: raport Idle sprzed przyjęcia linii (już w buforze portu) + późniejsze `ok` kończyły czekanie, choć maszyna jeszcze jechała – kolejny ruch pomiaru długości frezu ruszyłby za wcześnie | Idle liczy się tylko z raportu po ostatnim `ok`, Run kasuje flagę; test `test_koniec_ruchu_dopiero_po_idle_nowszym_niz_ok` (padał przed poprawką) |
+| P3 | `autolevel/correct.py blokada_sondy` | po teście „sonda schowana” (`G91 G38.5 Z1`) powrót względny `G0 Z-1`. G38.5 kończy się także przed 1 mm (styk zmieni stan w trakcie), wtedy frez zjeżdżał poniżej wysokości sprzed testu | powrót bezwzględny w G90 na zapamiętaną wysokość; test `test_powrot_po_tescie_sondy_bezwzgledny` |
+| P4 | `MaszynaGrbl.wejscia`, `nadzor/wirtualny.py` | odczyt wejść przez `M66 P0 L0` oczekuje odpowiedzi `[PIN:n:0|1]`, którą wymyślił wirtualny sterownik. grblHAL zapisuje wynik M66 w parametrze #5399 i w polu `|In:` raportu stanu, dodawanym tylko przy zmianie (wiki grblHAL: „Report extensions”, „Expressions and flow control”). Na sprzęcie `pomiar-frez` zawsze odmówi (BLOKADA – przełącznik nie w POMIAR): bezpiecznie, ale nie działa | **otwarte, NIEZWERYFIKOWANE na sprzęcie**: odczyt z `|In:` (z pamięcią ostatniej wartości) albo sprawdzenie wersji firmware na stanowisku; bez sprzętu tego nie rozstrzygnę |
+| P5 | `_ruchy` | po poprawce P2 zostaje teoretyczny wyścig: Idle po ostatnim `ok`, zanim planer ruszy. W Grbl dwell `G4` synchronizuje bufor – dopisanie `G4 P0` po ruchu usunęłoby wyścig | NIEZWERYFIKOWANE na sprzęcie (wirtualny sterownik go nie odtwarza) – do etapu 1 docs/14 |
+
+Pozostałe zmiany z tej gałęzi (posadzka, balast, akcesoria i skrzynka E14 z K1/K2 w 1:1, autolevel: przejazdy poza
+mapą na z_max, wymagane F i S, ważność weryfikacji 60 min, krzywizna na siatce nierównomiernej, sekcje z CAM,
+zegar nadzoru) przeczytane bez uwag; czasy weryfikacji są w UTC z obu stron (brak przesunięcia strefy).
+
+### 11.3 Otwarte
+
+- Ciężar gałęzi (wąż + wiązka) względem dolnej granicy balansera 0,5 kg, wysuw linki oferty Amazon, wymiary
+  korpusu balansera, średnica zewnętrzna węża (P.WAZ_D 40): **NIEZWERYFIKOWANE** (docs/04 A.13 pkt 8–9).
+- Masa masztu (~2,2 kg) nie jest doliczona do `m_maszyny` w docs/02 – po stronie bezpiecznej dla poślizgu
+  (większa masa = większe tarcie).
+- **Wariant drewno – bez zmian** (zgodnie z zasadą nienadpisywania): ma te same przenikania przewodów co beton
+  przed I3 (krańcówka Y L, krańcówka X, krańcówka Z, sonda, przewód frezarki, 24 V) i nie ma zawieszenia węża.
+  Kontrola przewodów działa tylko z masztem (`D.maszt`), więc w drewnie niczego nie zgłasza.

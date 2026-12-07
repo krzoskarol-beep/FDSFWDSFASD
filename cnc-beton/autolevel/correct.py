@@ -14,8 +14,9 @@ Reguły bezpieczeństwa (każda ma test w tests/test_korekcja.py):
    sendera/sterownika nie dodają się do korekty.
 4. Na początku pliku (po podniesieniu Z) i przed każdym M3/M4 test „sonda schowana”: G91 G38.5 Z1 – przy rozłożonej sondzie
    obwód sondy jest zamknięty (niewyzwolony), a G38.4/5 wymaga stanu wyzwolonego
-   na starcie, więc grblHAL zatrzymuje program ALARMEM 4 zanim ruszy wrzeciono. Po teście frez wraca o 1 mm w dół
-   (G0 Z-1 jeszcze w G91), więc kolejne testy nie podnoszą Z ponad z_max.
+   na starcie, więc grblHAL zatrzymuje program ALARMEM 4 zanim ruszy wrzeciono. Po teście frez wraca w G90 na
+   wysokość sprzed testu (bezwzględnie – G38.5 może skończyć się przed 1 mm), więc kolejne testy nie podnoszą Z
+   ponad z_max i nie opuszczają go poniżej.
 5. Kody zmieniające układ współrzędnych, jednostki, tryb przyrostowy, zmianę
    narzędzia lub sondowanie w pliku zadania -> błąd (zamiast cichej interpretacji).
 6. Ruch roboczy bez posuwu F z pliku zadania -> błąd: F z testu sondy (G38.5 … F) jest w grblHAL modalne, więc bez
@@ -146,8 +147,10 @@ class Korektor:
     def blokada_sondy(self):
         self.emit("(ALCNC: test 'sonda schowana' - przy rozlozonej sondzie ALARM 4, wrzeciono nie ruszy)")
         self.emit(f"G91 G38.5 Z1 F{fmt(self.cfg.posuw_blokady)}")
-        self.emit("G0 Z-1")
         self.emit("G90")
+        # powrót bezwzględny na wysokość sprzed testu: G38.5 kończy się też przed 1 mm (styk sondy zmieni stan
+        # w trakcie), a względne „G0 Z-1” sprowadziłoby wtedy frez poniżej tej wysokości
+        self.emit(f"G0 Z{fmt(self.z_out)}")
         self.ostatni_f_wy = None
         self.r.blokady_sondy += 1
 

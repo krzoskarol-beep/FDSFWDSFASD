@@ -20,6 +20,7 @@ ZAPAS_PROC, ZAPAS_MIN = 10, 2          # złączne: +10 %, co najmniej +2 szt. (
 POKRYCIE = {
     "dławnica PG7 (E8)": "E8",
     "worek piasku 25 lb (P2)": "P2",
+    "opaska kablowa 300 mm (M2)": "M2",
     "krańcówka mechaniczna (E5)": "E5",
     "kątownik narożny 2020 (R9)": "R9",
     "nakrętka T M5 do V-slot": "R6",

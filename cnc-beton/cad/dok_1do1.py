@@ -28,17 +28,12 @@ def _liczba_testow_pytest() -> int:
 
 
 def _stempel() -> str:
-    """Skąd pochodzi ten dokument: commit, data i bieżąca liczba testów pytest (nie wpisywane ręcznie)."""
-    import subprocess
-    from datetime import date
-    try:
-        h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True,
-                           text=True, timeout=10).stdout.strip() or "brak gita"
-    except Exception:
-        h = "brak gita"
+    """Skąd pochodzi ten dokument i bieżąca liczba testów pytest (nie wpisywane ręcznie). Bez hasha commita i daty:
+    CI generuje plik ponownie i porównuje z repozytorium – hash zatwierdzonego pliku to zawsze commit poprzedni,
+    a data zmienia się co dzień, więc kontrola zgodności nie mogłaby przejść (CI 652582c)."""
     n = _liczba_testow_pytest()
-    return (f"> Wygenerowano {date.today().isoformat()} na bazie commita `{h}`; testów pytest w `tests/`: {n} "
-            "(zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).\n")
+    return (f"> Wygenerowano z bieżącego stanu repozytorium (`python cad/dok_1do1.py`); testów pytest w `tests/`: "
+            f"{n} (zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).\n")
 
 
 WIDOKI = [("calosc", "całość – rama, brama, wózek X, oś Z, skrzynka elektroniki i przewody"),
@@ -49,6 +44,9 @@ WIDOKI = [("calosc", "całość – rama, brama, wózek X, oś Z, skrzynka elekt
           ("elektronika", "jednostka centralna: puszka ABS 300×200×130, SKR Pico, zasilacz LRS-150-24, K1/K2 na "
                           "szynie DIN, START/STOP/SA1, IoT Relay, dławnice"),
           ("okablowanie", "okablowanie: trasy przewodów silników, krańcówek, sondy i frezarki")]
+
+WIDOKI_BETON = [("maszt", "maszt zawieszenia: słup i ramię 2040, dwa balansery, siodła na linkach, wąż odciągu "
+                 "z króćca do odkurzacza, wiązka głowicy przy wężu, wiązka bramy, przewody do własnych dławnic")]
 
 USTALENIA = [
     ("Śruba Y", "930 mm (nie 940): 12 mm w sprzęgle 5–8, 3 mm za tylnym KP08; sprzęgło 8,5 mm od czoła silnika."),
@@ -78,8 +76,10 @@ USTALENIA = [
     ("Akcesoria i posadzka w 1:1", "czujnik długości (z mikrołącznikiem BL), podkładka, wzorzec poślizgu, "
      "posadzka i balast są w złożeniu 1:1 (przez cad/model.py zloz). Test ruchu ma klatki sondy rozłożonej "
      "w dotyku (frez Z 15, stopka na posadzce), nie tylko w przejeździe Z 20."),
-    ("Wąż odciągu", "z króćca w górę jako sztywna obwiednia w modelu 1:1 (wchodzi do testu ruchu). Przewody "
-     "elektryczne dalej tylko statycznie – są giętkie, ich zwis w ruchu poza modelem."),
+    ("Wąż odciągu i przewody", "sztywna obwiednia węża z króćca (pkt 7, M6) zastąpiona trasą przez siodło balansera "
+     "na maszcie do opaski na słupie i po posadzce (rozdz. „Zawieszenie”); wiązki przy wężu i przez siodło "
+     "balansera bramy. Trasy liczone w położeniu odniesienia i w 8 skrajnych, z kontrolą przenikania części. "
+     "W teście ruchu Blendera wąż i przewody są statyczne (giętkie)."),
 ]
 
 
@@ -94,6 +94,47 @@ def _wynik_ruchu(sciezka: Path):
         if w.startswith("**Wynik:"):
             return w
     return None
+
+
+def _zawieszenie(a, d):
+    """Rozdział „Zawieszenie” (beton z masztem): wąż, wiązki, siodła, skok balanserów, kontrola przewodów."""
+    z = d["zawieszenie"]
+    kp = d.get("kolizje_przewodow", [])
+    a("## Zawieszenie przewodów i węża (maszt)\n")
+    a("Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince balansera głowicy i w dół do opaski na "
+      "słupie masztu, dalej po posadzce do odkurzacza. Wiązka głowicy (silnik Z, krańcówka Z, sonda) jest przypięta "
+      "opaskami do węża, przewód frezarki 230 V – po drugiej stronie węża. Wiązka bramy (silnik X, krańcówki X, Y L, "
+      "Y R) idzie przez siodło balansera bramy do słupa. Każda gałąź ma stałą długość: dobraną w położeniu, w którym "
+      "siodło jest najwyżej. W pozostałych położeniach balanser opuszcza siodło i wybiera luz, więc nic nie leży na "
+      "posadzce ani na materiale. Przewody idą słupem i po posadzce do **własnych dławnic PG7** (E8, jedna na przewód).\n")
+    a("| gałąź | długość [m] | siodło najwyżej [mm] | siodło najniżej [mm] | wymagany skok balansera [mm] |")
+    a("|---|---:|---:|---:|---:|")
+    for k, n in (("glowica", "wąż + wiązka głowicy (balanser 1)"), ("brama", "wiązka bramy (balanser 2)")):
+        if k in z:
+            g = z[k]
+            a(f"| {n} | {_f(g['galaz_m'], 2)} | {g['siodlo_z_max']:.0f} | {g['siodlo_z_min']:.0f} | {g['skok']:.0f} |")
+    a("")
+    for n, v in z.get("linki", {}).items():
+        a(f"- {n}: długość linki {_f(v['min_m'], 3)}–{_f(v['max_m'], 3)} m, skok {_f(v['skok_m'], 3)} m "
+          "(8 położeń skrajnych)")
+    for t in d["przewody"]:
+        if t.get("rodzaj") == "waz":
+            a(f"- wąż odciągu w modelu (króciec → posadzka przed maszyną): {_f(t['dl_max_m'], 2)} m; reszta do "
+              "odkurzacza zależy od jego ustawienia – razem ≤ 5 m (docs/05). Średnica węża "
+              "NIEZWERYFIKOWANE (P.WAZ_D).")
+    a("- skok i siła balansera M1 z oferty Amazon: **NIEZWERYFIKOWANE** (karta B08VN28LDP podaje tylko udźwig "
+      "0,5–1,5 kg); zamiennik PL Satra S-SP501 – linka 1,6 m wg karty sklepu. Po dostawie zmierzyć wysuw linki; "
+      "musi być ≥ wymaganego skoku z tabeli.")
+    a("- ciężar gałęzi (wąż + wiązka) **NIEZWERYFIKOWANE**: balanser zaczyna od 0,5 kg – przy lżejszej gałęzi siodło "
+      "dojdzie do korpusu i gałąź będzie za krótka; wtedy obciążnik na siodle (docs/04 A.13).")
+    a("- siodło = luźny pierścień z 2 opasek M2 (Ø ok. 50 mm) w karabińczyku linki; wąż i wiązka bramy ślizgają się "
+      "w nim (w modelu: punkt trasy, bez bryły).")
+    a(f"- kontrola przewodów (odcinek po odcinku: objętość wspólna z częścią > 0,5 mm³; pomijane tylko złącze na "
+      f"początku i dławnica / gniazdo na końcu): **{len(kp)}** przenikań w położeniu odniesienia i w "
+      f"{d.get('polozenia_skrajne', 0)} położeniach skrajnych")
+    for k in kp:
+        a(f"  - PRZENIKA: {k}")
+    a("")
 
 
 def dokument(nazwa: str) -> tuple[Path, str]:
@@ -132,7 +173,7 @@ def dokument(nazwa: str) -> tuple[Path, str]:
       "(Blender: kolekcje wg zespołów, materiały PBR, w każdym obiekcie właściwości `bom`, `opis`, `material`, "
       "`zespol`, `sztuki`), `cad/out/model_1do1.json` (pełne zestawienie).\n")
     a("## Widoki\n")
-    for k, opis in WIDOKI:
+    for k, opis in WIDOKI + (WIDOKI_BETON if nazwa == "beton" else []):
         a(f"**{opis}**\n")
         a(f"![{k}](img/model_1do1_{k}.jpg)\n")
     a("## Ustalenia z modelu 1:1 (obliczone na modelu)\n")
@@ -166,9 +207,13 @@ def dokument(nazwa: str) -> tuple[Path, str]:
     a("| przewód | od | do | BOM | trasa | z modelu [m] | do cięcia [m] |")
     a("|---|---|---|---|---|---:|---:|")
     for t in d["przewody"]:
+        if t.get("rodzaj", "przewod") != "przewod":
+            continue
         a(f"| {t['nazwa']} | {t['od']} | {t['do']} | {t['bom']} | {t['trasa']} | {_f(t['dl_max_m'], 2)} | "
           f"{_f(t['dl_ciecia_m'], 2)} |")
     a("")
+    if d.get("zawieszenie"):
+        _zawieszenie(a, d)
     a("## Krańcówki (test na modelu)\n")
     a("| krańcówka | oś | styk w bazie | styk po nadjeździe 3 mm | wynik |")
     a("|---|---|---|---|---|")

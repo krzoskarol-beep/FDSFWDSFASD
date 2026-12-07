@@ -1,15 +1,15 @@
 # Model 1:1 – grawerka do betonu (generowane: `make szczegoly`)
 
-> Wygenerowano 2026-12-07 na bazie commita `6adb668`; testów pytest w `tests/`: 326 (zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).
+> Wygenerowano z bieżącego stanu repozytorium (`python cad/dok_1do1.py`); testów pytest w `tests/`: 328 (zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).
 
 Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunków płaskich (`cad/plaskie.py`): każda płyta ma otwory z rysunku DXF, każde połączenie ma śrubę o długości z typoszeregu ISO (dobraną do grubości pakietu i długości gwintu), podkładki i nakrętki, części kupne mają wymiary z ofert. Skrzynka elektroniki i przewody z trasami. **To model i symulacja – nie pomiar na maszynie.** Wymiary części kupnych do sprawdzenia suwmiarką po dostawie (docs/07 drewno, docs/06 beton).
 
 ## Wynik
 
-- detale: **244** (+ 12 przewodów), drobne złączne i kupne: **354 szt.**
+- detale: **259** (+ 15 przewodów), drobne złączne i kupne: **372 szt.**
 - kolizje montażowe (objętość wspólna > 1 mm³, także każda śruba): **0** w położeniu odniesienia (0.0, -78.0, 25.0) i **0** w 8 położeniach skrajnych (narożniki okna × Z dół / Z bazowania)
 - krańcówki: **4/4** – w położeniu bazowania nic nie dotyka rolki, po nadjeździe 3 mm rolka styka się z celem
-- przewód E6: potrzeba **18,46 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
+- przewód E6: potrzeba **20,23 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
 - test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 1150 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 10. – [raport](../cad/out/kolizje_blender_1do1.md)
 
 Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blender_1do1/model_1do1.blend` (Blender: kolekcje wg zespołów, materiały PBR, w każdym obiekcie właściwości `bom`, `opis`, `material`, `zespol`, `sztuki`), `cad/out/model_1do1.json` (pełne zestawienie).
@@ -44,6 +44,10 @@ Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blende
 
 ![okablowanie](img/model_1do1_okablowanie.jpg)
 
+**maszt zawieszenia: słup i ramię 2040, dwa balansery, siodła na linkach, wąż odciągu z króćca do odkurzacza, wiązka głowicy przy wężu, wiązka bramy, przewody do własnych dławnic**
+
+![maszt](img/model_1do1_maszt.jpg)
+
 ## Ustalenia z modelu 1:1 (obliczone na modelu)
 
 | co | ustalenie |
@@ -61,7 +65,7 @@ Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blende
 | Skrzynka (E14) | 300×200×130 z szyną DIN: K1 (E7) + LADN11 (E17), K2 (E9), START/STOP (E10), SA1 (E11), Q1 (E13), F1/F2 i listwa (E15) – układ z docs/13 sprawdzony kontrolą montażową. Poprzednia puszka 250×180×110 bez K1/K2 była nieaktualna względem BOM i została zastąpiona. |
 | Balast | worki 25 lb przewieszone przez poprzeczki na zewnątrz ramy, w X między stopkami kotwiącymi. Worek na środku poprzeczki wchodził we frezarkę (przód) i w tor X (tył) przy skrajnym Y – kolizję wykrył model po dodaniu balastu do złożenia; prześwity liczy geometria.balast_bilans. |
 | Akcesoria i posadzka w 1:1 | czujnik długości (z mikrołącznikiem BL), podkładka, wzorzec poślizgu, posadzka i balast są w złożeniu 1:1 (przez cad/model.py zloz). Test ruchu ma klatki sondy rozłożonej w dotyku (frez Z 15, stopka na posadzce), nie tylko w przejeździe Z 20. |
-| Wąż odciągu | z króćca w górę jako sztywna obwiednia w modelu 1:1 (wchodzi do testu ruchu). Przewody elektryczne dalej tylko statycznie – są giętkie, ich zwis w ruchu poza modelem. |
+| Wąż odciągu i przewody | sztywna obwiednia węża z króćca (pkt 7, M6) zastąpiona trasą przez siodło balansera na maszcie do opaski na słupie i po posadzce (rozdz. „Zawieszenie”); wiązki przy wężu i przez siodło balansera bramy. Trasy liczone w położeniu odniesienia i w 8 skrajnych, z kontrolą przenikania części. W teście ruchu Blendera wąż i przewody są statyczne (giętkie). |
 
 - **uchwyt silnika Y**: podstawa uchwytu N8 musi leżeć POD płytą narożną (oś silnika 15 mm nad płytą = wysokość osi KP08; zwykły uchwyt na płycie dałby oś ~25 mm wyżej) i być skrócona do 22 mm – inaczej trafia w dolną nakrętkę stopki M10
 
@@ -88,7 +92,7 @@ Puszka ABS 300×200×130 (E14) przy narożniku przednim prawym; w środku SKR Pi
 | skrzynka_przelacznik_SA1 | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E11 | SA1 przełącznik PRACA/POMIAR (bloki E11 + E16) |
 | skrzynka_E-stop | tworzywo czerwone (grzybek E-stop) | E4 | wyłącznik awaryjny grzybkowy, 2 styki NC (kanał 1 → cewka K1, kanał 2 → wejście E-stop grblHAL przez K1a, docs/13) |
 | skrzynka_E-stop_tabliczka | tworzywo żółte (tabliczka E-stop) | E4 | tabliczka E-stop |
-| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E8 | 8 × dławnica PG7 |
+| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E8 | 10 × dławnica PG7 |
 | przekaznik_IoT | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E3 | IoT Power Relay (~140 × 75 × 55, wymiar przybliżony): wejście 3–48 V DC, gniazda: normally OFF – frezarka, always ON – odkurzacz |
 
 ## Okablowanie
@@ -97,18 +101,35 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 
 | przewód | od | do | BOM | trasa | z modelu [m] | do cięcia [m] |
 |---|---|---|---|---|---:|---:|
-| przewod_silnik_Y_L | silnik Y L | SKR Pico – sterownik Y | E6 | po posadzce przed ramą (osłona przejazdowa / taśma), dławnica | 1,01 | 1,47 |
-| przewod_silnik_Y_R | silnik Y R | SKR Pico – sterownik E (Y2) | E6 | po posadzce przed ramą (osłona przejazdowa / taśma), dławnica | 0,17 | 0,50 |
-| przewod_krancowka_Y_L | krańcówka Y L | SKR Pico Y-STOP | E6 | pod rurą belki (opaski), pętla bramy, dławnica | 2,18 | 2,81 |
-| przewod_krancowka_Y_R | krańcówka Y R | SKR Pico E0-STOP (Y2) | E6 | pętla bramy, dławnica | 1,31 | 1,80 |
-| przewod_silnik_X | silnik X | SKR Pico – sterownik X | E6 | pętla bramy, dławnica | 1,24 | 1,73 |
-| przewod_krancowka_X | krańcówka X | SKR Pico X-STOP | E6 | przez krawędź płyty R, pętla bramy | 1,30 | 1,79 |
-| przewod_silnik_Z | silnik Z | SKR Pico – sterownik Z | E6 | pętla wózka X, pętla bramy, dławnica | 2,01 | 2,62 |
-| przewod_krancowka_Z | krancowka Z | SKR Pico Z-STOP | E6 | pętla wózka X, pętla bramy, dławnica | 2,13 | 2,75 |
-| przewod_sonda | sonda | SKR Pico probe GPIO22 + S_stow w łańcuchu 24 V | E6 | pętla wózka X, pętla bramy, dławnica (3 żyły: trzpień NC + S_dep, S_stow) | 2,34 | 2,99 |
-| przewod_frezarka | frezarka (przewód fabryczny 2,5 m) | IoT Relay – gniazdo normally OFF | W1 | osobna pętla nad sygnałowymi (230/120 V, nie w jednej osłonie z E6) | 2,03 | 2,64 |
-| przewod_24V_przekaznik | listwa: łańcuch E-stop → S_stow | IoT Relay wejście „+/−” (− do FAN1/GPIO17) | E7 | w skrzynce i po posadzce | 0,26 | 0,60 |
+| przewod_silnik_Z | silnik Z | SKR Pico – sterownik Z | E6 | opaski do węża odciągu (siodło balansera głowicy), słup, własna dławnica | 1,55 | 2,09 |
+| przewod_krancowka_Z | krańcówka Z | SKR Pico Z-STOP | E6 | opaski do węża odciągu (siodło balansera głowicy), słup, własna dławnica | 1,65 | 2,20 |
+| przewod_sonda | sonda | SKR Pico probe GPIO22 + S_stow w łańcuchu 24 V | E6 | opaski do węża odciągu (siodło balansera głowicy), słup, własna dławnica | 1,94 | 2,53 |
+| przewod_frezarka | frezarka (przewód fabryczny 2,5 m) | IoT Relay – gniazdo normally OFF | W1 | opaski do węża po stronie przeciwnej niż E6, z węża wprost do przekaźnika | 1,53 | 2,06 |
+| przewod_silnik_X | silnik X | SKR Pico – sterownik X | E6 | siodło balansera bramy, słup, posadzka, własna dławnica | 1,89 | 2,47 |
+| przewod_krancowka_X | krańcówka X | SKR Pico X-STOP | E6 | siodło balansera bramy, słup, posadzka, własna dławnica | 1,94 | 2,54 |
+| przewod_krancowka_Y_R | krańcówka Y R | SKR Pico E0-STOP (Y2) | E6 | siodło balansera bramy, słup, posadzka, własna dławnica | 1,93 | 2,52 |
+| przewod_krancowka_Y_L | krańcówka Y L | SKR Pico Y-STOP | E6 | siodło balansera bramy, słup, posadzka, własna dławnica | 2,88 | 3,62 |
+| przewod_silnik_Y_L | silnik Y L | SKR Pico – sterownik Y | E6 | po posadzce przed ramą i przed workiem balastu (osłona przejazdowa / taśma), dławnica | 1,25 | 1,74 |
+| przewod_silnik_Y_R | silnik Y R | SKR Pico – sterownik E (Y2) | E6 | po posadzce przed ramą i przed workiem balastu (osłona przejazdowa / taśma), dławnica | 0,19 | 0,52 |
+| przewod_24V_przekaznik | listwa: łańcuch E-stop → S_stow | IoT Relay wejście „+/−” (− do FAN1/GPIO17) | E7 | z dławnicy po posadzce do przekaźnika | 0,28 | 0,62 |
 | przewod_siec_zasilacz | zasilacz LRS-150-24 (przez bezpiecznik) | gniazdo sieciowe (z RCD) | E7 | osobna dławnica w ściance +X | 0,17 | 0,49 |
+
+## Zawieszenie przewodów i węża (maszt)
+
+Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince balansera głowicy i w dół do opaski na słupie masztu, dalej po posadzce do odkurzacza. Wiązka głowicy (silnik Z, krańcówka Z, sonda) jest przypięta opaskami do węża, przewód frezarki 230 V – po drugiej stronie węża. Wiązka bramy (silnik X, krańcówki X, Y L, Y R) idzie przez siodło balansera bramy do słupa. Każda gałąź ma stałą długość: dobraną w położeniu, w którym siodło jest najwyżej. W pozostałych położeniach balanser opuszcza siodło i wybiera luz, więc nic nie leży na posadzce ani na materiale. Przewody idą słupem i po posadzce do **własnych dławnic PG7** (E8, jedna na przewód).
+
+| gałąź | długość [m] | siodło najwyżej [mm] | siodło najniżej [mm] | wymagany skok balansera [mm] |
+|---|---:|---:|---:|---:|
+| wąż + wiązka głowicy (balanser 1) | 1,10 | 860 | 510 | 350 |
+| wiązka bramy (balanser 2) | 1,16 | 860 | 639 | 221 |
+
+- linka_balansera_glowica: długość linki 0,007–0,357 m, skok 0,350 m (8 położeń skrajnych)
+- linka_balansera_brama: długość linki 0,024–0,245 m, skok 0,221 m (8 położeń skrajnych)
+- wąż odciągu w modelu (króciec → posadzka przed maszyną): 1,74 m; reszta do odkurzacza zależy od jego ustawienia – razem ≤ 5 m (docs/05). Średnica węża NIEZWERYFIKOWANE (P.WAZ_D).
+- skok i siła balansera M1 z oferty Amazon: **NIEZWERYFIKOWANE** (karta B08VN28LDP podaje tylko udźwig 0,5–1,5 kg); zamiennik PL Satra S-SP501 – linka 1,6 m wg karty sklepu. Po dostawie zmierzyć wysuw linki; musi być ≥ wymaganego skoku z tabeli.
+- ciężar gałęzi (wąż + wiązka) **NIEZWERYFIKOWANE**: balanser zaczyna od 0,5 kg – przy lżejszej gałęzi siodło dojdzie do korpusu i gałąź będzie za krótka; wtedy obciążnik na siodle (docs/04 A.13).
+- siodło = luźny pierścień z 2 opasek M2 (Ø ok. 50 mm) w karabińczyku linki; wąż i wiązka bramy ślizgają się w nim (w modelu: punkt trasy, bez bryły).
+- kontrola przewodów (odcinek po odcinku: objętość wspólna z częścią > 0,5 mm³; pomijane tylko złącze na początku i dławnica / gniazdo na końcu): **0** przenikań w położeniu odniesienia i w 8 położeniach skrajnych
 
 ## Krańcówki (test na modelu)
 
@@ -123,20 +144,21 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 
 | pozycja | szt. |
 |---|---:|
-| dławnica PG7 (E8) | 8 |
+| dławnica PG7 (E8) | 10 |
 | krańcówka mechaniczna (E5) | 4 |
-| kątownik narożny 2020 (R9) | 8 |
+| kątownik narożny 2020 (R9) | 9 |
 | nakrętka M10 ISO 4032 | 10 |
 | nakrętka M3 samokontrująca ISO 7040 | 2 |
 | nakrętka M4 samokontrująca ISO 7040 | 8 |
 | nakrętka M5 samokontrująca ISO 7040 | 41 |
 | nakrętka M8 ISO 4032 | 4 |
 | nakrętka T M3 do V-slot | 8 |
-| nakrętka T M5 do V-slot | 32 |
+| nakrętka T M5 do V-slot | 36 |
+| opaska kablowa 300 mm (M2) | 1 |
 | podkładka M10 ISO 7089 | 4 |
 | podkładka M3 ISO 7089 | 2 |
 | podkładka M4 ISO 7089 | 8 |
-| podkładka M5 ISO 7089 | 70 |
+| podkładka M5 ISO 7089 | 72 |
 | podkładka M8 ISO 7089 | 4 |
 | tulejka Al Ø10 × 4 (dystans wspornika) | 4 |
 | tulejka dystansowa 6 mm (N1) | 6 |
@@ -151,9 +173,10 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | śruba M3×8 ISO 4762 (imbus, łeb walcowy) | 2 |
 | śruba M4×16 ISO 10642 (imbus, łeb stożkowy) | 2 |
 | śruba M4×16 ISO 7380 (imbus, łeb grzybkowy) | 6 |
-| śruba M5×10 ISO 7380 (imbus, łeb grzybkowy) | 8 |
+| śruba M5×10 ISO 7380 (imbus, łeb grzybkowy) | 12 |
 | śruba M5×12 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M5×12 ISO 7380 (imbus, łeb grzybkowy) | 8 |
+| śruba M5×16 ISO 4762 (imbus, łeb walcowy) | 2 |
 | śruba M5×16 ISO 7380 (imbus, łeb grzybkowy) | 4 |
 | śruba M5×20 ISO 10642 (imbus, łeb stożkowy) | 8 |
 | śruba M5×20 ISO 4762 (imbus, łeb walcowy) | 12 |
@@ -162,18 +185,18 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | śruba M5×30 ISO 4762 (imbus, łeb walcowy) | 12 |
 | śruba M5×30 ISO 7380 (imbus, łeb grzybkowy) | 4 |
 | śruba M5×35 ISO 4762 (imbus, łeb walcowy) | 1 |
-| śruba M5×8 ISO 7380 (imbus, łeb grzybkowy) | 16 |
+| śruba M5×8 ISO 7380 (imbus, łeb grzybkowy) | 18 |
 
 ## Części i materiały
 
-### rama (81)
+### rama (89)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
 | poprzeczka_P | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 680 mm, oś X |
 | szyna_Y_L | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 950 mm, oś Y |
 | poprzeczka_T | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 680 mm, oś X |
-| szyna_Y_R | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 950 mm, oś Y |
+| szyna_Y_R | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 950 mm, oś Y; czoło przednie: 2 × gwint M5 × 14 (złącze ślepe słupa masztu) |
 | plyta_narozna_-1-1 | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF) |
 | katowniki_narozne_-1-1 | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 (2 na złącze) |
 | stopka_-1-1_guma | guma (podstawy stopek, podkładki) | R5 | podstawa gumowa stopki |
@@ -247,6 +270,14 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | nakretki_kotwa_katownik_-1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_kotwa_katownik_+1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_kotwa_katownik_+1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_slup_masztu | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| sruby_katownik_masztu | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_katownik_masztu | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_ramie_masztu | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| sruby_zawiesie_balanser_glowica | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_zawiesie_balanser_glowica | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_zawiesie_balanser_brama | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
+| nakretki_zawiesie_balanser_brama | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_czujnik_dlugosci_wspornik | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_czujnik_dlugosci_wspornik | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_podkladka_wspornik | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
@@ -308,6 +339,19 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | nakretki_lozysko_KP08_+1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_silnik_Y_L | stal 10.9 czerniona (śruby imbusowe) | N8 | złączne |
 | sruby_silnik_Y_R | stal 10.9 czerniona (śruby imbusowe) | N8 | złączne |
+
+### maszt i zawieszenie (8)
+
+| detal | materiał | BOM | opis |
+|---|---|---|---|
+| maszt_slup | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 1000 mm, oś Z; przednia ściana: 4 × Ø6 × 34 przez oba rdzenie do rowka tylnej ściany – dostęp klucza imbusowego 3 mm do łbów złączy ślepych – słup masztu (5. sztaba zestawu R1, bez cięcia) |
+| katownik_masztu | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 słupa masztu (9. z zestawu R9) |
+| opaska_weza | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | M2 | opaska kablowa 300 × 7,6 mm (M2) – wąż odciągu do słupa masztu (punkt stały gałęzi) |
+| maszt_ramie | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 300 mm, oś Y; czoło: 2 × gwint M5 × 14 (złącze ślepe ze słupem) – ramię masztu (z reszty sztaby poprzeczki) |
+| balanser_glowica | balanser sprężynowy – korpus stalowy malowany (bryła zastępcza) | M1 | balanser sprężynowy 0,5–1,5 kg z linką – bryła zastępcza, wymiary NIEZWERYFIKOWANE |
+| balanser_glowica_zawiesie | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | M1 | zawiesie: tuleja 10 mm na M5 + płaskownik 3 mm do ucha balansera |
+| balanser_brama | balanser sprężynowy – korpus stalowy malowany (bryła zastępcza) | M1 | balanser sprężynowy 0,5–1,5 kg z linką – bryła zastępcza, wymiary NIEZWERYFIKOWANE |
+| balanser_brama_zawiesie | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | M1 | zawiesie: tuleja 10 mm na M5 + płaskownik 3 mm do ucha balansera |
 
 ### brama (oś Y) (45)
 
@@ -388,7 +432,7 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | nakretki_jarzmo_X_R6 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_krancowka_Z | stal 10.9 czerniona (śruby imbusowe) | E5 | złączne |
 
-### oś Z i frezarka (16)
+### oś Z i frezarka (15)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
@@ -403,7 +447,6 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | oslona_odciag | poliwęglan przezroczysty (osłona odciągu) | W4 | osłona odciągu 65 mm |
 | oslona_odciag_szczotka | włosie nylonowe (szczotka osłony) | W4 | szczotka 15 mm |
 | krociec_odciagu | PVC (króciec odciągu) | W4 | króciec odciągu Ø32 z kolanem (wąż 1¼") – omija obejmę |
-| waz_odciagu | wąż odciągu Ø32 (PCV spiralny) | W4 | wąż odciągu Ø32 z króćca w górę (obwiednia sztywna; wąż giętki – zwis poza modelem) |
 | sonda_schowana | aluminium 6061-T6, blacha 1/4" (6,35 mm) | S1–S5 | sonda (bryła z modelu: rysunki wspornik_sondy, ramie_sondy) |
 | sruby_uchwyt_65_W2 | stal 10.9 czerniona (śruby imbusowe) | W2 | złączne |
 | nakretki_uchwyt_65 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | W2 | złączne |
@@ -442,5 +485,5 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | skrzynka_przelacznik_SA1 | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E11 | SA1 przełącznik PRACA/POMIAR (bloki E11 + E16) |
 | skrzynka_E-stop | tworzywo czerwone (grzybek E-stop) | E4 | wyłącznik awaryjny grzybkowy, 2 styki NC (kanał 1 → cewka K1, kanał 2 → wejście E-stop grblHAL przez K1a, docs/13) |
 | skrzynka_E-stop_tabliczka | tworzywo żółte (tabliczka E-stop) | E4 | tabliczka E-stop |
-| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E8 | 8 × dławnica PG7 |
+| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E8 | 10 × dławnica PG7 |
 | przekaznik_IoT | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E3 | IoT Power Relay (~140 × 75 × 55, wymiar przybliżony): wejście 3–48 V DC, gniazda: normally OFF – frezarka, always ON – odkurzacz |
