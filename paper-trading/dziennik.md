@@ -60,8 +60,42 @@ Rano nikt nie podejmował decyzji, więc poranne okazje NIE są liczone. Nie wpi
 ### Podsumowanie dnia
 - Wynik netto: **−106,46 zł** (1 transakcja, stop)
 - Saldo konta: **9 893,54 zł**
-- Trafność planu: —
-- Wnioski: —
+- Trafność planu: —, rozpisana niżej („Rozliczenie wieczorne 22:30”)
+- Wnioski: rozpisane niżej
+
+**Rozliczenie wieczorne (22:30, 7.12):** `settle` + `report` z bazy: saldo **9 893,54 zł**, brak otwartych pozycji. Zamknięcia dzienne z Yahoo (`fetch … --interval 1d`).
+
+**(A) Transakcje dnia**
+- **DOCU (stop): −106,46 zł**, czyli ok. −1,1 R. Planowane ryzyko wynosiło ok. 95 zł, różnicę dały poślizg i prowizje. Wybicie z 92,58 nie utrzymało się: maksimum dnia 93,19 było o 14:55 UTC, stop zadziałał między 16:00 a 16:05 UTC. Zamknięcie dnia to **87,96 USD**. Gdyby trzymać pozycję do 21:45 bez stopu, strata wyniosłaby ok. −56 USD ≈ −230 zł, więc **stop ograniczył stratę mniej więcej o połowę**.
+- **S (anulowane):** zlecenie warunkowe wygasło o 16:00 UTC, zanim zadziałał stop DOCU. Gdyby było aktywne od rana, wejście 33,15 nastąpiłoby o 14:50 UTC. Maksimum wyniosło 33,57, cel 1 (33,76) nie został osiągnięty, a o 15:50 UTC kurs spadł do 32,45, poniżej stopu 32,54. Byłaby to **druga strata ok. −100 zł**. Zasada „jedna próba” ochroniła kapitał. Zamknięcie dnia: 32,22 (+1,0% d/d, ale pod poziomem wejścia).
+
+**(B) Trafność planu** (zmiana od piątkowego zamknięcia)
+| Pozycja planu | Wynik dnia | Ocena |
+|---|---|---|
+| ATD: kupno tylko po wybiciu | −13,95% (O→C −15,5%), wybicia nie było | ✅ warunek ochronił |
+| BFT: kupno warunkowe na odbiciu | −2,1% d/d, ale od dołka 6 320 do 6 775 (+7%) | ⚪ schemat zadziałał, rano nikt nie decydował, o 14:40 pominięte z powodu kosztów |
+| DOCU: kupno po wybiciu | −0,4% d/d, O→C −1,6% | ❌ fałszywe wybicie, strata |
+| S: kupno po wybiciu nad VWAP | +1,0% d/d, ale pod 33,15 | ✅ brak wejścia był słuszny |
+| Nie kupować NVDA | −5,72% | ✅ |
+| Nie kupować AVGO | −2,19% | ✅ |
+| Nie kupować banków GPW | PKO +0,2%, PEO +0,1%, MBK +0,2%, ALR −0,3% | ✅ neutralnie: nic nie straciliśmy i nic nie uciekło |
+| Nie kupować LPP | +2,79% | ❌ uciekło, ale 1 akcja (33 840 zł) i tak przekracza kapitał 10 000 zł |
+| Filtr Nasdaq (QQQ < −1,5% = brak kupna) | QQQ −1,57%, Nasdaq −1,49%, S&P 500 −1,02% | ⚠️ w chwili decyzji było −1,23%, więc handel był dozwolony. Rynek spadał dalej i pociągnął DOCU |
+| WIG20 | Yahoo zwróciło zepsutą świecę (O/H/L = 0, C 4 208,02). ETF WIG20TR: +0,5% | ⚠️ błąd danych, ocena niemożliwa |
+
+Bilans listy „nie kupować” i filtrów: 6 trafień, 1 pudło bez znaczenia (LPP i tak za drogie dla konta), 1 nierozstrzygnięty (WIG20). Wejście na kupno okazało się chybione: 1 transakcja, 1 strata.
+
+**Pomyłki (uczciwie)**
+1. **Kontrola o 17:03 oceniła niezamkniętą świecę 16:00–16:05 UTC.** Uznała, że stop nie zadziałał i że „dołek 90,67 jest 0,02 nad stopem”. W rzeczywistości świeca zamknęła się z dołkiem 90,50, a stop wypadł. Korekta nastąpiła dopiero o 17:35. Zasada od teraz: oceniamy wyłącznie zamknięte świece. Nowy cykl (`daily.py`) rozlicza wejścia i wyjścia po zamknięciu świecy.
+2. **Kupno przy słabnącym Nasdaqu.** Filtr −1,5% jest progiem „na teraz”, a w chwili decyzji QQQ był już −1,23% i spadał. To hipoteza do zbadania (np. QQQ nad VWAP lub nad otwarciem). **Nie zmieniam reguł po jednym dniu.**
+3. **Rano na GPW nikt nie podejmował decyzji.** Odbicie BFT przepadło, bo nie mogliśmy go zaliczyć wstecz.
+4. **Najważniejsze:** strategia, na której handlowaliśmy (ORB / wybicie z pierwszych 15 minut w USA), w wieczornym badaniu walk-forward **miała ujemną expectancy w każdym oknie uczącym i jest odrzucona przez bramkę**. Dzisiejsza strata jest z tym zgodna. Ta transakcja nie powinna była się odbyć w systemie produkcyjnym. Teraz kod jej nie dopuści.
+
+**(C) Wtorek 8.12: wnioski**
+- **Żadna strategia nie jest dopuszczona przez bramkę, więc system mówi „nie handluj”.** Nowych zleceń nie będzie, ani jednodniowych (ORB odrzucony), ani swing (trend USA odrzucony z powodu obsunięcia 26%). Cykle z harmonogramu tylko aktualizują dane i pilnują limitów.
+- Kalendarz podwyższonego ryzyka: **Fed w środę 9.12**, **CPI i wyniki Broadcomu w czwartek 10.12**. Nawet gdyby jakaś strategia była dopuszczona, filtr wyników blokuje AVGO w czwartek, a przed Fedem i CPI zmienność rośnie. Spokojny tydzień to dobra pora na badania, nie na handel.
+- Do sprawdzenia w badaniu (na danych, nie na wyczucie): filtr rynku dla ORB i swing (QQQ/SPY nad VWAP lub SMA200), dopiero gdy zbierze się więcej danych 5-minutowych. Dane z Yahoo dla WIG20.WA są niewiarygodne, więc dla GPW benchmarkiem zostaje ETF WIG20TR.
+- Saldo dnia: **−106,46 zł (−1,06%)**. Limit dzienny 200 zł nie został przekroczony.
 
 **Przegląd 18:47:** brak otwartych pozycji, saldo 9 893,54 zł. QQQ −1,89% → blokada nowych pozycji na kupno w USA, GPW zamknięta. Bez transakcji.
 
