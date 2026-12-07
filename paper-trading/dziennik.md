@@ -51,12 +51,17 @@ Rano nikt nie podejmował decyzji, więc poranne okazje NIE są liczone. Nie wpi
 
 | Godz. wejścia | Spółka | Liczba akcji | Wejście | Stop | Godz. wyjścia | Wyjście | Wynik brutto | Koszty | Wynik netto (zł) | Uwagi |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 14:47 UTC | DOCU | 12 | 92,58 | 90,65 | | | | | | rozliczenie wieczorem |
+| 14:47 UTC | DOCU | 12 | 92,60 (z poślizgiem) | 90,65 | 16:00–16:05 UTC | 90,63 (stop) | −23,64 USD | 2,20 USD | **−106,46** | wybicie nie utrzymało się, Nasdaq −1,7% |
 
 **Kontrola o 17:03 (16:03 UTC):** DOCU po 90,83 (maksimum dnia 93,19 o 14:55 UTC, cel 1 nieosiągnięty). Najniższy dołek po wejściu to 90,67, czyli 0,02 nad stopem. Strata niezrealizowana ok. −21 USD (≈ −86 zł). QQQ −1,58%: filtr blokuje nowe pozycje na kupno. Zlecenie 2 (S) wygasło o 16:00 UTC i nie zostało aktywowane. **Decyzja: bez zmian.** Stop zostaje na 90,65, nie przesuwamy go.
 
+**Korekta (17:35):** świeca 16:00–16:05 UTC nie była jeszcze zamknięta podczas kontroli o 16:03. Po jej zamknięciu dołek wyniósł **90,50**, więc **stop zadziałał między 17:00 a 17:05 czasu polskiego**. Wyjście po 90,63 (stop 90,65 minus poślizg). Zlecenie warunkowe na S anulowane, bo stop wypadł dopiero po wygaśnięciu zlecenia (16:00 UTC). Rozliczenie z bazy `market_monitor`: **−106,46 zł netto** (12 × (90,63 − 92,60) USD minus prowizje, kurs 4,12).
+
 ### Podsumowanie dnia
-- Wynik netto: —
-- Saldo konta: 10 000 zł
+- Wynik netto: **−106,46 zł** (1 transakcja, stop)
+- Saldo konta: **9 893,54 zł**
 - Trafność planu: —
 - Wnioski: —
+
+---
+Od 7.12 wieczorem dziennik prowadzony jest także w bazie SQLite (`market_monitor/store/market.db`). Komendy: `python -m market_monitor report`.

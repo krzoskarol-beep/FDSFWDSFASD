@@ -1,0 +1,141 @@
+"""Baza danych SQLite monitora rynku: notowania, sygnały, zlecenia, transakcje i saldo konta."""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+DEFAULT_DB = Path(__file__).resolve().parent / "store" / "market.db"
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS bars (
+    symbol   TEXT NOT NULL,
+    interval TEXT NOT NULL,
+    ts       TEXT NOT NULL,          -- UTC ISO 8601
+    open REAL, high REAL, low REAL, close REAL, volume REAL,
+    PRIMARY KEY (symbol, interval, ts)
+);
+CREATE TABLE IF NOT EXISTS watchlist (
+    symbol TEXT PRIMARY KEY,
+    market TEXT NOT NULL,
+    note   TEXT,
+    added  TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS scans (
+    ts      TEXT NOT NULL,
+    symbol  TEXT NOT NULL,
+    metrics TEXT NOT NULL,           -- JSON
+    score   REAL,
+    PRIMARY KEY (ts, symbol)
+);
+CREATE TABLE IF NOT EXISTS signals (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts      TEXT NOT NULL,
+    symbol  TEXT NOT NULL,
+    kind    TEXT NOT NULL,
+    ok      INTEGER NOT NULL,
+    details TEXT                      -- JSON
+);
+CREATE TABLE IF NOT EXISTS orders (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    created   TEXT NOT NULL,          -- UTC, chwila decyzji
+    symbol    TEXT NOT NULL,
+    qty       INTEGER NOT NULL,
+    trigger   REAL,                   -- kupno stop; NULL gdy wejście po rynku
+    entry     REAL,                   -- cena wejścia, gdy zlecenie wypełnione od razu
+    stop      REAL NOT NULL,
+    target1   REAL NOT NULL,
+    target2   REAL NOT NULL,
+    expires   TEXT,                   -- UTC, wygaśnięcie niewypełnionego zlecenia
+    close_at  TEXT NOT NULL,          -- UTC, wymuszone zamknięcie
+    fx        REAL NOT NULL DEFAULT 1.0,
+    parent_id INTEGER,                -- zlecenie warunkowe: tylko gdy rodzic skończył się stopem
+    status    TEXT NOT NULL DEFAULT 'open',
+    note      TEXT
+);
+CREATE TABLE IF NOT EXISTS fills (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES orders(id),
+    ts       TEXT NOT NULL,
+    side     TEXT NOT NULL,           -- buy / sell
+    qty      INTEGER NOT NULL,
+    price    REAL NOT NULL,
+    reason   TEXT NOT NULL,           -- entry / stop / target1 / target2 / breakeven / time
+    fee      REAL NOT NULL            -- w walucie rynku
+);
+CREATE TABLE IF NOT EXISTS ledger (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts       TEXT NOT NULL,
+    order_id INTEGER,
+    amount   REAL NOT NULL,           -- PLN, zmiana salda
+    note     TEXT
+);
+CREATE TABLE IF NOT EXISTS news (
+    id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts     TEXT NOT NULL,
+    symbol TEXT,
+    title  TEXT NOT NULL,
+    url    TEXT,
+    source TEXT,
+    UNIQUE (title, url)
+);
+"""
+
+START_CAPITAL = 10_000.0
+
+
+def connect(path: str | Path | None = None) -> sqlite3.Connection:
+    p = Path(path) if path else DEFAULT_DB
+    p.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(p)
+    conn.row_factory = sqlite3.Row
+    conn.executescript(SCHEMA)
+    if conn.execute("SELECT COUNT(*) FROM ledger").fetchone()[0] == 0:
+        conn.execute(
+            "INSERT INTO ledger (ts, amount, note) VALUES (datetime('now'), ?, 'kapitał startowy')",
+            (START_CAPITAL,),
+        )
+        conn.commit()
+    return conn
+
+
+def upsert_bars(conn: sqlite3.Connection, df: pd.DataFrame) -> int:
+    """df: kolumny symbol, interval, ts, open, high, low, close, volume."""
+    if df.empty:
+        return 0
+    rows = df[["symbol", "interval", "ts", "open", "high", "low", "close", "volume"]].itertuples(index=False)
+    conn.executemany(
+        "INSERT OR REPLACE INTO bars VALUES (?,?,?,?,?,?,?,?)", [tuple(r) for r in rows]
+    )
+    conn.commit()
+    return len(df)
+
+
+def load_bars(conn, symbol: str, interval: str, start: str | None = None, end: str | None = None) -> pd.DataFrame:
+    q = "SELECT ts, open, high, low, close, volume FROM bars WHERE symbol=? AND interval=?"
+    args: list = [symbol, interval]
+    if start:
+        q += " AND ts>=?"
+        args.append(start)
+    if end:
+        q += " AND ts<?"
+        args.append(end)
+    df = pd.read_sql_query(q + " ORDER BY ts", conn, params=args)
+    if df.empty:
+        return df
+    df["ts"] = pd.to_datetime(df["ts"], utc=True)
+    return df.set_index("ts")
+
+
+def balance(conn) -> float:
+    return float(conn.execute("SELECT COALESCE(SUM(amount),0) FROM ledger").fetchone()[0])
+
+
+def add_signal(conn, ts: str, symbol: str, kind: str, ok: bool, details: dict) -> None:
+    conn.execute(
+        "INSERT INTO signals (ts, symbol, kind, ok, details) VALUES (?,?,?,?,?)",
+        (ts, symbol, kind, int(ok), json.dumps(details, ensure_ascii=False, default=float)),
+    )
+    conn.commit()
