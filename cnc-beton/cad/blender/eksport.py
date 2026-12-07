@@ -56,9 +56,16 @@ def _prostokat(x, y, krok):
     return out + [rogi[-1]]
 
 
-def trajektoria(okno_x, okno_y, z_dol, z_gora, sonda_x, sonda_y, z_sonda, krok, t=None, skrajne=(), kontrola=()):
-    """Lista klatek: dict(odc, tx, ty, tz, sonda, t, oczekiwana). Kolejność = animacja w Blenderze."""
+def trajektoria(okno_x, okno_y, z_dol, z_gora, sonda_x, sonda_y, z_sonda, krok, t=None, skrajne=(), kontrola=(),
+                x_grawer=None, sonda_okno=None, z_sonda_okno=None, dotyk=None):
+    """Lista klatek: dict(odc, tx, ty, tz, sonda, t, oczekiwana). Kolejność = animacja w Blenderze.
+
+    x_grawer: zakres X frezu z Z dół (pole graweru ± margines; domyślnie całe okno). Pas okna poza nim frez
+    przejeżdża tylko przy skanie sondą – stoją tam akcesoria pomiarowe niższe niż frez przy dotyku sondy.
+    sonda_okno, z_sonda_okno: obwód całego okna z sondą rozłożoną na wysokości przejazdu nad akcesoriami.
+    dotyk: Z frezu przy dotyku stopki sondy (np. stopka na posadzce); None = bez klatek dotyku."""
     K = []
+    xg = okno_x if x_grawer is None else x_grawer
 
     def dodaj(odc, pkt, tz, sonda=False, ocz=False, konstr=None):
         for x, y in pkt:
@@ -66,20 +73,24 @@ def trajektoria(okno_x, okno_y, z_dol, z_gora, sonda_x, sonda_y, z_sonda, krok, 
                           konstr=konstr))
 
     pre = f"t={t:g} mm: " if t is not None else ""
-    dodaj(pre + "obwód okna frezu, Z dół", _prostokat(okno_x, okno_y, krok), z_dol)
+    dodaj(pre + ("obwód okna frezu, Z dół" if x_grawer is None else "obwód pola graweru, Z dół"),
+          _prostokat(xg, okno_y, krok), z_dol)
     dodaj(pre + "obwód okna frezu, Z góra", _prostokat(okno_x, okno_y, krok), z_gora)
     for y in np.linspace(*okno_y, 5):
-        dodaj(pre + "raster wzdłuż X, Z dół", _odcinek((okno_x[0], y), (okno_x[1], y), 4 * krok), z_dol)
-    for x in np.linspace(*okno_x, 5):
+        dodaj(pre + "raster wzdłuż X, Z dół", _odcinek((xg[0], y), (xg[1], y), 4 * krok), z_dol)
+    for x in np.linspace(*xg, 5):
         dodaj(pre + "raster wzdłuż Y, Z dół", _odcinek((x, okno_y[0]), (x, okno_y[1]), 4 * krok), z_dol)
-    for x, y in [(okno_x[i], okno_y[j]) for i in (0, 1) for j in (0, 1)] + [(np.mean(okno_x), np.mean(okno_y))]:
+    for x, y in [(xg[i], okno_y[j]) for i in (0, 1) for j in (0, 1)] + [(np.mean(xg), np.mean(okno_y))]:
         for z in _odcinek((z_dol, 0), (z_gora, 0), 2.0):
             K.append(dict(odc=pre + "ruch Z w narożnikach i środku", tx=round(x, 3), ty=round(y, 3), tz=round(z[0], 3),
                           sonda=False, t=t, oczekiwana=False, konstr=None))
     dodaj(pre + "sonda rozłożona – obwód pola sondowania", _prostokat(sonda_x, sonda_y, krok), z_sonda, sonda=True)
-    # dotyk: stopka sondy na posadzce (frez 5 mm niżej niż przy przejeździe) – tak naprawdę pracuje skan
-    dodaj(pre + "sonda rozłożona – obwód pola sondowania, dotyk (stopka na posadzce)",
-          _prostokat(sonda_x, sonda_y, krok), z_sonda - 5.0, sonda=True)
+    if dotyk is not None:
+        dodaj(pre + "sonda rozłożona – obwód pola sondowania, dotyk stopki",
+              _prostokat(sonda_x, sonda_y, krok), dotyk, sonda=True)
+    if sonda_okno is not None:
+        dodaj(pre + "sonda rozłożona – obwód okna, przejazd nad akcesoriami", _prostokat(sonda_okno, okno_y, krok),
+              z_sonda_okno, sonda=True)
     for (opis, x, y, z, s) in skrajne:
         dodaj(pre + f"położenia skrajne z cad/model.py ({opis})", [(x, y)], z, sonda=s)
     for (opis, x, y, z, s, *konstr) in kontrola:
@@ -88,6 +99,17 @@ def trajektoria(okno_x, okno_y, z_dol, z_gora, sonda_x, sonda_y, z_sonda, krok, 
 
 
 # ------------------------------------------------------------------ projekty
+def _strefy_beton(M):
+    """Zakresy X w układzie ramy: frez z Z dół (pole graweru ± MARGINES) i frez przy siatce sondowania
+    (sonda nad polem ± MARGINES). Pas −X okna jest tylko dla skanu – stoi tam niski czujnik długości,
+    pas +X tylko dla sondy – podkładka i wzorzec (geometria.py, akcesoria pomiarowe)."""
+    P = M.P
+    x0, _ = M.g54_zero()
+    xg = (max(M.X_OKNO[0], x0 - P.MARGINES), min(M.X_OKNO[1], x0 + P.POLE_X + P.MARGINES))
+    sx = (max(M.X_OKNO[0], x0 - P.MARGINES - P.SONDA_DX), min(M.X_OKNO[1] - 1, x0 + P.POLE_X + P.MARGINES - P.SONDA_DX))
+    return xg, sx
+
+
 def projekt_beton(krok):
     M = _laduj(BETON / "cad" / "model.py", "model_beton")
     P = M.P
@@ -98,7 +120,10 @@ def projekt_beton(krok):
                 ("Z 30 mm pod posadzką", 0.0, float(np.mean(yo)), -30.0, False),
                 ("śruba Y 985 mm z dawnej listy cięcia (docs/08 przed poprawką)", 0.0, float(np.mean(yo)), 20.0, False,
                  "sruba_Y_985")]
-    K = trajektoria(xo, yo, -3.0, 60.0, (xo[0], xo[1] - 1), yo, 20.0, krok, skrajne=skr, kontrola=kontrola)
+    xg, sx = _strefy_beton(M)
+    K = trajektoria(xo, yo, -3.0, 60.0, sx, yo, M.Z_PRZEJAZD_SONDY, krok, skrajne=skr, kontrola=kontrola,
+                    x_grawer=xg, sonda_okno=(xo[0], xo[1] - 1), z_sonda_okno=M.Z_PRZEJAZD_AKCESORIA,
+                    dotyk=M.Z_FREZU_PRZY_DOTYKU_SONDY)
 
     def sruba_985():
         stare = M.SRUBA_Y_KONIEC_PRZOD
@@ -138,7 +163,8 @@ def projekt_drewno(krok):
                      "sruba_Y_985")] if t == 19.0 else []
         sx = (x0 - 10 - P.SONDA_DX, x0 + 410 - P.SONDA_DX)
         sy = (y0 - 10, y0 + 610)
-        K += trajektoria(xo, yo, t - 1.0, t + 35.0, sx, sy, t + 20.0, krok, t=t, skrajne=skr, kontrola=kontrola)
+        K += trajektoria(xo, yo, t - 1.0, t + 35.0, sx, sy, t + 20.0, krok, t=t, skrajne=skr, kontrola=kontrola,
+                         dotyk=t - P.SONDA_DZ_NOM)
 
     def zloz(k):
         return M.zloz(k["tx"], k["ty"], k["tz"], k["sonda"]) + (M.material(k["t"]) if k["t"] else [])
@@ -183,15 +209,25 @@ def _projekt_1do1(nazwa, krok):
         for x, y in pkt:
             K.append(dict(odc=odc, tx=round(x, 3), ty=round(y, 3), tz=round(tz, 3), sonda=sonda, t=t,
                           oczekiwana=oczekiwana, konstr=None))
-    dodaj("obwód okna frezu, Z dół", _prostokat(xo, yo, 2 * krok), z0)
+    xg = xo
+    if nazwa == "beton":
+        # akcesoria pomiarowe stoją w pasach okna poza polem graweru – frez z Z dół tylko w polu ± margines
+        xg, sx = _strefy_beton(M)
+        dodaj("obwód pola graweru, Z dół", _prostokat(xg, yo, 2 * krok), z0)
+    else:
+        dodaj("obwód okna frezu, Z dół", _prostokat(xo, yo, 2 * krok), z0)
     dodaj("obwód okna frezu, Z góra", _prostokat(xo, yo, 2 * krok), zg)
     if nazwa == "beton":
         # sonda rozłożona w pracy: przejazd (stopka 5 mm nad posadzką) i dotyk (stopka na posadzce, frez Z 15)
-        sx = (xo[0], xo[1] - 1)
-        dodaj("sonda rozłożona – obwód pola sondowania, przejazd", _prostokat(sx, yo, 2 * krok), 20.0, sonda=True)
-        dodaj("sonda rozłożona – obwód pola sondowania, dotyk", _prostokat(sx, yo, 2 * krok), 15.0, sonda=True)
+        # nad polem sondowania, przejazd nad podkładką i wzorcem na Z_PRZEJAZD_AKCESORIA przez całe okno
+        dodaj("sonda rozłożona – obwód pola sondowania, przejazd", _prostokat(sx, yo, 2 * krok), M.Z_PRZEJAZD_SONDY,
+              sonda=True)
+        dodaj("sonda rozłożona – obwód pola sondowania, dotyk", _prostokat(sx, yo, 2 * krok),
+              M.Z_FREZU_PRZY_DOTYKU_SONDY, sonda=True)
+        dodaj("sonda rozłożona – obwód okna, przejazd nad akcesoriami", _prostokat((xo[0], xo[1] - 1), yo, 2 * krok),
+              M.Z_PRZEJAZD_AKCESORIA, sonda=True)
     for y in np.linspace(*yo, 3):
-        dodaj("raster wzdłuż X, Z dół", _odcinek((xo[0], y), (xo[1], y), 8 * krok), z0)
+        dodaj("raster wzdłuż X, Z dół", _odcinek((xg[0], y), (xg[1], y), 8 * krok), z0)
     for x, y in [(xo[i], yo[j]) for i in (0, 1) for j in (0, 1)]:
         for z in np.arange(z0, MB.Z_BAZA + 0.01, 10.0):
             dodaj("ruch Z w narożnikach do bazowania Z", [(x, y)], float(z))

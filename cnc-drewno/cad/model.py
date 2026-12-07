@@ -104,6 +104,7 @@ STYKI.update({
     ("gniazdo_GX16", "plyta_wozka_X"): (6.36, "gniazdo w otworze Ø16 płyty X"),
     ("frez", "material"): (1.01, "frez na głębokości 1 mm w materiale (położenie robocze)"),
     ("krazek", "material"): (0.0, "krążek leży na materiale"),
+    ("sonda", "material"): (0.01, "dotyk stopki sondy przy sondowaniu (stopka na wierzchu materiału)"),
 })
 LUZY_PONIZEJ_MIN = dict(MB.LUZY_PONIZEJ_MIN)
 
