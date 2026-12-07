@@ -53,6 +53,8 @@ Rano nikt nie podejmował decyzji, więc poranne okazje NIE są liczone. Nie wpi
 |---|---|---|---|---|---|---|---|---|---|---|
 | 14:47 UTC | DOCU | 12 | 92,58 | 90,65 | | | | | | rozliczenie wieczorem |
 
+**Kontrola o 17:03 (16:03 UTC):** DOCU po 90,83 (maksimum dnia 93,19 o 14:55 UTC, cel 1 nieosiągnięty). Najniższy dołek po wejściu to 90,67, czyli 0,02 nad stopem. Strata niezrealizowana ok. −21 USD (≈ −86 zł). QQQ −1,58%: filtr blokuje nowe pozycje na kupno. Zlecenie 2 (S) wygasło o 16:00 UTC i nie zostało aktywowane. **Decyzja: bez zmian.** Stop zostaje na 90,65, nie przesuwamy go.
+
 ### Podsumowanie dnia
 - Wynik netto: —
 - Saldo konta: 10 000 zł
