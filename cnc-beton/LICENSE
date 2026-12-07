@@ -1,0 +1,29 @@
+FloorCNC-4060 (cnc-beton/) – licencja i licencje źródeł
+=======================================================
+
+Copyright (c) 2026 właściciel repozytorium krzoskarol-beep/FDSFWDSFASD. Wszelkie prawa zastrzeżone.
+
+Zawartość katalogu cnc-beton/ (kod Python, model CAD CadQuery, pliki STEP/DXF/PDF wygenerowane z modelu,
+dokumentacja, BOM) jest udostępniona do wglądu. Kopiowanie, modyfikacja, budowa maszyny na sprzedaż i
+rozpowszechnianie wymagają pisemnej zgody właściciela, dopóki nie zostanie tu wpisana licencja otwarta.
+Ten wybór jest odwracalny: właściciel może później wydać całość np. na MIT (kod) i CERN-OHL-P-2.0
+(konstrukcja) – źródła poniżej tego nie blokują.
+
+Licencje źródeł i co z nich wynika (szczegóły: cnc-drewno/docs/00_zrodla.md, cnc-beton/docs/01)
+----------------------------------------------------------------------------------------------
+- Z projektów Handibot, CNC4060 (MIT), LowRider V4 (CC BY-NC-SA 4.0) i Compass (CERN-OHL-W v2 / GPL v3 /
+  CC BY-SA 4.0) NIE skopiowano plików (CAD, kodu, rysunków, tekstów) – wzięto idee konstrukcyjne, przeliczone
+  i narysowane od zera. Idee nie są chronione prawem autorskim, więc warunki NC/SA/W tych licencji nie
+  przechodzą na to repozytorium i nie blokują sprzedaży maszyn. Gdyby ktoś dołożył plik z LowRidera
+  (np. STL zacisku), ta część byłaby tylko do użytku niekomercyjnego – wtedy zakaz sprzedaży.
+- Oprogramowanie uruchamiane, nie zawarte w repozytorium:
+  * grblHAL (firmware sterownika SKR Pico) – rdzeń na licencji GNU GPL v3 lub nowszej (nagłówek grbl.h,
+    sprawdzone 2026-12-05). Sprzedając maszynę z wgranym firmware, trzeba dać nabywcy dostęp do kodu
+    źródłowego użytej wersji wraz z własną mapą płytki (docs/13 rozdz. 5) i tekst licencji GPL.
+  * ioSender (program operatora) – licencja do sprawdzenia przed dołączeniem do sprzedawanego zestawu.
+  * Biblioteki Python (cadquery, ezdxf, numpy, matplotlib, pytest, bpy) – używane do generowania plików,
+    nie są rozpowszechniane z maszyną.
+- Nazwy handlowe (Makita, Schneider, Mean Well, BTT, DeWalt, McMaster-Carr, Omron i in.) służą wyłącznie do
+  identyfikacji części kupnych.
+
+Licencja nie zastępuje oceny zgodności: sprzedaż maszyny w UE wymaga spełnienia wymagań z docs/14.

@@ -1,0 +1,56 @@
+id;kategoria;naped;pozycja;potrzeba;opakowanie_szt;opakowan;cena_opak_usd;status_ceny;sklep;link;sprawdzono;skad;uwagi
+R1;rama;;Profil 2040 V-slot 1000 mm (5 szt.);4;5;1;59.99;sprawdzona;Amazon;https://www.amazon.com/dp/B09Y1P2TL1;2026-12-03;PR#17 R1;szyny Y 2×950, poprzeczki 2×680; 5. sztuka: wsporniki stopek środkowych
+R1b;rama;;Profil 2080 V-slot 1000 mm (tor X 620 mm);1;1;1;41.23;sprawdzona;Amazon;https://www.amazon.com/dp/B0C6FH2F18;2026-12-04;NOWA (drewno);zamiast toru 2040: rozstaw rzędów kółek X 101 mm (docs/02 rozdz. 4)
+R2;rama;;Rura stal A500 1"×2"×14 ga (belka 682 mm);1;1;3;9.13;niejednoznaczna;metals4uonline;https://www.metals4uonline.com/steel-square-tube-a500-1x2x14ga_083wall/;2026-12-03;PR#17 R2;3 × 1 ft jako górny szacunek – potwierdzić w koszyku albo kupić lokalnie
+R3;rama;;Płyta Al 6061 12"×12"×1/4" (2 szt.);2;2;1;35.99;sprawdzona;Amazon;https://www.amazon.com/dp/B098BNB68Z;2026-12-03;PR#17 R3;płyty z cad/dxf (wózki Y z otworami silnika i rolek paska)
+R4;rama;;Kątownik Al 1,5"×1/8"×36";1;1;1;20.15;sprawdzona;Amazon;https://www.amazon.com/dp/B0DF19BW1P;2026-12-03;PR#17 R4;uchwyty krańcówek, kątowniki jarzma
+R4b;rama;;Kątownik Al 2"×2"×1/8"×12" (4 szt.);1;4;1;26.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0DKJXM9PX;2026-12-04;NOWA (drewno);wsporniki stopek środkowych pod szynami Y (2 × 38 mm) – poprawka po teście kolizji w Blenderze
+R5;rama;;Stopki poziomujące M10 (4 szt.);6;4;2;9.39;sprawdzona;Amazon;https://www.amazon.com/dp/B0BMV2K8V3;2026-12-03;PR#17 R5;6 stopek: 4 narożne + 2 w połowie szyn Y
+R6;rama;;Nakrętki T M5 + śruby (zestaw);1;1;1;12.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0DMCS8KW4;2026-12-03;PR#17 R6;
+R7;rama;;Nitonakrętki M5 (100 szt.);6;100;1;6.99;sprawdzona;Amazon;https://www.amazon.com/dp/B091L1ZVJ7;2026-12-03;PR#17 R7;tor X do rury
+R9;rama;;Kątowniki narożne 2020/2040 z nakrętkami T (10 szt.);8;10;1;9.97;sprawdzona;Amazon;https://www.amazon.com/dp/B0F6SWLKBW;2026-12-03;PR#17 R9;
+R8;rama;;Pręt gwintowany M8 × 1 m;2;1;2;15.97;sprawdzona;Amazon;https://www.amazon.com/dp/B0D2DJM2SN;2026-12-03;PR#17 R8;lokalnie zwykle taniej (cięcie budżetu C3)
+M1;rama;;Podkładki antypoślizgowe 1" (nie rysują blatu), zestaw;1;1;1;9.59;sprawdzona;Amazon;https://www.amazon.com/dp/B0CW2SK8QK;2026-12-04;NOWA (drewno);potrzeba 6 szt. pod stopki – liczbę sztuk w zestawie potwierdzić w ofercie; tańszy zamiennik 36 szt. 5,99 (B0D7CHNWZ6)
+M2;rama;;Filament PETG 1 kg;1;1;1;12.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0D41Y3WWZ;2026-12-04;NOWA (drewno);zaciski paska, uchwyty przewodów (jak cableClip w Compass), obudowa wtyku pracy
+N1;napęd;;Kółka V z łożyskami + tulejki (10 szt.);12;10;2;18.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0B9K35ZQ6;2026-12-03;PR#17 N1;8 wózki Y + 4 wózek X
+N9;napęd;;Silnik NEMA17 17HS19-2004S1 0,59 N·m (5 szt.);4;5;1;41.90;sprawdzona;StepperOnline;https://www.omc-stepperonline.com/5pcs-nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-connector-5-17hs19-2004s1;2026-12-03;PR#17 N9;X, Y1, Y2, Z + zapas
+N10;napęd;;Stół Z ze śrubą kulową SFU1605, skok 100 mm;1;1;1;65.78;sprawdzona;Amazon;https://www.amazon.com/dp/B0FD2V6B1H;2026-12-03;PR#17 N10;sztywność Z = głębokość V-carve
+NP1;napęd;pasek;Pasek GT2 10 mm z włóknem szklanym, 5 m;1;1;1;19.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0CLFSNKV9;2026-12-04;NOWA (LowRider V4: GT2 10 mm);2 × Y ~1,0 m + X ~0,75 m z omegą
+NP2;napęd;pasek;Koło GT2 16T, szer. 10 mm, otwór 5 mm;3;1;2;7.99;niejednoznaczna;Amazon;https://www.amazon.com/dp/B07BT6DPX7;2026-12-04;NOWA (LowRider V4: 16T);liczba sztuk w opakowaniu do sprawdzenia – przyjęto 2 opakowania (górny szacunek)
+NP3;napęd;pasek;Rolka GT2 20T bez zębów, szer. 10 mm, otwór 5 mm;6;1;2;9.99;niejednoznaczna;Amazon;https://www.amazon.com/dp/B07BPHRSN5;2026-12-04;NOWA (LowRider V4: rolki 20T);2 na omegę × 3; liczba sztuk w opakowaniu do sprawdzenia – przyjęto 2 opakowania
+NP4;napęd;pasek;Śruby M5×35, podkładki, tulejki dystansowe rolek;1;1;1;8.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone – szacunek
+NS1;napęd;sruba;Śruba Tr8x8 1000 mm + nakrętka (oś Y);2;1;2;30.39;sprawdzona;Amazon;https://www.amazon.com/dp/B0DMW5JGV6;2026-12-03;PR#17 N2;tylko wariant śrubowy
+NS2;napęd;sruba;Śruba Tr8x8 800 mm + nakrętka (oś X);1;1;1;24.99;sprawdzona;Amazon;https://www.amazon.com/dp/B08DJ7YD1P;2026-12-03;PR#17 N3;tylko wariant śrubowy
+NS3;napęd;sruba;Nakrętka antyluzowa POM Tr8x8 (4 szt.);3;4;1;12.49;sprawdzona;Amazon;https://www.amazon.com/dp/B0DSZKT3Z1;2026-12-03;PR#17 N4;tylko wariant śrubowy
+NS4;napęd;sruba;Łożysko KP08 (6 szt.);4;6;1;9.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0D2L8M4QR;2026-12-03;PR#17 N5;tylko wariant śrubowy
+NS5;napęd;sruba;Łożysko kołnierzowe KFL08 (6 szt.);1;6;1;9.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0BL2CZR3C;2026-12-03;PR#17 N6;tylko wariant śrubowy
+NS6;napęd;sruba;Sprzęgło 5–8 mm (4 szt.);3;4;1;11.99;sprawdzona;Amazon;https://www.amazon.com/dp/B09C4GNHXW;2026-12-03;PR#17 N7;tylko wariant śrubowy
+NS7;napęd;sruba;Uchwyt silnika NEMA17 (6 szt.);2;6;1;16.99;sprawdzona;Amazon;https://www.amazon.com/dp/B073QW9RPZ;2026-12-03;PR#17 N8;tylko wariant śrubowy
+W1;wrzeciono;;Frezarka Makita RT0701C 1,25 KM (korpus Ø65);1;1;1;170.51;sprawdzona;Walmart;https://www.walmart.com/ip/Makita-RT0701C-1-1-4-HP-Compact-Router-Fixed-Base/20090901831;2026-12-03;PR#17 W1;tańsza: AVID POWER 69,99 (B07CQK4ZL4) – cięcie budżetu C1
+W2;wrzeciono;;Obejma frezarki 65 mm;1;1;1;17.19;sprawdzona;Amazon;https://www.amazon.com/dp/B0HN6V9N5Y;2026-12-03;PR#17 W2;
+W3;wrzeciono;;Frezy V 60°/90° trzpień 1/4" (zestaw Genmitsu);1;1;1;17.99;sprawdzona;Amazon;https://www.amazon.com/dp/B096B1TFSF;2026-12-04;NOWA (drewno);zamiast frezów diamentowych
+W4;wrzeciono;;Osłona odciągu 65 mm ze szczotką;1;1;1;39.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0DLW3PNDJ;2026-12-03;PR#17 W4;w drewnie ta sama osłona; szczotka nie rysuje (nylon)
+E1;elektronika;;BTT SKR Pico (RP2040, 4× TMC2209);1;1;1;35.99;sprawdzona;Amazon;https://www.amazon.com/dp/B09MVJ5XKH;2026-12-03;PR#17 E1;grblHAL, oś Y ganged z auto-squaring
+E2;elektronika;;Zasilacz Mean Well LRS-150-24;1;1;1;22.95;sprawdzona;Amazon;https://www.amazon.com/dp/B018RE4CWW;2026-12-03;PR#17 E2;
+E3;elektronika;;Przekaźnik IoT Power Relay (zasilanie frezarki);1;1;1;36.25;sprawdzona;Amazon;https://www.amazon.com/dp/B00WV7GMA2;2026-12-03;PR#17 E3;sprzętowa blokada wrzeciona – nie oszczędzamy
+E4;elektronika;;Wyłącznik awaryjny grzybkowy NC;1;1;1;11.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07R8PTTDX;2026-12-03;PR#17 E4;2 styki NC (dokupić blok, jeśli 1)
+E5;elektronika;;Krańcówki mechaniczne (6 szt.);4;6;1;10.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07PCN6T6F;2026-12-03;PR#17 E5;X, Y1, Y2 (osobne bazowanie stron – jak LowRider), Z
+E6;elektronika;;Przewód 22 AWG 4-żyłowy ekranowany 50 ft;2;1;2;27.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0D9JTVS2P;2026-12-03;PR#17 E6;model 1:1: 18,4 m do cięcia (trasy w 8 położeniach skrajnych +15 % +0,3 m) > 15,24 m jednej szpuli → 2 szpule
+E7;elektronika;;Drobne: przewód zasilający, bezpiecznik, puszka, złączki, opaski;1;1;1;25.00;szacunek;-;-;2026-12-03;PR#17 E7;NIE sprawdzone – szacunek
+E8;elektronika;;Łańcuch przewodów 10×20 R18, 1 m;1;1;1;13.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07SFFT1K5;2026-12-04;NOWA (CNC4060: łańcuchy, Compass: prowadzenie przewodów);oś Y; oś X – klipsy PETG na torze
+E9;elektronika;;Złącza GX16 4-pin (10 kpl.);4;10;1;22.59;sprawdzona;Amazon;https://www.amazon.com/dp/B0D4VDH96H;2026-12-04;NOWA (CNC4060: złącza lotnicze);gniazdo czujnika Z + wtyki: krążek, sonda, wtyk pracy
+K1;ustawienie Z;;Krążek NC do ustawiania Z (tool setter 24 V);1;1;1;35.99;sprawdzona;Amazon;https://www.amazon.com/dp/B09V5RNGS2;2026-12-04;NOWA (Handibot: płytka Z-zero);wysokość zmierzyć suwmiarką i kalibracją K-1
+S1;opcja: mapa;;Pręt stalowy Ø6 (2 szt.);1;2;1;6.39;sprawdzona;Amazon;https://www.amazon.com/dp/B0D4VJQKK2;2026-12-03;PR#17 S1;sonda wychylna – tylko do płyt nierównych
+S2;opcja: mapa;;Tulejki brąz 6×10×10 (10 szt.);3;10;1;9.55;sprawdzona;Amazon;https://www.amazon.com/dp/B0HG8QJYC4;2026-12-03;PR#17 S2;
+S3;opcja: mapa;;Zatrzask kulkowy M8 (20 szt.);1;20;1;10.09;sprawdzona;Amazon;https://www.amazon.com/dp/B08SK5PJDJ;2026-12-03;PR#17 S3;
+S4;opcja: mapa;;Sprężyny (zestaw);1;1;1;7.39;sprawdzona;Amazon;https://www.amazon.com/dp/B0BVTDP29W;2026-12-03;PR#17 S4;
+S5;opcja: mapa;;Mikrołącznik SS-5GL;3;1;3;8.99;sprawdzona;Amazon;https://www.amazon.com/dp/B07FZBZGZD;2026-12-03;PR#17 S5;górny szacunek (3 × cena oferty)
+P1;pomocnicze;;Bloki 1-2-3 (para);1;1;1;19.00;sprawdzona;Amazon;https://www.amazon.com/dp/B0000AY61E;2026-12-03;PR#17 P1;prostopadłość, offset sondy
+P2;pomocnicze;;Płyta ofiarna MDF 1/2" 4'×4' (rama 836 × 976 mm po stopkach stoi na niej);1;1;1;30.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone; 2'×4' za mała (610 < 836 mm)
+P4;pomocnicze;;Mata antypoślizgowa pod płytę ofiarną (chroni blat);1;1;1;10.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone
+P5;pomocnicze;;Ściski stolarskie F 12" (2 szt.) + nakładki z filcu;2;1;2;10.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone; poprzeczka ramy do krawędzi płyty ofiarnej
+P3;pomocnicze;;Taśma malarska 2" + klej CA z aktywatorem;1;1;1;14.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone; mocowanie materiału bez śrub
+B1;bezpieczeństwo;;Półmaska 3M 6291 z filtrami P100 (2091);1;1;1;27.99;sprawdzona;Amazon;https://www.amazon.com/dp/B000FTEDMM;2026-12-03;PR#17 B1;pył drewna twardego (IARC gr. 1) – mimo odciągu
+X1;odciąg;;Filtr kartridżowy HEPA do odkurzacza Shop-Vac 5 gal (90304);1;1;1;22.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0BRXRSZWN;2026-12-04;NOWA (drewno);do posiadanego odkurzacza warsztatowego
+X2;odciąg;;Odkurzacz warsztatowy 5 gal (zakup, jeśli brak);1;1;1;70.00;szacunek;-;-;2026-12-04;NOWA (drewno);NIE sprawdzone – szacunek 60–100 USD
+X3;odciąg;;DeWalt DWV012 – odkurzacz HEPA z otrząsaniem (opcja z wersji do betonu);1;1;1;799.00;sprawdzona;walltools;https://walltools.com/dewalt-10-gallon-wet-dry-hepa-dust-extractor-DEWA-dwv012/;2026-12-03;PR#17 X1;dla drewna nie jest wymagany

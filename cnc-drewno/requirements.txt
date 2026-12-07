@@ -1,0 +1,5 @@
+numpy>=1.26
+matplotlib>=3.8
+ezdxf>=1.3
+pytest>=8
+# opcjonalnie (model 3D, STEP, DXF z modelu): cadquery>=2.4
