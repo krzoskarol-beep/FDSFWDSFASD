@@ -1,14 +1,12 @@
 # Kontrola obsunięcia i koszty GPW
 
-Wygenerowano: 2026-12-07 21:06 UTC. Bramka bez zmian: ≥ 100 transakcji, PF ≥ 1.3, expectancy > 0, maks. obsunięcie ≤ 15%. Progów nie ruszano.
+Wygenerowano: 2026-12-07 21:56 UTC. Bramka bez zmian: ≥ 100 transakcji, PF ≥ 1.3, expectancy > 0, maks. obsunięcie ≤ 15%. Progów nie ruszano.
 
 Liczby w tabeli to **zszyty sprawdzian** (parametry, a przy ostatnim wierszu USA także wariant, wybrane tylko na oknie uczącym). Metryki pojedynczych okien są w bazie `research_results` (pola `oos_trades`, `oos_profit_factor`, `oos_expectancy_r`, `oos_max_dd_pct`, `oos_return_pct`) i w tabelach okien poniżej. Każde okno testowe startuje od własnego kapitału; bramka patrzy na krzywą zszytą.
 
 ## Trend SEPA, USA — przed i po
 
-„Przed” to wariant `baza` policzony jeszcze raz na świeżo pobranych notowaniach: 5 pozycji, ryzyko 0,75% kapitału, bez filtra reżimu i bez skalowania ATR. Koszty bez zmian (0,1% + 0,02 USD na akcję w każdą stronę).
-
-Poprzedni zapis w `badanie-strategii.md` (590 transakcji, PF 1,34, +0,224 R, DD 25,1%, CAGR +5,0% wobec SPY +15,7%) powstał na wcześniejszej pamięci notowań. To powtórzenie daje 560 transakcji, PF 1,33, +0,194 R, DD 26,4%, CAGR +4,3% wobec SPY +15,8% i równej wagi +12,6%. Różnica jest w danych (ile spółek wycofanych z obrotu Yahoo jeszcze oddaje), nie w regułach. Wniosek się nie zmienia: baza nie przechodzi bramki i zostaje w tyle za SPY.
+„Przed” to wariant `baza`: 5 pozycji, ryzyko 0,75% kapitału, bez filtra reżimu i bez skalowania ATR. Koszty bez zmian (0,1% + 0,02 USD na akcję w każdą stronę). Liczby mogą lekko różnić się od wcześniejszego `badanie-strategii.md`, gdy pamięć notowań ma inne pokrycie spółek wycofanych — reguły i bramka są te same.
 
 | Wariant | Bramka | Transakcje | PF | EV R | Maks. DD | CAGR | Zwrot netto | SPY CAGR | Równa waga CAGR |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -23,7 +21,14 @@ Poprzedni zapis w `badanie-strategii.md` (590 transakcji, PF 1,34, +0,224 R, DD 
 | ATR + 8 pozycji | odrzucona | 740 | 1.33 | +0.244 | 23.8% | +4.7% | +10,900 zł | +15.8% | +12.6% |
 | ekspozycja + ATR | odrzucona | 600 | 1.42 | +0.276 | 26.3% | +5.6% | +13,663 zł | +15.8% | +12.6% |
 | reżim + ATR + 8 pozycji | odrzucona | 888 | 1.16 | +0.120 | 24.8% | +2.7% | +5,184 zł | +15.8% | +12.6% |
-| wybór wariantu w oknie uczącym | odrzucona | 860 | 1.50 | +0.254 | 16.8% | +6.9% | +18,775 zł | +15.8% | +12.6% |
+| Weinstein stage 2 SPY | odrzucona | 518 | 1.36 | +0.202 | 19.1% | +3.5% | +7,428 zł | +15.8% | +12.6% |
+| pauza po 3 stratach | odrzucona | 569 | 1.56 | +0.283 | 16.6% | +6.7% | +17,906 zł | +15.8% | +12.6% |
+| reżim + pauza | odrzucona | 550 | 1.35 | +0.195 | 25.0% | +4.0% | +8,590 zł | +15.8% | +12.6% |
+| stage2 + ATR | odrzucona | 585 | 1.24 | +0.110 | 22.9% | +2.6% | +5,099 zł | +15.8% | +12.6% |
+| szablon 8 + RS | odrzucona | 541 | 1.49 | +0.270 | 18.9% | +6.2% | +16,160 zł | +15.8% | +12.6% |
+| szablon 8 + RS + reżim | odrzucona | 558 | 1.54 | +0.295 | 16.8% | +6.1% | +15,646 zł | +15.8% | +12.6% |
+| szablon 8 + RS + stage2 | odrzucona | 529 | 1.45 | +0.220 | 20.5% | +4.2% | +9,126 zł | +15.8% | +12.6% |
+| wybór wariantu w oknie uczącym | odrzucona | 736 | 1.52 | +0.274 | 17.1% | +6.7% | +18,263 zł | +15.8% | +12.6% |
 
 ### Werdykt USA
 
@@ -310,7 +315,133 @@ Wiersz „wybór wariantu w oknie uczącym” jest jedynym, który nie zagląda 
 | 2022-01-01→2025-01-01 | 2025-01-01→2026-01-01 | reżim + ATR + 8 pozycji | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 39 | 0.83 | -0.145 | 6.3% | -0.8% |
 | 2023-01-01→2026-01-01 | 2026-01-01→2026-12-08 | reżim + ATR + 8 pozycji | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 50 | 1.22 | +0.108 | 6.4% | +6.6% |
 
-### wybór wariantu w oknie uczącym: odrzucona
+### Weinstein stage 2 SPY: odrzucona
+
+- maks. obsunięcie 19.1% (limit 15%)
+- SPY (2011-01-03 → 2026-12-07, w PLN): CAGR +15.8%, maks. obsunięcie 29.7%.
+- Równa waga uniwersum (2011-01-03 → 2026-12-07): CAGR +12.6%, maks. obsunięcie 38.9%.
+
+| Optymalizacja | Sprawdzian | Wariant | Parametry | Handel | Test: transakcje | Test: PF | Test: EV R | Test: DD | Test: zwrot |
+|---|---|---|---|---|---:|---:|---:|---:|---:|
+| 2008-01-01→2011-01-01 | 2011-01-01→2012-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 23 | 0.61 | -0.281 | 9.4% | -4.5% |
+| 2009-01-01→2012-01-01 | 2012-01-01→2013-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 22 | 0.86 | -0.050 | 10.4% | -2.2% |
+| 2010-01-01→2013-01-01 | 2013-01-01→2014-01-01 | Weinstein stage 2 SPY | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 36 | 0.85 | -0.074 | 13.6% | +1.5% |
+| 2011-01-01→2014-01-01 | 2014-01-01→2015-01-01 | Weinstein stage 2 SPY | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 25 | 2.43 | +0.549 | 5.3% | +23.3% |
+| 2012-01-01→2015-01-01 | 2015-01-01→2016-01-01 | Weinstein stage 2 SPY | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 34 | 0.72 | -0.209 | 15.8% | -4.8% |
+| 2013-01-01→2016-01-01 | 2016-01-01→2017-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 20, "stop_atr": 2.0} | tak | 33 | 2.76 | +0.598 | 7.1% | +13.5% |
+| 2014-01-01→2017-01-01 | 2017-01-01→2018-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 20, "stop_atr": 2.0} | tak | 62 | 0.53 | -0.239 | 18.1% | -11.5% |
+| 2015-01-01→2018-01-01 | 2018-01-01→2019-01-01 | Weinstein stage 2 SPY | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | tak | 47 | 1.22 | +0.122 | 5.2% | +2.1% |
+| 2016-01-01→2019-01-01 | 2019-01-01→2020-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 19 | 0.37 | -0.334 | 5.8% | -1.0% |
+| 2017-01-01→2020-01-01 | 2020-01-01→2021-01-01 | Weinstein stage 2 SPY | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | nie | 0 | — | — | 0.0% | +0.0% |
+| 2018-01-01→2021-01-01 | 2021-01-01→2022-01-01 | Weinstein stage 2 SPY | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | tak | 64 | 2.25 | +0.269 | 4.8% | +12.8% |
+| 2019-01-01→2022-01-01 | 2022-01-01→2023-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 5 | 0.00 | -1.224 | 4.5% | -3.5% |
+| 2020-01-01→2023-01-01 | 2023-01-01→2024-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 18 | 0.82 | -0.148 | 4.9% | +3.0% |
+| 2021-01-01→2024-01-01 | 2024-01-01→2025-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 22 | 4.06 | +0.928 | 2.8% | +15.2% |
+| 2022-01-01→2025-01-01 | 2025-01-01→2026-01-01 | Weinstein stage 2 SPY | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 19 | 0.57 | -0.298 | 4.4% | +5.4% |
+| 2023-01-01→2026-01-01 | 2026-01-01→2026-12-08 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 20, "stop_atr": 3.5} | tak | 54 | 1.12 | +0.072 | 4.8% | +1.2% |
+
+### pauza po 3 stratach: odrzucona
+
+- maks. obsunięcie 16.6% (limit 15%)
+- SPY (2011-01-03 → 2026-12-07, w PLN): CAGR +15.8%, maks. obsunięcie 29.7%.
+- Równa waga uniwersum (2011-01-03 → 2026-12-07): CAGR +12.6%, maks. obsunięcie 38.9%.
+
+| Optymalizacja | Sprawdzian | Wariant | Parametry | Handel | Test: transakcje | Test: PF | Test: EV R | Test: DD | Test: zwrot |
+|---|---|---|---|---|---:|---:|---:|---:|---:|
+| 2008-01-01→2011-01-01 | 2011-01-01→2012-01-01 | pauza po 3 stratach | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 37 | 0.94 | -0.030 | 6.4% | +2.4% |
+| 2009-01-01→2012-01-01 | 2012-01-01→2013-01-01 | pauza po 3 stratach | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 24 | 1.05 | +0.020 | 7.1% | +0.5% |
+| 2010-01-01→2013-01-01 | 2013-01-01→2014-01-01 | pauza po 3 stratach | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 30 | 1.44 | +0.178 | 7.4% | +8.5% |
+| 2011-01-01→2014-01-01 | 2014-01-01→2015-01-01 | pauza po 3 stratach | {"base": 20, "exit_ma": 20, "stop_atr": 2.0} | tak | 68 | 1.26 | +0.100 | 7.6% | +17.2% |
+| 2012-01-01→2015-01-01 | 2015-01-01→2016-01-01 | pauza po 3 stratach | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 40 | 0.63 | -0.228 | 16.5% | +3.1% |
+| 2013-01-01→2016-01-01 | 2016-01-01→2017-01-01 | pauza po 3 stratach | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 34 | 0.51 | -0.331 | 8.4% | +11.7% |
+| 2014-01-01→2017-01-01 | 2017-01-01→2018-01-01 | pauza po 3 stratach | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 28 | 1.16 | +0.156 | 10.5% | +4.9% |
+| 2015-01-01→2018-01-01 | 2018-01-01→2019-01-01 | pauza po 3 stratach | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 42 | 1.21 | +0.099 | 8.9% | +2.8% |
+| 2016-01-01→2019-01-01 | 2019-01-01→2020-01-01 | pauza po 3 stratach | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 35 | 0.95 | -0.049 | 8.1% | +2.2% |
+| 2017-01-01→2020-01-01 | 2020-01-01→2021-01-01 | pauza po 3 stratach | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 38 | 0.36 | -0.389 | 17.6% | -4.7% |
+| 2018-01-01→2021-01-01 | 2021-01-01→2022-01-01 | pauza po 3 stratach | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 31 | 3.35 | +0.520 | 4.3% | +10.9% |
+| 2019-01-01→2022-01-01 | 2022-01-01→2023-01-01 | pauza po 3 stratach | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 29 | 0.84 | -0.078 | 5.0% | +1.3% |
+| 2020-01-01→2023-01-01 | 2023-01-01→2024-01-01 | pauza po 3 stratach | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 32 | 0.84 | -0.157 | 10.5% | -0.5% |
+| 2021-01-01→2024-01-01 | 2024-01-01→2025-01-01 | pauza po 3 stratach | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 33 | 1.85 | +0.525 | 7.6% | +22.1% |
+| 2022-01-01→2025-01-01 | 2025-01-01→2026-01-01 | pauza po 3 stratach | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 26 | 0.54 | -0.222 | 6.5% | -3.3% |
+| 2023-01-01→2026-01-01 | 2026-01-01→2026-12-08 | pauza po 3 stratach | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 27 | 1.00 | +0.099 | 4.9% | +2.2% |
+
+### reżim + pauza: odrzucona
+
+- maks. obsunięcie 25.0% (limit 15%)
+- SPY (2011-01-03 → 2026-12-07, w PLN): CAGR +15.8%, maks. obsunięcie 29.7%.
+- Równa waga uniwersum (2011-01-03 → 2026-12-07): CAGR +12.6%, maks. obsunięcie 38.9%.
+
+| Optymalizacja | Sprawdzian | Wariant | Parametry | Handel | Test: transakcje | Test: PF | Test: EV R | Test: DD | Test: zwrot |
+|---|---|---|---|---|---:|---:|---:|---:|---:|
+| 2008-01-01→2011-01-01 | 2011-01-01→2012-01-01 | reżim + pauza | {"base": 20, "exit_ma": 20, "stop_atr": 2.0} | tak | 46 | 0.62 | -0.204 | 9.8% | -6.2% |
+| 2009-01-01→2012-01-01 | 2012-01-01→2013-01-01 | reżim + pauza | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 27 | 1.41 | +0.240 | 9.8% | +4.7% |
+| 2010-01-01→2013-01-01 | 2013-01-01→2014-01-01 | reżim + pauza | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 30 | 1.44 | +0.178 | 7.4% | +8.5% |
+| 2011-01-01→2014-01-01 | 2014-01-01→2015-01-01 | reżim + pauza | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 24 | 3.30 | +0.407 | 4.3% | +13.8% |
+| 2012-01-01→2015-01-01 | 2015-01-01→2016-01-01 | reżim + pauza | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 40 | 0.55 | -0.294 | 16.2% | -7.7% |
+| 2013-01-01→2016-01-01 | 2016-01-01→2017-01-01 | reżim + pauza | {"base": 50, "exit_ma": 20, "stop_atr": 2.0} | tak | 58 | 1.59 | +0.324 | 13.3% | +11.6% |
+| 2014-01-01→2017-01-01 | 2017-01-01→2018-01-01 | reżim + pauza | {"base": 50, "exit_ma": 20, "stop_atr": 2.0} | tak | 55 | 0.68 | -0.158 | 10.6% | -4.8% |
+| 2015-01-01→2018-01-01 | 2018-01-01→2019-01-01 | reżim + pauza | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 34 | 1.27 | +0.176 | 5.1% | +2.8% |
+| 2016-01-01→2019-01-01 | 2019-01-01→2020-01-01 | reżim + pauza | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 32 | 0.99 | +0.038 | 11.0% | +5.5% |
+| 2017-01-01→2020-01-01 | 2020-01-01→2021-01-01 | reżim + pauza | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 29 | 0.32 | -0.331 | 12.7% | -5.2% |
+| 2018-01-01→2021-01-01 | 2021-01-01→2022-01-01 | reżim + pauza | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 31 | 3.35 | +0.520 | 4.3% | +10.9% |
+| 2019-01-01→2022-01-01 | 2022-01-01→2023-01-01 | reżim + pauza | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 11 | 0.92 | -0.071 | 2.9% | -0.4% |
+| 2020-01-01→2023-01-01 | 2023-01-01→2024-01-01 | reżim + pauza | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 36 | 0.49 | -0.405 | 10.3% | -5.6% |
+| 2021-01-01→2024-01-01 | 2024-01-01→2025-01-01 | reżim + pauza | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 25 | 2.87 | +0.715 | 4.8% | +12.8% |
+| 2022-01-01→2025-01-01 | 2025-01-01→2026-01-01 | reżim + pauza | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 25 | 0.36 | -0.307 | 6.1% | -3.8% |
+| 2023-01-01→2026-01-01 | 2026-01-01→2026-12-08 | reżim + pauza | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 27 | 0.99 | +0.083 | 6.0% | +2.6% |
+
+### stage2 + ATR: odrzucona
+
+- profit factor 1.24 (wymagane ≥ 1.3)
+- maks. obsunięcie 22.9% (limit 15%)
+- SPY (2011-01-03 → 2026-12-07, w PLN): CAGR +15.8%, maks. obsunięcie 29.7%.
+- Równa waga uniwersum (2011-01-03 → 2026-12-07): CAGR +12.6%, maks. obsunięcie 38.9%.
+
+| Optymalizacja | Sprawdzian | Wariant | Parametry | Handel | Test: transakcje | Test: PF | Test: EV R | Test: DD | Test: zwrot |
+|---|---|---|---|---|---:|---:|---:|---:|---:|
+| 2008-01-01→2011-01-01 | 2011-01-01→2012-01-01 | stage2 + ATR | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 23 | 0.80 | -0.281 | 9.2% | -2.1% |
+| 2009-01-01→2012-01-01 | 2012-01-01→2013-01-01 | stage2 + ATR | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 22 | 0.79 | -0.165 | 10.9% | -3.0% |
+| 2010-01-01→2013-01-01 | 2013-01-01→2014-01-01 | stage2 + ATR | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 36 | 0.97 | -0.159 | 14.3% | +5.0% |
+| 2011-01-01→2014-01-01 | 2014-01-01→2015-01-01 | stage2 + ATR | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | tak | 54 | 2.39 | +0.238 | 4.1% | +10.5% |
+| 2012-01-01→2015-01-01 | 2015-01-01→2016-01-01 | stage2 + ATR | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 35 | 0.51 | -0.279 | 15.2% | -8.2% |
+| 2013-01-01→2016-01-01 | 2016-01-01→2017-01-01 | stage2 + ATR | {"base": 50, "exit_ma": 20, "stop_atr": 2.0} | tak | 33 | 2.64 | +0.598 | 7.8% | +13.9% |
+| 2014-01-01→2017-01-01 | 2017-01-01→2018-01-01 | stage2 + ATR | {"base": 50, "exit_ma": 20, "stop_atr": 2.0} | tak | 63 | 0.54 | -0.241 | 18.6% | -12.6% |
+| 2015-01-01→2018-01-01 | 2018-01-01→2019-01-01 | stage2 + ATR | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | tak | 48 | 1.04 | +0.080 | 4.8% | +0.4% |
+| 2016-01-01→2019-01-01 | 2019-01-01→2020-01-01 | stage2 + ATR | {"base": 20, "exit_ma": 20, "stop_atr": 2.0} | tak | 37 | 0.31 | -0.353 | 13.1% | -10.2% |
+| 2017-01-01→2020-01-01 | 2020-01-01→2021-01-01 | stage2 + ATR | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | nie | 0 | — | — | 0.0% | +0.0% |
+| 2018-01-01→2021-01-01 | 2021-01-01→2022-01-01 | stage2 + ATR | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | tak | 64 | 2.34 | +0.270 | 6.3% | +16.9% |
+| 2019-01-01→2022-01-01 | 2022-01-01→2023-01-01 | stage2 + ATR | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | tak | 5 | 1.64 | +0.147 | 1.5% | +0.5% |
+| 2020-01-01→2023-01-01 | 2023-01-01→2024-01-01 | stage2 + ATR | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | tak | 33 | 0.82 | -0.087 | 6.1% | +1.6% |
+| 2021-01-01→2024-01-01 | 2024-01-01→2025-01-01 | stage2 + ATR | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 22 | 3.27 | +0.788 | 5.4% | +16.1% |
+| 2022-01-01→2025-01-01 | 2025-01-01→2026-01-01 | stage2 + ATR | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 20 | 0.36 | -0.437 | 5.5% | +9.5% |
+| 2023-01-01→2026-01-01 | 2026-01-01→2026-12-08 | stage2 + ATR | {"base": 50, "exit_ma": 20, "stop_atr": 2.0} | tak | 58 | 1.53 | +0.336 | 7.7% | +10.0% |
+
+### szablon 8 + RS: odrzucona
+
+- maks. obsunięcie 18.9% (limit 15%)
+- SPY (2011-01-03 → 2026-12-07, w PLN): CAGR +15.8%, maks. obsunięcie 29.7%.
+- Równa waga uniwersum (2011-01-03 → 2026-12-07): CAGR +12.6%, maks. obsunięcie 38.9%.
+
+| Optymalizacja | Sprawdzian | Wariant | Parametry | Handel | Test: transakcje | Test: PF | Test: EV R | Test: DD | Test: zwrot |
+|---|---|---|---|---|---:|---:|---:|---:|---:|
+| 2008-01-01→2011-01-01 | 2011-01-01→2012-01-01 | szablon 8 + RS | {"base": 20, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | nie | 0 | — | — | 0.0% | +0.0% |
+| 2009-01-01→2012-01-01 | 2012-01-01→2013-01-01 | szablon 8 + RS | {"base": 20, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 24 | 1.22 | +0.105 | 6.3% | +1.5% |
+| 2010-01-01→2013-01-01 | 2013-01-01→2014-01-01 | szablon 8 + RS | {"base": 20, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 26 | 1.58 | +0.128 | 4.5% | +6.7% |
+| 2011-01-01→2014-01-01 | 2014-01-01→2015-01-01 | szablon 8 + RS | {"base": 50, "exit_ma": 20, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 65 | 1.46 | +0.190 | 7.3% | +18.5% |
+| 2012-01-01→2015-01-01 | 2015-01-01→2016-01-01 | szablon 8 + RS | {"base": 20, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 30 | 0.43 | -0.334 | 12.3% | +1.2% |
+| 2013-01-01→2016-01-01 | 2016-01-01→2017-01-01 | szablon 8 + RS | {"base": 50, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 25 | 1.23 | +0.050 | 3.8% | +12.7% |
+| 2014-01-01→2017-01-01 | 2017-01-01→2018-01-01 | szablon 8 + RS | {"base": 50, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 27 | 0.51 | -0.296 | 7.4% | -5.0% |
+| 2015-01-01→2018-01-01 | 2018-01-01→2019-01-01 | szablon 8 + RS | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 40 | 1.26 | +0.137 | 7.9% | +4.3% |
+| 2016-01-01→2019-01-01 | 2019-01-01→2020-01-01 | szablon 8 + RS | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 32 | 1.37 | +0.172 | 6.5% | +8.8% |
+| 2017-01-01→2020-01-01 | 2020-01-01→2021-01-01 | szablon 8 + RS | {"base": 20, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | nie | 0 | — | — | 0.0% | +0.0% |
+| 2018-01-01→2021-01-01 | 2021-01-01→2022-01-01 | szablon 8 + RS | {"base": 20, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 66 | 2.00 | +0.225 | 4.8% | +11.5% |
+| 2019-01-01→2022-01-01 | 2022-01-01→2023-01-01 | szablon 8 + RS | {"base": 20, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 27 | 0.99 | +0.027 | 4.7% | +2.4% |
+| 2020-01-01→2023-01-01 | 2023-01-01→2024-01-01 | szablon 8 + RS | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 34 | 0.74 | -0.191 | 9.3% | -1.1% |
+| 2021-01-01→2024-01-01 | 2024-01-01→2025-01-01 | szablon 8 + RS | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 43 | 1.05 | +0.056 | 14.1% | +9.2% |
+| 2022-01-01→2025-01-01 | 2025-01-01→2026-01-01 | szablon 8 + RS | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 28 | 0.58 | -0.268 | 12.0% | +5.9% |
+| 2023-01-01→2026-01-01 | 2026-01-01→2026-12-08 | szablon 8 + RS | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 41 | 1.28 | +0.223 | 12.5% | +10.2% |
+
+### szablon 8 + RS + reżim: odrzucona
 
 - maks. obsunięcie 16.8% (limit 15%)
 - SPY (2011-01-03 → 2026-12-07, w PLN): CAGR +15.8%, maks. obsunięcie 29.7%.
@@ -318,8 +449,58 @@ Wiersz „wybór wariantu w oknie uczącym” jest jedynym, który nie zagląda 
 
 | Optymalizacja | Sprawdzian | Wariant | Parametry | Handel | Test: transakcje | Test: PF | Test: EV R | Test: DD | Test: zwrot |
 |---|---|---|---|---|---:|---:|---:|---:|---:|
-| 2008-01-01→2011-01-01 | 2011-01-01→2012-01-01 | reżim + ATR + 8 pozycji | {"base": 20, "exit_ma": 20, "stop_atr": 2.0} | tak | 76 | 0.70 | -0.174 | 10.2% | -6.3% |
-| 2009-01-01→2012-01-01 | 2012-01-01→2013-01-01 | ATR + 8 pozycji | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 42 | 1.27 | +0.264 | 10.3% | +3.4% |
+| 2008-01-01→2011-01-01 | 2011-01-01→2012-01-01 | szablon 8 + RS + reżim | {"base": 20, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 26 | 0.34 | -0.390 | 10.2% | -3.5% |
+| 2009-01-01→2012-01-01 | 2012-01-01→2013-01-01 | szablon 8 + RS + reżim | {"base": 20, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 30 | 1.09 | +0.067 | 13.6% | +0.2% |
+| 2010-01-01→2013-01-01 | 2013-01-01→2014-01-01 | szablon 8 + RS + reżim | {"base": 20, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 36 | 0.95 | -0.020 | 8.4% | +6.3% |
+| 2011-01-01→2014-01-01 | 2014-01-01→2015-01-01 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 54 | 2.45 | +0.278 | 4.1% | +14.3% |
+| 2012-01-01→2015-01-01 | 2015-01-01→2016-01-01 | szablon 8 + RS + reżim | {"base": 20, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 30 | 0.37 | -0.360 | 11.7% | -6.9% |
+| 2013-01-01→2016-01-01 | 2016-01-01→2017-01-01 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 21 | 1.47 | +0.208 | 4.4% | +13.0% |
+| 2014-01-01→2017-01-01 | 2017-01-01→2018-01-01 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 20, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 59 | 0.66 | -0.133 | 15.4% | -7.3% |
+| 2015-01-01→2018-01-01 | 2018-01-01→2019-01-01 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 38 | 1.28 | +0.143 | 7.9% | +4.4% |
+| 2016-01-01→2019-01-01 | 2019-01-01→2020-01-01 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 28 | 1.36 | +0.229 | 6.2% | +11.2% |
+| 2017-01-01→2020-01-01 | 2020-01-01→2021-01-01 | szablon 8 + RS + reżim | {"base": 20, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | nie | 0 | — | — | 0.0% | +0.0% |
+| 2018-01-01→2021-01-01 | 2021-01-01→2022-01-01 | szablon 8 + RS + reżim | {"base": 20, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 66 | 2.00 | +0.225 | 4.8% | +11.5% |
+| 2019-01-01→2022-01-01 | 2022-01-01→2023-01-01 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 11 | 0.97 | -0.011 | 2.8% | -0.2% |
+| 2020-01-01→2023-01-01 | 2023-01-01→2024-01-01 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 33 | 0.76 | -0.165 | 9.3% | -0.9% |
+| 2021-01-01→2024-01-01 | 2024-01-01→2025-01-01 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 43 | 1.05 | +0.056 | 14.1% | +9.2% |
+| 2022-01-01→2025-01-01 | 2025-01-01→2026-01-01 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 25 | 0.73 | -0.168 | 10.7% | +8.4% |
+| 2023-01-01→2026-01-01 | 2026-01-01→2026-12-08 | szablon 8 + RS + reżim | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 38 | 1.39 | +0.316 | 13.2% | +11.8% |
+
+### szablon 8 + RS + stage2: odrzucona
+
+- maks. obsunięcie 20.5% (limit 15%)
+- SPY (2011-01-03 → 2026-12-07, w PLN): CAGR +15.8%, maks. obsunięcie 29.7%.
+- Równa waga uniwersum (2011-01-03 → 2026-12-07): CAGR +12.6%, maks. obsunięcie 38.9%.
+
+| Optymalizacja | Sprawdzian | Wariant | Parametry | Handel | Test: transakcje | Test: PF | Test: EV R | Test: DD | Test: zwrot |
+|---|---|---|---|---|---:|---:|---:|---:|---:|
+| 2008-01-01→2011-01-01 | 2011-01-01→2012-01-01 | szablon 8 + RS + stage2 | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 23 | 0.37 | -0.451 | 10.1% | -6.7% |
+| 2009-01-01→2012-01-01 | 2012-01-01→2013-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 21 | 1.37 | +0.251 | 8.0% | +2.3% |
+| 2010-01-01→2013-01-01 | 2013-01-01→2014-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 37 | 0.74 | -0.158 | 14.3% | -0.8% |
+| 2011-01-01→2014-01-01 | 2014-01-01→2015-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 25 | 2.43 | +0.549 | 5.3% | +23.3% |
+| 2012-01-01→2015-01-01 | 2015-01-01→2016-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 35 | 0.75 | -0.163 | 15.6% | -4.5% |
+| 2013-01-01→2016-01-01 | 2016-01-01→2017-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 20, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 32 | 3.01 | +0.557 | 5.8% | +14.0% |
+| 2014-01-01→2017-01-01 | 2017-01-01→2018-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 20, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 63 | 0.51 | -0.231 | 18.2% | -11.8% |
+| 2015-01-01→2018-01-01 | 2018-01-01→2019-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 48 | 1.15 | +0.098 | 5.5% | +1.5% |
+| 2016-01-01→2019-01-01 | 2019-01-01→2020-01-01 | szablon 8 + RS + stage2 | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 19 | 0.37 | -0.334 | 5.8% | -1.0% |
+| 2017-01-01→2020-01-01 | 2020-01-01→2021-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | nie | 0 | — | — | 0.0% | +0.0% |
+| 2018-01-01→2021-01-01 | 2021-01-01→2022-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 65 | 2.02 | +0.223 | 4.8% | +11.1% |
+| 2019-01-01→2022-01-01 | 2022-01-01→2023-01-01 | szablon 8 + RS + stage2 | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 5 | 0.00 | -1.234 | 4.5% | -3.6% |
+| 2020-01-01→2023-01-01 | 2023-01-01→2024-01-01 | szablon 8 + RS + stage2 | {"base": 50, "exit_ma": 50, "stop_atr": 2.0, "require_rs": true, "tt_min": 8} | tak | 18 | 0.79 | -0.159 | 4.9% | +1.2% |
+| 2021-01-01→2024-01-01 | 2024-01-01→2025-01-01 | szablon 8 + RS + stage2 | {"base": 50, "exit_ma": 50, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 25 | 2.42 | +0.542 | 5.6% | +9.6% |
+| 2022-01-01→2025-01-01 | 2025-01-01→2026-01-01 | szablon 8 + RS + stage2 | {"base": 20, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 36 | 0.77 | -0.072 | 3.5% | -1.5% |
+| 2023-01-01→2026-01-01 | 2026-01-01→2026-12-08 | szablon 8 + RS + stage2 | {"base": 50, "exit_ma": 20, "stop_atr": 3.5, "require_rs": true, "tt_min": 8} | tak | 54 | 1.12 | +0.072 | 4.8% | +1.2% |
+
+### wybór wariantu w oknie uczącym: odrzucona
+
+- maks. obsunięcie 17.1% (limit 15%)
+- SPY (2011-01-03 → 2026-12-07, w PLN): CAGR +15.8%, maks. obsunięcie 29.7%.
+- Równa waga uniwersum (2011-01-03 → 2026-12-07): CAGR +12.6%, maks. obsunięcie 38.9%.
+
+| Optymalizacja | Sprawdzian | Wariant | Parametry | Handel | Test: transakcje | Test: PF | Test: EV R | Test: DD | Test: zwrot |
+|---|---|---|---|---|---:|---:|---:|---:|---:|
+| 2008-01-01→2011-01-01 | 2011-01-01→2012-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 23 | 0.61 | -0.281 | 9.4% | -4.5% |
+| 2009-01-01→2012-01-01 | 2012-01-01→2013-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 22 | 0.86 | -0.050 | 10.4% | -2.2% |
 | 2010-01-01→2013-01-01 | 2013-01-01→2014-01-01 | 10 pozycji, ryzyko 0,5% | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 62 | 1.50 | +0.283 | 8.7% | +13.9% |
 | 2011-01-01→2014-01-01 | 2014-01-01→2015-01-01 | ATR + 8 pozycji | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 51 | 1.41 | +0.307 | 7.8% | +19.9% |
 | 2012-01-01→2015-01-01 | 2015-01-01→2016-01-01 | reżim + 8 pozycji | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 51 | 0.57 | -0.300 | 14.2% | -3.6% |
@@ -328,10 +509,10 @@ Wiersz „wybór wariantu w oknie uczącym” jest jedynym, który nie zagląda 
 | 2015-01-01→2018-01-01 | 2018-01-01→2019-01-01 | reżim + 8 pozycji | {"base": 20, "exit_ma": 50, "stop_atr": 2.0} | tak | 62 | 1.09 | +0.156 | 9.8% | +1.6% |
 | 2016-01-01→2019-01-01 | 2019-01-01→2020-01-01 | reżim + 8 pozycji | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 47 | 1.37 | +0.231 | 5.4% | +10.3% |
 | 2017-01-01→2020-01-01 | 2020-01-01→2021-01-01 | 10 pozycji, ryzyko 0,5% | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 44 | 0.28 | -0.360 | 10.5% | -3.4% |
-| 2018-01-01→2021-01-01 | 2021-01-01→2022-01-01 | reżim + ATR | {"base": 20, "exit_ma": 20, "stop_atr": 3.5} | tak | 67 | 2.00 | +0.236 | 6.6% | +14.6% |
+| 2018-01-01→2021-01-01 | 2021-01-01→2022-01-01 | reżim + pauza | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 31 | 3.35 | +0.520 | 4.3% | +10.9% |
 | 2019-01-01→2022-01-01 | 2022-01-01→2023-01-01 | ATR + 8 pozycji | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 47 | 0.88 | -0.037 | 7.0% | +0.3% |
 | 2020-01-01→2023-01-01 | 2023-01-01→2024-01-01 | reżim + ATR + 8 pozycji | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 62 | 0.51 | -0.480 | 13.5% | -8.1% |
-| 2021-01-01→2024-01-01 | 2024-01-01→2025-01-01 | reżim + 8 pozycji | {"base": 20, "exit_ma": 50, "stop_atr": 3.5} | tak | 42 | 3.21 | +0.763 | 3.6% | +14.7% |
+| 2021-01-01→2024-01-01 | 2024-01-01→2025-01-01 | Weinstein stage 2 SPY | {"base": 50, "exit_ma": 50, "stop_atr": 3.5} | tak | 22 | 4.06 | +0.928 | 2.8% | +15.2% |
 | 2022-01-01→2025-01-01 | 2025-01-01→2026-01-01 | ekspozycja + ATR | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 34 | 0.70 | -0.435 | 11.4% | +12.9% |
 | 2023-01-01→2026-01-01 | 2026-01-01→2026-12-08 | ekspozycja + ATR | {"base": 50, "exit_ma": 50, "stop_atr": 2.0} | tak | 32 | 2.11 | +0.623 | 7.9% | +15.0% |
 
@@ -342,17 +523,17 @@ Wiersz „wybór wariantu w oknie uczącym” jest jedynym, który nie zagląda 
 | Komórka | Transakcje | PF | EV R | Maks. DD | CAGR | Progi (informacyjnie) |
 |---|---:|---:|---:|---:|---:|---|
 | GPW prowizja 0.39%, min. wartość 0 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 12,000 zł | 277 | 2.45 | +0.484 | 12.2% | +8.2% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 15,000 zł | 280 | 2.36 | +0.436 | 12.0% | +7.6% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 20,000 zł | 270 | 2.39 | +0.482 | 13.9% | +8.1% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 25,000 zł | 270 | 2.24 | +0.470 | 13.9% | +7.8% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 30,000 zł | 270 | 2.23 | +0.470 | 14.0% | +7.8% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 12,000 zł | 286 | 2.44 | +0.463 | 12.2% | +8.3% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 15,000 zł | 293 | 2.32 | +0.412 | 12.0% | +7.5% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 20,000 zł | 283 | 2.40 | +0.461 | 13.9% | +8.2% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 25,000 zł | 280 | 2.33 | +0.461 | 13.9% | +8.1% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 30,000 zł | 280 | 2.33 | +0.461 | 14.0% | +8.0% | informacyjnie (dopuszczona) |
 | GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 20,000 zł | 184 | 2.06 | +0.392 | 8.8% | +4.4% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 25,000 zł | 225 | 2.08 | +0.399 | 9.5% | +5.6% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 30,000 zł | 273 | 2.25 | +0.442 | 12.8% | +7.5% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 20,000 zł | 175 | 2.00 | +0.357 | 7.5% | +3.9% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 25,000 zł | 220 | 2.02 | +0.354 | 9.8% | +4.9% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 30,000 zł | 269 | 2.15 | +0.392 | 12.8% | +6.7% | informacyjnie (dopuszczona) |
 | GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
@@ -360,46 +541,49 @@ Wiersz „wybór wariantu w oknie uczącym” jest jedynym, który nie zagląda 
 | GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 25,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 30,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.29%, min. wartość 0 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 12,000 zł | 272 | 2.46 | +0.726 | 12.6% | +12.4% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 15,000 zł | 277 | 2.51 | +0.780 | 12.6% | +13.7% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 20,000 zł | 283 | 2.50 | +0.766 | 12.1% | +13.8% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 25,000 zł | 280 | 2.48 | +0.777 | 12.8% | +14.3% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 30,000 zł | 280 | 2.48 | +0.777 | 12.8% | +14.1% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 12,000 zł | 272 | 2.62 | +0.713 | 15.1% | +12.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 15,000 zł | 277 | 2.58 | +0.701 | 15.5% | +12.1% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 20,000 zł | 284 | 2.56 | +0.681 | 15.6% | +12.1% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 25,000 zł | 280 | 2.59 | +0.719 | 15.6% | +12.6% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 30,000 zł | 277 | 2.59 | +0.725 | 15.7% | +12.5% | informacyjnie (odrzucona) |
 | GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 15,000 zł | 147 | 2.01 | +0.641 | 11.2% | +5.8% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 20,000 zł | 251 | 2.29 | +0.621 | 12.0% | +9.9% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 25,000 zł | 285 | 2.46 | +0.782 | 12.1% | +14.5% | informacyjnie (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 30,000 zł | 281 | 2.45 | +0.772 | 12.1% | +14.1% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 15,000 zł | 146 | 1.73 | +0.448 | 13.8% | +4.0% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 20,000 zł | 239 | 2.53 | +0.696 | 15.5% | +10.3% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 25,000 zł | 279 | 2.57 | +0.723 | 15.6% | +12.6% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 30,000 zł | 274 | 2.54 | +0.716 | 15.5% | +12.2% | informacyjnie (odrzucona) |
 | GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 20,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 25,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 30,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 30,000 zł | 3 | 1.11 | +0.065 | 2.7% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.19%, min. wartość 0 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 12,000 zł | 301 | 2.63 | +0.685 | 23.0% | +12.3% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 15,000 zł | 312 | 2.61 | +0.796 | 22.9% | +15.4% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 20,000 zł | 313 | 2.64 | +0.825 | 23.0% | +16.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 25,000 zł | 319 | 2.45 | +0.778 | 23.0% | +15.1% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 30,000 zł | 319 | 2.47 | +0.801 | 23.0% | +15.8% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 12,000 zł | 333 | 1.87 | +0.472 | 26.2% | +9.2% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 15,000 zł | 324 | 2.25 | +0.619 | 25.1% | +11.6% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 20,000 zł | 324 | 2.32 | +0.654 | 25.1% | +12.7% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 25,000 zł | 329 | 2.30 | +0.643 | 25.2% | +12.5% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 30,000 zł | 327 | 2.28 | +0.696 | 26.1% | +13.3% | informacyjnie (odrzucona) |
 | GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 12,000 zł | 120 | 1.57 | +0.364 | 20.3% | +2.6% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 15,000 zł | 285 | 2.57 | +0.851 | 23.0% | +14.5% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 20,000 zł | 308 | 2.52 | +0.782 | 24.5% | +14.7% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 25,000 zł | 336 | 2.41 | +0.730 | 21.9% | +15.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 30,000 zł | 352 | 2.37 | +0.688 | 20.9% | +14.8% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 12,000 zł | 47 | 0.50 | -0.379 | 21.3% | -1.2% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 15,000 zł | 293 | 1.88 | +0.518 | 27.4% | +8.3% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 20,000 zł | 333 | 2.08 | +0.621 | 26.7% | +11.7% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 25,000 zł | 347 | 2.30 | +0.638 | 24.1% | +13.1% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 30,000 zł | 359 | 2.31 | +0.631 | 23.9% | +13.3% | informacyjnie (odrzucona) |
 | GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
 | GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 20,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 25,000 zł | 60 | 2.31 | +0.953 | 13.9% | +3.4% | informacyjnie (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 30,000 zł | 226 | 2.14 | +0.627 | 18.6% | +7.9% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 25,000 zł | 18 | 0.35 | -0.473 | 10.3% | -0.5% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 30,000 zł | 117 | 0.82 | -0.085 | 21.6% | -0.4% | informacyjnie (odrzucona) |
 
 ### Werdykt GPW
 
-Przy kapitale **10 000 zł** trend ma 0 transakcji przy każdej stawce 0,39%, 0,29% i 0,19% (minimum 5 zł zostaje). Samo obniżenie procentu prowizji nie odblokowuje handlu: przy małej pozycji dominuje minimum 5 zł i próg 0,8 R netto.
+Przy kapitale **10 000 zł** trend ma 0 transakcji przy każdej sprawdzonej stawce (minimum 5 zł zostaje). Samo obniżenie procentu prowizji nie odblokowuje handlu: przy małej pozycji dominuje minimum 5 zł i próg 0,8 R netto.
 
-Transakcje pojawiają się w 29 z 54 komórek siatki (25 komórek zostaje przy zerze). Najniższy kapitał z niezerowym sprawdzianem, przy braku dodatkowego progu wartości pozycji, to **12 000 zł** — także przy stawce 0,39% (277 transakcji, PF 2,45, DD 12,2%). Próg wartości pozycji 2 000 zł podnosi ten próg do 15 000–20 000 zł zależnie od stawki. Próg 5 000 zł zostawia zero transakcji aż do 30 000 zł przy 0,39% i 0,29%; przy 0,19% pierwsze transakcje są dopiero od 25 000 zł.
+Transakcje pojawiają się w 30 z 54 komórek siatki (24 komórek zostaje przy zerze).
+- Stawka 0.39%, bez progu wartości: pierwsze transakcje od **12,000 zł** (286 transakcji, PF 2.44, DD 12.2%).
+- Stawka 0.29%, bez progu wartości: pierwsze transakcje od **12,000 zł** (272 transakcji, PF 2.62, DD 15.1%).
+- Stawka 0.19%, bez progu wartości: pierwsze transakcje od **12,000 zł** (333 transakcji, PF 1.87, DD 26.2%).
 
-Słowo „dopuszczona” w kolumnie bramki oznacza tylko, że liczby zszytego sprawdzianu spełniły progi. To nie jest zgoda na handel. Wynik jest obciążony skrzywieniem przetrwania (dzisiejsze 29–31 spółek, nie historyczny skład indeksu) i jest komórką siatki, nie regułą konta 10 000 zł. Handel GPW zostaje wyłączony.
+To próg, od którego mechanizm w ogóle składa zlecenia, nie werdykt bramki. „Dopuszczona” w nawiasie statusu oznacza tylko spełnienie progów liczbowych. Wynik jest obciążony skrzywieniem przetrwania i nie włącza handlu.

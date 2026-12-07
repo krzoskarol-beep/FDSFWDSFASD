@@ -116,18 +116,20 @@ class TrendBreakout:
     grid = _grid(base=[20, 50], exit_ma=[20, 50], stop_atr=[2.0, 3.5])
 
     def candidates(self, sym: str, df: pd.DataFrame, p: dict, allowed: np.ndarray,
-                   pending: bool = False) -> list[Cand]:
+                   pending: bool = False, bench: pd.Series | None = None) -> list[Cand]:
         from .swing import trend_template_series
 
         a = _Arrays(df)
         c = df["close"]
-        tt = trend_template_series(df).to_numpy()
+        require_rs = bool(p.get("require_rs"))
+        tt_min = int(p.get("tt_min", 7))
+        tt = trend_template_series(df, bench=bench if require_rs or tt_min >= 8 else None).to_numpy()
         hh = df["high"].rolling(p["base"]).max().shift(1).to_numpy()
         vavg = df["volume"].rolling(50).mean().shift(1).to_numpy()
         atr14 = atr(df, 14).to_numpy()
         ma = sma(c, p["exit_ma"]).to_numpy()
         r126 = (c / c.shift(126) - 1).to_numpy()
-        sig = (tt >= 7) & (a.c > hh) & (a.v >= 1.3 * vavg) & allowed & np.isfinite(atr14)
+        sig = (tt >= tt_min) & (a.c > hh) & (a.v >= 1.3 * vavg) & allowed & np.isfinite(atr14)
         out = []
         for t in np.flatnonzero(sig):
             i = t + 1
@@ -227,7 +229,8 @@ class OpeningRangeBreakout:
     key = "orb"
     name = "ORB — przełamanie pierwszej godziny (intraday)"
     hold = "w ciągu sesji"
-    grid = _grid(target_r=[1.5, 3.0], bullish_or=[False, True], trend=[False, True])
+    grid = _grid(target_r=[1.5, 3.0], bullish_or=[False, True], trend=[False, True],
+                 min_rel_vol=[0.0, 1.2])
 
     def candidates_intraday(self, sym: str, bars: pd.DataFrame, daily: pd.DataFrame, p: dict,
                             allowed_days: set) -> list[Cand]:
@@ -238,18 +241,32 @@ class OpeningRangeBreakout:
         days = local.index.normalize().tz_localize(None)
         c = daily["close"]
         trend_ok = (c > sma(c, 50)).shift(1)                       # znane przed sesją
+        min_rel = float(p.get("min_rel_vol") or 0.0)
+        or_vol_hist: list[float] = []
         out = []
         for day, g in local.groupby(days):
-            if len(g) < 3 or day not in allowed_days:
+            if len(g) < 3:
+                continue
+            or_vol = float(g["volume"].iloc[0])
+            if day not in allowed_days:
+                if or_vol > 0:
+                    or_vol_hist.append(or_vol)
                 continue
             if p["trend"] and not bool(trend_ok.get(day, False)):
+                if or_vol > 0:
+                    or_vol_hist.append(or_vol)
                 continue
-            o, h, l, cl = (g[x].to_numpy(float) for x in ("open", "high", "low", "close"))
+            o, h, l, cl, v = (g[x].to_numpy(float) for x in ("open", "high", "low", "close", "volume"))
             if p["bullish_or"] and not cl[0] > o[0]:
+                if or_vol > 0:
+                    or_vol_hist.append(or_vol)
                 continue
             trigger = h[0] + m.tick
+            avg_or = (sum(or_vol_hist[-20:]) / len(or_vol_hist[-20:])) if or_vol_hist else 0.0
             for j in range(1, len(g) - 1):                         # w ostatniej świecy nie wchodzimy
                 if h[j] >= trigger:
+                    if min_rel > 0 and avg_or > 0 and v[j] < min_rel * avg_or:
+                        break                                      # wybicie bez wolumenu — brak wejścia
                     entry = max(o[j], trigger)
                     stop = _min_stop(entry, l[0] - m.tick, sym)
                     target = entry + p["target_r"] * (entry - stop)
@@ -267,6 +284,8 @@ class OpeningRangeBreakout:
                     out.append(Cand(self.key, sym, day, day, float(entry), float(stop), day, float(ex[1]),
                                     False, ex[2], 1.0, -rng, p))
                     break
+            if or_vol > 0:
+                or_vol_hist.append(or_vol)
         return out
 
 

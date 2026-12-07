@@ -127,9 +127,9 @@ W przeciwnym razie strategia jest odrzucona z podanym powodem.
 
 Każde okno sprawdzianu zapisuje własne metryki testowe (transakcje, profit factor, expectancy w R, obsunięcie, zwrot) w `research_results.windows` i w tabeli raportu. To osobna symulacja roku od kapitału startowego. Bramka dalej patrzy na jedną zszytą krzywą.
 
-**Kontrola obsunięcia (trend SEPA, USA).** `badanie-kontrole` sprawdza, osobno i w kombinacjach, filtr reżimu (brak nowych kupien, gdy wczorajszy SPY jest pod SMA200), ryzyko skalowane wczorajszym ATR SPY, mniejszy limit pozycji w słabym reżimie oraz 8 lub 10 pozycji przy ryzyku 0,5% na pozycję. Parametry świecy, a w ostatnim wierszu także wariant, są wybierane tylko na oknie uczącym. Progi bramki są te same. Szczegóły i werdykt: [`paper-trading/kontrola-obsuniecia.md`](../paper-trading/kontrola-obsuniecia.md). Żaden wariant nie przeszedł bramki (najbliżej był wybór w oknie uczącym: DD 16,8% przy limicie 15%). Wszystkie zostają w tyle za SPY (CAGR ok. +15,8% w PLN).
+**Kontrola obsunięcia (trend SEPA, USA).** `badanie-kontrole` sprawdza, osobno i w kombinacjach, filtr reżimu (SMA200 lub Weinstein stage 2 na SPY), ryzyko ATR, pauzę po seriach strat, szablon 8/8 z RS vs SPY, limity pozycji. Parametry i wariant wybierane tylko na oknie uczącym. Progi bramki bez zmian. Szczegóły: [`paper-trading/kontrola-obsuniecia.md`](../paper-trading/kontrola-obsuniecia.md) oraz porównanie z otwartymi repo: [`paper-trading/raport-podobne-repo.md`](../paper-trading/raport-podobne-repo.md). Atrybucje: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-**GPW, próg zera transakcji.** Przy 10 000 zł trend ma 0 transakcji przy prowizji 0,39%, 0,29% i 0,19%, bo zostaje minimum 5 zł i próg 0,8 R. Pierwsze transakcje przy braku dodatkowego progu wartości pozycji pojawiają się od 12 000 zł, także przy 0,39%. Wyniki GPW są obciążone skrzywieniem przetrwania (dzisiejsza lista spółek) i nie włączają handlu, nawet gdy liczby w siatce spełniają progi.
+**GPW.** Od 2020-03-20 badanie używa składu WIG20 point-in-time (`data/wig20.csv`). Przy 10 000 zł trend ma zwykle 0 transakcji (minimum 5 zł + próg 0,8 R). Pierwsze transakcje przy braku progu wartości pojawiają się od ok. 12 000 zł. Poza horyzontem WIG20 i spółki spoza indeksu nadal mają ostrzeżenie o skrzywieniu przetrwania.
 
 ## Ryzyko i tryby (etapy 4–5)
 

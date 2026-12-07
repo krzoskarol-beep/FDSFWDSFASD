@@ -64,6 +64,8 @@ class PortfolioPolicy:
 
     Reżim i mnożnik ATR podaje się osobno (serie znane przed otwarciem sesji). Flagi tylko włączają ich użycie.
     Stawki GPW `gpw_rate` / `gpw_minimum` służą do siatki prowizji; None = 0,39% i minimum 5 zł.
+    `cooldown_after_losses` / `cooldown_days`: po N stratach z rzędu pauza M sesji bez nowych wejść
+    (pomysł jak protections w freqtrade — własny kod).
     """
     name: str = "baza"
     max_positions: int | None = None
@@ -74,6 +76,9 @@ class PortfolioPolicy:
     min_notional_pln: float = 0.0
     gpw_rate: float | None = None
     gpw_minimum: float | None = None
+    cooldown_after_losses: int = 0
+    cooldown_days: int = 0
+    regime_kind: str = "sma200"  # "sma200" | "stage2" — którą serię reżimu podać do symulacji
 
 
 def us_control_policies() -> list[PortfolioPolicy]:
@@ -91,6 +96,10 @@ def us_control_policies() -> list[PortfolioPolicy]:
         PortfolioPolicy("ekspozycja + ATR", weak_max_positions=2, atr_scale=True),
         PortfolioPolicy("reżim + ATR + 8 pozycji", block_below_sma=True, atr_scale=True,
                         max_positions=8, risk_pct=0.005),
+        PortfolioPolicy("Weinstein stage 2 SPY", block_below_sma=True, regime_kind="stage2"),
+        PortfolioPolicy("pauza po 3 stratach", cooldown_after_losses=3, cooldown_days=5),
+        PortfolioPolicy("reżim + pauza", block_below_sma=True, cooldown_after_losses=3, cooldown_days=5),
+        PortfolioPolicy("stage2 + ATR", block_below_sma=True, atr_scale=True, regime_kind="stage2"),
     ]
 
 
@@ -158,9 +167,11 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
     trades: list[ClosedTrade] = []
     skipped: Counter = Counter()
     equity = {}
+    loss_streak = 0
+    cooldown_left = 0
 
     def close(sym: str, d: pd.Timestamp, f: float) -> None:
-        nonlocal cash
+        nonlocal cash, loss_streak, cooldown_left
         p = pos.pop(sym)
         c: Cand = p["c"]
         m = market_of(sym)
@@ -172,6 +183,13 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
         pnl = proceeds - p["cost"]
         trades.append(ClosedTrade(c.strategy, sym, str(c.signal_day.date()), str(c.entry_day.date()), str(d.date()),
                                   p["qty"], p["fill"], px, p["risk"], pnl, pnl / p["risk"], c.reason))
+        if pnl < -0.005:
+            loss_streak += 1
+            if pol.cooldown_after_losses and loss_streak >= pol.cooldown_after_losses:
+                cooldown_left = max(cooldown_left, pol.cooldown_days)
+                loss_streak = 0
+        else:
+            loss_streak = 0
 
     for d in days:
         f = float(fxd.loc[d])
@@ -189,9 +207,13 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
         if pol.weak_max_positions is not None and not above:
             cap_pos = min(cap_pos, pol.weak_max_positions)
         mult = float(_asof_value(atr_mult, d, 1.0)) if pol.atr_scale else 1.0
+        in_cooldown = cooldown_left > 0
         for c in sorted(by_entry.get(d, ()), key=lambda x: -x.rank):
             if c.symbol in pos:
                 skipped["spółka już w portfelu"] += 1
+                continue
+            if in_cooldown:
+                skipped["pauza po stratach"] += 1
                 continue
             if pol.block_below_sma and not above:
                 skipped["reżim: indeks pod SMA200"] += 1
@@ -230,6 +252,8 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
             value += p["qty"] * p["real_entry"] * p["rel"] * rate
         equity[d] = cash + value
         eq_prev = equity[d]
+        if cooldown_left > 0:
+            cooldown_left -= 1
     return PortfolioResult(trades, pd.Series(equity, dtype=float), skipped, len(pos))
 
 
@@ -250,17 +274,32 @@ def longest_losing_streak(rs: list[float]) -> int:
 
 
 def monte_carlo_dd(rs: list[float], risk_pct: float = config.RISK_PCT, runs: int = config.MC_RUNS,
-                   seed: int = 7) -> dict:
-    """Obsunięcie przy losowej kolejności (losowanie ze zwracaniem) — percentyle 5/50/95, w %."""
+                   seed: int = 7, *, method: str = "iid", block_size: int | None = None) -> dict:
+    """Obsunięcie przy przetasowaniu wyników — percentyle 5/50/95, w %.
+
+    `iid` — klasyczne losowanie ze zwracaniem.
+    `block` — block-bootstrap (zachowuje serie wygranych/przegranych); pomysł z july-backtester (MIT),
+    własna implementacja wektorowa.
+    """
     if len(rs) < 2:
-        return {"p5": None, "p50": None, "p95": None}
+        return {"p5": None, "p50": None, "p95": None, "method": method}
     rng = np.random.default_rng(seed)
-    sample = rng.choice(np.asarray(rs, float), size=(runs, len(rs)), replace=True)
+    arr = np.asarray(rs, float)
+    n = len(arr)
+    if method == "block":
+        bs = block_size or max(1, int(n ** 0.5))
+        n_blocks = int(math.ceil(n / bs))
+        starts = rng.integers(0, n, size=(runs, n_blocks))
+        # wrap: dla każdego startu bierzemy bs kolejnych z zawinięciem
+        idx = (starts[..., None] + np.arange(bs)) % n
+        sample = arr[idx.reshape(runs, -1)[:, :n]]
+    else:
+        sample = rng.choice(arr, size=(runs, n), replace=True)
     curve = np.cumprod(1 + sample * risk_pct, axis=1)
     curve = np.concatenate([np.ones((runs, 1)), curve], axis=1)
     dd = (1 - curve / np.maximum.accumulate(curve, axis=1)).max(axis=1) * 100
     p5, p50, p95 = np.percentile(dd, [5, 50, 95])
-    return {"p5": float(p5), "p50": float(p50), "p95": float(p95)}
+    return {"p5": float(p5), "p50": float(p50), "p95": float(p95), "method": method}
 
 
 def _risk_of(res: PortfolioResult) -> float:
@@ -291,6 +330,8 @@ def metrics(res: PortfolioResult, capital: float = config.CAPITAL, risk_pct: flo
         "closed_net_pln": float(sum(pnl)),
         "cagr_pct": float(((eq.iloc[-1] / capital) ** (1 / years) - 1) * 100) if years and eq.iloc[-1] > 0 else None,
         "mc_dd": monte_carlo_dd(rs, risk_pct if risk_pct is not None else _risk_of(res)),
+        "mc_dd_block": monte_carlo_dd(rs, risk_pct if risk_pct is not None else _risk_of(res),
+                                      method="block"),
         "skipped": dict(res.skipped),
         "start": str(eq.index[0].date()) if len(eq) else None,
         "end": str(eq.index[-1].date()) if len(eq) else None,
@@ -525,6 +566,7 @@ def load_market(market: str, cache=None) -> dict:
     notes = []
     start = (pd.Timestamp(config.RESEARCH_START) - pd.DateOffset(years=2)).strftime("%Y-%m-%d")
     have = {c["symbol"] for c in datastore.coverage(conn)}
+    bench_sym = None
     if market == "US":
         members = ensure_sp500(conn)
         have = {c["symbol"] for c in datastore.coverage(conn)}
@@ -533,36 +575,62 @@ def load_market(market: str, cache=None) -> dict:
         notes.append(f"Uniwersum: historyczny skład S&P 500 od {config.RESEARCH_START}: {cov['have']}/{cov['wanted']} "
                      f"spółek z notowaniami w Yahoo ({cov['pct']:.0f}%). Brakujące to głównie spółki przejęte lub "
                      f"wycofane — pozostałe skrzywienie przetrwania działa na korzyść wyników.")
+        bench_sym = "SPY"
     else:
-        members = None
-        syms = [s for s in DEFAULT_WATCHLIST["GPW"] if s in have]
-        notes.append(f"Uniwersum GPW: bieżąca lista {len(syms)} spółek (brak publicznego historycznego składu "
-                     f"WIG20/mWIG40) — wyniki zawyżone przez skrzywienie przetrwania.")
+        wig = universe.ensure_wig20(conn)
+        have = {c["symbol"] for c in datastore.coverage(conn)}
+        wig_syms = [s for s in universe.members_since(wig, "2020-03-20") if s in have]
+        extra = [s for s in DEFAULT_WATCHLIST["GPW"] if s in have and s not in wig_syms]
+        syms = sorted(set(wig_syms + extra))
+        cov = universe.coverage(wig, have, "2020-03-20")
+        notes.append(
+            f"Uniwersum GPW: WIG20 point-in-time od 2020-03-20 ({cov['have']}/{cov['wanted']} z notowaniami, "
+            f"{cov['pct']:.0f}%; źródło: antekipod-pixel/wig20-constituents, MIT/CC0, rewizje kwartalne). "
+            f"Przed horyzontem WIG20 oraz spółki spoza indeksu z bieżącej listy ({len(extra)}) — bez maski PIT, "
+            f"z jawnym skrzywieniem przetrwania."
+        )
+        members = wig
+        bench_sym = "WIG20.WA"
     data = datastore.load(conn, syms, adjusted=True, start=start, with_scale=True)
     data = {s: clean_daily(df) for s, df in data.items() if len(df) > 260}
     allowed = {}
     first = pd.Timestamp(config.RESEARCH_START)
     for s, df in data.items():
         mask = (df.index >= first)
-        if members is not None:
+        if market == "US":
             mask &= universe.membership_mask(members, s, df.index).to_numpy()
+        else:
+            # WIG20 PIT tylko w horyzoncie danych; wcześniej — pełna lista (jak dotąd).
+            in_horizon = df.index >= universe.WIG20_HORIZON
+            wig_mask = universe.membership_mask(members, s, df.index).to_numpy()
+            # Spółka spoza historycznego WIG20: w horyzoncie nie kupujemy jej jako „PIT”,
+            # chyba że nigdy nie była w pliku — wtedy zostaje na liście bieżącej (survivorship).
+            ever = bool(len(members[members["symbol"] == s]))
+            if ever:
+                mask &= (~in_horizon) | wig_mask
         allowed[s] = np.asarray(mask, bool)
     fx = datastore.load(conn, ["PLN=X"], adjusted=False).get("PLN=X")
     cal = datastore.market_calendar(data, market)
+    bench = None
+    if bench_sym:
+        bdf = datastore.load(conn, [bench_sym], adjusted=True, start=start, with_scale=False).get(bench_sym)
+        if bdf is not None and len(bdf):
+            bench = bdf["close"]
     if cache is None:
         conn.close()
     return {"data": data, "allowed": allowed, "fx": None if fx is None else fx["close"], "calendar": cal,
-            "notes": notes, "closes": {s: df["close"] for s, df in data.items()}}
+            "notes": notes, "closes": {s: df["close"] for s, df in data.items()}, "bench": bench}
 
 
-def daily_candidates(strategy: str, u: dict) -> dict[str, list[Cand]]:
+def daily_candidates(strategy: str, u: dict, params_list: list[dict] | None = None) -> dict[str, list[Cand]]:
     st = STRATEGIES[strategy]
     out = {}
-    for p in st.grid:
+    bench = u.get("bench")
+    for p in params_list or st.grid:
         key = json.dumps(p, sort_keys=True)
         cands = []
         for s, df in u["data"].items():
-            cands += st.candidates(s, df, p, u["allowed"][s])
+            cands += st.candidates(s, df, p, u["allowed"][s], bench=bench)
         out[key] = cands
     return out
 
@@ -770,13 +838,24 @@ def _attach_benchmarks(wf: WalkForwardResult, market: str, u: dict, cache) -> No
     wf.universe_benchmark = equal_weight_benchmark(u, wf.metrics["start"], wf.metrics["end"])
 
 
+def _regime_map(spy_close: pd.Series) -> dict[str, pd.Series]:
+    from .swing import weinstein_stage2
+    return {"sma200": regime_allows(spy_close), "stage2": weinstein_stage2(spy_close)}
+
+
+def _regime_for(pol: PortfolioPolicy, regimes: dict[str, pd.Series]) -> pd.Series | None:
+    if not (pol.block_below_sma or pol.weak_max_positions is not None):
+        return regimes.get("sma200")
+    return regimes.get(pol.regime_kind, regimes["sma200"])
+
+
 def run_trend_controls(u: dict, spy: pd.DataFrame, cands: dict[str, list[Cand]], cache,
                        progress=print) -> list[WalkForwardResult]:
     """Trend SEPA w USA: każdy wariant z parametrami wybieranymi na oknie uczącym, plus wybór wariantu na tym oknie.
 
     Bramka liczona jest tą samą funkcją co w badaniu głównym. Etykieta sprawia, że zapis nie włącza handlu.
     """
-    regime = regime_allows(spy["close"])
+    regimes = _regime_map(spy["close"])
     mult = atr_risk_mult(spy)
     policies = us_control_policies()
     params = STRATEGIES["trend"].grid
@@ -785,7 +864,8 @@ def run_trend_controls(u: dict, spy: pd.DataFrame, cands: dict[str, list[Cand]],
     for pol in policies:
         progress(f"[US] trend, wariant „{pol.name}”…")
         wf = walk_forward("trend", "US", cands, params, u["closes"], u["calendar"], u["fx"], first,
-                          config.WF_IS_MONTHS, config.WF_OOS_MONTHS, policy=pol, regime=regime, atr_mult=mult)
+                          config.WF_IS_MONTHS, config.WF_OOS_MONTHS, policy=pol,
+                          regime=_regime_for(pol, regimes), atr_mult=mult)
         apply_gate(wf)
         wf.label = pol.name
         wf.notes = list(u["notes"]) + [
@@ -799,10 +879,30 @@ def run_trend_controls(u: dict, spy: pd.DataFrame, cands: dict[str, list[Cand]],
         progress(f"  → {wf.status}: {wf.metrics['trades']} transakcji, DD {wf.metrics['max_dd_pct']:.1f}%, "
                  f"PF {_f(wf.metrics['profit_factor'], '.2f')}")
 
+    # Szablon 8 + RS vs SPY (kryterium z stock-screener, własny kod) — osobne kandydaty.
+    rs_params = [{**p, "require_rs": True, "tt_min": 8} for p in params]
+    progress("[US] kandydaci trendu z szablonem 8 + RS…")
+    rs_cands = daily_candidates("trend", u, params_list=rs_params)
+    for pol in (PortfolioPolicy("szablon 8 + RS"),
+                PortfolioPolicy("szablon 8 + RS + reżim", block_below_sma=True),
+                PortfolioPolicy("szablon 8 + RS + stage2", block_below_sma=True, regime_kind="stage2")):
+        progress(f"[US] trend, wariant „{pol.name}”…")
+        wf = walk_forward("trend", "US", rs_cands, rs_params, u["closes"], u["calendar"], u["fx"], first,
+                          config.WF_IS_MONTHS, config.WF_OOS_MONTHS, policy=pol,
+                          regime=_regime_for(pol, regimes), atr_mult=mult)
+        apply_gate(wf)
+        wf.label = pol.name
+        wf.notes = list(u["notes"]) + [
+            "Szablon Minerviniego 8/8: 7 warunków cenowych + RS vs SPY (63 sesje). Parametry wybierane tylko na IS.",
+        ]
+        _attach_benchmarks(wf, "US", u, cache)
+        out.append(wf)
+        progress(f"  → {wf.status}: {wf.metrics['trades']} transakcji, DD {wf.metrics['max_dd_pct']:.1f}%")
+
     progress("[US] trend, wybór wariantu na oknie uczącym…")
     chosen = _walk_forward_choose_policy(
         "trend", "US", cands, params, policies, u["closes"], u["calendar"], u["fx"], first,
-        config.WF_IS_MONTHS, config.WF_OOS_MONTHS, regime, mult)
+        config.WF_IS_MONTHS, config.WF_OOS_MONTHS, regimes, mult)
     apply_gate(chosen)
     chosen.label = "wybór wariantu w oknie uczącym"
     chosen.notes = list(u["notes"]) + [
@@ -818,20 +918,23 @@ def run_trend_controls(u: dict, spy: pd.DataFrame, cands: dict[str, list[Cand]],
 
 
 def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, policies, closes, calendar, fx,
-                                first, is_months, oos_months, regime, atr_mult,
+                                first, is_months, oos_months, regimes, atr_mult,
                                 capital: float = config.CAPITAL) -> WalkForwardResult:
     """Jak walk_forward, ale w każdym oknie uczącym wybiera też wariant portfela."""
+    if isinstance(regimes, pd.Series) or regimes is None:
+        regimes = {"sma200": regimes}
     last = calendar[-1]
     oos_cands: list[Cand] = []
     wins = []
     for is_start, oos_start, oos_end in windows(first, last, is_months, oos_months):
         best = None  # (score, policy, params, metrics)
         for pol in policies:
+            reg = _regime_for(pol, regimes)
             for p in params_list:
                 key = json.dumps(p, sort_keys=True)
                 is_c = [c for c in cands_by_params[key]
                         if is_start <= c.entry_day < oos_start and c.exit_day is not None and c.exit_day < oos_start]
-                m = metrics(_simulate(is_c, closes, calendar, fx, is_start, oos_start, capital, pol, regime, atr_mult),
+                m = metrics(_simulate(is_c, closes, calendar, fx, is_start, oos_start, capital, pol, reg, atr_mult),
                             capital)
                 sc = is_score(m)
                 # Przy tym samym wyniku uczenia wolimy niższe obsunięcie na oknie uczącym.
@@ -845,12 +948,13 @@ def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, 
             trade = (best_m["expectancy_r"] is not None and best_m["expectancy_r"] > 0
                      and math.isfinite(_sc) and _sc > -math.inf)
         test = _empty_window_test()
-        if trade and params is not None:
+        if trade and params is not None and pol is not None:
             chosen = [c for c in cands_by_params[json.dumps(params, sort_keys=True)]
                       if oos_start <= c.entry_day < oos_end]
             oos_cands += chosen
             test = window_test_metrics(
-                _simulate(chosen, closes, calendar, fx, oos_start, oos_end, capital, pol, regime, atr_mult),
+                _simulate(chosen, closes, calendar, fx, oos_start, oos_end, capital, pol,
+                           _regime_for(pol, regimes), atr_mult),
                 capital)
         wins.append({"is": f"{is_start.date()}→{oos_start.date()}", "oos": f"{oos_start.date()}→{oos_end.date()}",
                      "params": params, "policy": None if pol is None else pol.name,
@@ -860,6 +964,7 @@ def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, 
     bounds = windows(first, last, is_months, oos_months)
     first_oos = bounds[0][1] if wins else first
     by_oos = {w["oos"].split("→")[0]: w for w in wins}
+    active_pol: dict[str, PortfolioPolicy] = {}
 
     def policy_for_day(day: pd.Timestamp) -> PortfolioPolicy:
         for _is_start, oos_start, oos_end in bounds:
@@ -870,8 +975,21 @@ def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, 
                 return next(p for p in policies if p.name == w["policy"])
         return PortfolioPolicy(name="poza oknem", max_positions=0)
 
+    # Reżim dnia: zależy od wybranego wariantu (SMA200 vs stage2).
+    def regime_for_day(day: pd.Timestamp):
+        pol = policy_for_day(day)
+        ser = _regime_for(pol, regimes)
+        if ser is None:
+            return True
+        return bool(_asof_value(ser, day, False))
+
+    # Zszywamy jedną serię reżimu „efektywną”: dla każdego dnia wartość z właściwej serii.
+    # simulate_portfolio bierze jedną Series — budujemy ją z policy_for_day.
+    cal_days = calendar[(calendar >= first_oos)]
+    eff = pd.Series({d: regime_for_day(d) for d in cal_days})
+
     res = simulate_portfolio(oos_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1),
-                             capital=capital, regime=regime, atr_mult=atr_mult, policy_for_day=policy_for_day)
+                             capital=capital, regime=eff, atr_mult=atr_mult, policy_for_day=policy_for_day)
     return WalkForwardResult(strategy, market, wins, res, metrics(res, capital), raw_metrics=None)
 
 

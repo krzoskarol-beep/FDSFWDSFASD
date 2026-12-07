@@ -5,12 +5,14 @@ fja05680/sp500, zbudowany ze zmian w indeksie od 1996 r.). Spółka może być k
 tylko w dniach, w których należała do indeksu — także te, które potem wypadły albo zbankrutowały.
 Ograniczenie: Yahoo nie ma notowań wielu spółek wycofanych z obrotu; brakujące są raportowane
 jako luka pokrycia, nie ukrywane.
-GPW: brak publicznego historycznego składu WIG20/mWIG40 — lista bieżąca, z jawnym ostrzeżeniem.
+GPW: od 2020-03-20 skład WIG20 point-in-time (`data/wig20.csv` z antekipod-pixel/wig20-constituents,
+MIT/CC0). Wcześniej i poza WIG20 — lista bieżąca z jawnym ostrzeżeniem.
 """
 from __future__ import annotations
 
 import io
 import logging
+from pathlib import Path
 from typing import Callable
 
 import pandas as pd
@@ -19,6 +21,9 @@ log = logging.getLogger(__name__)
 
 SP500_URL = "https://raw.githubusercontent.com/fja05680/sp500/master/sp500_ticker_start_end.csv"
 SP500 = "SP500"
+WIG20 = "WIG20"
+WIG20_CSV = Path(__file__).resolve().parent / "data" / "wig20.csv"
+WIG20_HORIZON = pd.Timestamp("2020-03-20")
 
 
 def yahoo_ticker(ticker: str) -> str:
@@ -84,3 +89,40 @@ def coverage(members: pd.DataFrame, have: set[str], since: str) -> dict:
     got = [s for s in wanted if s in have]
     return {"wanted": len(wanted), "have": len(got), "pct": 100.0 * len(got) / max(len(wanted), 1),
             "missing": sorted(set(wanted) - set(got))}
+
+
+def wig20_yahoo(symbol: str) -> str:
+    """acp.pl → ACP.WA (zapis Yahoo dla GPW)."""
+    s = symbol.strip().lower()
+    if s.endswith(".pl"):
+        s = s[:-3]
+    return f"{s.upper()}.WA"
+
+
+def load_wig20(path: Path | str | None = None) -> pd.DataFrame:
+    """Skład WIG20 point-in-time → ramka symbol/start/end jak dla S&P 500.
+
+    Dane: antekipod-pixel/wig20-constituents (MIT/CC0). Ziarnistość kwartalna — wejście/wyjście
+    specjalne może być opóźnione do następnej rewizji.
+    """
+    p = Path(path) if path else WIG20_CSV
+    rows = []
+    with p.open(encoding="utf-8") as fh:
+        text = "\n".join(line for line in fh if not line.startswith("#"))
+    frame = pd.read_csv(io.StringIO(text))
+    for r in frame.itertuples(index=False):
+        end = getattr(r, "end", None)
+        if end is None or (isinstance(end, float) and pd.isna(end)) or (isinstance(end, str) and not str(end).strip()):
+            end_ts = pd.NaT
+        else:
+            # CSV ma koniec włącznie; membership_mask używa końca wyłącznie → +1 dzień.
+            end_ts = pd.Timestamp(end) + pd.Timedelta(days=1)
+        rows.append({"symbol": wig20_yahoo(str(r.symbol)), "start": pd.Timestamp(r.start), "end": end_ts})
+    return pd.DataFrame(rows, columns=["symbol", "start", "end"])
+
+
+def ensure_wig20(conn) -> pd.DataFrame:
+    """Wczytuje WIG20 z pliku do tabeli membership (nadpisuje poprzedni zapis WIG20)."""
+    members = load_wig20()
+    store(conn, WIG20, members)
+    return members

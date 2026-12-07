@@ -173,16 +173,32 @@ def _rule_line(label: str, group: list[Trade], start_capital: float) -> str:
     )
 
 
+def rule_break_cost_r(trades: list[Trade]) -> float | None:
+    """Różnica średniego R: przestrzegane − złamane (ujemna = złamanie kosztuje).
+
+    Pomysł jak w plainbook (PolyForm — tylko idea): koszt złamanej zasady w R. Własny kod.
+    """
+    followed = [t.r_multiple for t in trades if t.rules_followed is True and t.r_multiple is not None]
+    broken = [t.r_multiple for t in trades if t.rules_followed is False and t.r_multiple is not None]
+    if not followed or not broken:
+        return None
+    return float(sum(followed) / len(followed) - sum(broken) / len(broken))
+
+
 def format_rules(trades: list[Trade], start_capital: float = 10_000.0) -> str:
     followed = [t for t in trades if t.rules_followed is True]
     broken = [t for t in trades if t.rules_followed is False]
     unknown = [t for t in trades if t.rules_followed is None]
+    cost = rule_break_cost_r(trades)
+    cost_line = ("Koszt złamania zasady: brak wspólnych R do porównania" if cost is None
+                 else f"Koszt złamania zasady: {cost:+.2f} R (średnie R przestrzegane − złamane)")
     return "\n".join(
         [
             "=== Zasady ===",
             _rule_line("Przestrzegane", followed, start_capital),
             _rule_line("Złamane", broken, start_capital),
             f"Bez oceny zasad: {len(unknown)}",
+            cost_line,
         ]
     )
 

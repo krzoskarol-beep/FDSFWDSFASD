@@ -3,6 +3,8 @@ __pycache__/
 .pytest_cache/
 .venv/
 data/
+!market_monitor/data/
+!market_monitor/data/**
 logs/
 market_monitor/store/cache/
 market_monitor/store/cache.db

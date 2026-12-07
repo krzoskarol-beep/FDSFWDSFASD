@@ -178,7 +178,9 @@ def stooq_daily(symbol: str, start: str, get: Callable[[str], str] | None = None
             with urllib.request.urlopen(req, timeout=20) as resp:
                 return resp.read().decode("utf-8", errors="replace")
     d1 = pd.Timestamp(start).strftime("%Y%m%d")
-    frame = parse_stooq_csv(get(f"https://stooq.com/q/d/l/?s={code}&d1={d1}&i=d"))
+    d2 = pd.Timestamp("today").strftime("%Y%m%d")
+    # Wzorzec jak w wegar-2/pystooq (MIT): jawny zakres d1–d2, nie tylko d1.
+    frame = parse_stooq_csv(get(f"https://stooq.com/q/d/l/?s={code}&d1={d1}&d2={d2}&i=d"))
     return frame[frame.index >= pd.Timestamp(start)]
 
 

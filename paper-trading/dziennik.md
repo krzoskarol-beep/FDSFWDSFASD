@@ -209,3 +209,13 @@ Raport: `paper-trading/kontrola-obsuniecia.md`.
 - Prowizja przy wyjściu bierze stawkę z dnia wejścia — zmiana wariantu w trakcie pozycji nie przepisuje kosztów.
 - Wybór wariantu na oknie uczącym przy remisie wyniku uczenia bierze niższe obsunięcie; handel w oknie wymaga ≥ 30 transakcji jawnie.
 - Raport GPW: kolumna „Progi (informacyjnie)” zamiast mylącego „Bramka”; werdykt wypisuje najniższy kapitał z transakcjami per stawka.
+
+### 7.12, noc — elementy z otwartych repo
+
+**Cel.** Wmieszać tylko to, co poprawia wynik albo uczciwość; bramka bez zmian.
+
+**Wzięte.** WIG20 PIT (antekipod-pixel, MIT/CC0); block-bootstrap MC (pomysł july-backtester); RS + Weinstein stage 2 (pomysł stock-screener); filtr wolumenu ORB 1,2× (pomysł trading-orb); pauza po stratach (pomysł freqtrade); koszt złamanej zasady w R (pomysł plainbook); URL Stooq d1/d2 (pystooq).
+
+**Odrzucone.** vectorbt (niejasna licencja); kopiowanie GPL/LGPL/PolyForm; pełna szerokość rynku stock-screener; VIX heatmap.
+
+**Wynik ponownego badania.** Żaden wariant USA nie przeszedł bramki. Najbliżej: pauza po 3 stratach — DD 16,6%, PF 1,56. GPW z WIG20 PIT: nadal 0 transakcji przy 10k zł; pierwsze od 12k. Raport: `paper-trading/raport-podobne-repo.md`.

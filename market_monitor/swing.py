@@ -69,8 +69,13 @@ def swing_variant(name: str) -> SwingConfig:
 
 # ---------------------------------------------------------------- wskaźniki
 
-def trend_template_series(df: pd.DataFrame) -> pd.Series:
-    """Szablon trendu Minerviniego liczony dla każdej sesji (0–7), te same warunki co w skanerze."""
+def trend_template_series(df: pd.DataFrame, bench: pd.Series | None = None,
+                          rs_lookback: int = 63) -> pd.Series:
+    """Szablon trendu Minerviniego (0–7, albo 0–8 gdy podano benchmark).
+
+    Kryteria 1–7 jak w skanerze. Kryterium 8 (opcjonalne): stopa zwrotu spółki z `rs_lookback`
+    sesji wyższa niż indeksu — prosty zamiennik RS Rating ≥ 70 (bez IBD).
+    """
     c = df["close"]
     s50, s150, s200 = sma(c, 50), sma(c, 150), sma(c, 200)
     hi52 = df["high"].rolling(252, min_periods=200).max()
@@ -84,9 +89,24 @@ def trend_template_series(df: pd.DataFrame) -> pd.Series:
         c >= lo52 * 1.30,
         c >= hi52 * 0.75,
     ]
+    if bench is not None and len(bench):
+        b = bench.reindex(c.index).ffill()
+        stock_r = c / c.shift(rs_lookback) - 1
+        bench_r = b / b.shift(rs_lookback) - 1
+        conds.append((stock_r > bench_r).fillna(False))
     out = sum(x.fillna(False).astype(int) for x in conds)
     out[s200.isna()] = 0
     return out
+
+
+def weinstein_stage2(close: pd.Series) -> pd.Series:
+    """Faza 2 Weinsteina na zamknięciu indeksu, znana z wczoraj (bez dzisiejszej świecy).
+
+    close > SMA50 > SMA150 > SMA200 i SMA200 rosnąca (≥ 1 miesiąc).
+    """
+    s50, s150, s200 = sma(close, 50), sma(close, 150), sma(close, 200)
+    ok = (close > s50) & (s50 > s150) & (s150 > s200) & (s200 > s200.shift(21))
+    return ok.shift(1).fillna(False)
 
 
 def prepare(df: pd.DataFrame, cfg: SwingConfig) -> pd.DataFrame:
