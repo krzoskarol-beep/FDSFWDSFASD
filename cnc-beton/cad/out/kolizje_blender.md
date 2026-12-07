@@ -93,6 +93,7 @@ Prześwity dopuszczone poniżej 1 mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną g
 | 2,0 | OK | poprzeczka_P | oslona_odciag | 2 | −175,0, −388,0, −3,0 | obwód pola graweru, Z dół |
 | 2,2 | OK | czujnik_dlugosci_wspornik | plyta_wozka_X | 812 | −240,0, −158,0, 60,0 | obwód okna frezu, Z góra |
 | 2,2 | OK | podkladka_wspornik | plyta_wozka_X | 127 | 240,0, −178,0, −3,0 | obwód pola graweru, Z dół |
+| 2,2 | OK | wspornik_prowadnika_Y_staly | plyta_wozka_X | 149 | 240,0, −68,0, −3,0 | obwód pola graweru, Z dół |
 | 2,2 | OK | wspornik_stopki_+1 | plyta_wozka_X | 141 | 240,0, −108,0, −3,0 | obwód pola graweru, Z dół |
 | 2,2 | OK | wspornik_stopki_-1 | plyta_wozka_X | 795 | −240,0, −73,0, 60,0 | obwód okna frezu, Z góra |
 | 2,3 | OK | tor_X_2080 | jarzmo_nakretki_X | 1 | −180,0, −388,0, −3,0 | obwód pola graweru, Z dół |
@@ -108,13 +109,12 @@ Prześwity dopuszczone poniżej 1 mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną g
 | 3,0 | OK | czujnik_dlugosci_korpus | oslona_odciag | 355 | −180,0, −78,0, −3,0 | obwód pola graweru, Z dół |
 | 3,0 | OK | posadzka | oslona_odciag | 1 | −180,0, −388,0, −3,0 | obwód pola graweru, Z dół |
 | 3,1 | OK | poprzeczka_T | kolo_Y_+1_+60_44 | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
-| 3,1 | OK | poprzeczka_T | kolo_Y_-1_+60_44 | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
 
 Prześwit liczony od wierzchołków siatki do powierzchni – na łukach siatki dokładność ~0,05 mm.
 
 ## Pary nieruchome względem siebie (ta sama część złożenia)
 
-Prześwit stały, nie zmienia się w ruchu. Styk ścian bez przenikania (< 1 mm³), par: 0 – brak. Najbliższe bez styku: nakretka_X × katownik_jarzma_2 3,0 mm, plyta_narozna_+1-1 × sprzeglo_Y_R 5,5 mm, plyta_narozna_-1-1 × sprzeglo_Y_L 5,5 mm, pret_M8_+1 × silnik_X 5,7 mm, pret_M8_-1 × silnik_X 5,7 mm, belka_rura_1x2 × silnik_X 6,4 mm.
+Prześwit stały, nie zmienia się w ruchu. Styk ścian bez przenikania (< 1 mm³), par: 0 – brak. Najbliższe bez styku: wspornik_prowadnika_X × katownik_jarzma_1 2,1 mm, korytko_X × plyta_wozka_Y_L 2,1 mm, korytko_X × plyta_wozka_Y_R 2,1 mm, nakretka_X × katownik_jarzma_2 3,0 mm, korytko_X × kolo_Y_+1_+60_106 4,9 mm, korytko_X × kolo_Y_-1_+60_106 4,9 mm.
 
 **Zgodność z `cad/model.py`:** 14 położeń skrajnych kontroli CadQuery (objętość wspólna OCC) – w Blenderze wszystkie bez kolizji, zgodnie.
 
