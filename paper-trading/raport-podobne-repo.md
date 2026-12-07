@@ -73,6 +73,7 @@ Po włączeniu WIG20 point-in-time (od 2020-03-20):
 
 ## Commity / testy
 
-- Kod i dane: ten push na `ccr-dd61f7c2-i1g2kn`.
-- Testy: `python -m pytest market_monitor/tests -q` → **203 passed** (w tym `test_borrowed_ideas.py`).
+- Commit: `0073744` na `ccr-dd61f7c2-i1g2kn` (PR #18, draft).
+- Poprzednie na tej gałęzi: `8b36393` (cykl dnia), `8803bbe` (audyt kontroli).
+- Testy lokalnie: `python -m pytest market_monitor/tests -q` → **203 passed** (w tym `test_borrowed_ideas.py`).
 - CI: workflow `Monitor rynku – testy`.
