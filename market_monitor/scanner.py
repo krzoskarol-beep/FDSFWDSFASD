@@ -8,9 +8,9 @@ from .indicators import atr, rsi, sma
 # Domyślna lista obserwowanych spółek (edytowalna w tabeli watchlist)
 DEFAULT_WATCHLIST = {
     "GPW": [
-        "PKO.WA", "PEO.WA", "SPL.WA", "MBK.WA", "ALR.WA", "PZU.WA", "KGH.WA", "PKN.WA", "PGE.WA",
+        "PKO.WA", "PEO.WA", "EBP.WA", "MBK.WA", "ALR.WA", "PZU.WA", "KGH.WA", "PKN.WA", "PGE.WA",
         "LPP.WA", "CDR.WA", "ALE.WA", "DNP.WA", "KRU.WA", "CPS.WA", "KTY.WA", "BDX.WA", "OPL.WA",
-        "PCO.WA", "ZAB.WA", "BFT.WA", "XTB.WA", "CCC.WA", "TXT.WA", "ATD.WA", "ACP.WA", "JSW.WA",
+        "PCO.WA", "ZAB.WA", "BFT.WA", "XTB.WA", "MDV.WA", "TXT.WA", "ATD.WA", "ACP.WA", "JSW.WA",
         "11B.WA", "ASB.WA", "CRI.WA",
     ],
     "US": [

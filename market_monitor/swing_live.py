@@ -140,8 +140,17 @@ def run(conn, symbols: list[str], now: datetime | None = None,
     raw_state = db.get_setting(conn, STATE_KEY)
     held = list(json.loads(raw_state).get("positions", {})) if raw_state else []
     symbols = list(dict.fromkeys([s for s in symbols if market_of(s).code in ACTIVE_MARKETS] + held))
+    data_errors: list[str] = []
     if data is None:
-        data = load_daily(list(dict.fromkeys(symbols + ["PLN=X"])), refresh=True, adjusted=False)
+        from . import datastore
+
+        with datastore.connect() as cache:
+            loaded = load_daily(list(dict.fromkeys(symbols + ["PLN=X"])), refresh=True, adjusted=False, conn=cache)
+            data, issues = datastore.screen(loaded, cache)
+        missing = [s for s in symbols if s not in loaded]
+        data_errors = [f"{i.symbol}: błąd danych ({i.message}) — brak handlu tą spółką"
+                       for i in issues if i.severity == datastore.ERROR]
+        data_errors += [f"{s}: brak danych — brak handlu tą spółką" for s in missing]
         fx = data.pop("PLN=X")["close"] if "PLN=X" in data else None
     eng, state = load_engine(conn, cfg, fx)
     last_done: dict = state.get("last_done", {})
@@ -175,6 +184,7 @@ def run(conn, symbols: list[str], now: datetime | None = None,
         rows[sym] = {ts: frame.loc[ts].to_dict() for ts in keep}
 
     report = RunReport(variant=cfg.name)
+    report.events += data_errors
     report.events += [f"{p['symbol']}: zlecenie kupna anulowane przed otwarciem (rynek wyłączony)" for p in cancelled]
     days = sorted({ts for r in rows.values() for ts in r})
     before = len(eng.trades)

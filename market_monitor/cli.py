@@ -90,14 +90,14 @@ def session_day(symbol: str):
     return now_utc().astimezone(ZoneInfo(market_of(symbol).tz)).date()
 
 
-def entry_fx(symbol: str) -> float:
-    """Kurs do wielkości pozycji. GPW zostaje w złotych. Brak USD/PLN → 4,12 i komunikat."""
+def entry_fx(symbol: str) -> float | None:
+    """Kurs do wielkości pozycji. GPW zostaje w złotych. Brak USD/PLN → None (brak danych = brak handlu)."""
     if market_of(symbol).currency != "USD":
         return 1.0
     rate = data.fx_rate()
     if rate is None:
-        print(f"Brak kursu USD/PLN — wielkość pozycji liczona kursem {FX_FALLBACK}.")
-        return FX_FALLBACK
+        print("Brak kursu USD/PLN — nowe pozycje w USA wstrzymane do czasu odzyskania kursu.")
+        return None
     return float(rate)
 
 
@@ -291,8 +291,17 @@ def make_plan(conn, symbol: str, or_minutes: int, risk_pln: float, ignore_earnin
     fx = entry_fx(symbol)
     plan = orb_plan(
         symbol, bars, market, pd.Timestamp(start), prev_close(conn, symbol, day),
-        or_minutes, risk_pln, db.balance(conn), fx,
+        or_minutes, risk_pln, db.balance(conn), fx or FX_FALLBACK,
     )
+    from .datastore import ERROR, check_intraday
+
+    for issue in check_intraday(bars, symbol):
+        if issue.severity == ERROR:
+            plan.ok = False
+            plan.reasons.append(f"błąd danych: {issue.message} — brak handlu")
+    if fx is None or fx <= 0:
+        plan.ok = False
+        plan.reasons.append("błąd danych: brak kursu walutowego — brak handlu")
     if not ignore_earnings:
         blocked, message = earnings.decision(day, earnings.fetch_earnings_dates(symbol))
         if blocked:
@@ -444,6 +453,9 @@ def cmd_place(conn, args):
 
 def cmd_order(conn, args):
     fx = args.fx if args.fx is not None else entry_fx(args.symbol)
+    if fx is None:
+        print("Zlecenie odrzucone: brak kursu USD/PLN (podaj --fx ręcznie albo spróbuj później).")
+        return
     raw = args.entry if args.entry is not None else args.trigger
     risk = None
     if raw is not None:
@@ -1002,7 +1014,9 @@ def _forecast_panel(refresh=True, now=None):
 
     now = now or now_utc()
     syms = _swing_symbols()
-    adj = swing.load_daily(syms + ["SPY"], refresh=refresh)
+    from .datastore import screen
+
+    adj, _issues = screen(swing.load_daily(syms + ["SPY"], refresh=refresh))
     done = {}
     for s, df in adj.items():
         keep = [swing_live.session_complete(s, ts.date(), now) for ts in df.index]
@@ -1050,7 +1064,12 @@ def cmd_predict(conn, args):
     if not board:
         print("Na żywo: jeszcze żadna prognoza nie jest rozliczona (po 20 sesjach).")
     if args.portfel:
-        data = swing.load_daily(_swing_symbols() + ["PLN=X"], refresh=True, adjusted=False)
+        from . import datastore
+
+        data, issues = datastore.screen(swing.load_daily(_swing_symbols() + ["PLN=X"], refresh=True, adjusted=False))
+        for i in issues:
+            if i.severity == datastore.ERROR:
+                print(f" ! błąd danych {i.symbol}: {i.message} — spółka bez handlu")
         fx = data.pop("PLN=X")["close"] if "PLN=X" in data else None
         events = forecast.run_book(conn, data, fx, ranked, now, swing_live.session_complete,
                                    swing_live.next_session_not_started)
@@ -1093,6 +1112,36 @@ def cmd_ingest(conn, args):
         with open(path) as fh:
             n = db.upsert_bars(conn, data.parse_chart_json(fh.read()))
         print(f"{path}: {n} świec")
+
+
+REFERENCE_SYMBOLS = ["SPY", "QQQ", "ETFBW20TR.WA", "PLN=X"]
+
+
+def cmd_data(conn, args):
+    """Pobranie/aktualizacja pamięci danych (dzienne + intraday) i raport jakości."""
+    from . import datastore
+
+    syms = list(dict.fromkeys((args.symbols or _swing_symbols()) + REFERENCE_SYMBOLS))
+    with datastore.connect() as cache:
+        rep = datastore.update_daily(cache, syms)
+        print(f"Dzienne: zaktualizowane {len(rep.updated)}, od nowa {len(rep.full)}, ze Stooq {len(rep.fallback)}, "
+              f"nieudane {len(rep.failed)}.")
+        for sym, why in rep.failed.items():
+            print(f" ! {sym}: {why} — brak handlu tą spółką")
+        if not args.bez_intraday:
+            for interval in ("60m", "5m"):
+                got = datastore.update_intraday(cache, syms, interval)
+                print(f"Intraday {interval}: {len(got)} spółek, {sum(got.values())} świec dopisanych/odświeżonych.")
+        data = datastore.load(cache, syms, adjusted=False)
+        ok, issues = datastore.screen(data, cache)
+        errs = [i for i in issues if i.severity == datastore.ERROR]
+        print(f"Kontrola jakości: {len(ok)}/{len(syms)} do handlu, błędów {len(errs)}, "
+              f"ostrzeżeń {len(issues) - len(errs)}.")
+        for i in errs:
+            print(f" ! {i.symbol} [{i.kind}] {i.day or ''} {i.message}")
+        if args.pokrycie:
+            for c in datastore.coverage(cache):
+                print(f"  {c['symbol']:14s} {c['first']} → {c['last']}  {c['n']:5d} sesji  ({c['source']})")
 
 
 def main(argv=None):
@@ -1183,6 +1232,10 @@ def main(argv=None):
     parser = sub.add_parser("weekly")
     parser.add_argument("--week", help="np. 2026-W50; domyślnie bieżący tydzień w Warszawie")
     parser.add_argument("--output")
+    parser = sub.add_parser("dane", help="pamięć danych: pobranie, aktualizacja i kontrola jakości")
+    parser.add_argument("symbols", nargs="*")
+    parser.add_argument("--bez-intraday", action="store_true")
+    parser.add_argument("--pokrycie", action="store_true", help="wypisz zakres historii każdej spółki")
     parser = sub.add_parser("ingest-json")
     parser.add_argument("files", nargs="+")
     args = ap.parse_args(argv)
@@ -1212,6 +1265,7 @@ def main(argv=None):
         "predict": cmd_predict,
         "weekly": cmd_weekly,
         "ingest-json": cmd_ingest,
+        "dane": cmd_data,
     }[args.cmd](conn, args)
 
 

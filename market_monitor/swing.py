@@ -16,10 +16,10 @@ Kapitał w PLN, spółki z USA przeliczane po dziennym kursie USD/PLN (bez koszt
 """
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import asdict, dataclass, field
 from datetime import date
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -27,9 +27,10 @@ import pandas as pd
 from .costs import loss_at_stop_pln, max_qty
 from .indicators import atr, sma
 from .markets import commission, market_of, slippage
+
+log = logging.getLogger(__name__)
 from .stats import Trade, series_stats
 
-CACHE_DIR = Path(__file__).resolve().parent / "store" / "cache"
 
 
 @dataclass(frozen=True)
@@ -461,44 +462,27 @@ def equal_weight_pln(data: dict[str, pd.DataFrame], fx: pd.Series | None, start:
 
 # ---------------------------------------------------------------- dane
 
-def _cache_path(sym: str, adjusted: bool) -> Path:
-    return CACHE_DIR / f"{sym.replace('=', '_')}{'' if adjusted else '.raw'}.csv.gz"
-
-
 def load_daily(symbols: list[str], start: str = "2015-01-01", refresh: bool = False,
-               adjusted: bool = True) -> dict[str, pd.DataFrame]:
-    """Świece dzienne skorygowane o dywidendy i splity (auto_adjust). Pamięć podręczna w store/cache/.
+               adjusted: bool = True, conn=None) -> dict[str, pd.DataFrame]:
+    """Świece dzienne z pamięci SQLite (`datastore`). Dociąga brakujące spółki, z `refresh` — wszystkie.
 
-    Nie trafiają do market.db, żeby nie powiększać bazy zapisywanej w repozytorium.
+    `adjusted`: OHLC skorygowane o dywidendy (do badań); bez korekty — ceny rynkowe (do handlu papierowego).
     """
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    out: dict[str, pd.DataFrame] = {}
-    missing = []
-    for sym in symbols:
-        path = _cache_path(sym, adjusted)
-        if path.exists() and not refresh:
-            out[sym] = pd.read_csv(path, index_col=0, parse_dates=True)
-        else:
-            missing.append(sym)
-    if missing:
-        import yfinance as yf
+    from . import datastore
 
-        raw = yf.download(missing, start=start, interval="1d", auto_adjust=adjusted, progress=False,
-                          group_by="ticker", threads=True)
-        for sym in missing:
-            try:
-                frame = raw[sym] if isinstance(raw.columns, pd.MultiIndex) else raw
-            except KeyError:
-                continue
-            frame = frame.rename(columns=str.lower)[["open", "high", "low", "close", "volume"]].dropna(
-                subset=["open", "high", "low", "close"]
-            )
-            if frame.empty:
-                continue
-            frame.index = pd.DatetimeIndex(frame.index).tz_localize(None).normalize()
-            frame.to_csv(_cache_path(sym, adjusted))
-            out[sym] = frame
-    return out
+    own = conn is None
+    conn = conn or datastore.connect()
+    try:
+        have = {r["symbol"] for r in conn.execute("SELECT DISTINCT symbol FROM daily")}
+        todo = list(symbols) if refresh else [s for s in symbols if s not in have]
+        if todo:
+            rep = datastore.update_daily(conn, todo)
+            for sym, why in rep.failed.items():
+                log.warning("dane %s: %s", sym, why)
+        return datastore.load(conn, symbols, adjusted=adjusted, start=start)
+    finally:
+        if own:
+            conn.close()
 
 
 def format_period(label: str, ps: PeriodStats, bench_label: str = "SPY w PLN") -> str:
