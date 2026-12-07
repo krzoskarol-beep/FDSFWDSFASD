@@ -4,6 +4,8 @@ Zasady pesymistyczne: gdy w jednej świecy dotknięty jest stop i cel, liczymy s
 Luka poniżej stopu: wyjście po cenie otwarcia świecy minus poślizg.
 Cele też dostają poślizg (sprzedaż po gorszej cenie). Po pierwszym celu stop wędruje
 na próg rentowności, który pokrywa prowizję obu stron, a nie na samą cenę wejścia.
+Gdy ten próg wypadłby nad ceną sprzedaży połowy (koszty większe niż ruch do celu),
+stop zostaje na cenie wejścia. Stop nigdy nie jest przesuwany w dół.
 """
 from __future__ import annotations
 
@@ -116,8 +118,14 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
                 res.status = "closed"
                 return res
             entry_fill = next(f for f in res.fills if f.reason == "entry")
+            t1_fill = res.fills[-1].price
             # Stop wyżej o koszty, bo wypełnienie stopu i tak odejmuje poślizg.
-            stop = breakeven_stop(market, entry_fill.price, entry_fill.fee, qty, held)
+            be = breakeven_stop(market, entry_fill.price, entry_fill.fee, qty, held)
+            if be >= t1_fill:
+                # Próg po kosztach nad ceną sprzedaży połowy oznaczałby natychmiastowe wyjście
+                # ze stratą. Wtedy stop zostaje na cenie wejścia ze zlecenia.
+                be = entry_fill.price - slip
+            stop = max(stop, be)                 # stop nigdy nie idzie w dół
         if held and bar["high"] >= t2:
             add(ts, "sell", held, max(t2, float(bar["open"])) - slip, "target2")
             held, res.status = 0, "closed"

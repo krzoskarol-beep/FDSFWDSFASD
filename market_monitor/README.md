@@ -44,8 +44,9 @@ Filtr indeksu zostaje włączony.
 | Transakcje dziennie | maks. 2 zlecenia pierwotne (data UTC, jak w księdze) |
 | Filtr indeksu | WIG20 / QQQ: zmiana ≤ −1,5% blokuje nowe pozycje. Brak danych też blokuje. Weekend bez świecy jest neutralny; dzień roboczy bez dzisiejszej świecy blokuje |
 | Filtr wyników | dzień publikacji i poprzedni dzień roboczy (wyniki w poniedziałek blokują też piątek). Brak kalendarza z Yahoo → blokada |
-| Stop | bliższy z: dołek zakresu otwarcia, VWAP; nie bliżej niż 0,4% ceny |
-| Cele | połowa przy 1R ceny, potem stop na próg rentowności (koszty obiegu na sztukę); reszta przy 2R. Poślizg także na celach |
+| Stop | bliższy z: dołek zakresu otwarcia, VWAP; nie bliżej niż minimum rynku: USA 0,4%, GPW 1,5% ceny (na GPW sama prowizja wejścia i wyjścia to ok. 0,78%) |
+| Filtr kosztów | plan odrzucony, gdy sprzedaż całej pozycji na pierwszym celu daje po kosztach mniej niż 0,25 R |
+| Cele | połowa przy 1R ceny, potem stop na próg rentowności (koszty obiegu na sztukę); reszta przy 2R. Poślizg także na celach. Gdy próg rentowności wypadłby nad ceną sprzedaży połowy, stop zostaje na cenie wejścia. Stop nigdy nie idzie w dół |
 | Wyjście czasowe | 15 minut przed końcem sesji, z poślizgiem |
 | Kurs USD/PLN | wielkość pozycji: kurs z wejścia. Wynik zrealizowany: kurs z dnia wyjścia. Gdy brak kursu wyjścia — kurs z wejścia i komunikat. Zapas przy braku kursu wejścia: 4,12 |
 | R w statystyce | wynik w zł po kursie wyjścia / zaplanowane 1R w zł po kursie wejścia. Zapis przy zamknięciu |

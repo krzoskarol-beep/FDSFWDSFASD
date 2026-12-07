@@ -5,11 +5,16 @@ from dataclasses import asdict, dataclass, field
 
 import pandas as pd
 
-from .costs import entry_cost_pln, loss_at_stop_pln, max_qty
+from .costs import entry_cost_pln, loss_at_stop_pln, max_qty, t1_net_ratio
 from .indicators import opening_range, vwap
 from .markets import Market
 
-MIN_STOP_PCT = 0.004   # stop nie bliżej niż 0,4% od wejścia
+# Minimalna odległość stopu od wejścia, zależna od kosztów rynku.
+# GPW: prowizja 0,39% w każdą stronę (ok. 0,78% za wejście i wyjście), więc stop 0,4% dawał
+# pierwszy cel mniejszy niż koszty. 1,5% zostawia po kosztach ok. 0,3R zysku na pierwszym celu.
+MIN_STOP_PCT = {"US": 0.004, "GPW": 0.015}
+# Minimalny zysk netto (po kosztach) przy sprzedaży całej pozycji na pierwszym celu, w R.
+MIN_T1_NET_R = 0.25
 
 
 @dataclass
@@ -47,7 +52,8 @@ def orb_plan(
     """Plan zlecenia kupna stop nad szczytem zakresu otwarcia.
 
     Warunki: kurs nad VWAP i nad poprzednim zamknięciem. Stop: bliższy z (dołek zakresu, VWAP),
-    ale nie bliżej niż 0,4%. Wielkość: tyle akcji, by pełna strata na stopie (poślizg i prowizja
+    ale nie bliżej niż minimum rynku (USA 0,4%, GPW 1,5%).
+    Plan jest odrzucany, gdy pierwszy cel po kosztach daje mniej niż 0,25 R. Wielkość: tyle akcji, by pełna strata na stopie (poślizg i prowizja
     obu stron, kurs z wejścia) nie przekroczyła ryzyka w PLN. Cele zostają przy 1R i 2R ceny.
     """
     sess = bars[bars.index >= session_start]
@@ -79,8 +85,9 @@ def orb_plan(
     if plan.last > trigger:          # wybicie już nastąpiło: wejście po bieżącym kursie
         trigger = round(plan.last, 2)
     stop = max(plan.or_low, plan.vwap)
-    if stop >= trigger * (1 - MIN_STOP_PCT):
-        stop = trigger * (1 - MIN_STOP_PCT)
+    min_pct = MIN_STOP_PCT[market.code]
+    if stop >= trigger * (1 - min_pct):
+        stop = trigger * (1 - min_pct)
     stop = round(stop, 2)
     r = trigger - stop
     qty = max_qty(market, trigger, stop, risk_pln, capital_pln, fx) if r > 0 else 0
@@ -97,6 +104,13 @@ def orb_plan(
 
     plan.trigger, plan.stop = trigger, stop
     plan.target1, plan.target2 = round(trigger + r, 2), round(trigger + 2 * r, 2)
+    if qty >= 1:
+        ratio = t1_net_ratio(market, trigger, stop, plan.target1, qty, fx)
+        if ratio < MIN_T1_NET_R:
+            ok = False
+            plan.reasons.append(
+                f"pierwszy cel po kosztach daje {ratio:.2f} R (wymagane min. {MIN_T1_NET_R:.2f} R)"
+            )
     plan.qty = qty
     plan.risk_pln = round(loss_at_stop_pln(market, trigger, stop, qty, fx), 2) if qty else 0.0
     plan.ok = ok

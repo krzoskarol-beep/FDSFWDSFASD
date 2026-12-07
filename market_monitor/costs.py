@@ -47,6 +47,21 @@ def loss_at_stop_pln(market: Market, trigger: float, stop: float, qty: int, fx: 
     return initial_risk_pln(market, entry_px, fee_in, stop, qty, fx)
 
 
+def t1_net_ratio(market: Market, trigger: float, stop: float, target1: float, qty: int, fx: float) -> float:
+    """Wynik netto sprzedaży całej pozycji na pierwszym celu, jako wielokrotność ryzyka (R).
+
+    Liczymy pesymistycznie: wejście z poślizgiem, sprzedaż po celu minus poślizg, prowizje obu stron.
+    Wartość ujemna lub bliska zera oznacza, że koszty zjadają ruch do pierwszego celu.
+    """
+    risk = loss_at_stop_pln(market, trigger, stop, qty, fx)
+    if qty <= 0 or fx <= 0 or risk <= 0:
+        return 0.0
+    entry_px = float(trigger) + slippage(market)
+    exit_px = float(target1) - slippage(market)
+    net_ccy = (exit_px - entry_px) * qty - commission(market, entry_px * qty) - commission(market, max(exit_px, 0.0) * qty)
+    return net_ccy * fx / risk
+
+
 def entry_cost_pln(market: Market, trigger: float, qty: int, fx: float) -> float:
     """Koszt otwarcia w PLN: notowanie z poślizgiem plus prowizja kupna."""
     if qty <= 0 or fx <= 0:
