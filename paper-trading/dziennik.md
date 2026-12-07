@@ -130,3 +130,31 @@ Decyzja użytkownika: nowe pozycje tylko w USA, we wszystkich trzech pulach.
 **Ranking prognoz USA** (zamknięcie 4.12): MU, AMD, CRWD, PANW, FTNT. Pierwsza piątka portfela prognoz zostanie zapisana o 22:07 po sesji.
 
 **Przeglądy:** 13:07, 16:07, 19:07, 22:07. Poranny przegląd GPW usunięty.
+
+### 7.12, wieczór — przebudowa na system produkcyjny (GPW + USA)
+
+**Zmiana zasad.** Użytkownik zażądał systemu, który handluje tylko strategiami z udowodnioną przewagą. Nadrzędna zasada to ochrona kapitału przed zyskiem. Zakres obejmuje znów GPW i USA. Poprzednia decyzja „tylko USA” jest nieaktualna.
+
+**Etap 1, zasady planu:**
+- minimalny stop: GPW 2%, USA 0,4%;
+- plan odrzucany, gdy zysk netto przy 1R jest mniejszy niż 0,8 R ryzyka netto;
+- stop po pierwszym celu nigdy nad ceną sprzedaży połowy;
+- filtr wyników uwzględnia porę raportu.
+
+**Etap 2, dane:**
+- pamięć SQLite z danymi z Yahoo, kontrola jakości; brak danych oznacza brak handlu;
+- Stooq blokuje automaty stroną weryfikacji, więc system traktuje go jako źródło niedostępne;
+- zmiana tickerów: SPL.WA → EBP.WA, CCC.WA → MDV.WA.
+
+**Etap 3, badanie.** Walk-forward 2011–2026, z kosztami i historycznym składem S&P 500. **Żadna strategia nie przeszła bramki.**
+- Najlepszy był trend w USA: +0,22 R na transakcję, profit factor 1,34, ale obsunięcie 25%. Dał 5% rocznie wobec 15,7% dla SPY w PLN.
+- Na GPW przy 10 000 zł żadna transakcja nie przechodzi progu 0,8 R przez minimalną prowizję 5 zł.
+
+**Skutek:**
+- ORB, swing i portfel prognoz nie składają nowych zleceń;
+- otwartych pozycji brak;
+- konto ORB: 9 893,54 zł; swing: 10 000 zł.
+
+**Harmonogram:**
+- dni robocze 8:37, 12:37, 14:37, 17:37 i 22:37: `dane` i `cykl`;
+- niedziela 18:43: ponowne badanie i raport tygodniowy.

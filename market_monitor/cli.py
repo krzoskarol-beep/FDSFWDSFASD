@@ -16,6 +16,7 @@ Przykłady:
 from __future__ import annotations
 
 import argparse
+import logging
 import json
 import math
 import sys
@@ -1157,6 +1158,14 @@ def cmd_data(conn, args):
               f"ostrzeżeń {len(issues) - len(errs)}.")
         for i in errs:
             print(f" ! {i.symbol} [{i.kind}] {i.day or ''} {i.message}")
+        if args.sp500:
+            from . import research, universe
+
+            members = research.ensure_sp500(cache)
+            cov = universe.coverage(members, {c["symbol"] for c in datastore.coverage(cache)},
+                                    research.config.RESEARCH_START)
+            print(f"S&P 500 od {research.config.RESEARCH_START}: notowania {cov['have']}/{cov['wanted']} spółek "
+                  f"({cov['pct']:.0f}%); brakujące to głównie spółki przejęte lub wycofane z obrotu.")
         if args.pokrycie:
             for c in datastore.coverage(cache):
                 print(f"  {c['symbol']:14s} {c['first']} → {c['last']}  {c['n']:5d} sesji  ({c['source']})")
@@ -1352,6 +1361,7 @@ def main(argv=None):
     parser.add_argument("symbols", nargs="*")
     parser.add_argument("--bez-intraday", action="store_true")
     parser.add_argument("--pokrycie", action="store_true", help="wypisz zakres historii każdej spółki")
+    parser.add_argument("--sp500", action="store_true", help="historyczny skład S&P 500 i notowania członków")
     parser = sub.add_parser("badanie", help="badanie strategii: walk-forward, bramka, raport")
     parser.add_argument("--strategie", nargs="*", choices=["trend", "meanrev", "pullback", "orb"])
     parser.add_argument("--rynki", nargs="*", choices=["US", "GPW"])
@@ -1375,6 +1385,11 @@ def main(argv=None):
     parser = sub.add_parser("ingest-json")
     parser.add_argument("files", nargs="+")
     args = ap.parse_args(argv)
+    from . import modes
+
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
+    modes.load_env()
+    modes.install_secret_filter()
     conn = db.connect(args.db)
     {
         "init": cmd_init,

@@ -371,6 +371,25 @@ def clean_daily(df: pd.DataFrame) -> pd.DataFrame:
     return df[~bad_bar_mask(df)]
 
 
+def ensure_sp500(conn, progress=print) -> pd.DataFrame:
+    """Skład S&P 500 i notowania jego członków od RESEARCH_START; brakujące pobierane (raz, potem z pamięci)."""
+    from . import datastore, universe
+
+    members = universe.load_membership(conn, universe.SP500)
+    if members.empty:
+        members = universe.fetch_sp500()
+        universe.store(conn, universe.SP500, members)
+    have = {c["symbol"] for c in datastore.coverage(conn)}
+    tried = {r["symbol"] for r in conn.execute("SELECT DISTINCT symbol FROM fetch_log WHERE kind='daily'")}
+    todo = [s for s in universe.members_since(members, config.RESEARCH_START) if s not in have and s not in tried]
+    if todo:
+        progress(f"Pobieranie notowań {len(todo)} spółek S&P 500 (raz, potem z pamięci)…")
+        start = (pd.Timestamp(config.RESEARCH_START) - pd.DateOffset(years=4)).strftime("%Y-%m-%d")
+        for i in range(0, len(todo), 100):
+            datastore.update_daily(conn, todo[i:i + 100], start=start, stooq=None)
+    return universe.load_membership(conn, universe.SP500)
+
+
 def load_market(market: str, cache=None) -> dict:
     """Dane dzienne rynku do badania + maska „wolno kupić” (skład indeksu) + kurs + notatki o pokryciu."""
     from . import datastore, universe
@@ -381,9 +400,8 @@ def load_market(market: str, cache=None) -> dict:
     start = (pd.Timestamp(config.RESEARCH_START) - pd.DateOffset(years=2)).strftime("%Y-%m-%d")
     have = {c["symbol"] for c in datastore.coverage(conn)}
     if market == "US":
-        members = universe.load_membership(conn, universe.SP500)
-        if members.empty:
-            raise RuntimeError("brak składu S&P 500 w pamięci — uruchom: python -m market_monitor dane --sp500")
+        members = ensure_sp500(conn)
+        have = {c["symbol"] for c in datastore.coverage(conn)}
         syms = [s for s in universe.members_since(members, config.RESEARCH_START) if s in have]
         cov = universe.coverage(members, have, config.RESEARCH_START)
         notes.append(f"Uniwersum: historyczny skład S&P 500 od {config.RESEARCH_START}: {cov['have']}/{cov['wanted']} "
