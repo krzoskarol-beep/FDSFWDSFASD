@@ -42,6 +42,7 @@ Każdy test ma kryterium; niespełnione kryterium blokuje kolejne kroki.
 | **T-E6** | zanik i powrót sieci, awaria 24 V | Q1 OFF/ON w ruchu; odłączenie wyjścia PS1 | nic nie rusza samo po powrocie; grblHAL w alarmie; oś Z stoi (T-Z1) |
 | **T-E7** | odłączenie komputera | wyjęcie USB w ruchu (lampka zamiast frezarki) | ruch staje po opróżnieniu bufora; zapisać, czy wyjście wrzeciona zostaje załączone – ocena specjalisty (docs/13 rozdz. 6) |
 | **T-E8** | wejścia pomocnicze GPIO26/27 | 100 przełączeń BL NO i SA1-B, odczyt `M66 P0 L0` / `M66 P1 L0` i pola `\|In:` w raporcie `?` | 100/100 poprawnych stanów, brak drgań styków w odczycie |
+| **T-E9** | wybieg frezarki po M5 | stoper od `M5` (E3 odcina gniazdo) do zatrzymania frezu, 3 próby przy 25 000 obr/min, frez Ø6 | `parametry.WYBIEG_FREZARKI_S` ≥ 1,5 × najdłuższy wynik (dziś 10 s – założenie, NIEZWERYFIKOWANE); nadzór czeka tyle po każdej sekcji przed poleceniem „ROZŁÓŻ sondę” |
 | **T-Z1** | opadanie Z | wyważenie przeciwwagi (docs/04 D.7), zegar na wózku Z, odcięcie sieci 10× i E-stop 10× | ≤ 0,1 mm (obliczone 0,040 mm najgorzej) |
 | **T-L1** | czujnik długości – powtarzalność i kalibracja | 30 pomiarów tego samego frezu; kalibracja D 2× (docs/16 rozdz. 4); oz z czujnika vs metoda dotykowa | σ ≤ 0,005 mm; D zgodne ≤ 0,02 mm; oz zgodne ±0,05 mm |
 | **T-L2** | czujnik długości – usterki | 8 usterek z docs/16 rozdz. 5 wywołanych fizycznie | 8/8 właściwy kod przerwania, frez na z_bezp, frezarka nie ruszyła |
@@ -91,3 +92,4 @@ Każda zmiana progu po rozpoczęciu prób wymaga wpisu tutaj (data, kto, było �
 | 2026-12-06 | T-B1 próba obrotowa (nowa) | – | siła ruszenia przy frezie w narożniku pola ≥ 78 N | docs/09 rozdz. 4: rama rusza obrotem przy ok. 67 % siły z przesunięcia; próg nadzoru f_stop obniżony do 62,4 N = 0,8 × 78 N. Kryterium 106 N zostaje jako dolna granica μ |
 | 2026-12-05 | T-Z1 (nowe) | – | opadanie ≤ 0,1 mm | przegląd W6 |
 | 2026-12-05 | T-L1, T-L2, T-E4…T-E8, T-P2, T-G4, T-G5 (nowe) | – | jak w tabeli | zlecenie pkt 2, 4, 6 |
+| 2026-12-07 | T-E9 (nowe) | – | `WYBIEG_FREZARKI_S` ≥ 1,5 × zmierzony wybieg | analiza docs/19 pkt 12 (N2): ręka przy sondzie 60 mm od wybiegającego frezu |

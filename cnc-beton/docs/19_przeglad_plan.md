@@ -1,4 +1,4 @@
-# 19. Przegląd całego projektu: błędy, ulepszenia, plan działania (stan 2026-12-05; aktualizacje: pkt 7–11)
+# 19. Przegląd całego projektu: błędy, ulepszenia, plan działania (stan 2026-12-05; aktualizacje: pkt 7–12)
 
 Zakres: `cnc-beton/` i `cnc-drewno/` (PR #17). Pozostałe katalogi repozytorium (`gps-app`, `eq-app`, `scraper`)
 to osobne aplikacje i ten przegląd ich nie obejmuje. Niczego nie kupiono i nie uruchomiono sprzętu. Każda liczba
@@ -180,7 +180,7 @@ Testy na tej gałęzi przed scaleniem: beton 326 passed, drewno 78 passed, ruff 
 | P2 | `autolevel/grbl_maszyna.py MaszynaGrbl._ruchy` (port szeregowy) | flaga „Idle” zapamiętywana na stałe: raport Idle sprzed przyjęcia linii (już w buforze portu) + późniejsze `ok` kończyły czekanie, choć maszyna jeszcze jechała – kolejny ruch pomiaru długości frezu ruszyłby za wcześnie | Idle liczy się tylko z raportu po ostatnim `ok`, Run kasuje flagę; test `test_koniec_ruchu_dopiero_po_idle_nowszym_niz_ok` (padał przed poprawką) |
 | P3 | `autolevel/correct.py blokada_sondy` | po teście „sonda schowana” (`G91 G38.5 Z1`) powrót względny `G0 Z-1`. G38.5 kończy się także przed 1 mm (styk zmieni stan w trakcie), wtedy frez zjeżdżał poniżej wysokości sprzed testu | powrót bezwzględny w G90 na zapamiętaną wysokość; test `test_powrot_po_tescie_sondy_bezwzgledny` |
 | P4 | `MaszynaGrbl.wejscia`, `nadzor/wirtualny.py` | odczyt wejść przez `M66 P0 L0` oczekiwał odpowiedzi `[PIN:n:0\|1]`, którą wymyślił wirtualny sterownik. W źródłach grblHAL (core, `gcode.c`, `report.c`, sprawdzone 2026-12-07) M66 nie daje odpowiedzi tekstowej: wynik idzie do `sys.var5399` (#5399), a `report_add_realtime(Report_M66Result)` dokłada **jednorazowo** pole `\|In:n` do najbliższego raportu `?` (-1 = wejście niedostępne / czas). Na sprzęcie `pomiar-frez` zawsze by odmówił (BLOKADA – przełącznik „nie w POMIAR”) | **poprawione**: każde M66 osobno, wynik z pierwszego raportu z `\|In:` po tej linii; brak pola albo -1 → `BRAK_M66`, `error:` sterownika → `BLAD_STEROWNIKA` od razu (zamiast 120 s czekania); wirtualny sterownik i fałszywy port mówią jak grblHAL; testy w `tests/test_sprzet.py`. **NIEZWERYFIKOWANE na sprzęcie**: numery portów P0/P1 w mapie płytki (docs/13 rozdz. 5) |
-| P5 | `_ruchy` | po poprawce P2 zostaje teoretyczny wyścig: Idle po ostatnim `ok`, zanim planer ruszy. W Grbl dwell `G4` synchronizuje bufor – dopisanie `G4 P0` po ruchu usunęłoby wyścig | NIEZWERYFIKOWANE na sprzęcie (wirtualny sterownik go nie odtwarza) – do etapu 1 docs/14 |
+| P5 | `_ruchy` | po poprawce P2 zostawał wyścig: Idle po ostatnim `ok`, zanim planer ruszy | **poprawione w pkt 12 (N1)**: `G4 P0` na końcu każdej grupy linii – grblHAL odsyła jego `ok` dopiero przy pustym planerze |
 
 Pozostałe zmiany z tej gałęzi (posadzka, balast, akcesoria i skrzynka E14 z K1/K2 w 1:1, autolevel: przejazdy poza
 mapą na z_max, wymagane F i S, ważność weryfikacji 60 min, krzywizna na siatce nierównomiernej, sekcje z CAM,
@@ -195,3 +195,39 @@ zegar nadzoru) przeczytane bez uwag; czasy weryfikacji są w UTC z obu stron (br
 - **Wariant drewno – bez zmian** (zgodnie z zasadą nienadpisywania): ma te same przenikania przewodów co beton
   przed I3 (krańcówka Y L, krańcówka X, krańcówka Z, sonda, przewód frezarki, 24 V) i nie ma zawieszenia węża.
   Kontrola przewodów działa tylko z masztem (`D.maszt`), więc w drewnie niczego nie zgłasza.
+
+## 12. Aktualizacja 2026-12-07 (3): analiza całego projektu po maszcie i poprawce M66
+
+Sprawdzone: testy (beton 334, drewno 78), ruff F i dodatkowo reguły błędów (bugbear: 4 ostrzeżenia B023 – fałszywe,
+domknięcia są wołane w tej samej iteracji pętli), `make obliczenia weryfikacja bom symulacja nadzor` bez zmian
+w plikach generowanych, stare kwoty w dokumentach. Ścieżkę na sprzęt (`nadzor/__main__.py`, `nadzorca.py`,
+`sekcje.py`, `strumien.py`, `autolevel/grbl_maszyna.py`, `probe_program.py`) porównałem ze źródłami grblHAL core
+(`protocol.c`, `motion_control.c`, `gcode.c`, `report.c`, pobrane 2026-12-07).
+
+### 12.1 Znalezione i poprawione
+
+| # | gdzie | problem | poprawka |
+|---|---|---|---|
+| N1 | `Nadzorca.wykonaj` / `wyslij`, `MaszynaGrbl._ruchy` | grblHAL odsyła `ok`, gdy linia wejdzie do planera, a cykl rusza dopiero w następnym obiegu pętli głównej (`protocol.c`: `protocol_auto_cycle_start` po przetworzeniu linii). Raport Idle po ostatnim `ok` mógł więc przyjść przed ruchem i `wykonaj` uznawał sekcję za skończoną. Następny krok to pomiar wzorca i polecenie dla operatora | `G4 P0` na końcu: `mc_dwell` woła `protocol_buffer_synchronize`, więc `ok` tej linii przychodzi dopiero przy pustym planerze (`motion_control.c`). W betonie włączone (`Ustawienia.synchronizacja`, `ustawienia()`); zamyka też P5. Test z portem zachowującym się jak grblHAL (`tests/test_sprzet.py`) padał przed poprawką |
+| N2 | `sekcje.wykonaj_sekcjami`, `sonda_reczna` | po `M5` przekaźnik E3 odcina tylko zasilanie frezarki, frez wybiega. Polecenie „ROZŁÓŻ sondę” padało zaraz po odjeździe Z, a ręka operatora jest wtedy 60 mm od frezu | po każdej sekcji `G4 P<WYBIEG_FREZARKI_S>` przed pomiarem wzorca, w poleceniu „Frez musi STAĆ”. 10 s to **założenie**: czy RT0701C ma hamulec i ile trwa wybieg – NIEZWERYFIKOWANE; nowy test T-E9 (docs/06). Test kolejności w `tests/test_sprzet.py` |
+| N3 | docs/01 | koszt 1478 USD sprzed masztu | 1527 USD (bom/BOM.md) |
+
+### 12.2 Otwarte
+
+- **Drewno ma ten sam wyścig co N1** (wspólny `nadzor/nadzorca.py`, domyślne `Ustawienia.synchronizacja = False`).
+  Nie włączyłem tego w drewnie (zasada nienadpisywania wariantu); włączenie to jedna linia w
+  `cnc-drewno/nadzor/scenariusze.py` – decyzja właściciela.
+- **Wąż odciągu ciągnie maszt.** Odcinek od siodła masztu do odkurzacza wisi na ramie ~1 m nad posadzką.
+  Szarpnięcie węża albo przesunięcie odkurzacza daje siłę poziomą na wysokości słupa, której nie ma w bilansie
+  poślizgu (docs/09, docs/15) – **NIEZWERYFIKOWANE**. Zalecenie bez zmiany w modelu: wąż od masztu sprowadzić
+  na posadzkę przy stopce masztu i tam unieruchomić (obciążnik albo taśma), próbę T-B1 robić z podłączonym wężem.
+- Masa masztu (~2,2 kg) nadal poza `calc/mechanika.masy()` – po stronie bezpiecznej dla poślizgu, ale docs/01
+  podaje 17,3 kg „do przeniesienia” bez masztu.
+- Numery portów `M66 P0/P1` w mapie płytki (docs/13 rozdz. 5, T-E8) – NIEZWERYFIKOWANE.
+- Bez zmian: R1–R4 blokują sprzedaż i etap 0, R5 (brak pomiarów), R6 (pomiar pyłu bez ceny), R9 (koszt ponad cel).
+
+### 12.3 Czego ta analiza nie sprawdziła
+
+Wzorów w `calc/` nie wyprowadzałem ponownie (niezależna weryfikacja jest w docs/09). Geometrii CAD nie oglądałem
+na nowo (kolizje i przewody pilnuje CI). Cen nie sprawdzałem w sklepach (`sprawdz_ceny.py` bez błędów, ceny
+z 2026-12-05/06). Zachowania grblHAL na prawdziwej płytce nie sprawdziłem – tylko kod źródłowy.

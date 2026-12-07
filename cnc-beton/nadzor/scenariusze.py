@@ -39,6 +39,9 @@ def ustawienia(**kw):
     kw.setdefault("f_dop", W.f_dop_pracy())
     kw.setdefault("f_stop", W.f_stop_pracy())
     kw.setdefault("sonda_schowana_pn", True)
+    kw.setdefault("synchronizacja", True)
+    import parametry as P
+    kw.setdefault("wybieg_s", P.WYBIEG_FREZARKI_S)
     return Ustawienia(d_narz=D_NARZ, obroty=OBROTY, k_szczyt=1.0, k_r=1.0, u_min=2.0, **kw)
 
 
@@ -137,7 +140,7 @@ def sonda_wirtualna(m: WirtualnyGrblBeton) -> SondaBoczna:
 
 def sonda_reczna(pytaj: Callable[[str], object], dx: float, dy: float, dz: float) -> SondaBoczna:
     """Operator rozkłada i chowa sondę; `pytaj(tekst)` czeka na potwierdzenie (np. `input`)."""
-    return SondaBoczna(lambda: pytaj("ROZŁÓŻ sondę do oporu i potwierdź [Enter]: "),
+    return SondaBoczna(lambda: pytaj("Frez musi STAĆ (sprawdź wzrokiem). ROZŁÓŻ sondę do oporu i potwierdź [Enter]: "),
                        lambda: pytaj("SCHOWAJ sondę do oporu i potwierdź [Enter]: "), dx, dy, dz)
 
 

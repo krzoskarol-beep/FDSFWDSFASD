@@ -94,7 +94,10 @@ class MaszynaGrbl:
     def _ruchy(self, linie, t_max=120.0):
         """Wyślij linie i czekaj na koniec ruchu. Wirtualny sterownik zgłasza stan atrybutami; port szeregowy
         (transport bez `stan`/`plan`) jest odpytywany komendą `?`, a koniec to: `ok` dla każdej linii,
-        raport PRB dla sondowań i świeży status Idle – samo `ok` znaczy tylko przyjęcie do planera."""
+        raport PRB dla sondowań i świeży status Idle – samo `ok` znaczy tylko przyjęcie do planera.
+        Na końcu idzie `G4 P0`: grblHAL odsyła jego `ok` dopiero przy pustym planerze (mc_dwell →
+        protocol_buffer_synchronize), więc raport Idle sprzed startu cyklu nie kończy czekania (P5, docs/19)."""
+        linie = list(linie) + ["G4 P0"]
         for ln in linie:
             self.m.zapisz((ln + "\n").encode())
         wirtualny = all(hasattr(self.m, a) for a in ("stan", "plan", "rx", "aktywny"))

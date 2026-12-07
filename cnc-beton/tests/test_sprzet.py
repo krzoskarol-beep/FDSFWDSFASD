@@ -237,3 +237,106 @@ def test_koniec_ruchu_dopiero_po_idle_nowszym_niz_ok():
     port = _PortZRuchem(n_run=5)
     MaszynaGrbl(port)._ruchy(["G90", "G53 G0 X5"])
     assert port.raporty_run == 5 and not port.ruch
+
+
+class _PortGrblHAL:
+    """grblHAL po kablu jak w źródłach: `ok` ruchu przy przyjęciu do planera, cykl startuje dopiero po `zwloka`
+    raportach (Idle w tym czasie), ruch trwa `n_run` raportów; `ok` dla G4 dopiero przy pustym planerze."""
+
+    def __init__(self, n_run=5, zwloka=2):
+        self.wyj, self.n_run, self.zwloka = [], n_run, zwloka
+        self.do_startu = self.run = self.g4 = 0
+        self.skonczone = 0
+
+    def _rap(self, stan):
+        self.wyj.append(f"<{stan}|MPos:0.000,0.000,0.000|FS:0,0|Pn:P>")
+
+    def zapisz(self, dane):
+        if dane == b"?":
+            if self.do_startu:
+                self.do_startu -= 1
+                if not self.do_startu:
+                    self.run = self.n_run
+                self._rap("Idle")                      # planer pełny, cykl jeszcze nie ruszył
+            elif self.run:
+                self.run -= 1
+                if self.run:
+                    self._rap("Run")
+                else:
+                    self.skonczone += 1
+                    self.wyj += ["ok"] * self.g4
+                    self.g4 = 0
+                    self._rap("Idle")
+            else:
+                self._rap("Idle")
+            return
+        for ln in dane.decode().splitlines():
+            s = ln.replace(" ", "").upper()
+            if not s:
+                continue
+            if s.startswith("G4"):
+                if self.do_startu or self.run:
+                    self.g4 += 1
+                    continue
+            elif any(o in s for o in "XYZ"):
+                if not (self.do_startu or self.run):
+                    self.do_startu = self.zwloka
+            self.wyj.append("ok")
+
+    def czytaj_linie(self):
+        w, self.wyj = self.wyj, []
+        return w
+
+    def krok(self, dt):
+        pass
+
+
+def test_koniec_ruchu_po_synchronizacji_g4_nie_po_idle_przed_startem_cyklu():
+    """P5 i N1 (docs/19 pkt 12): raport Idle po ostatnim `ok`, ale przed startem cyklu, nie kończy ruchu."""
+    from autolevel.grbl_maszyna import MaszynaGrbl
+    from nadzor.nadzorca import Nadzorca
+    from nadzor.scenariusze import ustawienia
+    port = _PortGrblHAL()
+    MaszynaGrbl(port)._ruchy(["G90", "G53 G0 X5"])
+    assert port.skonczone == 1 and not port.run
+    port = _PortGrblHAL()
+    n = Nadzorca(port, None, ustawienia())
+    assert n.wykonaj(["G90", "G0 X5"]).koniec == "zakonczone"
+    assert port.skonczone == 1 and not port.run
+    port = _PortGrblHAL()
+    n = Nadzorca(port, None, ustawienia())
+    assert n.wyslij(["G90", "G0 X5"]) == "Idle" and port.skonczone == 1
+
+
+def test_po_sekcji_postoj_na_wybieg_przed_rozlozeniem_sondy():
+    """Po M5 frez wybiega; polecenie „ROZŁÓŻ sondę” dopiero po G4 P<wybieg> (parametry.WYBIEG_FREZARKI_S)."""
+    import parametry as P
+    from nadzor import sekcje as S
+    from nadzor.scenariusze import ustawienia
+    wyslane = []
+
+    class _N:
+        u = ustawienia()
+        w = SimpleNamespace(zdarzenia=[])
+
+        def wyslij(self, linie):
+            wyslane.append(list(linie))
+
+        def wykonaj(self, sek):
+            wyslane.append("SEKCJA")
+            return SimpleNamespace(koniec="zakonczone")
+
+    pomiary = []
+
+    def pomiar(n, wz, sonda=None):
+        pomiary.append(list(wyslane))
+        return {"a": 0.0}
+    sonda = SimpleNamespace(dx=60.0, dy=0.0, dz=-15.0)
+    prog = ["G21 G90", "M3 S25000", "G0 X10 Y10", "G1 Z-0.5 F100", "G1 X20 F600", "G0 Z5", "M5", "M30"]
+    orig_pomiar, orig_przes = S.pomiar_wzorca, S.przesuniecie_ramy
+    S.pomiar_wzorca, S.przesuniecie_ramy = pomiar, lambda a, b: (0.0, 0.0)
+    try:
+        assert S.wykonaj_sekcjami(_N(), None, prog, sonda=sonda)["koniec"] == "zakonczone"
+    finally:
+        S.pomiar_wzorca, S.przesuniecie_ramy = orig_pomiar, orig_przes
+    assert pomiary[1][-2:] == ["SEKCJA", [f"G4 P{P.WYBIEG_FREZARKI_S:g}"]]

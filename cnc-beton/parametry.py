@@ -28,6 +28,11 @@ SONDA_NADSKOK = 15.0    # ugięcie trzpienia sondy na sprężynie zanim się zab
 # a trzpień nie dojdzie do oporu – sterownik zgłosi ALARM 5 po końcu zakresu.
 SONDA_ZAKRES_SZUKANIA = min(abs(SONDA_DZ_NOM), SONDA_NADSKOK) - 1.0   # 14 mm
 SONDA_STOPKA_D = 10.0   # kopułka (nakrętka kołpakowa M6) uśrednia fakturę betonu
+# Wybieg frezarki po M5 (E3 odcina gniazdo, frez kręci się dalej siłą bezwładności). Po każdej sekcji nadzór
+# czeka tyle przed poleceniem „ROZŁÓŻ sondę” – ręka operatora jest wtedy 60 mm od frezu. Czy RT0701C ma hamulec
+# i ile trwa wybieg: NIEZWERYFIKOWANE (karta produktu tego nie podaje). 10 s to założenie do pomiaru T-E9
+# (docs/06): stoper od M5 do zatrzymania frezu, 3 próby, tu wpisać ≥ 1,5 × najdłuższy wynik.
+WYBIEG_FREZARKI_S = 10.0
 
 # Zakres ruchu narzędzia musi objąć: pole + przesunięcie sondy (żeby sonda sięgnęła
 # całego pola) + marginesy.

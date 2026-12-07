@@ -55,6 +55,6 @@ portu sterownika poza wysłaniem pliku zatwierdzonego przez operatora (test `tes
 | uruchomienie frezarki z jej własnego wyłącznika po zaniku | frezarka zasilana wyłącznie przez K1 (gniazdo za stycznikiem) | sprzęt |
 | porażenie | zamknięta skrzynka, przewód zasilający frezarki poza strefą ruchu, PRCD 30 mA (E18) przed wtyczką | sprzęt; **skrzynkę 230/120 V wykonuje i sprawdza elektryk** (docs/13) |
 
-Stan: **NIEZWERYFIKOWANE** – testy T-E1…T-E8, T-Z1, T-P1, T-P2 wymagają zbudowanej maszyny (docs/06, docs/14).
+Stan: **NIEZWERYFIKOWANE** – testy T-E1…T-E9, T-Z1, T-P1, T-P2 wymagają zbudowanej maszyny (docs/06, docs/14).
 
 Strefa: nikt w promieniu 2 m podczas pracy oprócz operatora przy E-stop; zwierzęta i dzieci poza pomieszczeniem.

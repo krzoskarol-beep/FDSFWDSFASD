@@ -199,6 +199,9 @@ def wykonaj_sekcjami(n, wzorzec, program, konturow_na_sekcje=2, tol=TOL_RAMY, se
         w = n.wykonaj(sek)
         if w.koniec != "zakonczone":
             return _wynik(n, w.koniec, len(sekcje), i - 1, przes)
+        if sonda is not None and n.u.wybieg_s > 0:
+            # E3 odciął frezarkę przy M5, ale frez wybiega; operator sięga po sondę 60 mm od niego
+            n.wyslij([f"G4 P{n.u.wybieg_s:g}"])
         po = pomiar(f"po sekcji {i}/{len(sekcje)}")
         if po is None:
             return _wynik(n, "sonda", len(sekcje), i, przes)

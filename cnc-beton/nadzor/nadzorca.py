@@ -48,6 +48,12 @@ class Ustawienia:
     # zadanie, a usterką jest jego BRAK (sonda rozłożona albo przewód zwarty do GND).
     sonda_schowana_pn: bool = False
     skok_z: float = 100.0          # mm – pełny skok Z; licznik cykli sprężyny przeciwwagi (docs/17)
+    # grblHAL wysyła `ok`, gdy linia trafi do planera, a cykl startuje dopiero w następnym obiegu pętli
+    # (protocol.c: protocol_auto_cycle_start po przetworzeniu linii). Raport Idle po ostatnim `ok` nie dowodzi
+    # więc końca ruchu. `G4 P0` na końcu: mc_dwell → protocol_buffer_synchronize, czyli `ok` tej linii przychodzi
+    # dopiero przy pustym planerze (motion_control.c). True w betonie; drewno (domyślne) – bez zmian.
+    synchronizacja: bool = False
+    wybieg_s: float = 0.0          # s – postój po sekcji przed ręcznym rozłożeniem sondy (beton: parametry.py)
 
 
 @dataclass
@@ -239,8 +245,11 @@ class Nadzorca:
         for linia in self.tr.czytaj_linie():
             self._odpowiedz(linia, strumien)
 
+    def _z_synchronizacja(self, linie):
+        return list(linie) + (["G4 P0"] if self.u.synchronizacja else [])
+
     def wykonaj(self, program, t_max=3600.0):
-        st = Strumien(program, self.tr)
+        st = Strumien(self._z_synchronizacja(program), self.tr)
         self.w.koniec = "?"
         while self.t < t_max:
             self._tik(st)
@@ -279,7 +288,7 @@ class Nadzorca:
         return "P" in self.stan.pn
 
     def wyslij(self, linie):
-        st = Strumien(linie, self.tr)
+        st = Strumien(self._z_synchronizacja(linie), self.tr)
         while not st.skonczony:
             self._tik(st)
             if st.zatrzymany:
