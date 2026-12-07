@@ -105,11 +105,16 @@ Krańcówki X, Y1, Y2, Z: NC do GND, jak w docs/04 rozdz. B (bez zmian).
 W standardowej mapie grblHAL dla SKR Pico (`boards/btt_skr_pico_10_map.h`, sprawdzone 2026-12-05) wolne
 wejścia cyfrowe nie zostają: sonda GPIO22, krańcówka Y2 GPIO16, E-stop GPIO29 (bez filtra i zabezpieczenia).
 Dla BL NO i SA1-B NO plan używa pinów termistorów TH0 (GPIO26) i THB (GPIO27) jako wejść pomocniczych
-(własna mapa płytki, kompilacja grblHAL). Odczyt idzie przez `M66 P<n> L0` (#5399). **NIEZWERYFIKOWANE**:
+(własna mapa płytki, kompilacja grblHAL). Odczyt idzie przez `M66 P<n> L0`. grblHAL nie odpowiada na M66
+tekstem: wynik trafia do #5399 i jednorazowo do pola `|In:n` najbliższego raportu stanu `?` (-1 = wejście
+niedostępne; źródło: grblHAL core, `gcode.c` i `report.c`, sprawdzone 2026-12-07). `MaszynaGrbl` bierze wynik
+tylko z tego pola; brak pola, -1 albo `error:` przerywa pomiar. **NIEZWERYFIKOWANE**:
 1. czy obwód termistora na płytce (rezystor podciągający, kondensator) daje czysty stan logiczny dla suchego
    styku;
 2. czy kompilacja z tymi wejściami działa;
-3. czy ioSender pokazuje te wejścia.
+3. czy ioSender pokazuje te wejścia;
+4. czy BL NO i SA1-B dostaną w tej kompilacji numery portów P0 i P1 (numeracja wejść pomocniczych zależy od mapy
+   płytki; inne numery = zmiana w `MaszynaGrbl.wejscia`).
 
 Jeśli test T-E8 zawiedzie, potrzebna jest płytka z większą liczbą wejść. Ta zmiana nie jest wyceniona.
 

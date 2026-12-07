@@ -35,23 +35,38 @@ def test_czujnik_szeregowy_parsuje_moc_i_pamieta_czas_probki():
 
 
 class FalszywyPortGrbl:
-    """grblHAL po kablu: odpowiada `ok` i raportem na `?`, ale nie ma atrybutów wirtualnego sterownika."""
+    """grblHAL po kablu: odpowiada `ok` i raportem na `?`, ale nie ma atrybutów wirtualnego sterownika.
+    M66 jak w grblHAL (gcode.c, report.c): bez odpowiedzi tekstowej, wynik w #5399 i raz w polu `|In:`
+    najbliższego raportu. `piny` – stan wejść pomocniczych (-1 = wejście niedostępne / brak portu)."""
 
-    def __init__(self):
+    def __init__(self, piny=None, stary_format=False, m66_nieobslugiwane=False):
         self.wyj = []
         self.mpos = [0.0, 0.0, -2.0]
+        self.piny = {0: 0, 1: 1} if piny is None else piny
+        self.stary_format = stary_format            # wymyślona odpowiedź `[PIN:n:v]` – grblHAL jej nie wysyła
+        self.m66_nieobslugiwane = m66_nieobslugiwane
+        self.var5399, self.raport_m66 = -2, False
 
     def zapisz(self, dane):
         if dane == b"?":
-            self.wyj.append(f"<Idle|MPos:{','.join(f'{v:.3f}' for v in self.mpos)}|FS:0,0>")
+            wej = ""
+            if self.raport_m66 and self.var5399 > -2:
+                wej, self.raport_m66 = f"|In:{self.var5399}", False
+            self.wyj.append(f"<Idle|MPos:{','.join(f'{v:.3f}' for v in self.mpos)}|FS:0,0{wej}>")
             return
         for ln in dane.decode().splitlines():
             s = ln.strip()
             if not s:
                 continue
             if s.startswith("M66"):
+                if self.m66_nieobslugiwane:
+                    self.wyj.append("error:20")
+                    continue
                 p = int(s.split("P")[1].split()[0])
-                self.wyj.append(f"[PIN:{p}:{'1' if p == 1 else '0'}]")
+                if self.stary_format:
+                    self.wyj.append(f"[PIN:{p}:{self.piny.get(p, 0)}]")
+                else:
+                    self.var5399, self.raport_m66 = self.piny.get(p, -1), True
             elif "G38" in s:
                 self.wyj.append(f"[PRB:{self.mpos[0]:.3f},{self.mpos[1]:.3f},{self.mpos[2]:.3f}:1]")
             self.wyj.append("ok")
@@ -73,6 +88,35 @@ def test_maszyna_grbl_na_porcie_szeregowym():
     assert m.szukaj(-60.0, 100.0) == (True, -2.0)
     w = m.wejscia()                                            # raport bez segmentu Pn nie wywraca odczytu
     assert w == Wejscia(sonda=False, czujnik_no=False, pomiar=True, wrzeciono=False)
+    w = MaszynaGrbl(FalszywyPortGrbl(piny={0: 1, 1: 0})).wejscia()
+    assert (w.czujnik_no, w.pomiar) == (True, False)
+
+
+@pytest.mark.parametrize("port,kod", [
+    (dict(stary_format=True), "BRAK_M66"),          # `[PIN:n:v]` nie jest odczytem – nie zgadujemy stanu
+    (dict(piny={0: -1, 1: 1}), "BRAK_M66"),         # #5399 = -1: wejście nieskonfigurowane w firmware
+    (dict(m66_nieobslugiwane=True), "BLAD_STEROWNIKA"),
+])
+def test_m66_bez_wyniku_przerywa_pomiar(port, kod):
+    """Brak wyniku M66 to błąd, nie „przełącznik w PRACA”: inaczej usterka firmware wyglądałaby jak BLOKADA."""
+    from autolevel.dlugosc_frezu import BladPomiaru
+    from autolevel.grbl_maszyna import MaszynaGrbl
+    m = MaszynaGrbl(FalszywyPortGrbl(**port))
+    with pytest.raises(BladPomiaru) as e:
+        m.wejscia()
+    assert e.value.kod == kod
+
+
+def test_wirtualny_m66_jak_grblhal():
+    """Wirtualny sterownik: M66 bez odpowiedzi tekstowej, `|In:` tylko w najbliższym raporcie, L wymagane."""
+    from nadzor.wirtualny import WirtualnyGrbl
+    g = WirtualnyGrbl()
+    assert "|In:" not in g.raport()                  # przed pierwszym M66 (#5399 = -2) pola nie ma
+    assert g._parsuj("M66 P0 L0") == "ok"
+    assert not any(s.startswith("[") for s in g.wyjscie)
+    assert g.raport().endswith("|In:0>")
+    assert "|In:" not in g.raport()
+    assert g._parsuj("M66 P0") == "error:28"
 
 
 def test_cli_pomiar_frez_zapisuje_sesje(tmp_path, monkeypatch):

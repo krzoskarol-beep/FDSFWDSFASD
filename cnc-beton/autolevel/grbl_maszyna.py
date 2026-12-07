@@ -5,8 +5,11 @@
 
   * `jedz`  → `G90` + `G53 G0` (współrzędne maszynowe, jeden blok),
   * `szukaj` → `G53 G38.3` (dojazd z sondowaniem, bez alarmu gdy brak przełączenia),
-  * `wejscia` → raport `?` (Pn, wrzeciono) i `M66 P0 L0` / `M66 P1 L0`
-    (styk NO czujnika i przełącznik POMIAR; odpowiedź `[PIN:n:0|1]`).
+  * `wejscia` → raport `?` (Pn, wrzeciono) oraz osobno `M66 P0 L0` i `M66 P1 L0` (styk NO czujnika
+    i przełącznik POMIAR). grblHAL nie odpowiada na M66 tekstem: wynik idzie do #5399 i jednorazowo do pola
+    `|In:n` najbliższego raportu stanu (-1 = brak wejścia / przekroczony czas). Źródło: grblHAL core,
+    `gcode.c` (M66 → `sys.var5399`, `report_add_realtime(Report_M66Result)`) i `report.c` (`|In:`).
+    Dlatego każde M66 idzie osobno, a wynik jest brany z pierwszego raportu z `|In:` po tej jednej linii.
 
 `WirtualnyCzujnik` to wirtualny grblHAL z tłoczkiem czujnika długości. Te same usterki co `SimCzujnik`,
 więc `zmierz_frez` przechodzi na adapterze, a nie tylko na symulatorze wywołań.
@@ -110,6 +113,9 @@ class MaszynaGrbl:
                     idle = s.startswith("<Idle") and oks >= len(linie)
             if any(s.startswith("ALARM:") or s.startswith("<Alarm") for s in nowe):
                 break
+            if any(s.startswith("error:") for s in nowe):
+                raise BladPomiaru("BLAD_STEROWNIKA", f"{' '.join(s for s in nowe if s.startswith('error:'))} "
+                                                     f"(linie: {', '.join(linie)})")
             if wirtualny:
                 if self.m.stan == "Alarm":
                     break
@@ -127,10 +133,33 @@ class MaszynaGrbl:
             raise BladPomiaru("ALARM", " ".join(s for s in out if s.startswith("ALARM:")))
         return out
 
+    @staticmethod
+    def _pole_in(linie):
+        for s in linie:
+            if s.startswith("<") and "|In:" in s:
+                return int(s.split("|In:")[1].split("|")[0].rstrip(">"))
+        return None
+
+    def _m66(self, nr: int) -> bool:
+        """Wejście pomocnicze `nr` przez `M66 P<nr> L0`. Wynik tylko z pola `|In:` (#5399) w raporcie po tej linii:
+        brak pola albo -1 → BladPomiaru (port nieskonfigurowany w firmware), nigdy domyślne False/True."""
+        out = self._ruchy([f"M66 P{nr} L0"])
+        wynik = self._pole_in(out)
+        if wynik is None:                  # wirtualny sterownik nie jest odpytywany `?` w trakcie _ruchy
+            self.m.zapisz(b"?")
+            self.m.krok(self.dt)
+            wynik = self._pole_in(self.m.czytaj_linie())
+        if wynik is None:
+            raise BladPomiaru("BRAK_M66", f"po `M66 P{nr} L0` raport stanu nie ma pola In (#5399)")
+        if wynik < 0:
+            raise BladPomiaru("BRAK_M66", f"`M66 P{nr} L0` zwróciło -1: wejście pomocnicze {nr} niedostępne")
+        return wynik == 1
+
     def wejscia(self) -> Wejscia:
         self.m.zapisz(b"?")
         self.m.krok(self.dt)
-        linie = self.m.czytaj_linie() + self._ruchy(["M66 P0 L0", "M66 P1 L0"])
+        linie = self.m.czytaj_linie()
+        czujnik_no, pomiar = self._m66(0), self._m66(1)
         status = next((s for s in linie if s.startswith("<")), None)
         if status is None:
             raise BladPomiaru("BRAK_STATUSU", "sterownik nie przysłał raportu stanu na zapytanie `?`")
@@ -138,13 +167,7 @@ class MaszynaGrbl:
         pn = status.split("|Pn:")[1].split("|")[0].rstrip(">") if "|Pn:" in status else ""
         fs = status.split("|FS:")[1].split("|")[0].rstrip(">") if "|FS:" in status else ""
         obroty = float(fs.split(",")[1]) if "," in fs else 0.0
-        piny = {}
-        for s in linie:
-            if s.startswith("[PIN:"):
-                nr, wart = s[5:-1].split(":")
-                piny[int(nr)] = wart == "1"
-        return Wejscia(sonda="P" in pn, czujnik_no=piny.get(0, False), pomiar=piny.get(1, False),
-                       wrzeciono=obroty > 0)
+        return Wejscia(sonda="P" in pn, czujnik_no=czujnik_no, pomiar=pomiar, wrzeciono=obroty > 0)
 
     def jedz(self, x=None, y=None, z=None):
         osie = "".join(f" {a}{v:.4f}" for a, v in (("X", x), ("Y", y), ("Z", z)) if v is not None)

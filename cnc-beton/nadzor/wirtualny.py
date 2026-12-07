@@ -2,7 +2,8 @@
 
 Model uproszczony (bez przyspieszeń): bufor RX z liczeniem znaków, kolejka planera, G0/G1/G38.2/G38.3/G38.5/$J,
 M3/M5, G90/G91, G53 (jeden blok, współrzędne maszynowe), G4, G10 L2 P1 (offset G54, pole WCO w raporcie),
-M66 P n L0 (odczyt wejścia pomocniczego, odpowiedź `[PIN:n:0|1]`), nadpisanie posuwu, wstrzymanie, reset,
+M66 P n L0 (odczyt wejścia pomocniczego jak w grblHAL: wynik w #5399 i jednorazowo w polu `|In:n` następnego
+raportu stanu – źródło: grblHAL core, gcode.c i report.c), nadpisanie posuwu, wstrzymanie, reset,
 krańcówki X/Y w Pn, sonda (krążek) w Pn. Sondowanie sprawdza stan początkowy wejścia jak grblHAL: G38.2 i G38.3
 przy aktywnej sondzie oraz G38.5 przy nieaktywnej kończą się ALARM:4. G38.3 bez zmiany stanu kończy się
 `[PRB:…:0]` bez alarmu.
@@ -77,6 +78,8 @@ class WirtualnyGrbl:
         self.alarm = None
         self.czekaj = 0.0
         self.przepelnienie = False
+        self.var5399 = -2           # grblHAL: -2 = M66 jeszcze nie wykonane (pole In nie jest raportowane)
+        self.raport_m66 = False     # flaga Report_M66Result: pole In tylko w najbliższym raporcie
 
     def rzeczywista(self):
         return [m + p for m, p in zip(self.mpos, self.przes)]
@@ -158,8 +161,12 @@ class WirtualnyGrbl:
         bf = (self.bloki_max - len(self.plan), self.rx_max - len(self.rx))
         stan = self.stan + (f":{self.alarm}" if self.stan == "Alarm" and self.alarm else "")
         wco = "|WCO:{:.3f},{:.3f},{:.3f}".format(*self.wco) if self.wco_zglaszane else ""
+        wej = ""
+        if self.raport_m66 and self.var5399 > -2:   # report.c: |In:<#5399> raz, potem flaga kasowana
+            wej = f"|In:{self.var5399}"
+            self.raport_m66 = False
         return (f"<{stan}|MPos:{x:.3f},{y:.3f},{z:.3f}|Bf:{bf[0]},{bf[1]}|Ln:{self.wykonane}"
-                f"|FS:{posuw:.0f},{self.S if self.wrzeciono else 0:.0f}|Pn:{self.pn()}{wco}|Ov:{self.ov},100,100>")
+                f"|FS:{posuw:.0f},{self.S if self.wrzeciono else 0:.0f}|Pn:{self.pn()}{wco}|Ov:{self.ov},100,100{wej}>")
 
     def _alarm(self, kod):
         self.alarm = kod
@@ -206,7 +213,11 @@ class WirtualnyGrbl:
                 self.plan.append(("wrzeciono", False, nr))
             if x == 66:
                 p = int(float(slownik.get("P", "0")))
-                self.wyjscie.append(f"[PIN:{p}:{1 if self.pin(p) else 0}]")
+                if "L" not in slownik and "Q" not in slownik:
+                    return "error:28"            # grblHAL: brak słowa L/Q → Status_GcodeValueWordMissing
+                # L0 = odczyt natychmiast; odpowiedzi tekstowej nie ma, tylko #5399 i pole In w raporcie
+                self.var5399 = 1 if self.pin(p) else 0
+                self.raport_m66 = True
                 return "ok"
         if 4 in g:
             p = dict(slowa).get("P")

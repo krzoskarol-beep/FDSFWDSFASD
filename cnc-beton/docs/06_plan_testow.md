@@ -41,7 +41,7 @@ Każdy test ma kryterium; niespełnione kryterium blokuje kolejne kroki.
 | **T-E5** | blokada odciągu | (a) START przy wyłączonym odciągu; (b) wyłączenie odciągu w pracy | (a) K1 nie załącza; (b) K1 odpada, lampka gaśnie, ruch staje |
 | **T-E6** | zanik i powrót sieci, awaria 24 V | Q1 OFF/ON w ruchu; odłączenie wyjścia PS1 | nic nie rusza samo po powrocie; grblHAL w alarmie; oś Z stoi (T-Z1) |
 | **T-E7** | odłączenie komputera | wyjęcie USB w ruchu (lampka zamiast frezarki) | ruch staje po opróżnieniu bufora; zapisać, czy wyjście wrzeciona zostaje załączone – ocena specjalisty (docs/13 rozdz. 6) |
-| **T-E8** | wejścia pomocnicze GPIO26/27 | 100 przełączeń BL NO i SA1-B, odczyt `M66` | 100/100 poprawnych stanów, brak drgań styków w odczycie |
+| **T-E8** | wejścia pomocnicze GPIO26/27 | 100 przełączeń BL NO i SA1-B, odczyt `M66 P0 L0` / `M66 P1 L0` i pola `\|In:` w raporcie `?` | 100/100 poprawnych stanów, brak drgań styków w odczycie |
 | **T-Z1** | opadanie Z | wyważenie przeciwwagi (docs/04 D.7), zegar na wózku Z, odcięcie sieci 10× i E-stop 10× | ≤ 0,1 mm (obliczone 0,040 mm najgorzej) |
 | **T-L1** | czujnik długości – powtarzalność i kalibracja | 30 pomiarów tego samego frezu; kalibracja D 2× (docs/16 rozdz. 4); oz z czujnika vs metoda dotykowa | σ ≤ 0,005 mm; D zgodne ≤ 0,02 mm; oz zgodne ±0,05 mm |
 | **T-L2** | czujnik długości – usterki | 8 usterek z docs/16 rozdz. 5 wywołanych fizycznie | 8/8 właściwy kod przerwania, frez na z_bezp, frezarka nie ruszyła |
