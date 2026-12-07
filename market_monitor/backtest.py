@@ -16,6 +16,7 @@ from . import broker
 from .costs import loss_at_stop_pln
 from .data import fx_on_series
 from .earnings import decision as earnings_decision
+from .filters import SignalConfig, check as signal_check
 from .markets import MARKETS, Market, market_of
 from .rules import (
     CLOSE_BEFORE_MIN,
@@ -113,6 +114,7 @@ class _Candidate:
     sim_bars: pd.DataFrame
     prev_close: float
     start: pd.Timestamp
+    or_history: list[float] = field(default_factory=list)
 
 
 @dataclass
@@ -139,10 +141,15 @@ def run_backtest(
     max_trades_per_day: int = MAX_TRADES_PER_DAY,
     ignore_earnings: bool = False,
     fx_fallback: float = FX_FALLBACK,
+    config: SignalConfig | None = None,
+    start_day: date | None = None,
+    end_day: date | None = None,
 ) -> BacktestResult:
     """Symuluje ORB. `earnings[symbol] is None` albo brak klucza zamyka tę spółkę (brak danych)."""
     result = BacktestResult()
     warned: set[str] = set()
+    if config is not None:
+        or_minutes = config.or_minutes
 
     def warn(key: str, message: str) -> None:
         if key not in warned:
@@ -175,7 +182,9 @@ def run_backtest(
         grouped = _group_days(frame, market.tz)
         prevs = _prev_closes(grouped)
         idx_grouped, idx_prevs = index_cache.get(market.code, ({}, {}))
+        or_volumes: list[float] = []
         for local_day in sorted(grouped):
+            history = list(or_volumes)
             if prevs.get(local_day) is None:
                 continue
             start_dt, end_dt = market.session_bounds(local_day)
@@ -187,6 +196,9 @@ def run_backtest(
             plan_bars = session[session.index < decision]
             sim_bars = session[session.index >= decision]
             if plan_bars.empty:
+                continue
+            or_volumes.append(float(plan_bars["volume"].sum()))
+            if (start_day and local_day < start_day) or (end_day and local_day > end_day):
                 continue
             key = (market.code, local_day)
             slot = slots.get(key)
@@ -200,7 +212,7 @@ def run_backtest(
                 )
                 slots[key] = slot
             slot.candidates.append(
-                _Candidate(symbol, plan_bars, sim_bars, float(prevs[local_day]), start)
+                _Candidate(symbol, plan_bars, sim_bars, float(prevs[local_day]), start, history)
             )
 
     placed_days: list[date] = []
@@ -246,6 +258,19 @@ def run_backtest(
                 if blocked:
                     warn(f"earn-{cand.symbol}-{slot.local_day}", f"{cand.symbol} {slot.local_day}: {message}")
                     continue
+            if config is not None:
+                idx_today = slot.index_today
+                idx_plan = None if idx_today is None else idx_today[idx_today.index < decision]
+                passed, _why = signal_check(
+                    config,
+                    stock_bars=cand.plan_bars,
+                    stock_prev=cand.prev_close,
+                    index_bars=idx_plan,
+                    index_prev=slot.index_prev,
+                    or_volume_history=cand.or_history,
+                )
+                if not passed:
+                    continue
             fx = 1.0 if slot.market.currency != "USD" else fx_on(slot.local_day)
             plan = orb_plan(
                 cand.symbol,
@@ -277,6 +302,7 @@ def run_backtest(
             "created": _iso(decision),
             "expires": _iso(expires),
             "close_at": _iso(close_at),
+            "partial": True if config is None else config.partial,
         }
         # Strażnik: plan.risk_pln już mieści koszty. Powtórka tylko przy rozjechaniu.
         if plan.risk_pln <= 0 or loss_at_stop_pln(slot.market, plan.trigger, plan.stop, plan.qty, fx) <= 0:

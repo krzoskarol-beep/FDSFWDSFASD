@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from . import broker, costs, data, db, earnings, series
+from . import broker, costs, data, db, earnings, filters, killswitch, series
 from .backtest import clamp_intraday_days, run_backtest, window_for_days
 from .markets import market_of
 from .report import parse_week, render_journal_section, render_weekly, upsert_marked_section
@@ -38,6 +38,7 @@ from .rules import (
     MAX_TRADES_PER_DAY,
     ORDER_TTL_MIN,
     RISK_PLN,
+    ACTIVE_VARIANT,
 )
 from .scanner import DEFAULT_WATCHLIST, daily_metrics
 from .stats import format_report
@@ -231,10 +232,55 @@ def cmd_filter(conn, args):
         print(f"{market}: {INDEX_FILTER[market]} {change} → {res.message}")
 
 
-def make_plan(conn, symbol: str, or_minutes: int, risk_pln: float, ignore_earnings: bool = False):
+def _or_volume_history(conn, symbol: str, day, or_minutes: int) -> list[float]:
+    """Wolumen zakresu otwarcia z poprzednich sesji (do filtra wolumenu względnego)."""
+    market = market_of(symbol)
+    refresh(conn, [symbol], "5m", "1mo")
+    frame = db.load_bars(conn, symbol, "5m")
+    if frame.empty:
+        return []
+    zone = ZoneInfo(market.tz)
+    out = []
+    for d in sorted({ts.tz_convert(zone).date() for ts in frame.index}):
+        if d >= day:
+            continue
+        st, _ = market.session_bounds(d)
+        st = pd.Timestamp(st)
+        win = frame[(frame.index >= st) & (frame.index < st + pd.Timedelta(minutes=or_minutes))]
+        if not win.empty:
+            out.append(float(win["volume"].sum()))
+    return out
+
+
+def signal_filter(conn, symbol: str, cfg, day, start) -> tuple[bool, list[str]]:
+    """Te same filtry co w backteście, liczone na oknie zakresu otwarcia."""
+    if not (cfg.regime or cfg.rs_min is not None or cfg.relvol_min is not None):
+        return True, []
+    market = market_of(symbol)
+    st = pd.Timestamp(start)
+    or_end = st + pd.Timedelta(minutes=cfg.or_minutes)
+    stock = db.load_bars(conn, symbol, "5m", start=iso(st), end=iso(or_end))
+    idx_sym = INDEX_FILTER[market.code]
+    try:
+        refresh(conn, [idx_sym], "5m", "1d")
+        idx = db.load_bars(conn, idx_sym, "5m", start=iso(st), end=iso(or_end))
+        idx_prev = prev_close(conn, idx_sym, day)
+    except Exception:
+        idx, idx_prev = None, None
+    history = _or_volume_history(conn, symbol, day, cfg.or_minutes) if cfg.relvol_min is not None else []
+    return filters.check(
+        cfg, stock_bars=stock, stock_prev=prev_close(conn, symbol, day),
+        index_bars=idx, index_prev=idx_prev, or_volume_history=history,
+    )
+
+
+def make_plan(conn, symbol: str, or_minutes: int, risk_pln: float, ignore_earnings: bool = False,
+              cfg=None):
     market = market_of(symbol)
     day = session_day(symbol)
     start, _end = market.session_bounds(day)
+    if cfg is not None:
+        or_minutes = cfg.or_minutes
     refresh(conn, [symbol], "5m", "1d")
     bars = db.load_bars(conn, symbol, "5m", start=iso(start))
     fx = entry_fx(symbol)
@@ -247,6 +293,12 @@ def make_plan(conn, symbol: str, or_minutes: int, risk_pln: float, ignore_earnin
         if blocked:
             plan.ok = False
             plan.reasons.append(message)
+    if cfg is not None:
+        passed, why = signal_filter(conn, symbol, cfg, day, start)
+        plan.reasons += why
+        if not passed:
+            plan.ok = False
+            plan.reasons.append(f"filtry wariantu „{cfg.name}” niespełnione")
     db.add_signal(conn, iso(now_utc()), symbol, f"orb{or_minutes}", plan.ok, plan.to_dict())
     return plan, fx
 
@@ -256,7 +308,8 @@ def cmd_plan(conn, args):
         print("Filtr wyników wyłączony (--bez-wynikow). Plan nie sprawdza daty wyników.")
     plans = []
     for symbol in args.symbols:
-        plan, _fx = make_plan(conn, symbol, args.or_minutes, args.risk, ignore_earnings=args.bez_wynikow)
+        plan, _fx = make_plan(conn, symbol, args.or_minutes, args.risk, ignore_earnings=args.bez_wynikow,
+                              cfg=_cfg(args))
         plans.append(plan)
     for plan in sorted(plans, key=lambda item: (item.ok, item.strength), reverse=True):
         flag = "✅" if plan.ok else "❌"
@@ -284,7 +337,7 @@ def loss_today(conn) -> float:
 
 def insert_order(
     conn, symbol, qty, stop, t1, t2, trigger=None, entry=None, expires=None, close_at=None,
-    fx=1.0, risk_pln=None, parent_id=None, note=None, created=None,
+    fx=1.0, risk_pln=None, parent_id=None, note=None, created=None, partial=True, variant=None,
 ) -> int:
     market = market_of(symbol)
     day = session_day(symbol)
@@ -292,18 +345,29 @@ def insert_order(
     close_at = close_at or iso(end - timedelta(minutes=CLOSE_BEFORE_MIN[market.code]))
     expires = expires or iso(start + timedelta(minutes=ORDER_TTL_MIN[market.code]))
     cur = conn.execute(
-        "INSERT INTO orders (created, symbol, qty, trigger, entry, stop, target1, target2, expires, close_at, fx, risk_pln, parent_id, note)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO orders (created, symbol, qty, trigger, entry, stop, target1, target2, expires, close_at,"
+        " fx, risk_pln, parent_id, note, partial, variant) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             created or iso(now_utc()), symbol, qty, trigger, entry, stop, t1, t2,
-            expires, close_at, fx, risk_pln, parent_id, note,
+            expires, close_at, fx, risk_pln, parent_id, note, int(bool(partial)), variant,
         ),
     )
     conn.commit()
     return cur.lastrowid
 
 
+def _cfg(args):
+    name = getattr(args, "wariant", None) or ACTIVE_VARIANT
+    if name == "brak":
+        return None
+    return filters.variant(name)
+
+
 def cmd_place(conn, args):
+    ks = killswitch.state(conn)
+    if ks.halted:
+        print(ks.message)
+        return
     if trades_today(conn) >= MAX_TRADES_PER_DAY:
         print("Limit transakcji na dziś wykorzystany.")
         return
@@ -325,8 +389,11 @@ def cmd_place(conn, args):
         allowed.append(symbol)
     if not allowed:
         return
+    cfg = _cfg(args)
+    if cfg is not None:
+        print(f"Wariant sygnału: {cfg.name} (ORB {cfg.or_minutes} min).")
     plans = [
-        make_plan(conn, symbol, args.or_minutes, args.risk, ignore_earnings=args.bez_wynikow)
+        make_plan(conn, symbol, args.or_minutes, args.risk, ignore_earnings=args.bez_wynikow, cfg=cfg)
         for symbol in allowed
     ]
     good = sorted([item for item in plans if item[0].ok], key=lambda item: item[0].strength, reverse=True)
@@ -343,7 +410,9 @@ def cmd_place(conn, args):
         entry=plan.trigger if immediate else None,
         fx=fx,
         risk_pln=plan.risk_pln,
-        note=args.note or f"ORB{args.or_minutes} siła {plan.strength}%",
+        note=args.note or f"ORB{cfg.or_minutes if cfg else args.or_minutes} siła {plan.strength}%",
+        partial=True if cfg is None else cfg.partial,
+        variant=None if cfg is None else cfg.name,
     )
     print(
         f"Zlecenie #{oid}: {plan.symbol} {plan.qty} akcji, "
@@ -389,6 +458,7 @@ def open_orders(conn):
 
 
 def cmd_status(conn, args):
+    print(killswitch.state(conn).message)
     rows = open_orders(conn)
     if not rows:
         print("Brak otwartych zleceń.")
@@ -584,6 +654,86 @@ def cmd_backtest(conn, args):
         print(f"  {trade.closed_at} {trade.symbol} {trade.pnl_pln:+.2f} zł {r_text} {trade.exit_reason or ''}")
 
 
+def _load_backtest_inputs(conn, symbols: list[str], days: int, ignore_earnings: bool):
+    markets = sorted({market_of(symbol).code for symbol in symbols})
+    index_symbols = [INDEX_FILTER[code] for code in markets]
+    start, end = window_for_days(days)
+    refresh(conn, symbols + index_symbols, "5m", start=start.isoformat(), end=end.isoformat())
+    frames = {symbol: db.load_bars(conn, symbol, "5m") for symbol in symbols}
+    index_frames = {code: db.load_bars(conn, INDEX_FILTER[code], "5m") for code in markets}
+    earned = {} if ignore_earnings else {s: earnings.fetch_earnings_dates(s) for s in symbols}
+    return frames, index_frames, earned
+
+
+def _session_days(frames: dict) -> list:
+    days = set()
+    for symbol, frame in frames.items():
+        if frame is None or frame.empty:
+            continue
+        zone = ZoneInfo(market_of(symbol).tz)
+        days.update(ts.tz_convert(zone).date() for ts in frame.index)
+    return sorted(d for d in days if d.weekday() < 5)
+
+
+def cmd_compare(conn, args):
+    """Porównanie wariantów filtrów: wybór na pierwszej połowie dni, sprawdzian na drugiej."""
+    from .filters import VARIANTS
+    from .stats import series_stats
+
+    days, note = clamp_intraday_days(args.days)
+    if note:
+        print(note)
+    symbols = list(dict.fromkeys(args.symbols))
+    frames, index_frames, earned = _load_backtest_inputs(conn, symbols, days, args.bez_wynikow)
+    sessions = _session_days(frames)
+    if len(sessions) < 10:
+        print("Za mało sesji do podziału na próbę i sprawdzian.")
+        return
+    mid = sessions[len(sessions) // 2 - 1]
+    fx = data.fx_series(days + 5)
+    print(f"Spółek: {len(symbols)}. Sesji: {len(sessions)}. "
+          f"Próba (wybór): {sessions[0]} – {mid}. Sprawdzian: po {mid} – {sessions[-1]}.")
+
+    def run(cfg, start_day, end_day):
+        res = run_backtest(symbols, frames, index_frames, fx_by_day=fx, earnings=earned,
+                           risk_pln=args.risk, capital_pln=db.START_CAPITAL,
+                           ignore_earnings=args.bez_wynikow, config=cfg,
+                           start_day=start_day, end_day=end_day)
+        return series_stats(res.trades, db.START_CAPITAL), res.trades
+
+    def cell(st, trades):
+        if st.n == 0:
+            return "   0      —       —      —        0"
+        pf = "∞" if st.profit_factor is None or st.profit_factor == float("inf") else f"{st.profit_factor:.2f}"
+        total = sum(t.pnl_pln for t in trades)
+        return f"{st.n:4d} {st.win_rate * 100:5.0f}% {st.expectancy_r:+6.2f}R {pf:>5} {total:+8.0f}"
+
+    header = " n  traf.   EV/R    PF    wynik zł"
+    print(f"{'wariant':32s} | PRÓBA {header} | SPRAWDZIAN {header}")
+    rows = []
+    for cfg in VARIANTS:
+        ins, ins_tr = run(cfg, None, mid)
+        oos, oos_tr = run(cfg, mid + timedelta(days=1), None)
+        rows.append((cfg, ins, oos))
+        print(f"{cfg.name:32s} | {cell(ins, ins_tr)} | {cell(oos, oos_tr)}")
+    eligible = [r for r in rows if r[1].n >= 8 and r[1].expectancy_r is not None]
+    if eligible:
+        best = max(eligible, key=lambda r: r[1].expectancy_r)
+        cfg, ins, oos = best
+        print(f"\nNajlepszy na próbie (min. 8 transakcji): {cfg.name}. "
+              f"Próba EV {ins.expectancy_r:+.2f}R, sprawdzian EV "
+              f"{'—' if oos.expectancy_r is None else f'{oos.expectancy_r:+.2f}R'} ({oos.n} transakcji).")
+        if oos.n < 15:
+            print("Uwaga: sprawdzian ma mniej niż 15 transakcji — wynik ma dużą niepewność.")
+
+
+def cmd_resume(conn, args):
+    ks = killswitch.state(conn)
+    print(f"Stan przed wznowieniem: {ks.message}")
+    db.set_setting(conn, killswitch.RESUME_KEY, iso(now_utc()))
+    print("Wyłącznik zresetowany: liczy się tylko historia od teraz.")
+
+
 def cmd_weekly(conn, args):
     try:
         start, end, label = parse_week(args.week)
@@ -628,6 +778,8 @@ def main(argv=None):
         parser.add_argument("--risk", type=float, default=RISK_PLN)
         parser.add_argument("--note")
         parser.add_argument("--bez-wynikow", action="store_true", help="nie stosuj filtra dat wyników")
+        parser.add_argument("--wariant", help=f"wariant filtrów (domyślnie {ACTIVE_VARIANT}; „brak” wyłącza)")
+    sub.add_parser("resume", help="ręczne wznowienie po zadziałaniu wyłącznika")
     parser = sub.add_parser("order")
     parser.add_argument("symbol")
     parser.add_argument("--qty", type=int, required=True)
@@ -660,6 +812,11 @@ def main(argv=None):
     parser.add_argument("--or", dest="or_minutes", type=int, default=15)
     parser.add_argument("--risk", type=float, default=RISK_PLN)
     parser.add_argument("--bez-wynikow", action="store_true")
+    parser = sub.add_parser("compare", help="porównanie wariantów filtrów: próba i sprawdzian")
+    parser.add_argument("symbols", nargs="+")
+    parser.add_argument("--days", type=int, default=59)
+    parser.add_argument("--risk", type=float, default=RISK_PLN)
+    parser.add_argument("--bez-wynikow", action="store_true")
     parser = sub.add_parser("weekly")
     parser.add_argument("--week", help="np. 2026-W50; domyślnie bieżący tydzień w Warszawie")
     parser.add_argument("--output")
@@ -682,6 +839,8 @@ def main(argv=None):
         "stats": cmd_stats,
         "journal": cmd_journal,
         "backtest": cmd_backtest,
+        "compare": cmd_compare,
+        "resume": cmd_resume,
         "weekly": cmd_weekly,
         "ingest-json": cmd_ingest,
     }[args.cmd](conn, args)

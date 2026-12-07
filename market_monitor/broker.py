@@ -110,7 +110,7 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
             if reason == "stop":
                 res.stopped_at = ts
             return res
-        if held == qty and bar["high"] >= t1:
+        if order.get("partial", True) and held == qty and bar["high"] >= t1:
             half = qty // 2 if qty > 1 else qty
             add(ts, "sell", half, max(t1, float(bar["open"])) - slip, "target1")
             held -= half

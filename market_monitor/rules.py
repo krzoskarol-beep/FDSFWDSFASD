@@ -14,3 +14,13 @@ CLOSE_BEFORE_MIN = {"US": 15, "GPW": 15}
 MAX_INTRADAY_DAYS = 59
 FX_FALLBACK = 4.12
 BLOCK_SIZE = 20
+
+# Aktywny wariant filtrów sygnału (nazwa z filters.VARIANTS). Wybrany komendą `compare`
+# 7.12.2026 (40 spółek, 41 sesji, wybór na pierwszej połowie, sprawdzian na drugiej):
+# najlepszy na próbie był „ORB30 rynek+siła” (EV −0,13 R), na sprawdzianie −0,10 R (16 transakcji).
+# Żaden wariant nie ma dodatniej wartości oczekiwanej. To test w przód, nie udowodniona przewaga.
+ACTIVE_VARIANT = "ORB30 rynek+siła"
+
+# Wyłącznik bezpieczeństwa: wstrzymuje nowe pozycje, gdy seria wychodzi poza normę.
+KILL_DRAWDOWN_PCT = 8.0      # obsunięcie od szczytu salda, w procentach
+KILL_LOSING_STREAK = 6       # tyle strat z rzędu

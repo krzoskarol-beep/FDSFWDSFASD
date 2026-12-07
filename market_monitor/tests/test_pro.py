@@ -536,7 +536,8 @@ def test_place_skips_earnings_day_and_sizes_when_calendar_empty(monkeypatch, tmp
     conn2 = db.connect(tmp_path / "free.db")
     _seed_orb(conn2)
     offline(set())
-    cli.cmd_place(conn2, argparse.Namespace(symbols=["X"], or_minutes=15, risk=100, note=None, bez_wynikow=False))
+    cli.cmd_place(conn2, argparse.Namespace(symbols=["X"], or_minutes=15, risk=100, note=None, bez_wynikow=False,
+                                            wariant="brak"))
     row = conn2.execute("SELECT risk_pln, qty FROM orders").fetchone()
     assert row is not None
     assert row["qty"] >= 1

@@ -105,11 +105,17 @@ def _migrate(conn: sqlite3.Connection) -> None:
         ("exit_fx", "REAL"),
         ("risk_pln", "REAL"),
         ("r_multiple", "REAL"),
+        ("partial", "INTEGER DEFAULT 1"),
+        ("variant", "TEXT"),
     ):
         if name not in cols:
             conn.execute(f"ALTER TABLE orders ADD COLUMN {name} {decl}")
     conn.executescript(
         """
+        CREATE TABLE IF NOT EXISTS settings (
+            key   TEXT PRIMARY KEY,
+            value TEXT
+        );
         CREATE TABLE IF NOT EXISTS journal (
             order_id       INTEGER PRIMARY KEY REFERENCES orders(id),
             rules_followed INTEGER,
@@ -207,4 +213,14 @@ def add_signal(conn, ts: str, symbol: str, kind: str, ok: bool, details: dict) -
         "INSERT INTO signals (ts, symbol, kind, ok, details) VALUES (?,?,?,?,?)",
         (ts, symbol, kind, int(ok), json.dumps(details, ensure_ascii=False, default=float)),
     )
+    conn.commit()
+
+
+def get_setting(conn, key: str, default: str | None = None) -> str | None:
+    row = conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+    return default if row is None else row[0]
+
+
+def set_setting(conn, key: str, value: str) -> None:
+    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)", (key, value))
     conn.commit()
