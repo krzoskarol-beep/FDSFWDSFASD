@@ -63,5 +63,7 @@ Rano nikt nie podejmował decyzji, więc poranne okazje NIE są liczone. Nie wpi
 - Trafność planu: —
 - Wnioski: —
 
+**Przegląd 18:47:** brak otwartych pozycji, saldo 9 893,54 zł. QQQ −1,89% → blokada nowych pozycji na kupno w USA, GPW zamknięta. Bez transakcji.
+
 ---
 Od 7.12 wieczorem dziennik prowadzony jest także w bazie SQLite (`market_monitor/store/market.db`). Komendy: `python -m market_monitor report`.
