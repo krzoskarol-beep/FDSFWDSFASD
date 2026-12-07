@@ -91,3 +91,7 @@ Od 7.12 wieczorem dziennik prowadzony jest także w bazie SQLite (`market_monito
   - Swing: „trend+wybicie55” był minimalnie lepszy (2,04 wobec 2,01), poniżej progu 1,15×.
   - ORB: „ORB30 rynek+siła” nadal najlepszy, EV +0,02 R na 29 transakcjach z ostatnich ok. 59 dni.
   - Ryzyko w obu pulach pełne, bo za mało transakcji na wnioski.
+
+### 7.12, 19:15: przegląd z 19:07
+
+Gra jednodniowa: brak otwartych zleceń, saldo 9 893,54 zł, wyłącznik w porządku (obsunięcie 1,1%). Swing: sesja GPW jest już rozliczona, nowych świec nie ma. W kolejce na otwarcie 8.12 czeka 6 sygnałów z GPW.
