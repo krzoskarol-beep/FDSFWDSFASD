@@ -67,3 +67,14 @@ Rano nikt nie podejmował decyzji, więc poranne okazje NIE są liczone. Nie wpi
 
 ---
 Od 7.12 wieczorem dziennik prowadzony jest także w bazie SQLite (`market_monitor/store/market.db`). Komendy: `python -m market_monitor report`.
+
+### 7.12, 19:05 — rozbudowa narzędzi (bez nowych transakcji)
+
+- Przeglądy przesunięte na 10:07, 13:07, 16:07, 19:07, 22:07, bo przy zakresie otwarcia 30 minut sygnał z USA jest gotowy po 16:00.
+- Testy monitora uruchamiają się automatycznie na GitHubie (`.github/workflows/market-monitor.yml`).
+- Druga strategia, swing na świecach dziennych, testowana od 2016 r. na 62 spółkach.
+  - Wariant wybrany na próbie to „trend+wybicie20”: CAGR +15,6% na próbie i +20,5% na sprawdzianie, przy obsunięciu 14,5% i 12,3%.
+  - SPY w PLN dał +13,4% i +17,1%.
+  - Te same spółki kupione po równo dały jednak +23,1% i +33,4%, przy obsunięciu 33,0% i 18,2%.
+  - Wniosek: strategia głównie ogranicza obsunięcia i nie wybiera lepiej niż trzymanie. Lista spółek jest dzisiejsza, więc wszystkie liczby są zawyżone. To nie jest gotowy system do handlu.
+- Panel wyników: `paper-trading/panel.html` (komenda `panel`).

@@ -25,6 +25,10 @@ python -m market_monitor journal 12 --rules nie --mistake "przesunąłem stop"
 python -m market_monitor journal --list
 python -m market_monitor journal --export     # dopisuje sekcję do paper-trading/dziennik.md
 python -m market_monitor backtest DOCU S --days 59 --or 15   # ORB na świecach 5m, te same zasady, bez zapisu zleceń
+python -m market_monitor compare DOCU S PKO.WA --days 59    # warianty filtrów ORB: próba i sprawdzian
+python -m market_monitor resume               # ręczne wznowienie po zadziałaniu wyłącznika bezpieczeństwa
+python -m market_monitor swing-backtest --zapisz paper-trading/swing-backtest.json   # swing na świecach dziennych od 2016
+python -m market_monitor panel                # paper-trading/panel.html: konto, wyłącznik, krzywa kapitału swing
 python -m market_monitor weekly               # raport markdown bieżącego tygodnia (czas warszawski)
 python -m market_monitor weekly --week 2026-W50 --output paper-trading/raport-2026-W50.md
 python -m market_monitor watch XYZ.WA --note "powód"   # dodanie spółki do listy obserwowanych
@@ -88,6 +92,26 @@ Na każdą sesję rynku składa jedno najlepsze zlecenie ORB, tym samym symulato
 GPW jest rozliczane rano, USA po południu. Wynik w złotych używa kursu z dnia wyjścia.
 Zlecenia backtestu nie wchodzą do księgi. Pobrane świece zostają w bazie, tak jak po `fetch`.
 Brak świec indeksu albo dat wyników pomija wejście i pisze dlaczego.
+
+## Filtry sygnału i wyłącznik bezpieczeństwa
+
+`plan` i `place` używają wariantu `rules.ACTIVE_VARIANT` (obecnie „ORB30 rynek+siła”: zakres otwarcia 30 minut,
+indeks nad VWAP — dla WIG20 bez wolumenu nad średnią ceną sesji — i spółka silniejsza od indeksu o ≥ 0,5 pkt proc.).
+`--wariant brak` wyłącza filtry. `compare` liczy stałą listę wariantów na pierwszej połowie sesji (próba) i sprawdza
+na drugiej (sprawdzian); wariant wybiera się tylko na próbie.
+
+Wyłącznik bezpieczeństwa blokuje nowe zlecenia, gdy obsunięcie kapitału sięga 8% albo jest 6 strat z rzędu.
+Wznowienie tylko ręcznie (`resume`); potem liczy się historia od chwili wznowienia.
+
+## Swing na świecach dziennych
+
+`swing-backtest` testuje drugą strategię na latach historii (dane skorygowane o dywidendy i splity, pamięć podręczna
+w `store/cache/`, poza repozytorium): szablon trendu SEPA ≥ 6/7, zamknięcie nad szczytem 20 sesji, wejście na
+następnym otwarciu, stop 2 × ATR, stop kroczący 3 × ATR, wyjście pod SMA50, 1% kapitału ryzyka, maks. 5 pozycji,
+maks. 25% kapitału w spółce, te same koszty i kurs USD/PLN co w handlu dziennym. Próba do 2022-12-30, sprawdzian po.
+
+Punkty odniesienia: SPY w PLN oraz **te same spółki kupione po równo**. Ten drugi jest uczciwszy, bo lista spółek
+to dzisiejsza lista obserwowanych (zawyżenie z doboru dzisiejszych wygranych dotyczy obu).
 
 ## Tabele bazy
 

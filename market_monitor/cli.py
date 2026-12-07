@@ -727,6 +727,113 @@ def cmd_compare(conn, args):
             print("Uwaga: sprawdzian ma mniej niż 15 transakcji — wynik ma dużą niepewność.")
 
 
+def cmd_swing_backtest(conn, args):
+    """Strategia swing na świecach dziennych: lata historii, próba do daty podziału, sprawdzian po niej."""
+    from datetime import date as _date
+
+    from . import swing
+    from .scanner import DEFAULT_WATCHLIST
+
+    if args.symbols:
+        symbols = list(dict.fromkeys(args.symbols))
+    else:
+        markets = [args.market] if args.market else ["GPW", "US"]
+        symbols = [s for m in markets for s in DEFAULT_WATCHLIST[m]]
+    bench_syms = ["SPY", "ETFBW20TR.WA"]
+    daily = swing.load_daily(list(dict.fromkeys(symbols + bench_syms + ["PLN=X"])), refresh=args.refresh)
+    fx = daily.get("PLN=X", pd.DataFrame()).get("close")
+    universe = {s: daily[s] for s in symbols if s in daily}
+    missing = [s for s in symbols if s not in daily]
+    if missing:
+        print(f"Brak danych: {', '.join(missing)}")
+    start = _date.fromisoformat(args.od)
+    split = _date.fromisoformat(args.podzial)
+    end = max(df.index[-1] for df in universe.values()).date()
+    spy = swing.benchmark_pln(daily["SPY"]["close"], fx) if "SPY" in daily else None
+    wig = daily["ETFBW20TR.WA"]["close"] if "ETFBW20TR.WA" in daily else None
+    print(f"Spółek: {len(universe)}. Okres: {start} – {end}. Próba do {split}, sprawdzian po {split}.")
+    print("Uwaga: lista spółek to dzisiejsza lista obserwowanych, więc wynik historyczny jest zawyżony "
+          "(spółki, które wypadły z rynku albo z łask, nie są w teście).\n")
+
+    configs = swing.SWING_VARIANTS if args.wariant in (None, "wszystkie") else [swing.swing_variant(args.wariant)]
+    results = []
+    ew_cache: dict = {}
+    for cfg in configs:
+        res = swing.simulate_swing(universe, cfg, fx=fx, start=start, capital=db.START_CAPITAL)
+        ins = swing.period_stats(res, start, split, spy)
+        oos = swing.period_stats(res, split + timedelta(days=1), end, spy)
+        full = swing.period_stats(res, start, end, spy)
+        results.append((cfg, res, ins, oos, full))
+        print(f"== {cfg.name}  (końcowy kapitał {res.equity.iloc[-1]:,.0f} zł, pominięte sygnały {res.skipped})")
+        print(swing.format_period("próba", ins))
+        print(swing.format_period("sprawdzian", oos))
+        for label, (a, b) in (("próba", (start, split)), ("sprawdzian", (split + timedelta(days=1), end))):
+            ew = ew_cache.setdefault(label, swing.equal_weight_pln(universe, fx, a, b))
+            if not ew.empty:
+                print(f"{'':<11} te same spółki kupione po równo ({label}): CAGR {swing.cagr(ew):+.1f}%, "
+                      f"maks. obsunięcie {swing.max_drawdown_pct(ew):.1f}%")
+        if wig is not None:
+            w = swing.period_stats(res, max(split + timedelta(days=1), wig.index[0].date()), end, wig)
+            print(f"{'':<11} WIG20TR (ETF): CAGR {w.bench_cagr_pct:+.1f}%, maks. obsunięcie {w.bench_dd_pct:.1f}% "
+                  f"(sprawdzian)")
+        print()
+
+    def mar(ps):
+        return (ps.cagr_pct or -99) / max(ps.max_dd_pct, 1.0)
+
+    best = max(results, key=lambda r: mar(r[2]))
+    cfg, res, ins, oos, full = best
+    print(f"Najlepszy na próbie (CAGR / obsunięcie): {cfg.name}. Sprawdzian: CAGR "
+          f"{'—' if oos.cagr_pct is None else f'{oos.cagr_pct:+.1f}%'}, obsunięcie {oos.max_dd_pct:.1f}%, "
+          f"SPY w PLN {'—' if oos.bench_cagr_pct is None else f'{oos.bench_cagr_pct:+.1f}%'}.")
+    if args.zapisz:
+        out = Path(args.zapisz)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "generated": iso(now_utc()),
+            "start": str(start), "split": str(split), "end": str(end),
+            "symbols": list(universe),
+            "best": cfg.name,
+            "variants": [
+                {
+                    "config": c.to_dict(),
+                    "in_sample": {k: (str(v) if isinstance(v, _date) else v) for k, v in vars(i).items()},
+                    "out_of_sample": {k: (str(v) if isinstance(v, _date) else v) for k, v in vars(o).items()},
+                    "full": {k: (str(v) if isinstance(v, _date) else v) for k, v in vars(f).items()},
+                    "final_equity": round(float(r.equity.iloc[-1]), 2),
+                }
+                for c, r, i, o, f in results
+            ],
+            "equity": {d.strftime("%Y-%m-%d"): round(float(v), 2) for d, v in res.equity.resample("W-FRI").last().dropna().items()},
+            "benchmark_spy_pln": (
+                {d.strftime("%Y-%m-%d"): round(float(v), 2)
+                 for d, v in (spy[spy.index >= pd.Timestamp(start)] / float(spy[spy.index >= pd.Timestamp(start)].iloc[0])
+                              * db.START_CAPITAL).resample("W-FRI").last().dropna().items()}
+                if spy is not None else {}
+            ),
+            "benchmark_equal_weight_pln": {
+                d.strftime("%Y-%m-%d"): round(float(v), 2)
+                for d, v in swing.equal_weight_pln(universe, fx, start, end, db.START_CAPITAL)
+                .resample("W-FRI").last().dropna().items()
+            },
+            "trades": [
+                {"symbol": t.symbol, "entry_date": str(t.entry_date), "entry": t.entry, "qty": t.qty,
+                 "exit_date": str(t.exit_date) if t.exit_date else None, "exit": t.exit, "reason": t.reason,
+                 "pnl_pln": t.pnl_pln, "r": None if t.r_multiple is None else round(t.r_multiple, 3)}
+                for t in res.trades
+            ],
+        }
+        out.write_text(json.dumps(payload, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+        print(f"Zapisano {out}")
+
+
+def cmd_panel(conn, args):
+    from . import panel
+
+    out = panel.write(conn, Path(args.output), Path(args.swing))
+    print(f"Zapisano {out}")
+
+
 def cmd_resume(conn, args):
     ks = killswitch.state(conn)
     print(f"Stan przed wznowieniem: {ks.message}")
@@ -817,6 +924,17 @@ def main(argv=None):
     parser.add_argument("--days", type=int, default=59)
     parser.add_argument("--risk", type=float, default=RISK_PLN)
     parser.add_argument("--bez-wynikow", action="store_true")
+    parser = sub.add_parser("swing-backtest", help="swing na świecach dziennych: lata historii, próba i sprawdzian")
+    parser.add_argument("symbols", nargs="*")
+    parser.add_argument("--market", choices=["GPW", "US"])
+    parser.add_argument("--od", default="2016-01-04", help="początek symulacji (dane od 2015 na rozgrzewkę)")
+    parser.add_argument("--podzial", default="2022-12-30", help="koniec próby; sprawdzian po tej dacie")
+    parser.add_argument("--wariant", help="nazwa wariantu albo „wszystkie” (domyślnie)")
+    parser.add_argument("--refresh", action="store_true", help="pobierz świeże dane zamiast pamięci podręcznej")
+    parser.add_argument("--zapisz", help="plik JSON z wynikami (np. paper-trading/swing-backtest.json)")
+    parser = sub.add_parser("panel", help="panel HTML: konto papierowe i backtest swing")
+    parser.add_argument("--output", default="paper-trading/panel.html")
+    parser.add_argument("--swing", default="paper-trading/swing-backtest.json")
     parser = sub.add_parser("weekly")
     parser.add_argument("--week", help="np. 2026-W50; domyślnie bieżący tydzień w Warszawie")
     parser.add_argument("--output")
@@ -841,6 +959,8 @@ def main(argv=None):
         "backtest": cmd_backtest,
         "compare": cmd_compare,
         "resume": cmd_resume,
+        "swing-backtest": cmd_swing_backtest,
+        "panel": cmd_panel,
         "weekly": cmd_weekly,
         "ingest-json": cmd_ingest,
     }[args.cmd](conn, args)
