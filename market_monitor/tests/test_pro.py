@@ -16,6 +16,14 @@ from market_monitor.strategy import orb_plan
 US = MARKETS["US"]
 GPW = MARKETS["GPW"]
 
+@pytest.fixture(autouse=True)
+def _strategies_approved(monkeypatch):
+    """Testy mechaniki zakładają strategię dopuszczoną przez bramkę (osobne testy sprawdzają blokadę)."""
+    from market_monitor import research
+
+    monkeypatch.setattr(research, "is_approved", lambda conn, strategy, market: True)
+
+
 
 def bars(rows, start="2026-12-07T14:30:00Z", step=5):
     idx = pd.date_range(start, periods=len(rows), freq=f"{step}min", tz="UTC")

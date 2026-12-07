@@ -7,6 +7,14 @@ import pytest
 from market_monitor import cli, db, filters, killswitch
 from market_monitor.filters import SignalConfig, check, opening_volume_ratio
 
+@pytest.fixture(autouse=True)
+def _strategies_approved(monkeypatch):
+    """Testy mechaniki zakładają strategię dopuszczoną przez bramkę (osobne testy sprawdzają blokadę)."""
+    from market_monitor import research
+
+    monkeypatch.setattr(research, "is_approved", lambda conn, strategy, market: True)
+
+
 
 def bars(rows, start="2026-12-08T14:30:00Z"):
     idx = pd.date_range(start, periods=len(rows), freq="5min", tz="UTC")

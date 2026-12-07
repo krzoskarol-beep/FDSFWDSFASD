@@ -37,3 +37,32 @@ ACTIVE_MARKETS = ("US", "GPW")
 # Wyłącznik konta ORB
 KILL_DRAWDOWN_PCT = 8.0
 KILL_LOSING_STREAK = 6
+
+# ---------------------------------------------------------------- ryzyko portfela (strategie dzienne i badanie)
+CAPITAL = 10_000.0               # kapitał papierowy na strategię i rynek, zł
+RISK_PCT = 0.0075                # ryzyko na transakcję jako ułamek kapitału (dozwolone 0,005–0,01)
+# GPW: minimalna prowizja 5 zł w każdą stronę → próg 0,8 R netto wymaga ryzyka ≥ 90 zł na transakcję
+# ((R − 10) / (R + 10) ≥ 0,8). Przy 10 000 zł to 1% — górna granica dozwolonego zakresu.
+RISK_PCT_BY_MARKET = {"US": RISK_PCT, "GPW": 0.01}
+MAX_POSITIONS = 5                # maks. liczba otwartych pozycji
+MAX_SECTOR_POSITIONS = 2         # maks. liczba pozycji w jednym sektorze
+DAILY_LOSS_LIMIT_PCT = 2.0       # dzienny limit straty (% kapitału) → brak nowych wejść do końca dnia
+WEEKLY_LOSS_LIMIT_PCT = 4.0      # tygodniowy limit straty (% kapitału) → brak nowych wejść do końca tygodnia
+MAX_DD_PCT = 15.0                # maks. obsunięcie: wyłącznik przełącza tryb na papierowy
+
+# ---------------------------------------------------------------- badanie strategii i bramka
+RESEARCH_START = "2008-01-01"    # początek danych do walk-forward (pierwsze okno sprawdzianu od 2011)
+WF_IS_MONTHS = 36                # okno optymalizacji (in-sample)
+WF_OOS_MONTHS = 12               # okno sprawdzianu (out-of-sample), przesuwane o tyle samo
+WF_IS_MONTHS_INTRADAY = 6        # ORB: świece 60m tylko za ok. 2 lata
+WF_OOS_MONTHS_INTRADAY = 3
+WF_MIN_IS_TRADES = 30            # mniej transakcji w oknie optymalizacji → parametr nie wybierany
+GATE_MIN_TRADES = 100            # bramka: min. liczba transakcji na sprawdzianie
+GATE_MIN_PF = 1.3                # bramka: min. profit factor po kosztach
+GATE_MAX_DD_PCT = MAX_DD_PCT     # bramka: maks. obsunięcie na sprawdzianie (to samo co wyłącznik)
+MC_RUNS = 2000                   # Monte Carlo: losowania kolejności transakcji
+
+# ---------------------------------------------------------------- tryby
+MODE_DEFAULT = "paper"           # paper | live; live tylko po spełnieniu warunków (patrz modes.py)
+LIVE_MIN_PAPER_DAYS = 30         # min. dni handlu papierowego przed trybem live
+LIVE_MAX_DEVIATION_R = 0.30      # maks. różnica średniego R papier vs sprawdzian (w R), żeby uznać zgodność

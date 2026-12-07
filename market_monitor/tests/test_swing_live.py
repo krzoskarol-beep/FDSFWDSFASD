@@ -10,6 +10,14 @@ from market_monitor import db, learn, swing, swing_live
 
 WAW = ZoneInfo("Europe/Warsaw")
 
+@pytest.fixture(autouse=True)
+def _strategies_approved(monkeypatch):
+    """Testy mechaniki zakładają strategię dopuszczoną przez bramkę (osobne testy sprawdzają blokadę)."""
+    from market_monitor import research
+
+    monkeypatch.setattr(research, "is_approved", lambda conn, strategy, market: True)
+
+
 
 def _walk(seed, n=420, start="2024-01-01"):
     rng = np.random.default_rng(seed)

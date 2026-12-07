@@ -38,7 +38,7 @@ def test_stooq_symbol_mapping():
 
 def test_parse_stooq_csv():
     f = ds.parse_stooq_csv(STOOQ_CSV)
-    assert list(f.columns) == ["open", "high", "low", "close", "adj_close", "volume"]
+    assert list(f.columns) == ["open", "high", "low", "close", "adj_close", "volume", "split"]
     assert len(f) == 3 and f["close"].iloc[-1] == 103 and (f["adj_close"] == f["close"]).all()
 
 
@@ -223,3 +223,16 @@ def test_intraday_store_roundtrip(conn):
     assert n == {"AAA": 3}
     assert len(ds.load_intraday(conn, "AAA", "60m")) == 3
     assert conn.execute("SELECT status FROM fetch_log WHERE symbol='BBB'").fetchone()["status"] == "błąd"
+
+
+def test_real_price_scale_undoes_split_and_dividend_adjustment(conn):
+    # split 4:1 trzeciego dnia; ceny Yahoo już podzielone przez 4 przed splitem
+    idx = pd.bdate_range("2026-01-05", periods=4)
+    f = pd.DataFrame({"open": 25.0, "high": 26.0, "low": 24.0, "close": 25.0,
+                      "adj_close": [24.5, 24.5, 25.0, 25.0], "volume": 1.0, "split": [0, 0, 4.0, 0]}, index=idx)
+    ds.update_daily(conn, ["AAA"], yahoo=lambda s, st: {"AAA": f}, stooq=None)
+    raw = ds.load(conn, ["AAA"], adjusted=False, with_scale=True)["AAA"]
+    assert list(raw["scale"]) == [4.0, 4.0, 1.0, 1.0]          # przed splitem notowano po 100 USD
+    adj = ds.load(conn, ["AAA"], adjusted=True, with_scale=True)["AAA"]
+    real_first = adj["close"].iloc[0] * adj["scale"].iloc[0]
+    assert real_first == pytest.approx(100.0)

@@ -40,7 +40,15 @@ CREATE TABLE IF NOT EXISTS daily (
     symbol TEXT NOT NULL, day TEXT NOT NULL,
     open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL, close REAL NOT NULL,
     adj_close REAL NOT NULL, volume REAL NOT NULL, source TEXT NOT NULL,
+    split REAL NOT NULL DEFAULT 0,                -- współczynnik podziału akcji w tym dniu (0 = brak)
     PRIMARY KEY (symbol, day)
+);
+CREATE TABLE IF NOT EXISTS sectors (
+    symbol TEXT PRIMARY KEY, sector TEXT, fetched TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS membership (
+    index_name TEXT NOT NULL, symbol TEXT NOT NULL, start TEXT NOT NULL, end TEXT,
+    PRIMARY KEY (index_name, symbol, start)
 );
 CREATE TABLE IF NOT EXISTS intraday (
     symbol TEXT NOT NULL, interval TEXT NOT NULL, ts TEXT NOT NULL,
@@ -72,6 +80,12 @@ def connect(path: str | Path | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(str(p))
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(daily)")}
+    if "split" not in cols:
+        # starsza pamięć bez splitów: dane trzeba pobrać od nowa (to tylko pamięć podręczna)
+        conn.execute("DELETE FROM daily")
+        conn.execute("ALTER TABLE daily ADD COLUMN split REAL NOT NULL DEFAULT 0")
+        conn.commit()
     return conn
 
 
@@ -85,9 +99,14 @@ def _normalize_daily(frame: pd.DataFrame) -> pd.DataFrame:
     f = frame.rename(columns=lambda c: str(c).lower().replace(" ", "_"))
     if "adj_close" not in f.columns:
         f["adj_close"] = f["close"]
-    f = f[["open", "high", "low", "close", "adj_close", "volume"]].dropna(subset=["open", "high", "low", "close"])
+    f = f.rename(columns={"stock_splits": "split"})
+    if "split" not in f.columns:
+        f["split"] = 0.0
+    f = f[["open", "high", "low", "close", "adj_close", "volume", "split"]].dropna(
+        subset=["open", "high", "low", "close"])
     f = f.copy()
     f["adj_close"] = f["adj_close"].fillna(f["close"])
+    f["split"] = f["split"].fillna(0.0)
     f["volume"] = f["volume"].fillna(0.0)
     idx = pd.DatetimeIndex(f.index)
     if idx.tz is not None:
@@ -103,7 +122,7 @@ def yahoo_daily(symbols: list[str], start: str) -> dict[str, pd.DataFrame]:
 
     if not symbols:
         return {}
-    raw = yf.download(symbols, start=start, interval="1d", auto_adjust=False, progress=False,
+    raw = yf.download(symbols, start=start, interval="1d", auto_adjust=False, actions=True, progress=False,
                       group_by="ticker", threads=True)
     out = {}
     for sym in symbols:
@@ -166,7 +185,7 @@ def stooq_daily(symbol: str, start: str, get: Callable[[str], str] | None = None
 # ---------------------------------------------------------------- zapis i odczyt
 
 def _stored(conn, symbol: str) -> pd.DataFrame:
-    rows = conn.execute("SELECT day, open, high, low, close, adj_close, volume, source FROM daily WHERE symbol=? "
+    rows = conn.execute("SELECT day, open, high, low, close, adj_close, volume, source, split FROM daily WHERE symbol=? "
                         "ORDER BY day", (symbol,)).fetchall()
     if not rows:
         return pd.DataFrame()
@@ -178,9 +197,10 @@ def _stored(conn, symbol: str) -> pd.DataFrame:
 def _write(conn, symbol: str, frame: pd.DataFrame, source: str, replace: bool) -> int:
     if replace:
         conn.execute("DELETE FROM daily WHERE symbol=?", (symbol,))
-    rows = [(symbol, r.Index.strftime("%Y-%m-%d"), r.open, r.high, r.low, r.close, r.adj_close, r.volume, source)
-            for r in frame.itertuples()]
-    conn.executemany("INSERT OR REPLACE INTO daily VALUES (?,?,?,?,?,?,?,?,?)", rows)
+    rows = [(symbol, r.Index.strftime("%Y-%m-%d"), r.open, r.high, r.low, r.close, r.adj_close, r.volume, source,
+             float(getattr(r, "split", 0.0) or 0.0)) for r in frame.itertuples()]
+    conn.executemany("INSERT OR REPLACE INTO daily (symbol, day, open, high, low, close, adj_close, volume, source, split)"
+                     " VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
     return len(rows)
 
 
@@ -290,19 +310,38 @@ def _handle_missing(conn, sym, start, old, stooq, rep: UpdateReport) -> None:
     _log_fetch(conn, sym, "daily", "stooq", rep.updated[sym], "ok", "zapas: Yahoo puste")
 
 
-def load(conn, symbols: list[str], adjusted: bool = True, start: str | None = None) -> dict[str, pd.DataFrame]:
-    """Ramki open/high/low/close/volume. `adjusted`: OHLC przemnożone przez adj_close/close (dywidendy)."""
+def real_price_scale(f: pd.DataFrame, adjusted: bool) -> pd.Series:
+    """Mnożnik: cena faktycznie notowana tego dnia / cena w ramce.
+
+    Yahoo podaje ceny skorygowane o splity (i w adj_close o dywidendy). Koszty liczone od akcji
+    (poślizg 0,02 USD) muszą iść od ceny, po której wtedy handlowano, nie od ceny po korekcie.
+    """
+    split = f["split"].where(f["split"] > 0, 1.0)
+    future = split[::-1].cumprod()[::-1].shift(-1).fillna(1.0)      # iloczyn splitów po danym dniu
+    k = (f["adj_close"] / f["close"]) if adjusted else 1.0
+    return future / k
+
+
+def load(conn, symbols: list[str], adjusted: bool = True, start: str | None = None,
+         with_scale: bool = False) -> dict[str, pd.DataFrame]:
+    """Ramki open/high/low/close/volume. `adjusted`: OHLC przemnożone przez adj_close/close (dywidendy).
+    `with_scale`: dodatkowa kolumna `scale` (cena notowana / cena w ramce) do kosztów od akcji."""
     out = {}
     for sym in symbols:
         f = _stored(conn, sym)
         if f.empty:
             continue
-        if start:
-            f = f[f.index >= pd.Timestamp(start)]
+        scale = real_price_scale(f, adjusted)
         if adjusted:
             k = f["adj_close"] / f["close"]
             f = f.assign(open=f["open"] * k, high=f["high"] * k, low=f["low"] * k, close=f["adj_close"])
-        out[sym] = f[["open", "high", "low", "close", "volume"]].copy()
+        cols = ["open", "high", "low", "close", "volume"]
+        if with_scale:
+            f = f.assign(scale=scale)
+            cols.append("scale")
+        if start:
+            f = f[f.index >= pd.Timestamp(start)]
+        out[sym] = f[cols].copy()
     return out
 
 
@@ -381,12 +420,18 @@ def bad_bar_mask(df: pd.DataFrame) -> pd.Series:
 
 
 def market_calendar(data: dict[str, pd.DataFrame], market: str, min_share: float = 0.5) -> pd.DatetimeIndex | None:
-    """Dni sesji rynku: daty, w które notowana jest co najmniej połowa spółek z tego rynku (min. 3 spółki)."""
+    """Dni sesji rynku: daty, w które notowana jest co najmniej połowa spółek tego rynku notowanych w tym czasie
+    (od pierwszej do ostatniej świecy danej spółki; min. 3 spółki)."""
     frames = [df for s, df in data.items() if market_of(s).code == market and s not in NO_VOLUME and len(df)]
     if len(frames) < 3:
         return None
     counts = pd.concat([pd.Series(1, index=df.index) for df in frames]).groupby(level=0).sum()
-    return pd.DatetimeIndex(counts[counts >= min_share * len(frames)].index).sort_values()
+    days = counts.index
+    active = pd.Series(0, index=days)
+    for df in frames:
+        active += ((days >= df.index[0]) & (days <= df.index[-1])).astype(int)
+    share = counts / active.clip(lower=1)
+    return pd.DatetimeIndex(days[(share >= min_share).to_numpy() & (active >= 3).to_numpy()]).sort_values()
 
 
 def _near_split(ratio: float) -> float | None:
@@ -482,3 +527,29 @@ def screen(data: dict[str, pd.DataFrame], conn=None,
                          [(now, i.symbol, i.severity, i.kind, i.day, i.message) for i in issues])
         conn.commit()
     return ok, issues
+
+
+# ---------------------------------------------------------------- sektory (limit ekspozycji)
+
+def yahoo_sector(symbol: str) -> str | None:
+    import yfinance as yf
+
+    info = yf.Ticker(symbol).info or {}
+    return info.get("sector") or None
+
+
+def sector_lookup(conn, fetch: Callable[[str], str | None] = yahoo_sector) -> Callable[[str], str | None]:
+    """Funkcja symbol → sektor z pamięci; brakujące pobierane raz. Błąd pobrania = sektor nieznany."""
+    def get(symbol: str) -> str | None:
+        row = conn.execute("SELECT sector FROM sectors WHERE symbol=?", (symbol,)).fetchone()
+        if row is not None:
+            return row["sector"]
+        try:
+            sec = fetch(symbol)
+        except Exception as exc:
+            log.warning("sektor %s: %s", symbol, exc)
+            sec = None
+        conn.execute("INSERT OR REPLACE INTO sectors VALUES (?,?,?)", (symbol, sec, _now_iso()))
+        conn.commit()
+        return sec
+    return get

@@ -7,3 +7,5 @@ logs/
 market_monitor/store/cache/
 market_monitor/store/cache.db
 market_monitor/store/cache.db-*
+.env
+market_monitor/store/tickets/

@@ -159,9 +159,16 @@ def run(conn, symbols: list[str], now: datetime | None = None,
     ks = kill_state(conn)
     eng.halted = ks.halted
 
-    # zlecenia kupna z wyłączonych rynków anulowane przed wykonaniem
-    cancelled = [p for p in eng.pending if market_of(p["symbol"]).code not in ACTIVE_MARKETS]
-    eng.pending = [p for p in eng.pending if market_of(p["symbol"]).code in ACTIVE_MARKETS]
+    # Zasada nadrzędna: nowe wejścia tylko dla strategii dopuszczonej przez bramkę badania („trend” na rynku).
+    from .research import is_approved
+
+    def gate_ok(code: str) -> bool:
+        return is_approved(conn, "trend", code)
+
+    # zlecenia kupna z wyłączonych rynków albo bez dopuszczenia anulowane przed wykonaniem
+    cancelled = [p for p in eng.pending if market_of(p["symbol"]).code not in ACTIVE_MARKETS
+                 or not gate_ok(market_of(p["symbol"]).code)]
+    eng.pending = [p for p in eng.pending if p not in cancelled]
 
     # Stop obowiązujący przed tym uruchomieniem: działa na wszystkich sesjach przetwarzanych teraz.
     for pos in eng.positions.values():
@@ -185,12 +192,14 @@ def run(conn, symbols: list[str], now: datetime | None = None,
 
     report = RunReport(variant=cfg.name)
     report.events += data_errors
-    report.events += [f"{p['symbol']}: zlecenie kupna anulowane przed otwarciem (rynek wyłączony)" for p in cancelled]
+    report.events += [f"{p['symbol']}: zlecenie kupna anulowane przed otwarciem (rynek wyłączony albo strategia "
+                      f"bez dopuszczenia bramki)" for p in cancelled]
     days = sorted({ts for r in rows.values() for ts in r})
     before = len(eng.trades)
     for ts in days:
         today = {s: r[ts] for s, r in rows.items() if ts in r}
-        report.events += eng.step(ts, today, now=now_s, may_signal=lambda s, t: latest.get(s) == t and next_session_not_started(s, t.date(), now))
+        report.events += eng.step(ts, today, now=now_s, may_signal=lambda s, t: latest.get(s) == t
+                                  and next_session_not_started(s, t.date(), now) and gate_ok(market_of(s).code))
         report.processed_days.append(str(ts.date()))
         for sym in today:
             code = market_of(sym).code

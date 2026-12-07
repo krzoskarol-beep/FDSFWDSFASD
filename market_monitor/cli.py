@@ -381,7 +381,21 @@ def _cfg(args, conn=None):
     return filters.variant(name)
 
 
+def gate_allows(conn, strategy: str, market: str) -> bool:
+    """Zasada nadrzędna: zlecenia tylko dla strategii dopuszczonych przez bramkę badania."""
+    from . import research
+
+    return research.is_approved(conn, strategy, market)
+
+
 def cmd_place(conn, args):
+    blocked = sorted({market_of(s).code for s in args.symbols if not gate_allows(conn, "orb", market_of(s).code)})
+    if blocked:
+        print(f"ORB nie jest dopuszczona przez bramkę badania na rynkach: {', '.join(blocked)} — brak zleceń "
+              f"(raport: paper-trading/badanie-strategii.md).")
+        args.symbols = [s for s in args.symbols if market_of(s).code not in blocked]
+        if not args.symbols:
+            return
     if db.get_setting(conn, "orb_enabled", "1") != "1":
         print("Gra jednodniowa wstrzymana przez uczenie: na ostatnich ~59 dniach żaden wariant nie miał dodatniej "
               "oczekiwanej wartości. Wznowi się sama, gdy wynik się poprawi (learn, w piątki).")
@@ -1063,6 +1077,10 @@ def cmd_predict(conn, args):
               f"piątka vs lista {b['top_excess_mean'] * 100:+.1f} pkt proc.")
     if not board:
         print("Na żywo: jeszcze żadna prognoza nie jest rozliczona (po 20 sesjach).")
+    if args.portfel and not gate_allows(conn, "rotacja", "US") and not gate_allows(conn, "rotacja", "GPW"):
+        print("Portfel prognoz: metoda nie przeszła bramki badania — ranking zapisany do obserwacji, "
+              "bez zleceń kupna/sprzedaży.")
+        args.portfel = False
     if args.portfel:
         from . import datastore
 
@@ -1142,6 +1160,104 @@ def cmd_data(conn, args):
         if args.pokrycie:
             for c in datastore.coverage(cache):
                 print(f"  {c['symbol']:14s} {c['first']} → {c['last']}  {c['n']:5d} sesji  ({c['source']})")
+
+
+def cmd_research(conn, args):
+    """Badanie strategii: walk-forward na prawdziwych danych, bramka, zapis w bazie i raport markdown."""
+    from . import research
+
+    results = research.run_all(args.strategie or None, args.rynki or None)
+    approved = research.save(conn, results)
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(research.report_markdown(results), encoding="utf-8")
+    print(f"Raport: {out}")
+    if approved:
+        for strat, mk in approved.items():
+            print(f"DOPUSZCZONA: {strat} na rynkach {', '.join(mk)}")
+    else:
+        print("Żadna strategia nie przeszła bramki — system nie generuje nowych zleceń.")
+
+
+def cmd_cycle(conn, args):
+    """Cykl dnia: dane, portfele strategii dopuszczonych, limity, alerty, raporty (idempotentny)."""
+    from . import daily, modes
+
+    modes.load_env()
+    modes.install_secret_filter()
+    now = now_utc()
+    rep = daily.run_cycle(conn, now, update=not args.bez_aktualizacji)
+    print(f"Cykl {rep.now} ({rep.phase}).")
+    for n in rep.notes:
+        print(" • " + n)
+    for b in rep.books:
+        print(f"[{b.strategy} {b.market}] kapitał {b.equity:,.2f} zł" + (f" — {b.halted}" if b.halted else ""))
+        for e in b.events:
+            print("   " + e)
+    for d in rep.data:
+        print(" ! błąd danych: " + d)
+    for a in rep.alerts_sent:
+        print(" > alert " + a)
+    for path in daily.write_reports(conn, now, rep):
+        print(f"Zapisano {path}")
+
+
+def cmd_book_status(conn, args):
+    from . import modes, paper, research
+
+    paper.ensure_schema(conn)
+    appr = research.approved(conn)
+    print("Dopuszczone strategie: " + (", ".join(f"{s} ({', '.join(m)})" for s, m in appr.items()) or "brak"))
+    for o in conn.execute("SELECT * FROM book_orders WHERE status IN ('oczekuje','do potwierdzenia','potwierdzone')"):
+        print(f"  zlecenie #{o['id']} {o['strategy']} {o['market']} {o['symbol']}: {o['how']} [{o['status']}]")
+    for t in conn.execute("SELECT * FROM book_trades ORDER BY id DESC LIMIT 20"):
+        res = "otwarta" if t["exit_day"] is None else f"{t['pnl_pln']:+.2f} zł ({t['r']:+.2f} R)"
+        print(f"  #{t['id']} {t['strategy']} {t['symbol']} {t['entry_day']} → {t['exit_day'] or '…'}: {res} "
+              f"[{modes.get_mode(conn, t['strategy'], t['market'])}]")
+
+
+def cmd_confirm(conn, args):
+    from . import modes
+
+    try:
+        path = modes.confirm(conn, args.id)
+    except ValueError as exc:
+        print(f"Nie potwierdzono: {exc}")
+        return
+    print(f"Zlecenie #{args.id} potwierdzone. Bilet do ręcznego wprowadzenia u brokera: {path}")
+
+
+def cmd_reject(conn, args):
+    from . import modes
+
+    modes.reject(conn, args.id)
+    print(f"Zlecenie #{args.id} odrzucone.")
+
+
+def cmd_mode(conn, args):
+    from . import modes
+
+    if args.tryb is None:
+        el = modes.live_eligibility(conn, args.strategia, args.rynek)
+        print(f"Tryb {args.strategia} {args.rynek}: {modes.get_mode(conn, args.strategia, args.rynek)}. "
+              f"Warunki live: " + "; ".join(el.reasons))
+        return
+    el = modes.set_mode(conn, args.strategia, args.rynek, args.tryb)
+    print(("Ustawiono: " if el.ok else "Odmowa trybu live: ") + "; ".join(el.reasons))
+
+
+def cmd_book_journal(conn, args):
+    from . import paper
+
+    rules = None if args.zasady is None else args.zasady == "tak"
+    try:
+        paper.journal(conn, args.id, rules, args.emocja, args.blad)
+    except ValueError as exc:
+        print(str(exc))
+        return
+    for label, st in paper.rules_stats(conn).items():
+        print(f"{label}: {st['n']} transakcji, expectancy "
+              f"{'—' if st['expectancy_r'] is None else f'{st['expectancy_r']:+.2f} R'}, wynik {st['pnl_pln']:+.2f} zł")
 
 
 def main(argv=None):
@@ -1236,6 +1352,26 @@ def main(argv=None):
     parser.add_argument("symbols", nargs="*")
     parser.add_argument("--bez-intraday", action="store_true")
     parser.add_argument("--pokrycie", action="store_true", help="wypisz zakres historii każdej spółki")
+    parser = sub.add_parser("badanie", help="badanie strategii: walk-forward, bramka, raport")
+    parser.add_argument("--strategie", nargs="*", choices=["trend", "meanrev", "pullback", "orb"])
+    parser.add_argument("--rynki", nargs="*", choices=["US", "GPW"])
+    parser.add_argument("--output", default="paper-trading/badanie-strategii.md")
+    parser = sub.add_parser("cykl", help="cykl dnia: dane, portfele dopuszczonych strategii, alerty, raporty")
+    parser.add_argument("--bez-aktualizacji", action="store_true")
+    sub.add_parser("portfel", help="stan portfeli strategii dopuszczonych i zleceń")
+    parser = sub.add_parser("potwierdz", help="ręczne potwierdzenie zlecenia w trybie live")
+    parser.add_argument("id", type=int)
+    parser = sub.add_parser("odrzuc", help="odrzucenie zlecenia live")
+    parser.add_argument("id", type=int)
+    parser = sub.add_parser("tryb", help="tryb paper/live dla strategii i rynku (live tylko po spełnieniu warunków)")
+    parser.add_argument("strategia")
+    parser.add_argument("rynek", choices=["US", "GPW"])
+    parser.add_argument("tryb", nargs="?", choices=["paper", "live"])
+    parser = sub.add_parser("dziennik", help="dziennik psychologiczny transakcji portfela")
+    parser.add_argument("id", type=int)
+    parser.add_argument("--zasady", choices=["tak", "nie"])
+    parser.add_argument("--emocja")
+    parser.add_argument("--blad")
     parser = sub.add_parser("ingest-json")
     parser.add_argument("files", nargs="+")
     args = ap.parse_args(argv)
@@ -1266,6 +1402,13 @@ def main(argv=None):
         "weekly": cmd_weekly,
         "ingest-json": cmd_ingest,
         "dane": cmd_data,
+        "badanie": cmd_research,
+        "cykl": cmd_cycle,
+        "portfel": cmd_book_status,
+        "potwierdz": cmd_confirm,
+        "odrzuc": cmd_reject,
+        "tryb": cmd_mode,
+        "dziennik": cmd_book_journal,
     }[args.cmd](conn, args)
 
 
