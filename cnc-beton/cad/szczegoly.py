@@ -1093,7 +1093,10 @@ class Detalizator:
             return [Detal(c.nazwa, w, c.grupa, "al_katownik", "S2",
                           "wspornik czujnika długości (rysunek cad/czujnik_dlugosci.py, DXF)")]
         if c.nazwa.endswith("_korpus"):
-            sw = C.pudlo(xc + MB.CZUJNIK_DL_R + 2, xc + MB.CZUJNIK_DL_R + 8, yc - 8, yc + 8, b.zmin, b.zmin + 10)
+            # z boku +Y (1 mm od półki wspornika), nie od +X: od strony pola omiata osłona przy skrawaniu
+            # w marginesie, a czujnik ma tam tylko 3 mm prześwitu (geometria.akcesoria_bilans)
+            y0 = yc + 10.0 + 1.0
+            sw = C.pudlo(xc - 8, xc + MB.CZUJNIK_DL_R, y0, y0 + 6, b.zmin, b.zmin + 10)
             return [Detal(c.nazwa, c.bryla, c.grupa, "stal_nierdz", "S2",
                           "korpus czujnika z tulejką brąz 6×10×10 (rysunek cad/czujnik_dlugosci.py)"),
                     Detal("czujnik_dlugosci_mikrolacznik", sw, c.grupa, "pcb_ziel", "S5",
@@ -1366,6 +1369,7 @@ STYKI_1DO1 = {
     ("silnik_*_pokrywy", "silnik_*_walek"): (0.0, "wałek w pokrywie"),
     ("silnik_*_pokrywy", "silnik_*_zlacze"): (0.0, "złącze przy pokrywie"),
     ("frez_*", "posadzka"): (3.01, "grawer: koniec frezu pracuje do 3 mm pod powierzchnią posadzki (Z −3 okna)"),
+    ("sonda_*", "posadzka"): (0.01, "dotyk stopki sondy przy sondowaniu (stopka na Z = 0; cad/model.py STYKI)"),
     ("czujnik_dlugosci_korpus", "czujnik_dlugosci_wspornik"): (1.01, "korpus osadzony w półce wspornika "
                                                                      "(zakładka obrysów 1 mm z modelu uproszczonego)"),
     ("czujnik_dlugosci_tloczek", "czujnik_dlugosci_kapturek"): (3.51, "kapturek osadzony na tłoczku"),

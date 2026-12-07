@@ -126,3 +126,17 @@ w symulacjach. Stan po poprawkach (testy: `tests/test_sprzet.py`):
 | S3 | Fizyczny czujnik mocy bez sterownika: `uruchom` na porcie wymuszał `--bez-czujnika`, więc reguły siły na maszynie nie działały | protokół w docs/10 rozdz. 6 (linie z mocą w W, 20 Hz), `nadzor/czujnik.py CzujnikSzeregowy`, opcja `--czujnik PORT`; sprzęt dalej poza kosztem maszyny (jak dotąd w docs/10), firmware RP2040 po stronie wykonawcy wg protokołu |
 | S4 | Dziennik pracy nie był zapisywany (`zapisz_dziennik` bez wywołania), a obiecywany w docs/17 licznik cykli sprężyny nie istniał | `uruchom` zapisuje dziennik JSONL (na porcie domyślnie `dziennik-<data>.jsonl`) i aktualizuje `serwis.json`: zadania, czas, droga Z z raportów stanu i cykle sprężyny (wymiana po 3000, docs/17) |
 | S5 | Liczby w tekstach: README „298 passed / 94 %", kontekst AI „tor X 2040", koszt R9 z poprzedniej regeneracji | 325 passed / 95 %, tor X 2080, koszt zgodny z BOM; liczbę testów w README pilnuje teraz test (zlicza zebrane testy) |
+
+## 9. Aktualizacja 2026-12-07: CI po pkt 7–8 było czerwone
+
+Commity z pkt 7–8 zepsuły 4 joby CI (pytest bez cadquery i 3 testy ruchu w Blenderze). Przyczyny i poprawki:
+
+| # | było | jest |
+|---|---|---|
+| C1 | Bez cadquery pytest zbierał 313 testów zamiast 325 (`importorskip` na poziomie modułu w `test_plaskie.py` i `test_akcesoria_cad.py`), więc test liczby testów w README padał w jobie „testy” | `pytestmark = skipif(...)`: testy CAD są zawsze zbierane, a bez cadquery tylko pomijane – 325 w obu konfiguracjach |
+| C2 | Test ruchu prowadził frez z Z −3 po całym oknie, także po pasie −X dla skanu, gdzie stoi czujnik długości; sonda jechała na Z 20 przez podkładkę i wzorzec (8 i 10 mm wysokości) | trajektoria jak prawdziwy cykl: Z dół tylko w polu ± MARGINES, siatka sondy nad polem sondowania, przejazd nad akcesoriami na `geometria.Z_PRZEJAZD_AKCESORIA` (30, to samo co `scripts/symulacja_cyklu.py`) |
+| C3 | **Prawdziwa kolizja:** osłona (R 45) przy skrawaniu na skraju marginesu (G54 X −10) wchodziła 1 mm w czujnik długości (X −62, R 8); bilans liczył tylko krawędź pola X 0, a nic nie zabrania programowi z CAM skrawać w marginesie | czujnik w G54 X −66 (frez dalej sięga osi tłoczka, X ≥ −70); prześwit osłony 3 mm; `akcesoria_bilans` liczy od X −MARGINES; nowy DXF wspornika (półka 73 mm) |
+| C4 | Model 1:1: mikrołącznik czujnika wystawał od +X (w stronę pola) poza obrys korpusu i wchodził w szczotkę osłony; brak styku sonda × posadzka przy dotyku | mikrołącznik z boku +Y korpusu, 1 mm od półki wspornika (położenie dalej przybliżone); `STYKI_1DO1` ma `sonda_* × posadzka` 0,01 mm jak `cad/model.py` |
+| C5 | Drewno: klatki dotyku sondy kładły stopkę na desce bez styku na liście | `cnc-drewno/cad/model.py STYKI`: sonda × materiał 0,01 mm (dotyk stopki) |
+
+Wyniki lokalnie (Blender 5.0.1 jako `bpy`, cadquery): beton uproszczony OK (2586 klatek, 0 par < 2 mm poza listą luzów), beton 1:1 OK (1150 klatek), drewno OK (6333 klatki), scena cyklu się buduje; pytest beton 325 passed (z cadquery i bez), drewno 78 passed; `make cad`, akcesoria i `szczegoly.py beton` bez kolizji, krańcówki 4/4. Na budowie: czujnik długości ustawić na X −66 (docs/04 pkt 12, docs/16).
