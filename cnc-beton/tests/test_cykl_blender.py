@@ -70,3 +70,16 @@ def test_rowki_i_wyniki(d):
     w = d["wyniki"]
     assert abs(w["gleb_min"] - w["gleb_cel"]) <= 0.1 and abs(w["gleb_max"] - w["gleb_cel"]) <= 0.1
     assert w["wejscia_ok"] and w["mapa_pkt"] == len(d["mapa"])
+
+
+def test_cykl_json_w_repozytorium_zgodny_z_geometria():
+    """Zapisany cad/out/blender_cykl/cykl.json ma być z scripts/cykl_do_blendera.py (nie ręczny, nie stary −62)."""
+    import json
+    p = ROOT / "cad" / "out" / "blender_cykl" / "cykl.json"
+    assert p.is_file(), "brak cykl.json – uruchom: python scripts/cykl_do_blendera.py"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    akc = d["akcesoria"]
+    assert akc["czujnik_dlugosci"]["xy"] == list(G.CZUJNIK_DL_G54)
+    assert akc["czujnik_dlugosci"]["h"] == G.CZUJNIK_DL_H
+    cz = [r for r in d["ruch"] if r[6] == "czujnik"]
+    assert cz[-1][1] == pytest.approx(G.CZUJNIK_DL_G54[0])

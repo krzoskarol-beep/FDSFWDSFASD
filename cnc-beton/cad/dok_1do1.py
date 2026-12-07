@@ -16,8 +16,19 @@ from pathlib import Path
 BETON = Path(__file__).resolve().parents[1]
 REPO = BETON.parent
 
+def _liczba_testow_pytest() -> int:
+    """Liczba zebranych testów pytest (z parametrizacją) – jak README i test_raporty."""
+    import re
+    import subprocess
+    import sys
+    w = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "tests"],
+                       cwd=BETON, capture_output=True, text=True, timeout=300)
+    m = re.search(r"(\d+) tests collected", w.stdout)
+    return int(m.group(1)) if m else 0
+
+
 def _stempel() -> str:
-    """Skąd pochodzi ten dokument: commit, data i bieżąca liczba funkcji testowych (nie wpisywane ręcznie)."""
+    """Skąd pochodzi ten dokument: commit, data i bieżąca liczba testów pytest (nie wpisywane ręcznie)."""
     import subprocess
     from datetime import date
     try:
@@ -25,10 +36,9 @@ def _stempel() -> str:
                            text=True, timeout=10).stdout.strip() or "brak gita"
     except Exception:
         h = "brak gita"
-    n = sum(1 for p in (BETON / "tests").glob("test_*.py") for w in p.read_text(encoding="utf-8").splitlines()
-            if w.startswith("def test_"))
-    return (f"> Wygenerowano {date.today().isoformat()} na bazie commita `{h}`; funkcji testowych w `tests/`: {n} "
-            "(liczba liczona przy generowaniu – docs/19 podaje stan ze swojego dnia).\n")
+    n = _liczba_testow_pytest()
+    return (f"> Wygenerowano {date.today().isoformat()} na bazie commita `{h}`; testów pytest w `tests/`: {n} "
+            "(zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).\n")
 
 
 WIDOKI = [("calosc", "całość – rama, brama, wózek X, oś Z, skrzynka elektroniki i przewody"),

@@ -65,10 +65,11 @@ class FalszywyPortGrbl:
 
 
 def test_maszyna_grbl_na_porcie_szeregowym():
+    import geometria as G
     from autolevel.dlugosc_frezu import Wejscia
     from autolevel.grbl_maszyna import MaszynaGrbl
     m = MaszynaGrbl(FalszywyPortGrbl())
-    m.jedz(x=-62.0, y=300.0)                                   # koniec dopiero po Idle, nie po samym `ok`
+    m.jedz(x=G.CZUJNIK_DL_G54[0], y=G.CZUJNIK_DL_G54[1])        # koniec dopiero po Idle, nie po samym `ok`
     assert m.szukaj(-60.0, 100.0) == (True, -2.0)
     w = m.wejscia()                                            # raport bez segmentu Pn nie wywraca odczytu
     assert w == Wejscia(sonda=False, czujnik_no=False, pomiar=True, wrzeciono=False)

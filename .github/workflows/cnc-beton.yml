@@ -78,6 +78,11 @@ jobs:
       - run: pip install -r requirements.txt cadquery
       - name: Model 1:1 (kod wyjścia 1 = kolizja albo krańcówka nie działa)
         run: python cad/szczegoly.py beton --bez-step
+      - name: docs/12 i cykl.json zapisane w repozytorium
+        run: |
+          python cad/dok_1do1.py beton
+          python scripts/cykl_do_blendera.py
+          git diff --stat --exit-code -- cad/out/model_1do1.json cad/out/blender_cykl/cykl.json docs/12_model_1do1.md
 
   blender:
     name: Test kolizji w Blenderze – cały ruch (bpy 5.0, bez renderów)

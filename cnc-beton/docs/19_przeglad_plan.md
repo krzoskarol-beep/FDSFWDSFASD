@@ -1,4 +1,4 @@
-# 19. Przegląd całego projektu: błędy, ulepszenia, plan działania (stan 2026-12-05; aktualizacje: pkt 7 i 8)
+# 19. Przegląd całego projektu: błędy, ulepszenia, plan działania (stan 2026-12-05; aktualizacje: pkt 7–10)
 
 Zakres: `cnc-beton/` i `cnc-drewno/` (PR #17). Pozostałe katalogi repozytorium (`gps-app`, `eq-app`, `scraper`)
 to osobne aplikacje i ten przegląd ich nie obejmuje. Niczego nie kupiono i nie uruchomiono sprzętu. Każda liczba
@@ -9,13 +9,13 @@ wartości mechaniczne mają status **NIEZWERYFIKOWANE** do czasu odbioru (docs/1
 
 | kontrola | polecenie | wynik |
 |---|---|---|
-| testy betonu | `python -m pytest -q` (cnc-beton) | 248 przechodzi, 0 błędów |
-| testy drewna | `python -m pytest -q` (cnc-drewno) | 78 przechodzi, 0 błędów |
-| odtwarzalność wygenerowanych dokumentów | `make obliczenia weryfikacja bom symulacja nadzor` + `git status` | brak różnic |
+| testy betonu | `python -m pytest -q` (cnc-beton) | **326** zebrane (308 przechodzi bez cadquery, 18 pominiętych; z cadquery wszystkie), próg pokrycia 90 % |
+| testy drewna | `python -m pytest -q` (cnc-drewno) | **78** przechodzi, 0 błędów |
+| odtwarzalność wygenerowanych dokumentów | `make obliczenia weryfikacja bom symulacja nadzor` + `git diff` (CI job „testy”) | brak różnic w docs/02, 09, BOM, docs/18… |
 | ceny BOM offline | `python bom/sprawdz_ceny.py` | 129 pozycji, 0 błędów, 0 ostrzeżeń, 0 dryfu. Szacowane są nadal: N11, E15–E18, S7, P2 (203,50 USD) |
-| lint (ruff: E, F, W, B) | `ruff check --select E,F,W,B` | 18 błędów rzeczywistych (F401, F841, F541), poprawione niżej. Reszta to styl (długość linii, `;`, nazwy `l`, `zip` bez `strict`) i 173 × F405 od importu `*` w `cad/model.py` – świadome, bez zmian |
-| odsyłacze w dokumentacji | nazwy plików i ścieżki w `docs/*.md` | 1 myląca ścieżka w drewnie, poprawiona |
-| kolizje modelu 1:1 i uproszczonego (Blender) | wyniki z poprzednich commitów (3ade38e, b62b017) | model uproszczony: 1787 położeń, model 1:1: 526 położeń, w obu 0 kolizji. W modelu 1:1 8 par ma prześwit 1–2 mm (UWAGA – sprawdzić przy montażu) |
+| lint (ruff F) | `ruff check --select F --ignore F403,F405` | 0 błędów (CI) |
+| artefakty modelu 1:1 i cyklu | po `szczegoly.py` + `cykl_do_blendera.py` + `dok_1do1.py` | CI wymaga zgodności `model_1do1.json`, `cykl.json`, `docs/12` z repozytorium (pkt 10) |
+| kolizje Blendera (beton) | joby „blender”, „blender_1do1” | uproszczony: **2586** klatek, 0 kolizji; 1:1: **1150** klatek, 0 kolizji, 10 par UWAGA 1–2 mm (kółka V – jak M8) |
 
 ## 2. Błędy znalezione i poprawione w tym commicie
 
@@ -40,7 +40,7 @@ wartości mechaniczne mają status **NIEZWERYFIKOWANE** do czasu odbioru (docs/1
 | R5 | wysoki | Brak pomiarów fizycznych. Najważniejsze: T-B1 (tarcie stopki z gumą po posadzce), T-F1 (siła skrawania), T-M (ugięcie i luz), T-P2 (pył respirabilny) | cały zapas obliczeń opiera się na współczynnikach z literatury: **NIEZWERYFIKOWANE** | etapy 1–4 docs/14 w podanej kolejności | docs/06, docs/14 |
 | R6 | wysoki | Pomiar pyłu respirabilnego (higienista + laboratorium) | koszt **NIE WYCENIONY**, a bez niego nie ma pracy u klienta | zapytanie ofertowe do laboratorium akredytowanego | README, docs/14 rozdz. 4 |
 | R7 | średni | Temperatura a próg poślizgu S7 (`TOL_RAMY` 0,05 mm). Rama aluminiowa rośnie względem betonu o ok. 11·10⁻⁶ 1/K. Wzorzec leży 291 mm w X od środka ramy (G54 461 mm, zero G54 w X −170 mm). Jeśli rama rośnie od środka, daje to 3,2 µm/K, czyli próg przy ≈ 16 K. Jeśli od przeciwnej szyny Y (330 + 291 = 621 mm), daje 6,8 µm/K, czyli ≈ 7 K | możliwy fałszywy alarm poślizgu przy długiej pracy w nieogrzewanej hali. Punkt stały ramy na posadzce jest nieznany: **NIEZWERYFIKOWANE** | w etapie 5 zapisywać temperaturę hali przy każdym pomiarze wzorca. Jeśli dryf rośnie z ΔT, dodać do nadzoru nowy pomiar bazowy po zmianie temperatury | docs/15 pkt 8, `nadzor/sekcje.py` |
-| R8 | średni | Czujnik długości frezu nie ma rysunku wykonawczego | kolizje akcesoriów są sprawdzone tylko na bryle zastępczej | rysunek z `geometria.py` (CZUJNIK_DL_*), DXF wspornika, test kolizji 1:1 | `cad/akcesoria.py`, docs/16 |
+| R8 | średni | Mikrołącznik czujnika w modelu 1:1 ma **przybliżone** położenie; rysunek wspornika jest | DXF `cad/dxf/czujnik_dlugosci_wspornik.dxf` i `cad/czujnik_dlugosci.py`; po zbudowaniu czujnika trasować przewód BL | `cad/szczegoly.py`, docs/16 |
 | R9 | średni | Koszt maszyny 1478,47 USD przy celu 600–750 USD | cel nieosiągalny bez zmiany wymagań (blokad i odciągu nie wolno ciąć) | ulepszenia U4–U5 i decyzja właściciela: zmienić cel albo zakres | bom/BOM.md „Dlaczego ponad cel” |
 | R10 | średni | Kurs NBP z tabeli 171/A/NBP/2026 (2026-09-03), dziś ma 3 miesiące. Ceny PL i USD są ze stanu z grudnia 2026 | koszt PL może się różnić. Bieżący kurs: **NIEZWERYFIKOWANE** (api.nbp.pl zablokowane w tym środowisku) | przed zakupem: nowy kurs w `bom/koszt_pl.py`, ceny potwierdzone w koszyku, `sprawdz_ceny.py --zapisz` | bom/koszt_pl.py |
 | R11 | średni | Zamienniki PL/UE z `ceny_pl.csv` nie są w modelu (wymiary, otwory, masa) | po zamianie części model i kolizje mogą nie odpowiadać temu, co zostanie kupione | dla każdej przyjętej zamiany: wymiar w `parametry.py` i ponowne `make szczegoly blender-1do1` | bom/KOSZT_PL.md kolumna „wpływ na model” |
@@ -86,9 +86,8 @@ Kroki 1 i 2 mogą iść równolegle. Kroku 6 nie wolno zacząć bez zatwierdzone
 
 ## 6. Czego ten przegląd nie sprawdził
 
-- Joby CadQuery i Blender nie były uruchamiane ponownie w tym przeglądzie. Zmiany w `cad/` usuwają tylko
-  nieużywane zmienne i zmieniają tekst raportu, więc wynik daje CI na tym commicie (joby „cad”, „szczegoly”,
-  „blender”, „blender_1do1”).
+- Od pkt 9–10 joby CadQuery i Blender są w **CI** (9 jobów na push do `cnc-beton/`). To nie zastępuje pomiaru na maszynie.
+- `grawerka_1do1.step.zip` nie jest porównywany w CI (job „szczegoly” używa `--bez-step` ze względu na czas); po zmianie geometrii trzeba go zregenerować lokalnie (`make szczegoly` bez `--bez-step`).
 - Linki sklepów online (`sprawdz_ceny.py --online`) i bieżący kurs NBP: **NIEZWERYFIKOWANE**.
 - Wszystkie wartości mechaniczne, cieplne i pyłowe: **NIEZWERYFIKOWANE** do czasu pomiarów z docs/14.
 
@@ -140,3 +139,15 @@ Commity z pkt 7–8 zepsuły 4 joby CI (pytest bez cadquery i 3 testy ruchu w Bl
 | C5 | Drewno: klatki dotyku sondy kładły stopkę na desce bez styku na liście | `cnc-drewno/cad/model.py STYKI`: sonda × materiał 0,01 mm (dotyk stopki) |
 
 Wyniki lokalnie (Blender 5.0.1 jako `bpy`, cadquery): beton uproszczony OK (2586 klatek, 0 par < 2 mm poza listą luzów), beton 1:1 OK (1150 klatek), drewno OK (6333 klatki), scena cyklu się buduje; pytest beton 325 passed (z cadquery i bez), drewno 78 passed; `make cad`, akcesoria i `szczegoly.py beton` bez kolizji, krańcówki 4/4. Na budowie: czujnik długości ustawić na X −66 (docs/04 pkt 12, docs/16).
+
+## 10. Aktualizacja 2026-12-07: artefakty w repozytorium = kod
+
+Po C3 geometria czujnika (X −66) była w `geometria.py` i w Blenderze z CI, ale **commitowane** `cykl.json`, `docs/12` i stary STEP 1:1 w git nadal pokazywały −62 lub liczby sprzed regeneracji.
+
+| Działanie | pliki |
+|---|---|
+| `dok_1do1.py` liczy testy przez pytest (jak README), nie `def test_` | `docs/12_model_1do1.md` |
+| Regeneracja cyklu symulacji | `cad/out/blender_cykl/cykl.json` (`akcesoria.czujnik_dlugosci.xy` = `CZUJNIK_DL_G54`) |
+| Test regresji | `tests/test_cykl_blender.py::test_cykl_json_w_repozytorium_zgodny_z_geometria` |
+| Job „szczegoly” w CI | po `--bez-step`: `dok_1do1.py`, `cykl_do_blendera.py`, `git diff --exit-code` na `model_1do1.json`, `cykl.json`, `docs/12` |
+| STEP 1:1 | poza CI (`--bez-step`); po zmianie geometrii: `python cad/szczegoly.py beton` (bez flagi) → `cad/out/grawerka_1do1.step.zip` |
