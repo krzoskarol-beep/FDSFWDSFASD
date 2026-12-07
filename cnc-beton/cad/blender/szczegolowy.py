@@ -43,7 +43,7 @@ WIDOKI = [
      "230 V – białe, 24 V – czerwone", None, -58, 30, 1.08, "przewody"),
     # beton z prowadnikami (tryb "kadr": kadr wg filtru, widać maszynę z przewodami); w drewnie pomijany
     ("prowadniki", "prowadniki kablowe 15×30 R38: łańcuch Y przy prawej szynie, łańcuch X na korytku za belką, "
-     "wsporniki i wiązki", ["prowadnik", "korytko", "wspornik_prowadnika", "katownik_korytka"], -40, 28, 1.12, "kadr"),
+     "wsporniki i wiązki", ["prowadnik", "korytko", "wspornik_prowadnika", "katownik_korytka"], 140, 30, 1.12, "kadr"),
 ]
 
 
