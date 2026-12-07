@@ -38,11 +38,19 @@ def market_of(symbol: str) -> Market:
 from .config import GPW_COMMISSION, GPW_MIN_COMMISSION, US_COMMISSION, US_SLIPPAGE  # noqa: E402
 
 
-def commission(market: Market, notional: float) -> float:
-    """Prowizja w walucie rynku za jedną stronę transakcji."""
+def commission(market: Market, notional: float, rate: float | None = None,
+               minimum: float | None = None) -> float:
+    """Prowizja w walucie rynku za jedną stronę transakcji.
+
+    `rate` i `minimum` nadpisują stawki z konfiguracji (badanie wrażliwości GPW).
+    Domyślnie zostają 0,39% i minimum 5 zł na GPW oraz 0,1% w USA.
+    """
     if market.code == "GPW":
-        return max(GPW_MIN_COMMISSION, notional * GPW_COMMISSION)
-    return notional * US_COMMISSION
+        r = GPW_COMMISSION if rate is None else rate
+        floor = GPW_MIN_COMMISSION if minimum is None else minimum
+        return max(floor, notional * r)
+    r = US_COMMISSION if rate is None else rate
+    return notional * r
 
 
 def slippage(market: Market) -> float:

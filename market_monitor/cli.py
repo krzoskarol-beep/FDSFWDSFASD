@@ -1171,6 +1171,29 @@ def cmd_data(conn, args):
                 print(f"  {c['symbol']:14s} {c['first']} → {c['last']}  {c['n']:5d} sesji  ({c['source']})")
 
 
+def cmd_research_controls(conn, args):
+    """Kontrola obsunięcia trendu USA i siatka prowizji GPW. Nie zmienia bramki i nie włącza handlu."""
+    from . import research
+
+    us, gpw = research.run_controls()
+    text = research.controls_markdown(us, gpw)
+    path = Path(args.output)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    for row in us:
+        row.market = "US-kontrola"
+    for row in gpw:
+        row.market = "GPW-koszty"
+    research.save(conn, us + gpw)
+    print(f"Raport: {path}")
+    passed = [r for r in us if r.status == "dopuszczona"]
+    if passed:
+        print("Liczbowo bramkę spełnia: " + ", ".join(r.label for r in passed)
+              + ". Handel zostaje wyłączony — wariant nie był jedyną regułą zapisaną z góry.")
+    else:
+        print("Żaden wariant nie przeszedł bramki — handel zostaje wyłączony.")
+
+
 def cmd_research(conn, args):
     """Badanie strategii: walk-forward na prawdziwych danych, bramka, zapis w bazie i raport markdown."""
     from . import research
@@ -1366,6 +1389,8 @@ def main(argv=None):
     parser.add_argument("--strategie", nargs="*", choices=["trend", "meanrev", "pullback", "orb"])
     parser.add_argument("--rynki", nargs="*", choices=["US", "GPW"])
     parser.add_argument("--output", default="paper-trading/badanie-strategii.md")
+    parser = sub.add_parser("badanie-kontrole", help="kontrola obsunięcia trendu USA i siatka prowizji GPW")
+    parser.add_argument("--output", default="paper-trading/kontrola-obsuniecia.md")
     parser = sub.add_parser("cykl", help="cykl dnia: dane, portfele dopuszczonych strategii, alerty, raporty")
     parser.add_argument("--bez-aktualizacji", action="store_true")
     sub.add_parser("portfel", help="stan portfeli strategii dopuszczonych i zleceń")
@@ -1418,6 +1443,7 @@ def main(argv=None):
         "ingest-json": cmd_ingest,
         "dane": cmd_data,
         "badanie": cmd_research,
+        "badanie-kontrole": cmd_research_controls,
         "cykl": cmd_cycle,
         "portfel": cmd_book_status,
         "potwierdz": cmd_confirm,

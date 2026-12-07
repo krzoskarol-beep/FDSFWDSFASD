@@ -58,6 +58,42 @@ class ClosedTrade:
     reason: str
 
 
+@dataclass(frozen=True)
+class PortfolioPolicy:
+    """Reguły portfela nakładane na kandydatów. Domyślne wartości = dotychczasowe badanie.
+
+    Reżim i mnożnik ATR podaje się osobno (serie znane przed otwarciem sesji). Flagi tylko włączają ich użycie.
+    Stawki GPW `gpw_rate` / `gpw_minimum` służą do siatki prowizji; None = 0,39% i minimum 5 zł.
+    """
+    name: str = "baza"
+    max_positions: int | None = None
+    risk_pct: float | None = None
+    block_below_sma: bool = False
+    atr_scale: bool = False
+    weak_max_positions: int | None = None
+    min_notional_pln: float = 0.0
+    gpw_rate: float | None = None
+    gpw_minimum: float | None = None
+
+
+def us_control_policies() -> list[PortfolioPolicy]:
+    """Warianty kontroli obsunięcia trendu SEPA w USA. Ryzyko na pozycję zostaje w pasmie 0,5–1%."""
+    return [
+        PortfolioPolicy("baza"),
+        PortfolioPolicy("reżim SMA200", block_below_sma=True),
+        PortfolioPolicy("ryzyko ATR", atr_scale=True),
+        PortfolioPolicy("ekspozycja reżimu", weak_max_positions=2),
+        PortfolioPolicy("8 pozycji, ryzyko 0,5%", max_positions=8, risk_pct=0.005),
+        PortfolioPolicy("10 pozycji, ryzyko 0,5%", max_positions=10, risk_pct=0.005),
+        PortfolioPolicy("reżim + ATR", block_below_sma=True, atr_scale=True),
+        PortfolioPolicy("reżim + 8 pozycji", block_below_sma=True, max_positions=8, risk_pct=0.005),
+        PortfolioPolicy("ATR + 8 pozycji", atr_scale=True, max_positions=8, risk_pct=0.005),
+        PortfolioPolicy("ekspozycja + ATR", weak_max_positions=2, atr_scale=True),
+        PortfolioPolicy("reżim + ATR + 8 pozycji", block_below_sma=True, atr_scale=True,
+                        max_positions=8, risk_pct=0.005),
+    ]
+
+
 @dataclass
 class PortfolioResult:
     trades: list[ClosedTrade]
@@ -66,28 +102,42 @@ class PortfolioResult:
     open_positions: int = 0
 
 
-def _size(market, entry: float, stop: float, risk_pln: float, cash: float, fx: float) -> tuple[int, str | None]:
+def _size(market, entry: float, stop: float, risk_pln: float, cash: float, fx: float,
+          rate: float | None = None, minimum: float | None = None) -> tuple[int, str | None]:
     """Największa liczba akcji z ryzykiem (strata na stopie z kosztami) ≤ risk_pln i kosztem ≤ gotówka."""
     per = (entry - stop + 2 * slippage(market)) * fx
     if per <= 0:
         return 0, "stop nad wejściem"
     qty = int(risk_pln / per)
-    while qty > 0 and loss_at_stop_pln(market, entry, stop, qty, fx) > risk_pln:
+    while qty > 0 and loss_at_stop_pln(market, entry, stop, qty, fx, rate, minimum) > risk_pln:
         qty -= max(1, qty // 50)
     fill = entry + slippage(market)
-    while qty > 0 and (fill * qty + commission(market, fill * qty)) * fx > cash:
+    while qty > 0 and (fill * qty + commission(market, fill * qty, rate, minimum)) * fx > cash:
         qty -= max(1, qty // 50)
     if qty < 1:
         return 0, "za mało kapitału na 1 akcję przy tym ryzyku"
-    if t1_net_ratio(market, entry, stop, entry + (entry - stop), qty, fx) < config.MIN_NET_R_AT_1R:
+    if t1_net_ratio(market, entry, stop, entry + (entry - stop), qty, fx, rate, minimum) < config.MIN_NET_R_AT_1R:
         return 0, f"zysk netto przy 1R < {config.MIN_NET_R_AT_1R} R (koszty)"
     return qty, None
+
+
+def _asof_value(series: pd.Series | None, day: pd.Timestamp, default):
+    if series is None or series.empty:
+        return default
+    value = series.asof(day)
+    if value is None or (isinstance(value, float) and not np.isfinite(value)) or pd.isna(value):
+        return default
+    return value
 
 
 def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar: pd.DatetimeIndex,
                        fx: pd.Series | None, start: pd.Timestamp, end: pd.Timestamp,
                        capital: float = config.CAPITAL, risk_pct: float | None = None,
-                       max_positions: int = config.MAX_POSITIONS) -> PortfolioResult:
+                       max_positions: int = config.MAX_POSITIONS, *,
+                       policy: PortfolioPolicy | None = None,
+                       regime: pd.Series | None = None,
+                       atr_mult: pd.Series | None = None,
+                       policy_for_day=None) -> PortfolioResult:
     """Portfel na kandydatach z wejściem w [start, end). Pozycje otwarte na końcu: wycena, bez zamknięcia."""
     days = calendar[(calendar >= start) & (calendar < end)]
     fxd = (fx.reindex(fx.index.union(days)).ffill().reindex(days) if fx is not None else
@@ -96,6 +146,13 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
     for c in cands:
         if start <= c.entry_day < end:
             by_entry[c.entry_day].append(c)
+    if regime is not None:
+        regime = regime.sort_index()
+    if atr_mult is not None:
+        atr_mult = atr_mult.sort_index()
+    pol = policy or PortfolioPolicy()
+    pos_cap_default = max_positions if pol.max_positions is None else pol.max_positions
+    base_risk = risk_pct if risk_pct is not None else pol.risk_pct
     cash, eq_prev = capital, capital
     pos: dict[str, dict] = {}
     trades: list[ClosedTrade] = []
@@ -109,7 +166,7 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
         m = market_of(sym)
         rate = f if m.currency == "USD" else 1.0
         px = p["real_entry"] * (c.exit / c.entry) - slippage(m)
-        proceeds = (px * p["qty"] - commission(m, max(px, 0.0) * p["qty"])) * rate
+        proceeds = (px * p["qty"] - commission(m, max(px, 0.0) * p["qty"], pol.gpw_rate, pol.gpw_minimum)) * rate
         cash += proceeds
         pnl = proceeds - p["cost"]
         trades.append(ClosedTrade(c.strategy, sym, str(c.signal_day.date()), str(c.entry_day.date()), str(d.date()),
@@ -117,28 +174,49 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
 
     for d in days:
         f = float(fxd.loc[d])
+        if policy_for_day is not None:
+            pol = policy_for_day(d) or PortfolioPolicy(name="poza oknem", max_positions=0)
+            pos_cap_default = max_positions if pol.max_positions is None else pol.max_positions
+            base_risk = risk_pct if risk_pct is not None else pol.risk_pct
         for sym in [s for s, p in pos.items() if p["c"].exit_day == d and p["c"].exit_at_open]:
             close(sym, d, f)
+        need_regime = pol.block_below_sma or pol.weak_max_positions is not None
+        above = bool(_asof_value(regime, d, False if need_regime else True))
+        if need_regime and regime is None:
+            above = False
+        cap_pos = pos_cap_default
+        if pol.weak_max_positions is not None and not above:
+            cap_pos = min(cap_pos, pol.weak_max_positions)
+        mult = float(_asof_value(atr_mult, d, 1.0)) if pol.atr_scale else 1.0
         for c in sorted(by_entry.get(d, ()), key=lambda x: -x.rank):
             if c.symbol in pos:
                 skipped["spółka już w portfelu"] += 1
                 continue
-            if len(pos) >= max_positions:
+            if pol.block_below_sma and not above:
+                skipped["reżim: indeks pod SMA200"] += 1
+                continue
+            if len(pos) >= cap_pos:
                 skipped["brak wolnego miejsca"] += 1
                 continue
             m = market_of(c.symbol)
             rate = f if m.currency == "USD" else 1.0
             real_entry, real_stop = c.entry * c.scale, c.stop * c.scale
-            rp = risk_pct if risk_pct is not None else config.RISK_PCT_BY_MARKET[m.code]
-            qty, why = _size(m, real_entry, real_stop, eq_prev * rp, cash, rate)
+            rp = base_risk if base_risk is not None else config.RISK_PCT_BY_MARKET[m.code]
+            if pol.atr_scale:
+                rp = min(0.01, max(0.005, rp * mult))
+            qty, why = _size(m, real_entry, real_stop, eq_prev * rp, cash, rate, pol.gpw_rate, pol.gpw_minimum)
             if why:
                 skipped[why] += 1
                 continue
             fill = real_entry + slippage(m)
-            cost = (fill * qty + commission(m, fill * qty)) * rate
+            if pol.min_notional_pln and fill * qty * rate < pol.min_notional_pln:
+                skipped["poniżej minimalnej wartości pozycji"] += 1
+                continue
+            cost = (fill * qty + commission(m, fill * qty, pol.gpw_rate, pol.gpw_minimum)) * rate
             cash -= cost
             pos[c.symbol] = {"c": c, "qty": qty, "real_entry": real_entry, "fill": fill, "cost": cost,
-                             "risk": loss_at_stop_pln(m, real_entry, real_stop, qty, rate), "rel": 1.0}
+                             "risk": loss_at_stop_pln(m, real_entry, real_stop, qty, rate, pol.gpw_rate,
+                                                     pol.gpw_minimum), "rel": 1.0}
         for sym in [s for s, p in pos.items() if p["c"].exit_day == d and not p["c"].exit_at_open]:
             close(sym, d, f)
         value = 0.0
@@ -254,9 +332,47 @@ def is_score(m: dict) -> float:
     return m["expectancy_r"] * math.sqrt(m["trades"])
 
 
+def window_test_metrics(res: PortfolioResult, capital: float) -> dict:
+    """Metryki samego okna sprawdzianu, liczone od kapitału startowego tego okna (bez Monte Carlo)."""
+    rs = [t.r for t in res.trades]
+    pnl = [t.pnl_pln for t in res.trades]
+    n = len(rs)
+    gains, losses = sum(p for p in pnl if p > 0), -sum(p for p in pnl if p <= 0)
+    if not n:
+        pf = None
+    elif losses > 0:
+        pf = gains / losses
+    else:
+        pf = math.inf if gains > 0 else None
+    eq = res.equity
+    if len(eq) and capital > 0:
+        ret = float((eq.iloc[-1] / capital - 1) * 100)
+    else:
+        ret = 0.0
+    return {
+        "oos_trades": n,
+        "oos_profit_factor": pf,
+        "oos_expectancy_r": float(np.mean(rs)) if n else None,
+        "oos_max_dd_pct": max_drawdown_pct(eq) if len(eq) else 0.0,
+        "oos_return_pct": ret,
+    }
+
+
+def _empty_window_test() -> dict:
+    return {"oos_trades": 0, "oos_profit_factor": None, "oos_expectancy_r": None,
+            "oos_max_dd_pct": 0.0, "oos_return_pct": 0.0}
+
+
+def _simulate(cands, closes, calendar, fx, start, end, capital, policy, regime, atr_mult):
+    return simulate_portfolio(cands, closes, calendar, fx, start, end, capital=capital,
+                              policy=policy, regime=regime, atr_mult=atr_mult)
+
+
 def walk_forward(strategy: str, market: str, cands_by_params: dict[str, list[Cand]], params_list: list[dict],
                  closes, calendar: pd.DatetimeIndex, fx, first: pd.Timestamp, is_months: int,
-                 oos_months: int, capital: float = config.CAPITAL) -> WalkForwardResult:
+                 oos_months: int, capital: float = config.CAPITAL, *,
+                 policy: PortfolioPolicy | None = None, regime: pd.Series | None = None,
+                 atr_mult: pd.Series | None = None) -> WalkForwardResult:
     last = calendar[-1]
     oos_cands: list[Cand] = []
     raw_cands: list[Cand] = []
@@ -267,23 +383,29 @@ def walk_forward(strategy: str, market: str, cands_by_params: dict[str, list[Can
             key = json.dumps(p, sort_keys=True)
             is_c = [c for c in cands_by_params[key]
                     if is_start <= c.entry_day < oos_start and c.exit_day is not None and c.exit_day < oos_start]
-            m = metrics(simulate_portfolio(is_c, closes, calendar, fx, is_start, oos_start, capital=capital), capital)
+            m = metrics(_simulate(is_c, closes, calendar, fx, is_start, oos_start, capital, policy, regime, atr_mult),
+                        capital)
             sc = is_score(m)
             if sc > best_score:
                 best, best_score, best_m = p, sc, m
         trade = best is not None and best_m["expectancy_r"] is not None and best_m["expectancy_r"] > 0
         if best is not None:
             raw_cands += [c for c in cands_by_params[json.dumps(best, sort_keys=True)] if oos_start <= c.entry_day < oos_end]
+        test = _empty_window_test()
         if trade:
             key = json.dumps(best, sort_keys=True)
-            oos_cands += [c for c in cands_by_params[key] if oos_start <= c.entry_day < oos_end]
+            chosen = [c for c in cands_by_params[key] if oos_start <= c.entry_day < oos_end]
+            oos_cands += chosen
+            test = window_test_metrics(
+                _simulate(chosen, closes, calendar, fx, oos_start, oos_end, capital, policy, regime, atr_mult),
+                capital)
         wins.append({"is": f"{is_start.date()}→{oos_start.date()}", "oos": f"{oos_start.date()}→{oos_end.date()}",
                      "params": best, "is_trades": best_m["trades"] if best_m else 0,
                      "is_expectancy_r": best_m["expectancy_r"] if best_m else None,
-                     "traded": trade})
+                     "traded": trade, "policy": None if policy is None else policy.name, **test})
     first_oos = windows(first, last, is_months, oos_months)[0][1] if wins else first
-    res = simulate_portfolio(oos_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1), capital=capital)
-    raw = simulate_portfolio(raw_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1), capital=capital)
+    res = _simulate(oos_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1), capital, policy, regime, atr_mult)
+    raw = _simulate(raw_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1), capital, policy, regime, atr_mult)
     return WalkForwardResult(strategy, market, wins, res, metrics(res, capital), raw_metrics=metrics(raw, capital))
 
 
@@ -596,15 +718,300 @@ def report_markdown(results: list[WalkForwardResult], now: datetime | None = Non
             lines.append("- Pominięte sygnały: " + ", ".join(f"{k}: {v}" for k, v in
                                                              sorted(m["skipped"].items(), key=lambda kv: -kv[1])))
         lines += [f"- {n}" for n in r.notes]
-        lines += ["", "| Optymalizacja | Sprawdzian | Parametry | Transakcje (opt.) | Expectancy (opt.) | Handel |",
-                  "|---|---|---|---:|---:|---|"]
+        lines += ["", "Metryki sprawdzianu w wierszu poniżej liczą każde okno osobno, od kapitału startowego "
+                      "(nie jest to wycinek jednej krzywej). Bramka patrzy na krzywą zszytą ze wszystkich okien.",
+                  "", "| Optymalizacja | Sprawdzian | Parametry | Transakcje (opt.) | Expectancy (opt.) | Handel | "
+                     "Test: transakcje | Test: PF | Test: EV R | Test: DD | Test: zwrot |",
+                  "|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|"]
         for w in r.windows:
-            lines.append(f"| {w['is']} | {w['oos']} | {json.dumps(w['params'], ensure_ascii=False) if w['params'] else '—'} | "
-                         f"{w['is_trades']} | {_f(w['is_expectancy_r'], '+.3f')} | {'tak' if w['traded'] else 'nie'} |")
+            lines.append(
+                f"| {w['is']} | {w['oos']} | {json.dumps(w['params'], ensure_ascii=False) if w['params'] else '—'} | "
+                f"{w['is_trades']} | {_f(w['is_expectancy_r'], '+.3f')} | {'tak' if w['traded'] else 'nie'} | "
+                f"{w.get('oos_trades', '—')} | {_f(w.get('oos_profit_factor'), '.2f')} | "
+                f"{_f(w.get('oos_expectancy_r'), '+.3f')} | {_f(w.get('oos_max_dd_pct'), '.1f')}% | "
+                f"{_f(w.get('oos_return_pct'), '+.1f')}% |")
     return "\n".join(lines) + "\n"
 
 
 SENSITIVITY_CAPITAL_GPW = 30_000.0
+
+
+def regime_allows(close: pd.Series) -> pd.Series:
+    """Czy wolno kupować: wczorajsze zamknięcie na lub nad SMA200. Dzisiejsza świeca nie wchodzi do decyzji."""
+    sma200 = close.rolling(200, min_periods=200).mean()
+    return (close.shift(1) >= sma200.shift(1)).fillna(False)
+
+
+def atr_risk_mult(df: pd.DataFrame) -> pd.Series:
+    """Mnożnik ryzyka z ATR indeksu: mediana z 252 sesji / bieżące ATR%, obcięte do 0,67–1,33, znane z wczoraj."""
+    from .indicators import atr
+
+    atr_pct = atr(df, 14) / df["close"]
+    ref = atr_pct.rolling(252, min_periods=60).median()
+    return (ref / atr_pct).shift(1).clip(lower=0.67, upper=1.33).fillna(1.0)
+
+
+def _attach_benchmarks(wf: WalkForwardResult, market: str, u: dict, cache) -> None:
+    if not wf.metrics.get("start"):
+        return
+    wf.benchmark = benchmark(market, wf.metrics["start"], wf.metrics["end"], cache)
+    wf.universe_benchmark = equal_weight_benchmark(u, wf.metrics["start"], wf.metrics["end"])
+
+
+def run_trend_controls(u: dict, spy: pd.DataFrame, cands: dict[str, list[Cand]], cache,
+                       progress=print) -> list[WalkForwardResult]:
+    """Trend SEPA w USA: każdy wariant z parametrami wybieranymi na oknie uczącym, plus wybór wariantu na tym oknie.
+
+    Bramka liczona jest tą samą funkcją co w badaniu głównym. Etykieta sprawia, że zapis nie włącza handlu.
+    """
+    regime = regime_allows(spy["close"])
+    mult = atr_risk_mult(spy)
+    policies = us_control_policies()
+    params = STRATEGIES["trend"].grid
+    first = pd.Timestamp(config.RESEARCH_START)
+    out = []
+    for pol in policies:
+        progress(f"[US] trend, wariant „{pol.name}”…")
+        wf = walk_forward("trend", "US", cands, params, u["closes"], u["calendar"], u["fx"], first,
+                          config.WF_IS_MONTHS, config.WF_OOS_MONTHS, policy=pol, regime=regime, atr_mult=mult)
+        apply_gate(wf)
+        wf.label = pol.name
+        wf.notes = list(u["notes"]) + [
+            "Kontrola obsunięcia na poziomie portfela. Parametry świecy (baza, średnia wyjścia, ATR stopu) "
+            "wybierane tylko na oknie uczącym, przy tych regułach portfela. Reżim i ATR liczone z wczorajszego SPY.",
+            "Wiersze „Test” w tabeli okien to osobna symulacja tego roku od kapitału startowego. "
+            "Bramka patrzy na zszytą krzywą wszystkich okien.",
+        ]
+        _attach_benchmarks(wf, "US", u, cache)
+        out.append(wf)
+        progress(f"  → {wf.status}: {wf.metrics['trades']} transakcji, DD {wf.metrics['max_dd_pct']:.1f}%, "
+                 f"PF {_f(wf.metrics['profit_factor'], '.2f')}")
+
+    progress("[US] trend, wybór wariantu na oknie uczącym…")
+    chosen = _walk_forward_choose_policy(
+        "trend", "US", cands, params, policies, u["closes"], u["calendar"], u["fx"], first,
+        config.WF_IS_MONTHS, config.WF_OOS_MONTHS, regime, mult)
+    apply_gate(chosen)
+    chosen.label = "wybór wariantu w oknie uczącym"
+    chosen.notes = list(u["notes"]) + [
+        "W każdym oknie uczącym wybierany jest wariant portfela i parametry świecy o najwyższym wyniku "
+        "uczenia (expectancy × pierwiastek z liczby transakcji, minimum 30 transakcji). Sprawdzian tego nie widzi.",
+        "To jedyny wiersz, w którym wariant nie był ustalony z góry. Tabela pozostałych wariantów jest diagnostyczna: "
+        "porównywanie ich po fakcie zawyża szansę, że któryś wygląda dobrze.",
+    ]
+    _attach_benchmarks(chosen, "US", u, cache)
+    out.append(chosen)
+    progress(f"  → {chosen.status}: {chosen.metrics['trades']} transakcji, DD {chosen.metrics['max_dd_pct']:.1f}%")
+    return out
+
+
+def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, policies, closes, calendar, fx,
+                                first, is_months, oos_months, regime, atr_mult,
+                                capital: float = config.CAPITAL) -> WalkForwardResult:
+    """Jak walk_forward, ale w każdym oknie uczącym wybiera też wariant portfela."""
+    last = calendar[-1]
+    oos_cands: list[Cand] = []
+    wins = []
+    for is_start, oos_start, oos_end in windows(first, last, is_months, oos_months):
+        best = None  # (score, policy, params, metrics)
+        for pol in policies:
+            for p in params_list:
+                key = json.dumps(p, sort_keys=True)
+                is_c = [c for c in cands_by_params[key]
+                        if is_start <= c.entry_day < oos_start and c.exit_day is not None and c.exit_day < oos_start]
+                m = metrics(_simulate(is_c, closes, calendar, fx, is_start, oos_start, capital, pol, regime, atr_mult),
+                            capital)
+                sc = is_score(m)
+                if best is None or sc > best[0]:
+                    best = (sc, pol, p, m)
+        pol = params = best_m = None
+        trade = False
+        if best is not None:
+            _sc, pol, params, best_m = best
+            trade = best_m["expectancy_r"] is not None and best_m["expectancy_r"] > 0 and best[0] > -math.inf
+        test = _empty_window_test()
+        if trade and params is not None:
+            chosen = [c for c in cands_by_params[json.dumps(params, sort_keys=True)]
+                      if oos_start <= c.entry_day < oos_end]
+            oos_cands += chosen
+            test = window_test_metrics(
+                _simulate(chosen, closes, calendar, fx, oos_start, oos_end, capital, pol, regime, atr_mult),
+                capital)
+        wins.append({"is": f"{is_start.date()}→{oos_start.date()}", "oos": f"{oos_start.date()}→{oos_end.date()}",
+                     "params": params, "policy": None if pol is None else pol.name,
+                     "is_trades": best_m["trades"] if best_m else 0,
+                     "is_expectancy_r": best_m["expectancy_r"] if best_m else None,
+                     "traded": trade, **test})
+    bounds = windows(first, last, is_months, oos_months)
+    first_oos = bounds[0][1] if wins else first
+    by_oos = {w["oos"].split("→")[0]: w for w in wins}
+
+    def policy_for_day(day: pd.Timestamp) -> PortfolioPolicy:
+        for _is_start, oos_start, oos_end in bounds:
+            if oos_start <= day < oos_end:
+                w = by_oos.get(str(oos_start.date()))
+                if w is None or not w["traded"] or w["policy"] is None:
+                    return PortfolioPolicy(name="bez handlu", max_positions=0)
+                return next(p for p in policies if p.name == w["policy"])
+        return PortfolioPolicy(name="poza oknem", max_positions=0)
+
+    res = simulate_portfolio(oos_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1),
+                             capital=capital, regime=regime, atr_mult=atr_mult, policy_for_day=policy_for_day)
+    return WalkForwardResult(strategy, market, wins, res, metrics(res, capital), raw_metrics=None)
+
+
+GPW_SWEEP_CAPITALS = (10_000.0, 12_000.0, 15_000.0, 20_000.0, 25_000.0, 30_000.0)
+GPW_SWEEP_RATES = (0.0039, 0.0029, 0.0019)
+GPW_SWEEP_MIN_NOTIONAL = (0.0, 2_000.0, 5_000.0)
+
+
+def run_gpw_cost_grid(u: dict, cands: dict[str, list[Cand]], cache, progress=print) -> list[WalkForwardResult]:
+    """Siatka prowizji, minimalnej wartości pozycji i kapitału dla trendu GPW.
+
+    Wyniki są obciążone skrzywieniem przetrwania (dzisiejsza lista spółek) i nie włączają handlu.
+    """
+    params = STRATEGIES["trend"].grid
+    first = pd.Timestamp(config.RESEARCH_START)
+    out = []
+    for rate in GPW_SWEEP_RATES:
+        for notional in GPW_SWEEP_MIN_NOTIONAL:
+            for capital in GPW_SWEEP_CAPITALS:
+                name = (f"GPW prowizja {rate * 100:.2f}%, min. wartość {notional:,.0f} zł, "
+                        f"kapitał {capital:,.0f} zł")
+                progress(f"[GPW] {name}…")
+                pol = PortfolioPolicy(name, gpw_rate=rate, min_notional_pln=notional)
+                wf = walk_forward("trend", "GPW", cands, params, u["closes"], u["calendar"], u["fx"], first,
+                                  config.WF_IS_MONTHS, config.WF_OOS_MONTHS, capital=capital, policy=pol)
+                apply_gate(wf)
+                wf.label = name
+                wf.status = "wrażliwość GPW (" + wf.status + ")"
+                wf.notes = [
+                    "Obciążone skrzywieniem przetrwania: uniwersum to dzisiejsza lista spółek GPW, nie historyczny skład indeksu.",
+                    "Prowizja minimalna zostaje 5 zł, chyba że stawka procentowa da więcej. Próg 0,8 R netto i bramka bez zmian.",
+                    f"Stawka {rate * 100:.2f}% za stronę, minimalna wartość pozycji {notional:,.0f} zł, kapitał {capital:,.0f} zł.",
+                ]
+                _attach_benchmarks(wf, "GPW", u, cache)
+                out.append(wf)
+                progress(f"  → {wf.metrics['trades']} transakcji, {wf.status}")
+    return out
+
+
+def controls_markdown(us: list[WalkForwardResult], gpw: list[WalkForwardResult],
+                      now: datetime | None = None) -> str:
+    """Raport wariantów kontroli obsunięcia i siatki kosztów GPW. Werdykt nie zmiękcza bramki."""
+    ts = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%d %H:%M UTC")
+    lines = [
+        "# Kontrola obsunięcia i koszty GPW",
+        "",
+        f"Wygenerowano: {ts}. Bramka bez zmian: ≥ {config.GATE_MIN_TRADES} transakcji, "
+        f"PF ≥ {config.GATE_MIN_PF}, expectancy > 0, maks. obsunięcie ≤ {config.GATE_MAX_DD_PCT:.0f}%. "
+        "Progów nie ruszano.",
+        "",
+        "Liczby w tabeli to **zszyty sprawdzian** (parametry, a przy ostatnim wierszu USA także wariant, "
+        "wybrane tylko na oknie uczącym). Metryki pojedynczych okien są w bazie `research_results` "
+        "(pola `oos_trades`, `oos_profit_factor`, `oos_expectancy_r`, `oos_max_dd_pct`, `oos_return_pct`) "
+        "i w tabelach okien poniżej. Każde okno testowe startuje od własnego kapitału; bramka patrzy na krzywą zszytą.",
+        "",
+        "## Trend SEPA, USA — przed i po",
+        "",
+        "„Przed” to wariant `baza`: 5 pozycji, ryzyko 0,75% kapitału, bez filtra reżimu i bez skalowania ATR. "
+        "Koszty bez zmian (0,1% + 0,02 USD na akcję w każdą stronę).",
+        "",
+        "| Wariant | Bramka | Transakcje | PF | EV R | Maks. DD | CAGR | Zwrot netto | SPY CAGR | Równa waga CAGR |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in us:
+        m = r.metrics
+        b = r.benchmark or {}
+        u = r.universe_benchmark or {}
+        lines.append(
+            f"| {r.label} | {r.status} | {m['trades']} | {_f(m['profit_factor'], '.2f')} | "
+            f"{_f(m['expectancy_r'], '+.3f')} | {m['max_dd_pct']:.1f}% | {_f(m['cagr_pct'], '+.1f')}% | "
+            f"{m['net_pln']:+,.0f} zł | {_f(b.get('cagr_pct'), '+.1f')}% | {_f(u.get('cagr_pct'), '+.1f')}% |"
+        )
+    passed = [r for r in us if r.status == "dopuszczona"]
+    lines += ["", "### Werdykt USA", ""]
+    if not passed:
+        lines.append("Żaden wariant trendu SEPA w USA **nie przeszedł bramki**. Handlu nie włączam. "
+                     "Tabela pokazuje, czy da się ściąć obsunięcie bez gubienia przewagi; nie jest pozwoleniem, "
+                     "żeby wybrać najładniejszy wiersz po fakcie.")
+    else:
+        names = ", ".join(r.label for r in passed)
+        lines.append(f"Liczbowo bramkę spełnia: {names}. To nie włącza handlu automatycznie: wariantów było kilka, "
+                     "a dopuszczenie wymagałoby jednej reguły zapisanej z góry, nie wyboru najlepszego wiersza. "
+                     "System dalej nie składa zleceń z tego badania.")
+    lines.append("Wiersz „wybór wariantu w oknie uczącym” jest jedynym, który nie zagląda w to, który filtr "
+                 "wygrał na sprawdzianie. Pozostałe warianty były ustalone z góry (osobno i w kombinacjach).")
+    for r in us:
+        lines += ["", f"### {r.label}: {r.status}", ""]
+        lines += [f"- {x}" for x in r.reasons]
+        if r.benchmark:
+            b = r.benchmark
+            lines.append(f"- SPY ({b['start']} → {b['end']}, w PLN): CAGR {_f(b['cagr_pct'], '+.1f')}%, "
+                         f"maks. obsunięcie {b['max_dd_pct']:.1f}%.")
+        if r.universe_benchmark:
+            b = r.universe_benchmark
+            lines.append(f"- Równa waga uniwersum ({b['start']} → {b['end']}): CAGR {_f(b['cagr_pct'], '+.1f')}%, "
+                         f"maks. obsunięcie {b['max_dd_pct']:.1f}%.")
+        lines += ["", "| Optymalizacja | Sprawdzian | Wariant | Parametry | Handel | Test: transakcje | Test: PF | "
+                      "Test: EV R | Test: DD | Test: zwrot |",
+                  "|---|---|---|---|---|---:|---:|---:|---:|---:|"]
+        for w in r.windows:
+            lines.append(
+                f"| {w['is']} | {w['oos']} | {w.get('policy') or '—'} | "
+                f"{json.dumps(w['params'], ensure_ascii=False) if w['params'] else '—'} | "
+                f"{'tak' if w['traded'] else 'nie'} | {w.get('oos_trades', 0)} | "
+                f"{_f(w.get('oos_profit_factor'), '.2f')} | {_f(w.get('oos_expectancy_r'), '+.3f')} | "
+                f"{_f(w.get('oos_max_dd_pct'), '.1f')}% | {_f(w.get('oos_return_pct'), '+.1f')}% |"
+            )
+    lines += ["", "## GPW — od jakiego kapitału i prowizji trend ma transakcje", ""]
+    lines.append("**Wyniki GPW są obciążone skrzywieniem przetrwania.** Lista to dzisiejsze spółki "
+                 "(brak historycznego składu WIG20/mWIG40), więc liczby są zawyżone na korzyść strategii "
+                 "i nie są dowodem przewagi. Prowizja minimalna 5 zł zostaje. Próg 0,8 R netto zostaje.")
+    lines += ["", "| Komórka | Transakcje | PF | EV R | Maks. DD | CAGR | Bramka |",
+              "|---|---:|---:|---:|---:|---:|---|"]
+    for r in gpw:
+        m = r.metrics
+        lines.append(f"| {r.label} | {m['trades']} | {_f(m['profit_factor'], '.2f')} | "
+                     f"{_f(m['expectancy_r'], '+.3f')} | {m['max_dd_pct']:.1f}% | {_f(m['cagr_pct'], '+.1f')}% | {r.status} |")
+    nonzero = [r for r in gpw if r.metrics["trades"] > 0]
+    zero = [r for r in gpw if r.metrics["trades"] == 0]
+    lines += ["", "### Werdykt GPW", ""]
+    if not nonzero:
+        lines.append("W całej siatce trend GPW ma 0 transakcji na sprawdzianie. Samo obniżenie prowizji "
+                     "albo podniesienie kapitału w sprawdzonym zakresie nie wystarczyło, albo okna uczące "
+                     "dalej nie miały 30 transakcji i parametr nie został wybrany.")
+    else:
+        lines.append(f"Transakcje pojawiają się w {len(nonzero)} z {len(gpw)} komórek siatki "
+                     f"({len(zero)} komórek zostaje przy zerze). Pierwsza niepusta komórka w kolejności siatki: "
+                     f"{nonzero[0].label} — {nonzero[0].metrics['trades']} transakcji, "
+                     f"PF {_f(nonzero[0].metrics['profit_factor'], '.2f')}, "
+                     f"DD {nonzero[0].metrics['max_dd_pct']:.1f}%.")
+        lines.append("To próg, od którego mechanizm w ogóle składa zlecenia, nie werdykt bramki. "
+                     "Nawet komórka z transakcjami pozostaje obciążona skrzywieniem przetrwania i nie włącza handlu.")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def run_controls(progress=print) -> tuple[list[WalkForwardResult], list[WalkForwardResult]]:
+    """Pełne badanie kontroli obsunięcia (USA, trend) i siatki kosztów GPW. Wymaga pamięci notowań."""
+    from . import datastore
+
+    with datastore.connect() as cache:
+        progress("Dane USA…")
+        u = load_market("US", cache)
+        spy = datastore.load(cache, ["SPY"], adjusted=True, with_scale=False).get("SPY")
+        if spy is None or len(spy) < 250:
+            raise RuntimeError("Brak notowań SPY w pamięci — bez nich nie ma filtra reżimu ani ATR.")
+        progress("Kandydaci trendu USA…")
+        cands = daily_candidates("trend", u)
+        us = run_trend_controls(u, spy, cands, cache, progress)
+        progress("Dane GPW…")
+        g = load_market("GPW", cache)
+        progress("Kandydaci trendu GPW…")
+        gc = daily_candidates("trend", g)
+        gpw = run_gpw_cost_grid(g, gc, cache, progress)
+    return us, gpw
 
 
 def run_all(strategies: list[str] | None = None, markets: list[str] | None = None,

@@ -158,3 +158,13 @@ Decyzja użytkownika: nowe pozycje tylko w USA, we wszystkich trzech pulach.
 **Harmonogram:**
 - dni robocze 8:37, 12:37, 14:37, 17:37 i 22:37: `dane` i `cykl`;
 - niedziela 18:43: ponowne badanie i raport tygodniowy.
+
+### 7.12, noc — kontrola obsunięcia i prowizja GPW
+
+**Pytanie.** Czy da się ściąć obsunięcie trendu SEPA w USA poniżej 15% bez psucia bramki, i od jakiego kapitału albo prowizji trend na GPW w ogóle ma transakcje.
+
+**USA.** Powtórzenie bazy na świeżych notowaniach: 560 transakcji, PF 1,33, +0,194 R, DD 26,4%, CAGR +4,3% wobec SPY +15,8% i równej wagi +12,6%. Poprzedni zapis (590 transakcji, DD 25,1%, +5,0% wobec SPY +15,7%) różni się danymi, nie regułami. Filtr reżimu (SPY pod SMA200), skalowanie ryzyka przez ATR, węższy limit pozycji w słabym reżimie oraz 8–10 pozycji przy ryzyku 0,5% — osobno i razem — **nie przeszły bramki**. Najbliżej był wybór wariantu na oknie uczącym: PF 1,50, DD 16,8% (limit 15%). Handlu nie włączam.
+
+**GPW.** Przy 10 000 zł zero transakcji przy 0,39%, 0,29% i 0,19% — zostaje minimum 5 zł. Pierwsze transakcje od 12 000 zł, gdy nie ma dodatkowego progu wartości pozycji. Lista to dzisiejsze spółki, więc wynik jest zawyżony. Nie jest to zgoda na handel.
+
+Raport: `paper-trading/kontrola-obsuniecia.md`.
