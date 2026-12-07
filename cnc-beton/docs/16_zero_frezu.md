@@ -29,7 +29,7 @@ i `cad/akcesoria.py` (12 położeń pracy, wynik OK):
 
 | akcesorium | położenie G54 | wysokość nad posadzką | dlaczego tam | najmniejszy zapas |
 |---|---|---|---|---|
-| czujnik długości (Ø16, tłoczek) | X −62, Y 300 | wierzch 12 mm | frez sięga (X ≥ −70); osłona przy grawerze na X 0 kończy się na −45; przy skanie krawędzi −X frez przejeżdża nad nim (koniec frezu 15 mm nad posadzką, gdy sonda jej dotyka) | 3,0 mm (frez nad czujnikiem przy skanie) |
+| czujnik długości (Ø16, tłoczek) | X −66, Y 300 | wierzch 12 mm | frez sięga (X ≥ −70); osłona przy grawerze na skraju marginesu X −10 kończy się na −55 (czujnik od −58); przy skanie krawędzi −X frez przejeżdża nad nim (koniec frezu 15 mm nad posadzką, gdy sonda jej dotyka) | 3,0 mm (frez nad czujnikiem przy skanie) |
 | podkładka odniesienia (trzpień Ø6 S6 czołem do góry) | X 462, Y 300 | 8 mm | sięga tylko sonda (do X 470); osłona przy frezie na skraju okna X 410 kończy się na 455 | 4,0 mm |
 | wzorzec poślizgu S7 (posadzka, VHB) | X 461, Y 100 ±1 | 10 mm | jw.; kopułka Ø10 stopki sondy dotyka skosu 3,5 mm bliżej wierzchu niż jej oś – styk zostaje na skosie | 1,46 mm (styk na skosie) |
 

@@ -192,7 +192,9 @@ def g54_zero():
 #   * podkładka odniesienia i wzorzec poślizgu w pasie +X – sięga tam tylko sonda, osłona przy grawerze nie.
 # Współrzędne G54 (X0 Y0 = narożnik pola, docs/04). Kolizje: cad/akcesoria.py -> cad/out/kolizje_akcesoria.md.
 Z_FREZU_PRZY_DOTYKU_SONDY = -P.SONDA_DZ_NOM          # 15 mm: stopka sondy na posadzce -> koniec frezu nad nią
-CZUJNIK_DL_G54 = (-62.0, 300.0)                      # oś tłoczka
+Z_PRZEJAZD_SONDY = 20.0          # Z frezu przy przejazdach sondy po polu (autolevel Konfiguracja.z_przejazd_sondy)
+Z_PRZEJAZD_AKCESORIA = 30.0      # Z frezu przy przejeździe sondy nad podkładką i wzorcem (stopka 15 mm > wys. 8 i 10)
+CZUJNIK_DL_G54 = (-66.0, 300.0)                      # oś tłoczka; osłona przy skrawaniu na X −MARGINES mija go o 3 mm
 CZUJNIK_DL_R = 8.0                                   # promień obrysu korpusu z tłoczkiem
 CZUJNIK_DL_H = Z_FREZU_PRZY_DOTYKU_SONDY - P.LUZ_MIN - 1.0    # 12 mm – wierzch kapturka tłoczka nad posadzką
 CZUJNIK_DL_WSP_Z = (3.0, 7.0)                        # płaskownik wspornika do szyny Y (−X)
@@ -231,9 +233,10 @@ def akcesoria_bilans():
     pol, skos, hw = WZORZEC_WYM
     sonda_max = OKNO_G54_X[1] + P.SONDA_DX                    # 470: najdalej w +X, gdzie sięga sonda
     return {
-        # czujnik: frez sięga osi tłoczka, osłona przy grawerze na krawędzi pola (X 0) go nie omiata
+        # czujnik: frez sięga osi tłoczka, osłona przy grawerze na skraju marginesu (X −MARGINES) go nie omiata –
+        # nic nie zabrania programowi z CAM skrawać w marginesie
         "czujnik_zasieg_frezu": xs - OKNO_G54_X[0],
-        "czujnik_od_oslony_przy_grawerze": (0.0 - OSLONA_R) - (xs + CZUJNIK_DL_R),
+        "czujnik_od_oslony_przy_grawerze": (-P.MARGINES - OSLONA_R) - (xs + CZUJNIK_DL_R),
         "czujnik_pod_frezem_przy_skanie": Z_FREZU_PRZY_DOTYKU_SONDY - CZUJNIK_DL_H,
         # podkładka: sonda sięga, osłona przy frezie na skraju okna (X 410, Z dół) jej nie omiata
         "podkladka_zasieg_sondy": sonda_max - (xp + PODKLADKA_R),

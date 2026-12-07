@@ -61,7 +61,7 @@ class Wejscia:
 @dataclass
 class Stanowisko:
     """Czujnik długości na ramie. Z w G53 (Z położenia wózka Z – rośnie w górę)."""
-    x: float = -62.0               # XY frezu nad tłoczkiem: G54 z geometria.CZUJNIK_DL_G54 (pas −X poza omiataniem
+    x: float = -66.0               # XY frezu nad tłoczkiem: G54 z geometria.CZUJNIK_DL_G54 (pas −X poza omiataniem
     y: float = 300.0               # osłony); na maszynie wpisać G53 tego punktu odczytane po bazowaniu (docs/16, T-L1)
     z_bezp: float = -2.0           # Z przejazdu nad czujnikiem i podkładką
     z_cz_nom: float = -60.0        # Z przełączenia dla wysięgu nominalnego

@@ -43,7 +43,7 @@ przód = −Y (strona silników Y i operatora).
     wózka stołu Z. Montaż przy **wyłączonym zasilaniu** (hamulec zaciągnięty), wózek na ograniczniku dolnym.
     Wyważenie: D.7. **Bez frezarki sprężyna podnosi wózek siłą do 21,6 N** – frezarkę wyjmuje się tylko przy
     zaciągniętym hamulcu (docs/17).
-12. **Akcesoria pomiarowe** (docs/16): czujnik długości na wsporniku od szyny Y po stronie −X (G54 X −62, Y 300,
+12. **Akcesoria pomiarowe** (docs/16): czujnik długości na wsporniku od szyny Y po stronie −X (G54 X −66, Y 300,
     wierzch tłoczka 12 mm nad posadzką), podkładka odniesienia (trzpień S6 czołem do góry) na wsporniku od szyny
     +X (G54 X 462, Y 300, wierzch 8 mm). Wsporniki przy **wewnętrznym** licu szyny z dystansem 4 mm, bo po
     zewnętrznej jeżdżą płyty wózków Y. Położenie sprawdzić jogiem po bazowaniu i wpisać G53 do `Stanowisko`.

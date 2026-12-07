@@ -18,7 +18,7 @@ Posadzka: nierówna: pochylenie 0.4%, falowanie ±0.5 mm/λ900, garb 0.8 mm σ40
 2. Ta sama sonda, to samo rozłożenie – dotyk podkładki X 462 Y 300: Z frezu 22.999 (G54) -> zp_pod = -49.001 (G53; geometria -49.000).
 3. Punkty wejścia frezu (sonda jeszcze rozłożona): 9 pkt (56 linii G-code); max |Δ| względem mapy 0.014 mm (próg 0.15) -> OK, zadanie dozwolone.
 4. Sonda schowana. Kalibracja czujnika długości (raz, przy uruchomieniu: trzpień wzorcowy + szczelinomierz 0.10 mm): D = -4.002 mm (geometria symulacji: -4.000).
-5. Pomiar frezu na czujniku X -62 Y 300: dotknięcia [-59.9988, -59.9982], rozrzut 0.0006 mm; oz = 14.999 mm (oczekiwane C_P − L = 15.000).
+5. Pomiar frezu na czujniku X -66 Y 300: dotknięcia [-59.9988, -59.9982], rozrzut 0.0006 mm; oz = 14.999 mm (oczekiwane C_P − L = 15.000).
 6. Korekta + grawer: 884 linii po korekcie, Z wyj. -1.36…60.00; głębokość dna 0.786…0.811 mm w 4583 próbkach, max błąd 0.014 mm -> OK.
    Porównanie – ten sam program bez mapy (Z0 w jednym punkcie): głębokość 0.241…1.693 mm.
 

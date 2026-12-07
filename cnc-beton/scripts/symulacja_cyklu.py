@@ -52,7 +52,7 @@ C_P = 55.0            # mm, stopka sondy pod punktem odniesienia wózka (rozło�
 H_CZ = -100.0         # G53 Z punktu przełączenia czujnika długości (Stanowisko.z_cz_nom = H_CZ + L0)
 POSADZKA_G53 = H_CZ - G.CZUJNIK_DL_H                 # G53 Z posadzki w zerze G54 (wierzch czujnika 12 mm nad nią)
 H_POD = POSADZKA_G53 + G.PODKLADKA_H                 # G53 Z wierzchu podkładki odniesienia
-Z_PRZEJAZD_PODKLADKA = 30.0   # mm G54, przejazd sondy nad podkładką (stopka 15 mm nad posadzką > wys. podkładki 8)
+Z_PRZEJAZD_PODKLADKA = G.Z_PRZEJAZD_AKCESORIA   # mm G54, przejazd sondy nad podkładką (stopka 15 mm nad posadzką)
 SZCZELINOMIERZ = 0.10
 TOL_GLEB = 0.10       # mm, kryterium głębokości rowka w symulacji (jak docs/07)
 
