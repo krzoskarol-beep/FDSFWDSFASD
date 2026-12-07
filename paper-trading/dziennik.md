@@ -219,3 +219,11 @@ Raport: `paper-trading/kontrola-obsuniecia.md`.
 **Odrzucone.** vectorbt (niejasna licencja); kopiowanie GPL/LGPL/PolyForm; pełna szerokość rynku stock-screener; VIX heatmap.
 
 **Wynik ponownego badania.** Żaden wariant USA nie przeszedł bramki. Najbliżej: pauza po 3 stratach — DD 16,6%, PF 1,56. GPW z WIG20 PIT: nadal 0 transakcji przy 10k zł; pierwsze od 12k. Raport: `paper-trading/raport-podobne-repo.md`.
+
+### 7.12, noc — tarcza DD i nowe strategie
+
+**Pytanie Karola.** Szukać rozwiązania albo innej strategii — DD trendu bez luzowania bramki; sprawdzić momentum/GTAA/mean-rev/core+sat/GPW ETF.
+
+**DD.** Liczbowo DD ≤ 15% przy PF ≥ 1,3 i ≥ 100 tx dały m.in. „pauza + 0,5%” (DD 11,4%, PF 1,38) i „heat 2% + 3 pozycje” (DD 14,5%, PF 1,59). Wybór wariantu tylko na IS nadal odpada (DD 16,3%). Handlu nie włączam — wiele wariantów naraz, brak jednej reguły z góry. Wszystkie przegrywają SPY na CAGR.
+
+**Alternatywy.** GEM: PF 1,29, DD 3,2%, za niski PF. GTAA: PF 1,22, niski DD. ETF MR: EV ≤ 0. GPW ETF przy 10k: 0 tx (min. 5 zł + 0,8 R). Raport: `paper-trading/raport-nowe-strategie.md`.

@@ -43,6 +43,7 @@ Wszystkie polecenia uruchamia się z katalogu repozytorium jako `python -m marke
 | `dane [--sp500] [--bez-intraday] [--pokrycie]` | aktualizacja świec dziennych (od 2000 r.), godzinowych (ok. 730 dni) i 5-minutowych (ok. 60 dni), raport jakości danych |
 | `badanie [--strategie …] [--rynki US GPW]` | walk-forward wszystkich strategii, bramka, zapis w bazie i w `paper-trading/badanie-strategii.md` |
 | `badanie-kontrole` | kontrola obsunięcia trendu USA i siatka prowizji GPW; raport `paper-trading/kontrola-obsuniecia.md`; nie włącza handlu |
+| `badanie-nowe-strategie` | tarcza DD (heat/krzywa/pauza) + ETF (GEM/GTAA/MR/GPW); raport `paper-trading/raport-nowe-strategie.md`; nie luzuje bramki |
 | `cykl` | cykl dnia: portfele strategii dopuszczonych, limity, wyłącznik, alerty, raporty |
 | `portfel` | stan zleceń i transakcji |
 | `tryb STRATEGIA RYNEK [paper\|live]` | podgląd warunków trybu live albo zmiana trybu (live tylko po spełnieniu warunków) |
@@ -128,6 +129,8 @@ W przeciwnym razie strategia jest odrzucona z podanym powodem.
 Każde okno sprawdzianu zapisuje własne metryki testowe (transakcje, profit factor, expectancy w R, obsunięcie, zwrot) w `research_results.windows` i w tabeli raportu. To osobna symulacja roku od kapitału startowego. Bramka dalej patrzy na jedną zszytą krzywą.
 
 **Kontrola obsunięcia (trend SEPA, USA).** `badanie-kontrole` sprawdza, osobno i w kombinacjach, filtr reżimu (SMA200 lub Weinstein stage 2 na SPY), ryzyko ATR, pauzę po seriach strat, szablon 8/8 z RS vs SPY, limity pozycji. Parametry i wariant wybierane tylko na oknie uczącym. Progi bramki bez zmian. Szczegóły: [`paper-trading/kontrola-obsuniecia.md`](../paper-trading/kontrola-obsuniecia.md) oraz porównanie z otwartymi repo: [`paper-trading/raport-podobne-repo.md`](../paper-trading/raport-podobne-repo.md). Atrybucje: [`THIRD_PARTY.md`](THIRD_PARTY.md).
+
+**Tarcza DD i nowe strategie.** `badanie-nowe-strategie` dokłada heat portfela, filtr krzywej kapitału, limit sektora (diagnostycznie) oraz rodziny ETF: dual momentum GEM (Antonacci), GTAA Faber, mean reversion na SPY/QQQ/IWM, core+satellite, rotację ETF GPW. Raport: [`paper-trading/raport-nowe-strategie.md`](../paper-trading/raport-nowe-strategie.md). Bramka bez zmian; handel nie włącza się automatycznie.
 
 **GPW.** Od 2020-03-20 badanie używa składu WIG20 point-in-time (`data/wig20.csv`). Przy 10 000 zł trend ma zwykle 0 transakcji (minimum 5 zł + próg 0,8 R). Pierwsze transakcje przy braku progu wartości pojawiają się od ok. 12 000 zł. Poza horyzontem WIG20 i spółki spoza indeksu nadal mają ostrzeżenie o skrzywieniu przetrwania.
 

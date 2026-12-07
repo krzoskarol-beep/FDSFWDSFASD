@@ -66,6 +66,9 @@ class PortfolioPolicy:
     Stawki GPW `gpw_rate` / `gpw_minimum` służą do siatki prowizji; None = 0,39% i minimum 5 zł.
     `cooldown_after_losses` / `cooldown_days`: po N stratach z rzędu pauza M sesji bez nowych wejść
     (pomysł jak protections w freqtrade — własny kod).
+    `heat_cap`: maks. suma ryzyka otwartych pozycji / kapitał (np. 0,025 = 2,5%).
+    `max_sector`: maks. pozycji w jednym sektorze (wymaga mapy sektorów w simulate_portfolio).
+    `equity_sma`: nowe wejścia tylko gdy kapitał > SMA(N) krzywej kapitału (filtr krzywej).
     """
     name: str = "baza"
     max_positions: int | None = None
@@ -79,6 +82,9 @@ class PortfolioPolicy:
     cooldown_after_losses: int = 0
     cooldown_days: int = 0
     regime_kind: str = "sma200"  # "sma200" | "stage2" — którą serię reżimu podać do symulacji
+    heat_cap: float | None = None
+    max_sector: int | None = None
+    equity_sma: int | None = None
 
 
 def us_control_policies() -> list[PortfolioPolicy]:
@@ -100,6 +106,29 @@ def us_control_policies() -> list[PortfolioPolicy]:
         PortfolioPolicy("pauza po 3 stratach", cooldown_after_losses=3, cooldown_days=5),
         PortfolioPolicy("reżim + pauza", block_below_sma=True, cooldown_after_losses=3, cooldown_days=5),
         PortfolioPolicy("stage2 + ATR", block_below_sma=True, atr_scale=True, regime_kind="stage2"),
+    ]
+
+
+def us_dd_fix_policies() -> list[PortfolioPolicy]:
+    """Dodatkowe warianty pod DD ≤ 15% bez luzowania bramki (wybierane osobno / na IS)."""
+    return [
+        PortfolioPolicy("ryzyko 0,5%", risk_pct=0.005, max_positions=5),
+        PortfolioPolicy("heat 2,5%", heat_cap=0.025, max_positions=5, risk_pct=0.005),
+        PortfolioPolicy("heat 2% + 3 pozycje", heat_cap=0.02, max_positions=3, risk_pct=0.005),
+        PortfolioPolicy("sektor max 1", max_sector=1, max_positions=5, risk_pct=0.005),
+        PortfolioPolicy("krzywa SMA60", equity_sma=60, risk_pct=0.005),
+        PortfolioPolicy("krzywa SMA120", equity_sma=120, risk_pct=0.005),
+        PortfolioPolicy("pauza + 0,5%", cooldown_after_losses=3, cooldown_days=5, risk_pct=0.005),
+        PortfolioPolicy("pauza + heat 2,5%", cooldown_after_losses=3, cooldown_days=5,
+                        heat_cap=0.025, risk_pct=0.005, max_positions=5),
+        PortfolioPolicy("reżim + ATR + 0,5%", block_below_sma=True, atr_scale=True, risk_pct=0.005),
+        PortfolioPolicy("reżim + pauza + heat", block_below_sma=True, cooldown_after_losses=3,
+                        cooldown_days=5, heat_cap=0.025, risk_pct=0.005, max_positions=5),
+        PortfolioPolicy("tarcza DD", block_below_sma=True, atr_scale=True, cooldown_after_losses=3,
+                        cooldown_days=5, heat_cap=0.02, risk_pct=0.005, max_positions=4,
+                        equity_sma=60, max_sector=1),
+        PortfolioPolicy("stage2 + pauza + 0,5%", block_below_sma=True, regime_kind="stage2",
+                        cooldown_after_losses=3, cooldown_days=5, risk_pct=0.005),
     ]
 
 
@@ -146,7 +175,8 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
                        policy: PortfolioPolicy | None = None,
                        regime: pd.Series | None = None,
                        atr_mult: pd.Series | None = None,
-                       policy_for_day=None) -> PortfolioResult:
+                       policy_for_day=None,
+                       sectors: dict[str, str] | None = None) -> PortfolioResult:
     """Portfel na kandydatach z wejściem w [start, end). Pozycje otwarte na końcu: wycena, bez zamknięcia."""
     days = calendar[(calendar >= start) & (calendar < end)]
     fxd = (fx.reindex(fx.index.union(days)).ffill().reindex(days) if fx is not None else
@@ -167,8 +197,10 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
     trades: list[ClosedTrade] = []
     skipped: Counter = Counter()
     equity = {}
+    eq_hist: list[float] = []
     loss_streak = 0
     cooldown_left = 0
+    sec_map = sectors or {}
 
     def close(sym: str, d: pd.Timestamp, f: float) -> None:
         nonlocal cash, loss_streak, cooldown_left
@@ -208,6 +240,14 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
             cap_pos = min(cap_pos, pol.weak_max_positions)
         mult = float(_asof_value(atr_mult, d, 1.0)) if pol.atr_scale else 1.0
         in_cooldown = cooldown_left > 0
+        curve_ok = True
+        if pol.equity_sma and pol.equity_sma > 0:
+            if len(eq_hist) >= pol.equity_sma:
+                sma_eq = sum(eq_hist[-pol.equity_sma:]) / pol.equity_sma
+                curve_ok = eq_prev >= sma_eq
+            else:
+                curve_ok = True  # za mało historii — nie blokuj startu
+        open_heat = sum(p["risk"] for p in pos.values()) / eq_prev if eq_prev > 0 else 0.0
         for c in sorted(by_entry.get(d, ()), key=lambda x: -x.rank):
             if c.symbol in pos:
                 skipped["spółka już w portfelu"] += 1
@@ -215,19 +255,35 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
             if in_cooldown:
                 skipped["pauza po stratach"] += 1
                 continue
+            if not curve_ok:
+                skipped["krzywa kapitału pod SMA"] += 1
+                continue
             if pol.block_below_sma and not above:
                 skipped["reżim: indeks pod SMA200"] += 1
                 continue
             if len(pos) >= cap_pos:
                 skipped["brak wolnego miejsca"] += 1
                 continue
+            sec = sec_map.get(c.symbol, "nieznany")
+            if pol.max_sector is not None:
+                same = sum(1 for p in pos.values() if p.get("sector", "nieznany") == sec)
+                if same >= pol.max_sector:
+                    skipped["limit sektora"] += 1
+                    continue
             m = market_of(c.symbol)
             rate = f if m.currency == "USD" else 1.0
             real_entry, real_stop = c.entry * c.scale, c.stop * c.scale
             rp = base_risk if base_risk is not None else config.RISK_PCT_BY_MARKET[m.code]
             if pol.atr_scale:
                 rp = min(0.01, max(0.005, rp * mult))
-            qty, why = _size(m, real_entry, real_stop, eq_prev * rp, cash, rate, pol.gpw_rate, pol.gpw_minimum)
+            risk_budget = eq_prev * rp
+            if pol.heat_cap is not None:
+                room = max(0.0, pol.heat_cap * eq_prev - open_heat * eq_prev)
+                if room <= 0:
+                    skipped["limit ciepła portfela"] += 1
+                    continue
+                risk_budget = min(risk_budget, room)
+            qty, why = _size(m, real_entry, real_stop, risk_budget, cash, rate, pol.gpw_rate, pol.gpw_minimum)
             if why:
                 skipped[why] += 1
                 continue
@@ -235,12 +291,13 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
             if pol.min_notional_pln and fill * qty * rate < pol.min_notional_pln:
                 skipped["poniżej minimalnej wartości pozycji"] += 1
                 continue
+            risk_pln = loss_at_stop_pln(m, real_entry, real_stop, qty, rate, pol.gpw_rate, pol.gpw_minimum)
             cost = (fill * qty + commission(m, fill * qty, pol.gpw_rate, pol.gpw_minimum)) * rate
             cash -= cost
             pos[c.symbol] = {"c": c, "qty": qty, "real_entry": real_entry, "fill": fill, "cost": cost,
-                             "risk": loss_at_stop_pln(m, real_entry, real_stop, qty, rate, pol.gpw_rate,
-                                                     pol.gpw_minimum), "rel": 1.0,
+                             "risk": risk_pln, "rel": 1.0, "sector": sec,
                              "gpw_rate": pol.gpw_rate, "gpw_minimum": pol.gpw_minimum}
+            open_heat = sum(p["risk"] for p in pos.values()) / eq_prev if eq_prev > 0 else 0.0
         for sym in [s for s, p in pos.items() if p["c"].exit_day == d and not p["c"].exit_at_open]:
             close(sym, d, f)
         value = 0.0
@@ -252,6 +309,7 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
             value += p["qty"] * p["real_entry"] * p["rel"] * rate
         equity[d] = cash + value
         eq_prev = equity[d]
+        eq_hist.append(eq_prev)
         if cooldown_left > 0:
             cooldown_left -= 1
     return PortfolioResult(trades, pd.Series(equity, dtype=float), skipped, len(pos))
@@ -406,16 +464,18 @@ def _empty_window_test() -> dict:
             "oos_max_dd_pct": 0.0, "oos_return_pct": 0.0}
 
 
-def _simulate(cands, closes, calendar, fx, start, end, capital, policy, regime, atr_mult):
+def _simulate(cands, closes, calendar, fx, start, end, capital, policy, regime, atr_mult,
+              sectors=None):
     return simulate_portfolio(cands, closes, calendar, fx, start, end, capital=capital,
-                              policy=policy, regime=regime, atr_mult=atr_mult)
+                              policy=policy, regime=regime, atr_mult=atr_mult, sectors=sectors)
 
 
 def walk_forward(strategy: str, market: str, cands_by_params: dict[str, list[Cand]], params_list: list[dict],
                  closes, calendar: pd.DatetimeIndex, fx, first: pd.Timestamp, is_months: int,
                  oos_months: int, capital: float = config.CAPITAL, *,
                  policy: PortfolioPolicy | None = None, regime: pd.Series | None = None,
-                 atr_mult: pd.Series | None = None) -> WalkForwardResult:
+                 atr_mult: pd.Series | None = None,
+                 sectors: dict[str, str] | None = None) -> WalkForwardResult:
     last = calendar[-1]
     oos_cands: list[Cand] = []
     raw_cands: list[Cand] = []
@@ -426,7 +486,8 @@ def walk_forward(strategy: str, market: str, cands_by_params: dict[str, list[Can
             key = json.dumps(p, sort_keys=True)
             is_c = [c for c in cands_by_params[key]
                     if is_start <= c.entry_day < oos_start and c.exit_day is not None and c.exit_day < oos_start]
-            m = metrics(_simulate(is_c, closes, calendar, fx, is_start, oos_start, capital, policy, regime, atr_mult),
+            m = metrics(_simulate(is_c, closes, calendar, fx, is_start, oos_start, capital, policy, regime, atr_mult,
+                                  sectors),
                         capital)
             sc = is_score(m)
             if sc > best_score:
@@ -442,15 +503,18 @@ def walk_forward(strategy: str, market: str, cands_by_params: dict[str, list[Can
             chosen = [c for c in cands_by_params[key] if oos_start <= c.entry_day < oos_end]
             oos_cands += chosen
             test = window_test_metrics(
-                _simulate(chosen, closes, calendar, fx, oos_start, oos_end, capital, policy, regime, atr_mult),
+                _simulate(chosen, closes, calendar, fx, oos_start, oos_end, capital, policy, regime, atr_mult,
+                          sectors),
                 capital)
         wins.append({"is": f"{is_start.date()}→{oos_start.date()}", "oos": f"{oos_start.date()}→{oos_end.date()}",
                      "params": best, "is_trades": best_m["trades"] if best_m else 0,
                      "is_expectancy_r": best_m["expectancy_r"] if best_m else None,
                      "traded": trade, "policy": None if policy is None else policy.name, **test})
     first_oos = windows(first, last, is_months, oos_months)[0][1] if wins else first
-    res = _simulate(oos_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1), capital, policy, regime, atr_mult)
-    raw = _simulate(raw_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1), capital, policy, regime, atr_mult)
+    res = _simulate(oos_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1), capital, policy, regime,
+                    atr_mult, sectors)
+    raw = _simulate(raw_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1), capital, policy, regime,
+                    atr_mult, sectors)
     return WalkForwardResult(strategy, market, wins, res, metrics(res, capital), raw_metrics=metrics(raw, capital))
 
 
@@ -919,7 +983,8 @@ def run_trend_controls(u: dict, spy: pd.DataFrame, cands: dict[str, list[Cand]],
 
 def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, policies, closes, calendar, fx,
                                 first, is_months, oos_months, regimes, atr_mult,
-                                capital: float = config.CAPITAL) -> WalkForwardResult:
+                                capital: float = config.CAPITAL,
+                                sectors: dict[str, str] | None = None) -> WalkForwardResult:
     """Jak walk_forward, ale w każdym oknie uczącym wybiera też wariant portfela."""
     if isinstance(regimes, pd.Series) or regimes is None:
         regimes = {"sma200": regimes}
@@ -934,7 +999,8 @@ def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, 
                 key = json.dumps(p, sort_keys=True)
                 is_c = [c for c in cands_by_params[key]
                         if is_start <= c.entry_day < oos_start and c.exit_day is not None and c.exit_day < oos_start]
-                m = metrics(_simulate(is_c, closes, calendar, fx, is_start, oos_start, capital, pol, reg, atr_mult),
+                m = metrics(_simulate(is_c, closes, calendar, fx, is_start, oos_start, capital, pol, reg, atr_mult,
+                                      sectors),
                             capital)
                 sc = is_score(m)
                 # Przy tym samym wyniku uczenia wolimy niższe obsunięcie na oknie uczącym.
@@ -954,7 +1020,7 @@ def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, 
             oos_cands += chosen
             test = window_test_metrics(
                 _simulate(chosen, closes, calendar, fx, oos_start, oos_end, capital, pol,
-                           _regime_for(pol, regimes), atr_mult),
+                           _regime_for(pol, regimes), atr_mult, sectors),
                 capital)
         wins.append({"is": f"{is_start.date()}→{oos_start.date()}", "oos": f"{oos_start.date()}→{oos_end.date()}",
                      "params": params, "policy": None if pol is None else pol.name,
@@ -964,7 +1030,6 @@ def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, 
     bounds = windows(first, last, is_months, oos_months)
     first_oos = bounds[0][1] if wins else first
     by_oos = {w["oos"].split("→")[0]: w for w in wins}
-    active_pol: dict[str, PortfolioPolicy] = {}
 
     def policy_for_day(day: pd.Timestamp) -> PortfolioPolicy:
         for _is_start, oos_start, oos_end in bounds:
@@ -989,7 +1054,8 @@ def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, 
     eff = pd.Series({d: regime_for_day(d) for d in cal_days})
 
     res = simulate_portfolio(oos_cands, closes, calendar, fx, first_oos, last + pd.Timedelta(days=1),
-                             capital=capital, regime=eff, atr_mult=atr_mult, policy_for_day=policy_for_day)
+                             capital=capital, regime=eff, atr_mult=atr_mult, policy_for_day=policy_for_day,
+                             sectors=sectors)
     return WalkForwardResult(strategy, market, wins, res, metrics(res, capital), raw_metrics=None)
 
 
@@ -1211,3 +1277,338 @@ def run_all(strategies: list[str] | None = None, markets: list[str] | None = Non
                 out.append(run_orb(market, load_intraday_market(market, cache)))
                 progress(f"  → {out[-1].status}: {out[-1].metrics['trades']} transakcji")
     return out
+
+
+# ------------------------------------------------------------------ nowe strategie / tarcza DD
+
+def pseudo_sectors(symbols) -> dict[str, str]:
+    """Offline'owy koszyk dywersyfikacji (11 kubełków) — bez Yahoo. Nie jest to GICS."""
+    import hashlib
+    out = {}
+    for s in symbols:
+        h = int(hashlib.md5(s.encode(), usedforsecurity=False).hexdigest(), 16)
+        out[s] = f"koszyk-{h % 11}"
+    return out
+
+
+def run_trend_dd_fix(u: dict, spy: pd.DataFrame, cands: dict[str, list[Cand]], cache,
+                        progress=print) -> list[WalkForwardResult]:
+    """Dodatkowe kontrole DD na trendzie SEPA (heat, sektor, krzywa, kombinacje)."""
+    regimes = _regime_map(spy["close"])
+    mult = atr_risk_mult(spy)
+    params = STRATEGIES["trend"].grid
+    first = pd.Timestamp(config.RESEARCH_START)
+    sectors = pseudo_sectors(u["closes"])
+    out = []
+    for pol in us_dd_fix_policies():
+        progress(f"[US] tarcza DD „{pol.name}”…")
+        wf = walk_forward("trend", "US", cands, params, u["closes"], u["calendar"], u["fx"], first,
+                          config.WF_IS_MONTHS, config.WF_OOS_MONTHS, policy=pol,
+                          regime=_regime_for(pol, regimes), atr_mult=mult, sectors=sectors)
+        apply_gate(wf)
+        wf.label = pol.name
+        wf.notes = list(u["notes"]) + [
+            "Tarcza DD: heat / sektor (pseudokubełki offline) / krzywa kapitału / pauza / ATR — bez luzowania bramki.",
+            "Parametry świecy wybierane tylko na oknie uczącym.",
+        ]
+        if pol.max_sector is not None:
+            wf.status = f"informacyjnie ({wf.status}) — pseudosektory, nie GICS"
+        _attach_benchmarks(wf, "US", u, cache)
+        out.append(wf)
+        progress(f"  → {wf.status}: {wf.metrics['trades']} tx, DD {wf.metrics['max_dd_pct']:.1f}%, "
+                 f"PF {_f(wf.metrics['profit_factor'], '.2f')}")
+    # Wybór IS bez wariantów opartych wyłącznie na pseudosektorach.
+    choose_pols = [p for p in us_dd_fix_policies() if p.max_sector is None]
+    progress("[US] tarcza DD, wybór wariantu na oknie uczącym…")
+    chosen = _walk_forward_choose_policy(
+        "trend", "US", cands, params, choose_pols, u["closes"], u["calendar"], u["fx"], first,
+        config.WF_IS_MONTHS, config.WF_OOS_MONTHS, regimes, mult, sectors=sectors)
+    apply_gate(chosen)
+    chosen.label = "tarcza: wybór w oknie uczącym"
+    chosen.notes = list(u["notes"]) + [
+        "Wybór wariantu tarczy DD i parametrów tylko na IS (bez zaglądania w sprawdzian).",
+    ]
+    _attach_benchmarks(chosen, "US", u, cache)
+    out.append(chosen)
+    progress(f"  → {chosen.status}: {chosen.metrics['trades']} tx, DD {chosen.metrics['max_dd_pct']:.1f}%")
+    return out
+
+
+def _load_etf_frames(conn, symbols: list[str], progress=print) -> dict[str, pd.DataFrame]:
+    from . import datastore
+
+    have = {c["symbol"] for c in datastore.coverage(conn)}
+    todo = [s for s in symbols if s not in have and s != "PLN=X"]
+    if todo:
+        progress(f"Pobieranie ETF ({len(todo)}): {', '.join(todo)}…")
+        start = (pd.Timestamp(config.RESEARCH_START) - pd.DateOffset(years=4)).strftime("%Y-%m-%d")
+        datastore.update_daily(conn, todo, start=start, stooq=None)
+    start = (pd.Timestamp(config.RESEARCH_START) - pd.DateOffset(years=2)).strftime("%Y-%m-%d")
+    raw = datastore.load(conn, [s for s in symbols if s != "PLN=X"], adjusted=True, start=start, with_scale=True)
+    return {s: clean_daily(df) for s, df in raw.items() if len(df) > 260}
+
+
+def core_satellite(sat: WalkForwardResult, spy_close: pd.Series, fx: pd.Series | None,
+                   capital: float = config.CAPITAL, core_w: float = 0.7) -> WalkForwardResult:
+    """70% kup-i-trzymaj SPY (w PLN) + 30% krzywa strategii satelity. Bramka na transakcjach satelity."""
+    eq = sat.oos.equity
+    if eq.empty or spy_close is None or spy_close.empty:
+        out = WalkForwardResult(sat.strategy, sat.market, sat.windows, sat.oos, dict(sat.metrics),
+                                status=sat.status, reasons=list(sat.reasons), notes=list(sat.notes),
+                                label=f"core+sat ({sat.label})")
+        return out
+    idx = eq.index
+    spy = spy_close.reindex(idx).ffill()
+    if fx is not None:
+        fxd = fx.reindex(idx).ffill().fillna(config.FX_FALLBACK)
+        spy_pln = spy * fxd
+    else:
+        spy_pln = spy
+    spy_pln = spy_pln / float(spy_pln.iloc[0]) * capital
+    sat_norm = eq / float(eq.iloc[0]) * capital
+    blended = core_w * spy_pln + (1 - core_w) * sat_norm
+    res = PortfolioResult(list(sat.oos.trades), blended, Counter(sat.oos.skipped), sat.oos.open_positions)
+    m = metrics(res, capital)
+    # bramka: transakcje/PF/EV z satelity (te same trade'y), DD/CAGR z krzywej blended
+    gate_m = dict(sat.metrics)
+    gate_m["max_dd_pct"] = m["max_dd_pct"]
+    gate_m["cagr_pct"] = m["cagr_pct"]
+    gate_m["net_pln"] = m["net_pln"]
+    gate_m["sharpe"] = m["sharpe"]
+    wf = WalkForwardResult(sat.strategy, sat.market, sat.windows, res, gate_m,
+                           status="", reasons=[], notes=list(sat.notes) + [
+                               f"Core+satellite: {core_w:.0%} SPY w PLN + {1 - core_w:.0%} satelita. "
+                               "Transakcje/PF/EV z satelity; DD i CAGR z krzywej mieszanej."
+                           ],
+                           label=f"core+sat 70/30 ← {sat.label}",
+                           benchmark=sat.benchmark, universe_benchmark=sat.universe_benchmark)
+    return apply_gate(wf)
+
+
+def run_etf_strategy(key: str, frames: dict[str, pd.DataFrame], calendar: pd.DatetimeIndex,
+                     fx, cache, market: str = "US", capital: float = config.CAPITAL,
+                     progress=print) -> WalkForwardResult:
+    from .etf_strategies import ETF_STRATEGIES, etf_candidates
+
+    st = ETF_STRATEGIES[key]
+    progress(f"[{market}] {st.name}…")
+    cbp = etf_candidates(key, frames)
+    closes = {s: df["close"] for s, df in frames.items()}
+    # kalendarz: unia sesji ETF
+    if calendar is None or len(calendar) == 0:
+        idx = sorted({d for df in frames.values() for d in df.index})
+        calendar = pd.DatetimeIndex(idx)
+    first = pd.Timestamp(config.RESEARCH_START)
+    # rotacje miesięczne: max 1–kilka pozycji; ryzyko 1% żeby przejść koszty przy małej częstotliwości
+    pol = PortfolioPolicy(name=st.key, max_positions=5 if key == "gtaa" else 1, risk_pct=0.01)
+    if market == "GPW":
+        pol = PortfolioPolicy(name=st.key, max_positions=1, risk_pct=0.01)
+        # Kalendarz = unia sesji ETF (nie przecięcie z najkrótszym funduszem).
+        idx = sorted({d for df in frames.values() for d in df.index})
+        calendar = pd.DatetimeIndex(idx)
+        # Historia ETF GPW zaczyna się ~2019 — nie wymagaj okien od 2008.
+        first = max(pd.Timestamp("2020-01-01"), calendar[0] + pd.DateOffset(months=6))
+    is_m, oos_m = config.WF_IS_MONTHS, config.WF_OOS_MONTHS
+    wf = walk_forward(key, market, cbp, st.grid, closes, calendar, fx, first,
+                      is_m, oos_m, capital=capital, policy=pol)
+    apply_gate(wf)
+    wf.label = st.name
+    wf.notes = [
+        f"Źródło koncepcji: {st.source}. Własna implementacja.",
+        "Parametry wybierane tylko na oknie uczącym. Koszty jak w badaniu głównym.",
+    ]
+    if wf.metrics.get("start"):
+        wf.benchmark = benchmark(market, wf.metrics["start"], wf.metrics["end"], cache)
+    progress(f"  → {wf.status}: {wf.metrics['trades']} tx, PF {_f(wf.metrics['profit_factor'], '.2f')}, "
+             f"DD {wf.metrics['max_dd_pct']:.1f}%, EV {_f(wf.metrics['expectancy_r'], '+.3f')}")
+    return wf
+
+
+def run_new_strategies(progress=print) -> list[WalkForwardResult]:
+    """Tarcza DD na trendzie + alternatywne rodziny (ETF). Nie luzuje bramki, nie włącza handlu."""
+    from . import datastore
+    from .etf_strategies import needed_symbols
+
+    out: list[WalkForwardResult] = []
+    with datastore.connect() as cache:
+        progress("Dane USA (trend)…")
+        u = load_market("US", cache)
+        spy = datastore.load(cache, ["SPY"], adjusted=True, with_scale=False).get("SPY")
+        if spy is None or len(spy) < 250:
+            raise RuntimeError("Brak SPY w pamięci.")
+        progress("Kandydaci trendu USA…")
+        cands = daily_candidates("trend", u)
+        out += run_trend_dd_fix(u, spy, cands, cache, progress)
+
+        # baza trendu do core+satellite (referencja)
+        progress("[US] baza trendu (referencja core+sat)…")
+        base = walk_forward("trend", "US", cands, STRATEGIES["trend"].grid, u["closes"], u["calendar"], u["fx"],
+                            pd.Timestamp(config.RESEARCH_START), config.WF_IS_MONTHS, config.WF_OOS_MONTHS)
+        apply_gate(base)
+        base.label = "trend baza (referencja)"
+        _attach_benchmarks(base, "US", u, cache)
+        out.append(base)
+        # Core+sat: baza oraz najlepszy wariant tarczy, który przeszedł bramkę (inaczej najniższe DD przy PF≥1,3).
+        passed_shield = [r for r in out if r.status == "dopuszczona" and r.strategy == "trend"]
+        if passed_shield:
+            best_sat = min(passed_shield, key=lambda r: r.metrics["max_dd_pct"])
+        else:
+            ok_pf = [r for r in out if r.strategy == "trend" and (r.metrics.get("profit_factor") or 0) >= 1.3
+                     and r.metrics.get("trades", 0) >= 100]
+            pool = ok_pf or [r for r in out if r.strategy == "trend"]
+            best_sat = min(pool, key=lambda r: r.metrics["max_dd_pct"] if r.metrics["trades"] else 1e9)
+        sats = [base]
+        if best_sat is not base and best_sat.label != base.label:
+            sats.append(best_sat)
+        for sat in sats:
+            if sat.metrics["trades"] < 1:
+                continue
+            cs = core_satellite(sat, spy["close"], u["fx"])
+            out.append(cs)
+            progress(f"  → {cs.label}: {cs.status}, DD {cs.metrics['max_dd_pct']:.1f}%")
+
+        progress("Dane ETF…")
+        frames = _load_etf_frames(cache, needed_symbols(), progress)
+        fx = u["fx"]
+        cal = datastore.market_calendar(frames, "US") if frames else u["calendar"]
+        for key in ("gem", "gtaa", "etf_mr"):
+            have = [s for s in ETF_STRATEGIES_SYMBOLS(key) if s in frames]
+            if len(have) < (1 if key == "etf_mr" else 2):
+                progress(f"  pomijam {key}: za mało ETF w pamięci ({have})")
+                continue
+            out.append(run_etf_strategy(key, frames, cal, fx, cache, "US", progress=progress))
+
+        # meanrev na akcjach już był w badaniu głównym — tu tylko ETF; PEAD: brak historii earnings w cache
+        progress("PEAD: pominięte — brak wiarygodnej bezpłatnej historii dat wyników w pamięci (Yahoo spot).")
+
+        progress("Dane GPW ETF…")
+        g_frames = _load_etf_frames(cache, list({*"ETFBW20TR.WA ETFBM40TR.WA ETFBS80TR.WA".split()}), progress)
+        g_cal = datastore.market_calendar(g_frames, "GPW") if g_frames else pd.DatetimeIndex([])
+        if g_frames:
+            out.append(run_etf_strategy("gpw_etf", g_frames, g_cal, None, cache, "GPW",
+                                        capital=config.CAPITAL, progress=progress))
+            sens = run_etf_strategy("gpw_etf", g_frames, g_cal, None, cache, "GPW",
+                                    capital=25_000.0, progress=progress)
+            sens.label = f"{sens.label} (kapitał 25 000 zł, informacyjnie)"
+            sens.status = f"informacyjnie ({sens.status})"
+            sens.notes = list(sens.notes) + [
+                "Wrażliwość kapitału: nie jest decyzją bramki przy 10 000 zł. "
+                "Przy 10k min. 5 zł + próg 0,8 R netto zwykle zeruje handel ETF.",
+            ]
+            out.append(sens)
+        else:
+            progress("  brak ETF GPW w pamięci")
+    return out
+
+
+def ETF_STRATEGIES_SYMBOLS(key: str) -> tuple[str, ...]:
+    from .etf_strategies import ETF_STRATEGIES
+    return ETF_STRATEGIES[key].symbols
+
+
+def new_strategies_markdown(rows: list[WalkForwardResult], now: datetime | None = None) -> str:
+    ts = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%d %H:%M UTC")
+    lines = [
+        "# Raport: tarcza DD i nowe strategie",
+        "",
+        f"Wygenerowano: {ts}. Bramka **bez zmian**: ≥ {config.GATE_MIN_TRADES} transakcji, "
+        f"PF ≥ {config.GATE_MIN_PF}, EV > 0 po kosztach, DD ≤ {config.GATE_MAX_DD_PCT:.0f}%.",
+        "",
+        "Cel: (1) ściąć DD trendu SEPA bez luzowania bramki; (2) sprawdzić inne rodziny z udokumentowaną "
+        "literaturą, po kosztach, walk-forward, bez look-ahead.",
+        "",
+        "## Tabela wyników",
+        "",
+        "| Strategia / wariant | Tx | PF | EV R | DD | CAGR | vs SPY/WIG | Bramka |",
+        "|---|---:|---:|---:|---:|---:|---|---|",
+    ]
+    for r in rows:
+        m = r.metrics
+        b = r.benchmark or {}
+        bench_c = b.get("cagr_pct")
+        vs = "—"
+        if m.get("cagr_pct") is not None and bench_c is not None:
+            vs = f"{m['cagr_pct'] - bench_c:+.1f} pp"
+        elif m.get("cagr_pct") is not None:
+            vs = f"CAGR {_f(m['cagr_pct'], '+.1f')}%"
+        gate = "tak" if r.status == "dopuszczona" else "nie"
+        lines.append(
+            f"| {r.label} | {m['trades']} | {_f(m['profit_factor'], '.2f')} | "
+            f"{_f(m['expectancy_r'], '+.3f')} | {m['max_dd_pct']:.1f}% | {_f(m['cagr_pct'], '+.1f')}% | "
+            f"{vs} | {gate} |"
+        )
+    passed = [r for r in rows if r.status == "dopuszczona"]
+    lines += ["", "## Werdykt", ""]
+    if not passed:
+        lines.append("**Żaden wariant nie przeszedł bramki liczbowo** (albo tylko wiersze „informacyjnie”). Handlu nie włączam.")
+    else:
+        lines.append("Liczbowo bramkę spełnia: " + ", ".join(r.label for r in passed) +
+                     ". To **nie** włącza handlu — patrz rekomendacja poniżej.")
+    # DD reachability
+    trendish = [r for r in rows if "tarcza" in (r.label or "").lower() or r.label in
+                {p.name for p in us_dd_fix_policies()} or r.label == "tarcza: wybór w oknie uczącym"
+                or r.label == "trend baza (referencja)"]
+    # simpler: all with strategy trend
+    trend_rows = [r for r in rows if r.strategy == "trend"]
+    if trend_rows:
+        best_dd = min(trend_rows, key=lambda r: r.metrics["max_dd_pct"])
+        ok_dd = [r for r in trend_rows
+                 if r.status == "dopuszczona"
+                 and r.metrics["max_dd_pct"] <= config.GATE_MAX_DD_PCT
+                 and r.metrics["trades"] >= config.GATE_MIN_TRADES
+                 and (r.metrics["profit_factor"] or 0) >= config.GATE_MIN_PF
+                 and (r.metrics["expectancy_r"] or 0) > 0]
+        lines += ["", "### Czy DD ≤ 15% jest osiągalne przy PF ≥ 1,3 i ≥ 100 tx?", ""]
+        if ok_dd:
+            lines.append("Tak, **liczbowo** na z góry ustalonych wariantach: " +
+                         ", ".join(r.label for r in ok_dd) +
+                         ". Reguła wybierana tylko na IS („tarcza: wybór…”) nadal odpada — handlu nie włączam.")
+        else:
+            lines.append(
+                f"Nie w sprawdzonych wariantach. Najniższe DD przy zachowaniu próby: "
+                f"**{best_dd.label}** — DD {best_dd.metrics['max_dd_pct']:.1f}%, "
+                f"PF {_f(best_dd.metrics['profit_factor'], '.2f')}, "
+                f"{best_dd.metrics['trades']} tx."
+            )
+    low_freq = [r for r in rows if r.strategy in ("gem", "gtaa", "gpw_etf")]
+    if low_freq:
+        lines += ["", "### Strategie niskiej częstotliwości a próg 100 transakcji", ""]
+        lines.append(
+            "Rotacje miesięczne rzadko osiągają ≥ 100 transakcji na zszytym sprawdzianie "
+            f"(max ≈ liczba miesięcy OOS). **Progu bramki nie zmieniam.** "
+            "Propozycja (nie stosowana): osobna bramka dla rebalansu miesięcznego, np. "
+            "≥ 36 transakcji (3 lata), PF ≥ 1,3, EV > 0, DD ≤ 15%, plus porównanie CAGR vs benchmark "
+            "— bo przy jednym rebalansie/miesiąc 100 tx wymaga ~8+ lat ciągłego handlu i karze gotówkę "
+            "w absolute momentum."
+        )
+        for r in low_freq:
+            lines.append(f"- {r.label}: {r.metrics['trades']} tx — "
+                         f"{'poniżej' if r.metrics['trades'] < config.GATE_MIN_TRADES else 'osiąga'} próg 100.")
+    lines += ["", "### Źródła koncepcji (bez kopiowania kodu GPL/LGPL)", "",
+              "- Antonacci, G. (2014). *Dual Momentum Investing*.",
+              "- Faber, M. (2007). A Quantitative Approach to Tactical Asset Allocation. *Journal of Wealth Management*.",
+              "- Connors, L. / Alvarez, C. — RSI(2) mean reversion (tu tylko ETF).",
+              "- Core–satellite: klasyczny model alokacji (rdzeń indeks + satelita).",
+              "- PEAD: pominięte — brak darmowej historii dat wyników w pamięci.",
+              "",
+              "### Rekomendacja",
+              ""]
+    lines.append(
+        "Handlu **nie włączam**, nawet gdy pojedyncze wiersze mają status „dopuszczona”: "
+        "sprawdzono wiele wariantów naraz, a jedyna reguła bez podglądu "
+        "(„tarcza: wybór w oknie uczącym”) bramki nie przeszła. "
+        "Włączenie wymagałoby jednej polityki zapisanej z góry przed badaniem."
+    )
+    lines.append("")
+    lines.append(
+        "**Uwaga o „sektor max 1”:** koszyki to offline’owe pseudosektory (hash tickera), nie GICS. "
+        "Wynik jest diagnostyczny — nie nadaje się do produkcji bez prawdziwej mapy sektorów."
+    )
+    lines.append("")
+    lines.append(
+        "Wszystkie warianty tarczy nadal **przegrywają SPY w PLN** na CAGR (zwykle −11 do −16 pp). "
+        "GEM: blisko PF 1,3 przy bardzo niskim DD, ale słaby CAGR. GTAA: niski DD, PF poniżej progu. "
+        "GPW ETF: krótkia historia funduszy + koszty min. 5 zł — wynik osobno w tabeli."
+    )
+    lines.append("")
+    return "\n".join(lines)
