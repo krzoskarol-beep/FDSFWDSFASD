@@ -1217,6 +1217,24 @@ def cmd_research_new_strategies(conn, args):
         print("Żaden wariant nie przeszedł bramki — handel zostaje wyłączony.")
 
 
+def cmd_forward_run(conn, args):
+    from . import forward
+    cfg = forward.load_frozen(args.config)
+    forward.run_forward(cfg, refresh=not args.bez_aktualizacji)
+
+
+def cmd_forward_weekly(conn, args):
+    from . import forward
+    cfg = forward.load_frozen(args.config)
+    text = forward.weekly_report(cfg, out_path=Path(args.output) if args.output else None)
+    print(text)
+
+
+def cmd_forward_status(conn, args):
+    from . import forward
+    print(forward.status())
+
+
 def cmd_research(conn, args):
     """Badanie strategii: walk-forward na prawdziwych danych, bramka, zapis w bazie i raport markdown."""
     from . import research
@@ -1417,6 +1435,13 @@ def main(argv=None):
     parser = sub.add_parser("badanie-nowe-strategie",
                             help="tarcza DD + strategie ETF (GEM/GTAA/MR/GPW); bez luzowania bramki")
     parser.add_argument("--output", default="paper-trading/raport-nowe-strategie.md")
+    parser = sub.add_parser("forward-run", help="test forward zamrożonej strategii v1 (papier)")
+    parser.add_argument("--bez-aktualizacji", action="store_true")
+    parser.add_argument("--config", default="paper-trading/frozen/strategia-v1.yaml")
+    parser = sub.add_parser("forward-weekly", help="raport tygodniowy testu forward (PL)")
+    parser.add_argument("--output", default=None)
+    parser.add_argument("--config", default="paper-trading/frozen/strategia-v1.yaml")
+    sub.add_parser("forward-status", help="stan testu forward")
     parser = sub.add_parser("cykl", help="cykl dnia: dane, portfele dopuszczonych strategii, alerty, raporty")
     parser.add_argument("--bez-aktualizacji", action="store_true")
     sub.add_parser("portfel", help="stan portfeli strategii dopuszczonych i zleceń")
@@ -1471,6 +1496,9 @@ def main(argv=None):
         "badanie": cmd_research,
         "badanie-kontrole": cmd_research_controls,
         "badanie-nowe-strategie": cmd_research_new_strategies,
+        "forward-run": cmd_forward_run,
+        "forward-weekly": cmd_forward_weekly,
+        "forward-status": cmd_forward_status,
         "cykl": cmd_cycle,
         "portfel": cmd_book_status,
         "potwierdz": cmd_confirm,

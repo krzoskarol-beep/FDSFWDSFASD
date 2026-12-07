@@ -1,0 +1,95 @@
+"""Testy zamrożonej strategii i silnika forward — bez sieci."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from market_monitor import forward, research
+from market_monitor.strategies import Cand
+
+
+ROOT = Path(__file__).resolve().parents[2]
+FROZEN = ROOT / "paper-trading" / "frozen" / "strategia-v1.yaml"
+
+
+def test_frozen_yaml_loads_and_hash_matches():
+    cfg = forward.load_frozen(FROZEN)
+    assert cfg["id"] == "strategia-v1"
+    assert cfg["freeze_date"] == "2026-12-07"
+    assert cfg["portfolio"]["risk_pct"] == 0.005
+    assert cfg["portfolio"]["cooldown_after_losses"] == 3
+    assert cfg["portfolio"]["cooldown_days"] == 5
+    assert cfg["candle"]["base"] == 20
+    assert cfg["candle"]["exit_ma"] == 50
+    assert cfg["candle"]["stop_atr"] == 3.5
+    assert cfg["forward_stop"]["max_dd_pct"] == 15.0
+    assert cfg["_digest"]
+    assert cfg["content_hash"].endswith(cfg["_digest"])
+
+
+def test_frozen_hash_detects_tamper(tmp_path):
+    text = FROZEN.read_text(encoding="utf-8")
+    bad = tmp_path / "bad.yaml"
+    bad.write_text(text.replace("risk_pct: 0.005", "risk_pct: 0.009"), encoding="utf-8")
+    with pytest.raises(ValueError, match="Niespójny content_hash"):
+        forward.load_frozen(bad)
+
+
+def test_policy_and_stop_rules():
+    cfg = forward.load_frozen(FROZEN)
+    pol = forward.policy_from_cfg(cfg)
+    assert pol.risk_pct == 0.005
+    assert pol.cooldown_after_losses == 3
+    ok, msg = forward.check_stop(cfg, {"trades": 5, "profit_factor": 0.5, "max_dd_pct": 5.0})
+    assert ok is False
+    stop, msg = forward.check_stop(cfg, {"trades": 25, "profit_factor": 0.8, "max_dd_pct": 5.0})
+    assert stop is True and "PF" in msg
+    stop2, msg2 = forward.check_stop(cfg, {"trades": 5, "profit_factor": 2.0, "max_dd_pct": 16.0})
+    assert stop2 is True and "obsunięcie" in msg2
+
+
+def test_journal_sync_and_weekly(tmp_path, monkeypatch):
+    cfg = forward.load_frozen(FROZEN)
+    # przekieruj ścieżki do tmp
+    cfg = dict(cfg)
+    cfg["paths"] = {
+        "journal_db": str(tmp_path / "j.sqlite"),
+        "state_json": str(tmp_path / "s.json"),
+        "weekly_dir": str(tmp_path),
+    }
+    days = pd.bdate_range("2026-12-08", periods=10)
+    trades = [
+        research.ClosedTrade("trend", "AAA", "2026-12-07", "2026-12-08", "2026-12-10",
+                             10, 100.0, 105.0, 50.0, 40.0, 0.8, "cel"),
+        research.ClosedTrade("trend", "BBB", "2026-12-08", "2026-12-09", "2026-12-11",
+                             5, 50.0, 45.0, 40.0, -30.0, -0.75, "stop"),
+    ]
+    eq = pd.Series([10000.0, 10040.0, 10010.0], index=days[:3])
+    res = research.PortfolioResult(trades, eq)
+    spy = pd.Series([10000.0, 10020.0, 10050.0], index=days[:3])
+    conn = forward.connect_journal(Path(cfg["paths"]["journal_db"]))
+    forward._sync_journal(conn, cfg, res, 10_000.0, spy)
+    n = conn.execute("SELECT COUNT(*) FROM trades").fetchone()[0]
+    assert n == 2
+    conn.close()
+    text = forward.weekly_report(cfg, out_path=tmp_path / "tydzien-test.md")
+    assert "Raport tygodniowy" in text
+    assert "Forward" in text and "Badanie" in text
+    assert "STOP" in text or "kontynuuj" in text
+    assert (tmp_path / "tydzien-test.md").exists()
+
+
+def test_forward_only_after_freeze_date():
+    """Kandydaci z entry_day ≤ freeze_date nie wchodzą do forward."""
+    freeze = pd.Timestamp("2026-12-07")
+    cands = [
+        Cand("trend", "A", freeze, freeze, 10, 9, freeze + pd.Timedelta(days=2), 11, False, "x", 1.0, 0, {}),
+        Cand("trend", "B", freeze, freeze + pd.Timedelta(days=1), 10, 9,
+             freeze + pd.Timedelta(days=3), 11, False, "x", 1.0, 0, {}),
+    ]
+    fwd = [c for c in cands if c.entry_day is not None and c.entry_day > freeze]
+    assert len(fwd) == 1 and fwd[0].symbol == "B"

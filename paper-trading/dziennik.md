@@ -227,3 +227,7 @@ Raport: `paper-trading/kontrola-obsuniecia.md`.
 **DD.** Liczbowo DD ≤ 15% przy PF ≥ 1,3 i ≥ 100 tx dały m.in. „pauza + 0,5%” (DD 11,4%, PF 1,38) i „heat 2% + 3 pozycje” (DD 14,5%, PF 1,59). Wybór wariantu tylko na IS nadal odpada (DD 16,3%). Handlu nie włączam — wiele wariantów naraz, brak jednej reguły z góry. Wszystkie przegrywają SPY na CAGR.
 
 **Alternatywy.** GEM: PF 1,29, DD 3,2%, za niski PF. GTAA: PF 1,22, niski DD. ETF MR: EV ≤ 0. GPW ETF przy 10k: 0 tx (min. 5 zł + 0,8 R). Raport: `paper-trading/raport-nowe-strategie.md`.
+
+### 7.12, noc — zamrożenie i test forward
+
+**Decyzja Karola.** „Wybierz optymalnie” → forward na **pauza + 0,5%** (DD 11,4%, 565 tx). Reguły w `paper-trading/frozen/strategia-v1.yaml` (hash). Komendy: `python -m market_monitor.forward run|weekly|status`. Opis: `paper-trading/forward-test.md`. Pierwsze wejścia możliwe od sesji po 2026-12-07.
