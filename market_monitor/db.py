@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -51,6 +52,9 @@ CREATE TABLE IF NOT EXISTS orders (
     expires   TEXT,                   -- UTC, wygaśnięcie niewypełnionego zlecenia
     close_at  TEXT NOT NULL,          -- UTC, wymuszone zamknięcie
     fx        REAL NOT NULL DEFAULT 1.0,
+    exit_fx   REAL,                   -- kurs USD/PLN użyty do zrealizowanego wyniku (1 dla GPW)
+    risk_pln  REAL,                   -- zaplanowane 1R w PLN po kursie z wejścia
+    r_multiple REAL,                  -- zrealizowany wynik w PLN / risk_pln
     parent_id INTEGER,                -- zlecenie warunkowe: tylko gdy rodzic skończył się stopem
     status    TEXT NOT NULL DEFAULT 'open',
     note      TEXT
@@ -81,9 +85,42 @@ CREATE TABLE IF NOT EXISTS news (
     source TEXT,
     UNIQUE (title, url)
 );
+CREATE TABLE IF NOT EXISTS journal (
+    order_id       INTEGER PRIMARY KEY REFERENCES orders(id),
+    rules_followed INTEGER,             -- 1 tak, 0 nie, NULL brak oceny
+    emotion        TEXT,
+    mistake        TEXT,
+    note           TEXT,
+    updated        TEXT
+);
 """
 
 START_CAPITAL = 10_000.0
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Dopina kolumny zleceń w bazach założonych przed progiem rentowności i R."""
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(orders)")}
+    for name, decl in (
+        ("exit_fx", "REAL"),
+        ("risk_pln", "REAL"),
+        ("r_multiple", "REAL"),
+    ):
+        if name not in cols:
+            conn.execute(f"ALTER TABLE orders ADD COLUMN {name} {decl}")
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS journal (
+            order_id       INTEGER PRIMARY KEY REFERENCES orders(id),
+            rules_followed INTEGER,
+            emotion        TEXT,
+            mistake        TEXT,
+            note           TEXT,
+            updated        TEXT
+        );
+        """
+    )
+    conn.commit()
 
 
 def connect(path: str | Path | None = None) -> sqlite3.Connection:
@@ -92,6 +129,7 @@ def connect(path: str | Path | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(p)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    _migrate(conn)
     if conn.execute("SELECT COUNT(*) FROM ledger").fetchone()[0] == 0:
         conn.execute(
             "INSERT INTO ledger (ts, amount, note) VALUES (datetime('now'), ?, 'kapitał startowy')",
@@ -131,6 +169,37 @@ def load_bars(conn, symbol: str, interval: str, start: str | None = None, end: s
 
 def balance(conn) -> float:
     return float(conn.execute("SELECT COALESCE(SUM(amount),0) FROM ledger").fetchone()[0])
+
+
+def upsert_journal(conn, order_id: int, **fields) -> None:
+    """Zapisuje ocenę transakcji. Podane pola nadpisują, pozostałe zostają."""
+    current = conn.execute("SELECT * FROM journal WHERE order_id=?", (order_id,)).fetchone()
+    now = datetime.now(timezone.utc).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if current is None:
+        conn.execute(
+            "INSERT INTO journal (order_id, rules_followed, emotion, mistake, note, updated) VALUES (?,?,?,?,?,?)",
+            (
+                order_id,
+                fields.get("rules_followed"),
+                fields.get("emotion"),
+                fields.get("mistake"),
+                fields.get("note"),
+                now,
+            ),
+        )
+    else:
+        merged = {
+            "rules_followed": current["rules_followed"],
+            "emotion": current["emotion"],
+            "mistake": current["mistake"],
+            "note": current["note"],
+        }
+        merged.update(fields)
+        conn.execute(
+            "UPDATE journal SET rules_followed=?, emotion=?, mistake=?, note=?, updated=? WHERE order_id=?",
+            (merged["rules_followed"], merged["emotion"], merged["mistake"], merged["note"], now, order_id),
+        )
+    conn.commit()
 
 
 def add_signal(conn, ts: str, symbol: str, kind: str, ok: bool, details: dict) -> None:

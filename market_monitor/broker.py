@@ -1,7 +1,9 @@
 """Symulator brokera dla papierowego tradingu: wejście kupno stop, stop-loss, dwa cele, wyjście czasowe.
 
 Zasady pesymistyczne: gdy w jednej świecy dotknięty jest stop i cel, liczymy stop.
-Luka poniżej stopu: wyjście po cenie otwarcia świecy.
+Luka poniżej stopu: wyjście po cenie otwarcia świecy minus poślizg.
+Cele też dostają poślizg (sprzedaż po gorszej cenie). Po pierwszym celu stop wędruje
+na próg rentowności, który pokrywa prowizję obu stron, a nie na samą cenę wejścia.
 """
 from __future__ import annotations
 
@@ -9,6 +11,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
+from .costs import breakeven_stop
 from .markets import Market, commission, slippage
 
 
@@ -107,14 +110,16 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
             return res
         if held == qty and bar["high"] >= t1:
             half = qty // 2 if qty > 1 else qty
-            add(ts, "sell", half, max(t1, float(bar["open"])), "target1")
+            add(ts, "sell", half, max(t1, float(bar["open"])) - slip, "target1")
             held -= half
-            stop = entry_price - slip            # stop na cenę wejścia
             if held == 0:
                 res.status = "closed"
                 return res
+            entry_fill = next(f for f in res.fills if f.reason == "entry")
+            # Stop wyżej o koszty, bo wypełnienie stopu i tak odejmuje poślizg.
+            stop = breakeven_stop(market, entry_fill.price, entry_fill.fee, qty, held)
         if held and bar["high"] >= t2:
-            add(ts, "sell", held, max(t2, float(bar["open"])), "target2")
+            add(ts, "sell", held, max(t2, float(bar["open"])) - slip, "target2")
             held, res.status = 0, "closed"
             return res
     return res

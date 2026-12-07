@@ -1,11 +1,11 @@
 """Strategia wybicia z zakresu otwarcia (ORB) z filtrem VWAP i zarządzaniem ryzykiem."""
 from __future__ import annotations
 
-import math
 from dataclasses import asdict, dataclass, field
 
 import pandas as pd
 
+from .costs import entry_cost_pln, loss_at_stop_pln, max_qty
 from .indicators import opening_range, vwap
 from .markets import Market
 
@@ -47,7 +47,8 @@ def orb_plan(
     """Plan zlecenia kupna stop nad szczytem zakresu otwarcia.
 
     Warunki: kurs nad VWAP i nad poprzednim zamknięciem. Stop: bliższy z (dołek zakresu, VWAP),
-    ale nie bliżej niż 0,4%. Wielkość: ryzyko w PLN / (wejście − stop), ograniczona kapitałem.
+    ale nie bliżej niż 0,4%. Wielkość: tyle akcji, by pełna strata na stopie (poślizg i prowizja
+    obu stron, kurs z wejścia) nie przekroczyła ryzyka w PLN. Cele zostają przy 1R i 2R ceny.
     """
     sess = bars[bars.index >= session_start]
     plan = Plan(symbol=symbol, ok=False)
@@ -82,16 +83,21 @@ def orb_plan(
         stop = trigger * (1 - MIN_STOP_PCT)
     stop = round(stop, 2)
     r = trigger - stop
-    budget_ccy = risk_pln / fx
-    qty = math.floor(budget_ccy / r) if r > 0 else 0
-    qty = min(qty, math.floor(capital_pln / fx / trigger))
+    qty = max_qty(market, trigger, stop, risk_pln, capital_pln, fx) if r > 0 else 0
     if qty < 1:
         ok = False
-        plan.reasons.append("za mały kapitał na 1 akcję przy tym ryzyku")
+        one_cost = entry_cost_pln(market, trigger, 1, fx)
+        if one_cost > capital_pln:
+            plan.reasons.append("za mały kapitał na 1 akcję przy tym ryzyku")
+        else:
+            one_loss = loss_at_stop_pln(market, trigger, stop, 1, fx)
+            plan.reasons.append(
+                f"jedna akcja ryzykuje {one_loss:.2f} zł po kosztach — powyżej limitu {risk_pln:.0f} zł"
+            )
 
     plan.trigger, plan.stop = trigger, stop
     plan.target1, plan.target2 = round(trigger + r, 2), round(trigger + 2 * r, 2)
     plan.qty = qty
-    plan.risk_pln = round(qty * r * fx, 2)
+    plan.risk_pln = round(loss_at_stop_pln(market, trigger, stop, qty, fx), 2) if qty else 0.0
     plan.ok = ok
     return plan

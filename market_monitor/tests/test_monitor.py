@@ -8,6 +8,7 @@ from market_monitor.data import parse_chart_json
 from market_monitor.indicators import opening_range, rsi, vwap
 from market_monitor.markets import MARKETS, commission
 from market_monitor.scanner import daily_metrics
+from market_monitor.costs import loss_at_stop_pln, max_qty
 from market_monitor.strategy import orb_plan
 
 US = MARKETS["US"]
@@ -59,7 +60,9 @@ def test_orb_plan_sizes_position_from_risk():
     assert p.ok
     assert p.trigger == 102.02
     r = p.trigger - p.stop
-    assert p.qty == int(25 // r)
+    assert p.qty == max_qty(US, p.trigger, p.stop, 100, 10_000, 4.0)
+    assert p.qty >= 1
+    assert round(loss_at_stop_pln(US, p.trigger, p.stop, p.qty, 4.0), 2) <= 100
     assert p.target1 == pytest.approx(p.trigger + r, abs=0.01)
 
 
