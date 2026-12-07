@@ -143,9 +143,48 @@ def _swing_book(conn) -> str:
 <div class="scroll"><table><tr><th>pozycja</th><th>od</th><th>akcje</th><th>wejście</th><th>stop</th><th>plan</th></tr>{pos_rows}</table></div>
 <div class="scroll"><table><tr><th>zamknięta</th><th>okres</th><th>powód</th><th>wynik</th><th>R</th></tr>{tr_rows}</table></div>
 <h2>Dziennik uczenia się</h2>
-<p class="muted">System sam zmienia tylko dwie rzeczy: wariant z ustalonej listy (raz w tygodniu, z progiem zmiany)
-i wielkość ryzyka (z wyników do przodu). Reguł stopów i limitów strat nie zmienia.</p>
+<p class="muted">System sam zmienia tylko trzy rzeczy: wariant z ustalonej listy i metodę prognozy (raz w tygodniu,
+z progiem zmiany) oraz wielkość ryzyka (z wyników do przodu). Reguł stopów i limitów strat nie zmienia.</p>
 <div class="scroll"><table><tr><th>kiedy (UTC)</th><th>strategia</th><th>co</th><th>zmiana</th><th>uzasadnienie</th></tr>{logs}</table></div>
+"""
+
+
+def _forecast_section(conn) -> str:
+    import math
+
+    from . import forecast
+
+    forecast.ensure_schema(conn)
+    ranker = forecast.active_ranker(conn)
+    last = conn.execute("SELECT MAX(asof) AS a FROM predictions WHERE ranker=?", (ranker,)).fetchone()["a"]
+    if not last:
+        return "<p class='muted'>Brak prognoz. Uruchom: <code>python -m market_monitor predict --portfel</code></p>"
+    rows = conn.execute("SELECT symbol, score, rank FROM predictions WHERE asof=? AND ranker=? ORDER BY rank LIMIT 10",
+                        (last, ranker)).fetchall()
+    pred_rows = "".join(
+        f"<tr><td>{r['rank']}. {_e(r['symbol'])}</td><td>{r['score']:+.3f}</td>"
+        f"<td>{(math.expm1(r['score']) * 100 if ranker == 'momentum' else float('nan')):+.0f}%</td></tr>"
+        for r in rows)
+    board = forecast.live_scoreboard(conn)
+    live = "; ".join(f"{k}: {v['n']} rozliczonych, IC {v['ic_mean']:+.3f}, piątka vs lista "
+                     f"{v['top_excess_mean'] * 100:+.1f} pkt proc." for k, v in board.items()) \
+        or "jeszcze żadna prognoza nie jest rozliczona (wynik po 20 sesjach)"
+    ev = db.get_setting(conn, "forecast_eval")
+    reason = json.loads(ev).get("reason", "") if ev else "uczenie jeszcze nie oceniło metod"
+    st = forecast.book_status(conn)
+    hold = ", ".join(_e(s) for s in st["holdings"]) or "brak"
+    pend = ", ".join(_e(s) for s in (st["pending"] or {}).get("target", [])) or "brak"
+    return f"""
+<p class="muted">Ranking na 20 sesji z {_e(last)}: czy spółka wypadnie lepiej niż średnia listy (nie czy rynek wzrośnie).
+Metoda: <b>{_e(ranker)}</b>. {_e(reason)}.</p>
+<div class="tiles">
+<div class="tile"><div class="k">Portfel prognoz (osobna pula)</div><div class="v">{st['equity']:,.2f} zł</div>
+<div class="s">{st['equity'] - forecast.BOOK_CAPITAL:+,.2f} zł od startu; piątka wymieniana co 20 sesji</div></div>
+<div class="tile"><div class="k">Trzyma</div><div class="v" style="font-size:17px">{hold}</div>
+<div class="s">kupno na następnym otwarciu: {pend}</div></div>
+<div class="tile"><div class="k">Trafność na żywo</div><div class="v" style="font-size:15px">{_e(live)}</div></div>
+</div>
+<div class="scroll"><table><tr><th>prognoza</th><th>ocena</th><th>zwrot 12-1 mies.</th></tr>{pred_rows}</table></div>
 """
 
 
@@ -233,6 +272,8 @@ def render(conn, swing_json: Path | None = None) -> str:
 <h2>Konto gry jednodniowej: ostatnie zlecenia</h2>
 <div class="scroll"><table><tr><th>zlecenie</th><th>decyzja (UTC)</th><th>akcje</th><th>status</th><th>wynik</th><th>wariant</th></tr>
 {order_rows}</table></div>
+<h2>Prognozy: co kupić na 20 sesji</h2>
+{_forecast_section(conn)}
 <h2>Portfel swing (papierowo, od 7.12.2026)</h2>
 {_swing_book(conn)}
 <h2>Backtest strategii swing (świece dzienne)</h2>

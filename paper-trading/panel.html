@@ -35,7 +35,7 @@ padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:no
 </style></head>
 <body><div class="viz-root"><div class="wrap">
 <h1>Panel papierowego tradingu</h1>
-<div class="muted">Stan na 2026-12-07 18:15 UTC. Papierowy trening, bez prawdziwych zleceń. To nie jest porada inwestycyjna.</div>
+<div class="muted">Stan na 2026-12-07 18:25 UTC. Papierowy trening, bez prawdziwych zleceń. To nie jest porada inwestycyjna.</div>
 <div class="tiles">
 <div class="tile"><div class="k">Saldo konta</div><div class="v">9,893.54 zł</div>
 <div class="s">-106.46 zł od startu (10 000 zł)</div></div>
@@ -50,6 +50,19 @@ padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:no
 <h2>Konto gry jednodniowej: ostatnie zlecenia</h2>
 <div class="scroll"><table><tr><th>zlecenie</th><th>decyzja (UTC)</th><th>akcje</th><th>status</th><th>wynik</th><th>wariant</th></tr>
 <tr><td>#2 S</td><td>2026-12-07 14:47</td><td>39</td><td>cancelled</td><td class=''>+0.00 zł</td><td>—</td></tr><tr><td>#1 DOCU</td><td>2026-12-07 14:47</td><td>12</td><td>closed</td><td class='bad'>-106.46 zł</td><td>—</td></tr></table></div>
+<h2>Prognozy: co kupić na 20 sesji</h2>
+
+<p class="muted">Ranking na 20 sesji z 2026-12-07: czy spółka wypadnie lepiej niż średnia listy (nie czy rynek wzrośnie).
+Metoda: <b>momentum</b>. IC modelu +0.004 (t +0.10), IC momentum +0.057 (t +1.70) — model nie jest wyraźnie lepszy (wymagane +0.01 i t ≥ 2), używam momentum.</p>
+<div class="tiles">
+<div class="tile"><div class="k">Portfel prognoz (osobna pula)</div><div class="v">10,000.00 zł</div>
+<div class="s">+0.00 zł od startu; piątka wymieniana co 20 sesji</div></div>
+<div class="tile"><div class="k">Trzyma</div><div class="v" style="font-size:17px">brak</div>
+<div class="s">kupno na następnym otwarciu: brak</div></div>
+<div class="tile"><div class="k">Trafność na żywo</div><div class="v" style="font-size:15px">jeszcze żadna prognoza nie jest rozliczona (wynik po 20 sesjach)</div></div>
+</div>
+<div class="scroll"><table><tr><th>prognoza</th><th>ocena</th><th>zwrot 12-1 mies.</th></tr><tr><td>1. ASB.WA</td><td>+1.570</td><td>+381%</td></tr><tr><td>2. MU</td><td>+1.224</td><td>+240%</td></tr><tr><td>3. AMD</td><td>+0.809</td><td>+125%</td></tr><tr><td>4. CRI.WA</td><td>+0.717</td><td>+105%</td></tr><tr><td>5. ALE.WA</td><td>+0.667</td><td>+95%</td></tr><tr><td>6. XTB.WA</td><td>+0.639</td><td>+90%</td></tr><tr><td>7. CRWD</td><td>+0.609</td><td>+84%</td></tr><tr><td>8. PCO.WA</td><td>+0.598</td><td>+82%</td></tr><tr><td>9. OPL.WA</td><td>+0.598</td><td>+82%</td></tr><tr><td>10. PGE.WA</td><td>+0.587</td><td>+80%</td></tr></table></div>
+
 <h2>Portfel swing (papierowo, od 7.12.2026)</h2>
 
 <div class="tiles">
@@ -66,9 +79,9 @@ padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:no
 <div class="scroll"><table><tr><th>pozycja</th><th>od</th><th>akcje</th><th>wejście</th><th>stop</th><th>plan</th></tr><tr><td colspan='6' class='muted'>Brak otwartych pozycji.</td></tr></table></div>
 <div class="scroll"><table><tr><th>zamknięta</th><th>okres</th><th>powód</th><th>wynik</th><th>R</th></tr><tr><td colspan='5' class='muted'>Jeszcze żadna pozycja swing się nie zamknęła.</td></tr></table></div>
 <h2>Dziennik uczenia się</h2>
-<p class="muted">System sam zmienia tylko dwie rzeczy: wariant z ustalonej listy (raz w tygodniu, z progiem zmiany)
-i wielkość ryzyka (z wyników do przodu). Reguł stopów i limitów strat nie zmienia.</p>
-<div class="scroll"><table><tr><th>kiedy (UTC)</th><th>strategia</th><th>co</th><th>zmiana</th><th>uzasadnienie</th></tr><tr><td>2026-12-07 18:13</td><td>orb</td><td>variant</td><td>ORB30 rynek+siła → ORB30 rynek+siła</td><td style='white-space:normal;text-align:left'>obecny wariant nadal najlepszy (EV +0.02 R).</td></tr><tr><td>2026-12-07 18:13</td><td>swing</td><td>variant</td><td>trend+wybicie20 → trend+wybicie20</td><td style='white-space:normal;text-align:left'>trend+wybicie55 lepszy (2.04 wobec 2.01), ale poniżej progu 1.15× — bez zmian</td></tr><tr><td>2026-12-07 18:13</td><td>swing</td><td>risk</td><td>1.00 → 1.00</td><td style='white-space:normal;text-align:left'>0 transakcji do przodu — za mało na wnioski (min. 10), pełne ryzyko</td></tr><tr><td>2026-12-07 18:13</td><td>orb</td><td>risk</td><td>1.00 → 1.00</td><td style='white-space:normal;text-align:left'>1 transakcji do przodu — za mało na wnioski (min. 10), pełne ryzyko</td></tr></table></div>
+<p class="muted">System sam zmienia tylko trzy rzeczy: wariant z ustalonej listy i metodę prognozy (raz w tygodniu,
+z progiem zmiany) oraz wielkość ryzyka (z wyników do przodu). Reguł stopów i limitów strat nie zmienia.</p>
+<div class="scroll"><table><tr><th>kiedy (UTC)</th><th>strategia</th><th>co</th><th>zmiana</th><th>uzasadnienie</th></tr><tr><td>2026-12-07 18:23</td><td>forecast</td><td>variant</td><td>momentum → momentum</td><td style='white-space:normal;text-align:left'>IC modelu +0.004 (t +0.10), IC momentum +0.057 (t +1.70) — model nie jest wyraźnie lepszy (wymagane +0.01 i t ≥ 2), używam momentum</td></tr><tr><td>2026-12-07 18:23</td><td>swing</td><td>variant</td><td>trend+wybicie20 → trend+wybicie20</td><td style='white-space:normal;text-align:left'>trend+wybicie55 lepszy (2.04 wobec 2.01), ale poniżej progu 1.15× — bez zmian</td></tr><tr><td>2026-12-07 18:23</td><td>swing</td><td>risk</td><td>1.00 → 1.00</td><td style='white-space:normal;text-align:left'>0 transakcji do przodu — za mało na wnioski (min. 10), pełne ryzyko</td></tr><tr><td>2026-12-07 18:23</td><td>orb</td><td>risk</td><td>1.00 → 1.00</td><td style='white-space:normal;text-align:left'>1 transakcji do przodu — za mało na wnioski (min. 10), pełne ryzyko</td></tr><tr><td>2026-12-07 18:13</td><td>orb</td><td>variant</td><td>ORB30 rynek+siła → ORB30 rynek+siła</td><td style='white-space:normal;text-align:left'>obecny wariant nadal najlepszy (EV +0.02 R).</td></tr><tr><td>2026-12-07 18:13</td><td>swing</td><td>variant</td><td>trend+wybicie20 → trend+wybicie20</td><td style='white-space:normal;text-align:left'>trend+wybicie55 lepszy (2.04 wobec 2.01), ale poniżej progu 1.15× — bez zmian</td></tr><tr><td>2026-12-07 18:13</td><td>swing</td><td>risk</td><td>1.00 → 1.00</td><td style='white-space:normal;text-align:left'>0 transakcji do przodu — za mało na wnioski (min. 10), pełne ryzyko</td></tr><tr><td>2026-12-07 18:13</td><td>orb</td><td>risk</td><td>1.00 → 1.00</td><td style='white-space:normal;text-align:left'>1 transakcji do przodu — za mało na wnioski (min. 10), pełne ryzyko</td></tr></table></div>
 
 <h2>Backtest strategii swing (świece dzienne)</h2>
 

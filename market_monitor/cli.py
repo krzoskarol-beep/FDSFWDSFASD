@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -936,7 +937,26 @@ def cmd_learn(conn, args):
     else:
         print("[swing] wybór wariantu: ostatni był niedawno (raz na tydzień).")
 
-    # 3) ORB: wybór wariantu na ostatnich ~59 dniach świec 5-minutowych
+    # 3) prognozy: momentum czy model (walk-forward na ostatnich 3 latach)
+    if learn.due(conn, "forecast", now, args.force):
+        from . import forecast, predict
+
+        panel = _forecast_panel()
+        wf = predict.walk_forward(panel, start=str((now - timedelta(days=3 * 365)).date()))
+        ic_m, ic_b = predict.ic_summary(wf.ic), predict.ic_summary(wf.ic_mom)
+        current = forecast.active_ranker(conn)
+        new, reason = learn.pick_ranker(ic_m, ic_b, current)
+        db.set_setting(conn, forecast.RANKER_KEY, new)
+        live = forecast.live_scoreboard(conn)
+        db.set_setting(conn, "forecast_eval", json.dumps({"ic_model": ic_m, "ic_momentum": ic_b, "reason": reason,
+                                                          "live": live}, default=float))
+        learn.log(conn, now, "forecast", "variant", current, new, reason,
+                  {"ic_model": ic_m, "ic_momentum": ic_b, "live": live})
+        print(f"[prognozy] metoda: {new} — {reason}")
+    else:
+        print("[prognozy] wybór metody: ostatni był niedawno (raz na tydzień).")
+
+    # 4) ORB: wybór wariantu na ostatnich ~59 dniach świec 5-minutowych
     if args.bez_orb:
         return
     if learn.due(conn, "orb", now, args.force):
@@ -957,6 +977,72 @@ def cmd_learn(conn, args):
         print(f"[orb] wariant: {new} — {reason}")
     else:
         print("[orb] wybór wariantu: ostatni był niedawno (raz na tydzień).")
+
+
+def _forecast_panel(refresh=True, now=None):
+    """Panel cech z danych skorygowanych; tylko świece zakończonych sesji (bez trwającej sesji)."""
+    from . import predict, swing, swing_live
+
+    now = now or now_utc()
+    syms = _swing_symbols()
+    adj = swing.load_daily(syms + ["SPY"], refresh=refresh)
+    done = {}
+    for s, df in adj.items():
+        keep = [swing_live.session_complete(s, ts.date(), now) for ts in df.index]
+        done[s] = df[keep]
+    return predict.build_panel({s: done[s] for s in syms if s in done}, done.get("SPY"))
+
+
+def cmd_predict(conn, args):
+    """Ranking spółek na 20 sesji, zapis prognoz, rozliczenie starszych; opcjonalnie portfel prognoz."""
+    from . import forecast, swing, swing_live
+
+    now = now_utc()
+    forecast.ensure_schema(conn)
+    panel = _forecast_panel(now=now)
+    matured = forecast.evaluate_matured(conn, panel, now)
+    for m in matured:
+        print(f"Rozliczona prognoza z {m['asof']} ({m['ranker']}): IC {m['ic']:+.2f}, "
+              f"piątka vs średnia listy {m['top_excess'] * 100:+.1f} pkt proc.")
+    active = forecast.active_ranker(conn)
+    rankings = {}
+    for ranker in ("momentum", "model"):
+        try:
+            rankings[ranker] = forecast.rank(panel, ranker)
+            forecast.record(conn, rankings[ranker], ranker, now)
+        except ValueError as exc:
+            print(f"{ranker}: {exc}")
+    ranked = rankings.get(active)
+    if ranked is None:
+        print("Brak rankingu aktywnej metody.")
+        return
+    print(f"Metoda prognozy: {active} (wybiera uczenie). Horyzont: 20 sesji. Prognoza = czy spółka wypadnie "
+          f"lepiej niż średnia listy, nie czy rynek wzrośnie.")
+    print(f"{'#':>2} {'spółka':10s} {'ocena':>8} {'12-1 mies.':>10} {'1 mies.':>8} {'trend':>5} {'od szczytu':>10}")
+    for i, r in enumerate(ranked.head(args.top).itertuples(), start=1):
+        print(f"{i:2d} {r.symbol:10s} {r.score:+8.3f} {math.expm1(r.mom_12_1) * 100:+9.1f}% {math.expm1(r.r21) * 100:+7.1f}% "
+              f"{int(r.tt):4d}/7 {r.dist_hi52 * 100:+9.1f}%")
+    ev = db.get_setting(conn, "forecast_eval")
+    if ev:
+        e = json.loads(ev)
+        print(f"Wiarygodność (walk-forward, ostatnie lata): {e.get('reason', '')}")
+    board = forecast.live_scoreboard(conn)
+    for ranker, b in board.items():
+        print(f"Na żywo {ranker}: {b['n']} rozliczonych prognoz, średni IC {b['ic_mean']:+.3f}, "
+              f"piątka vs lista {b['top_excess_mean'] * 100:+.1f} pkt proc.")
+    if not board:
+        print("Na żywo: jeszcze żadna prognoza nie jest rozliczona (po 20 sesjach).")
+    if args.portfel:
+        data = swing.load_daily(_swing_symbols() + ["PLN=X"], refresh=True, adjusted=False)
+        fx = data.pop("PLN=X")["close"] if "PLN=X" in data else None
+        events = forecast.run_book(conn, data, fx, ranked, now, swing_live.session_complete,
+                                   swing_live.next_session_not_started)
+        st = forecast.book_status(conn)
+        print(f"Portfel prognoz (osobna pula 10 000 zł): {st['equity']:,.2f} zł, gotówka {st['cash']:,.2f} zł.")
+        for e in events:
+            print(" • " + e)
+        for sym, h in st["holdings"].items():
+            print(f"  {sym}: {h['qty']} szt. od {h['entry_date']} po {h['entry']:.2f}")
 
 
 def cmd_panel(conn, args):
@@ -1071,6 +1157,9 @@ def main(argv=None):
     parser.add_argument("symbols", nargs="*", help="spółki do wyboru wariantu ORB (domyślnie lista obserwowanych)")
     parser.add_argument("--force", action="store_true", help="wybór wariantów mimo tygodniowego odstępu")
     parser.add_argument("--bez-orb", action="store_true", help="pomiń wybór wariantu ORB (pobiera świece 5m)")
+    parser = sub.add_parser("predict", help="prognoza: ranking spółek na 20 sesji, rozliczanie prognoz")
+    parser.add_argument("--top", type=int, default=10)
+    parser.add_argument("--portfel", action="store_true", help="prowadź też papierowy portfel prognoz (piątka)")
     parser = sub.add_parser("panel", help="panel HTML: konto papierowe i backtest swing")
     parser.add_argument("--output", default="paper-trading/panel.html")
     parser.add_argument("--swing", default="paper-trading/swing-backtest.json")
@@ -1103,6 +1192,7 @@ def main(argv=None):
         "swing-run": cmd_swing_run,
         "swing-status": cmd_swing_status,
         "learn": cmd_learn,
+        "predict": cmd_predict,
         "weekly": cmd_weekly,
         "ingest-json": cmd_ingest,
     }[args.cmd](conn, args)

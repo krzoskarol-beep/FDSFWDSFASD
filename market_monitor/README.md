@@ -31,7 +31,9 @@ python -m market_monitor swing-backtest --zapisz paper-trading/swing-backtest.js
 python -m market_monitor swing-run            # papierowy swing: rozlicza zakończone sesje, kupno na następnym otwarciu
 python -m market_monitor swing-status         # portfel swing: pozycje, stopy, kolejka, wyłącznik
 python -m market_monitor learn                # uczenie raz w tygodniu: warianty (z progiem zmiany) i ryzyko z wyników
-python -m market_monitor panel                # paper-trading/panel.html: obie pule, uczenie, krzywa kapitału swing
+python -m market_monitor predict              # ranking spółek na 20 sesji, zapis i rozliczanie prognoz
+python -m market_monitor predict --portfel    # to samo + papierowy portfel prognoz (piątka, wymiana co 20 sesji)
+python -m market_monitor panel                # paper-trading/panel.html: trzy pule, prognozy, uczenie, backtest swing
 python -m market_monitor weekly               # raport markdown bieżącego tygodnia (czas warszawski)
 python -m market_monitor weekly --week 2026-W50 --output paper-trading/raport-2026-W50.md
 python -m market_monitor watch XYZ.WA --note "powód"   # dodanie spółki do listy obserwowanych
@@ -138,6 +140,31 @@ Raz w tygodniu (komenda pilnuje odstępu 6 dni; `--force` wymusza):
 
 Każda decyzja (także „bez zmian”) trafia do `learning_log` z liczbami. Reguł wejścia, stopów i limitów system
 nie zmienia sam. Wybór ORB pomija filtr dat wyników (ETF-y nie mają kalendarza), handel go stosuje.
+
+## Prognozy (`predict`)
+
+Pytanie prognozy: która spółka z listy w ciągu 20 sesji wypadnie lepiej niż średnia listy (nie: czy rynek wzrośnie).
+Dwie metody: momentum 12-1 (zwrot z 12 miesięcy bez ostatniego) oraz model `HistGradientBoostingRegressor`
+na 23 cechach (zwroty, odległość od szczytu, szablon trendu, zmienność, RSI, wolumen, rangi w przekroju dnia,
+trend SPY). Cechy z dnia t używają tylko danych do t (test sprawdza to na przyciętych danych).
+
+Ocena walk-forward (`predict.walk_forward`): model uczony od nowa co miesiąc wyłącznie na przeszłości, z przerwą
+35 dni między końcem treningu a prognozą. IC liczony na nienakładających się datach (co 4 tygodnie).
+Wynik z 7.12.2026 (62 spółki):
+
+| | IC 2019–2022 | IC 2023–2026 |
+|---|---|---|
+| model | +0,043 (t 1,36) | −0,006 (t −0,17) |
+| momentum 12-1 | +0,064 (t 1,67) | +0,036 (t 1,24) |
+
+Model nie przewiduje na danych spoza próby, więc aktywną metodą jest momentum. `learn` co tydzień liczy
+walk-forward z ostatnich 3 lat; model zastępuje momentum tylko przy IC wyższym o ≥ 0,01 i t ≥ 2.
+Każda prognoza trafia do `predictions`, a po 20 sesjach jest rozliczana w `prediction_scores` (IC na żywo
+i przewaga piątki nad średnią listy). Lista spółek jest dzisiejsza, więc historyczne wyniki momentum są zawyżone.
+
+Portfel prognoz (`--portfel`, osobna pula 10 000 zł, tabele `forecast_*`): co 20 sesji kupno po równo pięciu
+najwyżej ocenionych na następnym otwarciu, sprzedaż tych, które wypadły z piątki. Decyzja zapada tylko wtedy,
+gdy następna sesja jeszcze się nie zaczęła.
 
 ## Tabele bazy
 

@@ -95,3 +95,15 @@ Od 7.12 wieczorem dziennik prowadzony jest także w bazie SQLite (`market_monito
 ### 7.12, 19:15: przegląd z 19:07
 
 Gra jednodniowa: brak otwartych zleceń, saldo 9 893,54 zł, wyłącznik w porządku (obsunięcie 1,1%). Swing: sesja GPW jest już rozliczona, nowych świec nie ma. W kolejce na otwarcie 8.12 czeka 6 sygnałów z GPW.
+
+### 7.12, 19:30: prognozy „co kupić” i trzecia pula
+
+- **Model uczony (gradient boosting, 23 cechy)** sprawdzony uczciwie w walk-forward: co miesiąc trening tylko na przeszłości, przerwa 35 dni.
+  - 2019–2022: IC +0,043.
+  - 2023–2026: IC −0,006, czyli brak trafności.
+- **Momentum 12-1:** IC +0,064 i +0,036. Słaby, niepewny statystycznie, ale dodatni sygnał.
+- **Uczenie wybrało momentum.** Model może je zastąpić dopiero przy wyraźnej i istotnej przewadze.
+- **Ranking z 7.12** (spółki GPW z zamknięcia 7.12, z USA z 4.12): ASB, MU, AMD, CRI, ALE.
+  - Pełny ranking zostanie przeliczony o 22:07 po zamknięciu sesji w USA.
+  - Wtedy portfel prognoz (osobne 10 000 zł) zapisze piątkę do kupienia na otwarciu 8.12.
+- **Każda prognoza jest rozliczana po 20 sesjach.** Trafność na żywo widać w panelu.

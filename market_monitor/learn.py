@@ -195,3 +195,20 @@ def orb_forward_r(conn) -> list[float]:
 def history(conn, limit: int = 20) -> list[dict]:
     ensure_schema(conn)
     return [dict(r) for r in conn.execute("SELECT * FROM learning_log ORDER BY id DESC LIMIT ?", (limit,))]
+
+
+# ---------------------------------------------------------------- prognozy: momentum czy model
+
+RANKER_IC_MARGIN = 0.01
+RANKER_MIN_T = 2.0
+
+
+def pick_ranker(ic_model: dict, ic_mom: dict, current: str) -> tuple[str, str]:
+    """Model zastępuje momentum tylko przy wyraźnie wyższym i istotnym IC w walk-forward."""
+    m, b = ic_model.get("mean"), ic_mom.get("mean")
+    if m is None or b is None:
+        return current, "za mało dat do oceny — bez zmian"
+    desc = f"IC modelu {m:+.3f} (t {ic_model['t']:+.2f}), IC momentum {b:+.3f} (t {ic_mom['t']:+.2f})"
+    if m >= b + RANKER_IC_MARGIN and ic_model["t"] >= RANKER_MIN_T:
+        return "model", f"{desc} — model wyraźnie lepszy, używam modelu"
+    return "momentum", f"{desc} — model nie jest wyraźnie lepszy (wymagane +{RANKER_IC_MARGIN:.2f} i t ≥ {RANKER_MIN_T:.0f}), używam momentum"
