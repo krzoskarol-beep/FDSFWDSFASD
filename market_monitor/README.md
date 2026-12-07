@@ -98,6 +98,12 @@ GPW jest rozliczane rano, USA po południu. Wynik w złotych używa kursu z dnia
 Zlecenia backtestu nie wchodzą do księgi. Pobrane świece zostają w bazie, tak jak po `fetch`.
 Brak świec indeksu albo dat wyników pomija wejście i pisze dlaczego.
 
+## Aktywne rynki
+
+`rules.ACTIVE_MARKETS = ("US",)`: od 7.12.2026 nowe pozycje we wszystkich strategiach tylko w USA (decyzja użytkownika).
+`place` odrzuca spółki z innych rynków, `swing-run` anuluje ich zlecenia kupna przed otwarciem, a otwarte pozycje
+z innych rynków rozlicza do wyjścia. `scan` i `filter` bez argumentów biorą tylko aktywne rynki.
+
 ## Filtry sygnału i wyłącznik bezpieczeństwa
 
 `plan` i `place` używają wariantu `rules.ACTIVE_VARIANT` (obecnie „ORB30 rynek+siła”: zakres otwarcia 30 minut,
@@ -137,6 +143,9 @@ Raz w tygodniu (komenda pilnuje odstępu 6 dni; `--force` wymusza):
 | Wariant swing | ostatnie 3 lata do wczoraj, wszystkie warianty z `SWING_VARIANTS`, miara CAGR / obsunięcie | zmiana tylko, gdy nowy ≥ 1,15 × obecny i ≥ 30 transakcji |
 | Wariant ORB | ostatnie ~59 dni świec 5m, warianty z `filters.VARIANTS`, oczekiwana wartość w R | zmiana tylko, gdy nowy lepszy o ≥ 0,05 R i ≥ 15 transakcji |
 | Ryzyko (obie pule) | ostatnie 20 zamkniętych transakcji do przodu | średnio < −0,25 R → połowa ryzyka; < 10 transakcji → pełne ryzyko |
+
+Gra jednodniowa jest wstrzymywana (`settings.orb_enabled = 0`), gdy każdy wariant z min. 15 transakcjami ma
+EV < −0,10 R; wraca, gdy któryś osiągnie EV ≥ 0. `place` przy wstrzymaniu nic nie otwiera.
 
 Każda decyzja (także „bez zmian”) trafia do `learning_log` z liczbami. Reguł wejścia, stopów i limitów system
 nie zmienia sam. Wybór ORB pomija filtr dat wyników (ETF-y nie mają kalendarza), handel go stosuje.

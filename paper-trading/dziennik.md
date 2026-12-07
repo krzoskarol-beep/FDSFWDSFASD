@@ -107,3 +107,26 @@ Gra jednodniowa: brak otwartych zleceń, saldo 9 893,54 zł, wyłącznik w porz�
   - Pełny ranking zostanie przeliczony o 22:07 po zamknięciu sesji w USA.
   - Wtedy portfel prognoz (osobne 10 000 zł) zapisze piątkę do kupienia na otwarciu 8.12.
 - **Każda prognoza jest rozliczana po 20 sesjach.** Trafność na żywo widać w panelu.
+
+### 7.12, 19:40: tylko rynek amerykański
+
+Decyzja użytkownika: nowe pozycje tylko w USA, we wszystkich trzech pulach.
+
+**Swing**
+- Sześć zleceń kupna na GPW (LPP, CDR, ALE, OPL, PCO, ACP) anulowane przed otwarciem 8.12. Nic nie zostało kupione.
+- Swing w USA na historii (34 spółki i ETF-y), sprawdzian 2023–2026: wariant „trend+wybicie20” dał +13,4% rocznie, przy SPY w PLN +16,9%.
+- Inne warianty dały od +5,8% do +12,1%.
+- Wniosek: swing w USA nie bije indeksu i działa tylko jako ochrona przed dużym obsunięciem (11% zamiast 22%).
+
+**Uczenie na liście USA**
+- Swing zostaje przy „trend+wybicie20”.
+- Prognozy zostają przy momentum. Model ma IC +0,05 przy t 1,3, momentum +0,04 przy t 0,8, więc oba są niepewne.
+- Gra jednodniowa (ORB) jest wstrzymana: wszystkie warianty na ostatnich ok. 59 dniach dały od −0,30 R do −0,51 R.
+
+**Poprawka błędu w regule uczenia**
+- Przy zbyt małej próbie obecnego wariantu reguła przełączała na wariant z gorszym wynikiem: „rynek+siła” −0,33 R zamiast −0,32 R.
+- Ten jeden błędny wpis usunąłem, a wariant przywróciłem. Test pilnuje, żeby to się nie powtórzyło.
+
+**Ranking prognoz USA** (zamknięcie 4.12): MU, AMD, CRWD, PANW, FTNT. Pierwsza piątka portfela prognoz zostanie zapisana o 22:07 po sesji.
+
+**Przeglądy:** 13:07, 16:07, 19:07, 22:07. Poranny przegląd GPW usunięty.

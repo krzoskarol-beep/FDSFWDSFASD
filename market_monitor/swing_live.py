@@ -134,6 +134,12 @@ def run(conn, symbols: list[str], now: datetime | None = None,
     now = now or datetime.now(timezone.utc)
     now_s = iso(now)
     cfg = current_variant(conn)
+    from .rules import ACTIVE_MARKETS
+
+    # Tylko aktywne rynki dla nowych wejść; otwarte pozycje z innych rynków dalej rozliczane do wyjścia.
+    raw_state = db.get_setting(conn, STATE_KEY)
+    held = list(json.loads(raw_state).get("positions", {})) if raw_state else []
+    symbols = list(dict.fromkeys([s for s in symbols if market_of(s).code in ACTIVE_MARKETS] + held))
     if data is None:
         data = load_daily(list(dict.fromkeys(symbols + ["PLN=X"])), refresh=True, adjusted=False)
         fx = data.pop("PLN=X")["close"] if "PLN=X" in data else None
@@ -143,6 +149,10 @@ def run(conn, symbols: list[str], now: datetime | None = None,
         eng.risk_mult = risk_mult
     ks = kill_state(conn)
     eng.halted = ks.halted
+
+    # zlecenia kupna z wyłączonych rynków anulowane przed wykonaniem
+    cancelled = [p for p in eng.pending if market_of(p["symbol"]).code not in ACTIVE_MARKETS]
+    eng.pending = [p for p in eng.pending if market_of(p["symbol"]).code in ACTIVE_MARKETS]
 
     # Stop obowiązujący przed tym uruchomieniem: działa na wszystkich sesjach przetwarzanych teraz.
     for pos in eng.positions.values():
@@ -165,6 +175,7 @@ def run(conn, symbols: list[str], now: datetime | None = None,
         rows[sym] = {ts: frame.loc[ts].to_dict() for ts in keep}
 
     report = RunReport(variant=cfg.name)
+    report.events += [f"{p['symbol']}: zlecenie kupna anulowane przed otwarciem (rynek wyłączony)" for p in cancelled]
     days = sorted({ts for r in rows.values() for ts in r})
     before = len(eng.trades)
     for ts in days:

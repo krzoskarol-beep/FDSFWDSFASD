@@ -31,6 +31,7 @@ from .backtest import clamp_intraday_days, run_backtest, window_for_days
 from .markets import market_of
 from .report import parse_week, render_journal_section, render_weekly, upsert_marked_section
 from .rules import (
+    ACTIVE_MARKETS,
     CLOSE_BEFORE_MIN,
     DAILY_LOSS_LIMIT,
     FILTER_PCT,
@@ -201,7 +202,10 @@ def cmd_fetch(conn, args):
 
 
 def cmd_scan(conn, args):
-    syms = args.symbols or watchlist(conn, args.market)
+    if args.symbols or args.market:
+        syms = args.symbols or watchlist(conn, args.market)
+    else:
+        syms = [s for m in ACTIVE_MARKETS for s in watchlist(conn, m)]
     refresh(conn, syms, "1d", "1y")
     ts = iso(now_utc())
     rows = []
@@ -227,7 +231,7 @@ def cmd_scan(conn, args):
 
 
 def cmd_filter(conn, args):
-    for market in ("GPW", "US"):
+    for market in ACTIVE_MARKETS:
         res = index_filter(conn, market)
         change = "brak danych" if res.change_pct is None else f"{res.change_pct:.2f}%"
         print(f"{market}: {INDEX_FILTER[market]} {change} → {res.message}")
@@ -369,6 +373,10 @@ def _cfg(args, conn=None):
 
 
 def cmd_place(conn, args):
+    if db.get_setting(conn, "orb_enabled", "1") != "1":
+        print("Gra jednodniowa wstrzymana przez uczenie: na ostatnich ~59 dniach żaden wariant nie miał dodatniej "
+              "oczekiwanej wartości. Wznowi się sama, gdy wynik się poprawi (learn, w piątki).")
+        return
     ks = killswitch.state(conn)
     if ks.halted:
         print(ks.message)
@@ -385,6 +393,9 @@ def cmd_place(conn, args):
     seen: dict[str, FilterResult] = {}
     for symbol in args.symbols:
         code = market_of(symbol).code
+        if code not in ACTIVE_MARKETS:
+            print(f"{symbol}: rynek {code} wyłączony (aktywne: {', '.join(ACTIVE_MARKETS)}).")
+            continue
         if code not in seen:
             seen[code] = index_filter(conn, code)
         res = seen[code]
@@ -797,7 +808,7 @@ def cmd_swing_backtest(conn, args):
             if not ew.empty:
                 print(f"{'':<11} te same spółki kupione po równo ({label}): CAGR {swing.cagr(ew):+.1f}%, "
                       f"maks. obsunięcie {swing.max_drawdown_pct(ew):.1f}%")
-        if wig is not None:
+        if wig is not None and any(market_of(s).code == "GPW" for s in universe):
             w = swing.period_stats(res, max(split + timedelta(days=1), wig.index[0].date()), end, wig)
             print(f"{'':<11} WIG20TR (ETF): CAGR {w.bench_cagr_pct:+.1f}%, maks. obsunięcie {w.bench_dd_pct:.1f}% "
                   f"(sprawdzian)")
@@ -855,7 +866,7 @@ def cmd_swing_backtest(conn, args):
 def _swing_symbols():
     from .scanner import DEFAULT_WATCHLIST
 
-    return [s for m in ("GPW", "US") for s in DEFAULT_WATCHLIST[m]]
+    return [s for m in ACTIVE_MARKETS for s in DEFAULT_WATCHLIST[m]]
 
 
 def cmd_swing_run(conn, args):
@@ -961,7 +972,8 @@ def cmd_learn(conn, args):
         return
     if learn.due(conn, "orb", now, args.force):
         days, _ = clamp_intraday_days(59)
-        symbols = args.symbols or [r["symbol"] for r in conn.execute("SELECT symbol FROM watchlist")][:40]
+        symbols = args.symbols or [r["symbol"] for r in conn.execute("SELECT symbol, market FROM watchlist")
+                                   if r["market"] in ACTIVE_MARKETS][:40]
         out = compare_variants(conn, symbols, days, RISK_PLN, True)
         if out is None:
             print("[orb] za mało sesji — bez zmian.")
@@ -975,6 +987,11 @@ def cmd_learn(conn, args):
             ev = "—" if x.expectancy_r is None else f"{x.expectancy_r:+.2f} R"
             print(f"[orb] {x.name:32s} n {x.n:3d}  EV {ev}")
         print(f"[orb] wariant: {new} — {reason}")
+        was = db.get_setting(conn, learn.ORB_ENABLED_KEY, "1") == "1"
+        on, why = learn.orb_enabled_decision(scores, was)
+        db.set_setting(conn, learn.ORB_ENABLED_KEY, "1" if on else "0")
+        learn.log(conn, now, "orb", "enabled", int(was), int(on), why, {})
+        print(f"[orb] {'aktywna' if on else 'WSTRZYMANA'} — {why}")
     else:
         print("[orb] wybór wariantu: ostatni był niedawno (raz na tydzień).")
 

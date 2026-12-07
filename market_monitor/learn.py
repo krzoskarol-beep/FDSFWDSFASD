@@ -170,11 +170,31 @@ def pick_orb(scores: list[OrbScore], current: str) -> tuple[str, str]:
     note = "" if best.expectancy_r > 0 else " Uwaga: nawet najlepszy wariant nie ma dodatniego EV — brak przewagi."
     if best.name == current:
         return current, f"obecny wariant nadal najlepszy (EV {best.expectancy_r:+.2f} R).{note}"
-    if cur_ev is None or cur.n < ORB_MIN_TRADES or best.expectancy_r >= cur_ev + ORB_EV_MARGIN:
+    if cur_ev is None or best.expectancy_r >= cur_ev + ORB_EV_MARGIN or \
+            (cur.n < ORB_MIN_TRADES and best.expectancy_r > cur_ev):
         return best.name, (f"{best.name}: EV {best.expectancy_r:+.2f} R ({best.n} transakcji) wobec "
                            f"{'—' if cur_ev is None else f'{cur_ev:+.2f} R'} obecnego — zmiana.{note}")
     return current, (f"{best.name} lepszy o mniej niż {ORB_EV_MARGIN:.2f} R "
                      f"({best.expectancy_r:+.2f} wobec {cur_ev:+.2f}) — bez zmian.{note}")
+
+
+ORB_ENABLED_KEY = "orb_enabled"
+ORB_PAUSE_EV_R = -0.10        # każdy wariant (z min. próbą) poniżej → wstrzymanie nowych pozycji ORB
+ORB_RESUME_EV_R = 0.0         # którykolwiek wariant z min. próbą na zero lub wyżej → wznowienie
+
+
+def orb_enabled_decision(scores: list[OrbScore], enabled: bool) -> tuple[bool, str]:
+    """Wstrzymanie gry jednodniowej, gdy na ostatnich ~59 dniach żaden wariant nie ma szans na plus."""
+    eligible = [s for s in scores if s.n >= ORB_MIN_TRADES and s.expectancy_r is not None]
+    if not eligible:
+        return enabled, "za mało transakcji w oknie — stan bez zmian"
+    best = max(s.expectancy_r for s in eligible)
+    if enabled and best < ORB_PAUSE_EV_R:
+        return False, (f"najlepszy wariant ma EV {best:+.2f} R (próg wstrzymania {ORB_PAUSE_EV_R:+.2f} R) — "
+                       f"nowe pozycje ORB wstrzymane do poprawy")
+    if not enabled and best >= ORB_RESUME_EV_R:
+        return True, f"najlepszy wariant ma EV {best:+.2f} R — gra jednodniowa wznowiona"
+    return enabled, f"najlepszy wariant ma EV {best:+.2f} R — {'gra aktywna' if enabled else 'nadal wstrzymana'}"
 
 
 def orb_forward_r(conn) -> list[float]:

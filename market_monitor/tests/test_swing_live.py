@@ -26,6 +26,13 @@ def _after_close(day: date, hh=18, mm=30) -> datetime:
     return datetime.combine(day, time(hh, mm), tzinfo=WAW)
 
 
+@pytest.fixture(autouse=True)
+def _all_markets(monkeypatch):
+    from market_monitor import rules
+
+    monkeypatch.setattr(rules, "ACTIVE_MARKETS", ("GPW", "US"))
+
+
 @pytest.fixture
 def conn(tmp_path):
     c = db.connect(tmp_path / "t.db")
@@ -187,3 +194,34 @@ def test_no_signal_from_stale_bar():
     assert swing_live.next_session_not_started("DOCU", fri, datetime(2026, 12, 7, 12, 0, tzinfo=WAW))
     assert not swing_live.next_session_not_started("DOCU", fri, datetime(2026, 12, 7, 19, 0, tzinfo=WAW))
     assert not swing_live.next_session_not_started("PKO.WA", fri, datetime(2026, 12, 7, 9, 30, tzinfo=WAW))
+
+
+def test_inactive_market_pending_cancelled_and_no_new_entries(conn, monkeypatch):
+    from market_monitor import rules
+
+    data = {"S1.WA": _walk(1)}
+    cfg = swing.swing_variant("samo wybicie20")
+    prep = swing.prepare(data["S1.WA"], cfg)
+    d0 = [d for d in prep.index[prep["signal"]] if d > prep.index[300]][0]
+    d1 = prep.index[prep.index.get_loc(d0) + 1]
+    rep = swing_live.run(conn, ["S1.WA"], now=_after_close(d0.date()), data=data)
+    assert [p["symbol"] for p in rep.pending] == ["S1.WA"]
+    monkeypatch.setattr(rules, "ACTIVE_MARKETS", ("US",))
+    rep = swing_live.run(conn, ["S1.WA"], now=_after_close(d1.date()), data=data)
+    assert rep.pending == [] and rep.positions == {}
+    assert any("anulowane" in e for e in rep.events)
+
+
+def test_pick_orb_does_not_switch_to_worse_variant_when_current_sample_small():
+    O = learn.OrbScore
+    assert learn.pick_orb([O("cur", 13, -0.32), O("b", 15, -0.33)], "cur")[0] == "cur"
+    assert learn.pick_orb([O("cur", 13, -0.32), O("b", 15, -0.20)], "cur")[0] == "b"
+
+
+def test_orb_pause_and_resume():
+    O = learn.OrbScore
+    bad = [O("a", 20, -0.30), O("b", 16, -0.15)]
+    assert learn.orb_enabled_decision(bad, True)[0] is False
+    assert learn.orb_enabled_decision([O("a", 20, -0.05)], False)[0] is False      # histereza: -0,05 nie wznawia
+    assert learn.orb_enabled_decision([O("a", 20, 0.02)], False)[0] is True
+    assert learn.orb_enabled_decision([O("a", 5, -1.0)], True)[0] is True          # za mała próba

@@ -20,6 +20,9 @@ BLOCK_SIZE = 20
 # najlepszy na próbie był „ORB30 rynek+siła” (EV −0,13 R), na sprawdzianie −0,10 R (16 transakcji).
 # Żaden wariant nie ma dodatniej wartości oczekiwanej. To test w przód, nie udowodniona przewaga.
 ACTIVE_VARIANT = "ORB30 rynek+siła"
+# Rynki, na których system otwiera nowe pozycje (decyzja użytkownika z 7.12.2026: tylko USA).
+# Pozycje już otwarte na innych rynkach są dalej rozliczane do wyjścia.
+ACTIVE_MARKETS = ("US",)
 
 # Wyłącznik bezpieczeństwa: wstrzymuje nowe pozycje, gdy seria wychodzi poza normę.
 KILL_DRAWDOWN_PCT = 8.0      # obsunięcie od szczytu salda, w procentach
