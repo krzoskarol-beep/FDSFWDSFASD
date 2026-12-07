@@ -257,3 +257,6 @@ Otwarte (NIEZWERYFIKOWANE – do sprawdzenia po dostawie, przed wierceniem wspor
 - masa łańcuchów, korytka i wsporników poza `calc/mechanika.masy()` (dodaje masę – po stronie bezpiecznej dla
   poślizgu, docs/01 podaje 17,3 kg bez nich);
 - wąż odciągu nie jest częścią modelu: jego prowadzenie od króćca do odkurzacza ustala operator (docs/05).
+- test ruchu 1:1 w Blenderze: OK w 1150 położeniach, prześwit < 1 mm: 0; nowa para UWAGA 1,5 mm – wspornik stały
+  łańcucha Y × łby śrub kółek prawej płyty wózka Y (Y −168, Z dół); sprawdzić szczelinomierzem przy montażu (T-K1),
+  w razie styku skrócić pion wspornika albo przesunąć go w Y (razem 11 par 1–2 mm, przed zmianą 10).

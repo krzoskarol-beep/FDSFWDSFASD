@@ -2,7 +2,7 @@
 
 Blender 5.0.1 (moduł bpy, bez okna). Model 1:1 z `cad/szczegoly.py` (śruby, nakrętki, podkładki, krańcówki, skrzynka elektroniki; bez przewodów – giętkie), tessellacja 0,05 mm. Kinematyka każdej części wyznaczona z modelu (`cad/blender/eksport.py`), nie wpisana ręcznie. Styki zamierzone (kółko–szyna, nakrętka–śruba itp.) **nie są pomijane**: każda para ma jawny limit zagłębienia (`cad/model.py` STYKI, `cad/szczegoly.py` STYKI_1DO1), przekroczenie o > 0,1 mm = KOLIZJA. Pominięte tylko pary nieruchome ramy (sprawdza je B-rep w `cad/model.py`). **To symulacja na modelu, nie pomiar na maszynie.**
 
-**Wynik: OK – brak kolizji** w 1150 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 10.
+**Wynik: OK – brak kolizji** w 1150 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 11.
 
 Metoda w każdej klatce: drzewa BVH (`mathutils.bvhtree`) → przecięcie trójkątów → objętość wspólna modyfikatorem Boolean EXACT (> 1 mm³ = kolizja); bez przecięcia – test „część w części” (promień) i najmniejszy prześwit; posadzka Z = 0 (frez, sonda, szczotka, posadzka i kotwa_wkret mogą zejść niżej).
 
@@ -84,16 +84,16 @@ Prześwity dopuszczone poniżej 1 mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną g
 | 1,5 | UWAGA | podkladka_wspornik | sruby_plyta_wozka_Y_R_N1 | 54 | 240,0, −278,0, −3,0 | obwód pola graweru, Z dół |
 | 1,5 | UWAGA | wspornik_stopki_+1 | sruby_plyta_wozka_Y_R_N1 | 61 | 240,0, −208,0, −3,0 | obwód pola graweru, Z dół |
 | 1,5 | UWAGA | wspornik_stopki_-1 | sruby_plyta_wozka_Y_L_N1 | 61 | 240,0, −208,0, −3,0 | obwód pola graweru, Z dół |
+| 1,5 | UWAGA | wspornik_prowadnika_Y_staly | sruby_plyta_wozka_Y_R_N1 | 65 | 240,0, −168,0, −3,0 | obwód pola graweru, Z dół |
 | 1,5 | UWAGA | sruba_X | nakretki_jarzmo_X_N4 | 6 | −130,0, −388,0, −3,0 | obwód pola graweru, Z dół |
 | 1,5 | UWAGA | sruba_Y_L | nakretki_katownik_nakretki_Y_-1_N4 | 1 | −180,0, −388,0, −3,0 | obwód pola graweru, Z dół |
 | 1,5 | UWAGA | sruba_Y_R | nakretki_katownik_nakretki_Y_+1_N4 | 45 | 240,0, −368,0, −3,0 | obwód pola graweru, Z dół |
 | 2,0 | OK | poprzeczka_P | oslona_odciag | 1 | −180,0, −388,0, −3,0 | obwód pola graweru, Z dół |
 | 2,2 | OK | czujnik_dlugosci_wspornik | plyta_wozka_X | 407 | −240,0, −158,0, 60,0 | obwód okna frezu, Z góra |
 | 2,2 | OK | podkladka_wspornik | plyta_wozka_X | 64 | 240,0, −178,0, −3,0 | obwód pola graweru, Z dół |
+| 2,2 | OK | wspornik_prowadnika_Y_staly | plyta_wozka_X | 75 | 240,0, −68,0, −3,0 | obwód pola graweru, Z dół |
 | 2,2 | OK | wspornik_stopki_+1 | plyta_wozka_X | 71 | 240,0, −108,0, −3,0 | obwód pola graweru, Z dół |
 | 2,2 | OK | wspornik_stopki_-1 | plyta_wozka_X | 399 | −240,0, −78,0, 60,0 | obwód okna frezu, Z góra |
-| 2,2 | OK | czujnik_dlugosci_mikrolacznik | frez_diamentowy_6mm | 816 | −240,0, −68,0, 15,0 | sonda rozłożona – obwód pola sondowania, dotyk |
-| 2,3 | OK | tor_X_2080 | jarzmo_nakretki_X | 1 | −180,0, −388,0, −3,0 | obwód pola graweru, Z dół |
 
 Prześwit liczony od wierzchołków siatki do powierzchni – na łukach siatki dokładność ~0,05 mm.
 
