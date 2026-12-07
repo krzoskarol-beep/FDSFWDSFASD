@@ -41,7 +41,7 @@ def frame_from(rows):
 
 
 def orb_session():
-    return bars([[100, 101, 99, 100.5, 1000], [100.5, 102, 100, 101.5, 1000], [101.5, 102, 101, 101.8, 1000]])
+    return bars([[100, 101, 96, 97, 1000], [97, 102, 96.5, 101.5, 1000], [101.5, 102, 101, 101.8, 100]])
 
 
 # ---------- 1. filtr indeksu zamyka się, gdy nie ma danych
@@ -384,11 +384,12 @@ def test_journal_export_replaces_section(tmp_path):
 def _us_week():
     stock = [
         ("2026-12-04T20:55:00Z", 100, 100.2, 99.8, 100, 1000),
-        ("2026-12-07T14:30:00Z", 101.0, 101.5, 100.9, 101.4, 1000),
-        ("2026-12-07T14:35:00Z", 101.4, 101.8, 101.3, 101.7, 1000),
-        ("2026-12-07T14:40:00Z", 101.7, 102.0, 101.6, 101.9, 1000),
+        # szeroki zakres otwarcia: stop ok. 2,3% pod wejściem, więc plan przechodzi próg 0,8 R netto
+        ("2026-12-07T14:30:00Z", 101.0, 101.5, 98.0, 98.5, 6000),
+        ("2026-12-07T14:35:00Z", 98.5, 101.8, 98.4, 101.7, 1000),
+        ("2026-12-07T14:40:00Z", 101.7, 102.0, 101.6, 101.9, 500),
         ("2026-12-07T14:45:00Z", 102.02, 102.30, 101.70, 102.10, 1000),
-        ("2026-12-07T14:50:00Z", 102.10, 102.15, 101.40, 101.50, 1000),
+        ("2026-12-07T14:50:00Z", 102.10, 102.15, 99.00, 99.50, 1000),
         ("2026-12-08T14:30:00Z", 103.0, 103.5, 102.9, 103.4, 1000),
         ("2026-12-08T14:35:00Z", 103.4, 103.8, 103.3, 103.7, 1000),
         ("2026-12-08T14:40:00Z", 103.7, 104.0, 103.6, 103.9, 1000),
@@ -436,10 +437,11 @@ def test_backtest_daily_loss_blocks_later_session():
     stock, index, fx = _us_week()
     gpw = [
         ("2026-12-04T15:00:00Z", 90, 90, 90, 90, 1000),
-        ("2026-12-07T08:00:00Z", 100, 101, 99.5, 100.5, 1000),
-        ("2026-12-07T08:05:00Z", 100.5, 101.5, 100.2, 101.2, 1000),
-        ("2026-12-07T08:10:00Z", 101.2, 102.0, 101.0, 101.8, 1000),
-        ("2026-12-07T08:15:00Z", 102.02, 102.4, 99.0, 99.5, 1000),
+        # GPW: koszty 0,78% obiegu wymagają stopu ok. 9% pod wejściem, żeby przejść próg 0,8 R netto
+        ("2026-12-07T08:00:00Z", 100, 100.5, 88.0, 89.0, 20000),
+        ("2026-12-07T08:05:00Z", 89.0, 101.5, 88.5, 101.2, 1000),
+        ("2026-12-07T08:10:00Z", 101.2, 102.0, 101.0, 101.8, 300),
+        ("2026-12-07T08:15:00Z", 102.02, 102.4, 90.0, 90.5, 1000),
     ]
     wig = [
         ("2026-12-04T15:00:00Z", 2000, 2000, 2000, 2000, 1000),
@@ -453,6 +455,7 @@ def test_backtest_daily_loss_blocks_later_session():
         fx,
         {"BBB.WA": set(), "AAA": set()},
         daily_loss_limit=10,
+        risk_pln=1000,
     )
     assert len(result.trades) == 1
     assert result.trades[0].symbol == "BBB.WA"
@@ -501,7 +504,7 @@ def test_earnings_blocks_publication_day_and_previous_weekday():
 def test_earnings_dates_use_exchange_wall_date():
     idx = pd.DatetimeIndex([pd.Timestamp("2026-12-07 20:00", tz="America/New_York")])
     frame = pd.DataFrame({"EPS Estimate": [1.0]}, index=idx)
-    assert earnings.dates_from_frame(frame) == {date(2026, 12, 7)}
+    assert earnings.dates_from_frame(frame) == {date(2026, 12, 7): earnings.AMC}
     assert earnings.dates_from_frame(None) is None
     assert earnings.dates_from_frame(pd.DataFrame()) is None
 

@@ -35,11 +35,7 @@ def market_of(symbol: str) -> Market:
     return MARKETS["GPW"] if symbol.upper().endswith(".WA") else MARKETS["US"]
 
 
-# Koszty symulowane (papierowy trading)
-GPW_COMMISSION = 0.0039      # 0,39% wartości transakcji
-GPW_MIN_COMMISSION = 5.0     # minimum 5 zł
-US_COMMISSION = 0.001        # 0,1% w każdą stronę
-US_SLIPPAGE = 0.02           # poślizg w USD na akcję
+from .config import GPW_COMMISSION, GPW_MIN_COMMISSION, US_COMMISSION, US_SLIPPAGE  # noqa: E402
 
 
 def commission(market: Market, notional: float) -> float:

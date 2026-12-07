@@ -132,7 +132,7 @@ def run_backtest(
     bars: dict[str, pd.DataFrame],
     index_bars: dict[str, pd.DataFrame],
     fx_by_day: dict[date, float] | None,
-    earnings: dict[str, set[date] | None],
+    earnings: dict[str, dict[date, str] | set[date] | None],
     *,
     or_minutes: int = 15,
     risk_pln: float = RISK_PLN,

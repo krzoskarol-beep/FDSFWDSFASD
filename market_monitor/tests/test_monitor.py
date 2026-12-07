@@ -55,7 +55,7 @@ def test_gpw_commission_minimum():
 # ---------- strategia
 
 def test_orb_plan_sizes_position_from_risk():
-    df = bars([[100, 101, 99, 100.5, 1000], [100.5, 102, 100, 101.5, 1000], [101.5, 102, 101, 101.8, 1000]])
+    df = bars([[100, 101, 96, 97, 1000], [97, 102, 96.5, 101.5, 1000], [101.5, 102, 101, 101.8, 100]])
     p = orb_plan("X", df, US, df.index[0], prev_close=99, or_minutes=15, risk_pln=100, capital_pln=10_000, fx=4.0)
     assert p.ok
     assert p.trigger == 102.02

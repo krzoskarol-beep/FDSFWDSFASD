@@ -121,10 +121,10 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
             t1_fill = res.fills[-1].price
             # Stop wyżej o koszty, bo wypełnienie stopu i tak odejmuje poślizg.
             be = breakeven_stop(market, entry_fill.price, entry_fill.fee, qty, held)
-            if be >= t1_fill:
-                # Próg po kosztach nad ceną sprzedaży połowy oznaczałby natychmiastowe wyjście
-                # ze stratą. Wtedy stop zostaje na cenie wejścia ze zlecenia.
-                be = entry_fill.price - slip
+            if be > t1_fill:
+                # Stop po pierwszym celu nigdy powyżej ceny sprzedaży połowy (to byłoby natychmiastowe
+                # wyjście ze stratą). Wtedy stop zostaje na cenie wejścia.
+                be = entry_fill.price
             stop = max(stop, be)                 # stop nigdy nie idzie w dół
         if held and bar["high"] >= t2:
             add(ts, "sell", held, max(t2, float(bar["open"])) - slip, "target2")

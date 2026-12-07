@@ -9,12 +9,10 @@ from .costs import entry_cost_pln, loss_at_stop_pln, max_qty, t1_net_ratio
 from .indicators import opening_range, vwap
 from .markets import Market
 
-# Minimalna odległość stopu od wejścia, zależna od kosztów rynku.
-# GPW: prowizja 0,39% w każdą stronę (ok. 0,78% za wejście i wyjście), więc stop 0,4% dawał
-# pierwszy cel mniejszy niż koszty. 1,5% zostawia po kosztach ok. 0,3R zysku na pierwszym celu.
-MIN_STOP_PCT = {"US": 0.004, "GPW": 0.015}
-# Minimalny zysk netto (po kosztach) przy sprzedaży całej pozycji na pierwszym celu, w R.
-MIN_T1_NET_R = 0.25
+from .config import MIN_NET_R_AT_1R, MIN_STOP_PCT
+
+# Zgodność wstecz: dawna nazwa progu.
+MIN_T1_NET_R = MIN_NET_R_AT_1R
 
 
 @dataclass
@@ -52,8 +50,8 @@ def orb_plan(
     """Plan zlecenia kupna stop nad szczytem zakresu otwarcia.
 
     Warunki: kurs nad VWAP i nad poprzednim zamknięciem. Stop: bliższy z (dołek zakresu, VWAP),
-    ale nie bliżej niż minimum rynku (USA 0,4%, GPW 1,5%).
-    Plan jest odrzucany, gdy pierwszy cel po kosztach daje mniej niż 0,25 R. Wielkość: tyle akcji, by pełna strata na stopie (poślizg i prowizja
+    ale nie bliżej niż minimum rynku (config.MIN_STOP_PCT).
+    Plan jest odrzucany, gdy wyjście całością na 1R daje po kosztach mniej niż config.MIN_NET_R_AT_1R ryzyka netto. Wielkość: tyle akcji, by pełna strata na stopie (poślizg i prowizja
     obu stron, kurs z wejścia) nie przekroczyła ryzyka w PLN. Cele zostają przy 1R i 2R ceny.
     """
     sess = bars[bars.index >= session_start]
