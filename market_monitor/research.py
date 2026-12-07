@@ -166,7 +166,8 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
         m = market_of(sym)
         rate = f if m.currency == "USD" else 1.0
         px = p["real_entry"] * (c.exit / c.entry) - slippage(m)
-        proceeds = (px * p["qty"] - commission(m, max(px, 0.0) * p["qty"], pol.gpw_rate, pol.gpw_minimum)) * rate
+        # Prowizja wyjścia ze stawką z dnia wejścia — zmiana wariantu w trakcie pozycji nie zmienia kosztów.
+        proceeds = (px * p["qty"] - commission(m, max(px, 0.0) * p["qty"], p["gpw_rate"], p["gpw_minimum"])) * rate
         cash += proceeds
         pnl = proceeds - p["cost"]
         trades.append(ClosedTrade(c.strategy, sym, str(c.signal_day.date()), str(c.entry_day.date()), str(d.date()),
@@ -216,7 +217,8 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
             cash -= cost
             pos[c.symbol] = {"c": c, "qty": qty, "real_entry": real_entry, "fill": fill, "cost": cost,
                              "risk": loss_at_stop_pln(m, real_entry, real_stop, qty, rate, pol.gpw_rate,
-                                                     pol.gpw_minimum), "rel": 1.0}
+                                                     pol.gpw_minimum), "rel": 1.0,
+                             "gpw_rate": pol.gpw_rate, "gpw_minimum": pol.gpw_minimum}
         for sym in [s for s, p in pos.items() if p["c"].exit_day == d and not p["c"].exit_at_open]:
             close(sym, d, f)
         value = 0.0
@@ -388,7 +390,9 @@ def walk_forward(strategy: str, market: str, cands_by_params: dict[str, list[Can
             sc = is_score(m)
             if sc > best_score:
                 best, best_score, best_m = p, sc, m
-        trade = best is not None and best_m["expectancy_r"] is not None and best_m["expectancy_r"] > 0
+        # best_score > -inf ⇔ ≥ WF_MIN_IS_TRADES (is_score); inaczej parametr nie jest wybierany do handlu.
+        trade = (best is not None and best_score > -math.inf and best_m is not None
+                 and best_m["expectancy_r"] is not None and best_m["expectancy_r"] > 0)
         if best is not None:
             raw_cands += [c for c in cands_by_params[json.dumps(best, sort_keys=True)] if oos_start <= c.entry_day < oos_end]
         test = _empty_window_test()
@@ -625,25 +629,33 @@ def ensure_schema(conn) -> None:
 
 
 def save(conn, results: list[WalkForwardResult], now: datetime | None = None) -> dict:
-    """Zapis do bazy i aktualizacja listy dopuszczonych strategii (tylko te mogą generować zlecenia)."""
+    """Zapis do bazy. Listę dopuszczonych przebudowuje tylko z wyników bez etykiety (właściwe badanie).
+
+    Wyniki kontroli / wrażliwości mają `label` i nie mogą wyczyścić wcześniej dopuszczonych strategii.
+    """
     from . import db
 
     ensure_schema(conn)
     ts = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    approved: dict[str, dict] = {}
+    unlabeled = [r for r in results if not r.label]
     for r in results:
         conn.execute("INSERT INTO research_results (ts, strategy, market, status, reasons, metrics, windows, notes)"
                      " VALUES (?,?,?,?,?,?,?,?)",
                      (ts, r.strategy, r.market, r.status, json.dumps(r.reasons, ensure_ascii=False),
                       json.dumps(r.metrics, ensure_ascii=False, default=float),
                       json.dumps(r.windows, ensure_ascii=False, default=float), json.dumps(r.notes, ensure_ascii=False)))
-        if r.status == "dopuszczona" and not r.label:
-            last = next((w["params"] for w in reversed(r.windows) if w["params"]), None)
-            approved.setdefault(r.strategy, {})[r.market] = {"params": last, "ts": ts,
-                                                              "oos_expectancy_r": r.metrics["expectancy_r"]}
-    db.set_setting(conn, APPROVED_KEY, json.dumps(approved, ensure_ascii=False))
+    if unlabeled:
+        rebuilt: dict[str, dict] = {}
+        for r in unlabeled:
+            if r.status == "dopuszczona":
+                last = next((w["params"] for w in reversed(r.windows) if w["params"]), None)
+                rebuilt.setdefault(r.strategy, {})[r.market] = {"params": last, "ts": ts,
+                                                                "oos_expectancy_r": r.metrics["expectancy_r"]}
+        db.set_setting(conn, APPROVED_KEY, json.dumps(rebuilt, ensure_ascii=False))
+        conn.commit()
+        return rebuilt
     conn.commit()
-    return approved
+    return approved(conn)
 
 
 def approved(conn) -> dict:
@@ -822,13 +834,16 @@ def _walk_forward_choose_policy(strategy, market, cands_by_params, params_list, 
                 m = metrics(_simulate(is_c, closes, calendar, fx, is_start, oos_start, capital, pol, regime, atr_mult),
                             capital)
                 sc = is_score(m)
-                if best is None or sc > best[0]:
+                # Przy tym samym wyniku uczenia wolimy niższe obsunięcie na oknie uczącym.
+                if (best is None or sc > best[0]
+                        or (sc == best[0] and math.isfinite(sc) and m["max_dd_pct"] < best[3]["max_dd_pct"])):
                     best = (sc, pol, p, m)
         pol = params = best_m = None
         trade = False
         if best is not None:
             _sc, pol, params, best_m = best
-            trade = best_m["expectancy_r"] is not None and best_m["expectancy_r"] > 0 and best[0] > -math.inf
+            trade = (best_m["expectancy_r"] is not None and best_m["expectancy_r"] > 0
+                     and math.isfinite(_sc) and _sc > -math.inf)
         test = _empty_window_test()
         if trade and params is not None:
             chosen = [c for c in cands_by_params[json.dumps(params, sort_keys=True)]
@@ -884,11 +899,14 @@ def run_gpw_cost_grid(u: dict, cands: dict[str, list[Cand]], cache, progress=pri
                                   config.WF_IS_MONTHS, config.WF_OOS_MONTHS, capital=capital, policy=pol)
                 apply_gate(wf)
                 wf.label = name
-                wf.status = "wrażliwość GPW (" + wf.status + ")"
+                # Status nie brzmi jak zgoda na handel — bramka zostaje w reasons / kolumnie „progi”.
+                gate = wf.status
+                wf.status = f"informacyjnie ({gate})"
                 wf.notes = [
                     "Obciążone skrzywieniem przetrwania: uniwersum to dzisiejsza lista spółek GPW, nie historyczny skład indeksu.",
                     "Prowizja minimalna zostaje 5 zł, chyba że stawka procentowa da więcej. Próg 0,8 R netto i bramka bez zmian.",
                     f"Stawka {rate * 100:.2f}% za stronę, minimalna wartość pozycji {notional:,.0f} zł, kapitał {capital:,.0f} zł.",
+                    "Słowo „dopuszczona” w nawiasie oznacza tylko, że zszyty sprawdzian spełnił progi liczbowe — nie włącza handlu.",
                 ]
                 _attach_benchmarks(wf, "GPW", u, cache)
                 out.append(wf)
@@ -915,7 +933,9 @@ def controls_markdown(us: list[WalkForwardResult], gpw: list[WalkForwardResult],
         "## Trend SEPA, USA — przed i po",
         "",
         "„Przed” to wariant `baza`: 5 pozycji, ryzyko 0,75% kapitału, bez filtra reżimu i bez skalowania ATR. "
-        "Koszty bez zmian (0,1% + 0,02 USD na akcję w każdą stronę).",
+        "Koszty bez zmian (0,1% + 0,02 USD na akcję w każdą stronę). "
+        "Liczby mogą lekko różnić się od wcześniejszego `badanie-strategii.md`, gdy pamięć notowań ma inne pokrycie "
+        "spółek wycofanych — reguły i bramka są te same.",
         "",
         "| Wariant | Bramka | Transakcje | PF | EV R | Maks. DD | CAGR | Zwrot netto | SPY CAGR | Równa waga CAGR |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -968,7 +988,7 @@ def controls_markdown(us: list[WalkForwardResult], gpw: list[WalkForwardResult],
     lines.append("**Wyniki GPW są obciążone skrzywieniem przetrwania.** Lista to dzisiejsze spółki "
                  "(brak historycznego składu WIG20/mWIG40), więc liczby są zawyżone na korzyść strategii "
                  "i nie są dowodem przewagi. Prowizja minimalna 5 zł zostaje. Próg 0,8 R netto zostaje.")
-    lines += ["", "| Komórka | Transakcje | PF | EV R | Maks. DD | CAGR | Bramka |",
+    lines += ["", "| Komórka | Transakcje | PF | EV R | Maks. DD | CAGR | Progi (informacyjnie) |",
               "|---|---:|---:|---:|---:|---:|---|"]
     for r in gpw:
         m = r.metrics
@@ -982,13 +1002,35 @@ def controls_markdown(us: list[WalkForwardResult], gpw: list[WalkForwardResult],
                      "albo podniesienie kapitału w sprawdzonym zakresie nie wystarczyło, albo okna uczące "
                      "dalej nie miały 30 transakcji i parametr nie został wybrany.")
     else:
+        cap10 = f"kapitał {10_000:,.0f} zł"
+        if gpw and all(r.metrics["trades"] == 0 for r in gpw if cap10 in r.label):
+            lines.append("Przy kapitale **10 000 zł** trend ma 0 transakcji przy każdej sprawdzonej stawce "
+                         "(minimum 5 zł zostaje). Samo obniżenie procentu prowizji nie odblokowuje handlu: "
+                         "przy małej pozycji dominuje minimum 5 zł i próg 0,8 R netto.")
+            lines.append("")
         lines.append(f"Transakcje pojawiają się w {len(nonzero)} z {len(gpw)} komórek siatki "
-                     f"({len(zero)} komórek zostaje przy zerze). Pierwsza niepusta komórka w kolejności siatki: "
-                     f"{nonzero[0].label} — {nonzero[0].metrics['trades']} transakcji, "
-                     f"PF {_f(nonzero[0].metrics['profit_factor'], '.2f')}, "
-                     f"DD {nonzero[0].metrics['max_dd_pct']:.1f}%.")
+                     f"({len(zero)} komórek zostaje przy zerze).")
+        for rate in GPW_SWEEP_RATES:
+            rate_s = f"{rate * 100:.2f}%"
+            first = None
+            for cap in GPW_SWEEP_CAPITALS:
+                hit = next((r for r in nonzero
+                            if f"prowizja {rate_s}" in r.label
+                            and "min. wartość 0 zł" in r.label
+                            and f"kapitał {cap:,.0f} zł" in r.label), None)
+                if hit:
+                    first = (cap, hit)
+                    break
+            if first:
+                cap, row = first
+                lines.append(f"- Stawka {rate_s}, bez progu wartości: pierwsze transakcje od "
+                             f"**{cap:,.0f} zł** ({row.metrics['trades']} transakcji, "
+                             f"PF {_f(row.metrics['profit_factor'], '.2f')}, "
+                             f"DD {row.metrics['max_dd_pct']:.1f}%).")
+        lines.append("")
         lines.append("To próg, od którego mechanizm w ogóle składa zlecenia, nie werdykt bramki. "
-                     "Nawet komórka z transakcjami pozostaje obciążona skrzywieniem przetrwania i nie włącza handlu.")
+                     "„Dopuszczona” w nawiasie statusu oznacza tylko spełnienie progów liczbowych. "
+                     "Wynik jest obciążony skrzywieniem przetrwania i nie włącza handlu.")
     lines.append("")
     return "\n".join(lines)
 

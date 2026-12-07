@@ -168,3 +168,10 @@ Decyzja użytkownika: nowe pozycje tylko w USA, we wszystkich trzech pulach.
 **GPW.** Przy 10 000 zł zero transakcji przy 0,39%, 0,29% i 0,19% — zostaje minimum 5 zł. Pierwsze transakcje od 12 000 zł, gdy nie ma dodatkowego progu wartości pozycji. Lista to dzisiejsze spółki, więc wynik jest zawyżony. Nie jest to zgoda na handel.
 
 Raport: `paper-trading/kontrola-obsuniecia.md`.
+
+### 7.12, noc — poprawki po audycie kontroli
+
+- `save()` przy wynikach z etykietą (kontrola / wrażliwość) **nie kasuje** już listy dopuszczonych strategii.
+- Prowizja przy wyjściu bierze stawkę z dnia wejścia — zmiana wariantu w trakcie pozycji nie przepisuje kosztów.
+- Wybór wariantu na oknie uczącym przy remisie wyniku uczenia bierze niższe obsunięcie; handel w oknie wymaga ≥ 30 transakcji jawnie.
+- Raport GPW: kolumna „Progi (informacyjnie)” zamiast mylącego „Bramka”; werdykt wypisuje najniższy kapitał z transakcjami per stawka.

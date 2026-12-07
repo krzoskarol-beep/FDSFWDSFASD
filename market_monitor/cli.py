@@ -1191,7 +1191,9 @@ def cmd_research_controls(conn, args):
         print("Liczbowo bramkę spełnia: " + ", ".join(r.label for r in passed)
               + ". Handel zostaje wyłączony — wariant nie był jedyną regułą zapisaną z góry.")
     else:
-        print("Żaden wariant nie przeszedł bramki — handel zostaje wyłączony.")
+        print("Żaden wariant USA nie przeszedł bramki — handel zostaje wyłączony.")
+    gpw_hits = [r for r in gpw if r.metrics.get("trades", 0) > 0]
+    print(f"GPW: {len(gpw_hits)}/{len(gpw)} komórek z transakcjami (wrażliwość; nie włącza handlu).")
 
 
 def cmd_research(conn, args):

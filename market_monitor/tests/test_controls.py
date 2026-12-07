@@ -176,3 +176,59 @@ def test_training_window_picks_policy_without_looking_at_test():
     assert wf.windows[0]["policy"] == "otwarty"
     assert wf.windows[0]["params"] == {"p": "dobry"}
     assert wf.metrics["expectancy_r"] < 0
+
+
+def test_save_labeled_controls_does_not_wipe_approved(tmp_path):
+    from market_monitor import db
+
+    conn = db.connect(tmp_path / "m.db")
+    research.ensure_schema(conn)
+    db.set_setting(conn, research.APPROVED_KEY,
+                   json.dumps({"trend": {"US": {"params": {"base": 20}, "ts": "t"}}}))
+    empty = research.PortfolioResult([], pd.Series(dtype=float))
+    m = research.metrics(empty)
+    labeled = research.WalkForwardResult(
+        "trend", "US-kontrola", [], empty, m, status="odrzucona", label="baza",
+    )
+    research.save(conn, [labeled])
+    assert "US" in research.approved(conn)["trend"]
+
+
+def test_close_uses_entry_commission_when_policy_changes():
+    """Zmiana wariantu w trakcie pozycji nie może przepisać prowizji wyjścia."""
+    days = cal(6)
+    c = cand("PKO.WA", "2026-01-05", "2026-01-08", entry=100, stop=90, exit_=120)
+
+    def policy_for_day(d):
+        if d >= pd.Timestamp("2026-01-07"):
+            return research.PortfolioPolicy("drogo", gpw_rate=0.05, gpw_minimum=100.0, max_positions=5)
+        return research.PortfolioPolicy("tanio", gpw_rate=0.0, gpw_minimum=0.0, max_positions=5)
+
+    switched = research.simulate_portfolio(
+        [c], {}, days, None, days[0], days[-1] + pd.Timedelta(days=1), capital=50_000, risk_pct=0.01,
+        policy_for_day=policy_for_day,
+    )
+    cheap = research.simulate_portfolio(
+        [c], {}, days, None, days[0], days[-1] + pd.Timedelta(days=1), capital=50_000, risk_pct=0.01,
+        policy=research.PortfolioPolicy("tanio", gpw_rate=0.0, gpw_minimum=0.0),
+    )
+    assert len(switched.trades) == 1 and len(cheap.trades) == 1
+    assert switched.trades[0].pnl_pln == pytest.approx(cheap.trades[0].pnl_pln, rel=1e-9)
+
+
+def test_controls_markdown_marks_gpw_as_informational():
+    empty = research.PortfolioResult([], pd.Series(dtype=float))
+    m = {**research.metrics(empty), "trades": 12, "profit_factor": 2.0, "expectancy_r": 0.4,
+         "max_dd_pct": 10.0, "cagr_pct": 5.0, "net_pln": 100.0}
+    us = [research.WalkForwardResult(
+        "trend", "US", [], empty, {**m, "trades": 50, "max_dd_pct": 20},
+        status="odrzucona", reasons=["maks. obsunięcie"], label="baza",
+    )]
+    gpw = [research.WalkForwardResult(
+        "trend", "GPW", [], empty, m, status="informacyjnie (dopuszczona)",
+        label="GPW prowizja 0.39%, min. wartość 0 zł, kapitał 12,000 zł",
+    )]
+    text = research.controls_markdown(us, gpw)
+    assert "Progi (informacyjnie)" in text
+    assert "nie włącza handlu" in text
+    assert "12,000 zł" in text

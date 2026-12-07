@@ -339,62 +339,62 @@ Wiersz „wybór wariantu w oknie uczącym” jest jedynym, który nie zagląda 
 
 **Wyniki GPW są obciążone skrzywieniem przetrwania.** Lista to dzisiejsze spółki (brak historycznego składu WIG20/mWIG40), więc liczby są zawyżone na korzyść strategii i nie są dowodem przewagi. Prowizja minimalna 5 zł zostaje. Próg 0,8 R netto zostaje.
 
-| Komórka | Transakcje | PF | EV R | Maks. DD | CAGR | Bramka |
+| Komórka | Transakcje | PF | EV R | Maks. DD | CAGR | Progi (informacyjnie) |
 |---|---:|---:|---:|---:|---:|---|
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 12,000 zł | 277 | 2.45 | +0.484 | 12.2% | +8.2% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 15,000 zł | 280 | 2.36 | +0.436 | 12.0% | +7.6% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 20,000 zł | 270 | 2.39 | +0.482 | 13.9% | +8.1% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 25,000 zł | 270 | 2.24 | +0.470 | 13.9% | +7.8% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 30,000 zł | 270 | 2.23 | +0.470 | 14.0% | +7.8% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 20,000 zł | 184 | 2.06 | +0.392 | 8.8% | +4.4% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 25,000 zł | 225 | 2.08 | +0.399 | 9.5% | +5.6% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 30,000 zł | 273 | 2.25 | +0.442 | 12.8% | +7.5% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 20,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 25,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 30,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 12,000 zł | 272 | 2.46 | +0.726 | 12.6% | +12.4% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 15,000 zł | 277 | 2.51 | +0.780 | 12.6% | +13.7% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 20,000 zł | 283 | 2.50 | +0.766 | 12.1% | +13.8% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 25,000 zł | 280 | 2.48 | +0.777 | 12.8% | +14.3% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 30,000 zł | 280 | 2.48 | +0.777 | 12.8% | +14.1% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 15,000 zł | 147 | 2.01 | +0.641 | 11.2% | +5.8% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 20,000 zł | 251 | 2.29 | +0.621 | 12.0% | +9.9% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 25,000 zł | 285 | 2.46 | +0.782 | 12.1% | +14.5% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 30,000 zł | 281 | 2.45 | +0.772 | 12.1% | +14.1% | wrażliwość GPW (dopuszczona) |
-| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 20,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 25,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 30,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 12,000 zł | 301 | 2.63 | +0.685 | 23.0% | +12.3% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 15,000 zł | 312 | 2.61 | +0.796 | 22.9% | +15.4% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 20,000 zł | 313 | 2.64 | +0.825 | 23.0% | +16.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 25,000 zł | 319 | 2.45 | +0.778 | 23.0% | +15.1% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 30,000 zł | 319 | 2.47 | +0.801 | 23.0% | +15.8% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 12,000 zł | 120 | 1.57 | +0.364 | 20.3% | +2.6% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 15,000 zł | 285 | 2.57 | +0.851 | 23.0% | +14.5% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 20,000 zł | 308 | 2.52 | +0.782 | 24.5% | +14.7% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 25,000 zł | 336 | 2.41 | +0.730 | 21.9% | +15.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 30,000 zł | 352 | 2.37 | +0.688 | 20.9% | +14.8% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 20,000 zł | 0 | — | — | 0.0% | +0.0% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 25,000 zł | 60 | 2.31 | +0.953 | 13.9% | +3.4% | wrażliwość GPW (odrzucona) |
-| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 30,000 zł | 226 | 2.14 | +0.627 | 18.6% | +7.9% | wrażliwość GPW (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 12,000 zł | 277 | 2.45 | +0.484 | 12.2% | +8.2% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 15,000 zł | 280 | 2.36 | +0.436 | 12.0% | +7.6% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 20,000 zł | 270 | 2.39 | +0.482 | 13.9% | +8.1% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 25,000 zł | 270 | 2.24 | +0.470 | 13.9% | +7.8% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 0 zł, kapitał 30,000 zł | 270 | 2.23 | +0.470 | 14.0% | +7.8% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 20,000 zł | 184 | 2.06 | +0.392 | 8.8% | +4.4% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 25,000 zł | 225 | 2.08 | +0.399 | 9.5% | +5.6% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 2,000 zł, kapitał 30,000 zł | 273 | 2.25 | +0.442 | 12.8% | +7.5% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 20,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 25,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.39%, min. wartość 5,000 zł, kapitał 30,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 12,000 zł | 272 | 2.46 | +0.726 | 12.6% | +12.4% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 15,000 zł | 277 | 2.51 | +0.780 | 12.6% | +13.7% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 20,000 zł | 283 | 2.50 | +0.766 | 12.1% | +13.8% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 25,000 zł | 280 | 2.48 | +0.777 | 12.8% | +14.3% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 0 zł, kapitał 30,000 zł | 280 | 2.48 | +0.777 | 12.8% | +14.1% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 15,000 zł | 147 | 2.01 | +0.641 | 11.2% | +5.8% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 20,000 zł | 251 | 2.29 | +0.621 | 12.0% | +9.9% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 25,000 zł | 285 | 2.46 | +0.782 | 12.1% | +14.5% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 2,000 zł, kapitał 30,000 zł | 281 | 2.45 | +0.772 | 12.1% | +14.1% | informacyjnie (dopuszczona) |
+| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 20,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 25,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.29%, min. wartość 5,000 zł, kapitał 30,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 12,000 zł | 301 | 2.63 | +0.685 | 23.0% | +12.3% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 15,000 zł | 312 | 2.61 | +0.796 | 22.9% | +15.4% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 20,000 zł | 313 | 2.64 | +0.825 | 23.0% | +16.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 25,000 zł | 319 | 2.45 | +0.778 | 23.0% | +15.1% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 0 zł, kapitał 30,000 zł | 319 | 2.47 | +0.801 | 23.0% | +15.8% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 12,000 zł | 120 | 1.57 | +0.364 | 20.3% | +2.6% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 15,000 zł | 285 | 2.57 | +0.851 | 23.0% | +14.5% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 20,000 zł | 308 | 2.52 | +0.782 | 24.5% | +14.7% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 25,000 zł | 336 | 2.41 | +0.730 | 21.9% | +15.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 2,000 zł, kapitał 30,000 zł | 352 | 2.37 | +0.688 | 20.9% | +14.8% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 10,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 12,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 15,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 20,000 zł | 0 | — | — | 0.0% | +0.0% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 25,000 zł | 60 | 2.31 | +0.953 | 13.9% | +3.4% | informacyjnie (odrzucona) |
+| GPW prowizja 0.19%, min. wartość 5,000 zł, kapitał 30,000 zł | 226 | 2.14 | +0.627 | 18.6% | +7.9% | informacyjnie (odrzucona) |
 
 ### Werdykt GPW
 
