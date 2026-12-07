@@ -64,6 +64,6 @@ Wszystkie warianty tarczy nadal **przegrywają SPY w PLN** na CAGR (zwykle −11
 
 ### Commity / testy
 
-- Gałąź: `ccr-dd61f7c2-i1g2kn` (PR #18, draft).
+- Commit: `f5dbacb` na `ccr-dd61f7c2-i1g2kn` (PR #18, draft).
 - Testy: `python -m pytest market_monitor/tests -q` → **211 passed**.
 - CI: workflow `Monitor rynku – testy`.
