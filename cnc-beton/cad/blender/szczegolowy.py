@@ -41,9 +41,9 @@ WIDOKI = [
      "E-stop 2 × NC, dławnice PG7, przekaźnik IoT", ["skrzynka", "przekaznik"], -60, 55, 1.15, "pelny"),
     ("okablowanie", "trasy przewodów (pozostałe części półprzezroczyste): silniki – czarne, krańcówki/sonda – niebieskie, "
      "230 V – białe, 24 V – czerwone", None, -58, 30, 1.08, "przewody"),
-    # beton z masztem (tryb "kadr": kadr wg filtru, widać całą maszynę z przewodami i wężem); w drewnie pomijany
-    ("maszt", "maszt zawieszenia: słup i ramię 2040, balansery, siodła na linkach, wąż odciągu, wiązki głowicy i bramy",
-     ["maszt", "balanser", "opaska_weza", "frezarka_RT0701C_pokrywa"], -62, 14, 1.12, "kadr"),
+    # beton z prowadnikami (tryb "kadr": kadr wg filtru, widać maszynę z przewodami); w drewnie pomijany
+    ("prowadniki", "prowadniki kablowe 15×30 R38: łańcuch Y przy prawej szynie, łańcuch X na korytku za belką, "
+     "wsporniki i wiązki", ["prowadnik", "korytko", "wspornik_prowadnika", "katownik_korytka"], -40, 28, 1.12, "kadr"),
 ]
 
 

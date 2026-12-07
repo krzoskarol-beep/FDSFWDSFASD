@@ -68,6 +68,16 @@ Okno frezu w układzie ramy: X -240.0…240.0, Y -388.0…232.0. Kryterium: każ
 | pret* | belka* | 8.01 | pręt M8 wewnątrz rury (rura jako bryła pełna) |
 | lozysko* | sruba_Y* | 8.01 | śruba Y w łożysku KP08 |
 | lozysko* | plyta_narozna* | 0.00 | KP08 na płycie narożnej |
+| prowadnik_X* | prowadnik_X* | 0.00 | ogniwa przy złączach końcowych |
+| prowadnik_Y* | prowadnik_Y* | 0.00 | jw. |
+| prowadnik_X* | wspornik_prowadnika_X* | 0.00 | złącze ruchome łańcucha X na płytce na jarzmie |
+| prowadnik_X* | korytko_X* | 0.00 | odcinek dolny łańcucha X i złącze stałe na korytku |
+| wspornik_prowadnika_X* | jarzmo* | 0.00 | płytka na płytce poziomej jarzma (śruby M4 kątownika k2) |
+| katownik_korytka* | korytko_X* | 0.00 | kątownik narożny R9 na półce i pionie korytka |
+| katownik_korytka* | plyta_wozka_Y* | 0.00 | kątownik narożny R9 na wewnętrznej ścianie płyty wózka Y |
+| prowadnik_Y* | wspornik_prowadnika_Y* | 0.00 | złącza łańcucha Y pod wspornikami |
+| wspornik_prowadnika_Y_ruchomy* | plyta_wozka_Y* | 0.00 | część pionowa wspornika na zewnętrznej ścianie płyty |
+| prowadnik_Y* | posadzka* | 0.00 | odcinek dolny łańcucha Y leży na posadzce |
 | zderzak_krancowki_Y* | lozysko_KP08* | 3.19 | półka zderzaka na uchu KP08 (model uproszczony: KP08 jako pełny prostopadłościan; ucho ma 6 mm) |
 
 ## Prześwity poniżej 2 mm dopuszczone z dolną granicą

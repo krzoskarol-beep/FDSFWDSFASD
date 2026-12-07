@@ -74,24 +74,22 @@ KOTWA_OTW_D = 8.5              # otwór przelotowy na wkręt do betonu 7,5 mm
 KOTWA_WKRET = (7.5, 60.0, 65.0, 20.0)   # wkręt: Ø, długość, min. głębokość otworu, moment [N·m] (karta Klimas ZH 7,5×60)
 KOTWA_BETON_MIN = 100.0        # min. grubość posadzki pod wkrętem (jw.) [mm]
 KOTWA_KRAWEDZ_MIN = 40.0       # min. odległość wkrętu od krawędzi płyty / dylatacji (jw.) [mm]
-# Maszt z zawieszeniem przewodów i węża odciągu (przegląd 2026-12-06, docs/12 „Zawieszenie”): pętle przewodów
-# stały w powietrzu, a króciec odciągu kończył się bez węża. Słup = 5. sztaba 2040 z zestawu R1 (cała, 1000 mm),
-# ramię 300 mm z reszty poprzeczki (317 mm). Mocowanie: złącza ślepe 2 × M5 do czoła szyny Y i do ramienia + 9. kątownik
-# R9 słup ↔ poprzeczka (bez zmian w płycie narożnej). Z ramienia dwa balansery sprężynowe 0,5–1,5 kg (M1): głowica
-# (przewody Z, sonda, frezarka, wąż odciągu) i brama (silnik X, krańcówki X i Y). Siły zawieszenia zamykają się
-# w ramie (słup na ramie), nie przesuwają jej po posadzce. Wersja drewniana masztu nie ma.
-MASZT = True
-MASZT_NAROZNIK = (1, -1)       # narożnik (znak X, znak Y): przedni prawy – przy skrzynce sterownika
-MASZT_H = 1000.0               # słup: cała sztaba 2040 (od spodu poprzeczki w górę)
-MASZT_RAMIE_L = 300.0          # ramię nad polem (w stronę środka ramy wzdłuż Y)
-MASZT_BALANSERY = (40.0, 180.0)   # odległość zawieszenia balansera od końca ramienia: głowica, brama
-BALANSER_WYM = (75.0, 50.0, 30.0, 75.0)   # korpus Ø, szer., zawiesie (hak), wys. korpusu – bryła zastępcza,
-#                                          wymiary NIEZWERYFIKOWANE (karty B08VN28LDP i Satra S-SP501 ich nie podają)
-WAZ_D = 40.0                   # wąż odkurzacza 1¼" – średnica zewnętrzna NIEZWERYFIKOWANE (zależy od odkurzacza)
-Q_NAD_SILNIKIEM_Z = 80.0       # punkt zebrania wiązki głowicy (opaska) nad silnikiem Z
-MASZT_WAZ_F_Z = 380.0          # wąż: punkt stały (opaska M2) na ścianie +X słupa – nad nim gałąź do siodła
-MASZT_BRAMA_F_Z = 400.0        # wiązka bramy: punkt stały na tylnej ścianie słupa (opaska M2) – nad nim gałąź do siodła
-SIODLO_POD_BALANSEREM = 30.0   # najwyższe położenie siodła (linka zwinięta) – odstęp od spodu korpusu balansera
+# Prowadniki kablowe (gąsienice) zamiast masztu z balanserami (maszt i wąż odciągu usunięte 2026-12-07 na prośbę
+# użytkownika; ostatnia wersja z masztem: commit 5c0cda8). Dwa łańcuchy 15 × 30 R38 (oferta nscnc.pl „Prowadnik
+# 15x30 R38”: wnętrze 15 × 30, zewn. 19 × 40, R38, 1 m z końcówkami). Mniejszy 10 × 15 nie mieści wiązki: 7 × E6
+# (Ø5,2) + przewód frezarki (Ø7 w modelu) w łańcuchu Y to 187 mm² przy 150 mm² wnętrza 10 × 15 (docs/12 „Prowadniki”).
+#  – Y: na posadzce przy prawej szynie (+X), na zewnątrz ramy; ruchomy koniec na wsporniku giętym z przedniej części
+#    prawej płyty wózka Y, stały na wsporniku giętym przykręconym do wewnętrznej ściany prawej szyny Y.
+#  – X: za belką na korytku z kątownika 2" między płytami wózków Y (2 kątowniki narożne R9), ruchomy koniec na
+#    płytce na jarzmie wózka X (2 × M4 kątownika k2 jarzma).
+# Wersja drewniana prowadników nie ma (przewody w pętlach jak dotąd).
+PROWADNIKI = True
+PROWADNIK_WEW = (15.0, 30.0)      # wnętrze: wysokość, szerokość (karta nscnc)
+PROWADNIK_ZEW = (19.0, 40.0)      # zewnętrzne: wysokość, szerokość (karta nscnc; oferta US B07QZR6B2H ich nie podaje)
+PROWADNIK_R = 38.0                # promień gięcia do osi łańcucha – konwencja (oś czy wnętrze) NIEZWERYFIKOWANE
+PROWADNIK_ZLACZE = (20.0, 18.0)   # końcówka: korpus, język z 2 otworami M4 – bryła zastępcza, wymiary NIEZWERYFIKOWANE
+PROWADNIK_Y_X = 420.0             # łańcuch Y: wewnętrzna ściana (|X|); poza stopkami narożnymi (X ≤ 418)
+PROWADNIK_X_Y = 56.5              # łańcuch X: przednia ściana (Y − oś belki); korytko od Y 52 (wózek X do Y 49,9)
 PRZESTRZEN_PODPOR_Y = SZYNA_Y_L - 40.0  # rozpiętość szyny między podporami (osie poprzeczek)
 
 H_STOPA = 35.0          # wysokość od posadzki do spodu ramy (regulacja 25..60)

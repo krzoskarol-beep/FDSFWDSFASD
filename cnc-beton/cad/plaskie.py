@@ -72,7 +72,8 @@ KAT2 = "kątownik Al 2\"×2\"×1/8\" (R4b)"
 F = M.FASOLKA
 
 
-def plyta_wozka_y(strona: str) -> Czesc:
+def plyta_wozka_y(strona: str, prowadniki: bool = False) -> Czesc:
+    """prowadniki – otwory prowadników kablowych (tylko beton; ../cnc-drewno bierze płytę z CZESCI bez nich)."""
     w, h = P.PLYTA_Y
     z0 = M.PY_Z[0]
     c = Czesc(f"plyta_wozka_Y_{strona}", w, h, 1, AL,
@@ -100,6 +101,12 @@ def plyta_wozka_y(strona: str) -> Czesc:
         c.otwory.append(Otwor(u_s, v_s, 12.0, "KFL08 – przelot wałka"))
         for dv in (-24.0, 24.0):
             c.otwory.append(Otwor(u_s, v_s + dv, 5.5, "KFL08 – M5 (rozstaw 48 – SPRAWDŹ z łożyskiem)"))
+    if prowadniki:
+        dy, z = M.KAT_KORYTKA_OTW
+        c.otwory.append(Otwor(w / 2 + dy, z - z0, 5.5, "kątownik narożny korytka X (R9) – M5"))
+        if strona == "R":
+            for (dy, z) in M.WSP_PY_OTW:
+                c.otwory.append(Otwor(w / 2 + dy, z - z0, 5.5, "wspornik prowadnika Y – M5"))
     return c
 
 
@@ -335,12 +342,99 @@ def kotwa_katownik() -> Czesc:
     return c
 
 
+# ------------------------------------------------------------------ prowadniki kablowe (beton, P.PROWADNIKI, docs/12)
+PLASK = "płaskownik Al 1,5\"×1/8\" (R14)"
+KAT2_DL = "kątownik Al 2\"×2\"×1/8\"×36\" (R4c)"
+GIECIE = ("wymiary od zewnętrznych krawędzi gięcia: ciąć z naddatkiem ~10 mm, giąć 90° w imadle (promień ≈ grubość), "
+          "przyciąć na wymiar, otwory wiercić PO gięciu, trasując od zewnętrznej krawędzi gięcia")
+
+
+def _jezyk_y(ruch):
+    """X otworów języka złącza Y (abs.) i Y środka języka (ruchome: względem osi belki, stałe: abs.)."""
+    m = M.PROW_Y_YM if ruch else M.PROW_Y_YF
+    return [M.PROW_Y_XC - M.PROW_OTW_B, M.PROW_Y_XC + M.PROW_OTW_B], m - M.PROW_ZK - M.PROW_ZJ / 2
+
+
+def wspornik_prowadnika_X() -> Czesc:
+    x0, x1 = M.WSP_PX_X
+    y0, y1 = M.WSP_PX_Y
+    c = Czesc("wspornik_prowadnika_X", x1 - x0, y1 - y0, 1, AL, os_x="X − tx (oś frezu)", os_y="Y − oś belki − %.1f" % y0,
+              uwagi="płytka na płytce poziomej jarzma (ścinek R3) pod złączem ruchomym łańcucha X; dociśnięta 2 śrubami "
+                    "k2 jarzma (dłuższe o grubość płytki), złącze 2 × M4 ISO 7380 + nakrętka samokontrująca")
+    for x in (-7.0, 7.0):                    # jak otwory k2 w płytce poziomej jarzma: podłużne ±FASOLKA wzdłuż Y
+        c.otwory.append(Otwor(x - x0, M.JARZMO_YN - M.JARZMO_K2_DY - y0, 4.5, "śruba k2 jarzma M4 – podłużny",
+                              dl=2 * F, kier="v"))
+    u = M.PROW_X_XM + M.PROW_ZK + M.PROW_ZJ / 2 - x0
+    for dy in (-M.PROW_OTW_B, M.PROW_OTW_B):
+        c.otwory.append(Otwor(u, M.PROW_X_YC + dy - y0, 4.5, "złącze ruchome łańcucha X – M4 (rozstaw TRASUJ ze złącza)"))
+    return c
+
+
+def korytko_X() -> Czesc:
+    a = b = M.KAT2_A
+    x0, x1 = M.KORYTKO_X
+    y1 = M.KORYTKO_Y[1]
+    c = _katownik("korytko_X", a, b, x1 - x0, 1, f"korytko łańcucha X: odcinek {x1 - x0:g} mm kątownika 2\" (R4c), końce "
+                  "2,1 mm od płyt wózków Y; półka pozioma pod łańcuchem (v = 0 – tylna wolna krawędź), pionowa z przodu, "
+                  "2 kątowniki narożne R9 do płyt wózków Y", "pozioma (pod łańcuchem)", "pionowa (przód)",
+                  material=KAT2_DL)
+    u = M.PROW_X_XF + M.PROW_ZK + M.PROW_ZJ / 2 - x0
+    for dy in (-M.PROW_OTW_B, M.PROW_OTW_B):
+        c.otwory.append(Otwor(u, y1 - (M.PROW_X_YC + dy), 4.5, "złącze stałe łańcucha X – M4 (rozstaw TRASUJ ze złącza)"))
+    for s in (-1, 1):
+        c.otwory.append(Otwor(s * (M.PY_X_IN - 10.0) - x0, a + (M.KAT_KORYTKA_OTW[1] - M.KORYTKO_Z[0]), 5.5,
+                              "kątownik narożny R9 – M5"))
+    return c
+
+
+def wspornik_prowadnika_Y_ruchomy() -> Czesc:
+    t = M.PLASK[1]
+    xo = M.PY_X_IN + P.GRUBOSC_PLYTY
+    a, b = M.WSP_PY_ZG - M.WSP_PY_Z, M.WSP_PY_XK - xo
+    y0 = M.WSP_PY_Y[0]
+    c = Czesc("wspornik_prowadnika_Y_ruchomy", a + b, M.PLASK[0], 1, PLASK, os_x="rozwinięcie: u 0–%.1f pion (u = 0 "
+              "góra), u %.1f = gięcie" % (a, a), os_y="Y − oś belki − (%.1f)" % y0,
+              uwagi=f"płaskownik {M.PLASK[0]:g} × {t:g} gięty 90°: pion na zewnętrznej ścianie płyty wózka Y R (2 × M5 "
+                    f"ISO 7380, nakrętki wewnątrz płyty nad szyną Y), ramię pod odcinkiem górnym łańcucha Y – na nim "
+                    f"język złącza ruchomego (2 × M4). {GIECIE}")
+    for (dy, z) in M.WSP_PY_OTW:
+        c.otwory.append(Otwor(M.WSP_PY_ZG - z, dy - y0, 5.5, "M5 → płyta wózka Y R"))
+    xs, yj = _jezyk_y(True)
+    for x in xs:
+        c.otwory.append(Otwor(a + (x - xo), yj - y0, 4.5, "złącze ruchome łańcucha Y – M4 (rozstaw TRASUJ ze złącza)"))
+    return c
+
+
+def wspornik_prowadnika_Y_staly() -> Czesc:
+    t = M.PLASK[1]
+    xw = M.WSP_PYS_X[0]
+    a, b = M.WSP_PYS_Z[1] - M.WSP_PYS_Z[0], M.WSP_PYS_XK - xw
+    y0 = M.WSP_PYS_Y[0]
+    yc = sum(M.WSP_PYS_Y) / 2
+    c = Czesc("wspornik_prowadnika_Y_staly", a + b, M.PLASK[0], 1, PLASK, os_x="rozwinięcie: u 0–%.0f pion (u = 0 "
+              "góra), u %.0f = gięcie" % (a, a), os_y="Y ramy − %.1f" % y0,
+              uwagi=f"płaskownik {M.PLASK[0]:g} × {t:g} gięty 90°: pion na wewnętrznej ścianie prawej szyny Y (2 × M3 "
+                    f"+ nakrętka T w rowku Z {M.WSP_OTW_Z:g}, 2 tulejki Al Ø10 × {M.WSP_DYST:g} jak wspornik stopki), "
+                    f"półka pod kółkami Y – pod nią język złącza stałego łańcucha Y (2 × M4). {GIECIE}")
+    for dy in (-10.0, 10.0):
+        c.otwory.append(Otwor(M.WSP_PYS_Z[1] - M.WSP_OTW_Z, yc + dy - y0, M.WSP_OTW_D, "M3 + nakrętka T M3, rowek Z 65"))
+    xs, yj = _jezyk_y(False)
+    for x in xs:
+        c.otwory.append(Otwor(a + (x - xw), yj - y0, 4.5, "złącze stałe łańcucha Y – M4 (rozstaw TRASUJ ze złącza)"))
+    return c
+
+
 CZESCI = [plyta_wozka_y("R"), plyta_wozka_y("L"), plyta_wozka_x(), plyta_narozna(), wspornik_sondy(),
           ramie_sondy(), jarzmo_X_poziome(), jarzmo_X_pionowe(), katownik_jarzma_k1(), katownik_jarzma_k2(),
           katownik_nakretki_Y(), wspornik_krancowki_X(), podkladka_krancowki_Y(), zderzak_krancowki_Y(),
           wspornik_stopki()]
 # opcja tylko w wersji do betonu – osobna lista, bo ../cnc-drewno buduje swoje CZESCI z tej listy
 CZESCI_KOTWIENIE = [kotwa_katownik()] if getattr(P, "STOPKI_KOTWIACE", False) else []
+# prowadniki kablowe – jw. osobna lista; płyty wózków Y betonu dostają ich otwory (CZESCI_BETON)
+_PROW = bool(getattr(P, "PROWADNIKI", False))
+CZESCI_PROWADNIKI = [wspornik_prowadnika_X(), korytko_X(), wspornik_prowadnika_Y_ruchomy(),
+                     wspornik_prowadnika_Y_staly()] if _PROW else []
+CZESCI_BETON = [plyta_wozka_y("R", _PROW), plyta_wozka_y("L", _PROW)] + CZESCI[2:] + CZESCI_PROWADNIKI
 
 
 def _odc_odl(p1, p2, q1, q2):
@@ -550,18 +644,9 @@ def dfm_raport(czesci) -> str:
 
 
 # ------------------------------------------------------------------ lista cięcia
-def _otw_slupa():
-    """Wysokości otworów dostępowych słupa masztu od jego dolnego czoła (osie komór szyny Y i ramienia 2040)."""
-    z0 = M.MASZT_Z[0]
-    return [P.Z_SZYNA[0] + d - z0 for d in (10.0, 30.0)] + [M.RAMIE_Z[0] + d - z0 for d in (10.0, 30.0)]
-
-
 def lista_ciecia() -> str:
     kerf = 3.0
-    maszt = bool(getattr(P, "MASZT", False))
     profile = [("szyna Y 2040", P.SZYNA_Y_L, 2), ("poprzeczka 2040", P.POPRZECZKA_L, 2)]
-    if maszt:                       # słup = cała sztaba (bez rzazu), ramię z reszty
-        profile += [("słup masztu 2040", P.MASZT_H, 1), ("ramię masztu 2040", P.MASZT_RAMIE_L, 1)]
 
     def zuzyte(s):                  # element na całą sztabę nie ma rzazu
         return sum(L + (kerf if L < 1000 else 0.0) for _, L in s)
@@ -585,11 +670,6 @@ def lista_ciecia() -> str:
          "| element | materiał | długość [mm] | szt. | obróbka |", "|---|---|---:|---:|---|",
          f"| szyna Y | 2040 V-slot | {_liczba(P.SZYNA_Y_L)} | 2 | końce gwintować M5 (otwory centralne); planować do kąta 90° |",
          f"| poprzeczka | 2040 V-slot | {_liczba(P.POPRZECZKA_L)} | 2 | jw. |",
-         *([f"| słup masztu | 2040 V-slot | {_liczba(P.MASZT_H)} | 1 | bez cięcia; od przedniej ściany 20 mm, w osi: 4 × Ø6 "
-             f"głębokości 34 (przez oba rdzenie do rowka tylnej ściany, wiertarka stołowa) na klucz imbusowy 3 mm, na wysokości " + ", ".join(_liczba(z, 0) for z in _otw_slupa()) +
-             " mm od dolnego czoła (osie złączy ślepych z szyną Y i ramieniem) |",
-            f"| ramię masztu | 2040 V-slot | {_liczba(P.MASZT_RAMIE_L)} | 1 | z reszty sztaby poprzeczki; czoło przy słupie: "
-            f"2 × gwint M5 × 14 w otworach centralnych |"] if maszt else []),
          f"| tor X | **2080** V-slot | {_liczba(P.TOR_X_L)} | 1 | 6× Ø5,5 na wylot przez rdzeń w osi środkowego rowka, rozstaw 110 mm od środka |",
          f"| belka | rura stal 1\"×2\"×14 ga (A500) | {_liczba(P.BELKA_L, 1)} | 1 | końce planować prostopadle (±0,1 mm – od tego zależy prostopadłość bramy); 6× Ø7,0 w ścianie przedniej pod nitonakrętki M5 (współosiowo z otworami toru X) |",
          f"| pręty ściągające | pręt gwintowany M8 ocynk | {_liczba(L_pret, 0)} | 2 | + 4 nakrętki M8 + 4 podkładki |",
@@ -597,6 +677,11 @@ def lista_ciecia() -> str:
          f"| śruba X | Tr8x8 | {_liczba(L_x, 0)} | 1 | z pręta 800 mm; sprzęgło X wewnątrz prawej płyty (silnik na jej zewn. ścianie) |",
          f"| wspornik stopki środkowej | kątownik Al 2\"×2\"×1/8\" (R4b) | {_liczba(M.WSP_L, 0)} | 2 | półki przyciąć wg rysunku; 2 tulejki Al Ø10 × {_liczba(M.WSP_DYST, 0)} na wspornik |",
          f"| kątownik nakrętki Y | kątownik Al 2\"×2\"×1/8\" (R4b) | {_liczba(M.KNY_L, 0)} | 2 | otwory podłużne wg rysunku |",
+         *([f"| korytko łańcucha X | {KAT2_DL} | {_liczba(M.KORYTKO_X[1] - M.KORYTKO_X[0], 0)} | 1 | otwory wg rysunku "
+             f"korytko_X (2 × Ø4,5 złącze stałe – trasować ze złącza, 2 × Ø5,5 kątowniki R9) |",
+            f"| wsporniki łańcucha Y | {PLASK} | " + " + ".join(_liczba(c.w + 10, 0) for c in CZESCI_PROWADNIKI
+                                                              if c.material == PLASK) +
+            " | 1 + 1 | z naddatkiem 10 mm na gięcie (rysunki wspornik_prowadnika_Y_*) |"] if CZESCI_PROWADNIKI else []),
          *([f"| stopka kotwiąca (opcja) | kątownik stal S235 {_liczba(M.KOTWA_A, 0)}×{_liczba(M.KOTWA_A, 0)}×"
              f"{_liczba(M.KOTWA_T, 0)} (R11) | {_liczba(P.KOTWA_L, 0)} | 4 | odcinki z 1 m kątownika; otwory wg rysunku "
              f"(1 × Ø{_liczba(P.KOTWA_OTW_D, 1)}, 2 × podłużny Ø5,5); tylko gdy zlecenie wymaga kotwienia |"]
@@ -614,18 +699,18 @@ def lista_ciecia() -> str:
           "Kątowniki rysowane w rozwinięciu (półki obok siebie).", "",
           "| część | materiał | wymiar [mm] | szt. | otwory (cięte/wiercone) | w tym podłużne | trasowane z części |",
           "|---|---|---|---:|---:|---:|---:|"]
-    for c in CZESCI + CZESCI_KOTWIENIE:
+    for c in CZESCI_BETON + CZESCI_KOTWIENIE:
         T.append(f"| {c.nazwa} | {c.material} | {_liczba(c.w)} × {_liczba(c.h)} | {c.szt} | "
                  f"{sum(not o.trasuj for o in c.otwory)} | {sum(bool(o.dl) and not o.trasuj for o in c.otwory)} | "
                  f"{sum(o.trasuj for o in c.otwory)} |")
-    plyty = [c for c in CZESCI if c.material == AL]
-    katy = [c for c in CZESCI if c.material == KAT or "R4)" in c.material]
+    plyty = [c for c in CZESCI_BETON if c.material == AL]
+    katy = [c for c in CZESCI_BETON if c.material == KAT or "R4)" in c.material]
     T += ["", "Kątowniki R4 / płaskownik: łącznie " + " + ".join(f"{c.nazwa} {_liczba(c.w, 0)}×{c.szt}" for c in katy)
           + f" = **{_liczba(sum(c.w * c.szt for c in katy), 0)} mm** długości (+ rzazy)."]
     pole = sum(c.w * c.h * c.szt for c in plyty)
     T += ["", f"Łączna powierzchnia płyt {_liczba(pole / 100, 0)} cm² – mieści się na 2 arkuszach 12\"×12\" (2 × 929 cm²) "
           "przy cięciu ręcznym; zalecane rozmieszczenie: arkusz 1 – 3 płyty wózków; arkusz 2 – 4 płyty narożne, jarzmo, "
-          "wspornik i ramię sondy.", "",
+          "wspornik i ramię sondy" + (", wspornik łańcucha X" if CZESCI_PROWADNIKI else "") + ".", "",
           "Wiercenie: otwór nakiełkiem przez szablon 1:1 (przyklejony), wiertło Ø3 na wiertarce stołowej, potem "
           "docelowe. Otwory pod tulejki mimośrodowe Ø7,2 i tulejki brąz Ø10 – rozwiertak lub wiertło o 0,1 mm "
           "mniejsze + rozwiercanie. Otwory podłużne: dwa otwory na końcach + pilnik (albo frez Ø5,5). Gwint M8 "
@@ -634,7 +719,7 @@ def lista_ciecia() -> str:
           f"Kryterium: mostek otwór–otwór i otwór–krawędź ≥ {_liczba(P.MOSTEK_MIN)} mm (≈ ½ grubości płyty 1/4\"); "
           "otwory podłużne liczone jako kapsuły, otwory trasowane z części kupnych pominięte (położenie po dostawie). "
           "Sprawdza `sprawdz()` przy każdym `make cad` i test `tests/test_plaskie.py`.", "",
-          dfm_raport(CZESCI + CZESCI_KOTWIENIE), ""]
+          dfm_raport(CZESCI_BETON + CZESCI_KOTWIENIE), ""]
     return "\n".join(T)
 
 
@@ -657,7 +742,7 @@ def zapisz(czesci, dxf_dir: Path, img: Path, out: Path):
 def main():
     for d in (OUT, DXF_DIR, IMG):
         d.mkdir(parents=True, exist_ok=True)
-    wszystkie = CZESCI + CZESCI_KOTWIENIE
+    wszystkie = CZESCI_BETON + CZESCI_KOTWIENIE
     bledy = [b for c in wszystkie for b in sprawdz(c)]
     zapisz(wszystkie, DXF_DIR, IMG, OUT)
     (M.ROOT / "docs" / "08_lista_ciecia.md").write_text(lista_ciecia(), encoding="utf-8")

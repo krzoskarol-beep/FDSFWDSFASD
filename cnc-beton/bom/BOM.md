@@ -1,26 +1,27 @@
-# BOM – grawerka do betonu (ceny sprawdzone 2026-12-03 – 2026-12-06, USA)
+# BOM – grawerka do betonu (ceny sprawdzone 2026-12-03 – 2026-12-07, USA)
 
 Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona** = odczytana ze sklepu w dniu sprawdzenia; **szacunek** / **niejednoznaczna** = do potwierdzenia w koszyku. Ceny bez podatku; wysyłka osobno (niżej).
 
 | id | pozycja | potrzeba | kupić | cena [USD] | koszt [USD] | status | sklep | zamienniki | uwagi |
 |---|---|---:|---:|---:|---:|---|---|---|---|
-| R1 | Profil 2040 V-slot 1000 mm (5 szt.) | 5 | 1× op. 5 | 59.99 | 59.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B09Y1P2TL1) | Iverntech 2× 1000 mm 39,99 (B0DK9FPWZZ) – za mało sztuk | plan cięcia w docs/08: 2 × 950 + 2 × 680 + ramię masztu 300 z reszty poprzeczki (tor X jest z 2080 – R1b); 5. sztaba = słup masztu 1000 bez cięcia |
+| R1 | Profil 2040 V-slot 1000 mm (5 szt.) | 4 | 1× op. 5 | 59.99 | 59.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B09Y1P2TL1) | Iverntech 2× 1000 mm 39,99 (B0DK9FPWZZ) – za mało sztuk | plan cięcia w docs/08: 2 × 950 + 2 × 680 (tor X jest z 2080 – R1b); 5. sztaba zapas |
 | R1b | Profil 2080 V-slot 1000 mm (tor X 620 mm) | 1 | 1× op. 1 | 41.23 | 41.23 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0C6FH2F18) | 2× 1000 mm 56,99 (B0DRJXXQ5G) | K1: tor X 2080 w wersji bazowej; reszta 380 mm – zapas |
 | R2 | Rura stal A500 1"×2"×14 ga (belka 682 mm) | 1 | 3× op. 1 | 9.13 | 27.39 | niejednoznaczna | [metals4uonline](https://www.metals4uonline.com/steel-square-tube-a500-1x2x14ga_083wall/) | sklep budowlany/stalowy lokalnie | 9,13 USD sprawdzone za odcinek 1 ft – przyjęto 3 × 1 ft jako górny szacunek dla 3 ft; cenę 3 ft potwierdzić w koszyku |
-| R3 | Płyta Al 6061 12"×12"×1/4" (2 szt.) | 2 | 1× op. 2 | 35.99 | 35.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B098BNB68Z) | cięcie DXF w SendCutSend (wycena po wgraniu cad/dxf) | 6 płyt z cad/dxf |
+| R3 | Płyta Al 6061 12"×12"×1/4" (2 szt.) | 2 | 1× op. 2 | 35.99 | 35.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B098BNB68Z) | cięcie DXF w SendCutSend (wycena po wgraniu cad/dxf) | 6 płyt z cad/dxf + wspornik łańcucha X 40 × 94 ze ścinka (docs/08) |
 | R4 | Kątownik Al 1,5"×1/8"×36" | 1 | 1× op. 1 | 20.15 | 20.15 | niejednoznaczna | [Amazon](https://www.amazon.com/dp/B0DF19BW1P) | 25,99 (B0FT2KBL1L) | oferta „pick your length” – 20,15 dla wariantu z tytułu (48"); długość potwierdzić w koszyku; kątowniki krańcówek i wsporników stopek |
 | R4b | Kątownik Al 2"×2"×1/8"×12" (6061) | 1 | 1× op. 1 | 19.99 | 19.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0CZL3CF86) | 2 ft 6063 21,99 (B084DQ93S1) | kątowniki bloków nakrętek Y (2 × 38 mm) |
+| R4c | Kątownik Al 2"×2"×1/8"×36" (6063-T6, Randall Manufacturing) | 1 | 1× op. 1 | 31.99 | 31.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0FT2LPJMQ) | kątownik 50×50×3 1 mb lokalnie | korytko łańcucha X 678 mm (docs/08); reszta ~236 mm wystarcza też na kątowniki bloków nakrętek Y (R4b, 2 × 38 mm) |
+| R14 | Płaskownik Al 6061 1/8"×1-1/2"×36" (Remington Industries) | 1 | 1× op. 1 | 33.19 | 33.19 | sprawdzona | [Amazon](https://www.amazon.com/dp/B08DKHFGJ4) | ta sama oferta 24" 27,78 (wariant Size) – starcza na oba wsporniki (docs/08) | wsporniki łańcucha Y gięte 90°: ruchomy 170 mm + stały 203 mm rozwinięcia (cad/dxf); promień gięcia i odbicie sprężyste – NIEZWERYFIKOWANE |
 | R5 | Stopki poziomujące M10 z gumową podstawą (4 szt.) | 6 | 2× op. 4 | 9.39 | 18.78 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BMV2K8V3) | wzmocnione 21,88 (B0DYYJ7LRX) | 4 narożne + 2 środkowe (K1); gumowa podstawa – tarcie μ do testu T-B1 |
-| R6 | Nakrętki T M5 do V-slot – zestaw 120 szt. (+120 śrub M5×8–14, nieliczonych) | 36 | 1× op. 120 | 12.99 | 12.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DMCS8KW4) |  | z zestawu bierzemy tylko nakrętki T (liczba z modelu 1:1); śruby z zestawu to zapas – złączne liczone osobno w pozycjach Z |
-| R6b | Nakrętki T M3 do V-slot 2020 (100 szt.) | 4 | 1× op. 100 | 4.99 | 4.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0B1LTNX7F) | 105 szt. 4,99 (B08144SBGQ) | mocowanie krańcówek do profilu (liczba z modelu 1:1) |
+| R6 | Nakrętki T M5 do V-slot – zestaw 120 szt. (+120 śrub M5×8–14, nieliczonych) | 32 | 1× op. 120 | 12.99 | 12.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DMCS8KW4) |  | z zestawu bierzemy tylko nakrętki T (liczba z modelu 1:1); śruby z zestawu to zapas – złączne liczone osobno w pozycjach Z |
+| R6b | Nakrętki T M3 do V-slot 2020 (100 szt.) | 10 | 1× op. 100 | 4.99 | 4.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0B1LTNX7F) | 105 szt. 4,99 (B08144SBGQ) | mocowanie krańcówek do profilu + 2 wspornika łańcucha Y w rowku szyny (liczba z modelu 1:1) |
 | R7 | Nitonakrętki M5 (100 szt.) | 6 | 1× op. 100 | 6.99 | 6.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B091L1ZVJ7) | osadzanie śrubą M5 + nakrętką (bez narzędzia) | tor X do rury |
-| R9 | Kątowniki narożne 2020/2040 z nakrętkami T (10 szt.) | 9 | 1× op. 10 | 9.97 | 9.97 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0F6SWLKBW) |  | szyny Y ↔ poprzeczki (2 na złącze) + 1 słup masztu ↔ poprzeczka |
+| R9 | Kątowniki narożne 2020/2040 z nakrętkami T (10 szt.) | 10 | 1× op. 10 | 9.97 | 9.97 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0F6SWLKBW) |  | szyny Y ↔ poprzeczki (2 na złącze) + 2 korytko łańcucha X ↔ płyty wózków Y (śruba M5 + nakrętka zamiast nakrętki T) |
 | R8 | Pręt gwintowany M8 × 1 m | 2 | 2× op. 1 | 15.97 | 31.94 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D2DJM2SN) | 5/16"-18 × 36" w sklepie budowlanym (cena niesprawdzona, zwykle taniej) | 2 pręty ściągające belkę |
-| R10 | Tulejka Al M5 5,2×10×4 mm (20 szt.) | 4 | 1× op. 20 | 11.51 | 11.51 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BYT2XZBG) | TOP-VIGOR 10 szt. 10,79 (B0DYDS62QD) | dystanse wsporników (model 1:1) |
+| R10 | Tulejka Al M5 5,2×10×4 mm (20 szt.) | 6 | 1× op. 20 | 11.51 | 11.51 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BYT2XZBG) | TOP-VIGOR 10 szt. 10,79 (B0DYDS62QD) | dystanse wsporników (model 1:1): 4 + 2 pod wspornikiem stałym łańcucha Y |
 | R11 | Kątownik stal A36 2,5"×2,5"×3/16"×24" (MSP Metals) – stopki kotwiące | 1 | 1× op. 1 | 52.59 | 52.59 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0F3FQQHVY) | kątownik 60×60×5 z lokalnego składu stali (cena USA niesprawdzona) | OPCJA – tylko gdy zlecenie wymaga kotwienia; 4 × 60 mm z 610 mm; 63,5×4,76 zamiast 60×5 (model): otwór wkręta 34,1 mm od naroża zamiast 32,5 (trasować), sztywność ramienia ×0,86 (calc/kotwienie.py) |
 | R12 | Wkręty do betonu Tapcon 1/4"×2-1/4" łeb 6-kątny z kołnierzem (100 szt. + wiertło 3/16") | 4 | 1× op. 100 | 29.99 | 29.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B08BG9MLMS) | mniejsze opakowanie w sklepie budowlanym (cena niesprawdzona) | OPCJA; 1 wkręt na stopkę (otwór Ø8,5 w kątowniku); Ø6,35 zamiast 7,5 (model) – głębokość i moment wg karty producenta, nośność w posadzce klienta NIEZWERYFIKOWANE (próba z docs/15 rozdz. 6); młotowiertarka nie w BOM |
-| M1 | Balanser sprężynowy 0,5–1,5 kg z linką (zawieszenie węża i przewodów na maszcie) | 2 | 2× op. 1 | 21.44 | 42.88 | sprawdzona | [Amazon](https://www.amazon.com/dp/B08VN28LDP) | WUJIADING 31,43 (B0GZDBFL27) | potrzebny wysuw linki ≥ 350 mm (model 1:1: siodło 1 – 350 mm, siodło 2 – 221 mm); wysuw i siła tej oferty – NIEZWERYFIKOWANE; ciężar gałęzi węża ≥ 0,5 kg (dolna granica balansera) – NIEZWERYFIKOWANE |
-| M2 | Opaski kablowe 300 × 7,6 mm, nylon (100 szt.) | 29 | 1× op. 100 | 3.99 | 3.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B09G9FNK9Z) | Karoka 9,99 (B08K4PTCW1) | 1 opaska wąż ↔ słup (model 1:1) + 4 na 2 pierścienie siodeł (po 2 spięte luźno) + ok. 24 opaski wiązek co ~150 mm na trzech gałęziach zawieszenia (szacunek z długości tras) |
+| R13 | Prowadnik kablowy (łańcuch) LMioEtool 15×30 R38, 1 m, z końcówkami, nieotwieralny | 2 | 2× op. 1 | 15.99 | 31.98 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07QZR6B2H) |  | Y: łańcuch ~450 mm między złączami, X: ~360 mm (model 1:1, R38); z 1 m skrócić rozpinając ogniwa. Wnętrze 15 × 30 zamiast 10 × 15: 7 × E6 Ø5,2 (21,2 mm² każdy) + przewód frezarki Ø7 (38,5 mm²) = 187 mm² w łańcuchu Y > 150 mm² wnętrza 10 × 15 (zapełnienie 42 % w 15 × 30). Wymiary zewnętrzne 19 × 40, wymiary i otwory końcówek, podziałka ogniwa i to, czy R38 to promień osi czy wewnętrzny – NIEZWERYFIKOWANE (model wg opisu oferty; sprawdzić po dostawie przed wierceniem wsporników) |
 | N1 | Kółka V z łożyskami + tulejki (10 szt.) | 12 | 2× op. 10 | 18.99 | 37.98 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0B9K35ZQ6) |  | 8 wózki Y + 4 wózek X; tulejki mimośrodowe sprawdzić w zestawie |
 | N2 | Śruba Tr8x8 1000 mm + nakrętka (oś Y) | 2 | 2× op. 1 | 28.89 | 57.78 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DMW5JGV6) | 31,99 (B09RQWQ1X3) |  Zyltech cięcie na wymiar;Y wymaga 985 mm (docs/08); cena cennikowa 30,39 – w dniu sprawdzenia 28,89 (przegląd W3) |
 | N3 | Śruba Tr8x8 800 mm + nakrętka (oś X) | 1 | 1× op. 1 | 24.99 | 24.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B08DJ7YD1P) |  | skrócić do 720 mm |
@@ -42,7 +43,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | E3 | Przekaźnik IoT Power Relay (zasilanie frezarki) | 1 | 1× op. 1 | 36.25 | 36.25 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00WV7GMA2) |  | gniazdo za K1; sterowanie: +24 V → S_stow → NC przełącznika PRACA/POMIAR → „+”; „−” → FAN1 (docs/13) |
 | E4 | Wyłącznik awaryjny grzybkowy w puszce, 2 styki NC (dwa kanały) | 1 | 1× op. 1 | 9.99 | 9.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07RGFG3KP) | poprzednio B07R8PTTDX 11,99 – liczba styków NC niepotwierdzona | kanał 1 – cewka K1, kanał 2 – wejście E-stop grblHAL (docs/13); 2 NC potwierdzić na zdjęciu bloku przed zakupem |
 | E5 | Krańcówki mechaniczne (6 szt.) | 4 | 1× op. 6 | 10.99 | 10.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07PCN6T6F) |  | X, Y1, Y2 (auto-squaring), Z |
-| E6 | Przewód 22 AWG 4-żyłowy ekranowany 50 ft | 2 | 2× op. 1 | 27.99 | 55.98 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D9JTVS2P) |  | silniki, krańcówki, sonda – model 1:1: 18,4 m do cięcia (trasy w 8 położeniach skrajnych +15 % +0,3 m) > 15,24 m jednej szpuli → 2 szpule |
+| E6 | Przewód 22 AWG 4-żyłowy ekranowany 50 ft | 2 | 2× op. 1 | 27.99 | 55.98 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D9JTVS2P) |  | silniki, krańcówki, sonda – model 1:1: 22,9 m do cięcia (trasy w 8 położeniach skrajnych +15 % +0,3 m) > 15,24 m jednej szpuli → 2 szpule |
 | E7 | K1 stycznik Schneider LC1D09BD (cewka 24 V DC, 3P 9 A + 1NO/1NC) | 1 | 1× op. 1 | 51.00 | 51.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07JW2W1Y2) | LC1D09G7 cewka 120 V AC 37,85 (B0751KC569) – wymaga sterowania napięciem sieci | docs/13: 13-14 podtrzymanie, 21-22 (styk lustrzany) w torze START – zgrzane styki blokują ponowny START; bieguny 1-2 gniazdo frezarki, 3 cewka hamulca Z; cewka 24 V DC |
 | E9 | K2 przekaźnik zaniku sieci TE KUP-11A55-120 (cewka 120 V AC, DPDT 10 A) | 1 | 1× op. 1 | 30.00 | 30.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B00HPLV09C) | Finder 48.31.8.120.0060 52,68 (B00NMQM1A6); 230 V: KUP-11A55-240 – do sprawdzenia | docs/02 układ C/D, docs/13: styk NO w szereg z cewką hamulca – hamulec zaczyna działać przed zanikiem 24 V; w UE wersja z cewką 230 V AC |
 | E10 | Przyciski 22 mm START (zielony NO) i STOP (czerwony NC) | 1 | 1× op. 1 | 8.49 | 8.49 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07PWD1819) | TWTADE LA38 9,99 (B07DYKX5TD) | brak samoczynnego restartu: K1 załącza tylko START |
@@ -72,42 +73,44 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | T3 | Klucze imbusowe z kulką 1,5–10 mm (Bondhus 10999) | 1 | 1× op. 1 | 14.19 | 14.19 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0006O4AEM) | GEARWRENCH 83521 7,16 (B098TYMJ3X) | 2,5 / 3 / 4 mm do M3–M5 |
 | T4 | Dynamometr cyfrowy 500 N z hakiem i trybem PEAK (Soonkoda) | 1 | 1× op. 1 | 39.99 | 39.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BVPYG87T) | Beslands AMF-500 35,99 (B08YYDJDJG) | pomiar przyczepności ramy X/Y (docs/15) i wyważenie przeciwwagi Z |
 | Z01 | nakrętka M3 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M3-0.5 | 2 | 4× op. 1 | 0.07 | 0.28 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4792) | dowolna nierdzewna A2 tej normy | nr 4792; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
-| Z02 | nakrętka M4 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M4-0.7 | 8 | 10× op. 1 | 0.08 | 0.80 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4793) | dowolna nierdzewna A2 tej normy | nr 4793; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
-| Z03 | nakrętka M5 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M5-0.8 | 41 | 46× op. 1 | 0.09 | 4.14 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4794) | dowolna nierdzewna A2 tej normy | nr 4794; model 1:1: 41 szt., kupić 46 (+10 %, min. +2) |
+| Z02 | nakrętka M4 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M4-0.7 | 16 | 18× op. 1 | 0.08 | 1.44 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4793) | dowolna nierdzewna A2 tej normy | nr 4793; model 1:1: 16 szt., kupić 18 (+10 %, min. +2) |
+| Z03 | nakrętka M5 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M5-0.8 | 47 | 52× op. 1 | 0.09 | 4.68 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4794) | dowolna nierdzewna A2 tej normy | nr 4794; model 1:1: 47 szt., kupić 52 (+10 %, min. +2) |
 | Z04 | nakrętka M8 ISO 4032 – Metric hex nut, Stainless 18-8 (A-2), M8-1.25 | 4 | 6× op. 1 | 0.17 | 1.02 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4778) | dowolna nierdzewna A2 tej normy | nr 4778; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
 | Z05 | nakrętka M10 ISO 4032 – Metric hex nut, Stainless 18-8 (A-2), M10-1.5 | 10 | 12× op. 1 | 0.32 | 3.84 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4779) | dowolna nierdzewna A2 tej normy | nr 4779; model 1:1: 10 szt., kupić 12 (+10 %, min. +2) |
 | Z06 | podkładka M3 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 3 mm | 2 | 4× op. 1 | 0.05 | 0.20 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4513) | dowolna nierdzewna A2 tej normy | nr 4513; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
-| Z07 | podkładka M4 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 4 mm | 8 | 10× op. 1 | 0.05 | 0.50 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4514) | dowolna nierdzewna A2 tej normy | nr 4514; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
-| Z08 | podkładka M5 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 5 mm | 72 | 1× op. 100 | 2.34 | 2.34 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4515) | dowolna nierdzewna A2 tej normy | nr 4515; model 1:1: 72 szt., kupić 80 (+10 %, min. +2); paczka 100 tańsza niż sztuki |
+| Z07 | podkładka M4 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 4 mm | 16 | 18× op. 1 | 0.05 | 0.90 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4514) | dowolna nierdzewna A2 tej normy | nr 4514; model 1:1: 16 szt., kupić 18 (+10 %, min. +2) |
+| Z08 | podkładka M5 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 5 mm | 76 | 1× op. 100 | 2.34 | 2.34 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4515) | dowolna nierdzewna A2 tej normy | nr 4515; model 1:1: 76 szt., kupić 84 (+10 %, min. +2); paczka 100 tańsza niż sztuki |
 | Z09 | podkładka M8 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 8 mm | 4 | 6× op. 1 | 0.08 | 0.48 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4518) | dowolna nierdzewna A2 tej normy | nr 4518; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
 | Z10 | podkładka M10 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 10 mm | 4 | 6× op. 1 | 0.14 | 0.84 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=4519) | dowolna nierdzewna A2 tej normy | nr 4519; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
 | Z11 | śruba M3×6 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 6 mm (DIN 912 / ISO 4762) | 8 | 10× op. 1 | 0.05 | 0.50 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6378) | dowolna nierdzewna A2 tej normy | nr 6378; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
 | Z12 | śruba M3×8 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 8 mm | 2 | 4× op. 1 | 0.06 | 0.24 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6379) | dowolna nierdzewna A2 tej normy | nr 6379; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
 | Z13 | śruba M3×10 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M3-0.5 × 10 mm | 4 | 6× op. 1 | 0.07 | 0.42 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=7214) | dowolna nierdzewna A2 tej normy | nr 7214; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
 | Z14 | śruba M3×12 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 2 | 4× op. 1 | 0.06 | 0.24 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6381) | dowolna nierdzewna A2 tej normy | nr 6381; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
-| Z15 | śruba M3×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 8 | 10× op. 1 | 0.07 | 0.70 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=7221) | dowolna nierdzewna A2 tej normy | nr 7221; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
+| Z15 | śruba M3×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 10 | 12× op. 1 | 0.07 | 0.84 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=7221) | dowolna nierdzewna A2 tej normy | nr 7221; model 1:1: 10 szt., kupić 12 (+10 %, min. +2) |
 | Z16 | śruba M3×16 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 16 mm | 6 | 8× op. 1 | 0.06 | 0.48 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6382) | dowolna nierdzewna A2 tej normy | nr 6382; model 1:1: 6 szt., kupić 8 (+10 %, min. +2) |
-| Z17 | śruba M4×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 6 | 8× op. 1 | 0.11 | 0.88 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6625) | dowolna nierdzewna A2 tej normy | nr 6625; model 1:1: 6 szt., kupić 8 (+10 %, min. +2) |
-| Z18 | śruba M4×16 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 2 | 4× op. 1 | 0.15 | 0.60 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6666) | dowolna nierdzewna A2 tej normy | nr 6666; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
-| Z19 | śruba M5×8 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 8 mm (ISO 7380) | 18 | 20× op. 1 | 0.12 | 2.40 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6631) | dowolna nierdzewna A2 tej normy | nr 6631; model 1:1: 18 szt., kupić 20 (+10 %, min. +2) |
-| Z20 | śruba M5×10 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 10 mm | 12 | 14× op. 1 | 0.12 | 1.68 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6632) | dowolna nierdzewna A2 tej normy | nr 6632; model 1:1: 12 szt., kupić 14 (+10 %, min. +2) |
-| Z21 | śruba M5×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 12 mm | 8 | 10× op. 1 | 0.13 | 1.30 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6633) | dowolna nierdzewna A2 tej normy | nr 6633; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
-| Z22 | śruba M5×12 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M5-0.8 × 12 mm | 4 | 6× op. 1 | 0.20 | 1.20 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6674) | dowolna nierdzewna A2 tej normy | nr 6674; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
-| Z23 | śruba M5×16 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 16 mm | 2 | 4× op. 1 | 0.15 | 0.60 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6409) | dowolna nierdzewna A2 tej normy | nr 6409; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
-| Z24 | śruba M5×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 16 mm | 4 | 6× op. 1 | 0.14 | 0.84 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6634) | dowolna nierdzewna A2 tej normy | nr 6634; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
-| Z25 | śruba M5×20 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 12 | 14× op. 1 | 0.17 | 2.38 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6410) | dowolna nierdzewna A2 tej normy | nr 6410; model 1:1: 12 szt., kupić 14 (+10 %, min. +2) |
-| Z26 | śruba M5×20 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 2 | 4× op. 1 | 0.18 | 0.72 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6635) | dowolna nierdzewna A2 tej normy | nr 6635; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
-| Z27 | śruba M5×20 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 8 | 10× op. 1 | 0.24 | 2.40 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6676) | dowolna nierdzewna A2 tej normy | nr 6676; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
-| Z28 | śruba M5×25 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 25 mm | 2 | 4× op. 1 | 0.18 | 0.72 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6411) | dowolna nierdzewna A2 tej normy | nr 6411; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
-| Z29 | śruba M5×30 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 30 mm | 12 | 14× op. 1 | 0.23 | 3.22 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6412) | dowolna nierdzewna A2 tej normy | nr 6412; model 1:1: 12 szt., kupić 14 (+10 %, min. +2) |
-| Z30 | śruba M5×30 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 30 mm | 4 | 6× op. 1 | 0.26 | 1.56 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6637) | dowolna nierdzewna A2 tej normy | nr 6637; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
-| Z31 | śruba M5×35 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 35 mm | 1 | 3× op. 1 | 0.29 | 0.87 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6413) | dowolna nierdzewna A2 tej normy | nr 6413; model 1:1: 1 szt., kupić 3 (+10 %, min. +2) |
+| Z17 | śruba M4×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 12 mm | 6 | 8× op. 1 | 0.09 | 0.72 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6624) | dowolna nierdzewna A2 tej normy | nr 6624; model 1:1: 6 szt., kupić 8 (+10 %, min. +2) |
+| Z18 | śruba M4×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 6 | 8× op. 1 | 0.11 | 0.88 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6625) | dowolna nierdzewna A2 tej normy | nr 6625; model 1:1: 6 szt., kupić 8 (+10 %, min. +2) |
+| Z19 | śruba M4×16 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 2 | 4× op. 1 | 0.15 | 0.60 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6666) | dowolna nierdzewna A2 tej normy | nr 6666; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
+| Z20 | śruba M4×25 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 25 mm | 2 | 4× op. 1 | 0.15 | 0.60 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6627) | dowolna nierdzewna A2 tej normy | nr 6627; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
+| Z21 | śruba M5×8 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 8 mm (ISO 7380) | 16 | 18× op. 1 | 0.12 | 2.16 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6631) | dowolna nierdzewna A2 tej normy | nr 6631; model 1:1: 16 szt., kupić 18 (+10 %, min. +2) |
+| Z22 | śruba M5×10 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 10 mm | 8 | 10× op. 1 | 0.12 | 1.20 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6632) | dowolna nierdzewna A2 tej normy | nr 6632; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
+| Z23 | śruba M5×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 12 mm | 8 | 10× op. 1 | 0.13 | 1.30 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6633) | dowolna nierdzewna A2 tej normy | nr 6633; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
+| Z24 | śruba M5×12 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M5-0.8 × 12 mm | 4 | 6× op. 1 | 0.20 | 1.20 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6674) | dowolna nierdzewna A2 tej normy | nr 6674; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
+| Z25 | śruba M5×14 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 14 mm | 2 | 4× op. 1 | 0.14 | 0.56 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=18826) | dowolna nierdzewna A2 tej normy | nr 18826; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
+| Z26 | śruba M5×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 16 mm | 4 | 6× op. 1 | 0.14 | 0.84 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6634) | dowolna nierdzewna A2 tej normy | nr 6634; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
+| Z27 | śruba M5×20 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 12 | 14× op. 1 | 0.17 | 2.38 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6410) | dowolna nierdzewna A2 tej normy | nr 6410; model 1:1: 12 szt., kupić 14 (+10 %, min. +2) |
+| Z28 | śruba M5×20 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 6 | 8× op. 1 | 0.18 | 1.44 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6635) | dowolna nierdzewna A2 tej normy | nr 6635; model 1:1: 6 szt., kupić 8 (+10 %, min. +2) |
+| Z29 | śruba M5×20 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 8 | 10× op. 1 | 0.24 | 2.40 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6676) | dowolna nierdzewna A2 tej normy | nr 6676; model 1:1: 8 szt., kupić 10 (+10 %, min. +2) |
+| Z30 | śruba M5×25 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 25 mm | 2 | 4× op. 1 | 0.18 | 0.72 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6411) | dowolna nierdzewna A2 tej normy | nr 6411; model 1:1: 2 szt., kupić 4 (+10 %, min. +2) |
+| Z31 | śruba M5×30 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 30 mm | 12 | 14× op. 1 | 0.23 | 3.22 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6412) | dowolna nierdzewna A2 tej normy | nr 6412; model 1:1: 12 szt., kupić 14 (+10 %, min. +2) |
+| Z32 | śruba M5×30 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 30 mm | 4 | 6× op. 1 | 0.26 | 1.56 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6637) | dowolna nierdzewna A2 tej normy | nr 6637; model 1:1: 4 szt., kupić 6 (+10 %, min. +2) |
+| Z33 | śruba M5×35 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 35 mm | 1 | 3× op. 1 | 0.29 | 0.87 | sprawdzona | [Bolt Depot](https://boltdepot.com/Product-Details?product=6413) | dowolna nierdzewna A2 tej normy | nr 6413; model 1:1: 1 szt., kupić 3 (+10 %, min. +2) |
 
 ## Sumy
 
 | kategoria | USD |
 |---|---:|
-| rama | 348.78 |
+| rama | 399.07 |
 | kotwienie (opcja) | 82.58 |
 | napęd | 366.61 |
 | wrzeciono | 255.24 |
@@ -118,12 +121,12 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | odciąg (wynajem) | 144.00 |
 | bezpieczeństwo | 27.99 |
 | narzędzia | 111.57 |
-| złączne | 38.39 |
+| złączne | 41.39 |
 
-**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1526.66 USD** (w tym 203.50 USD pozycji szacowanych).
+**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1579.95 USD** (w tym 203.50 USD pozycji szacowanych).
 
-- z frezarką Makita RT0701C (170,51): **1527 USD** – cel 600–750 USD przekroczony o 777 USD;
-- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **1426 USD** – nadal ponad celem;
+- z frezarką Makita RT0701C (170,51): **1580 USD** – cel 600–750 USD przekroczony o 830 USD;
+- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **1479 USD** – nadal ponad celem;
 - + bezpieczeństwo (półmaska P100): 27.99 USD; pomocnicze (bloki 1-2-3, balast): 29.00 USD;
 - wysyłka: Amazon – 0 USD przy Prime / zamówieniu ≥ 35 USD; StepperOnline, metals4uonline, Walmart – do sprawdzenia w koszyku, przyjęty szacunek **15–40 USD** (niesprawdzony);
 - odciąg: pożyczony = 0 USD; kupno DeWalt DWV012 = 799.00 USD; wynajem Home Depot = 144.00 USD/dzień (432 USD/tydzień);
@@ -136,20 +139,20 @@ Ceny **sprawdzone** (odczytane ze sklepu, data w tabeli) oddzielone od **szacunk
 
 | składnik | sprawdzone [USD] | szacunki i niejednoznaczne [USD] |
 |---|---:|---:|
-| maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, złączne) | 1323.16 | 203.50 |
+| maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, złączne) | 1376.45 | 203.50 |
 | odciąg klasy M/HEPA – kupno DeWalt DWV012 | 799.00 | 0.00 |
 | narzędzia montażowe i pomiarowe (T1–T4) | 111.57 | 0.00 |
 | ochrona osobista (półmaska P100) | 27.99 | 0.00 |
 | pomocnicze (bloki 1-2-3, balast) | 19.00 | 10.00 |
 | dostawa (Amazon Prime 0; StepperOnline, metals4uonline, Walmart, McMaster, Kele) | – | 15–40 |
 | pomiar pyłu respirabilnego (pompka osobista + cyklon, analiza krzemionki w laboratorium, docs/14) | – | **NIE WYCENIONE** |
-| **razem** | **2280.72** | **228.50–253.50** |
+| **razem** | **2334.01** | **228.50–253.50** |
 
-**Stanowisko: 2509–2534 USD** bez pomiaru pyłu (usługa higienisty pracy – cena nieznana, wymagana przed pracą u klienta). Ceny są z USA; w UE trzeba przeliczyć z lokalnych sklepów (napięcie 230 V: K2 i frezarka w wersji 230 V).
+**Stanowisko: 2563–2588 USD** bez pomiaru pyłu (usługa higienisty pracy – cena nieznana, wymagana przed pracą u klienta). Ceny są z USA; w UE trzeba przeliczyć z lokalnych sklepów (napięcie 230 V: K2 i frezarka w wersji 230 V).
 
 ## Dlaczego ponad cel
 
-Największe pozycje (razem 546 USD = 36 % maszyny):
+Największe pozycje (razem 544 USD = 34 % maszyny):
 
 - Frezarka Makita RT0701C 1,25 KM (korpus Ø65): 170.51 USD
 - Stół Z ze śrubą kulową SFU1605, skok 100 mm: 65.78 USD
@@ -157,8 +160,8 @@ Największe pozycje (razem 546 USD = 36 % maszyny):
 - Śruba Tr8x8 1000 mm + nakrętka (oś Y): 57.78 USD
 - Przewód 22 AWG 4-żyłowy ekranowany 50 ft: 55.98 USD
 - K1 stycznik Schneider LC1D09BD (cewka 24 V DC, 3P 9 A + 1NO/1NC): 51.00 USD
-- Balanser sprężynowy 0,5–1,5 kg z linką (zawieszenie węża i przewodów na maszcie): 42.88 USD
 - Silnik NEMA17 17HS19-2004S1 0,59 N·m (5 szt.) – osie X, Y1, Y2: 41.90 USD
+- Profil 2080 V-slot 1000 mm (tor X 620 mm): 41.23 USD
 
 Koszty, które wynikają z obliczeń, a nie z wygody:
 - **śruby Tr8x8 zamiast paska GT2** (+~70 USD z nakrętkami, łożyskami, sprzęgłami): pasek ugina się 0,3–0,6 mm przy sile nominalnej – więcej niż tolerancja (docs/02, rozdz. 5);

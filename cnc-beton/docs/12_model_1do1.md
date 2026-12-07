@@ -6,10 +6,10 @@ Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunkó
 
 ## Wynik
 
-- detale: **259** (+ 15 przewodów), drobne złączne i kupne: **372 szt.**
+- detale: **272** (+ 12 przewodów), drobne złączne i kupne: **406 szt.**
 - kolizje montażowe (objętość wspólna > 1 mm³, także każda śruba): **0** w położeniu odniesienia (0.0, -78.0, 25.0) i **0** w 8 położeniach skrajnych (narożniki okna × Z dół / Z bazowania)
 - krańcówki: **4/4** – w położeniu bazowania nic nie dotyka rolki, po nadjeździe 3 mm rolka styka się z celem
-- przewód E6: potrzeba **20,23 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
+- przewód E6: potrzeba **22,93 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
 - test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 1150 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 10. – [raport](../cad/out/kolizje_blender_1do1.md)
 
 Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blender_1do1/model_1do1.blend` (Blender: kolekcje wg zespołów, materiały PBR, w każdym obiekcie właściwości `bom`, `opis`, `material`, `zespol`, `sztuki`), `cad/out/model_1do1.json` (pełne zestawienie).
@@ -44,9 +44,9 @@ Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blende
 
 ![okablowanie](img/model_1do1_okablowanie.jpg)
 
-**maszt zawieszenia: słup i ramię 2040, dwa balansery, siodła na linkach, wąż odciągu z króćca do odkurzacza, wiązka głowicy przy wężu, wiązka bramy, przewody do własnych dławnic**
+**prowadniki kablowe 15×30 R38: łańcuch Y na posadzce przy prawej szynie, łańcuch X na korytku za belką, wsporniki z płaskownika i płytka na jarzmie, wiązki w łańcuchach**
 
-![maszt](img/model_1do1_maszt.jpg)
+![prowadniki](img/model_1do1_prowadniki.jpg)
 
 ## Ustalenia z modelu 1:1 (obliczone na modelu)
 
@@ -65,7 +65,7 @@ Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blende
 | Skrzynka (E14) | 300×200×130 z szyną DIN: K1 (E7) + LADN11 (E17), K2 (E9), START/STOP (E10), SA1 (E11), Q1 (E13), F1/F2 i listwa (E15) – układ z docs/13 sprawdzony kontrolą montażową. Poprzednia puszka 250×180×110 bez K1/K2 była nieaktualna względem BOM i została zastąpiona. |
 | Balast | worki 25 lb przewieszone przez poprzeczki na zewnątrz ramy, w X między stopkami kotwiącymi. Worek na środku poprzeczki wchodził we frezarkę (przód) i w tor X (tył) przy skrajnym Y – kolizję wykrył model po dodaniu balastu do złożenia; prześwity liczy geometria.balast_bilans. |
 | Akcesoria i posadzka w 1:1 | czujnik długości (z mikrołącznikiem BL), podkładka, wzorzec poślizgu, posadzka i balast są w złożeniu 1:1 (przez cad/model.py zloz). Test ruchu ma klatki sondy rozłożonej w dotyku (frez Z 15, stopka na posadzce), nie tylko w przejeździe Z 20. |
-| Wąż odciągu i przewody | sztywna obwiednia węża z króćca (pkt 7, M6) zastąpiona trasą przez siodło balansera na maszcie do opaski na słupie i po posadzce (rozdz. „Zawieszenie”); wiązki przy wężu i przez siodło balansera bramy. Trasy liczone w położeniu odniesienia i w 8 skrajnych, z kontrolą przenikania części. W teście ruchu Blendera wąż i przewody są statyczne (giętkie). |
+| Przewody ruchome | zamiast masztu z balanserami (commit 5c0cda8) dwa prowadniki kablowe 15×30 R38 (rozdz. „Prowadniki kablowe”): wiązka głowicy w łańcuchu X, wszystkie przewody bramy w łańcuchu Y. Łańcuch jest bryłą 1:1 w każdym położeniu (odcinek górny, łuk 180°, odcinek dolny), trasy przewodów biegną w jego wnętrzu i są sprawdzane z częściami w położeniu odniesienia i w 8 skrajnych. Wąż odciągu nie jest częścią modelu (osłona z króćcem zostaje; odkurzacz i blokada prądowa odciągu bez zmian). |
 
 - **uchwyt silnika Y**: podstawa uchwytu N8 musi leżeć POD płytą narożną (oś silnika 15 mm nad płytą = wysokość osi KP08; zwykły uchwyt na płycie dałby oś ~25 mm wyżej) i być skrócona do 22 mm – inaczej trafia w dolną nakrętkę stopki M10
 
@@ -101,34 +101,34 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 
 | przewód | od | do | BOM | trasa | z modelu [m] | do cięcia [m] |
 |---|---|---|---|---|---:|---:|
-| przewod_silnik_Z | silnik Z | SKR Pico – sterownik Z | E6 | opaski do węża odciągu (siodło balansera głowicy), słup, własna dławnica | 1,55 | 2,09 |
-| przewod_krancowka_Z | krańcówka Z | SKR Pico Z-STOP | E6 | opaski do węża odciągu (siodło balansera głowicy), słup, własna dławnica | 1,65 | 2,20 |
-| przewod_sonda | sonda | SKR Pico probe GPIO22 + S_stow w łańcuchu 24 V | E6 | opaski do węża odciągu (siodło balansera głowicy), słup, własna dławnica | 1,94 | 2,53 |
-| przewod_frezarka | frezarka (przewód fabryczny 2,5 m) | IoT Relay – gniazdo normally OFF | W1 | opaski do węża po stronie przeciwnej niż E6, z węża wprost do przekaźnika | 1,53 | 2,06 |
-| przewod_silnik_X | silnik X | SKR Pico – sterownik X | E6 | siodło balansera bramy, słup, posadzka, własna dławnica | 1,89 | 2,47 |
-| przewod_krancowka_X | krańcówka X | SKR Pico X-STOP | E6 | siodło balansera bramy, słup, posadzka, własna dławnica | 1,94 | 2,54 |
-| przewod_krancowka_Y_R | krańcówka Y R | SKR Pico E0-STOP (Y2) | E6 | siodło balansera bramy, słup, posadzka, własna dławnica | 1,93 | 2,52 |
-| przewod_krancowka_Y_L | krańcówka Y L | SKR Pico Y-STOP | E6 | siodło balansera bramy, słup, posadzka, własna dławnica | 2,88 | 3,62 |
 | przewod_silnik_Y_L | silnik Y L | SKR Pico – sterownik Y | E6 | po posadzce przed ramą i przed workiem balastu (osłona przejazdowa / taśma), dławnica | 1,25 | 1,74 |
 | przewod_silnik_Y_R | silnik Y R | SKR Pico – sterownik E (Y2) | E6 | po posadzce przed ramą i przed workiem balastu (osłona przejazdowa / taśma), dławnica | 0,19 | 0,52 |
 | przewod_24V_przekaznik | listwa: łańcuch E-stop → S_stow | IoT Relay wejście „+/−” (− do FAN1/GPIO17) | E7 | z dławnicy po posadzce do przekaźnika | 0,28 | 0,62 |
 | przewod_siec_zasilacz | zasilacz LRS-150-24 (przez bezpiecznik) | gniazdo sieciowe (z RCD) | E7 | osobna dławnica w ściance +X | 0,17 | 0,49 |
+| przewod_silnik_Z | silnik Z | SKR Pico – sterownik Z | E6 | łańcuch X i Y, po posadzce do własnej dławnicy | 2,76 | 3,47 |
+| przewod_krancowka_Z | krańcówka Z | SKR Pico Z-STOP | E6 | łańcuch X i Y, po posadzce do własnej dławnicy | 2,84 | 3,56 |
+| przewod_sonda | sonda | SKR Pico probe GPIO22 + S_stow w łańcuchu 24 V | E6 | łańcuch X i Y, po posadzce do własnej dławnicy | 3,09 | 3,85 |
+| przewod_frezarka | frezarka (przewód fabryczny 2,5 m) | IoT Relay – gniazdo normally OFF | W1 | łańcuch X i Y, po posadzce do gniazda przekaźnika (w łańcuchach obok E6 – E6 ekranowane; przegroda w łańcuchu NIEZWERYFIKOWANE) | 2,82 | 3,55 |
+| przewod_silnik_X | silnik X | SKR Pico – sterownik X | E6 | łańcuch Y, po posadzce do własnej dławnicy | 1,57 | 2,11 |
+| przewod_krancowka_X | krańcówka X | SKR Pico X-STOP | E6 | łańcuch Y, po posadzce do własnej dławnicy | 1,73 | 2,29 |
+| przewod_krancowka_Y_R | krańcówka Y R | SKR Pico E0-STOP (Y2) | E6 | łańcuch Y, po posadzce do własnej dławnicy | 1,68 | 2,23 |
+| przewod_krancowka_Y_L | krańcówka Y L | SKR Pico Y-STOP | E6 | łańcuch Y, po posadzce do własnej dławnicy | 2,48 | 3,16 |
 
-## Zawieszenie przewodów i węża (maszt)
+## Prowadniki kablowe (łańcuchy)
 
-Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince balansera głowicy i w dół do opaski na słupie masztu, dalej po posadzce do odkurzacza. Wiązka głowicy (silnik Z, krańcówka Z, sonda) jest przypięta opaskami do węża, przewód frezarki 230 V – po drugiej stronie węża. Wiązka bramy (silnik X, krańcówki X, Y L, Y R) idzie przez siodło balansera bramy do słupa. Każda gałąź ma stałą długość: dobraną w położeniu, w którym siodło jest najwyżej. W pozostałych położeniach balanser opuszcza siodło i wybiera luz, więc nic nie leży na posadzce ani na materiale. Przewody idą słupem i po posadzce do **własnych dławnic PG7** (E8, jedna na przewód).
+Dwa łańcuchy 15 × 30 R38 (R13, wnętrze wysokość × szerokość; zewn. 19 × 40). Każdy w modelu: odcinek górny przy końcu ruchomym, łuk 180°, odcinek dolny przy końcu stałym; łuk przesuwa się o połowę ruchu końca. Maszt z balanserami i wąż odciągu usunięto z projektu 2026-12-07 (ostatnia wersja z masztem: commit 5c0cda8).
 
-| gałąź | długość [m] | siodło najwyżej [mm] | siodło najniżej [mm] | wymagany skok balansera [mm] |
-|---|---:|---:|---:|---:|
-| wąż + wiązka głowicy (balanser 1) | 1,10 | 860 | 510 | 350 |
-| wiązka bramy (balanser 2) | 1,16 | 860 | 639 | 221 |
+| łańcuch | gdzie | koniec ruchomy | koniec stały | długość między złączami [mm] | przewodów | przekrój przewodów [mm²] | zapełnienie wnętrza |
+|---|---|---|---|---:|---:|---:|---:|
+| X | za belką, na korytku z kątownika 2" (R4c) między płytami wózków Y, Z 125,9–220,9 | płytka na jarzmie wózka X (2 × M4 kątownika k2) | korytko, X −19 (środek ruchu końca) | 360 | 4 | 102 | 23 % |
+| Y | na posadzce przy prawej szynie, X 420–460 (poza stopkami narożnymi) | wspornik gięty na zewn. ścianie płyty wózka Y R (R14, 2 × M5) | wspornik gięty w rowku szyny Y R (R14, 2 × M3 + nakrętki T R6b, dystanse R10) | 451 | 8 | 187 | 42 % |
 
-- linka_balansera_glowica: długość linki 0,007–0,357 m, skok 0,350 m (8 położeń skrajnych)
-- linka_balansera_brama: długość linki 0,024–0,245 m, skok 0,221 m (8 położeń skrajnych)
-- wąż odciągu w modelu (króciec → posadzka przed maszyną): 1,74 m; reszta do odkurzacza zależy od jego ustawienia – razem ≤ 5 m (docs/05). Średnica węża NIEZWERYFIKOWANE (P.WAZ_D).
-- skok i siła balansera M1 z oferty Amazon: **NIEZWERYFIKOWANE** (karta B08VN28LDP podaje tylko udźwig 0,5–1,5 kg); zamiennik PL Satra S-SP501 – linka 1,6 m wg karty sklepu. Po dostawie zmierzyć wysuw linki; musi być ≥ wymaganego skoku z tabeli.
-- ciężar gałęzi (wąż + wiązka) **NIEZWERYFIKOWANE**: balanser zaczyna od 0,5 kg – przy lżejszej gałęzi siodło dojdzie do korpusu i gałąź będzie za krótka; wtedy obciążnik na siodle (docs/04 A.13).
-- siodło = luźny pierścień z 2 opasek M2 (Ø ok. 50 mm) w karabińczyku linki; wąż i wiązka bramy ślizgają się w nim (w modelu: punkt trasy, bez bryły).
+- dlaczego 15 × 30, a nie 10 × 15: w łańcuchu Y jest 8 przewodów o łącznym przekroju 187 mm² – więcej niż całe wnętrze 10 × 15 (150 mm²); przy 15 × 30 zapełnienie 42 %. Wiązka Y leży w dwóch warstwach (zewnętrzna: frezarka i głowica + silnik X; wewnętrzna: krańcówki X, Y R, Y L), żeby ominąć łby śrub języków złączy.
+- przewód frezarki 230 V leży w obu łańcuchach obok E6 (E6 – przewód ekranowany). Przegroda w łańcuchu (separator) – w ofertach nie ma; potrzeba wg oceny elektryka – **NIEZWERYFIKOWANE**.
+- promień R38 przyjęto jako promień osi łańcucha; czy oferta podaje promień osi czy wewnętrzny – **NIEZWERYFIKOWANE** (gdy to promień wewnętrzny, odstęp odcinków rośnie o wysokość ogniwa, ~19 mm: sprawdzić przed wierceniem wsporników).
+- R38 to mniej niż 7,5 × Ø przewodu frezarki (typowe minimum dla przewodów do pracy w łańcuchu) – trwałość przewodu przy zginaniu **NIEZWERYFIKOWANE**; przewód frezarki nie jest przewodem do łańcuchów.
+- wymiary i otwory końcówek (złączy) są w modelu bryłą zastępczą (korpus 20 mm, język 18 mm, 2 × M4 ± 16 mm) – **NIEZWERYFIKOWANE**; otwory wsporników trasować z końcówki po dostawie.
+- odcinek górny łańcucha X wisi nad korytkiem bez podparcia na długości do ~240 mm (łańcuch samonośny) – ugięcie **NIEZWERYFIKOWANE**; korytko nie ma tylnej burty (łańcuch prowadzony tylko spodem).
 - kontrola przewodów (odcinek po odcinku: objętość wspólna z częścią > 0,5 mm³; pomijane tylko złącze na początku i dławnica / gniazdo na końcu): **0** przenikań w położeniu odniesienia i w 8 położeniach skrajnych
 
 ## Krańcówki (test na modelu)
@@ -146,57 +146,58 @@ Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince ba
 |---|---:|
 | dławnica PG7 (E8) | 10 |
 | krańcówka mechaniczna (E5) | 4 |
-| kątownik narożny 2020 (R9) | 9 |
+| kątownik narożny 2020 (R9) | 10 |
 | nakrętka M10 ISO 4032 | 10 |
 | nakrętka M3 samokontrująca ISO 7040 | 2 |
-| nakrętka M4 samokontrująca ISO 7040 | 8 |
-| nakrętka M5 samokontrująca ISO 7040 | 41 |
+| nakrętka M4 samokontrująca ISO 7040 | 16 |
+| nakrętka M5 samokontrująca ISO 7040 | 47 |
 | nakrętka M8 ISO 4032 | 4 |
-| nakrętka T M3 do V-slot | 8 |
-| nakrętka T M5 do V-slot | 36 |
-| opaska kablowa 300 mm (M2) | 1 |
+| nakrętka T M3 do V-slot | 10 |
+| nakrętka T M5 do V-slot | 32 |
 | podkładka M10 ISO 7089 | 4 |
 | podkładka M3 ISO 7089 | 2 |
-| podkładka M4 ISO 7089 | 8 |
-| podkładka M5 ISO 7089 | 72 |
+| podkładka M4 ISO 7089 | 16 |
+| podkładka M5 ISO 7089 | 76 |
 | podkładka M8 ISO 7089 | 4 |
-| tulejka Al Ø10 × 4 (dystans wspornika) | 4 |
+| tulejka Al Ø10 × 4 (dystans wspornika) | 6 |
 | tulejka dystansowa 6 mm (N1) | 6 |
 | tulejka mimośrodowa 6 mm (N1) | 6 |
 | wkręt do betonu 7,5×60 (R12) | 4 |
 | worek piasku 25 lb (P2) | 2 |
 | śruba M3×10 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M3×12 ISO 4762 (imbus, łeb walcowy) | 2 |
-| śruba M3×12 ISO 7380 (imbus, łeb grzybkowy) | 8 |
+| śruba M3×12 ISO 7380 (imbus, łeb grzybkowy) | 10 |
 | śruba M3×16 ISO 4762 (imbus, łeb walcowy) | 6 |
 | śruba M3×6 ISO 4762 (imbus, łeb walcowy) | 8 |
 | śruba M3×8 ISO 4762 (imbus, łeb walcowy) | 2 |
+| śruba M4×12 ISO 7380 (imbus, łeb grzybkowy) | 6 |
 | śruba M4×16 ISO 10642 (imbus, łeb stożkowy) | 2 |
 | śruba M4×16 ISO 7380 (imbus, łeb grzybkowy) | 6 |
-| śruba M5×10 ISO 7380 (imbus, łeb grzybkowy) | 12 |
+| śruba M4×25 ISO 7380 (imbus, łeb grzybkowy) | 2 |
+| śruba M5×10 ISO 7380 (imbus, łeb grzybkowy) | 8 |
 | śruba M5×12 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M5×12 ISO 7380 (imbus, łeb grzybkowy) | 8 |
-| śruba M5×16 ISO 4762 (imbus, łeb walcowy) | 2 |
+| śruba M5×14 ISO 7380 (imbus, łeb grzybkowy) | 2 |
 | śruba M5×16 ISO 7380 (imbus, łeb grzybkowy) | 4 |
 | śruba M5×20 ISO 10642 (imbus, łeb stożkowy) | 8 |
 | śruba M5×20 ISO 4762 (imbus, łeb walcowy) | 12 |
-| śruba M5×20 ISO 7380 (imbus, łeb grzybkowy) | 2 |
+| śruba M5×20 ISO 7380 (imbus, łeb grzybkowy) | 6 |
 | śruba M5×25 ISO 4762 (imbus, łeb walcowy) | 2 |
 | śruba M5×30 ISO 4762 (imbus, łeb walcowy) | 12 |
 | śruba M5×30 ISO 7380 (imbus, łeb grzybkowy) | 4 |
 | śruba M5×35 ISO 4762 (imbus, łeb walcowy) | 1 |
-| śruba M5×8 ISO 7380 (imbus, łeb grzybkowy) | 18 |
+| śruba M5×8 ISO 7380 (imbus, łeb grzybkowy) | 16 |
 
 ## Części i materiały
 
-### rama (89)
+### rama (86)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
 | poprzeczka_P | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 680 mm, oś X |
 | szyna_Y_L | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 950 mm, oś Y |
 | poprzeczka_T | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 680 mm, oś X |
-| szyna_Y_R | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 950 mm, oś Y; czoło przednie: 2 × gwint M5 × 14 (złącze ślepe słupa masztu) |
+| szyna_Y_R | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 950 mm, oś Y |
 | plyta_narozna_-1-1 | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | płyta narożna 100 × 57.5 (plaskie.plyta_narozna, DXF) |
 | katowniki_narozne_-1-1 | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 (2 na złącze) |
 | stopka_-1-1_guma | guma (podstawy stopek, podkładki) | R5 | podstawa gumowa stopki |
@@ -270,14 +271,11 @@ Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince ba
 | nakretki_kotwa_katownik_-1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_kotwa_katownik_+1+1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_kotwa_katownik_+1+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
-| sruby_slup_masztu | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
-| sruby_katownik_masztu | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
-| nakretki_katownik_masztu | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
-| sruby_ramie_masztu | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
-| sruby_zawiesie_balanser_glowica | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
-| nakretki_zawiesie_balanser_glowica | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
-| sruby_zawiesie_balanser_brama | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
-| nakretki_zawiesie_balanser_brama | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| sruby_prowadnik_Y_zlacze_stale | stal 10.9 czerniona (śruby imbusowe) | R13 | złączne |
+| nakretki_prowadnik_Y_zlacze_stale | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R13 | złączne |
+| sruby_wspornik_prowadnika_Y_staly | stal 10.9 czerniona (śruby imbusowe) | R6b | złączne |
+| nakretki_wspornik_prowadnika_Y_staly | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6b | złączne |
+| tulejki_wspornik_prowadnika_Y_staly | aluminium 6061-T6, kątownik 1/8" | R10 | złączne |
 | sruby_czujnik_dlugosci_wspornik | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_czujnik_dlugosci_wspornik | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_podkladka_wspornik | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
@@ -340,20 +338,24 @@ Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince ba
 | sruby_silnik_Y_L | stal 10.9 czerniona (śruby imbusowe) | N8 | złączne |
 | sruby_silnik_Y_R | stal 10.9 czerniona (śruby imbusowe) | N8 | złączne |
 
-### maszt i zawieszenie (8)
+### prowadniki kablowe (12)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
-| maszt_slup | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 1000 mm, oś Z; przednia ściana: 4 × Ø6 × 34 przez oba rdzenie do rowka tylnej ściany – dostęp klucza imbusowego 3 mm do łbów złączy ślepych – słup masztu (5. sztaba zestawu R1, bez cięcia) |
-| katownik_masztu | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 słupa masztu (9. z zestawu R9) |
-| opaska_weza | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | M2 | opaska kablowa 300 × 7,6 mm (M2) – wąż odciągu do słupa masztu (punkt stały gałęzi) |
-| maszt_ramie | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2040 V-slot, 300 mm, oś Y; czoło: 2 × gwint M5 × 14 (złącze ślepe ze słupem) – ramię masztu (z reszty sztaby poprzeczki) |
-| balanser_glowica | balanser sprężynowy – korpus stalowy malowany (bryła zastępcza) | M1 | balanser sprężynowy 0,5–1,5 kg z linką – bryła zastępcza, wymiary NIEZWERYFIKOWANE |
-| balanser_glowica_zawiesie | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | M1 | zawiesie: tuleja 10 mm na M5 + płaskownik 3 mm do ucha balansera |
-| balanser_brama | balanser sprężynowy – korpus stalowy malowany (bryła zastępcza) | M1 | balanser sprężynowy 0,5–1,5 kg z linką – bryła zastępcza, wymiary NIEZWERYFIKOWANE |
-| balanser_brama_zawiesie | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | M1 | zawiesie: tuleja 10 mm na M5 + płaskownik 3 mm do ucha balansera |
+| prowadnik_X_ogniwa | poliamid czarny (prowadnik kablowy 15 × 30) | R13 | prowadnik kablowy 15 × 30 R38 (oś X): odcinki proste 241 mm + łuk 180° = 360 mm między złączami (ogniwa w modelu jako rura – podziałka NIEZWERYFIKOWANE) |
+| prowadnik_X_zlacze_ruchome | poliamid czarny (prowadnik kablowy 15 × 30) | R13 | złącze końcowe prowadnika (oś X, ruchome) – bryła zastępcza: korpus 20 + język 18 z 2 × Ø4,5 (wymiary złącza NIEZWERYFIKOWANE – trasować z części) |
+| prowadnik_X_zlacze_stale | poliamid czarny (prowadnik kablowy 15 × 30) | R13 | złącze końcowe prowadnika (oś X, stałe) – bryła zastępcza: korpus 20 + język 18 z 2 × Ø4,5 (wymiary złącza NIEZWERYFIKOWANE – trasować z części) |
+| wspornik_prowadnika_X | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | wspornik złącza ruchomego łańcucha X – płytka Al 1/4" 40 × 94.2 na jarzmie (plaskie.wspornik_prowadnika_X, DXF), dociśnięta śrubami k2 jarzma |
+| korytko_X | aluminium 6061-T6, kątownik 1/8" | R4c | korytko łańcucha X – kątownik Al 2" × 2" × 1/8", 678 mm (plaskie.korytko_X, DXF): półka pozioma pod łańcuchem, pionowa z przodu |
+| katownik_korytka_X_-1 | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 – korytko X ↔ płyta wózka Y |
+| katownik_korytka_X_+1 | aluminium – odlew (obejma, kątowniki narożne) | R9 | kątownik narożny 20×20×20 – korytko X ↔ płyta wózka Y |
+| prowadnik_Y_ogniwa | poliamid czarny (prowadnik kablowy 15 × 30) | R13 | prowadnik kablowy 15 × 30 R38 (oś Y): odcinki proste 331 mm + łuk 180° = 451 mm między złączami (ogniwa w modelu jako rura – podziałka NIEZWERYFIKOWANE) |
+| prowadnik_Y_zlacze_ruchome | poliamid czarny (prowadnik kablowy 15 × 30) | R13 | złącze końcowe prowadnika (oś Y, ruchome) – bryła zastępcza: korpus 20 + język 18 z 2 × Ø4,5 (wymiary złącza NIEZWERYFIKOWANE – trasować z części) |
+| prowadnik_Y_zlacze_stale | poliamid czarny (prowadnik kablowy 15 × 30) | R13 | złącze końcowe prowadnika (oś Y, stałe) – bryła zastępcza: korpus 20 + język 18 z 2 × Ø4,5 (wymiary złącza NIEZWERYFIKOWANE – trasować z części) |
+| wspornik_prowadnika_Y_ruchomy | aluminium 6061-T6, kątownik 1/8" | R14 | wspornik złącza ruchomego łańcucha Y – płaskownik Al 38.1 × 3.18 gięty 90° (plaskie.wspornik_prowadnika_Y_ruchomy, DXF): pion 2 × M5 na płycie wózka Y R, ramię nad łańcuchem |
+| wspornik_prowadnika_Y_staly | aluminium 6061-T6, kątownik 1/8" | R14 | wspornik złącza stałego łańcucha Y – płaskownik Al 38.1 × 3.18 gięty 90° (plaskie.wspornik_prowadnika_Y_staly, DXF): pion 2 × M3 + nakrętka T na szynie Y R, półka pod kółkami |
 
-### brama (oś Y) (45)
+### brama (oś Y) (55)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
@@ -381,6 +383,16 @@ Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince ba
 | katownik_nakretki_Y_+1 | aluminium 6061-T6, kątownik 1/8" | R4b | kątownik nakrętki Y 2" × 2" × 1/8", 38 mm: półka pionowa na płycie (2 × M5 stożkowe), pozioma nad śrubą Y – blok pod nią |
 | belka_rura_1x2 | stal A500 – rura 1"×2"×14 ga (2,1 mm), surowa | R2 | rura 1"×2"×14 ga, 682.2 mm, końce planowane |
 | tor_X_2080 | aluminium 6063-T5 anodowane (profil V-slot) | R1 | profil 2080 V-slot, 620 mm, oś X |
+| sruby_prowadnik_X_zlacze_stale | stal 10.9 czerniona (śruby imbusowe) | R13 | złączne |
+| nakretki_prowadnik_X_zlacze_stale | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R13 | złączne |
+| sruby_katownik_korytka_X_-1 | stal 10.9 czerniona (śruby imbusowe) | R9 | złączne |
+| nakretki_katownik_korytka_X_-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R9 | złączne |
+| sruby_katownik_korytka_X_+1 | stal 10.9 czerniona (śruby imbusowe) | R9 | złączne |
+| nakretki_katownik_korytka_X_+1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R9 | złączne |
+| sruby_prowadnik_Y_zlacze_ruchome | stal 10.9 czerniona (śruby imbusowe) | R13 | złączne |
+| nakretki_prowadnik_Y_zlacze_ruchome | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R13 | złączne |
+| sruby_wspornik_prowadnika_Y_ruchomy | stal 10.9 czerniona (śruby imbusowe) | R14 | złączne |
+| nakretki_wspornik_prowadnika_Y_ruchomy | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R14 | złączne |
 | sruby_plyta_wozka_Y_L_N6 | stal 10.9 czerniona (śruby imbusowe) | N6 | złączne |
 | nakretki_plyta_wozka_Y_L_N6 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | N6 | złączne |
 | sruby_krancowka_Y_L | stal 10.9 czerniona (śruby imbusowe) | E5 | złączne |
@@ -403,7 +415,7 @@ Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince ba
 | sruby_katownik_nakretki_Y_+1_R6 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_katownik_nakretki_Y_+1_R6 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 
-### wózek X (24)
+### wózek X (26)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
@@ -420,6 +432,8 @@ Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince ba
 | jarzmo_nakretki_X | aluminium 6061-T6, blacha 1/4" (6,35 mm) | R3 | jarzmo nakrętki X: płytka pozioma nad rurą/torem i pionowa za nakrętką, Al 1/4" |
 | katownik_jarzma_1 | aluminium 6061-T6, kątownik 1/8" | R4 | kątowniki jarzma 1,5" × 1" (odcinki 30 mm): k1 – płyta X ↔ płytka pozioma, k2 – płytka pozioma ↔ płytka pionowa |
 | katownik_jarzma_2 | aluminium 6061-T6, kątownik 1/8" | R4 | kątowniki jarzma 1,5" × 1" (odcinki 30 mm): k1 – płyta X ↔ płytka pozioma, k2 – płytka pozioma ↔ płytka pionowa |
+| sruby_prowadnik_X_zlacze_ruchome | stal 10.9 czerniona (śruby imbusowe) | R13 | złączne |
+| nakretki_prowadnik_X_zlacze_ruchome | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R13 | złączne |
 | sruby_plyta_wozka_X_R6 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_plyta_wozka_X_R6 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_plyta_wozka_X_N10 | stal 10.9 czerniona (śruby imbusowe) | N10 | złączne |

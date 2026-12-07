@@ -48,37 +48,37 @@ przód = −Y (strona silników Y i operatora).
     +X (G54 X 462, Y 300, wierzch 8 mm). Wsporniki przy **wewnętrznym** licu szyny z dystansem 4 mm, bo po
     zewnętrznej jeżdżą płyty wózków Y. Położenie sprawdzić jogiem po bazowaniu i wpisać G53 do `Stanowisko`.
     Rysunku wykonawczego czujnika jeszcze nie ma (docs/16 rozdz. 2).
-13. **Maszt i zawieszenie węża oraz przewodów** (przedni prawy narożnik, przy skrzynce sterownika; model 1:1 i
-    tabela skoków: docs/12, rozdz. „Zawieszenie”). Bez masztu wąż odciągu i przewody wiszą w powietrzu albo leżą na
-    materiale – maszyny nie uruchamiać bez zawieszenia.
-    1. Słup = 5. sztaba 2040 × 1000 mm bez cięcia, ramię 300 mm z reszty sztaby poprzeczki (docs/08). Gwint M5 × 14
-       w dwóch otworach centralnych czoła przedniego prawej szyny Y i czoła ramienia (gwintownik M5 w Ø4,2).
-       W słupie 4 otwory Ø6 × 34 od przedniej ściany przez oba rdzenie do rowka tylnej ściany (docs/08) – tędy
-       wchodzi klucz imbusowy 3 mm.
-    2. Wkręcić po 2 śruby M5 ISO 7380 w czoło szyny i w czoło ramienia, łby ok. 2 mm od czoła. Słup opuścić z góry
-       tak, by łby przy szynie weszły w rowek jego tylnej ściany, aż słup stanie na płycie narożnej. Łby ramienia
-       wsunąć w ten sam rowek od góry. Dokręcić wszystkie 4 przez otwory Ø6.
-    3. Kątownik narożny R9 (9. z zestawu): półka na zewnętrznej ścianie poprzeczki, druga na ścianie bocznej słupa
-       od strony środka ramy, 2 × M5 ISO 7380 + nakrętki T. Słup w pionie ±1 mm na 1 m (poziomica).
-    4. Balansery M1 na dolnym rowku ramienia: każdy na śrubie M5 × 16 ISO 4762 z podkładką, tulejce dystansowej
-       10 mm i nakrętce T. Balanser głowicy 40 mm od końca ramienia, balanser bramy 180 mm.
-    5. Siodła: pierścień z 2 opasek M2 spiętych luźno (Ø ok. 50 mm), wpięty w karabińczyk linki. Wąż (i wiązka
-       bramy w drugim siodle) **ślizga się** w pierścieniu – nie zaciskać, bo balanser nie wybierze wtedy luzu.
-    6. Wąż: z króćca osłony 70 mm w górę, przez siodło 1, w dół do opaski M2 na ścianie +X słupa (380 mm nad
-       posadzką), dalej po posadzce do odkurzacza. Wiązkę głowicy (silnik Z, krańcówka Z, sonda) przypiąć opaskami
-       do węża co ok. 150 mm. Przewód frezarki 230 V – po drugiej stronie węża; odchodzi 80 mm przed opaską na
-       słupie do gniazda przekaźnika.
-    7. Wiązka bramy (silnik X, krańcówki X, Y L, Y R): z bramy przez siodło 2 do opaski na tylnej ścianie słupa
-       (400 mm), w dół po wewnętrznej ścianie słupa, po posadzce do skrzynki. Każdy przewód do **własnej dławnicy
-       PG7** (E8, 10 szt. w skrzynce E14 – jedna dławnica na jeden przewód).
-    8. Długość gałęzi ustawić w położeniu, w którym siodło jest najwyżej (30 mm pod balanserem): brama na przodzie,
-       głowica przy słupie. Potem przejechać ręcznie (silniki bez zasilania) wszystkie 4 narożniki pola: siodło nie
-       może zejść niżej niż w tabeli docs/12, a linka nie może dojść do oporu. Wysuw linki zmierzyć po dostawie –
-       musi być ≥ wymaganego skoku z docs/12 (Satra S-SP501: linka 1,6 m wg karty sklepu; oferta Amazon:
-       NIEZWERYFIKOWANE).
-    9. Naciąg balansera ustawić tak, żeby siodło wisiało, a nie stało na odbojniku. Ciężar gałęzi (wąż + wiązka)
-       NIEZWERYFIKOWANE – jeśli jest mniejszy niż dolna granica balansera 0,5 kg, siodło dojdzie do korpusu i
-       gałąź będzie za krótka; wtedy dowiesić do siodła obciążnik (np. 2–3 nakrętki M10) i sprawdzić ponownie.
+13. **Prowadniki kablowe** (R13, 2 × łańcuch 15 × 30 R38; model 1:1, wymiary i zapełnienie: docs/12, rozdz.
+    „Prowadniki kablowe”; wykroje: docs/08). Bez nich przewody bramy i głowicy leżą na posadzce albo na materiale –
+    maszyny nie uruchamiać przed ich montażem. Maszt z balanserami i wąż odciągu na wysięgu usunięto
+    (ostatnia wersja z masztem: commit 5c0cda8); osłona W4 z króćcem i odciąg z blokadą prądową zostają.
+    1. Po dostawie zmierzyć końcówki łańcucha (rozstaw i średnicę otworów, długość języka) i promień łuku
+       (odstęp odcinka górnego od dolnego przy luźno położonym łańcuchu). W modelu: 2 × M4 ± 16 mm od osi, odstęp
+       spodów odcinków 76 mm (2 × R38) – wymiary końcówek i konwencja R **NIEZWERYFIKOWANE**; otwory wsporników
+       trasować z końcówki, nie z rysunku, gdy się różnią.
+    2. Łańcuchy skrócić rozpinając ogniwa: Y ok. 450 mm, X ok. 360 mm między złączami (docs/12).
+    3. Korytko X: kątownik 2" × 678 mm (R4c) półką poziomą do tyłu, za belką, między płytami wózków Y. Na każdym
+       końcu kątownik narożny R9: jedna półka do płyty wózka Y (M5 przez otwór w płycie z nakrętką), druga do półki
+       korytka (M5 z nakrętką). Korytko poziomo ±1 mm (poziomica), bo łańcuch X leży na nim odcinkiem dolnym.
+    4. Wspornik łańcucha X: płytka 40 × 94 z ścinka płyty R3 na płytce poziomej jarzma wózka X, dociśnięta 2 śrubami
+       kątownika k2 jarzma (dłuższymi o grubość płytki – liczba i długość z modelu, BOM Z). Złącze ruchome łańcucha X
+       językiem na płytce (2 × M4 + nakrętki samokontrujące), złącze stałe w środku korytka (X −19, 2 × M4).
+    5. Wsporniki łańcucha Y z płaskownika 1,5" × 1/8" (R14), gięte 90° wg docs/08: ruchomy – pion na zewnętrznej
+       ścianie prawej płyty wózka Y (2 × M5, nakrętki od środka płyty nad szyną), ramię pod odcinkiem górnym; stały –
+       pion przy wewnętrznej ścianie prawej szyny Y (2 × M3 w rowku, nakrętki T R6b, 2 tulejki dystansowe 4 mm R10),
+       ramię na wierzchu odcinka dolnego. Odcinek dolny łańcucha Y leży na posadzce na zewnątrz ramy
+       (X 420–460), poza stopkami narożnymi.
+    6. Przewody: najpierw łańcuch X – frezarka 230 V, silnik Z, krańcówka Z, sonda (jedna warstwa, frezarka od
+       przodu). W łańcuchu Y dwie warstwy: zewnętrzna (dalej od środka łuku) – frezarka, silnik Z, krańcówka Z,
+       sonda, silnik X; wewnętrzna – krańcówki X, Y R, Y L (tak przewody omijają łby śrub języków złączy).
+       Przewodów nie skręcać i nie wiązać ze sobą w łańcuchu; na obu końcach łańcucha przypiąć wiązkę opaską do
+       wspornika (odciążenie), dalej po posadzce do własnych dławnic PG7 skrzynki (E8, jedna na przewód) i gniazda
+       przekaźnika (frezarka). Przewód frezarki 230 V leży w łańcuchach obok E6 – przegroda w łańcuchu według oceny
+       elektryka (NIEZWERYFIKOWANE, docs/12).
+    7. Przejechać ręcznie (silniki bez zasilania) wszystkie 4 narożniki pola i Z od dołu do góry: łańcuch nie może
+       trzeć o rurę belki, pręty M8, kółka ani stopki, a przewody nie mogą się naciągać przy złączach. Odcinek górny
+       łańcucha X wisi bez podparcia do ~240 mm – jeśli opada na odcinek dolny tak, że trze, podeprzeć go
+       (NIEZWERYFIKOWANE).
 
 ## B. Elektryka
 

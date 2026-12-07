@@ -146,22 +146,6 @@ KOTWA_Z_M5 = (P.Z_POPRZECZKA[0] + P.Z_POPRZECZKA[1]) / 2   # rowek w bocznej śc
 KOTWA_OTW_Y = KOTWA_Y0 + KOTWA_T + (KOTWA_A - KOTWA_T) / 2   # oś wkrętu do betonu (|Y|)
 KOTWA_RAMIE = KOTWA_Z_M5 - KOTWA_T / 2            # ramię zginania półki pionowej: od osi M5 do osi półki na posadzce
 
-# ------------------------------------------------------------------ maszt zawieszenia (P.MASZT, docs/12)
-# Słup 2040 pionowo (20 wzdłuż X nad szyną Y, 40 wzdłuż Y przed poprzeczką), stoi na płycie narożnej; ramię 2040
-# (40 w pionie) na szczycie słupa, w stronę środka ramy. Balansery wiszą pod ramieniem (rowek dolny, M5 + nakrętka T).
-if getattr(P, "MASZT", False):
-    _msx, _msy = P.MASZT_NAROZNIK
-    MASZT_X = (_msx * RAIL_X - 10.0, _msx * RAIL_X + 10.0)                   # nad szyną Y
-    MASZT_Y = tuple(sorted((_msy * (POP_Y + 20.0), _msy * (POP_Y + 60.0))))  # przed zewn. ścianą poprzeczki
-    MASZT_Z = (P.Z_POPRZECZKA[0], P.Z_POPRZECZKA[0] + P.MASZT_H)            # na płycie narożnej
-    RAMIE_Y = tuple(sorted((_msy * (POP_Y + 20.0), _msy * (POP_Y + 20.0 - P.MASZT_RAMIE_L))))
-    RAMIE_Z = (MASZT_Z[1] - 40.0, MASZT_Z[1])
-    _koniec = _msy * (POP_Y + 20.0 - P.MASZT_RAMIE_L)
-    BALANSER_Y = tuple(_koniec + _msy * d for d in P.MASZT_BALANSERY)       # głowica, brama (od końca ku słupowi)
-    _bd, _bs, _bz, _bh = P.BALANSER_WYM
-    BALANSER_Z = (RAMIE_Z[0] - _bz - _bh, RAMIE_Z[0] - _bz)                 # korpus; linka wychodzi od spodu
-    BALANSER_LINKA = [(_msx * RAIL_X, y, BALANSER_Z[0]) for y in BALANSER_Y]
-
 # ------------------------------------------------------------------ okno ruchu NARZĘDZIA (sprawdzane kolizjami)
 X_OKNO = (-P.SKOK_X / 2, P.SKOK_X / 2)
 # tył: krawędź płyty wózka Y (nie koło) + LUZ_MIN od czoła tylnej poprzeczki (przegląd W1); koło Y ma więcej luzu
@@ -192,6 +176,92 @@ KRANC_X = (X_OKNO[1] + 2.0 + BLOK[1] / 2 + 3.5, BELKA_ZC + 18.0)
 # M3 stopy wspornika w prawej płycie (Y, Z): stopa 19,05 mm, mostki ≥ 3 mm (przegląd W4: było 2,6 mm)
 KRANC_X_WSP = (SRUBA_X_DY + 14.0, (KRANC_X[1] + 4.7, KRANC_X[1] + 14.35))
 Z_BAZA = 95.0
+
+
+# ------------------------------------------------------------------ prowadniki kablowe (P.PROWADNIKI, docs/12)
+# Łańcuch: przekrój zewn. H × W, wnętrze h × w, promień gięcia R do osi. Pętla: odcinek górny (ruchomy koniec),
+# łuk 180°, odcinek dolny (stały koniec). Długość odcinków prostych łącznie = PROW_*_L (stała), łuk wędruje
+# z połową prędkości osi. Złącze końcowe: korpus (otwarty w osi) + język = przedłużenie ścianki mocującej (2 mm).
+if getattr(P, "PROWADNIKI", False):
+    PROW_H, PROW_W = P.PROWADNIK_ZEW
+    PROW_h, PROW_w = P.PROWADNIK_WEW
+    PROW_R = P.PROWADNIK_R
+    PROW_SC = (PROW_H - PROW_h) / 2                 # ścianka górna/dolna (2 mm)
+    PROW_ZK, PROW_ZJ = P.PROWADNIK_ZLACZE           # korpus złącza, język złącza (wzdłuż osi łańcucha)
+    PROW_OTW_B = 16.0                               # 2 × M4 w języku: ± od osi (poza wnętrzem ± w/2)
+    PLASK = (38.1, 3.18)                            # płaskownik Al 1,5" × 1/8" (BOM R4c) – wsporniki gięte
+    _BY = (Y_OKNO[0] - FREZ_Y_OD_BELKI, Y_OKNO[1] - FREZ_Y_OD_BELKI)   # zakres osi belki
+    # --- oś X: łańcuch w płaszczyźnie XZ za belką, szerokość wzdłuż Y
+    PROW_X_Y = (P.PROWADNIK_X_Y, P.PROWADNIK_X_Y + PROW_W)          # Y − oś belki
+    PROW_X_YC = sum(PROW_X_Y) / 2
+    WSP_PX_T = P.GRUBOSC_PLYTY                      # płytka na jarzmie (ścinek R3)
+    WSP_PX_X = (-20.0, 20.0)                        # względem tx
+    # Y − oś belki: 2,1 mm za półką k1 do 4 mm za tylną ścianą łańcucha (mostek za otworem M4 języka ≥ MOSTEK_MIN)
+    WSP_PX_Y = (PX_Y[1] + KAT_JARZMA[0] + 2.1, PROW_X_Y[1] + 4.0)
+    PROW_X_ZG = JARZMO_ZJ + P.GRUBOSC_PLYTY + WSP_PX_T          # spód odcinka górnego (wierzch płytki)
+    PROW_X_ZD = PROW_X_ZG - 2 * PROW_R                          # spód odcinka dolnego = wierzch korytka
+    PROW_X_XM = WSP_PX_X[0] + 1.0                   # koniec łańcucha przy złączu ruchomym (względem tx)
+    PROW_X_XF = (X_OKNO[0] + X_OKNO[1]) / 2 + PROW_X_XM          # złącze stałe: środek zakresu końca ruchomego
+    PROW_X_L = (X_OKNO[1] - X_OKNO[0]) / 2 + 1.0    # odcinki proste łącznie (min. = skok / 2)
+    # korytko: kątownik 2" × 2" × 1/8" (R4b) – półka pozioma pod łańcuchem, pionowa z przodu; końce 2,1 mm od płyt
+    KORYTKO_X = (-(PY_X_IN - 2.1), PY_X_IN - 2.1)
+    KORYTKO_Y = (P.PROWADNIK_X_Y - 4.5, P.PROWADNIK_X_Y - 4.5 + KAT2_A)   # Y − oś belki
+    KORYTKO_Z = (PROW_X_ZD - KAT_T, PROW_X_ZD - KAT_T + KAT2_A)
+    KAT_KORYTKA_Z = PROW_X_ZD                       # kątownik narożny R9 na półce korytka, przy płycie wózka Y
+    KAT_KORYTKA_OTW = (KORYTKO_Y[0] + KAT_T + 10.0, KAT_KORYTKA_Z + 10.0)   # otwór w płycie wózka Y (Y−by, Z)
+    # --- oś Y: łańcuch w płaszczyźnie YZ na posadzce przy +X, szerokość wzdłuż X
+    PROW_Y_X = (P.PROWADNIK_Y_X, P.PROWADNIK_Y_X + PROW_W)
+    PROW_Y_XC = sum(PROW_Y_X) / 2
+    PROW_Y_ZD = 0.0                                 # spód odcinka dolnego: na posadzce
+    PROW_Y_ZG = PROW_Y_ZD + 2 * PROW_R              # spód odcinka górnego
+    # wspornik ruchomy: ramię POD odcinkiem górnym (język złącza na dolnej ściance) – przewody wchodzą do złącza
+    # nad językiem, łby śrub języka (Z ≤ 80,2) mijają warstwę wewnętrzną wiązki (docs/12, trasy w cad/szczegoly.py)
+    WSP_PY_Z = PROW_Y_ZG - PLASK[1]                 # spód ramienia wspornika ruchomego
+    WSP_PY_Y = (-10.0 - PLASK[0], -10.0)            # wspornik ruchomy (Y − oś belki): przed prętem M8 i za kółkiem
+    WSP_PY_ZG = 125.0                               # wierzch pionu (pod nakrętkami pręta M8, Z 127)
+    WSP_PY_PION = WSP_PY_ZG - WSP_PY_Z              # wysokość części pionowej
+    # M5 w płycie (Y−by, Z): nad szyną Y (Z 95) – nakrętki po wewnętrznej stronie płyty mijają szynę i kółka
+    WSP_PY_OTW = ((WSP_PY_Y[0] + 10.0, 113.0), (WSP_PY_Y[1] - 10.0, 113.0))
+    WSP_PY_XK = PROW_Y_X[1] + 5.0                   # koniec ramienia
+    PROW_Y_YM = WSP_PY_Y[1]                         # koniec łańcucha przy złączu ruchomym (Y − oś belki)
+    # wspornik stały: pion na wewnętrznej ścianie prawej szyny (M3 + nakrętka T w dolnym rowku, jak wspornik
+    # stopki), dystans 4 mm, pod kółkami pozioma półka do łańcucha; Y od stopki środkowej (Y ≤ 19) + 2,9
+    PROW_Y_YF = 60.0                                # koniec łańcucha przy złączu stałym (Y ramy)
+    WSP_PYS_Y = (PROW_Y_YF - PLASK[0], PROW_Y_YF)
+    WSP_PYS_X = (WSP_X[0], WSP_X[0] + PLASK[1])     # pion jak wspornik stopki (dystans WSP_DYST do szyny)
+    WSP_PYS_Z = (PROW_Y_ZD + PROW_H, WSP_Z[1])      # od wierzchu łańcucha do Z 70 (pod płytą wózka X)
+    WSP_PYS_XK = PROW_Y_X[1] + 5.0
+    _ym = (_BY[0] + PROW_Y_YM, _BY[1] + PROW_Y_YM)
+    PROW_Y_L = max(_ym[1] - PROW_Y_YF, PROW_Y_YF - _ym[0]) + 1.0
+
+    def prowadnik_x(tx, by):
+        """Łańcuch X: koniec ruchomy xm (łańcuch w −X), łuk xb, koniec stały xf; Z osi odcinków; Y (abs.) ścian."""
+        xm, xf = tx + PROW_X_XM, PROW_X_XF
+        xb = (xm + xf - PROW_X_L) / 2
+        zc_g, zc_d = PROW_X_ZG + PROW_H / 2, PROW_X_ZD + PROW_H / 2
+        return dict(xm=xm, xf=xf, xb=xb, zg=zc_g, zd=zc_d, zc=(zc_g + zc_d) / 2, y=(by + PROW_X_Y[0], by + PROW_X_Y[1]),
+                    yc=by + PROW_X_YC)
+
+    def prowadnik_y(by):
+        """Łańcuch Y: koniec ruchomy ym (łańcuch w +Y), łuk yb, koniec stały yf; Z osi odcinków; X ścian."""
+        ym, yf = by + PROW_Y_YM, PROW_Y_YF
+        yb = (ym + yf + PROW_Y_L) / 2
+        zc_g, zc_d = PROW_Y_ZG + PROW_H / 2, PROW_Y_ZD + PROW_H / 2
+        return dict(ym=ym, yf=yf, yb=yb, zg=zc_g, zd=zc_d, zc=(zc_g + zc_d) / 2, x=PROW_Y_X, xc=PROW_Y_XC)
+
+    def os_prowadnika(p, os_, n=16):
+        """Oś łańcucha od wejścia złącza ruchomego (koniec korpusu od strony języka) do wyjścia złącza stałego:
+        punkty (u, z) w płaszczyźnie łańcucha; u = X (os_='X', łuk w −X) albo Y (os_='Y', łuk w +Y)."""
+        import math as _m
+        s = -1.0 if os_ == "X" else 1.0
+        m, f, b = (p["xm"], p["xf"], p["xb"]) if os_ == "X" else (p["ym"], p["yf"], p["yb"])
+        zg, zd, zc = p["zg"], p["zd"], p["zc"]
+        pts = [(m - s * PROW_ZK, zg), (m, zg), (b, zg)]
+        for i in range(1, n):
+            a = _m.pi * i / n
+            pts.append((b + s * PROW_R * _m.sin(a), zc + PROW_R * _m.cos(a)))
+        pts += [(b, zd), (f, zd), (f - s * PROW_ZK, zd)]
+        return pts
 
 
 def g54_zero():

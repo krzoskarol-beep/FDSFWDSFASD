@@ -99,6 +99,11 @@ def trajektoria(okno_x, okno_y, z_dol, z_gora, sonda_x, sonda_y, z_sonda, krok, 
 
 
 # ------------------------------------------------------------------ projekty
+# Części giętkie (ogniwa prowadników kablowych): kształt zależy od położenia osi, więc ruch sztywny ze współczynników
+# kinematyki ich nie opisuje. Kolizje ogniw: cad/model.py (położenia skrajne) i cad/szczegoly.py (odniesienie + 8).
+GIETKIE = ("_ogniwa",)
+
+
 def _strefy_beton(M):
     """Zakresy X w układzie ramy: frez z Z dół (pole graweru ± MARGINES) i frez przy siatce sondowania
     (sonda nad polem ± MARGINES). Pas −X okna jest tylko dla skanu – stoi tam niski czujnik długości,
@@ -130,8 +135,8 @@ def projekt_beton(krok):
         M.SRUBA_Y_KONIEC_PRZOD = M.SRUBA_Y_KONIEC_TYL - 985.0
         return lambda: setattr(M, "SRUBA_Y_KONIEC_PRZOD", stare)
 
-    def zloz(k):
-        return M.zloz(k["tx"], k["ty"], k["tz"], k["sonda"])
+    def zloz(k):               # ogniwa prowadników zmieniają kształt z ruchem – sprawdza je cad/model.py (analiza_par)
+        return [c for c in M.zloz(k["tx"], k["ty"], k["tz"], k["sonda"]) if not c.nazwa.endswith(GIETKIE)]
 
     def pomin(a, b):            # para nieruchoma – sprawdza B-rep cad/model.py (analiza_par, statyczne)
         return a.grupa == b.grupa == "rama"
@@ -237,8 +242,9 @@ def _projekt_1do1(nazwa, krok):
     dodaj("kontrola detektora: Y o 40 mm za oknem (tył)", [(0.0, yo[1] + 40.0)], zg, oczekiwana=True)
     D = S.Detalizator(pr)
 
-    def zloz(k):
-        det = D.detal(M.zloz(k["tx"], k["ty"], k["tz"], k["sonda"]), elektronika=True)
+    def zloz(k):               # bez ogniw prowadników (giętkie) – sprawdza je cad/szczegoly.py w 9 położeniach
+        det = [d for d in D.detal(M.zloz(k["tx"], k["ty"], k["tz"], k["sonda"]), elektronika=True)
+               if not d.nazwa.endswith(GIETKIE)]
         if nazwa != "beton" and k["t"]:
             det += [S.Detal(c.nazwa, c.bryla, c.grupa, "drewno", "", "materiał") for c in M.material(k["t"])]
         return det

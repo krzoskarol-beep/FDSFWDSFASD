@@ -187,16 +187,96 @@ def czesci_akcesoriow():
     return out
 
 
-def maszt():
-    """Maszt zawieszenia przewodów i węża odciągu (P.MASZT, docs/12 „Zawieszenie”): słup 2040 na płycie narożnej
-    przed poprzeczką, ramię 2040 nad polem, dwa balansery sprężynowe pod ramieniem (bryły zastępcze)."""
-    bd, bs, _, _ = P.BALANSER_WYM
-    xc = (MASZT_X[0] + MASZT_X[1]) / 2
-    c = [Czesc("maszt_slup", box(*MASZT_X, *MASZT_Y, *MASZT_Z), "silver", "rama"),
-         Czesc("maszt_ramie", box(*MASZT_X, *RAMIE_Y, *RAMIE_Z), "silver", "rama")]
-    for n, y in zip(("glowica", "brama"), BALANSER_Y):
-        c.append(Czesc(f"balanser_{n}", cyl_x(xc - bs / 2, xc + bs / 2, y, sum(BALANSER_Z) / 2, bd / 2)
-                       .union(box(xc - 3, xc + 3, y - 3, y + 3, BALANSER_Z[1], RAMIE_Z[0])), "gold", "rama"))
+def _rura_prost(os_, u0, u1, a0, a1, z0, z1, otwarta=True):
+    """Odcinek łańcucha/korpus złącza: prostopadłościan zewn. (u wzdłuż osi `os_`, a – szerokość) z wnętrzem
+    otwartym w osi (ścianki: PROW_SC góra/dół, (W − w)/2 boki)."""
+    u0, u1 = sorted((u0, u1))
+    bw = (PROW_W - PROW_w) / 2
+    if os_ == "X":
+        zew = box(u0, u1, a0, a1, z0, z1)
+        wew = box(u0 - 0.5, u1 + 0.5, a0 + bw, a1 - bw, z0 + PROW_SC, z1 - PROW_SC)
+    else:
+        zew = box(a0, a1, u0, u1, z0, z1)
+        wew = box(a0 + bw, a1 - bw, u0 - 0.5, u1 + 0.5, z0 + PROW_SC, z1 - PROW_SC)
+    return zew.cut(wew) if otwarta else zew
+
+
+def _luk(os_, ub, zc, a0, a1, s):
+    """Łuk 180° łańcucha: półpierścień wokół osi poprzecznej w (ub, zc), po stronie s·u (s = ±1)."""
+    bw = (PROW_W - PROW_w) / 2
+    ro, ri = PROW_R + PROW_H / 2, PROW_R - PROW_H / 2
+    rwo, rwi = PROW_R + PROW_h / 2, PROW_R - PROW_h / 2
+    if os_ == "X":
+        polowa = box(*sorted((ub, ub + s * 60)), a0 - 1, a1 + 1, zc - 60, zc + 60)
+        zew = cyl_y(a0, a1, ub, zc, ro).cut(cyl_y(a0 - 1, a1 + 1, ub, zc, ri))
+        wew = cyl_y(a0 + bw, a1 - bw, ub, zc, rwo).cut(cyl_y(a0, a1, ub, zc, rwi))
+    else:
+        polowa = box(a0 - 1, a1 + 1, *sorted((ub, ub + s * 60)), zc - 60, zc + 60)
+        zew = cyl_x(a0, a1, ub, zc, ro).cut(cyl_x(a0 - 1, a1 + 1, ub, zc, ri))
+        wew = cyl_x(a0 + bw, a1 - bw, ub, zc, rwo).cut(cyl_x(a0, a1, ub, zc, rwi))
+    return zew.intersect(polowa).cut(wew.intersect(polowa))
+
+
+def _lancuch(os_, m, b, f, zd, zg, a0, a1, s):
+    """Ogniwa: odcinek górny m → b, łuk, odcinek dolny b → f (zd, zg – spody odcinków)."""
+    w = _luk(os_, b, (zd + zg + PROW_H) / 2, a0, a1, s)
+    for u0, z0 in ((m, zg), (f, zd)):
+        if abs(b - u0) > 0.01:
+            w = w.union(_rura_prost(os_, u0, b, a0, a1, z0, z0 + PROW_H))
+    return w
+
+
+def _zlacze(os_, u_lancuch, s, a0, a1, z0, jezyk_dol):
+    """Złącze końcowe (bryła zastępcza): korpus PROW_ZK otwarty w osi + język PROW_ZJ (przedłużenie ścianki
+    mocującej: dolnej przy jezyk_dol, górnej w przeciwnym razie). s – zwrot od łańcucha do złącza."""
+    u1 = u_lancuch + s * PROW_ZK
+    u2 = u1 + s * PROW_ZJ
+    zj = (z0, z0 + PROW_SC) if jezyk_dol else (z0 + PROW_H - PROW_SC, z0 + PROW_H)
+    korpus = _rura_prost(os_, u_lancuch, u1, a0, a1, z0, z0 + PROW_H)
+    jez = box(*sorted((u1, u2)), a0, a1, *zj) if os_ == "X" else box(a0, a1, *sorted((u1, u2)), *zj)
+    return korpus.union(jez)
+
+
+def prowadniki(tx, by):
+    """Prowadniki kablowe 15 × 30 R38 (P.PROWADNIKI, geometria „prowadniki kablowe”): łańcuch X za belką na
+    korytku z kątownika 2" (2 kątowniki narożne R9 przy płytach wózków Y), łańcuch Y na posadzce przy +X.
+    Ogniwa zmieniają kształt z ruchem (łuk wędruje) – w animacji Blendera pomijane (cad/blender/eksport.py)."""
+    c = []
+    # --- X
+    px = prowadnik_x(tx, by)
+    y0, y1 = px["y"]
+    c.append(Czesc("prowadnik_X_ogniwa", _lancuch("X", px["xm"], px["xb"], px["xf"], PROW_X_ZD, PROW_X_ZG, y0, y1, -1),
+                   "black", "brama"))
+    c.append(Czesc("prowadnik_X_zlacze_ruchome", _zlacze("X", px["xm"], 1, y0, y1, PROW_X_ZG, True), "black", "wozek_x"))
+    c.append(Czesc("prowadnik_X_zlacze_stale", _zlacze("X", px["xf"], 1, y0, y1, PROW_X_ZD, True), "black", "brama"))
+    c.append(Czesc("wspornik_prowadnika_X", box(tx + WSP_PX_X[0], tx + WSP_PX_X[1], by + WSP_PX_Y[0], by + WSP_PX_Y[1],
+                                                PROW_X_ZG - WSP_PX_T, PROW_X_ZG), "lightsteelblue", "wozek_x"))
+    ky0, ky1 = by + KORYTKO_Y[0], by + KORYTKO_Y[1]
+    c.append(Czesc("korytko_X", box(*KORYTKO_X, ky0, ky1, KORYTKO_Z[0], KORYTKO_Z[0] + KAT_T).union(
+        box(*KORYTKO_X, ky0, ky0 + KAT_T, *KORYTKO_Z)), "lightsteelblue", "brama"))
+    for s in (-1, 1):            # kątownik narożny R9: półka na płycie wózka Y, półka na pionie korytka
+        xp = s * PY_X_IN
+        ya = ky0 + KAT_T
+        k = box(*sorted((xp, xp - s * 4.0)), ya, ya + 20.0, KAT_KORYTKA_Z, KAT_KORYTKA_Z + 20.0).union(
+            box(*sorted((xp, xp - s * 20.0)), ya, ya + 4.0, KAT_KORYTKA_Z, KAT_KORYTKA_Z + 20.0))
+        c.append(Czesc(f"katownik_korytka_X_{s:+d}", k, "silver", "brama"))
+    # --- Y
+    py = prowadnik_y(by)
+    x0, x1 = py["x"]
+    c.append(Czesc("prowadnik_Y_ogniwa", _lancuch("Y", py["ym"], py["yb"], py["yf"], PROW_Y_ZD, PROW_Y_ZG, x0, x1, 1),
+                   "black", "brama"))
+    c.append(Czesc("prowadnik_Y_zlacze_ruchome", _zlacze("Y", py["ym"], -1, x0, x1, PROW_Y_ZG, True), "black", "brama"))
+    c.append(Czesc("prowadnik_Y_zlacze_stale", _zlacze("Y", py["yf"], -1, x0, x1, PROW_Y_ZD, False), "black", "rama"))
+    xo = PY_X_IN + P.GRUBOSC_PLYTY
+    t = PLASK[1]
+    c.append(Czesc("wspornik_prowadnika_Y_ruchomy",
+                   box(xo, xo + t, by + WSP_PY_Y[0], by + WSP_PY_Y[1], WSP_PY_Z, WSP_PY_Z + WSP_PY_PION).union(
+                       box(xo, WSP_PY_XK, by + WSP_PY_Y[0], by + WSP_PY_Y[1], WSP_PY_Z, WSP_PY_Z + t)),
+                   "lightsteelblue", "brama"))
+    c.append(Czesc("wspornik_prowadnika_Y_staly",
+                   box(*WSP_PYS_X, *WSP_PYS_Y, *WSP_PYS_Z).union(
+                       box(WSP_PYS_X[0], WSP_PYS_XK, *WSP_PYS_Y, WSP_PYS_Z[0], WSP_PYS_Z[0] + t)),
+                   "lightsteelblue", "rama"))
     return c
 
 
@@ -325,7 +405,7 @@ def zloz(tx=0.0, ty=0.0, tz=5.0, sonda=False):
     by = ty - FREZ_Y_OD_BELKI
     # stopki kotwiące (opcja, docs/15 rozdz. 6) – tu, nie w rama(): ../cnc-drewno składa ramę z rama() i ich nie ma
     kotwy = stopki_kotwiace() if getattr(P, "STOPKI_KOTWIACE", False) else []
-    kotwy += maszt() if getattr(P, "MASZT", False) else []          # jw. – wersja drewniana masztu nie ma
+    kotwy += prowadniki(tx, by) if getattr(P, "PROWADNIKI", False) else []   # jw. – drewno ich nie ma
     # kompletna maszyna w położeniu pracy: posadzka, balast i akcesoria pomiarowe (tylko beton – drewno
     # składa własny zloz() z rama()/brama()/wozek_x(), więc ich nie dziedziczy)
     return rama() + kotwy + posadzka() + balast() + czesci_akcesoriow() + brama(by) + wozek_x(tx, ty, tz, sonda)
@@ -395,6 +475,16 @@ STYKI = {
     ("pret", "belka"): (8.01, "pręt M8 wewnątrz rury (rura jako bryła pełna)"),
     ("lozysko", "sruba_Y"): (8.01, "śruba Y w łożysku KP08"),
     ("lozysko", "plyta_narozna"): (0.0, "KP08 na płycie narożnej"),
+    ("prowadnik_X", "prowadnik_X"): (0.0, "ogniwa przy złączach końcowych"),
+    ("prowadnik_Y", "prowadnik_Y"): (0.0, "jw."),
+    ("prowadnik_X", "wspornik_prowadnika_X"): (0.0, "złącze ruchome łańcucha X na płytce na jarzmie"),
+    ("prowadnik_X", "korytko_X"): (0.0, "odcinek dolny łańcucha X i złącze stałe na korytku"),
+    ("wspornik_prowadnika_X", "jarzmo"): (0.0, "płytka na płytce poziomej jarzma (śruby M4 kątownika k2)"),
+    ("katownik_korytka", "korytko_X"): (0.0, "kątownik narożny R9 na półce i pionie korytka"),
+    ("katownik_korytka", "plyta_wozka_Y"): (0.0, "kątownik narożny R9 na wewnętrznej ścianie płyty wózka Y"),
+    ("prowadnik_Y", "wspornik_prowadnika_Y"): (0.0, "złącza łańcucha Y pod wspornikami"),
+    ("wspornik_prowadnika_Y_ruchomy", "plyta_wozka_Y"): (0.0, "część pionowa wspornika na zewnętrznej ścianie płyty"),
+    ("prowadnik_Y", "posadzka"): (0.0, "odcinek dolny łańcucha Y leży na posadzce"),
     ("zderzak_krancowki_Y", "lozysko_KP08"): (3.19, "półka zderzaka na uchu KP08 (model uproszczony: KP08 jako pełny "
                                                  "prostopadłościan; ucho ma 6 mm)"),
 }

@@ -41,7 +41,7 @@ wartości mechaniczne mają status **NIEZWERYFIKOWANE** do czasu odbioru (docs/1
 | R6 | wysoki | Pomiar pyłu respirabilnego (higienista + laboratorium) | koszt **NIE WYCENIONY**, a bez niego nie ma pracy u klienta | zapytanie ofertowe do laboratorium akredytowanego | README, docs/14 rozdz. 4 |
 | R7 | średni | Temperatura a próg poślizgu S7 (`TOL_RAMY` 0,05 mm). Rama aluminiowa rośnie względem betonu o ok. 11·10⁻⁶ 1/K. Wzorzec leży 291 mm w X od środka ramy (G54 461 mm, zero G54 w X −170 mm). Jeśli rama rośnie od środka, daje to 3,2 µm/K, czyli próg przy ≈ 16 K. Jeśli od przeciwnej szyny Y (330 + 291 = 621 mm), daje 6,8 µm/K, czyli ≈ 7 K | możliwy fałszywy alarm poślizgu przy długiej pracy w nieogrzewanej hali. Punkt stały ramy na posadzce jest nieznany: **NIEZWERYFIKOWANE** | w etapie 5 zapisywać temperaturę hali przy każdym pomiarze wzorca. Jeśli dryf rośnie z ΔT, dodać do nadzoru nowy pomiar bazowy po zmianie temperatury | docs/15 pkt 8, `nadzor/sekcje.py` |
 | R8 | średni | Mikrołącznik czujnika w modelu 1:1 ma **przybliżone** położenie; rysunek wspornika jest | DXF `cad/dxf/czujnik_dlugosci_wspornik.dxf` i `cad/czujnik_dlugosci.py`; po zbudowaniu czujnika trasować przewód BL | `cad/szczegoly.py`, docs/16 |
-| R9 | średni | Koszt maszyny 1526,66 USD przy celu 600–750 USD | cel nieosiągalny bez zmiany wymagań (blokad i odciągu nie wolno ciąć) | ulepszenia U4–U5 i decyzja właściciela: zmienić cel albo zakres | bom/BOM.md „Dlaczego ponad cel” |
+| R9 | średni | Koszt maszyny 1579,95 USD przy celu 600–750 USD | cel nieosiągalny bez zmiany wymagań (blokad i odciągu nie wolno ciąć) | ulepszenia U4–U5 i decyzja właściciela: zmienić cel albo zakres | bom/BOM.md „Dlaczego ponad cel” |
 | R10 | średni | Kurs NBP z tabeli 171/A/NBP/2026 (2026-09-03), dziś ma 3 miesiące. Ceny PL i USD są ze stanu z grudnia 2026 | koszt PL może się różnić. Bieżący kurs: **NIEZWERYFIKOWANE** (api.nbp.pl zablokowane w tym środowisku) | przed zakupem: nowy kurs w `bom/koszt_pl.py`, ceny potwierdzone w koszyku, `sprawdz_ceny.py --zapisz` | bom/koszt_pl.py |
 | R11 | średni | Zamienniki PL/UE z `ceny_pl.csv` nie są w modelu (wymiary, otwory, masa) | po zamianie części model i kolizje mogą nie odpowiadać temu, co zostanie kupione | dla każdej przyjętej zamiany: wymiar w `parametry.py` i ponowne `make szczegoly blender-1do1` | bom/KOSZT_PL.md kolumna „wpływ na model” |
 | R12 | niski | Repozytorium bez Git LFS. `.git` ma 265 MB (pliki .blend, STEP, rendery). Przeniesienie jest opisane w README, ale nie włączone: środowisko PR nie ma dostępu do serwera LFS | każdy nowy render powiększa historię na stałe | U7 | – |
@@ -231,3 +231,29 @@ w plikach generowanych, stare kwoty w dokumentach. Ścieżkę na sprzęt (`nadzo
 Wzorów w `calc/` nie wyprowadzałem ponownie (niezależna weryfikacja jest w docs/09). Geometrii CAD nie oglądałem
 na nowo (kolizje i przewody pilnuje CI). Cen nie sprawdzałem w sklepach (`sprawdz_ceny.py` bez błędów, ceny
 z 2026-12-05/06). Zachowania grblHAL na prawdziwej płytce nie sprawdziłem – tylko kod źródłowy.
+
+## 13. Aktualizacja 2026-12-07 (4): prowadniki kablowe zamiast masztu
+
+Na prośbę właściciela maszt z balanserami i wąż odciągu na wysięgu usunięto z modelu, BOM i dokumentów (pozycje
+M1, M2; ostatnia wersja z masztem: commit `5c0cda8` – do przywrócenia w przyszłości). Osłona W4 z króćcem, odciąg
+X1/X2 i blokada prądowa odciągu (E12) zostają bez zmian. Przewody ruchome prowadzą teraz dwa łańcuchy R13.
+
+| # | co | jak |
+|---|---|---|
+| L1 | łańcuch X (głowica: frezarka 230 V, silnik Z, krańcówka Z, sonda) | 15×30 R38 za belką; odcinek dolny na korytku z kątownika 2" (R4c, 678 mm) między płytami wózków Y na 2 kątownikach R9; koniec ruchomy na płytce ze ścinka R3 na jarzmie wózka X (2 śruby kątownika k2) |
+| L2 | łańcuch Y (wiązka głowicy + silnik X, krańcówki X, Y R, Y L) | 15×30 R38 na posadzce przy prawej szynie (X 420–460); koniec ruchomy na giętym wsporniku z płaskownika R14 na zewnętrznej ścianie prawej płyty wózka Y (2 × M5), stały na giętym wsporniku R14 w rowku szyny Y (2 × M3, nakrętki T R6b, dystanse R10) |
+| L3 | dlaczego 15 × 30, a nie 10 × 15 | 7 × E6 Ø5,2 (21,2 mm² każdy) + przewód frezarki Ø7 (38,5 mm²) = 187 mm² w łańcuchu Y – więcej niż całe wnętrze 10 × 15 (150 mm²); w 15 × 30 zapełnienie 42 %, w łańcuchu X 23 % |
+| L4 | model 1:1 | łańcuchy jako bryły (ogniwa, złącza, śruby) w każdym położeniu; trasy przewodów w ich wnętrzu (wiązka Y w 2 warstwach, żeby ominąć łby śrub języków). Kontrola montażowa: 0 kolizji w położeniu odniesienia i w 8 skrajnych; kontrola przewodów: 0 przenikań |
+| L5 | BOM | R13 2 × 15,99 USD (Amazon B07QZR6B2H; PL nscnc.pl 44,00 zł), R4c 31,99 USD, R14 33,19 USD, R9 9 → 10, R6b 4 → 10, R10 4 → 6, R1 5 → 4 (5. sztaba znów zapas), E6 do cięcia 22,9 m (2 szpule 30,48 m nadal wystarczą). Maszyna 1579,95 USD (z masztem 1526,66, przed masztem 1478,47) |
+
+Otwarte (NIEZWERYFIKOWANE – do sprawdzenia po dostawie, przed wierceniem wsporników):
+
+- wymiary i otwory końcówek łańcucha (w modelu bryła zastępcza: 2 × M4 ± 16 mm), wymiary zewnętrzne oferty US
+  (karta Amazon ich nie podaje; 19 × 40 z karty nscnc.pl);
+- konwencja R38 (promień osi czy wewnętrzny) – przy wewnętrznym odstęp odcinków rośnie o ~19 mm;
+- przewód frezarki 230 V w jednym łańcuchu z E6 – przegroda według oceny elektryka;
+- R38 < 7,5 × Ø przewodu frezarki – trwałość przewodu przy zginaniu;
+- odcinek górny łańcucha X bez podparcia do ~240 mm; korytko bez tylnej burty;
+- masa łańcuchów, korytka i wsporników poza `calc/mechanika.masy()` (dodaje masę – po stronie bezpiecznej dla
+  poślizgu, docs/01 podaje 17,3 kg bez nich);
+- wąż odciągu nie jest częścią modelu: jego prowadzenie od króćca do odkurzacza ustala operator (docs/05).

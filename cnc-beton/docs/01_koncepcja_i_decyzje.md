@@ -2,7 +2,7 @@
 
 Cel: przenośna grawerka do logo i napisów w istniejącej, utwardzonej posadzce betonowej.
 Pole pracy 400 × 600 mm, maszyna stoi na posadzce (otwarty spód, bez stołu), bez wiercenia
-w podłodze, przenoszona przez jedną osobę (17,3 kg bez balastu, docs/02). Koszt maszyny 1527 USD
+w podłodze, przenoszona przez jedną osobę (17,3 kg bez balastu, docs/02). Koszt maszyny 1580 USD
 (cel 600–750 USD nie został osiągnięty – README i bom/BOM.md).
 
 Projekt nie odwzorowuje żadnej konkretnej maszyny z rynku: przyjęto najprostszy układ, który

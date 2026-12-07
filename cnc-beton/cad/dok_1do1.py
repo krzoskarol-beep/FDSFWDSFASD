@@ -45,8 +45,8 @@ WIDOKI = [("calosc", "całość – rama, brama, wózek X, oś Z, skrzynka elekt
                           "szynie DIN, START/STOP/SA1, IoT Relay, dławnice"),
           ("okablowanie", "okablowanie: trasy przewodów silników, krańcówek, sondy i frezarki")]
 
-WIDOKI_BETON = [("maszt", "maszt zawieszenia: słup i ramię 2040, dwa balansery, siodła na linkach, wąż odciągu "
-                 "z króćca do odkurzacza, wiązka głowicy przy wężu, wiązka bramy, przewody do własnych dławnic")]
+WIDOKI_BETON = [("prowadniki", "prowadniki kablowe 15×30 R38: łańcuch Y na posadzce przy prawej szynie, łańcuch X "
+                 "na korytku za belką, wsporniki z płaskownika i płytka na jarzmie, wiązki w łańcuchach")]
 
 USTALENIA = [
     ("Śruba Y", "930 mm (nie 940): 12 mm w sprzęgle 5–8, 3 mm za tylnym KP08; sprzęgło 8,5 mm od czoła silnika."),
@@ -76,10 +76,11 @@ USTALENIA = [
     ("Akcesoria i posadzka w 1:1", "czujnik długości (z mikrołącznikiem BL), podkładka, wzorzec poślizgu, "
      "posadzka i balast są w złożeniu 1:1 (przez cad/model.py zloz). Test ruchu ma klatki sondy rozłożonej "
      "w dotyku (frez Z 15, stopka na posadzce), nie tylko w przejeździe Z 20."),
-    ("Wąż odciągu i przewody", "sztywna obwiednia węża z króćca (pkt 7, M6) zastąpiona trasą przez siodło balansera "
-     "na maszcie do opaski na słupie i po posadzce (rozdz. „Zawieszenie”); wiązki przy wężu i przez siodło "
-     "balansera bramy. Trasy liczone w położeniu odniesienia i w 8 skrajnych, z kontrolą przenikania części. "
-     "W teście ruchu Blendera wąż i przewody są statyczne (giętkie)."),
+    ("Przewody ruchome", "zamiast masztu z balanserami (commit 5c0cda8) dwa prowadniki kablowe 15×30 R38 "
+     "(rozdz. „Prowadniki kablowe”): wiązka głowicy w łańcuchu X, wszystkie przewody bramy w łańcuchu Y. Łańcuch "
+     "jest bryłą 1:1 w każdym położeniu (odcinek górny, łuk 180°, odcinek dolny), trasy przewodów biegną w jego "
+     "wnętrzu i są sprawdzane z częściami w położeniu odniesienia i w 8 skrajnych. Wąż odciągu nie jest częścią "
+     "modelu (osłona z króćcem zostaje; odkurzacz i blokada prądowa odciągu bez zmian)."),
 ]
 
 
@@ -96,42 +97,59 @@ def _wynik_ruchu(sciezka: Path):
     return None
 
 
-def _zawieszenie(a, d):
-    """Rozdział „Zawieszenie” (beton z masztem): wąż, wiązki, siodła, skok balanserów, kontrola przewodów."""
-    z = d["zawieszenie"]
+def _prowadniki(a, d):
+    """Rozdział „Prowadniki kablowe” (beton): wymiary łańcuchów z geometria.py, zapełnienie z przewodów modelu."""
+    import math
+    sys.path.insert(0, str(BETON))
+    import geometria as G
+    import parametry as P
     kp = d.get("kolizje_przewodow", [])
-    a("## Zawieszenie przewodów i węża (maszt)\n")
-    a("Wąż odciągu idzie z króćca w górę przez siodło (pierścień) na lince balansera głowicy i w dół do opaski na "
-      "słupie masztu, dalej po posadzce do odkurzacza. Wiązka głowicy (silnik Z, krańcówka Z, sonda) jest przypięta "
-      "opaskami do węża, przewód frezarki 230 V – po drugiej stronie węża. Wiązka bramy (silnik X, krańcówki X, Y L, "
-      "Y R) idzie przez siodło balansera bramy do słupa. Każda gałąź ma stałą długość: dobraną w położeniu, w którym "
-      "siodło jest najwyżej. W pozostałych położeniach balanser opuszcza siodło i wybiera luz, więc nic nie leży na "
-      "posadzce ani na materiale. Przewody idą słupem i po posadzce do **własnych dławnic PG7** (E8, jedna na przewód).\n")
-    a("| gałąź | długość [m] | siodło najwyżej [mm] | siodło najniżej [mm] | wymagany skok balansera [mm] |")
-    a("|---|---:|---:|---:|---:|")
-    for k, n in (("glowica", "wąż + wiązka głowicy (balanser 1)"), ("brama", "wiązka bramy (balanser 2)")):
-        if k in z:
-            g = z[k]
-            a(f"| {n} | {_f(g['galaz_m'], 2)} | {g['siodlo_z_max']:.0f} | {g['siodlo_z_min']:.0f} | {g['skok']:.0f} |")
-    a("")
-    for n, v in z.get("linki", {}).items():
-        a(f"- {n}: długość linki {_f(v['min_m'], 3)}–{_f(v['max_m'], 3)} m, skok {_f(v['skok_m'], 3)} m "
-          "(8 położeń skrajnych)")
+    a("## Prowadniki kablowe (łańcuchy)\n")
+    a(f"Dwa łańcuchy {P.PROWADNIK_WEW[0]:g} × {P.PROWADNIK_WEW[1]:g} R{P.PROWADNIK_R:g} (R13, wnętrze wysokość × "
+      f"szerokość; zewn. {P.PROWADNIK_ZEW[0]:g} × {P.PROWADNIK_ZEW[1]:g}). Każdy w modelu: odcinek górny przy końcu "
+      "ruchomym, łuk 180°, odcinek dolny przy końcu stałym; łuk przesuwa się o połowę ruchu końca. Maszt z "
+      "balanserami i wąż odciągu usunięto z projektu 2026-12-07 (ostatnia wersja z masztem: commit 5c0cda8).\n")
+    pola = {"X": [], "Y": []}
     for t in d["przewody"]:
-        if t.get("rodzaj") == "waz":
-            a(f"- wąż odciągu w modelu (króciec → posadzka przed maszyną): {_f(t['dl_max_m'], 2)} m; reszta do "
-              "odkurzacza zależy od jego ustawienia – razem ≤ 5 m (docs/05). Średnica węża "
-              "NIEZWERYFIKOWANE (P.WAZ_D).")
-    a("- skok i siła balansera M1 z oferty Amazon: **NIEZWERYFIKOWANE** (karta B08VN28LDP podaje tylko udźwig "
-      "0,5–1,5 kg); zamiennik PL Satra S-SP501 – linka 1,6 m wg karty sklepu. Po dostawie zmierzyć wysuw linki; "
-      "musi być ≥ wymaganego skoku z tabeli.")
-    a("- ciężar gałęzi (wąż + wiązka) **NIEZWERYFIKOWANE**: balanser zaczyna od 0,5 kg – przy lżejszej gałęzi siodło "
-      "dojdzie do korpusu i gałąź będzie za krótka; wtedy obciążnik na siodle (docs/04 A.13).")
-    a("- siodło = luźny pierścień z 2 opasek M2 (Ø ok. 50 mm) w karabińczyku linki; wąż i wiązka bramy ślizgają się "
-      "w nim (w modelu: punkt trasy, bez bryły).")
+        for k in pola:
+            if f"łańcuch {k}" in t["trasa"] or (k == "Y" and "łańcuch X i Y" in t["trasa"]):
+                pola[k].append(t)
+    wew = P.PROWADNIK_WEW[0] * P.PROWADNIK_WEW[1]
+    lx = G.PROW_X_L + math.pi * G.PROW_R
+    ly = G.PROW_Y_L + math.pi * G.PROW_R
+    a("| łańcuch | gdzie | koniec ruchomy | koniec stały | długość między złączami [mm] | przewodów | "
+      "przekrój przewodów [mm²] | zapełnienie wnętrza |")
+    a("|---|---|---|---|---:|---:|---:|---:|")
+    for k, gdzie, ruch, stal, dl in (
+            ("X", f"za belką, na korytku z kątownika 2\" (R4c) między płytami wózków Y, Z {_f(G.PROW_X_ZD, 1)}–"
+                  f"{_f(G.PROW_X_ZG + G.PROW_H, 1)}", "płytka na jarzmie wózka X (2 × M4 kątownika k2)",
+             "korytko, X −19 (środek ruchu końca)", lx),
+            ("Y", f"na posadzce przy prawej szynie, X {G.PROW_Y_X[0]:g}–{G.PROW_Y_X[1]:g} (poza stopkami narożnymi)",
+             "wspornik gięty na zewn. ścianie płyty wózka Y R (R14, 2 × M5)",
+             "wspornik gięty w rowku szyny Y R (R14, 2 × M3 + nakrętki T R6b, dystanse R10)", ly)):
+        s = sum(math.pi * t["r"] ** 2 for t in pola[k])
+        a(f"| {k} | {gdzie} | {ruch} | {stal} | {dl:.0f} | {len(pola[k])} | {s:.0f} | {100 * s / wew:.0f} % |")
+    a("")
+    s_y = sum(math.pi * t["r"] ** 2 for t in pola["Y"])
+    a(f"- dlaczego 15 × 30, a nie 10 × 15: w łańcuchu Y jest {len(pola['Y'])} przewodów o łącznym przekroju "
+      f"{s_y:.0f} mm² – więcej niż całe wnętrze 10 × 15 (150 mm²); przy 15 × 30 zapełnienie "
+      f"{100 * s_y / wew:.0f} %. Wiązka Y leży w dwóch warstwach (zewnętrzna: frezarka i głowica + silnik X; "
+      "wewnętrzna: krańcówki X, Y R, Y L), żeby ominąć łby śrub języków złączy.")
+    a("- przewód frezarki 230 V leży w obu łańcuchach obok E6 (E6 – przewód ekranowany). Przegroda "
+      "w łańcuchu (separator) – w ofertach nie ma; potrzeba wg oceny elektryka – **NIEZWERYFIKOWANE**.")
+    a(f"- promień R{P.PROWADNIK_R:g} przyjęto jako promień osi łańcucha; czy oferta podaje promień osi czy "
+      "wewnętrzny – **NIEZWERYFIKOWANE** (gdy to promień wewnętrzny, odstęp odcinków rośnie o wysokość ogniwa, ~19 mm: sprawdzić przed wierceniem "
+      "wsporników).")
+    a("- R38 to mniej niż 7,5 × Ø przewodu frezarki (typowe minimum dla przewodów do pracy w łańcuchu) – "
+      "trwałość przewodu przy zginaniu **NIEZWERYFIKOWANE**; przewód frezarki nie jest przewodem do łańcuchów.")
+    a("- wymiary i otwory końcówek (złączy) są w modelu bryłą zastępczą (korpus "
+      f"{P.PROWADNIK_ZLACZE[0]:g} mm, język {P.PROWADNIK_ZLACZE[1]:g} mm, 2 × M4 ± 16 mm) – **NIEZWERYFIKOWANE**; "
+      "otwory wsporników trasować z końcówki po dostawie.")
+    a("- odcinek górny łańcucha X wisi nad korytkiem bez podparcia na długości do ~240 mm (łańcuch samonośny) – "
+      "ugięcie **NIEZWERYFIKOWANE**; korytko nie ma tylnej burty (łańcuch prowadzony tylko spodem).")
     a(f"- kontrola przewodów (odcinek po odcinku: objętość wspólna z częścią > 0,5 mm³; pomijane tylko złącze na "
-      f"początku i dławnica / gniazdo na końcu): **{len(kp)}** przenikań w położeniu odniesienia i w "
-      f"{d.get('polozenia_skrajne', 0)} położeniach skrajnych")
+      f"początku i dławnica / gniazdo na końcu): **{len(kp)}** przenikań w "
+      f"położeniu odniesienia i w {d.get('polozenia_skrajne', 0)} położeniach skrajnych")
     for k in kp:
         a(f"  - PRZENIKA: {k}")
     a("")
@@ -212,8 +230,8 @@ def dokument(nazwa: str) -> tuple[Path, str]:
         a(f"| {t['nazwa']} | {t['od']} | {t['do']} | {t['bom']} | {t['trasa']} | {_f(t['dl_max_m'], 2)} | "
           f"{_f(t['dl_ciecia_m'], 2)} |")
     a("")
-    if d.get("zawieszenie"):
-        _zawieszenie(a, d)
+    if nazwa == "beton" and any(c["nazwa"].startswith("prowadnik") for c in d["czesci"]):
+        _prowadniki(a, d)
     a("## Krańcówki (test na modelu)\n")
     a("| krańcówka | oś | styk w bazie | styk po nadjeździe 3 mm | wynik |")
     a("|---|---|---|---|---|")

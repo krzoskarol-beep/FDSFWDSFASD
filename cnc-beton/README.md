@@ -16,13 +16,13 @@ Ceny **sprawdzone** (odczytane w sklepie, z datą) są oddzielone od **szacunkó
 
 | pozycja | sprawdzone [USD] | szacunki [USD] |
 |---|---:|---:|
-| **maszyna**: rama (tor X 2080, stopki środkowe), napęd, frezarka Makita RT0701C z osłoną odciągu, elektronika z blokadami (K1, LADN11, przekaźnik prądowy odciągu, PRCD), sonda, czujnik długości, przeciwwaga Z, maszt z 2 balanserami (wąż i przewody w powietrzu), złączne z numerami | 1323,16 | 203,50 |
-| **razem maszyna** | **1526,66** | |
+| **maszyna**: rama (tor X 2080, stopki środkowe), napęd, frezarka Makita RT0701C z osłoną odciągu, elektronika z blokadami (K1, LADN11, przekaźnik prądowy odciągu, PRCD), sonda, czujnik długości, przeciwwaga Z, 2 prowadniki kablowe 15×30 R38 (łańcuch X i Y, korytko, wsporniki), złączne z numerami | 1376,45 | 203,50 |
+| **razem maszyna** | **1579,95** | |
 | odciąg klasy M/HEPA (kupno DWV012) | 799,00 | – |
 | narzędzia montażowe i pomiarowe, półmaska P100, bloki 1-2-3 i balast | 158,56 | 10,00 |
 | dostawa | – | 15–40 |
 | pomiar pyłu respirabilnego (higienista + laboratorium) | – | **NIE WYCENIONE** |
-| **stanowisko** | **2280,72** | **228,50–253,50** → **2509–2534** |
+| **stanowisko** | **2334,01** | **228,50–253,50** → **2563–2588** |
 | opcja kotwienia (R11 kątownik stalowy, R12 wkręty do betonu – tylko gdy zlecenie wymaga, poza sumami) | 82,58 | – |
 
 Cel 600–750 USD nie jest osiągnięty. Poprzednia wersja podawała 984,61 USD (stan przed modelem 1:1) i 1012,60 USD
@@ -33,14 +33,14 @@ rozpisanych z numerami, sprzętowy łańcuch bezpieczeństwa (docs/13), przeciww
 
 ### Koszt w Polsce (`bom/KOSZT_PL.md` generowane z `bom/ceny_pl.csv` przez `bom/koszt_pl.py`)
 
-Ceny brutto z VAT 23 % ze sklepów PL, każda z linkiem i datą 2026-12-05 (balansery i opaski masztu M1, M2: 2026-12-06). Niczego nie kupiono, koszyków nie
+Ceny brutto z VAT 23 % ze sklepów PL, każda z linkiem i datą 2026-12-05 (prowadniki R13, kątownik korytka R4c, płaskownik R14: 2026-12-07). Niczego nie kupiono, koszyków nie
 sprawdzano. Ceny sprawdzone są oddzielone od niejednoznacznych, od przeliczeń z USD/EUR (kurs NBP z 2026-09-03 –
 bieżący NIEZWERYFIKOWANE) i od szacunków. Dostawa to szacunek: liczba sklepów × 9,99–26 zł.
 
 | zakres | sprawdzone [zł] | razem z niepewnymi, przeliczeniami, szacunkami i dostawą [zł] |
 |---|---:|---:|
-| **maszyna** | 4361,42 | **5741–6398** |
-| **stanowisko** (+ odkurzacz klasy M 2970 zł, narzędzia, półmaska, bloki 1-2-3, balast) | 8119,73 | **9735–10520** |
+| **maszyna** | 4334,07 | **5725–6381** |
+| **stanowisko** (+ odkurzacz klasy M 2970 zł, narzędzia, półmaska, bloki 1-2-3, balast) | 8092,38 | **9719–10503** |
 | opcja kotwienia (kątownik 60×60×5, 8 wkrętów Eurotec 7,5×60, wiertło SDS-plus Ø6 – poza sumami) | 78,40 | **78,40** + dostawa; młotowiertarka nie w BOM |
 
 Zamiany w UE zmieniają model, a ich wpływ jest NIEZWERYFIKOWANY. Należą do nich: płyty 6,0 mm PA11 zamiast

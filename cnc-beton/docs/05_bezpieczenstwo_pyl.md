@@ -15,7 +15,7 @@ w Tabeli 1, pracodawca musiałby dodatkowo ocenić narażenie (pomiar).
 | element | wymaganie | w projekcie |
 |---|---|---|
 | osłona przy frezie | zamknięta wokół narzędzia, szczotka do posadzki | osłona 65 mm ze szczotką (W4), króciec w górę |
-| przepływ | ≥ 25 CFM/cal średnicy osłony; osłona ~3,5" → **≥ 90 CFM** na króćcu | odkurzacz klasy M/H, wąż ≤ 5 m; wąż zawieszony na maszcie przez siodło balansera (M1) – nie leży na materiale i nie ciągnie króćca (docs/04 A.13, docs/12 „Zawieszenie”) |
+| przepływ | ≥ 25 CFM/cal średnicy osłony; osłona ~3,5" → **≥ 90 CFM** na króćcu | odkurzacz klasy M/H, wąż ≤ 5 m; wąż prowadzić tak, żeby nie leżał na grawerowanym materiale i nie ciągnął króćca (prowadzenie węża poza modelem 1:1) |
 | filtr | ≥ 99 % (HEPA), automatyczne/ręczne otrząsanie | DeWalt DWV012 (X1) lub wynajem (X2), albo pożyczony równoważny |
 | sprzątanie | odkurzacz HEPA, bez zamiatania na sucho i sprężonego powietrza | procedura E.7 (docs/04) |
 | ochrona osobista | półmaska z filtrami P100 mimo odciągu; okulary; ochronniki słuchu | B1 w BOM |

@@ -1,4 +1,4 @@
-# Realny koszt budowy w Polsce (ceny brutto z VAT 23 %, sprawdzone 2026-12-05 – 2026-12-06)
+# Realny koszt budowy w Polsce (ceny brutto z VAT 23 %, sprawdzone 2026-12-05 – 2026-12-07)
 
 Generowane z `bom/ceny_pl.csv` przez `python bom/koszt_pl.py`; lista części i ilości – z `bom/bom.csv` i modelu 1:1 (złączne). Niczego nie zamówiono: ceny odczytane ze stron sklepów, **koszyka nie sprawdzano** – rabaty, minimalne zamówienia i koszty płatności NIEZWERYFIKOWANE.
 
@@ -10,16 +10,16 @@ Kurs: USD 3,7224 zł, EUR 4,3211 zł (NBP, tabela 171/A/NBP/2026 z 2026-09-03). 
 
 | zakres | sprawdzone | niejednoznaczne | przeliczenia z USD/EUR | szacunki | dostawa (szacunek) | razem |
 |---|---:|---:|---:|---:|---:|---:|
-| **maszyna** (rama, napęd, wrzeciono, elektronika z blokadami, sonda, złączne) | 4 361,42 | 187,89 | 614,82 | 167,51 | 409,59 – 1 066,00 | **5 741,22 – 6 397,63** |
-| **stanowisko** (maszyna + odciąg klasy M – kupno, narzędzia, półmaska, bloki 1-2-3, balast) | 8 119,73 | 306,27 | 614,82 | 204,73 | 489,51 – 1 274,00 | **9 735,06 – 10 519,55** |
+| **maszyna** (rama, napęd, wrzeciono, elektronika z blokadami, sonda, złączne) | 4 334,07 | 187,89 | 625,98 | 167,51 | 409,59 – 1 066,00 | **5 725,04 – 6 381,45** |
+| **stanowisko** (maszyna + odciąg klasy M – kupno, narzędzia, półmaska, bloki 1-2-3, balast) | 8 092,38 | 306,27 | 625,98 | 204,73 | 489,51 – 1 274,00 | **9 718,88 – 10 503,37** |
 
-- **Maszyna: 5 741,22 – 6 397,63 zł**, z czego ceny sprawdzone w PL: 4 361,42 zł (82 %). Reszta to ceny niepewne, przeliczone albo szacowane.
-- **Stanowisko: 9 735,06 – 10 519,55 zł**; sam odkurzacz klasy M to 2 970,00 zł. Wynajem zamiast kupna: 100,00 zł/doba + kaucja 500 zł (stanowisko bez odkurzacza: 6 765,06 – 7 549,55 zł + wynajem).
+- **Maszyna: 5 725,04 – 6 381,45 zł**, z czego ceny sprawdzone w PL: 4 334,07 zł (82 %). Reszta to ceny niepewne, przeliczone albo szacowane.
+- **Stanowisko: 9 718,88 – 10 503,37 zł**; sam odkurzacz klasy M to 2 970,00 zł. Wynajem zamiast kupna: 100,00 zł/doba + kaucja 500 zł (stanowisko bez odkurzacza: 6 748,88 – 7 533,37 zł + wynajem).
 - Dostawa: 41 sklepów z ceną w zł dla maszyny (49 dla stanowiska) × 9,99–26,00 zł (najniższa i najwyższa stawka odczytana w tych sklepach) – **szacunek**; darmowe progi i odbiór osobisty mogą ją obniżyć. Wysyłka z zagranicy (Bolt Depot, Amazon USA, Amatec NL) i cło – NIEZWERYFIKOWANE, nie wliczone. Zebranie zamówienia w mniejszej liczbie sklepów (np. TME, TIM) może obniżyć dostawę – dostępności wszystkich pozycji tam ani ceny takiego koszyka nie sprawdzono.
 - Bez ceny (NIEZWERYFIKOWANE, poza sumą): N10b Adapter kołnierza NEMA23→NEMA17 + sprzęgło 5×10 mm do stołu Z.
 - Pomiar pyłu respirabilnego (docs/14) – NIE WYCENIONY, jak w BOM USA.
 - **Opcja kotwienia** (R11, R12, R12b – stopki kotwiące, tylko gdy zlecenie wymaga; poza sumą maszyny i stanowiska): 78,40 zł + dostawa; młotowiertarka SDS-plus nie w BOM (pożyczyć – cena NIEZWERYFIKOWANE).
-- Dla porównania BOM USA (bez podatku) × kurs: maszyna 5 682,84 zł, stanowisko 9 284,48 zł – bez VAT, cła i wysyłki do PL.
+- Dla porównania BOM USA (bez podatku) × kurs: maszyna 5 881,21 zł, stanowisko 9 482,85 zł – bez VAT, cła i wysyłki do PL.
 
 ## Gdzie zaoszczędzić (także z Chin)
 
@@ -37,8 +37,8 @@ Import spoza UE: VAT 23 % + **3,00 € cła** (od 2026-07-01) i **2,00 € opła
 
 Różnica „−” = taniej niż obecnie, „+” = drożej (nie opłaca się).
 
-- **Maszyna z opłacalnymi zamianami (O2, O3, O4, O5): 5 213,67 – 5 870,08 zł** (−527,55 zł). Wszystkie te zamiany są niejednoznaczne i część zmienia model.
-- **Stanowisko (O1, O2, O3, O4, O5): 8 251,06 – 9 035,55 zł** (−1 484,00 zł); największa pewna oszczędność to odkurzacz klasy M kupiony taniej w PL (O1, cena sprawdzona).
+- **Maszyna z opłacalnymi zamianami (O2, O3, O4, O5): 5 197,49 – 5 853,90 zł** (−527,55 zł). Wszystkie te zamiany są niejednoznaczne i część zmienia model.
+- **Stanowisko (O1, O2, O3, O4, O5): 8 234,87 – 9 019,36 zł** (−1 484,00 zł); największa pewna oszczędność to odkurzacz klasy M kupiony taniej w PL (O1, cena sprawdzona).
 - **Nie kupować z Chin:** K1 (E7), K2 (E9), E-stop (E4), PRCD (E18), przekaźnik prądowy (E12), zasilacz (E2), gniazda i przewód 230 V (E3b, E13, E15), frezarka (W1), odkurzacz klasy M (X1), półmaska (B1) – to łańcuch bezpieczeństwa i sieć 230 V; potrzebne oznakowanie CE i dystrybutor w UE (podróbki styczników, brak odpowiedzialnego podmiotu w UE).
 - Długie i ciężkie części (profile V-slot, rura, śruby Tr8 1000 mm, płyty) – dostawy z Chin dla nich nie wyceniono; ceny Tr8 na AliExpress podane tylko jako zakres 1,60–30,99 $ dla długości 100–1200 mm, więc ceny 1000 mm nie da się odczytać – NIEZWERYFIKOWANE.
 
@@ -46,7 +46,7 @@ Różnica „−” = taniej niż obecnie, „+” = drożej (nie opłaca się).
 
 | kategoria | sprawdzone | niejednoznaczne | przeliczenia | szacunki | razem |
 |---|---:|---:|---:|---:|---:|
-| rama | 983,63 | 13,39 | 61,42 | 0,00 | **1 058,44** |
+| rama | 956,28 | 13,39 | 61,42 | 0,00 | **1 031,09** |
 | kotwienie (opcja) | 78,40 | 0,00 | 0,00 | 0,00 | **78,40** |
 | napęd | 1 255,09 | 135,55 | 323,65 | 0,00 | **1 714,29** |
 | wrzeciono | 874,00 | 0,00 | 0,00 | 0,00 | **874,00** |
@@ -57,7 +57,7 @@ Różnica „−” = taniej niż obecnie, „+” = drożej (nie opłaca się).
 | odciąg (wynajem) | 100,00 | 0,00 | 0,00 | 0,00 | **100,00** |
 | bezpieczeństwo | 122,00 | 0,00 | 0,00 | 0,00 | **122,00** |
 | narzędzia | 666,31 | 0,00 | 0,00 | 0,00 | **666,31** |
-| złączne | 0,00 | 0,00 | 142,90 | 0,00 | **142,90** |
+| złączne | 0,00 | 0,00 | 154,07 | 0,00 | **154,07** |
 
 ## Zamiany względem BOM USA, wpływ na model i uwagi
 
@@ -67,13 +67,15 @@ Części inne niż w `bom/bom.csv` (wymiar, napięcie, sposób montażu). Model 
 - **R3** Blacha aluminiowa 6,0×300×300 PA11 (EN AW-5754): 6,0 mm zamiast 6,35 mm i 5754 zamiast 6061-T6: sztywność zginania płyt ×(6,0/6,35)³ = 0,84 (−16 %), granica plastyczności niższa; ugięcie końca frezu NIE przeliczone (calc/weryfikacja.py dla 6,0 mm – NIEZWERYFIKOWANE); śruby przez płyty o 0,35 mm za długie – bez zmian. Bez straty sztywności: PA6 8×300×300 (173,24 zł/szt.) – grubość 8 mm wymaga zmiany modelu
 - **R4** Kątownik aluminiowy 40×40×3 mm, 1 m: 40×40×3 zamiast 38,1×38,1×3,175: ramię dłuższe o 1,9 mm – wsporniki krańcówek i stopek: otwory trasować z części, prześwity w modelu 1:1 NIEZWERYFIKOWANE
 - **R4b** Kątownik aluminiowy 50×50×3 mm, 1 mb: 50×50×3 zamiast 50,8×50,8×3,175 – różnica < 1 mm, bez wpływu na rozstaw M5 bloków Y
+- **R4c** Kątownik aluminiowy 50×50×3 mm, 1 mb – korytko łańcucha X 678 mm: 50×50×3 zamiast 50,8×50,8×3,175: otwory korytka trasować z części, prześwit do łańcucha w modelu 1:1 NIEZWERYFIKOWANE; liczone jako osobny odcinek – przy zakupie razem z R4b wystarczy jeden 1 mb (2 × 38 + 678 = 754 mm), −32,88 zł
+- **R14** Płaskownik aluminiowy 40×3 mm, 2000 mm (MIK S.C.): 40×3 zamiast 38,1×3,175 (1,5"×1/8"): wsporniki łańcucha Y szersze o 1,9 mm i cieńsze o 0,175 mm – prześwity i sztywność w modelu 1:1 NIEZWERYFIKOWANE; potrzeba 180 + 213 mm z naddatkiem na gięcie (docs/08), reszta zapas; cena bez kodu Promo10 (34,29 zł)
 - **R5** Stopka regulacyjna 35 mm, śruba M10×38, guma: tarcie gumy o beton (μ) inne niż w ofercie USA – test T-B1 bez zmian, wynik NIEZWERYFIKOWANE
-- **R6** Nakrętka młoteczkowa T ciężka M5 do V-slot (100 szt.): potrzeba 36 (model 1:1, w tym 8 do stopek kotwiących i 2 do kątownika słupa masztu) + 18 do kątowników R9 (zestaw PL bez nakrętek, 9 × 2) = 54; przyjęto cenę regularną 45,00 zł (promocja 4,50 zł pominięta)
-- **R9** Narożnik / kątownik do V-slot 2020 (10 szt., bez nakrętek T): nakrętki T M5 z R6 (18 szt.); 9. kątownik – słup masztu ↔ poprzeczka
+- **R6** Nakrętka młoteczkowa T ciężka M5 do V-slot (100 szt.): potrzeba 32 (model 1:1, w tym 8 do stopek kotwiących) + 20 do kątowników R9 (zestaw PL bez nakrętek, 10 × 2; 2 kątowniki korytka X mocowane śrubą z nakrętką – ich 4 nakrętki T to zapas) = 52; przyjęto cenę regularną 45,00 zł (promocja 4,50 zł pominięta)
+- **R9** Narożnik / kątownik do V-slot 2020 (10 szt., bez nakrętek T): nakrętki T M5 z R6 (16 szt. do 8 kątowników szyn Y); 2 kątowniki – korytko łańcucha X ↔ płyty wózków Y (śruby M5 z nakrętkami); otwory M5 kątownika 3druk względem modelu – NIEZWERYFIKOWANE
 - **R11** Kątownik stalowy gorącowalcowany 60×60×5 S235, 1 m: wymiar jak w modelu (60×60×5); 4 × 60 mm, reszta ~750 mm; mizopol.pl 28,17 zł – długość w ofercie nieodczytana, NIEZWERYFIKOWANE
 - **R12** Wkręt do betonu Eurotec Rock 7,5×60 łeb sześciokątny z kołnierzem, ocynk: jak w modelu (7,5×60, SW13); 4 + 4 zapasu (nowy otwór, gdy wkręt nie trzyma); otwór Ø6, głęb. ≥ 65 mm
 - **R12b** Wiertło do betonu SDS-plus 5X Bosch 6×110 mm: do wkrętów R12 (Ø6); wymaga młotowiertarki SDS-plus – nie w BOM (pożyczyć/wypożyczyć, cena NIEZWERYFIKOWANE)
-- **M1** Balanser sprężynowy linkowy 0,5–1,5 kg Satra S-SP501 (linka stalowa 1,6 m): linka 1,6 m ≥ wymagany wysuw 350 mm; wymiary korpusu – NIEZWERYFIKOWANE (bryła zastępcza 75 × 50 w modelu). Tańsza alternatywa: Magnum EW-507 69,00 zł (allweld.pl), linka 1,0 m
+- **R13** Prowadnik przewodów 15×30 R38, 1 m, otwierany, z zakończeniami (NSCNC): wg sklepu: wnętrze 15×30, zewn. 19×40, R38, zakończenia z obu stron, typ otwarty (przewody wkłada się bez przewlekania); przyjęto cenę regularną 44,00 zł (promocja −10 % 39,60 zł pominięta); otwory zakończeń i to, czy R38 to promień osi czy wewnętrzny – NIEZWERYFIKOWANE
 - **N1** Rolka Solid V Wheel Kit (10 zestawów): zestaw bez tulejek – osobno N1b i N1c
 - **N1b** Dystans mimośrodowy OpenBuilds 6 mm: liczba z modelu 1:1 (6); v-slot.pl 5,99 zł – niedostępne 2026-12-05
 - **N1c** Dystans aluminiowy 6 mm M5 (Ø10): liczba z modelu 1:1 (6)
@@ -118,24 +120,25 @@ Części inne niż w `bom/bom.csv` (wymiar, napięcie, sposób montażu). Model 
 
 | id | BOM | pozycja | potrzeba | kupić | cena opak. | koszt [zł] | status | sklep | sprawdzono |
 |---|---|---|---:|---:|---:|---:|---|---|---|
-| R1 | R1 | Profil V-slot 2040 srebrny anodowany 1000 mm | 5 | 5× op. 1 | 56,00 zł | 280,00 | sprawdzona | [v-slot.pl](https://www.v-slot.pl/pl/p/Profil-aluminiowy-V-SLOT-2040-Srebrny-Anodowany-100-cm/52) | 2026-12-05 |
+| R1 | R1 | Profil V-slot 2040 srebrny anodowany 1000 mm | 4 | 4× op. 1 | 56,00 zł | 224,00 | sprawdzona | [v-slot.pl](https://www.v-slot.pl/pl/p/Profil-aluminiowy-V-SLOT-2040-Srebrny-Anodowany-100-cm/52) | 2026-12-05 |
 | R1b | R1b | Profil V-slot 2080 srebrny 1000 mm | 1 | 1× op. 1 | 100,00 zł | 100,00 | sprawdzona | [v-slot.pl](https://www.v-slot.pl/Profile-aluminiowe-openbuilds-v-slot-2080) | 2026-12-05 |
 | R2 | R2 | Rura stalowa prostokątna 50×25×2 ocynk (cena za 1 mb, belka 682 mm) | 1 | 1× op. 1 | 13,39 zł | 13,39 | niejednoznaczna | [utmk.pl (hurtownia)](https://utmk.pl/profilnye-otsinkovannye-truby/truba-50kh25kh20-ots) | 2026-12-05 |
 | R3 | R3 | Blacha aluminiowa 6,0×300×300 PA11 (EN AW-5754) | 2 | 2× op. 1 | 130,36 zł | 260,72 | sprawdzona | [hart-metale](https://sklep.hart-metale.pl/produkt/blacha-aluminiowa-60x300x300-mm-pa11) | 2026-12-05 |
 | R4 | R4 | Kątownik aluminiowy 40×40×3 mm, 1 m | 1 | 1× op. 1 | 32,00 zł | 32,00 | sprawdzona | [metal-e.pl](https://metal-e.pl/pl/p/KATOWNIK-ALUMINIOWY-40x40x3-mm/444) | 2026-12-05 |
 | R4b | R4b | Kątownik aluminiowy 50×50×3 mm, 1 mb | 1 | 1× op. 1 | 32,88 zł | 32,88 | sprawdzona | [hart-metale](https://sklep.hart-metale.pl/produkt/katownik-aluminiowy-50x50x3-dlg-1-mb) | 2026-12-05 |
+| R4c | R4c | Kątownik aluminiowy 50×50×3 mm, 1 mb – korytko łańcucha X 678 mm | 1 | 1× op. 1 | 32,88 zł | 32,88 | sprawdzona | [hart-metale](https://sklep.hart-metale.pl/produkt/katownik-aluminiowy-50x50x3-dlg-1-mb) | 2026-12-07 |
+| R14 | R14 | Płaskownik aluminiowy 40×3 mm, 2000 mm (MIK S.C.) | 1 | 1× op. 1 | 38,10 zł | 38,10 | sprawdzona | [mikstal.com](https://www.mikstal.com/Plaskownik-aluminiowy-40x3-200-cm-p5600) | 2026-12-07 |
 | R5 | R5 | Stopka regulacyjna 35 mm, śruba M10×38, guma | 6 | 6× op. 1 | 9,99 zł | 59,94 | sprawdzona | [jsagroup.eu](https://jsagroup.eu/produkt/stopka-regulacyjna-35mm-sruba-m10x38) | 2026-12-05 |
-| R6 | R6 | Nakrętka młoteczkowa T ciężka M5 do V-slot (100 szt.) | 54 | 1× op. 100 | 45,00 zł | 45,00 | sprawdzona | [abc-rc.pl](https://abc-rc.pl/pl/products/100x-nakretka-mloteczkowa-t-ciezka-m5-do-profili-aluminiowych-2020-v-slot-21863.html) | 2026-12-05 |
-| R6b | R6b | Nakrętki T M3 do V-slot 2020 (100 szt.) – oferty PL nie znaleziono | 4 | 1× op. 100 | 4,99 USD | 18,57 | przeliczenie | [Amazon (USA)](https://www.amazon.com/dp/B0B1LTNX7F) | 2026-12-05 |
+| R6 | R6 | Nakrętka młoteczkowa T ciężka M5 do V-slot (100 szt.) | 52 | 1× op. 100 | 45,00 zł | 45,00 | sprawdzona | [abc-rc.pl](https://abc-rc.pl/pl/products/100x-nakretka-mloteczkowa-t-ciezka-m5-do-profili-aluminiowych-2020-v-slot-21863.html) | 2026-12-05 |
+| R6b | R6b | Nakrętki T M3 do V-slot 2020 (100 szt.) – oferty PL nie znaleziono | 10 | 1× op. 100 | 4,99 USD | 18,57 | przeliczenie | [Amazon (USA)](https://www.amazon.com/dp/B0B1LTNX7F) | 2026-12-05 |
 | R7 | R7 | Nitonakrętki M5 walcowe radełkowane stal ocynk (50 szt.) | 6 | 1× op. 50 | 7,90 zł | 7,90 | sprawdzona | [e-technik.pl](https://e-technik.pl/pl/products/nitonakretki-m5-walcowe-radelkowane-stalowe-ocynkowane-50-szt-nity-1244.html) | 2026-12-05 |
-| R9 | R9 | Narożnik / kątownik do V-slot 2020 (10 szt., bez nakrętek T) | 9 | 1× op. 10 | 24,90 zł | 24,90 | sprawdzona | [3druk.store](https://3druk.store/produkt/naroznik-katownik-profili-v-slot-2020-10-sztuk) | 2026-12-05 |
+| R9 | R9 | Narożnik / kątownik do V-slot 2020 (10 szt., bez nakrętek T) | 10 | 1× op. 10 | 24,90 zł | 24,90 | sprawdzona | [3druk.store](https://3druk.store/produkt/naroznik-katownik-profili-v-slot-2020-10-sztuk) | 2026-12-05 |
 | R8 | R8 | Pręt gwintowany M8 × 1000 mm ocynk | 2 | 2× op. 1 | 4,98 zł | 9,96 | sprawdzona | [Castorama](https://www.castorama.pl/pret-gwintowany-azmet-m8-x-1000-mm-ocynkowany/5907628797389_CAPL.prd) | 2026-12-05 |
-| R10 | R10 | Tulejka Al M5 5,2×10×4 mm (20 szt.) – oferty PL 4 mm nie znaleziono | 4 | 1× op. 20 | 11,51 USD | 42,84 | przeliczenie | [Amazon (USA)](https://www.amazon.com/dp/B0BYT2XZBG) | 2026-12-05 |
+| R10 | R10 | Tulejka Al M5 5,2×10×4 mm (20 szt.) – oferty PL 4 mm nie znaleziono | 6 | 1× op. 20 | 11,51 USD | 42,84 | przeliczenie | [Amazon (USA)](https://www.amazon.com/dp/B0BYT2XZBG) | 2026-12-05 |
 | R11 | R11 | Kątownik stalowy gorącowalcowany 60×60×5 S235, 1 m | 1 | 1× op. 1 | 56,40 zł | 56,40 | sprawdzona | [hydrostal-jawor.pl](https://hydrostal-jawor.pl/products/katownik-stalowy-60x60x5-1-metr) | 2026-12-05 |
 | R12 | R12 | Wkręt do betonu Eurotec Rock 7,5×60 łeb sześciokątny z kołnierzem, ocynk | 4 | 8× op. 1 | 1,55 zł | 12,40 | sprawdzona | [sklep.profi-wkrety.eu](https://sklep.profi-wkrety.eu/produkt/eurotec-wkret-do-betonu-szesciokatny-7-5x60-ocynk) | 2026-12-05 |
 | R12b | R12 | Wiertło do betonu SDS-plus 5X Bosch 6×110 mm | 1 | 1× op. 1 | 9,60 zł | 9,60 | sprawdzona | [bimex.pl](https://www.bimex.pl/pl/products/akcesoria-i-osprzet/wiercenie-wkrecanie-i-frezowanie/wiertla/wiertlo-do-betonu-sds-plus-5x-bosch-6x110-mm-49152.html) | 2026-12-05 |
-| M1 | M1 | Balanser sprężynowy linkowy 0,5–1,5 kg Satra S-SP501 (linka stalowa 1,6 m) | 2 | 2× op. 1 | 56,58 zł | 113,16 | sprawdzona | [sklep-pneumatyczny.pl](https://sklep-pneumatyczny.pl/udzwig-0-2kg/102140-balanser-sprezynowy-linkowy-0515-kg-satra-s-sp501.html) | 2026-12-06 |
-| M2 | M2 | Opaski zaciskowe 7,6 × 300 czarne, nylon 66 (100 szt.) | 29 | 1× op. 100 | 17,17 zł | 17,17 | sprawdzona | [homegood.pl](https://homegood.pl/pl/products/ukladanie-kabli/tasmy-izolacyjne-i-opaski-zaciskowe/opaski-zaciskowe/opaski-zaciskowe-7-6x300-czarne-100-szt-624) | 2026-12-06 |
+| R13 | R13 | Prowadnik przewodów 15×30 R38, 1 m, otwierany, z zakończeniami (NSCNC) | 2 | 2× op. 1 | 44,00 zł | 88,00 | sprawdzona | [nscnc.pl](https://nscnc.pl/370-prowadnik-15x30-r38.html) | 2026-12-07 |
 | N1 | N1 | Rolka Solid V Wheel Kit (10 zestawów) | 12 | 2× op. 10 | 100,00 zł | 200,00 | sprawdzona | [v-slot.pl](https://www.v-slot.pl/pl/c/Rolki-do-systemu-V-Slot-V-Wheels/607) | 2026-12-05 |
 | N1b | N1 | Dystans mimośrodowy OpenBuilds 6 mm | 6 | 6× op. 1 | 8,00 zł | 48,00 | sprawdzona | [blackfrog.pl](https://blackfrog.pl/dystans-mimosrodowy-ob-6-mm-p-1154.html) | 2026-12-05 |
 | N1c | N1 | Dystans aluminiowy 6 mm M5 (Ø10) | 6 | 6× op. 1 | 1,20 zł | 7,20 | sprawdzona | [aluveno.com](https://aluveno.com/products/dystans-aluminiowy-6-mm-m5) | 2026-12-05 |
@@ -195,35 +198,37 @@ Części inne niż w `bom/bom.csv` (wymiar, napięcie, sposób montażu). Model 
 | T3 | T3 | Klucze imbusowe z kulką 1,5–10 mm Bondhus BO10999 | 1 | 1× op. 1 | 100,00 zł | 100,00 | sprawdzona | [profesjonalneserwisy.pl](https://sklep.profesjonalneserwisy.pl/bondhus-zestaw-imbusow-15-10-dlugie-z-kulka-9-szt-bo10999-p-6265.html) | 2026-12-05 |
 | T4 | T4 | Waga wisząca / dynamometr Kern HCB 50K100 (Peak-Hold, odczyt w N) | 1 | 1× op. 1 | 456,33 zł | 456,33 | sprawdzona | [kern-waga.pl](https://www.kern-waga.pl/tanie-zakupy/waga-wiszaca-kern-hcb-50k100-67458/) | 2026-12-05 |
 | Z01 | Z01 | nakrętka M3 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M3-0.5 | 2 | 4× op. 1 | 0,07 USD | 1,04 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4792) | 2026-12-05 |
-| Z02 | Z02 | nakrętka M4 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M4-0.7 | 8 | 10× op. 1 | 0,08 USD | 2,98 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4793) | 2026-12-05 |
-| Z03 | Z03 | nakrętka M5 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M5-0.8 | 41 | 46× op. 1 | 0,09 USD | 15,41 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4794) | 2026-12-05 |
+| Z02 | Z02 | nakrętka M4 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M4-0.7 | 16 | 18× op. 1 | 0,08 USD | 5,36 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4793) | 2026-12-05 |
+| Z03 | Z03 | nakrętka M5 samokontrująca ISO 7040 – Metric hex nylon insert lock nut, Stainless 18-8 (A-2), M5-0.8 | 47 | 52× op. 1 | 0,09 USD | 17,42 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4794) | 2026-12-05 |
 | Z04 | Z04 | nakrętka M8 ISO 4032 – Metric hex nut, Stainless 18-8 (A-2), M8-1.25 | 4 | 6× op. 1 | 0,17 USD | 3,80 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4778) | 2026-12-05 |
 | Z05 | Z05 | nakrętka M10 ISO 4032 – Metric hex nut, Stainless 18-8 (A-2), M10-1.5 | 10 | 12× op. 1 | 0,32 USD | 14,29 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4779) | 2026-12-05 |
 | Z06 | Z06 | podkładka M3 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 3 mm | 2 | 4× op. 1 | 0,05 USD | 0,74 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4513) | 2026-12-05 |
-| Z07 | Z07 | podkładka M4 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 4 mm | 8 | 10× op. 1 | 0,05 USD | 1,86 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4514) | 2026-12-05 |
-| Z08 | Z08 | podkładka M5 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 5 mm | 72 | 1× op. 100 | 2,34 USD | 8,71 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4515) | 2026-12-05 |
+| Z07 | Z07 | podkładka M4 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 4 mm | 16 | 18× op. 1 | 0,05 USD | 3,35 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4514) | 2026-12-05 |
+| Z08 | Z08 | podkładka M5 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 5 mm | 76 | 1× op. 100 | 2,34 USD | 8,71 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4515) | 2026-12-05 |
 | Z09 | Z09 | podkładka M8 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 8 mm | 4 | 6× op. 1 | 0,08 USD | 1,79 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4518) | 2026-12-05 |
 | Z10 | Z10 | podkładka M10 ISO 7089 – Metric flat washer, Stainless 18-8 (A-2), 10 mm | 4 | 6× op. 1 | 0,14 USD | 3,13 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=4519) | 2026-12-05 |
 | Z11 | Z11 | śruba M3×6 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 6 mm (DIN 912 / ISO 4762) | 8 | 10× op. 1 | 0,05 USD | 1,86 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6378) | 2026-12-05 |
 | Z12 | Z12 | śruba M3×8 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 8 mm | 2 | 4× op. 1 | 0,06 USD | 0,89 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6379) | 2026-12-05 |
 | Z13 | Z13 | śruba M3×10 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M3-0.5 × 10 mm | 4 | 6× op. 1 | 0,07 USD | 1,56 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=7214) | 2026-12-05 |
 | Z14 | Z14 | śruba M3×12 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 2 | 4× op. 1 | 0,06 USD | 0,89 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6381) | 2026-12-05 |
-| Z15 | Z15 | śruba M3×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 8 | 10× op. 1 | 0,07 USD | 2,61 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=7221) | 2026-12-05 |
+| Z15 | Z15 | śruba M3×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M3-0.5 × 12 mm | 10 | 12× op. 1 | 0,07 USD | 3,13 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=7221) | 2026-12-05 |
 | Z16 | Z16 | śruba M3×16 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M3-0.5 × 16 mm | 6 | 8× op. 1 | 0,06 USD | 1,79 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6382) | 2026-12-05 |
-| Z17 | Z17 | śruba M4×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 6 | 8× op. 1 | 0,11 USD | 3,28 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6625) | 2026-12-05 |
-| Z18 | Z18 | śruba M4×16 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 2 | 4× op. 1 | 0,15 USD | 2,23 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6666) | 2026-12-05 |
-| Z19 | Z19 | śruba M5×8 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 8 mm (ISO 7380) | 18 | 20× op. 1 | 0,12 USD | 8,93 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6631) | 2026-12-05 |
-| Z20 | Z20 | śruba M5×10 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 10 mm | 12 | 14× op. 1 | 0,12 USD | 6,25 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6632) | 2026-12-05 |
-| Z21 | Z21 | śruba M5×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 12 mm | 8 | 10× op. 1 | 0,13 USD | 4,84 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6633) | 2026-12-05 |
-| Z22 | Z22 | śruba M5×12 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M5-0.8 × 12 mm | 4 | 6× op. 1 | 0,20 USD | 4,47 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6674) | 2026-12-05 |
-| Z23 | Z23 | śruba M5×16 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 16 mm | 2 | 4× op. 1 | 0,15 USD | 2,23 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6409) | 2026-12-05 |
-| Z24 | Z24 | śruba M5×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 16 mm | 4 | 6× op. 1 | 0,14 USD | 3,13 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6634) | 2026-12-05 |
-| Z25 | Z25 | śruba M5×20 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 12 | 14× op. 1 | 0,17 USD | 8,86 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6410) | 2026-12-05 |
-| Z26 | Z26 | śruba M5×20 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 2 | 4× op. 1 | 0,18 USD | 2,68 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6635) | 2026-12-05 |
-| Z27 | Z27 | śruba M5×20 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 8 | 10× op. 1 | 0,24 USD | 8,93 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6676) | 2026-12-05 |
-| Z28 | Z28 | śruba M5×25 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 25 mm | 2 | 4× op. 1 | 0,18 USD | 2,68 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6411) | 2026-12-05 |
-| Z29 | Z29 | śruba M5×30 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 30 mm | 12 | 14× op. 1 | 0,23 USD | 11,99 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6412) | 2026-12-05 |
-| Z30 | Z30 | śruba M5×30 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 30 mm | 4 | 6× op. 1 | 0,26 USD | 5,81 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6637) | 2026-12-05 |
-| Z31 | Z31 | śruba M5×35 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 35 mm | 1 | 3× op. 1 | 0,29 USD | 3,24 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6413) | 2026-12-05 |
+| Z17 | Z17 | śruba M4×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 12 mm | 6 | 8× op. 1 | 0,09 USD | 2,68 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6624) | 2026-12-05 |
+| Z18 | Z18 | śruba M4×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 6 | 8× op. 1 | 0,11 USD | 3,28 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6625) | 2026-12-05 |
+| Z19 | Z19 | śruba M4×16 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M4-0.7 × 16 mm | 2 | 4× op. 1 | 0,15 USD | 2,23 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6666) | 2026-12-05 |
+| Z20 | Z20 | śruba M4×25 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M4-0.7 × 25 mm | 2 | 4× op. 1 | 0,15 USD | 2,23 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6627) | 2026-12-07 |
+| Z21 | Z21 | śruba M5×8 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 8 mm (ISO 7380) | 16 | 18× op. 1 | 0,12 USD | 8,04 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6631) | 2026-12-05 |
+| Z22 | Z22 | śruba M5×10 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 10 mm | 8 | 10× op. 1 | 0,12 USD | 4,47 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6632) | 2026-12-05 |
+| Z23 | Z23 | śruba M5×12 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 12 mm | 8 | 10× op. 1 | 0,13 USD | 4,84 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6633) | 2026-12-05 |
+| Z24 | Z24 | śruba M5×12 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M5-0.8 × 12 mm | 4 | 6× op. 1 | 0,20 USD | 4,47 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6674) | 2026-12-05 |
+| Z25 | Z25 | śruba M5×14 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 14 mm | 2 | 4× op. 1 | 0,14 USD | 2,08 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=18826) | 2026-12-05 |
+| Z26 | Z26 | śruba M5×16 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 16 mm | 4 | 6× op. 1 | 0,14 USD | 3,13 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6634) | 2026-12-05 |
+| Z27 | Z27 | śruba M5×20 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 12 | 14× op. 1 | 0,17 USD | 8,86 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6410) | 2026-12-05 |
+| Z28 | Z28 | śruba M5×20 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 6 | 8× op. 1 | 0,18 USD | 5,36 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6635) | 2026-12-05 |
+| Z29 | Z29 | śruba M5×20 ISO 10642 – Metric socket flat head, Stainless 18-8 (A-2), M5-0.8 × 20 mm | 8 | 10× op. 1 | 0,24 USD | 8,93 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6676) | 2026-12-05 |
+| Z30 | Z30 | śruba M5×25 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 25 mm | 2 | 4× op. 1 | 0,18 USD | 2,68 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6411) | 2026-12-05 |
+| Z31 | Z31 | śruba M5×30 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 30 mm | 12 | 14× op. 1 | 0,23 USD | 11,99 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6412) | 2026-12-05 |
+| Z32 | Z32 | śruba M5×30 ISO 7380 – Metric socket button head, Stainless 18-8 (A-2), M5-0.8 × 30 mm | 4 | 6× op. 1 | 0,26 USD | 5,81 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6637) | 2026-12-05 |
+| Z33 | Z33 | śruba M5×35 ISO 4762 – Metric socket cap, Stainless 18-8 (A-2), M5-0.8 × 35 mm | 1 | 3× op. 1 | 0,29 USD | 3,24 | przeliczenie | [Bolt Depot (USA)](https://boltdepot.com/Product-Details?product=6413) | 2026-12-05 |
 
 Złączne Z01… – liczby z modelu 1:1 (+10 %, min. +2 szt.), ceny Bolt Depot × kurs: **górna granica**. Próbki PL dla A2 DIN 912 są niższe (Bejmet M5×12 0,09 zł/szt., https://bejmet-nierdzewne.pl/pl/c/M5/302; wagnertrade M5×12 10,13 zł/100), ale pełnego koszyka PL dla 29 normalii nie sprawdzono.

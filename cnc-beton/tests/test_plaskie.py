@@ -38,7 +38,7 @@ def PL():
 @pytest.fixture(scope="module")
 def dxfy(PL, tmp_path_factory):
     d = tmp_path_factory.mktemp("dxf")
-    return {c.nazwa: (c, ezdxf.readfile(PL.dxf_ciecie(c, d / f"{c.nazwa}.dxf").filename)) for c in PL.CZESCI}
+    return {c.nazwa: (c, ezdxf.readfile(PL.dxf_ciecie(c, d / f"{c.nazwa}.dxf").filename)) for c in PL.CZESCI_BETON}
 
 
 def test_dxf_mm_i_tylko_warstwy_ciecia(dxfy):
@@ -79,7 +79,7 @@ def test_dxf_otwory_wewnatrz_obrysu(dxfy):
 
 def test_dxf_powtarzalny(PL, tmp_path):
     """Stałe metadane (bez daty i losowych uchwytów) – ten sam DXF przy każdym uruchomieniu."""
-    c = PL.CZESCI[0]
+    c = PL.CZESCI_BETON[0]
     a = PL.dxf_ciecie(c, tmp_path / "a.dxf")
     b = PL.dxf_ciecie(c, tmp_path / "b.dxf")
     assert (tmp_path / "a.dxf").read_bytes() == (tmp_path / "b.dxf").read_bytes()
@@ -87,7 +87,7 @@ def test_dxf_powtarzalny(PL, tmp_path):
 
 
 def test_dfm_mostki(PL):
-    for c in PL.CZESCI:
+    for c in PL.CZESCI_BETON:
         assert PL.sprawdz(c) == [], c.nazwa
 
 
@@ -99,7 +99,7 @@ def test_dfm_wykrywa_za_maly_mostek(PL):
 
 def test_szablon_pdf_skala_100mm(PL):
     import matplotlib.pyplot as plt
-    fig, ax = PL.strona_szablonu(PL.CZESCI[0])
+    fig, ax = PL.strona_szablonu(PL.CZESCI_BETON[0])
     linia = next(ln for ln in ax.lines if ln.get_gid() == "skala_100mm")
     (x0, y0), (x1, y1) = ax.transData.transform(list(zip(*linia.get_data())))
     dl_mm = math.hypot(x1 - x0, y1 - y0) / fig.dpi * 25.4
@@ -109,7 +109,7 @@ def test_szablon_pdf_skala_100mm(PL):
 
 def test_szablon_pdf_rozmiar_strony(PL, tmp_path):
     p = tmp_path / "s.pdf"
-    PL.szablony_pdf(PL.CZESCI[:2], p)
+    PL.szablony_pdf(PL.CZESCI_BETON[:2], p)
     boxy = re.findall(rb"/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]", p.read_bytes())
     assert len(boxy) == 2
     for w, h in boxy:
