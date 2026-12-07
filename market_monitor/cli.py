@@ -309,7 +309,7 @@ def cmd_plan(conn, args):
     plans = []
     for symbol in args.symbols:
         plan, _fx = make_plan(conn, symbol, args.or_minutes, args.risk, ignore_earnings=args.bez_wynikow,
-                              cfg=_cfg(args))
+                              cfg=_cfg(args, conn))
         plans.append(plan)
     for plan in sorted(plans, key=lambda item: (item.ok, item.strength), reverse=True):
         flag = "✅" if plan.ok else "❌"
@@ -356,8 +356,12 @@ def insert_order(
     return cur.lastrowid
 
 
-def _cfg(args):
-    name = getattr(args, "wariant", None) or ACTIVE_VARIANT
+def active_orb_variant(conn) -> str:
+    return db.get_setting(conn, "orb_variant", ACTIVE_VARIANT)
+
+
+def _cfg(args, conn=None):
+    name = getattr(args, "wariant", None) or (active_orb_variant(conn) if conn is not None else ACTIVE_VARIANT)
     if name == "brak":
         return None
     return filters.variant(name)
@@ -389,9 +393,14 @@ def cmd_place(conn, args):
         allowed.append(symbol)
     if not allowed:
         return
-    cfg = _cfg(args)
+    cfg = _cfg(args, conn)
     if cfg is not None:
         print(f"Wariant sygnału: {cfg.name} (ORB {cfg.or_minutes} min).")
+    if args.risk == RISK_PLN:
+        mult = float(db.get_setting(conn, "orb_risk_mult", "1.0"))
+        if mult != 1.0:
+            args.risk = RISK_PLN * mult
+            print(f"Ryzyko na transakcję: {args.risk:.0f} zł (mnożnik {mult:.2f} z uczenia na wynikach do przodu).")
     plans = [
         make_plan(conn, symbol, args.or_minutes, args.risk, ignore_earnings=args.bez_wynikow, cfg=cfg)
         for symbol in allowed
@@ -675,31 +684,51 @@ def _session_days(frames: dict) -> list:
     return sorted(d for d in days if d.weekday() < 5)
 
 
-def cmd_compare(conn, args):
-    """Porównanie wariantów filtrów: wybór na pierwszej połowie dni, sprawdzian na drugiej."""
+def compare_variants(conn, symbols, days, risk, bez_wynikow):
+    """Warianty filtrów ORB na próbie (pierwsza połowa sesji) i sprawdzianie (druga). None, gdy za mało sesji."""
     from .filters import VARIANTS
     from .stats import series_stats
 
+    frames, index_frames, earned = _load_backtest_inputs(conn, symbols, days, bez_wynikow)
+    sessions = _session_days(frames)
+    if len(sessions) < 10:
+        return None
+    mid = sessions[len(sessions) // 2 - 1]
+    fx = data.fx_series(days + 5)
+
+    def run(cfg, start_day, end_day):
+        res = run_backtest(symbols, frames, index_frames, fx_by_day=fx, earnings=earned,
+                           risk_pln=risk, capital_pln=db.START_CAPITAL,
+                           ignore_earnings=bez_wynikow, config=cfg,
+                           start_day=start_day, end_day=end_day)
+        return res.trades
+
+    rows = []
+    for cfg in VARIANTS:
+        ins_tr = run(cfg, None, mid)
+        oos_tr = run(cfg, mid + timedelta(days=1), None)
+        rows.append({
+            "cfg": cfg,
+            "ins": series_stats(ins_tr, db.START_CAPITAL), "ins_tr": ins_tr,
+            "oos": series_stats(oos_tr, db.START_CAPITAL), "oos_tr": oos_tr,
+            "all": series_stats(ins_tr + oos_tr, db.START_CAPITAL),
+        })
+    return {"sessions": sessions, "mid": mid, "rows": rows}
+
+
+def cmd_compare(conn, args):
+    """Porównanie wariantów filtrów: wybór na pierwszej połowie dni, sprawdzian na drugiej."""
     days, note = clamp_intraday_days(args.days)
     if note:
         print(note)
     symbols = list(dict.fromkeys(args.symbols))
-    frames, index_frames, earned = _load_backtest_inputs(conn, symbols, days, args.bez_wynikow)
-    sessions = _session_days(frames)
-    if len(sessions) < 10:
+    out = compare_variants(conn, symbols, days, args.risk, args.bez_wynikow)
+    if out is None:
         print("Za mało sesji do podziału na próbę i sprawdzian.")
         return
-    mid = sessions[len(sessions) // 2 - 1]
-    fx = data.fx_series(days + 5)
+    sessions, mid = out["sessions"], out["mid"]
     print(f"Spółek: {len(symbols)}. Sesji: {len(sessions)}. "
           f"Próba (wybór): {sessions[0]} – {mid}. Sprawdzian: po {mid} – {sessions[-1]}.")
-
-    def run(cfg, start_day, end_day):
-        res = run_backtest(symbols, frames, index_frames, fx_by_day=fx, earnings=earned,
-                           risk_pln=args.risk, capital_pln=db.START_CAPITAL,
-                           ignore_earnings=args.bez_wynikow, config=cfg,
-                           start_day=start_day, end_day=end_day)
-        return series_stats(res.trades, db.START_CAPITAL), res.trades
 
     def cell(st, trades):
         if st.n == 0:
@@ -710,22 +739,17 @@ def cmd_compare(conn, args):
 
     header = " n  traf.   EV/R    PF    wynik zł"
     print(f"{'wariant':32s} | PRÓBA {header} | SPRAWDZIAN {header}")
-    rows = []
-    for cfg in VARIANTS:
-        ins, ins_tr = run(cfg, None, mid)
-        oos, oos_tr = run(cfg, mid + timedelta(days=1), None)
-        rows.append((cfg, ins, oos))
-        print(f"{cfg.name:32s} | {cell(ins, ins_tr)} | {cell(oos, oos_tr)}")
-    eligible = [r for r in rows if r[1].n >= 8 and r[1].expectancy_r is not None]
+    for r in out["rows"]:
+        print(f"{r['cfg'].name:32s} | {cell(r['ins'], r['ins_tr'])} | {cell(r['oos'], r['oos_tr'])}")
+    eligible = [r for r in out["rows"] if r["ins"].n >= 8 and r["ins"].expectancy_r is not None]
     if eligible:
-        best = max(eligible, key=lambda r: r[1].expectancy_r)
-        cfg, ins, oos = best
-        print(f"\nNajlepszy na próbie (min. 8 transakcji): {cfg.name}. "
+        best = max(eligible, key=lambda r: r["ins"].expectancy_r)
+        ins, oos = best["ins"], best["oos"]
+        print(f"\nNajlepszy na próbie (min. 8 transakcji): {best['cfg'].name}. "
               f"Próba EV {ins.expectancy_r:+.2f}R, sprawdzian EV "
               f"{'—' if oos.expectancy_r is None else f'{oos.expectancy_r:+.2f}R'} ({oos.n} transakcji).")
         if oos.n < 15:
             print("Uwaga: sprawdzian ma mniej niż 15 transakcji — wynik ma dużą niepewność.")
-
 
 def cmd_swing_backtest(conn, args):
     """Strategia swing na świecach dziennych: lata historii, próba do daty podziału, sprawdzian po niej."""
@@ -825,6 +849,114 @@ def cmd_swing_backtest(conn, args):
         }
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
         print(f"Zapisano {out}")
+
+
+def _swing_symbols():
+    from .scanner import DEFAULT_WATCHLIST
+
+    return [s for m in ("GPW", "US") for s in DEFAULT_WATCHLIST[m]]
+
+
+def cmd_swing_run(conn, args):
+    """Papierowy handel swing: przetwarza zakończone sesje i zapisuje zlecenia na następne otwarcie."""
+    from . import swing_live
+
+    mult = float(db.get_setting(conn, "swing_risk_mult", "1.0"))
+    rep = swing_live.run(conn, args.symbols or _swing_symbols(), risk_mult=mult)
+    print(f"Swing (papierowo, osobna pula 10 000 zł). Wariant: {rep.variant}. Mnożnik ryzyka: {rep.risk_mult:.2f}.")
+    if rep.halted:
+        print(swing_live.kill_state(conn).message)
+    print(f"Przetworzone sesje: {', '.join(rep.processed_days) or 'brak nowych zakończonych sesji'}.")
+    for e in rep.events:
+        print(" • " + e)
+    print(f"Kapitał {rep.equity:,.2f} zł (gotówka {rep.cash:,.2f} zł). Zamknięte w tym przebiegu: {rep.new_trades}.")
+    for sym, p in rep.positions.items():
+        flag = " — sprzedaż na następnym otwarciu" if p["exit_next_open"] else ""
+        print(f"  {sym}: {p['qty']} szt. od {p['entry_date']} po {p['entry']:.2f}, ostatnio {p['last']}, "
+              f"stop {p['stop']:.2f}{flag}")
+    if rep.pending:
+        print("Zlecenia kupna na następnym otwarciu: " + ", ".join(
+            f"{p['symbol']} (sygnał {p['signal_date']})" for p in rep.pending))
+
+
+def cmd_swing_status(conn, args):
+    from . import swing_live
+    from .stats import Trade, series_stats
+
+    st = swing_live.status(conn)
+    print(f"Swing: kapitał {st['equity']:,.2f} zł (stan na {st['equity_day'] or '—'}), "
+          f"gotówka {st['cash']:,.2f} zł, wariant {st['variant']}, mnożnik ryzyka {st['risk_mult']:.2f}.")
+    print(st["kill"].message)
+    for sym, p in st["positions"].items():
+        t = p["trade"]
+        print(f"  {sym}: {t['qty']} szt. od {t['entry_date']} po {t['entry']:.2f}, stop {p['stop']:.2f}")
+    if st["pending"]:
+        print("Czeka na otwarcie: " + ", ".join(p["symbol"] for p in st["pending"]))
+    if st["trades"]:
+        s = series_stats([Trade(pnl_pln=t["pnl_pln"], r_multiple=t["r_multiple"]) for t in st["trades"]], 10_000.0)
+        print(f"Zamknięte: {s.n}, trafność {s.win_rate * 100:.0f}%, EV "
+              f"{'—' if s.expectancy_r is None else f'{s.expectancy_r:+.2f} R'}, "
+              f"wynik {sum(t['pnl_pln'] for t in st['trades']):+.2f} zł.")
+
+
+def cmd_learn(conn, args):
+    """Cotygodniowe uczenie: wybór wariantów (walk-forward z progiem zmiany) i ryzyko z wyników do przodu."""
+    from . import learn, swing, swing_live
+
+    now = now_utc()
+    learn.ensure_schema(conn)
+
+    # 1) ryzyko z wyników do przodu
+    for strategy, key, rs in (
+        ("orb", learn.ORB_RISK_KEY, learn.orb_forward_r(conn)),
+        ("swing", learn.SWING_RISK_KEY, [t["r_multiple"] for t in swing_live.closed_trades(conn)]),
+    ):
+        dec = learn.risk_multiplier(rs)
+        old = f"{float(db.get_setting(conn, key, "1.0")):.2f}"
+        db.set_setting(conn, key, f"{dec.mult:.2f}")
+        learn.log(conn, now, strategy, "risk", old, f"{dec.mult:.2f}", dec.reason,
+                  {"n": dec.n, "window_ev_r": dec.window_ev_r})
+        print(f"[{strategy}] ryzyko: mnożnik {dec.mult:.2f} — {dec.reason}")
+
+    # 2) swing: wybór wariantu na ostatnich latach (dane skorygowane, jak w backteście)
+    if learn.due(conn, "swing", now, args.force):
+        syms = _swing_symbols()
+        daily = swing.load_daily(syms + ["PLN=X"], refresh=True)
+        fx = daily.pop("PLN=X")["close"] if "PLN=X" in daily else None
+        end = (now - timedelta(days=1)).date()
+        scores = learn.score_swing_variants(daily, fx, end)
+        current = db.get_setting(conn, swing_live.VARIANT_KEY, swing_live.DEFAULT_VARIANT)
+        new, reason = learn.pick_swing(scores, current)
+        db.set_setting(conn, swing_live.VARIANT_KEY, new)
+        learn.log(conn, now, "swing", "variant", current, new, reason, {"scores": [vars(x) for x in scores]})
+        for x in scores:
+            print(f"[swing] {x.name:26s} CAGR {x.cagr_pct if x.cagr_pct is not None else float('nan'):+6.1f}%  "
+                  f"obsunięcie {x.max_dd_pct:5.1f}%  CAGR/obs. {x.mar:5.2f}  n {x.trades}")
+        print(f"[swing] wariant: {new} — {reason}")
+    else:
+        print("[swing] wybór wariantu: ostatni był niedawno (raz na tydzień).")
+
+    # 3) ORB: wybór wariantu na ostatnich ~59 dniach świec 5-minutowych
+    if args.bez_orb:
+        return
+    if learn.due(conn, "orb", now, args.force):
+        days, _ = clamp_intraday_days(59)
+        symbols = args.symbols or [r["symbol"] for r in conn.execute("SELECT symbol FROM watchlist")][:40]
+        out = compare_variants(conn, symbols, days, RISK_PLN, True)
+        if out is None:
+            print("[orb] za mało sesji — bez zmian.")
+            return
+        scores = [learn.OrbScore(r["cfg"].name, r["all"].n, r["all"].expectancy_r) for r in out["rows"]]
+        current = active_orb_variant(conn)
+        new, reason = learn.pick_orb(scores, current)
+        db.set_setting(conn, learn.ORB_VARIANT_KEY, new)
+        learn.log(conn, now, "orb", "variant", current, new, reason, {"scores": [vars(x) for x in scores]})
+        for x in scores:
+            ev = "—" if x.expectancy_r is None else f"{x.expectancy_r:+.2f} R"
+            print(f"[orb] {x.name:32s} n {x.n:3d}  EV {ev}")
+        print(f"[orb] wariant: {new} — {reason}")
+    else:
+        print("[orb] wybór wariantu: ostatni był niedawno (raz na tydzień).")
 
 
 def cmd_panel(conn, args):
@@ -932,6 +1064,13 @@ def main(argv=None):
     parser.add_argument("--wariant", help="nazwa wariantu albo „wszystkie” (domyślnie)")
     parser.add_argument("--refresh", action="store_true", help="pobierz świeże dane zamiast pamięci podręcznej")
     parser.add_argument("--zapisz", help="plik JSON z wynikami (np. paper-trading/swing-backtest.json)")
+    parser = sub.add_parser("swing-run", help="papierowy handel swing: rozliczenie sesji i nowe zlecenia")
+    parser.add_argument("symbols", nargs="*")
+    sub.add_parser("swing-status", help="stan papierowego portfela swing")
+    parser = sub.add_parser("learn", help="uczenie: wybór wariantów i ryzyko z wyników do przodu")
+    parser.add_argument("symbols", nargs="*", help="spółki do wyboru wariantu ORB (domyślnie lista obserwowanych)")
+    parser.add_argument("--force", action="store_true", help="wybór wariantów mimo tygodniowego odstępu")
+    parser.add_argument("--bez-orb", action="store_true", help="pomiń wybór wariantu ORB (pobiera świece 5m)")
     parser = sub.add_parser("panel", help="panel HTML: konto papierowe i backtest swing")
     parser.add_argument("--output", default="paper-trading/panel.html")
     parser.add_argument("--swing", default="paper-trading/swing-backtest.json")
@@ -961,6 +1100,9 @@ def main(argv=None):
         "resume": cmd_resume,
         "swing-backtest": cmd_swing_backtest,
         "panel": cmd_panel,
+        "swing-run": cmd_swing_run,
+        "swing-status": cmd_swing_status,
+        "learn": cmd_learn,
         "weekly": cmd_weekly,
         "ingest-json": cmd_ingest,
     }[args.cmd](conn, args)

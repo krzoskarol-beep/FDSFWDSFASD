@@ -35,7 +35,7 @@ padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:no
 </style></head>
 <body><div class="viz-root"><div class="wrap">
 <h1>Panel papierowego tradingu</h1>
-<div class="muted">Stan na 2026-12-07 18:04 UTC. Papierowy trening, bez prawdziwych zleceń. To nie jest porada inwestycyjna.</div>
+<div class="muted">Stan na 2026-12-07 18:15 UTC. Papierowy trening, bez prawdziwych zleceń. To nie jest porada inwestycyjna.</div>
 <div class="tiles">
 <div class="tile"><div class="k">Saldo konta</div><div class="v">9,893.54 zł</div>
 <div class="s">-106.46 zł od startu (10 000 zł)</div></div>
@@ -47,9 +47,29 @@ padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:no
 <div class="tile"><div class="k">Aktywny wariant dzienny</div><div class="v" style="font-size:17px">ORB30 rynek+siła</div>
 <div class="s">gra jednodniowa na wybicie z otwarcia</div></div>
 </div>
-<h2>Konto papierowe: ostatnie zlecenia</h2>
+<h2>Konto gry jednodniowej: ostatnie zlecenia</h2>
 <div class="scroll"><table><tr><th>zlecenie</th><th>decyzja (UTC)</th><th>akcje</th><th>status</th><th>wynik</th><th>wariant</th></tr>
 <tr><td>#2 S</td><td>2026-12-07 14:47</td><td>39</td><td>cancelled</td><td class=''>+0.00 zł</td><td>—</td></tr><tr><td>#1 DOCU</td><td>2026-12-07 14:47</td><td>12</td><td>closed</td><td class='bad'>-106.46 zł</td><td>—</td></tr></table></div>
+<h2>Portfel swing (papierowo, od 7.12.2026)</h2>
+
+<div class="tiles">
+<div class="tile"><div class="k">Kapitał swing (osobna pula)</div><div class="v">10,000.00 zł</div>
+<div class="s">+0.00 zł od startu, stan na 2026-12-07</div></div>
+<div class="tile"><div class="k">Wariant i ryzyko</div><div class="v" style="font-size:17px">trend+wybicie20</div>
+<div class="s">mnożnik ryzyka 1.00 (1% kapitału × mnożnik)</div></div>
+<div class="tile"><div class="k">Wyłącznik swing</div>
+<div class="v"><span class="badge ok">✓ aktywny handel</span></div>
+<div class="s">obsunięcie 0.0% (limit 15%), straty z rzędu 0</div></div>
+<div class="tile"><div class="k">Kupno na następnym otwarciu</div><div class="v" style="font-size:17px">LPP.WA, CDR.WA, ALE.WA, OPL.WA, PCO.WA, ACP.WA</div>
+<div class="s">decyzja zapisana przed otwarciem sesji</div></div>
+</div>
+<div class="scroll"><table><tr><th>pozycja</th><th>od</th><th>akcje</th><th>wejście</th><th>stop</th><th>plan</th></tr><tr><td colspan='6' class='muted'>Brak otwartych pozycji.</td></tr></table></div>
+<div class="scroll"><table><tr><th>zamknięta</th><th>okres</th><th>powód</th><th>wynik</th><th>R</th></tr><tr><td colspan='5' class='muted'>Jeszcze żadna pozycja swing się nie zamknęła.</td></tr></table></div>
+<h2>Dziennik uczenia się</h2>
+<p class="muted">System sam zmienia tylko dwie rzeczy: wariant z ustalonej listy (raz w tygodniu, z progiem zmiany)
+i wielkość ryzyka (z wyników do przodu). Reguł stopów i limitów strat nie zmienia.</p>
+<div class="scroll"><table><tr><th>kiedy (UTC)</th><th>strategia</th><th>co</th><th>zmiana</th><th>uzasadnienie</th></tr><tr><td>2026-12-07 18:13</td><td>orb</td><td>variant</td><td>ORB30 rynek+siła → ORB30 rynek+siła</td><td style='white-space:normal;text-align:left'>obecny wariant nadal najlepszy (EV +0.02 R).</td></tr><tr><td>2026-12-07 18:13</td><td>swing</td><td>variant</td><td>trend+wybicie20 → trend+wybicie20</td><td style='white-space:normal;text-align:left'>trend+wybicie55 lepszy (2.04 wobec 2.01), ale poniżej progu 1.15× — bez zmian</td></tr><tr><td>2026-12-07 18:13</td><td>swing</td><td>risk</td><td>1.00 → 1.00</td><td style='white-space:normal;text-align:left'>0 transakcji do przodu — za mało na wnioski (min. 10), pełne ryzyko</td></tr><tr><td>2026-12-07 18:13</td><td>orb</td><td>risk</td><td>1.00 → 1.00</td><td style='white-space:normal;text-align:left'>1 transakcji do przodu — za mało na wnioski (min. 10), pełne ryzyko</td></tr></table></div>
+
 <h2>Backtest strategii swing (świece dzienne)</h2>
 
 <p class="muted">62 spółek z GPW i USA, 2016-01-04 – 2026-12-07.

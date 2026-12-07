@@ -104,6 +104,51 @@ def _account(conn) -> dict:
             "wins": sum(1 for r in closed if r["pnl"] > 0)}
 
 
+def _swing_book(conn) -> str:
+    from . import learn, swing_live
+
+    st = swing_live.status(conn)
+    ks = st["kill"]
+    pos_rows = "".join(
+        f"<tr><td>{_e(sym)}</td><td>{_e(p['trade']['entry_date'])}</td><td>{p['trade']['qty']}</td>"
+        f"<td>{p['trade']['entry']:.2f}</td><td>{p['stop']:.2f}</td>"
+        f"<td>{'sprzedaż na otwarciu' if p.get('exit_next_open') else 'trzymaj'}</td></tr>"
+        for sym, p in st["positions"].items()
+    ) or "<tr><td colspan='6' class='muted'>Brak otwartych pozycji.</td></tr>"
+    pend = ", ".join(_e(p["symbol"]) for p in st["pending"]) or "brak"
+    tr_rows = "".join(
+        f"<tr><td>{_e(t['symbol'])}</td><td>{_e(t['entry_date'])} → {_e(t['exit_date'])}</td>"
+        f"<td>{_e(t['reason'])}</td><td class='{'ok' if t['pnl_pln'] > 0 else 'bad'}'>{t['pnl_pln']:+.2f} zł</td>"
+        f"<td>{_num(t['r_multiple'], '+.2f')}R</td></tr>"
+        for t in reversed(st["trades"][-15:])
+    ) or "<tr><td colspan='5' class='muted'>Jeszcze żadna pozycja swing się nie zamknęła.</td></tr>"
+    logs = "".join(
+        f"<tr><td>{_e(l['ts'][:16].replace('T', ' '))}</td><td>{_e(l['strategy'])}</td><td>{_e(l['kind'])}</td>"
+        f"<td>{_e(l['old'])} → {_e(l['new'])}</td><td style='white-space:normal;text-align:left'>{_e(l['reason'])}</td></tr>"
+        for l in learn.history(conn, 12)
+    ) or "<tr><td colspan='5' class='muted'>Uczenie jeszcze się nie odbyło (raz w tygodniu, w piątek wieczorem).</td></tr>"
+    pnl = st["equity"] - swing_live.SWING_CAPITAL
+    return f"""
+<div class="tiles">
+<div class="tile"><div class="k">Kapitał swing (osobna pula)</div><div class="v">{st['equity']:,.2f} zł</div>
+<div class="s">{pnl:+,.2f} zł od startu, stan na {_e(st['equity_day'] or '—')}</div></div>
+<div class="tile"><div class="k">Wariant i ryzyko</div><div class="v" style="font-size:17px">{_e(st['variant'])}</div>
+<div class="s">mnożnik ryzyka {st['risk_mult']:.2f} (1% kapitału × mnożnik)</div></div>
+<div class="tile"><div class="k">Wyłącznik swing</div>
+<div class="v"><span class="badge {'bad' if ks.halted else 'ok'}">{'✕ zatrzymany' if ks.halted else '✓ aktywny handel'}</span></div>
+<div class="s">obsunięcie {ks.drawdown_pct:.1f}% (limit {swing_live.SWING_KILL_DD_PCT:.0f}%), straty z rzędu {ks.losing_streak}</div></div>
+<div class="tile"><div class="k">Kupno na następnym otwarciu</div><div class="v" style="font-size:17px">{pend}</div>
+<div class="s">decyzja zapisana przed otwarciem sesji</div></div>
+</div>
+<div class="scroll"><table><tr><th>pozycja</th><th>od</th><th>akcje</th><th>wejście</th><th>stop</th><th>plan</th></tr>{pos_rows}</table></div>
+<div class="scroll"><table><tr><th>zamknięta</th><th>okres</th><th>powód</th><th>wynik</th><th>R</th></tr>{tr_rows}</table></div>
+<h2>Dziennik uczenia się</h2>
+<p class="muted">System sam zmienia tylko dwie rzeczy: wariant z ustalonej listy (raz w tygodniu, z progiem zmiany)
+i wielkość ryzyka (z wyników do przodu). Reguł stopów i limitów strat nie zmienia.</p>
+<div class="scroll"><table><tr><th>kiedy (UTC)</th><th>strategia</th><th>co</th><th>zmiana</th><th>uzasadnienie</th></tr>{logs}</table></div>
+"""
+
+
 def _swing_section(payload: dict | None) -> tuple[str, str]:
     if not payload:
         return ("<p class='muted'>Brak wyników backtestu swing. Uruchom: "
@@ -182,12 +227,14 @@ def render(conn, swing_json: Path | None = None) -> str:
 <div class="tile"><div class="k">Wyłącznik bezpieczeństwa</div>
 <div class="v"><span class="badge {'bad' if ks.halted else 'ok'}">{'✕ zatrzymany' if ks.halted else '✓ aktywny handel'}</span></div>
 <div class="s">obsunięcie {ks.drawdown_pct:.1f}% (limit 8%), straty z rzędu {ks.losing_streak} (limit 6)</div></div>
-<div class="tile"><div class="k">Aktywny wariant dzienny</div><div class="v" style="font-size:17px">{_e(ACTIVE_VARIANT)}</div>
+<div class="tile"><div class="k">Aktywny wariant dzienny</div><div class="v" style="font-size:17px">{_e(db.get_setting(conn, "orb_variant", ACTIVE_VARIANT))}</div>
 <div class="s">gra jednodniowa na wybicie z otwarcia</div></div>
 </div>
-<h2>Konto papierowe: ostatnie zlecenia</h2>
+<h2>Konto gry jednodniowej: ostatnie zlecenia</h2>
 <div class="scroll"><table><tr><th>zlecenie</th><th>decyzja (UTC)</th><th>akcje</th><th>status</th><th>wynik</th><th>wariant</th></tr>
 {order_rows}</table></div>
+<h2>Portfel swing (papierowo, od 7.12.2026)</h2>
+{_swing_book(conn)}
 <h2>Backtest strategii swing (świece dzienne)</h2>
 {swing_html}
 <div class="note"><b>Jak czytać.</b> Lista spółek to dzisiejsza lista obserwowanych, więc historia jest zawyżona:

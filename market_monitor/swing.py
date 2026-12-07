@@ -122,6 +122,7 @@ class SwingTrade:
     exit: float | None = None
     reason: str = ""
     pnl_pln: float = 0.0
+    decided_at: str | None = None    # chwila decyzji o wejściu (UTC ISO); None w backteście
 
     @property
     def r_multiple(self) -> float | None:
@@ -135,6 +136,10 @@ class _Pos:
     entry_fx: float
     cost_in_pln: float          # gotówka wydana na wejście (z prowizją)
     exit_next_open: bool = False
+    # Pilnowanie czasu decyzji w handlu papierowym (w backteście None = zawsze na czas):
+    stop_made: str | None = None     # kiedy ustawiono obecny stop
+    stop_prev: float | None = None   # stop obowiązujący przed tym uruchomieniem
+    exit_made: str | None = None     # kiedy podjęto decyzję o wyjściu na otwarciu
 
 
 @dataclass
@@ -163,6 +168,174 @@ def _sell_value_pln(symbol: str, price: float, qty: int, fx: float) -> tuple[flo
     return (notional - commission(m, notional)) * fx, fill
 
 
+def _session_start_iso(symbol: str, day: date) -> str:
+    start, _ = market_of(symbol).session_bounds(day)
+    return start.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def in_time(made: str | None, symbol: str, day: date) -> bool:
+    """Decyzja obowiązuje na sesji tylko wtedy, gdy zapadła przed jej otwarciem (bez wpisywania wstecz)."""
+    return made is None or made < _session_start_iso(symbol, day)
+
+
+class SwingEngine:
+    """Stan portfela swing i jeden krok dnia. Ten sam kod liczy backtest i handel papierowy.
+
+    W handlu papierowym `now` (UTC ISO) oznacza chwilę uruchomienia: każda decyzja (wejście, stop kroczący,
+    wyjście) dostaje tę datę i działa dopiero na sesji, która zaczęła się później.
+    """
+
+    def __init__(self, cfg: SwingConfig, capital: float = 10_000.0, fx: pd.Series | None = None):
+        self.cfg = cfg
+        self.fx = fx
+        self.cash = capital
+        self.positions: dict[str, _Pos] = {}
+        self.pending: list[dict] = []     # {mom, symbol, atr, made, signal_date}
+        self.last_close: dict[str, float] = {}
+        self.trades: list[SwingTrade] = []
+        self.skipped = 0
+        self.risk_mult = 1.0
+        self.halted = False               # wyłącznik: brak nowych wejść
+
+    # -- pomocnicze
+    def mark(self, day: date) -> float:
+        return self.cash + sum(
+            p.trade.qty * self.last_close.get(s, p.trade.entry) * _fx_on(self.fx, day, s)
+            for s, p in self.positions.items()
+        )
+
+    def invested(self, day: date) -> float:
+        return sum(p.trade.qty * self.last_close.get(s, p.trade.entry) * _fx_on(self.fx, day, s)
+                   for s, p in self.positions.items())
+
+    def _close(self, sym: str, price: float, day: date, reason: str) -> SwingTrade:
+        pos = self.positions.pop(sym)
+        proceeds, fill = _sell_value_pln(sym, price, pos.trade.qty, _fx_on(self.fx, day, sym))
+        self.cash += proceeds
+        t = pos.trade
+        t.exit_date, t.exit, t.reason = day, round(fill, 4), reason
+        t.pnl_pln = round(proceeds - pos.cost_in_pln, 2)
+        self.trades.append(t)
+        return t
+
+    @staticmethod
+    def _effective_stop(pos: _Pos, sym: str, day: date) -> float:
+        if pos.stop_prev is not None and not in_time(pos.stop_made, sym, day):
+            return pos.stop_prev
+        return pos.stop
+
+    # -- krok dnia
+    def step(self, ts: pd.Timestamp, today: dict[str, dict], now: str | None = None,
+             may_signal=None) -> list[str]:
+        """today: symbol → wiersz z prepare() dla tej daty. Zwraca opis zdarzeń."""
+        cfg, day, events = self.cfg, ts.date(), []
+
+        # 1) otwarcie: wyjścia zaplanowane na otwarcie
+        for sym in [s for s, p in self.positions.items() if p.exit_next_open and s in today]:
+            if in_time(self.positions[sym].exit_made, sym, day):
+                t = self._close(sym, float(today[sym]["open"]), day, "SMA")
+                events.append(f"{day} {sym}: sprzedaż na otwarciu (zamknięcie pod SMA{cfg.exit_sma}), {t.pnl_pln:+.2f} zł")
+
+        # 2) otwarcie: wejścia z wcześniejszych sygnałów (kolejność: momentum malejąco)
+        mark = self.mark(day)
+        still: list[dict] = []
+        for pend in sorted(self.pending, key=lambda p: p["mom"], reverse=True):
+            sym = pend["symbol"]
+            if sym not in today or not in_time(pend.get("made"), sym, day):
+                still.append(pend)          # spółka bez sesji albo decyzja po otwarciu: czeka na następną sesję
+                continue
+            if self.halted or sym in self.positions or len(self.positions) >= cfg.max_pos:
+                self.skipped += 1
+                if now is not None:
+                    events.append(f"{day} {sym}: sygnał pominięty ({'wyłącznik' if self.halted else 'brak miejsca'})")
+                continue
+            m = market_of(sym)
+            fx_e = _fx_on(self.fx, day, sym)
+            open_px = float(today[sym]["open"])
+            fill = open_px + slippage(m)
+            stop = open_px - cfg.atr_stop * pend["atr"]
+            risk_budget = cfg.risk_pct * mark * self.risk_mult
+            qty = (max_qty(m, open_px, stop, risk_budget, min(self.cash, cfg.max_weight * mark), fx_e)
+                   if stop > 0 else 0)
+            if qty < 1:
+                self.skipped += 1
+                if now is not None:
+                    events.append(f"{day} {sym}: sygnał pominięty (za mało gotówki albo ryzyka na 1 akcję)")
+                continue
+            cost = (fill * qty + commission(m, fill * qty)) * fx_e
+            self.cash -= cost
+            self.positions[sym] = _Pos(
+                trade=SwingTrade(sym, day, round(fill, 4), qty, round(stop, 4),
+                                 round(loss_at_stop_pln(m, open_px, stop, qty, fx_e), 2),
+                                 decided_at=pend.get("made")),
+                stop=stop, entry_fx=fx_e, cost_in_pln=cost, stop_made=pend.get("made"),
+            )
+            if now is not None:
+                events.append(f"{day} {sym}: kupno {qty} szt. po {fill:.2f} (otwarcie), stop {stop:.2f}")
+        self.pending = still
+
+        # 3) sesja: stop w trakcie dnia (luka pod stopem → otwarcie)
+        for sym in [s for s in self.positions if s in today]:
+            bar, pos = today[sym], self.positions[sym]
+            stop = self._effective_stop(pos, sym, day)
+            if float(bar["low"]) <= stop:
+                t = self._close(sym, min(float(bar["open"]), stop), day, "stop")
+                if now is not None:
+                    events.append(f"{day} {sym}: stop {stop:.2f}, sprzedaż po {t.exit:.2f}, {t.pnl_pln:+.2f} zł")
+
+        # 4) zamknięcie: stop kroczący, wyjście pod SMA, nowe sygnały
+        for sym, bar in today.items():
+            self.last_close[sym] = float(bar["close"])
+            if sym in self.positions:
+                pos = self.positions[sym]
+                if pd.notna(bar["atr"]):
+                    new = float(bar["close"]) - cfg.atr_trail * float(bar["atr"])
+                    if new > pos.stop:
+                        pos.stop, pos.stop_made = new, now
+                if pd.notna(bar["sma_exit"]) and bar["close"] < bar["sma_exit"] and not pos.exit_next_open:
+                    pos.exit_next_open, pos.exit_made = True, now
+                    if now is not None:
+                        events.append(f"{day} {sym}: zamknięcie pod SMA{cfg.exit_sma} — sprzedaż na następnym otwarciu")
+            elif bool(bar["signal"]) and (may_signal is None or may_signal(sym, ts)):
+                if any(p["symbol"] == sym for p in self.pending):
+                    continue
+                mom = float(bar["mom"]) if pd.notna(bar["mom"]) else -math.inf
+                self.pending.append({"mom": mom, "symbol": sym, "atr": float(bar["atr"]), "made": now,
+                                     "signal_date": str(day)})
+                if now is not None:
+                    events.append(f"{day} {sym}: sygnał wybicia (zamknięcie {bar['close']:.2f} nad szczytem "
+                                  f"{cfg.breakout} sesji, trend {int(bar['tt'])}/7) — kupno na następnym otwarciu")
+        return events
+
+    # -- zapis stanu (handel papierowy)
+    def to_state(self) -> dict:
+        def pos_dict(p: _Pos) -> dict:
+            d = asdict(p)
+            d["trade"]["entry_date"] = str(p.trade.entry_date)
+            return d
+        return {
+            "variant": self.cfg.name, "cash": self.cash, "risk_mult": self.risk_mult, "halted": self.halted,
+            "positions": {s: pos_dict(p) for s, p in self.positions.items()},
+            "pending": self.pending, "last_close": self.last_close, "skipped": self.skipped,
+        }
+
+    @classmethod
+    def from_state(cls, state: dict, cfg: SwingConfig, fx: pd.Series | None = None) -> "SwingEngine":
+        eng = cls(cfg, state["cash"], fx)
+        eng.risk_mult = state.get("risk_mult", 1.0)
+        eng.halted = state.get("halted", False)
+        eng.pending = state.get("pending", [])
+        eng.last_close = state.get("last_close", {})
+        eng.skipped = state.get("skipped", 0)
+        for sym, d in state.get("positions", {}).items():
+            tr = dict(d.pop("trade"))
+            tr["entry_date"] = date.fromisoformat(tr["entry_date"])
+            if tr.get("exit_date"):
+                tr["exit_date"] = date.fromisoformat(tr["exit_date"])
+            eng.positions[sym] = _Pos(trade=SwingTrade(**tr), **d)
+        return eng
+
+
 def simulate_swing(
     data: dict[str, pd.DataFrame],
     cfg: SwingConfig,
@@ -180,101 +353,22 @@ def simulate_swing(
     if end:
         days = [d for d in days if d.date() <= end]
 
-    cash = capital
-    positions: dict[str, _Pos] = {}
-    pending: list[tuple[float, str, float]] = []     # (momentum, symbol, ATR z dnia sygnału)
-    last_close: dict[str, float] = {}
-    trades: list[SwingTrade] = []
+    eng = SwingEngine(cfg, capital, fx)
     equity, exposure = {}, {}
-    skipped = 0
-
-    def close_position(sym: str, price: float, day: date, reason: str) -> None:
-        nonlocal cash
-        pos = positions.pop(sym)
-        fx_x = _fx_on(fx, day, sym)
-        proceeds, fill = _sell_value_pln(sym, price, pos.trade.qty, fx_x)
-        cash += proceeds
-        t = pos.trade
-        t.exit_date, t.exit, t.reason = day, round(fill, 4), reason
-        t.pnl_pln = round(proceeds - pos.cost_in_pln, 2)
-        trades.append(t)
-
     for ts in days:
-        day = ts.date()
-        today = {s: r[ts] for s, r in rows.items() if ts in r}
-
-        # 1) otwarcie: wyjścia zaplanowane na otwarcie
-        for sym in [s for s, pos in positions.items() if pos.exit_next_open and s in today]:
-            close_position(sym, float(today[sym]["open"]), day, "SMA")
-
-        # 2) otwarcie: wejścia z wczorajszych sygnałów (kolejność: momentum malejąco)
-        mark = cash + sum(
-            p.trade.qty * last_close.get(s, p.trade.entry) * _fx_on(fx, day, s) for s, p in positions.items()
-        )
-        still_pending: list[tuple[float, str, float]] = []
-        for mom, sym, sig_atr in sorted(pending, reverse=True):
-            if sym not in today:
-                still_pending.append((mom, sym, sig_atr))   # spółka bez sesji tego dnia: czeka
-                continue
-            if sym in positions or len(positions) >= cfg.max_pos:
-                skipped += 1
-                continue
-            m = market_of(sym)
-            fx_e = _fx_on(fx, day, sym)
-            open_px = float(today[sym]["open"])
-            fill = open_px + slippage(m)
-            stop = open_px - cfg.atr_stop * sig_atr
-            if stop <= 0:
-                skipped += 1
-                continue
-            risk_budget = cfg.risk_pct * mark
-            qty = max_qty(m, open_px, stop, risk_budget, min(cash, cfg.max_weight * mark), fx_e)
-            if qty < 1:
-                skipped += 1
-                continue
-            cost = (fill * qty + commission(m, fill * qty)) * fx_e
-            cash -= cost
-            positions[sym] = _Pos(
-                trade=SwingTrade(sym, day, round(fill, 4), qty, round(stop, 4),
-                                   round(loss_at_stop_pln(m, open_px, stop, qty, fx_e), 2)),
-                stop=stop,
-                entry_fx=fx_e,
-                cost_in_pln=cost,
-            )
-        pending = still_pending
-
-        # 3) sesja: stop w trakcie dnia (luka pod stopem → otwarcie)
-        for sym in [s for s in positions if s in today]:
-            bar = today[sym]
-            pos = positions[sym]
-            if float(bar["low"]) <= pos.stop:
-                close_position(sym, min(float(bar["open"]), pos.stop), day, "stop")
-
-        # 4) zamknięcie: stop kroczący, wyjście pod SMA, nowe sygnały
-        for sym, bar in today.items():
-            last_close[sym] = float(bar["close"])
-            if sym in positions:
-                pos = positions[sym]
-                if pd.notna(bar["atr"]):
-                    pos.stop = max(pos.stop, float(bar["close"]) - cfg.atr_trail * float(bar["atr"]))
-                if pd.notna(bar["sma_exit"]) and bar["close"] < bar["sma_exit"]:
-                    pos.exit_next_open = True
-            elif bool(bar["signal"]):
-                mom = float(bar["mom"]) if pd.notna(bar["mom"]) else -math.inf
-                pending.append((mom, sym, float(bar["atr"])))
-
-        invested = sum(p.trade.qty * last_close[s] * _fx_on(fx, day, s) for s, p in positions.items())
-        equity[ts] = cash + invested
-        exposure[ts] = invested / equity[ts] if equity[ts] else 0.0
+        eng.step(ts, {s: r[ts] for s, r in rows.items() if ts in r})
+        inv = eng.invested(ts.date())
+        equity[ts] = eng.cash + inv
+        exposure[ts] = inv / equity[ts] if equity[ts] else 0.0
 
     # koniec danych: pozycje wyceniane po ostatnim zamknięciu (bez kosztu wyjścia) i oznaczone jako otwarte
-    for sym, pos in list(positions.items()):
+    trades = list(eng.trades)
+    for sym, pos in eng.positions.items():
         t = pos.trade
-        t.exit, t.reason = last_close[sym], "otwarta"
-        t.pnl_pln = round(t.qty * last_close[sym] * _fx_on(fx, days[-1].date(), sym) - pos.cost_in_pln, 2)
+        t.exit, t.reason = eng.last_close[sym], "otwarta"
+        t.pnl_pln = round(t.qty * eng.last_close[sym] * _fx_on(fx, days[-1].date(), sym) - pos.cost_in_pln, 2)
         trades.append(t)
-
-    return SwingResult(cfg, pd.Series(equity, dtype=float), pd.Series(exposure, dtype=float), trades, skipped)
+    return SwingResult(cfg, pd.Series(equity, dtype=float), pd.Series(exposure, dtype=float), trades, eng.skipped)
 
 
 # ---------------------------------------------------------------- miary
@@ -367,7 +461,12 @@ def equal_weight_pln(data: dict[str, pd.DataFrame], fx: pd.Series | None, start:
 
 # ---------------------------------------------------------------- dane
 
-def load_daily(symbols: list[str], start: str = "2015-01-01", refresh: bool = False) -> dict[str, pd.DataFrame]:
+def _cache_path(sym: str, adjusted: bool) -> Path:
+    return CACHE_DIR / f"{sym.replace('=', '_')}{'' if adjusted else '.raw'}.csv.gz"
+
+
+def load_daily(symbols: list[str], start: str = "2015-01-01", refresh: bool = False,
+               adjusted: bool = True) -> dict[str, pd.DataFrame]:
     """Świece dzienne skorygowane o dywidendy i splity (auto_adjust). Pamięć podręczna w store/cache/.
 
     Nie trafiają do market.db, żeby nie powiększać bazy zapisywanej w repozytorium.
@@ -376,16 +475,15 @@ def load_daily(symbols: list[str], start: str = "2015-01-01", refresh: bool = Fa
     out: dict[str, pd.DataFrame] = {}
     missing = []
     for sym in symbols:
-        path = CACHE_DIR / f"{sym.replace('=', '_')}.csv.gz"
-        fresh = path.exists() and (pd.Timestamp.now() - pd.Timestamp(path.stat().st_mtime, unit="s")).days < 1
-        if path.exists() and (fresh or not refresh):
+        path = _cache_path(sym, adjusted)
+        if path.exists() and not refresh:
             out[sym] = pd.read_csv(path, index_col=0, parse_dates=True)
         else:
             missing.append(sym)
     if missing:
         import yfinance as yf
 
-        raw = yf.download(missing, start=start, interval="1d", auto_adjust=True, progress=False,
+        raw = yf.download(missing, start=start, interval="1d", auto_adjust=adjusted, progress=False,
                           group_by="ticker", threads=True)
         for sym in missing:
             try:
@@ -398,7 +496,7 @@ def load_daily(symbols: list[str], start: str = "2015-01-01", refresh: bool = Fa
             if frame.empty:
                 continue
             frame.index = pd.DatetimeIndex(frame.index).tz_localize(None).normalize()
-            frame.to_csv(CACHE_DIR / f"{sym.replace('=', '_')}.csv.gz")
+            frame.to_csv(_cache_path(sym, adjusted))
             out[sym] = frame
     return out
 

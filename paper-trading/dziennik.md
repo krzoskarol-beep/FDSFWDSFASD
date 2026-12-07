@@ -78,3 +78,16 @@ Od 7.12 wieczorem dziennik prowadzony jest także w bazie SQLite (`market_monito
   - Te same spółki kupione po równo dały jednak +23,1% i +33,4%, przy obsunięciu 33,0% i 18,2%.
   - Wniosek: strategia głównie ogranicza obsunięcia i nie wybiera lepiej niż trzymanie. Lista spółek jest dzisiejsza, więc wszystkie liczby są zawyżone. To nie jest gotowy system do handlu.
 - Panel wyników: `paper-trading/panel.html` (komenda `panel`).
+
+### 7.12, 19:15: swing włączony do papierowego handlu, start uczenia się
+
+- **Swing.** Osobna pula 10 000 zł, liczona tym samym silnikiem co backtest (test potwierdza identyczne transakcje).
+  - Decyzja działa tylko na sesji, która zaczęła się po jej zapisaniu.
+  - Pierwszy przebieg o 19:13: sygnały wybicia na GPW to LPP, CDR, ALE, OPL, PCO i ACP. Kupno na otwarciu 8.12, najwyżej 5 najsilniejszych.
+  - LPP nie zmieści się w limicie 25% puli, bo jedna akcja kosztuje 33 840 zł.
+  - Sygnały z USA dopiero po zamknięciu sesji w USA, w przebiegu o 22:07.
+- **Uczenie (`learn`, w piątki).** Wariant zmienia się tylko przy wyraźnej przewadze, a ryzyko zależy od wyników z handlu na żywo.
+  - Pierwsze uczenie: bez zmian.
+  - Swing: „trend+wybicie55” był minimalnie lepszy (2,04 wobec 2,01), poniżej progu 1,15×.
+  - ORB: „ORB30 rynek+siła” nadal najlepszy, EV +0,02 R na 29 transakcjach z ostatnich ok. 59 dni.
+  - Ryzyko w obu pulach pełne, bo za mało transakcji na wnioski.

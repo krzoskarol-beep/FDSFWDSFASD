@@ -28,7 +28,10 @@ python -m market_monitor backtest DOCU S --days 59 --or 15   # ORB na świecach 
 python -m market_monitor compare DOCU S PKO.WA --days 59    # warianty filtrów ORB: próba i sprawdzian
 python -m market_monitor resume               # ręczne wznowienie po zadziałaniu wyłącznika bezpieczeństwa
 python -m market_monitor swing-backtest --zapisz paper-trading/swing-backtest.json   # swing na świecach dziennych od 2016
-python -m market_monitor panel                # paper-trading/panel.html: konto, wyłącznik, krzywa kapitału swing
+python -m market_monitor swing-run            # papierowy swing: rozlicza zakończone sesje, kupno na następnym otwarciu
+python -m market_monitor swing-status         # portfel swing: pozycje, stopy, kolejka, wyłącznik
+python -m market_monitor learn                # uczenie raz w tygodniu: warianty (z progiem zmiany) i ryzyko z wyników
+python -m market_monitor panel                # paper-trading/panel.html: obie pule, uczenie, krzywa kapitału swing
 python -m market_monitor weekly               # raport markdown bieżącego tygodnia (czas warszawski)
 python -m market_monitor weekly --week 2026-W50 --output paper-trading/raport-2026-W50.md
 python -m market_monitor watch XYZ.WA --note "powód"   # dodanie spółki do listy obserwowanych
@@ -112,6 +115,29 @@ maks. 25% kapitału w spółce, te same koszty i kurs USD/PLN co w handlu dzienn
 
 Punkty odniesienia: SPY w PLN oraz **te same spółki kupione po równo**. Ten drugi jest uczciwszy, bo lista spółek
 to dzisiejsza lista obserwowanych (zawyżenie z doboru dzisiejszych wygranych dotyczy obu).
+
+### Swing w papierowym handlu
+
+Osobna pula 10 000 zł (`swing_trades`, `swing_equity`, `swing_events`, stan w `settings.swing_state`).
+`swing-run` używa tego samego silnika (`SwingEngine.step`) co backtest — test sprawdza, że przebiegi dzień po dniu
+dają identyczne transakcje. Różnica jest jedna: każda decyzja ma znacznik czasu i działa tylko na sesji, która
+zaczęła się później. Sygnał powstaje wyłącznie ze świecy, po której następna sesja jeszcze się nie zaczęła; jeśli
+uruchomienie się spóźni, sygnał przepada zamiast być wpisany wstecz. Przy zaległych sesjach stop podniesiony w tym
+samym przebiegu obowiązuje dopiero od następnej sesji. Ceny są surowe (bez korekty o dywidendy).
+Wyłącznik swing: obsunięcie ≥ 15% albo 8 strat z rzędu.
+
+## Uczenie (`learn`)
+
+Raz w tygodniu (komenda pilnuje odstępu 6 dni; `--force` wymusza):
+
+| Co | Jak | Próg |
+|---|---|---|
+| Wariant swing | ostatnie 3 lata do wczoraj, wszystkie warianty z `SWING_VARIANTS`, miara CAGR / obsunięcie | zmiana tylko, gdy nowy ≥ 1,15 × obecny i ≥ 30 transakcji |
+| Wariant ORB | ostatnie ~59 dni świec 5m, warianty z `filters.VARIANTS`, oczekiwana wartość w R | zmiana tylko, gdy nowy lepszy o ≥ 0,05 R i ≥ 15 transakcji |
+| Ryzyko (obie pule) | ostatnie 20 zamkniętych transakcji do przodu | średnio < −0,25 R → połowa ryzyka; < 10 transakcji → pełne ryzyko |
+
+Każda decyzja (także „bez zmian”) trafia do `learning_log` z liczbami. Reguł wejścia, stopów i limitów system
+nie zmienia sam. Wybór ORB pomija filtr dat wyników (ETF-y nie mają kalendarza), handel go stosuje.
 
 ## Tabele bazy
 
