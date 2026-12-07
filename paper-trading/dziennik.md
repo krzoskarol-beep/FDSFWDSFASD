@@ -34,9 +34,24 @@ Rano nikt nie podejmował decyzji, więc poranne okazje NIE są liczone. Nie wpi
 - O 15:46 Claude sprawdza pierwsze 15 minut sesji i QQQ, a potem składa zlecenia albo rezygnuje z handlu.
 
 ### Transakcje (wpisujemy na bieżąco)
+**Decyzja o 15:47 (14:47 UTC). Dane: Yahoo Finance, świece 5-minutowe**
+- Filtr: QQQ −1,23% od piątkowego zamknięcia (654,41 → 646,35), czyli powyżej progu −1,5%. **Handel dozwolony**, ale rynek jest słaby.
+- **DOCU:** pierwsze 15 minut H 92,49 / L 88,29, VWAP 90,65, kurs 92,58. Kurs jest nad VWAP (+2,1%) i nad piątkowym zamknięciem (88,28), wolumen wysoki. Szczyt pierwszych 15 minut przebity o 14:46 UTC, kurs atakuje 52-tygodniowe maksimum (93,34). ✅ **Wybrana.**
+- **S:** pierwsze 15 minut H 33,13 / L 31,89, VWAP 32,54, kurs 32,45. Kurs jest **pod VWAP**, więc warunek nie jest spełniony ❌. Spółka zostaje tylko jako druga próba.
+
+**Zlecenie 1: DOCU, kupno**
+- Wejście: **92,58 USD** (zlecenie stop 92,51 aktywowane, wypełnienie po bieżącym kursie, wariant ostrożny)
+- Stop-loss: **90,65** (VWAP; bliżej niż dołek pierwszych 15 minut 88,29). 1R = 1,93 USD
+- Liczba akcji: **12** (24 USD / 1,93), wartość ok. 1 111 USD. Ryzyko ok. 23,2 USD ≈ 95 zł
+- Cel 1: **94,51** (sprzedaż 6 akcji, potem stop na 92,58) · Cel 2: **96,44** (sprzedaż 6 akcji) · Zamknięcie najpóźniej o 20:45 UTC
+
+**Zlecenie 2 (warunkowe): S, kupno**, tylko jeśli zlecenie 1 skończy się stopem przed 16:00 UTC
+- Wejście: zlecenie stop **33,15** · Stop-loss **32,54** (VWAP) · 1R = 0,61 · **39 akcji** (ok. 1 293 USD, ryzyko ok. 23,8 USD)
+- Cel 1: 33,76 (połowa) · Cel 2: 34,37 · Zlecenie wygasa o 16:00 UTC
+
 | Godz. wejścia | Spółka | Liczba akcji | Wejście | Stop | Godz. wyjścia | Wyjście | Wynik brutto | Koszty | Wynik netto (zł) | Uwagi |
 |---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | |
+| 14:47 UTC | DOCU | 12 | 92,58 | 90,65 | | | | | | rozliczenie wieczorem |
 
 ### Podsumowanie dnia
 - Wynik netto: —
