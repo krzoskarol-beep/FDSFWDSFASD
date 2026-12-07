@@ -10,8 +10,11 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("cadquery")
-ezdxf = pytest.importorskip("ezdxf")
+import ezdxf
+
+# skipif zamiast importorskip na poziomie modułu: testy są zbierane zawsze, więc liczba testów
+# w README (test_raporty) nie zależy od tego, czy cadquery jest zainstalowane
+pytestmark = pytest.mark.skipif(importlib.util.find_spec("cadquery") is None, reason="wymaga cadquery")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
