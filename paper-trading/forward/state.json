@@ -2,7 +2,7 @@
   "strategy_id": "strategia-v1",
   "content_hash": "5e5b7ab5c58ce3bf0a2f20d783acbfca0ec2f9c274fb2ad6b4ec2c90cf4b466b",
   "freeze_date": "2026-12-07",
-  "updated_at": "2026-12-08T02:01:03Z",
+  "updated_at": "2026-12-08T21:39:26Z",
   "trades": 0,
   "profit_factor": null,
   "expectancy_r": null,
@@ -12,7 +12,7 @@
   "stopped": false,
   "stop_reason": "kontynuuj",
   "period": {
-    "start": null,
-    "end": null
+    "start": "2026-12-08",
+    "end": "2026-12-08"
   }
 }
