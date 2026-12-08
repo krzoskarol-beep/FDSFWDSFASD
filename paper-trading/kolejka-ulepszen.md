@@ -23,6 +23,9 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
       a nie z założenia 1/(T−1).
 - [ ] U3. Test forward: czy bieżący wynik mieści się w rozkładzie z badania (np. bootstrap PF i EV dla tej samej liczby
       transakcji) — sygnał wcześniejszy niż sztywny STOP.
+- [ ] U5. Hipoteza nr 8 (13F Berkshire): Karol dopisze `data.sec.gov` i `www.sec.gov` w ustawieniach środowiska na PC
+      (8.12). Przed badaniem sprawdzić dostęp (`curl -sI https://www.sec.gov`) i zapytać Karola, jaki kontakt podawać
+      w nagłówku User-Agent — bez jego odpowiedzi nie wysyłać żadnych danych osobowych, hipoteza czeka.
 - [ ] U4. Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.
 
 ## Zrobione
