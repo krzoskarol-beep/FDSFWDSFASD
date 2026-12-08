@@ -1246,6 +1246,21 @@ def cmd_research_momentum(conn, args):
     print("Handel zostaje wyłączony (decyzja o teście forward należy do użytkownika).")
 
 
+def cmd_briefing(conn, args):
+    """Odprawa rynkowa: reżim, szerokość S&P 500, sektory, liderzy — opis, nie sygnały."""
+    from . import odprawa
+
+    b, path = odprawa.run(refresh=not args.bez_aktualizacji)
+    print(f"Stan rynku: {b.state} ({'; '.join(b.state_why)})")
+    if b.breadth:
+        print(f"Szerokość {b.breadth.day}: {b.breadth.above200:.0f}% nad SMA200, {b.breadth.above50:.0f}% nad SMA50, "
+              f"szczyty/dołki {b.breadth.new_highs}/{b.breadth.new_lows}")
+    if b.sectors:
+        print("Sektory najsilniejsze (3 mies. vs SPY): " + ", ".join(f"{n} {r3:+.1f}" for _, n, _, r3 in b.sectors[:3]
+                                                                     if r3 is not None))
+    print(f"Raport: {path}")
+
+
 def cmd_forward_run(conn, args):
     from . import forward
     cfg = forward.load_frozen(args.config)
@@ -1461,6 +1476,8 @@ def main(argv=None):
     parser.add_argument("--output", default="paper-trading/badanie-strategii.md")
     parser = sub.add_parser("badanie-kontrole", help="kontrola obsunięcia trendu USA i siatka prowizji GPW")
     parser.add_argument("--output", default="paper-trading/kontrola-obsuniecia.md")
+    parser = sub.add_parser("odprawa", help="odprawa rynkowa: reżim, szerokość S&P 500, sektory (opis, nie sygnały)")
+    parser.add_argument("--bez-aktualizacji", action="store_true")
     parser = sub.add_parser("badanie-momentum",
                             help="strategia v2: momentum S&P 500, profil agresywny (specyfikacja zapisana z góry)")
     parser.add_argument("--spec", default="paper-trading/frozen/strategia-v2-momentum.yaml")
@@ -1530,6 +1547,7 @@ def main(argv=None):
         "badanie-kontrole": cmd_research_controls,
         "badanie-nowe-strategie": cmd_research_new_strategies,
         "badanie-momentum": cmd_research_momentum,
+        "odprawa": cmd_briefing,
         "forward-run": cmd_forward_run,
         "forward-weekly": cmd_forward_weekly,
         "forward-status": cmd_forward_status,
