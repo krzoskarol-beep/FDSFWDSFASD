@@ -215,6 +215,10 @@ def _needs_full_refresh(old: pd.DataFrame, new: pd.DataFrame) -> str | None:
     common = old.index.intersection(new.index)
     if len(common) == 0:
         return "brak wspólnych dni z zapisanymi danymi"
+    # Ostatnia zapisana świeca mogła pochodzić z trwającej sesji — jej zmiana po zamknięciu to nie split.
+    common = common[common < old.index[-1]]
+    if len(common) == 0:
+        return None
     o, n = old.loc[common], new.loc[common]
     raw = (n["close"] / o["close"] - 1).abs().max()
     if raw > RAW_TOL:

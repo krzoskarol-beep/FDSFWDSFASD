@@ -262,3 +262,20 @@ def test_yahoo_intraday_asks_by_start_date_not_period(monkeypatch):
     assert 727 <= age.days <= 728                        # z zapasem: start o północy UTC
     ds.yahoo_intraday(["ZAB.WA"], "5m", "60d")
     assert (pd.Timestamp.now(tz="UTC") - pd.Timestamp(seen["start"], tz="UTC")).days < 60
+
+
+def test_unfinished_last_bar_change_is_not_a_split(conn):
+    """Świeca zapisana w trakcie sesji zmienia się po zamknięciu — to nie split (8.12: 21 spółek GPW pobranych od nowa)."""
+    partial = frame(30)
+    partial.iloc[-1, partial.columns.get_loc("close")] *= 0.97       # kurs w trakcie sesji
+    partial.iloc[-1, partial.columns.get_loc("adj_close")] *= 0.97
+    ds.update_daily(conn, ["AAA"], start="2026-01-01", yahoo=lambda s, st: {"AAA": partial}, stooq=None)
+    final = frame(30)                                                 # ta sama sesja po zamknięciu
+    rep = ds.update_daily(conn, ["AAA"], start="2026-01-01",
+                          yahoo=lambda s, st: {"AAA": final[final.index >= pd.Timestamp(st)]}, stooq=None)
+    assert rep.full == []
+    assert ds.load(conn, ["AAA"], adjusted=False)["AAA"]["close"].iloc[-1] == pytest.approx(final["close"].iloc[-1])
+    split = frame(31, start_close=50.0)                               # prawdziwy split nadal wykrywany
+    rep = ds.update_daily(conn, ["AAA"], start="2026-01-01",
+                          yahoo=lambda s, st: {"AAA": split[split.index >= pd.Timestamp(st)]}, stooq=None)
+    assert rep.full == ["AAA"]
