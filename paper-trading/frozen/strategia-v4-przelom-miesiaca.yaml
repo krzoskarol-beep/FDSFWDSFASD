@@ -1,0 +1,57 @@
+# Strategia v4 — efekt przełomu miesiąca na SPY, profil agresywny, tylko papier.
+# Hipoteza nr 2 z paper-trading/plan-zawodowy.md. Specyfikacja zapisana PRZED kodem i wynikiem.
+# Źródło: Ariel (1987); McConnell i Xu (2008) — w USA 1926–2005 prawie cała premia akcyjna przypada na okno
+# od ostatniej sesji miesiąca do 3. sesji następnego. Własna implementacja.
+# Korekta względem planu (przed jakimkolwiek wynikiem, ten sam błąd konstrukcji co w v3): „ryzyko 2%” przy stopie 5%
+# dawało tylko ok. 40% kapitału w SPY w oknie — przegrana z SPY z samej konstrukcji, a literatura mierzy pełną
+# ekspozycję. Teraz cały kapitał w oknie (ryzyko 5% = stop 5%, jedna pozycja).
+# Kalendarz sesji jest znany z góry (NYSE publikuje dni wolne), więc „przedostatnia sesja miesiąca” nie zagląda w przyszłość.
+
+schema_version: 1
+id: strategia-v4-przelom-miesiaca
+name: "Przełom miesiąca — SPY od przedostatniej sesji miesiąca do 3. sesji następnego"
+registered_at: "2026-12-08"
+content_hash: "sha256:ea5a1f64ceb795f0c7620808acee2c7174851c92d55711d3fa6a6a3284348485"
+
+market: US
+strategy_key: przelom_miesiaca
+universe:
+  symbols: [SPY]
+  benchmark: SPY
+
+signal:
+  entry_offset: -2             # kupno na zamknięciu przedostatniej sesji miesiąca (-1 = ostatnia sesja)
+  exit_offset: 3               # sprzedaż na zamknięciu 3. sesji następnego miesiąca
+  stop_pct: 0.05               # stop awaryjny 5% pod wejściem (minimum sesji); luka pod stop → wyjście na otwarciu
+
+portfolio:
+  risk_pct: 0.05               # przy stopie 5% to cały kapitał w jednej pozycji
+  max_positions: 1
+  capital_pln: 10000.0
+
+costs:                         # jak w badaniu głównym (config.py)
+  us_commission_pct: 0.001
+  us_slippage_usd: 0.02
+
+period:
+  test_start: "2011-01-01"
+  note: "Brak siatki parametrów: jedna symulacja na całym okresie, jak v2 i v3."
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: false   # jeden instrument: równa waga uniwersum = SPY, warunek wyżej
+  min_deflated_sharpe: 0.95                # dopisane do planu 8.12 przed badaniem hipotez 2–7
+
+robustness:
+  variants:
+  - {entry_offset: -1}
+  - {entry_offset: -4}
+  - {exit_offset: 1}
+  - {exit_offset: 5}
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie bije SPY — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."
