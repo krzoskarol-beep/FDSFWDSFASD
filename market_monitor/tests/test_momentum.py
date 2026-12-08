@@ -179,3 +179,17 @@ def test_policy_matches_registered_portfolio(name):
 def test_robustness_variant_rescales_positions():
     pol = momentum.policy_for(dict(P, top_n=5, stop_pct=0.20))
     assert pol.max_positions == 5 and pol.risk_pct == pytest.approx(0.04)
+
+
+def test_gate_requires_deflated_sharpe_only_when_registered():
+    gate = dict(forward.load_frozen(SPEC)["gate"])
+    good = {"trades": 300, "profit_factor": 1.6, "expectancy_r": 0.2, "max_dd_pct": 25.0, "cagr_pct": 18.0}
+    weak = {"dsr": 0.40, "n_trials": 49, "sr_annual": 0.7, "sr0_annual": 0.57}
+    assert momentum.apply_aggressive_gate(good, gate, 15.0, 14.0, weak)[1] == []   # stare specyfikacje bez zmian
+    gate["min_deflated_sharpe"] = 0.95
+    _, why = momentum.apply_aggressive_gate(good, gate, 15.0, 14.0, weak)
+    assert any("Deflated Sharpe 0.40" in w for w in why)
+    _, why = momentum.apply_aggressive_gate(good, gate, 15.0, 14.0, None)
+    assert any("Deflated Sharpe" in w for w in why)
+    strong = dict(weak, dsr=0.99)
+    assert momentum.apply_aggressive_gate(good, gate, 15.0, 14.0, strong)[1] == []

@@ -1247,6 +1247,12 @@ def cmd_research_momentum(conn, args):
                                         label=r.label or "momentum")
         rows.append(wf)
     research.save(conn, rows)                 # z etykietą: nigdy nie trafia na listę dopuszczonych
+    from . import proby
+    m = main.metrics
+    proby.dodaj(spec["id"], spec["name"], 1,
+                f"{main.status}: PF {momentum._f(m['profit_factor'], '.2f')}, DD {m['max_dd_pct']:.1f}%, "
+                f"CAGR {momentum._f(m['cagr_pct'])}% vs SPY {momentum._f(main.spy_cagr)}% (PLN)",
+                str(path.relative_to(proby.ROOT)) if path.is_absolute() else str(path))
     print(f"Raport: {path}")
     print(f"Wariant główny: {main.status}" + ("" if not main.reasons else " — " + "; ".join(main.reasons)))
     print("Handel zostaje wyłączony (decyzja o teście forward należy do użytkownika).")

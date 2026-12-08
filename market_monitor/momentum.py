@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config
+from . import config, proby
 from .indicators import sma
 from .research import (PortfolioPolicy, WalkForwardResult, benchmark, equal_weight_benchmark, metrics,
                        simulate_portfolio)
@@ -125,7 +125,8 @@ def candidates(u: dict, p: dict) -> list[Cand]:
 
 # ------------------------------------------------------------------ bramka profilu agresywnego
 
-def apply_aggressive_gate(m: dict, gate: dict, spy_cagr: float | None, ew_cagr: float | None) -> tuple[str, list[str]]:
+def apply_aggressive_gate(m: dict, gate: dict, spy_cagr: float | None, ew_cagr: float | None,
+                          dsr: dict | None = None) -> tuple[str, list[str]]:
     reasons = []
     if m["trades"] < gate["min_trades"]:
         reasons.append(f"za mało transakcji: {m['trades']} (wymagane ≥ {gate['min_trades']})")
@@ -145,6 +146,14 @@ def apply_aggressive_gate(m: dict, gate: dict, spy_cagr: float | None, ew_cagr: 
         if ew_cagr is None or cagr is None or cagr <= ew_cagr:
             reasons.append(f"CAGR {_f(cagr)}% nie bije równej wagi tego samego uniwersum w PLN ({_f(ew_cagr)}%) — "
                            "wybór nie dodaje wartości ponad samo trzymanie koszyka")
+    need = gate.get("min_deflated_sharpe")           # tylko gdy zapisany w specyfikacji przed badaniem
+    if need is not None:
+        if dsr is None:
+            reasons.append("Deflated Sharpe nie do policzenia (za krótka albo płaska krzywa kapitału)")
+        elif dsr["dsr"] < need:
+            reasons.append(f"Deflated Sharpe {dsr['dsr']:.2f} < {need} przy {dsr['n_trials']} próbach — "
+                           f"Sharpe {dsr['sr_annual']:.2f} rocznie nie odróżnia się od najlepszego wyniku z przypadku "
+                           f"({dsr['sr0_annual']:.2f})")
     return ("przechodzi bramkę profilu agresywnego" if not reasons else "odrzucona"), reasons
 
 
@@ -181,6 +190,7 @@ class MomentumRun:
     ew_cagr: float | None = None
     spy_dd: float | None = None
     yearly: dict = field(default_factory=dict)
+    dsr: dict | None = None
 
 
 def yearly_returns(equity: pd.Series) -> dict[int, float]:
@@ -216,7 +226,8 @@ def simulate(u: dict, p: dict, spec: dict, cache=None) -> MomentumRun:
         run.spy_cagr = b["cagr_pct"] if b else None
         run.spy_dd = b["max_dd_pct"] if b else None
         run.ew_cagr = to_pln_cagr(equal_weight_benchmark(u, m["start"], m["end"]), u["fx"])
-    run.status, run.reasons = apply_aggressive_gate(m, spec["gate"], run.spy_cagr, run.ew_cagr)
+    run.dsr = proby.dsr_from_equity(res.equity, proby.n_dla(spec.get("id", "")))
+    run.status, run.reasons = apply_aggressive_gate(m, spec["gate"], run.spy_cagr, run.ew_cagr, run.dsr)
     return run
 
 
@@ -290,6 +301,11 @@ def report_markdown(main: MomentumRun, rob: list[MomentumRun], spec: dict, notes
         L.append(f"| {r.label} | {m['trades']} | {_f(m['profit_factor'], '.2f')} | {_f(m['expectancy_r'], '+.3f')} | "
                  f"{_f(m['win_rate_pct'], '.0f')}% | {m['max_dd_pct']:.1f}% | {_f(mc)}% | {_f(m['cagr_pct'])}% | "
                  f"{_f(r.spy_cagr)}% | {_f(r.ew_cagr)}% | {r.status} |")
+    d = main.dsr
+    if d:
+        L += ["", f"Wielokrotne testowanie: to próba nr {d['n_trials']} w rejestrze (`paper-trading/rejestr-prob.json`). "
+              f"Sharpe {d['sr_annual']:.2f} rocznie; najlepszy Sharpe spodziewany z przypadku przy tylu próbach "
+              f"{d['sr0_annual']:.2f}; Deflated Sharpe {d['dsr']:.2f} (prawdopodobieństwo prawdziwej przewagi > 0)."]
     L += ["", f"### Werdykt wariantu głównego: **{main.status}**", ""]
     L += [f"- {x}" for x in (main.reasons or ["spełnia wszystkie warunki bramki profilu agresywnego"])]
     beats = sum(1 for r in rob if r.metrics.get("cagr_pct") is not None and r.spy_cagr is not None
