@@ -1222,8 +1222,17 @@ def cmd_research_momentum(conn, args):
     from . import forward, momentum, research
 
     spec = forward.load_frozen(args.spec)
-    main, rob = momentum.run_study(args.spec)
-    if (spec.get("universe") or {}).get("symbols"):
+    if spec.get("strategy_key") == "przelom_miesiaca":
+        from . import przelom
+        main, rob = przelom.run_study(args.spec)
+    else:
+        main, rob = momentum.run_study(args.spec)
+    if spec.get("strategy_key") == "przelom_miesiaca":
+        notes = ["Jeden instrument (SPY), więc bez skrzywienia przetrwania; równa waga uniwersum = SPY, "
+                 "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
+                 "Poza oknem kapitał leży w gotówce bez odsetek — wynik nie zawiera oprocentowania gotówki.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif (spec.get("universe") or {}).get("symbols"):
         notes = ["Uniwersum: stały koszyk ETF — bez skrzywienia przetrwania spółek; ETF z krótszą historią "
                  "(XLC od 2018, XLRE od 2015) wchodzą do rankingu po roku notowań.",
                  "ETF zostający w czołówce jest sprzedawany i kupowany ponownie przy rebalansie — koszty liczone podwójnie.",

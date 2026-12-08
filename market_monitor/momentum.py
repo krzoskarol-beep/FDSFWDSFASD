@@ -191,6 +191,7 @@ class MomentumRun:
     spy_dd: float | None = None
     yearly: dict = field(default_factory=dict)
     dsr: dict | None = None
+    exposure: float | None = None       # udział sesji z otwartą pozycją (gdy liczony)
 
 
 def yearly_returns(equity: pd.Series) -> dict[int, float]:
@@ -290,8 +291,10 @@ def report_markdown(main: MomentumRun, rob: list[MomentumRun], spec: dict, notes
          f"`{Path(spec['_path']).relative_to(ROOT) if Path(spec['_path']).is_absolute() else spec['_path']}` "
          f"(hash {spec['_digest'][:12]}…).", "",
          f"Bramka profilu agresywnego: ≥ {g['min_trades']} transakcji, PF ≥ {g['min_profit_factor']}, "
-         f"expectancy > 0, obsunięcie ≤ {g['max_dd_pct']:.0f}%, CAGR wyższy niż SPY w PLN i niż równa waga "
-         f"uniwersum. Główna bramka (obsunięcie ≤ {config.GATE_MAX_DD_PCT:.0f}%) bez zmian.", "",
+         f"expectancy > 0, obsunięcie ≤ {g['max_dd_pct']:.0f}%, CAGR wyższy niż SPY w PLN"
+         + (" i niż równa waga uniwersum" if g.get("must_beat_equal_weight_universe") else "")
+         + (f", Deflated Sharpe ≥ {g['min_deflated_sharpe']}" if g.get("min_deflated_sharpe") is not None else "")
+         + f". Główna bramka (obsunięcie ≤ {config.GATE_MAX_DD_PCT:.0f}%) bez zmian.", "",
          "## Wynik", "",
          "| Wariant | Tx | PF | EV R | Trafność | DD | MC DD 95% | CAGR | SPY PLN | Równa waga PLN | Status |",
          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
@@ -306,6 +309,8 @@ def report_markdown(main: MomentumRun, rob: list[MomentumRun], spec: dict, notes
         L += ["", f"Wielokrotne testowanie: to próba nr {d['n_trials']} w rejestrze (`paper-trading/rejestr-prob.json`). "
               f"Sharpe {d['sr_annual']:.2f} rocznie; najlepszy Sharpe spodziewany z przypadku przy tylu próbach "
               f"{d['sr0_annual']:.2f}; Deflated Sharpe {d['dsr']:.2f} (prawdopodobieństwo prawdziwej przewagi > 0)."]
+    if main.exposure is not None:
+        L += ["", f"Zaangażowanie kapitału: pozycja otwarta w {main.exposure * 100:.0f}% sesji okresu testu."]
     L += ["", f"### Werdykt wariantu głównego: **{main.status}**", ""]
     L += [f"- {x}" for x in (main.reasons or ["spełnia wszystkie warunki bramki profilu agresywnego"])]
     beats = sum(1 for r in rob if r.metrics.get("cagr_pct") is not None and r.spy_cagr is not None
