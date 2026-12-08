@@ -38,5 +38,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 1,54, DD 22,9%, CAGR 6,5% vs SPY 15,8% (PLN)",
   "zrodlo": "paper-trading/raport-sektory.md"
+ },
+ {
+  "id": "strategia-v4-przelom-miesiaca",
+  "data": "2026-12-08",
+  "opis": "Przełom miesiąca — SPY od przedostatniej sesji miesiąca do 3. sesji następnego",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 0.78, DD 37.4%, CAGR -1.9% vs SPY 15.8% (PLN)",
+  "zrodlo": "paper-trading/raport-przelom-miesiaca.md"
  }
 ]

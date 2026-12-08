@@ -292,3 +292,14 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - **Hipoteza nr 8: kopiowanie Berkshire Hathaway z 13F** zapisana w planie z parametrami z Martin i Puthenpurackal (2008),
   przed jakimkolwiek wynikiem. Czeka na zgodę Karola: sec.gov jest zablokowany w sieci środowiska, a SEC wymaga
   nagłówka z kontaktem.
+
+### 8.12 (22:37) — codzienne ulepszenie: hipoteza nr 2, przełom miesiąca na SPY
+
+- Specyfikacja `frozen/strategia-v4-przelom-miesiaca.yaml` zapisana i wypchnięta przed kodem (korekta przed wynikiem:
+  cały kapitał w oknie zamiast ~40%). Kod `market_monitor/przelom.py`, 8 testów bez sieci; test braku zaglądania
+  w przyszłość sprawdzony celowym zepsuciem (wejście dzień później, stop w dniu wejścia) — oba wyłapane.
+- Wynik (2011–2026, 191 okien): **odrzucona**. PF 0,78, EV −0,03 R, DD 37%, CAGR −1,9% vs SPY +15,8% w PLN,
+  Deflated Sharpe 0,00 przy 49 próbach. Odporność 0/4 wariantów bije SPY.
+- Sprawdzenie ręczne: przed kosztami SPY w oknach daje tylko ~+0,16% na okno w USD (+0,07% w PLN), a prowizje zabierają
+  ~0,2% na okno. Efekt z literatury (1926–2005) w ostatnich 15 latach prawie zniknął. Handel bez zmian: wyłączony.
+- Rejestr prób: 49. Następna w kolejce: hipoteza nr 3 (PEAD) — z zastrzeżeniem krótkiej historii zaskoczeń w Yahoo.

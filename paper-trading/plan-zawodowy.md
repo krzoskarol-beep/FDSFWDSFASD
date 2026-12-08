@@ -45,7 +45,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
 1. **[ZBADANA 8.12 — odrzucona, `raport-sektory.md`] Rotacja sektorowa (11 ETF SPDR).** Co miesiąc 3 sektory o najwyższej średniej zwrotów z 3, 6 i 12 miesięcy,
    tylko gdy SPY > SMA200 (inaczej gotówka). Wejście na otwarciu po ostatniej sesji miesiąca, stop 15%,
    ryzyko 2% na pozycję, maks. 3 pozycje. Źródło: Moskowitz i Grinblatt (1999) — momentum branż.
-2. **Efekt przełomu miesiąca (SPY).** Kupno na zamknięciu przedostatniej sesji miesiąca, sprzedaż na zamknięciu
+2. **[ZBADANA 8.12 — odrzucona, `raport-przelom-miesiaca.md`: netto −1,9% rocznie vs SPY +15,8% w PLN, DSR 0,00; brutto w USD tylko ~1,6% rocznie] Efekt przełomu miesiąca (SPY).** Kupno na zamknięciu przedostatniej sesji miesiąca, sprzedaż na zamknięciu
    3. sesji następnego miesiąca, stop 5%, ryzyko 2%. Źródło: Ariel (1987), McConnell i Xu (2008).
 3. **Dryf po wynikach (PEAD), S&P 500.** Kupno na otwarciu sesji po raporcie, gdy zaskoczenie EPS > +5%
    i luka wzrostowa > 2%; wyjście po 20 sesjach albo na stopie 2×ATR14; ryzyko 1%. Źródło: Bernard i Thomas (1989).
