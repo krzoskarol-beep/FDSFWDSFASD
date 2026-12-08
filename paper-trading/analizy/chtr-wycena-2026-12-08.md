@@ -74,7 +74,7 @@ poniżej zera, ale może stracić większość wartości (jak Altice USA / Cable
 ## Co decyduje (od najważniejszego)
 
 1. **Utrata klientów internetu** (światłowody, internet komórkowy 5G, Starlink). Każdy 1 p.p. rocznego wzrostu
-   przychodów to ~±50–60 $ na akcji.
+   przychodów to ok. ±40 $ na akcji.
 2. **Czy oszczędności 3 mld $ zostaną w zysku** — marża ±1 p.p. to ok. ±30 $ na akcji.
 3. **Spadek inwestycji od 2027** — capex ±1 p.p. przychodów to ok. ±30 $.
 4. **Stopy procentowe / koszt kapitału** — WACC ±0,5 p.p. to ok. ±35–40 $.
