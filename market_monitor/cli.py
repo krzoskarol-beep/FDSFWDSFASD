@@ -1217,6 +1217,35 @@ def cmd_research_new_strategies(conn, args):
         print("Żaden wariant nie przeszedł bramki — handel zostaje wyłączony.")
 
 
+def cmd_research_momentum(conn, args):
+    """Strategia v2 (momentum, profil agresywny) według specyfikacji zapisanej przed badaniem. Nie włącza handlu."""
+    from . import forward, momentum, research
+
+    spec = forward.load_frozen(args.spec)
+    main, rob = momentum.run_study(args.spec)
+    notes = ["Uniwersum: historyczny skład S&P 500, 665/900 spółek z notowaniami w Yahoo — brakujące to głównie "
+             "spółki przejęte lub wycofane, więc skrzywienie przetrwania zawyża wynik; dlatego wymóg pobicia "
+             "równej wagi tego samego uniwersum.",
+             "Spółka zostająca w top 10 jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.",
+             "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    text = momentum.report_markdown(main, rob, spec, notes)
+    path = Path(args.output)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    rows = []
+    for r in [main] + rob:
+        wf = research.WalkForwardResult(momentum.KEY, "US-agresywny", [{"params": r.params}],
+                                        research.PortfolioResult([], pd.Series(dtype=float)), r.metrics,
+                                        status=r.status, reasons=r.reasons or ["spełnia bramkę profilu agresywnego"],
+                                        notes=[f"SPY PLN CAGR {r.spy_cagr}", f"równa waga PLN CAGR {r.ew_cagr}"],
+                                        label=r.label or "momentum")
+        rows.append(wf)
+    research.save(conn, rows)                 # z etykietą: nigdy nie trafia na listę dopuszczonych
+    print(f"Raport: {path}")
+    print(f"Wariant główny: {main.status}" + ("" if not main.reasons else " — " + "; ".join(main.reasons)))
+    print("Handel zostaje wyłączony (decyzja o teście forward należy do użytkownika).")
+
+
 def cmd_forward_run(conn, args):
     from . import forward
     cfg = forward.load_frozen(args.config)
@@ -1432,6 +1461,10 @@ def main(argv=None):
     parser.add_argument("--output", default="paper-trading/badanie-strategii.md")
     parser = sub.add_parser("badanie-kontrole", help="kontrola obsunięcia trendu USA i siatka prowizji GPW")
     parser.add_argument("--output", default="paper-trading/kontrola-obsuniecia.md")
+    parser = sub.add_parser("badanie-momentum",
+                            help="strategia v2: momentum S&P 500, profil agresywny (specyfikacja zapisana z góry)")
+    parser.add_argument("--spec", default="paper-trading/frozen/strategia-v2-momentum.yaml")
+    parser.add_argument("--output", default="paper-trading/raport-momentum.md")
     parser = sub.add_parser("badanie-nowe-strategie",
                             help="tarcza DD + strategie ETF (GEM/GTAA/MR/GPW); bez luzowania bramki")
     parser.add_argument("--output", default="paper-trading/raport-nowe-strategie.md")
@@ -1496,6 +1529,7 @@ def main(argv=None):
         "badanie": cmd_research,
         "badanie-kontrole": cmd_research_controls,
         "badanie-nowe-strategie": cmd_research_new_strategies,
+        "badanie-momentum": cmd_research_momentum,
         "forward-run": cmd_forward_run,
         "forward-weekly": cmd_forward_weekly,
         "forward-status": cmd_forward_status,

@@ -239,3 +239,9 @@ Sprawdzone commity 4d36395…7b2aca5. Bramka i progi bez zmian, lista dopuszczon
 2. **Forward mógł uciąć historię badania** — odświeżanie SPY i USD/PLN ze startem „zamrożenie − 2 lata”: przy zmianie korekty dywidendowej Yahoo seria jest pobierana od nowa od tej daty, a starsze świece kasowane. Kurs USD/PLN 2008–2024 i benchmark SPY zniknęłyby po cichu. Teraz pełna historia.
 3. **Filtr wolumenu ORB zaglądał w przyszłość** — decyzję o wejściu podejmował na pełnym wolumenie świecy wybicia, znanym dopiero po jej zamknięciu. Teraz porównuje wolumen świecy otwarcia (zamkniętej przed wejściem) ze średnią z poprzednich sesji. ORB i tak odrzucony; wynik ORB zostanie przeliczony w niedzielnym badaniu.
 4. **Pusty `content_hash` wyłączał kontrolę zamrożenia** — teraz brak hasha blokuje uruchomienie; test pilnuje też, że koszty w YAML = koszty silnika.
+
+### 8.12 — strategia v2: momentum S&P 500, profil agresywny (prośba „bardziej ryzykowne”)
+
+Specyfikacja zapisana **przed** badaniem (commit 22b1c98, `frozen/strategia-v2-momentum.yaml`): co miesiąc 10 spółek S&P 500 z najwyższym zwrotem 12-1, tylko gdy SPY > SMA200, ryzyko 2% na pozycję (4× więcej niż v1), bramka agresywna DD ≤ 30% + musi pobić SPY i równą wagę uniwersum.
+
+**Wynik 2011–2026: odrzucona.** 1 363 transakcje, PF 1,09, +0,027 R, obsunięcie 41,3%, CAGR 2,8% wobec SPY 15,8% (PLN) i równej wagi 14,9%. Żaden z 4 wariantów odporności (top 5/20, 6 mies., bez filtra) nie bije SPY (najlepszy 7,8%). Sama strategia przed kosztami i przy pełnym zaangażowaniu: ok. 4,9% rocznie — słabość jest w sygnale, nie w kosztach. 256 zakupów pominiętych: przy 10 000 zł (ok. 1 000 zł na pozycję) jedna akcja drogich spółek przekracza budżet. Raport: `paper-trading/raport-momentum.md`. Handel bez zmian: wyłączony.
