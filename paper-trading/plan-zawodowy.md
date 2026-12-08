@@ -36,7 +36,10 @@ Zawodowiec zaczyna od rachunku, nie od wykresu.
 ## 4. Kolejka hipotez (zapisane z góry — parametry nie będą zmieniane po wyniku)
 
 Każda hipoteza: specyfikacja w `paper-trading/frozen/` przed kodem, ten sam okres 2011–2026, te same koszty,
-bramka profilu agresywnego (≥ 100 transakcji, PF ≥ 1,3, EV > 0, obsunięcie ≤ 30%, **pobija SPY w PLN**).
+bramka profilu agresywnego (≥ 100 transakcji, PF ≥ 1,3, EV > 0, obsunięcie ≤ 30%, **pobija SPY w PLN**)
+oraz — dopisane 8.12.2026, przed zbadaniem hipotez 2–7 — **Deflated Sharpe ≥ 0,95** (`min_deflated_sharpe: 0.95`
+w specyfikacji). Liczba prób z `paper-trading/rejestr-prob.json` (48 przed hipotezą nr 2); każde badanie dopisuje się
+do rejestru. Dla porównania: przy 49 próbach sam SPY 2011–2026 miałby Deflated Sharpe 0,85, v3 0,37, v2 0,10.
 Kolejność wg siły dowodów w literaturze i dostępności danych:
 
 1. **[ZBADANA 8.12 — odrzucona, `raport-sektory.md`] Rotacja sektorowa (11 ETF SPDR).** Co miesiąc 3 sektory o najwyższej średniej zwrotów z 3, 6 i 12 miesięcy,
@@ -48,6 +51,21 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    i luka wzrostowa > 2%; wyjście po 20 sesjach albo na stopie 2×ATR14; ryzyko 1%. Źródło: Bernard i Thomas (1989).
    Ograniczenie danych: Yahoo daje historię zaskoczeń tylko z kilku lat — wynik będzie miał krótszy okres i to zostanie
    napisane wprost.
+
+4. **Niska zmienność, S&P 500.** Co miesiąc 20 spółek (skład historyczny) o najniższym odchyleniu standardowym
+   dziennych zwrotów z 252 sesji; po równo, wejście na otwarciu po ostatniej sesji miesiąca, wyjście przy rebalansie,
+   stop awaryjny 20%, bez filtra reżimu. Źródło: Ang, Hodrick, Xing i Zhang (2006); Baker, Bradley i Wurgler (2011).
+5. **Bliskość szczytu 52 tygodni, S&P 500.** Co miesiąc 10 spółek z najwyższym stosunkiem zamknięcia do maksimum
+   z 252 sesji; tylko gdy SPY > SMA200; stop 20%; po równo. Źródło: George i Hwang (2004).
+6. **Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
+   z 5 sesji, tylko nad SMA200; wejście na otwarciu następnej sesji, wyjście na otwarciu po 5 sesjach, stop 10%;
+   po równo. Źródło: Jegadeesh (1990); Lehmann (1990). Duża rotacja — koszty liczone jak w badaniu głównym.
+7. **SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
+   z 21 sesji w skali roku), reszta gotówka; bez dźwigni. Źródło: Moreira i Muir (2017). Uwaga zapisana z góry:
+   bez dźwigni pobicie CAGR SPY jest mało prawdopodobne — test sprawdza, czy obniżone ryzyko nie kosztuje zbyt wiele.
+
+Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
+z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
 GEM, GTAA, RSI2 na ETF, rotacja ETF GPW.
