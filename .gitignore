@@ -13,5 +13,3 @@ market_monitor/store/cache.db-*
 market_monitor/store/tickets/
 paper-trading/forward/journal.sqlite
 paper-trading/forward/journal.sqlite-*
-paper-trading/forward/state.json
-paper-trading/forward/tydzien-*.md
