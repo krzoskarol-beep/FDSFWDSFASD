@@ -267,3 +267,18 @@ friday-james/quant-review, alpacahq/alpaca-skills i kilka mniejszych. Dodane 4 s
 
 **Wniosek z v3:** `backtest-expert` mówi „wdrażaj”, choć v3 przegrywa z samym SPY o ok. 9 pkt proc. rocznie — skill nie porównuje
 wyniku z benchmarkiem. Dlatego skille są tylko drugą opinią: decyduje bramka systemu, która v3 słusznie odrzuciła. Handel bez zmian: wyłączony.
+
+### 8.12 — codzienny „trening” i samodzielne ulepszenia (prośba Karola)
+
+„Trening” = codzienny pomiar na nowych danych + badanie nowych hipotez z poprawką na wielokrotne testowanie + poprawki kodu.
+**Nie** codzienne strojenie parametrów pod ostatnie dane (to przeuczenie: piękny backtest, strata na żywo).
+
+- **Rejestr prób** (`paper-trading/rejestr-prob.json`): 48 konfiguracji ocenionych dotąd poza oknem uczącym (z raportów).
+- **Deflated Sharpe** (`market_monitor/proby.py`, Bailey i López de Prado 2014): prawdopodobieństwo prawdziwej przewagi po
+  uwzględnieniu liczby prób. Nowe hipotezy muszą mieć ≥ 0,95 (zapisane w planie przed ich badaniem). Informacyjnie:
+  v3 0,37, v2 0,10, a nawet SPY jako 49. próba 0,85 — poprzeczka jest wysoka i rośnie z każdą próbą.
+- **Kolejka**: hipotezy 4–7 z literatury dopisane z parametrami z publikacji (niska zmienność, szczyt 52 tyg.,
+  odwrócenie tygodniowe, SPY z zarządzaniem zmiennością); `paper-trading/kolejka-ulepszen.md` z pozycjami U1–U4.
+- **Harmonogram**: codziennie o 22:37 jedno ulepszenie (błąd → następna hipoteza → pozycja U…), niedziela — przegląd
+  tygodnia i uzupełnianie kolejki tylko z literatury. Granice bez zmian: bez luzowania bramki, bez handlu, live i resume.
+- Poprawka rano: intraday Yahoo przez datę startu (ZAB.WA bez świec 60m).
