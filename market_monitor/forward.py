@@ -21,7 +21,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from . import config, datastore, research, stats
+from . import config, datastore, research, stats, universe
 from .research import PortfolioPolicy, apply_gate, metrics, simulate_portfolio
 from .strategies import STRATEGIES
 
@@ -87,7 +87,10 @@ def load_frozen(path: Path | str | None = None) -> dict:
             lines.append(line)
     digest = hashlib.sha256("".join(lines).encode("utf-8")).hexdigest()
     expected = str(cfg.get("content_hash") or "").removeprefix("sha256:")
-    if expected and expected != digest:
+    if not expected:
+        raise ValueError(f"Brak content_hash w zamrożonej strategii ({path}) — bez niego zamrożenia nie da się "
+                         "sprawdzić. Ustal hash świadomie: python -m market_monitor.forward rehash.")
+    if expected != digest:
         raise ValueError(
             f"Niespójny content_hash zamrożonej strategii ({path}): "
             f"oczekiwano {expected[:12]}…, jest {digest[:12]}…. "
@@ -226,6 +229,42 @@ def check_stop(cfg: dict, m: dict) -> tuple[bool, str]:
     return False, "kontynuuj"
 
 
+FRESH_MIN_SHARE = 0.9   # sesja liczy się w forward, gdy ma ją ≥ 90% obecnych członków S&P 500
+
+
+def refresh_data(cache, progress=print) -> dict[str, str]:
+    """Przyrostowa aktualizacja notowań WSZYSTKICH obecnych członków S&P 500 + SPY + USD/PLN.
+
+    Bez jawnej daty startu: gdy Yahoo zmieni korektę (dywidenda, split), seria jest pobierana od nowa
+    w pełnej długości — skrócenie startu ucięłoby historię, na której liczy się badanie (od 2008).
+    Zwraca spółki, których nie udało się zaktualizować (z powodem).
+    """
+    members = research.ensure_sp500(cache, progress=progress)
+    current = sorted(members[members["end"].isna()]["symbol"].unique())
+    syms = list(dict.fromkeys(current + ["SPY", "PLN=X"]))
+    progress(f"Aktualizacja notowań: {len(syms)} symboli (obecny skład S&P 500, SPY, USD/PLN)…")
+    failed: dict[str, str] = {}
+    for i in range(0, len(syms), 100):
+        failed.update(datastore.update_daily(cache, syms[i:i + 100], stooq=None).failed)
+    if failed:
+        progress(f"Nieudana aktualizacja {len(failed)} symboli: {', '.join(sorted(failed)[:10])}"
+                 f"{'…' if len(failed) > 10 else ''}")
+    return failed
+
+
+def last_complete_session(data: dict[str, pd.DataFrame], symbols: list[str],
+                          min_share: float = FRESH_MIN_SHARE) -> pd.Timestamp | None:
+    """Ostatnia sesja, którą ma co najmniej `min_share` podanych spółek.
+
+    Bez tej granicy forward po niepełnej aktualizacji liczyłby nowe sesje na garstce spółek
+    (np. tylko z listy obserwowanych) — wynik nieporównywalny z badaniem na całym S&P 500.
+    """
+    last = sorted(data[s].index[-1] for s in symbols if s in data and len(data[s]))
+    if not last:
+        return None
+    return pd.Timestamp(last[math.floor(len(last) * (1 - min_share) + 1e-9)])
+
+
 def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print) -> dict:
     """Przelicz cały okres forward od dnia po freeze_date do ostatniej sesji w pamięci."""
     cfg = cfg or load_frozen()
@@ -237,13 +276,12 @@ def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print
 
     with datastore.connect() as cache:
         if refresh:
-            progress("Aktualizacja notowań US (Yahoo, bez kluczy)…")
-            # dociągnij członków S&P + SPY od freeze − bufor
-            research.ensure_sp500(cache, progress=progress)
-            start = (freeze - pd.DateOffset(years=2)).strftime("%Y-%m-%d")
-            datastore.update_daily(cache, ["SPY", "PLN=X"], start=start, stooq=None)
+            refresh_data(cache, progress=progress)
         progress("Ładowanie rynku US…")
         u = research.load_market("US", cache)
+        members = universe.load_membership(cache, universe.SP500)
+        current = sorted(members[members["end"].isna()]["symbol"].unique()) if len(members) else []
+        complete = last_complete_session(u["data"], current)
         spy = datastore.load(cache, ["SPY"], adjusted=True, with_scale=False).get("SPY")
         fx = u["fx"]
 
@@ -255,6 +293,10 @@ def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print
         # tylko wejścia po zamrożeniu
         fwd = [c for c in cands if c.entry_day is not None and c.entry_day > freeze]
         cal = u["calendar"]
+        if complete is not None and len(cal) and cal[-1] > complete:
+            progress(f"Uwaga: sesje po {complete.date()} ma mniej niż {FRESH_MIN_SHARE:.0%} obecnych członków "
+                     f"S&P 500 — forward liczony do {complete.date()} (uruchom bez --bez-aktualizacji).")
+            cal = cal[cal <= complete]
         start = freeze + pd.Timedelta(days=1)
         end = cal[-1] + pd.Timedelta(days=1) if len(cal) else start
         if start >= end:

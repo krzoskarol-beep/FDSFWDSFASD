@@ -231,3 +231,11 @@ Raport: `paper-trading/kontrola-obsuniecia.md`.
 ### 7.12, noc — zamrożenie i test forward
 
 **Decyzja Karola.** „Wybierz optymalnie” → forward na **pauza + 0,5%** (DD 11,4%, 565 tx). Reguły w `paper-trading/frozen/strategia-v1.yaml` (hash). Komendy: `python -m market_monitor.forward run|weekly|status`. Opis: `paper-trading/forward-test.md`. Pierwsze wejścia możliwe od sesji po 2026-12-07.
+
+### 8.12 — przegląd zmian z Cursora (Claude)
+
+Sprawdzone commity 4d36395…7b2aca5. Bramka i progi bez zmian, lista dopuszczonych strategii pusta — to się zgadza. Poprawione błędy:
+1. **Forward nie aktualizował notowań spółek** — `forward run` odświeżał tylko SPY i USD/PLN. Od pierwszej nowej sesji liczyłby się na ok. 60 spółkach z listy obserwowanych zamiast na S&P 500 (nieporównywalne z badaniem). Teraz aktualizuje cały obecny skład (505 symboli, ok. 1 min), a sesja liczy się dopiero, gdy ma ją ≥ 90% członków indeksu.
+2. **Forward mógł uciąć historię badania** — odświeżanie SPY i USD/PLN ze startem „zamrożenie − 2 lata”: przy zmianie korekty dywidendowej Yahoo seria jest pobierana od nowa od tej daty, a starsze świece kasowane. Kurs USD/PLN 2008–2024 i benchmark SPY zniknęłyby po cichu. Teraz pełna historia.
+3. **Filtr wolumenu ORB zaglądał w przyszłość** — decyzję o wejściu podejmował na pełnym wolumenie świecy wybicia, znanym dopiero po jej zamknięciu. Teraz porównuje wolumen świecy otwarcia (zamkniętej przed wejściem) ze średnią z poprzednich sesji. ORB i tak odrzucony; wynik ORB zostanie przeliczony w niedzielnym badaniu.
+4. **Pusty `content_hash` wyłączał kontrolę zamrożenia** — teraz brak hasha blokuje uruchomienie; test pilnuje też, że koszty w YAML = koszty silnika.

@@ -93,3 +93,58 @@ def test_forward_only_after_freeze_date():
     ]
     fwd = [c for c in cands if c.entry_day is not None and c.entry_day > freeze]
     assert len(fwd) == 1 and fwd[0].symbol == "B"
+
+
+def test_frozen_without_hash_is_refused(tmp_path):
+    """Pusty content_hash nie może po cichu wyłączać kontroli zamrożenia."""
+    text = FROZEN.read_text(encoding="utf-8")
+    import re
+    bad = tmp_path / "nohash.yaml"
+    bad.write_text(re.sub(r'^content_hash:.*$', 'content_hash: ""', text, count=1, flags=re.M), encoding="utf-8")
+    with pytest.raises(ValueError, match="Brak content_hash"):
+        forward.load_frozen(bad)
+
+
+def test_refresh_updates_all_current_members_with_full_history(monkeypatch):
+    """Forward aktualizuje cały obecny skład S&P 500 (nie tylko SPY) i nie skraca historii badania."""
+    members = pd.DataFrame({"symbol": ["AAA", "BBB", "OLD"],
+                            "start": pd.to_datetime(["2000-01-01"] * 3),
+                            "end": pd.to_datetime([None, None, "2015-01-01"])})
+    monkeypatch.setattr(research, "ensure_sp500", lambda cache, progress=print: members)
+    calls = []
+
+    def fake_update(cache, symbols, **kw):
+        calls.append((list(symbols), kw))
+        return forward.datastore.UpdateReport()
+
+    monkeypatch.setattr(forward.datastore, "update_daily", fake_update)
+    forward.refresh_data(object(), progress=lambda *_: None)
+    requested = {s for syms, _ in calls for s in syms}
+    assert requested == {"AAA", "BBB", "SPY", "PLN=X"}
+    assert all("start" not in kw for _, kw in calls)   # pełne pobranie od FULL_START, nie od freeze − 2 lata
+
+
+def test_last_complete_session_ignores_partial_updates():
+    """Gdy nową sesję ma tylko garstka spółek, forward kończy na ostatniej sesji pełnego rynku."""
+    old = pd.bdate_range("2026-11-02", "2026-12-07")
+    new = pd.bdate_range("2026-11-02", "2026-12-09")
+    data = {f"S{i}": pd.DataFrame({"close": 1.0}, index=new if i < 5 else old) for i in range(50)}
+    syms = list(data)
+    assert forward.last_complete_session(data, syms) == pd.Timestamp("2026-12-07")
+    data_ok = {s: pd.DataFrame({"close": 1.0}, index=new if i < 46 else old) for i, s in enumerate(syms)}
+    assert forward.last_complete_session(data_ok, syms) == pd.Timestamp("2026-12-09")
+    assert forward.last_complete_session({}, syms) is None
+
+
+def test_frozen_costs_match_engine():
+    """Koszty w YAML to dokumentacja — silnik bierze je z config.py. Zmiana config.py bez nowej wersji
+    strategii zmieniłaby po cichu zamrożony test forward, więc wartości muszą być równe."""
+    from market_monitor import config
+
+    cfg = forward.load_frozen(FROZEN)
+    c = cfg["costs"]
+    assert c["us_commission_pct"] == config.US_COMMISSION
+    assert c["us_slippage_usd"] == config.US_SLIPPAGE
+    assert c["fx_fallback"] == config.FX_FALLBACK
+    assert c["min_net_r_at_1r"] == config.MIN_NET_R_AT_1R
+    assert c["min_stop_pct_us"] == config.MIN_STOP_PCT["US"]

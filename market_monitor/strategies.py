@@ -256,17 +256,22 @@ class OpeningRangeBreakout:
                 if or_vol > 0:
                     or_vol_hist.append(or_vol)
                 continue
-            o, h, l, cl, v = (g[x].to_numpy(float) for x in ("open", "high", "low", "close", "volume"))
+            o, h, l, cl = (g[x].to_numpy(float) for x in ("open", "high", "low", "close"))
             if p["bullish_or"] and not cl[0] > o[0]:
                 if or_vol > 0:
                     or_vol_hist.append(or_vol)
                 continue
             trigger = h[0] + m.tick
             avg_or = (sum(or_vol_hist[-20:]) / len(or_vol_hist[-20:])) if or_vol_hist else 0.0
+            # Filtr wolumenu na świecy otwarcia (zamkniętej przed pierwszym możliwym wejściem) wobec średniej
+            # świec otwarcia z poprzednich sesji. Wolumen świecy wybicia jest znany dopiero po jej zamknięciu,
+            # a wejście następuje w jej trakcie — użycie go byłoby zaglądaniem w przyszłość.
+            if min_rel > 0 and avg_or > 0 and or_vol < min_rel * avg_or:
+                if or_vol > 0:
+                    or_vol_hist.append(or_vol)
+                continue
             for j in range(1, len(g) - 1):                         # w ostatniej świecy nie wchodzimy
                 if h[j] >= trigger:
-                    if min_rel > 0 and avg_or > 0 and v[j] < min_rel * avg_or:
-                        break                                      # wybicie bez wolumenu — brak wejścia
                     entry = max(o[j], trigger)
                     stop = _min_stop(entry, l[0] - m.tick, sym)
                     target = entry + p["target_r"] * (entry - stop)

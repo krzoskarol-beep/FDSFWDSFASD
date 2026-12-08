@@ -72,40 +72,47 @@ def test_block_bootstrap_mc_differs_from_iid_shape():
     assert iid["p95"] is not None and block["p95"] is not None
 
 
-def test_orb_volume_filter_blocks_quiet_breakout():
-    """Wybicie bez wolumenu ≥ 1,2× średniej OR z poprzednich sesji nie daje kandydata."""
-    m = __import__("market_monitor.markets", fromlist=["market_of"]).market_of
-    # budujemy kilka sesji 60m w NY
+def _orb_bars(or_vol_day4: float, breakout_vol_day4: float) -> pd.DataFrame:
+    """5 sesji świec 60m w NY; dzień 4 ma zadany wolumen świecy otwarcia i świecy wybicia."""
     rows = []
     base = pd.Timestamp("2026-06-02 13:30", tz="UTC")  # 9:30 ET
     for day in range(5):
         for h in range(7):
             ts = base + pd.Timedelta(days=day) + pd.Timedelta(hours=h)
-            vol = 1000.0 if day < 4 or h != 1 else 100.0  # dzień 4: cicha świeca wybicia
-            o = 100.0
+            vol = 1000.0
+            if day == 4 and h == 0:
+                vol = or_vol_day4
+            if day == 4 and h == 1:
+                vol = breakout_vol_day4
             hi = 101.0 if h == 0 else (102.0 if h == 1 else 101.5)
-            lo = 99.0
             cl = 100.5 if h == 0 else 101.8
-            rows.append((ts, o, hi, lo, cl, vol))
-    bars = pd.DataFrame(rows, columns=["ts", "open", "high", "low", "close", "volume"]).set_index("ts")
+            rows.append((ts, 100.0, hi, 99.0, cl, vol))
+    return pd.DataFrame(rows, columns=["ts", "open", "high", "low", "close", "volume"]).set_index("ts")
+
+
+def _orb_day4(bars: pd.DataFrame) -> list:
     daily_idx = pd.bdate_range("2026-05-01", periods=40)
     daily = pd.DataFrame({"close": np.linspace(90, 100, len(daily_idx))}, index=daily_idx)
-    allowed = set(pd.Timestamp(d).tz_localize(None) for d in bars.index.tz_convert("America/New_York").normalize().unique())
-    st = OpeningRangeBreakout()
-    quiet = st.candidates_intraday("AAA", bars, daily, {"target_r": 1.5, "bullish_or": False, "trend": False,
-                                                        "min_rel_vol": 1.2}, allowed)
-    loud_rows = []
-    for day in range(5):
-        for h in range(7):
-            ts = base + pd.Timedelta(days=day) + pd.Timedelta(hours=h)
-            vol = 1000.0 if day < 4 or h != 1 else 5000.0
-            o, hi, lo, cl = 100.0, (101.0 if h == 0 else 102.0), 99.0, (100.5 if h == 0 else 101.8)
-            loud_rows.append((ts, o, hi, lo, cl, vol))
-    loud_bars = pd.DataFrame(loud_rows, columns=["ts", "open", "high", "low", "close", "volume"]).set_index("ts")
-    loud = st.candidates_intraday("AAA", loud_bars, daily, {"target_r": 1.5, "bullish_or": False, "trend": False,
-                                                            "min_rel_vol": 1.2}, allowed)
-    # przy cichym wolumenie mniej (lub zero) wejść niż przy głośnym
-    assert len(loud) >= len(quiet)
+    allowed = set(pd.Timestamp(d).tz_localize(None)
+                  for d in bars.index.tz_convert("America/New_York").normalize().unique())
+    p = {"target_r": 1.5, "bullish_or": False, "trend": False, "min_rel_vol": 1.2}
+    day4 = pd.Timestamp("2026-06-06")
+    return [c for c in OpeningRangeBreakout().candidates_intraday("AAA", bars, daily, p, allowed)
+            if c.entry_day == day4]
+
+
+def test_orb_volume_filter_uses_opening_range_volume():
+    """Świeca otwarcia ≥ 1,2× średniej świec otwarcia z poprzednich sesji → wejście; cicha → brak."""
+    assert _orb_day4(_orb_bars(or_vol_day4=5000.0, breakout_vol_day4=1000.0))
+    assert not _orb_day4(_orb_bars(or_vol_day4=1000.0, breakout_vol_day4=1000.0))
+
+
+def test_orb_volume_filter_has_no_look_ahead():
+    """Wolumen świecy wybicia (znany dopiero po jej zamknięciu) nie może zmieniać decyzji o wejściu w jej trakcie."""
+    quiet = _orb_day4(_orb_bars(or_vol_day4=5000.0, breakout_vol_day4=10.0))
+    loud = _orb_day4(_orb_bars(or_vol_day4=5000.0, breakout_vol_day4=1e6))
+    assert [(c.entry, c.exit) for c in quiet] == [(c.entry, c.exit) for c in loud]
+    assert len(quiet) == 1
 
 
 def test_rule_break_cost_r():
