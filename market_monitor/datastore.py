@@ -358,7 +358,11 @@ def coverage(conn) -> list[dict]:
 def yahoo_intraday(symbols: list[str], interval: str, period: str) -> dict[str, pd.DataFrame]:
     from .data import fetch_bars
 
-    long = fetch_bars(symbols, interval=interval, period=period)
+    # Data startu zamiast `period`: przy `period` yfinance zaczyna od debiutu spółki młodszej niż okres
+    # (ZAB.WA, debiut 17.10.2024 → 782 dni) i Yahoo odrzuca całe zapytanie 60m jako dłuższe niż 730 dni.
+    days = int(period.rstrip("d")) - 1        # start o północy: dzień zapasu, żeby zmieścić się w limicie Yahoo
+    start = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=days)).strftime("%Y-%m-%d")
+    long = fetch_bars(symbols, interval=interval, start=start)
     out = {}
     if long.empty:
         return out
@@ -368,7 +372,7 @@ def yahoo_intraday(symbols: list[str], interval: str, period: str) -> dict[str, 
     return out
 
 
-INTRADAY_PERIOD = {"5m": "60d", "15m": "60d", "60m": "730d"}
+INTRADAY_PERIOD = {"5m": "60d", "15m": "60d", "60m": "729d"}  # Yahoo: zakres 60m musi być krótszy niż 730 dni
 
 
 def update_intraday(conn, symbols: list[str], interval: str = "60m",

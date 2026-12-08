@@ -236,3 +236,29 @@ def test_real_price_scale_undoes_split_and_dividend_adjustment(conn):
     adj = ds.load(conn, ["AAA"], adjusted=True, with_scale=True)["AAA"]
     real_first = adj["close"].iloc[0] * adj["scale"].iloc[0]
     assert real_first == pytest.approx(100.0)
+
+
+def test_intraday_period_stays_inside_yahoo_limit(conn):
+    """Yahoo przyjmuje 60m tylko dla zakresu krótszego niż 730 dni."""
+    asked = {}
+    for interval in ("60m", "5m"):
+        ds.update_intraday(conn, ["AAA"], interval, fetch=lambda s, i, p: asked.setdefault(i, p) and {})
+    assert int(asked["60m"].rstrip("d")) < 730
+    assert int(asked["5m"].rstrip("d")) <= 60
+
+
+def test_yahoo_intraday_asks_by_start_date_not_period(monkeypatch):
+    """Przy `period` yfinance liczy od debiutu młodej spółki (ZAB.WA, 8.12.2026: 782 dni) i Yahoo odrzuca zapytanie."""
+    from market_monitor import data
+    seen = {}
+
+    def fake(symbols, interval="5m", period="1d", start=None, end=None):
+        seen.update(period=period, start=start)
+        return pd.DataFrame()
+    monkeypatch.setattr(data, "fetch_bars", fake)
+    ds.yahoo_intraday(["ZAB.WA"], "60m", "729d")
+    assert seen["start"] is not None and seen["period"] == "1d"
+    age = pd.Timestamp.now(tz="UTC").normalize() - pd.Timestamp(seen["start"], tz="UTC")
+    assert 727 <= age.days <= 728                        # z zapasem: start o północy UTC
+    ds.yahoo_intraday(["ZAB.WA"], "5m", "60d")
+    assert (pd.Timestamp.now(tz="UTC") - pd.Timestamp(seen["start"], tz="UTC")).days < 60
