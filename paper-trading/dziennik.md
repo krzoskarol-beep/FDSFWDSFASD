@@ -252,3 +252,18 @@ Specyfikacja zapisana **przed** badaniem (commit 22b1c98, `frozen/strategia-v2-m
 - **Plan zawodowy** (`paper-trading/plan-zawodowy.md`): uczciwa matematyka (10 000 zł przy wyniku jak SPY ≈ 107 zł/mies. po Belce; życie z kapitału ≈ 2,2 mln zł), rdzeń w indeksie + satelita tylko z przewagą, kolejka 3 hipotez zapisanych z góry.
 - **Hipoteza nr 1 — rotacja sektorowa (v3), odrzucona.** 486 transakcji, PF 1,54, obsunięcie 22,9%, ale CAGR 6,5% wobec SPY 15,8% i równej wagi sektorów 14,4% (PLN). 0/4 wariantów odporności bije SPY. Sama selekcja przed kosztami: 9,3% rocznie wobec 13,5% SPY (USD) w tych samych miesiącach.
 - **Poprawka metody (przyznaję błąd):** warianty odporności z inną liczbą spółek nie zmieniały wielkości pozycji (np. „top 5” w v2 trzymał tylko 50% kapitału). Teraz kapitał po równo na `top_n`; oba badania przeliczone — wnioski bez zmian (wariant główny był spójny od początku).
+
+### 8.12 — skille tradingowe z GitHuba (prośba „dodaj najlepsze skile do tradingu”)
+
+Przejrzane: tradermonty/claude-trading-skills (ok. 10 tys. gwiazdek, MIT, ok. 80 skilli), Viprasol-Tech/trading-strategy-review,
+friday-james/quant-review, alpacahq/alpaca-skills i kilka mniejszych. Dodane 4 skille (opis i powody odrzuceń: `.claude/skills/THIRD_PARTY.md`):
+
+| Skill | Do czego | Sprawdzenie na naszych danych |
+|---|---|---|
+| `trading-strategy-review` | lista 16 błędów backtestu (zaglądanie w przyszłość, przetrwanie, wiele prób — Deflated Sharpe, PBO) | sam tekst, bez kodu |
+| `backtest-expert` | punktowa ocena wyniku (próba, expectancy, ryzyko, odporność, koszty) | v2: RISK_LIMIT_EXCEEDED (DD 41,3% > 30%); v3: **DEPLOY 83/100** |
+| `position-sizer` | wielkość pozycji z ryzyka i stopu | 10 000 zł, ryzyko 5%, stop 15%, limit 34% → 33 akcje po 100 USD, ryzyko 4,95% |
+| `data-quality-checker` | błędy dat, skali cen, sum alokacji w raportach | 4 raporty: 0 błędów, 1 fałszywy alarm (S&P 500 vs SPY); polskich dat nie czyta |
+
+**Wniosek z v3:** `backtest-expert` mówi „wdrażaj”, choć v3 przegrywa z samym SPY o ok. 9 pkt proc. rocznie — skill nie porównuje
+wyniku z benchmarkiem. Dlatego skille są tylko drugą opinią: decyduje bramka systemu, która v3 słusznie odrzuciła. Handel bez zmian: wyłączony.
