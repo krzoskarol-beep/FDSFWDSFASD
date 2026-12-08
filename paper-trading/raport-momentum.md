@@ -1,6 +1,6 @@
-# Strategia v2: momentum przekrojowe S&P 500 (profil agresywny)
+# Momentum przekrojowe S&P 500 — top 10, rebalans miesięczny, profil agresywny
 
-Wygenerowano: 2026-12-08 02:27 UTC. Specyfikacja zapisana przed badaniem: `paper-trading/frozen/strategia-v2-momentum.yaml` (hash dd4abdfbe9cd…).
+Wygenerowano: 2026-12-08 02:38 UTC. Specyfikacja zapisana przed badaniem: `paper-trading/frozen/strategia-v2-momentum.yaml` (hash dd4abdfbe9cd…).
 
 Bramka profilu agresywnego: ≥ 100 transakcji, PF ≥ 1.3, expectancy > 0, obsunięcie ≤ 30%, CAGR wyższy niż SPY w PLN i niż równa waga uniwersum. Główna bramka (obsunięcie ≤ 15%) bez zmian.
 
@@ -9,8 +9,8 @@ Bramka profilu agresywnego: ≥ 100 transakcji, PF ≥ 1.3, expectancy > 0, obsu
 | Wariant | Tx | PF | EV R | Trafność | DD | MC DD 95% | CAGR | SPY PLN | Równa waga PLN | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | główny (zapisany z góry) | 1363 | 1.09 | +0.027 | 51% | 41.3% | 17.8% | 2.8% | 15.8% | 14.9% | odrzucona |
-| top_n=5 | 651 | 1.20 | +0.045 | 53% | 24.8% | 12.5% | 3.0% | 15.8% | 14.9% | odrzucona |
-| top_n=20 | 1617 | 1.06 | +0.023 | 51% | 37.8% | 19.6% | 2.5% | 15.8% | 14.9% | odrzucona |
+| top_n=5 | 792 | 1.11 | +0.038 | 52% | 46.6% | 14.7% | 5.1% | 15.8% | 14.9% | odrzucona |
+| top_n=20 | 2189 | 1.13 | +0.025 | 51% | 21.5% | 17.2% | 2.6% | 15.8% | 14.9% | odrzucona |
 | lookback_days=126 | 1478 | 1.23 | +0.050 | 54% | 28.4% | 12.6% | 7.1% | 15.8% | 14.9% | odrzucona |
 | regime_sma=0 | 1737 | 1.19 | +0.050 | 53% | 32.4% | 13.8% | 7.8% | 15.8% | 14.9% | odrzucona |
 
@@ -19,7 +19,7 @@ Bramka profilu agresywnego: ≥ 100 transakcji, PF ≥ 1.3, expectancy > 0, obsu
 - profit factor 1.09 (wymagane ≥ 1.3)
 - maks. obsunięcie 41.3% (limit 30%)
 - CAGR 2.8% nie bije SPY w PLN (15.8%)
-- CAGR 2.8% nie bije równej wagi uniwersum w PLN (14.9%) — wynik może być tylko skrzywieniem przetrwania
+- CAGR 2.8% nie bije równej wagi tego samego uniwersum w PLN (14.9%) — wybór nie dodaje wartości ponad samo trzymanie koszyka
 
 Odporność: 0/4 wariantów bije SPY w PLN.
 
@@ -47,7 +47,7 @@ Odporność: 0/4 wariantów bije SPY w PLN.
 ## Uwagi
 
 - Uniwersum: historyczny skład S&P 500, 665/900 spółek z notowaniami w Yahoo — brakujące to głównie spółki przejęte lub wycofane, więc skrzywienie przetrwania zawyża wynik; dlatego wymóg pobicia równej wagi tego samego uniwersum.
-- Spółka zostająca w top 10 jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.
+- Spółka zostająca w czołówce jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.
 - Wyniki odporności są informacyjne: nie służą do wyboru wariantu.
 
 Przejście bramki nie włącza handlu: daje prawo do testu forward na papierze. Decyzja należy do Karola.

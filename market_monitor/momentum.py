@@ -35,7 +35,23 @@ def params_from_spec(spec: dict) -> dict:
     s = spec["signal"]
     return {"lookback_days": int(s["lookback_days"]), "skip_days": int(s["skip_days"]), "top_n": int(s["top_n"]),
             "regime_sma": int(s["regime_sma"]), "stop_pct": float(s["stop_pct"]),
-            "absolute_momentum": bool(s.get("absolute_momentum", True))}
+            "absolute_momentum": bool(s.get("absolute_momentum", True)), "score": str(s.get("score", "ret_12_1")),
+            "key": str(spec.get("strategy_key", KEY))}
+
+
+def score_at(c: np.ndarray, t: int, p: dict) -> float:
+    """Siła trendu na zamknięciu świecy t (tylko dane do t włącznie).
+    ret_12_1: zwrot z `lookback_days` z pominięciem ostatnich `skip_days`;
+    mean_3_6_12: średnia zwrotów z 63, 126 i 252 sesji."""
+    if p.get("score", "ret_12_1") == "mean_3_6_12":
+        if t < 252:
+            return math.nan
+        rets = [c[t] / c[t - n] - 1 for n in (63, 126, 252) if c[t - n] > 0]
+        return float(np.mean(rets)) if len(rets) == 3 else math.nan
+    lb, skip = p["lookback_days"], p["skip_days"]
+    if t < lb or not c[t - lb] > 0:
+        return math.nan
+    return float(c[t - skip] / c[t - lb] - 1)
 
 
 def month_end_sessions(calendar: pd.DatetimeIndex) -> pd.DatetimeIndex:
@@ -67,7 +83,8 @@ def candidates(u: dict, p: dict) -> list[Cand]:
     reg = regime_ok(u.get("bench"), p["regime_sma"])
     arrays = {s: _Arrays(df) for s, df in u["data"].items()}
     out: list[Cand] = []
-    lb, skip = p["lookback_days"], p["skip_days"]
+    lb = p["lookback_days"]
+    key = p.get("key", KEY)
     for k in range(len(ends) - 1):
         sig, nxt = ends[k], ends[k + 1]
         if reg is not None:
@@ -79,10 +96,7 @@ def candidates(u: dict, p: dict) -> list[Cand]:
             t = a.idx.get_indexer([sig])[0]
             if t < lb or t + 1 >= a.n or not bool(u["allowed"][s][t]):
                 continue
-            past, recent = a.c[t - lb], a.c[t - skip]
-            if not (past > 0 and np.isfinite(recent)):
-                continue
-            m = recent / past - 1
+            m = score_at(a.c, t, p)
             if not np.isfinite(m) or (p["absolute_momentum"] and m <= 0):
                 continue
             if a.idx[t + 1] > nxt:                      # brak sesji spółki w następnym miesiącu
@@ -105,7 +119,7 @@ def candidates(u: dict, p: dict) -> list[Cand]:
                 res = _walk(a, i, stop)                  # pozycja trwa (koniec danych)
             else:
                 continue
-            out.append(_cand(KEY, s, a, t, i, entry, stop, res, float(m), p))
+            out.append(_cand(key, s, a, t, i, entry, stop, res, float(m), p))
     return out
 
 
@@ -129,8 +143,8 @@ def apply_aggressive_gate(m: dict, gate: dict, spy_cagr: float | None, ew_cagr: 
             reasons.append(f"CAGR {_f(cagr)}% nie bije SPY w PLN ({_f(spy_cagr)}%)")
     if gate.get("must_beat_equal_weight_universe"):
         if ew_cagr is None or cagr is None or cagr <= ew_cagr:
-            reasons.append(f"CAGR {_f(cagr)}% nie bije równej wagi uniwersum w PLN ({_f(ew_cagr)}%) — "
-                           "wynik może być tylko skrzywieniem przetrwania")
+            reasons.append(f"CAGR {_f(cagr)}% nie bije równej wagi tego samego uniwersum w PLN ({_f(ew_cagr)}%) — "
+                           "wybór nie dodaje wartości ponad samo trzymanie koszyka")
     return ("przechodzi bramkę profilu agresywnego" if not reasons else "odrzucona"), reasons
 
 
@@ -181,14 +195,19 @@ def yearly_returns(equity: pd.Series) -> dict[int, float]:
     return out
 
 
+def policy_for(p: dict) -> PortfolioPolicy:
+    """Kapitał po równo na `top_n` pozycji: ryzyko na pozycję = stop / top_n (przy stopie 20% i 10 spółkach — 2%).
+    Dzięki temu wariant odporności z inną liczbą spółek zmienia też wielkość pozycji i limit, a nie tylko listę."""
+    return PortfolioPolicy(name=p.get("key", KEY), risk_pct=p["stop_pct"] / p["top_n"], max_positions=p["top_n"])
+
+
 def simulate(u: dict, p: dict, spec: dict, cache=None) -> MomentumRun:
     cands = candidates(u, p)
     cal = u["calendar"]
     start = pd.Timestamp(spec["period"]["test_start"])
     end = cal[-1] + pd.Timedelta(days=1)
-    pf = spec["portfolio"]
-    capital = float(pf["capital_pln"])
-    pol = PortfolioPolicy(name="momentum", risk_pct=float(pf["risk_pct"]), max_positions=int(pf["max_positions"]))
+    capital = float(spec["portfolio"]["capital_pln"])
+    pol = policy_for(p)
     res = simulate_portfolio(cands, u["closes"], cal, u["fx"], start, end, capital=capital, policy=pol)
     m = metrics(res, capital)
     run = MomentumRun("", p, m, yearly=yearly_returns(res.equity))
@@ -208,8 +227,13 @@ def run_study(spec_path: Path | str = SPEC, progress=print, cache=None) -> tuple
     own = cache is None
     cache = cache or datastore.connect()
     try:
-        progress("Ładowanie S&P 500 (skład historyczny)…")
-        u = research.load_market("US", cache)
+        etfs = (spec.get("universe") or {}).get("symbols")
+        if etfs:
+            progress(f"Ładowanie koszyka ETF ({len(etfs)})…")
+            u = etf_universe(cache, list(etfs))
+        else:
+            progress("Ładowanie S&P 500 (skład historyczny)…")
+            u = research.load_market("US", cache)
         base = params_from_spec(spec)
         progress(f"Wariant główny {base}…")
         main = simulate(u, base, spec, cache)
@@ -228,12 +252,32 @@ def run_study(spec_path: Path | str = SPEC, progress=print, cache=None) -> tuple
     return main, rob
 
 
+def etf_universe(cache, symbols: list[str]) -> dict:
+    """Koszyk ETF w formacie `research.load_market`: kalendarz SPY, wszystkie dozwolone od RESEARCH_START."""
+    from . import datastore, research
+
+    missing = [s for s in symbols + ["SPY", "PLN=X"] if not datastore.load(cache, [s], adjusted=False)]
+    if missing:
+        datastore.update_daily(cache, missing, stooq=None)
+    start = (pd.Timestamp(config.RESEARCH_START) - pd.DateOffset(years=2)).strftime("%Y-%m-%d")
+    data = datastore.load(cache, symbols, adjusted=True, start=start, with_scale=True)
+    data = {s: research.clean_daily(df) for s, df in data.items() if len(df) > 260}
+    spy = datastore.load(cache, ["SPY"], adjusted=True, start=start).get("SPY")
+    fx = datastore.load(cache, ["PLN=X"], adjusted=False).get("PLN=X")
+    first = pd.Timestamp(config.RESEARCH_START)
+    return {"data": data, "allowed": {s: np.asarray(df.index >= first) for s, df in data.items()},
+            "calendar": pd.DatetimeIndex(spy.index) if spy is not None else pd.DatetimeIndex([]),
+            "closes": {s: df["close"] for s, df in data.items()},
+            "fx": None if fx is None else fx["close"], "bench": None if spy is None else spy["close"]}
+
+
 def report_markdown(main: MomentumRun, rob: list[MomentumRun], spec: dict, notes: list[str] | None = None) -> str:
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     g = spec["gate"]
-    L = [f"# Strategia v2: momentum przekrojowe S&P 500 (profil agresywny)", "",
+    L = [f"# {spec['name']}", "",
          f"Wygenerowano: {ts}. Specyfikacja zapisana przed badaniem: "
-         f"`paper-trading/frozen/strategia-v2-momentum.yaml` (hash {spec['_digest'][:12]}…).", "",
+         f"`{Path(spec['_path']).relative_to(ROOT) if Path(spec['_path']).is_absolute() else spec['_path']}` "
+         f"(hash {spec['_digest'][:12]}…).", "",
          f"Bramka profilu agresywnego: ≥ {g['min_trades']} transakcji, PF ≥ {g['min_profit_factor']}, "
          f"expectancy > 0, obsunięcie ≤ {g['max_dd_pct']:.0f}%, CAGR wyższy niż SPY w PLN i niż równa waga "
          f"uniwersum. Główna bramka (obsunięcie ≤ {config.GATE_MAX_DD_PCT:.0f}%) bez zmian.", "",

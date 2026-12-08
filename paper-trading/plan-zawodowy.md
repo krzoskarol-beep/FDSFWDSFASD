@@ -39,7 +39,7 @@ Każda hipoteza: specyfikacja w `paper-trading/frozen/` przed kodem, ten sam okr
 bramka profilu agresywnego (≥ 100 transakcji, PF ≥ 1,3, EV > 0, obsunięcie ≤ 30%, **pobija SPY w PLN**).
 Kolejność wg siły dowodów w literaturze i dostępności danych:
 
-1. **Rotacja sektorowa (11 ETF SPDR).** Co miesiąc 3 sektory o najwyższej średniej zwrotów z 3, 6 i 12 miesięcy,
+1. **[ZBADANA 8.12 — odrzucona, `raport-sektory.md`] Rotacja sektorowa (11 ETF SPDR).** Co miesiąc 3 sektory o najwyższej średniej zwrotów z 3, 6 i 12 miesięcy,
    tylko gdy SPY > SMA200 (inaczej gotówka). Wejście na otwarciu po ostatniej sesji miesiąca, stop 15%,
    ryzyko 2% na pozycję, maks. 3 pozycje. Źródło: Moskowitz i Grinblatt (1999) — momentum branż.
 2. **Efekt przełomu miesiąca (SPY).** Kupno na zamknięciu przedostatniej sesji miesiąca, sprzedaż na zamknięciu

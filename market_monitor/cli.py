@@ -1223,18 +1223,24 @@ def cmd_research_momentum(conn, args):
 
     spec = forward.load_frozen(args.spec)
     main, rob = momentum.run_study(args.spec)
-    notes = ["Uniwersum: historyczny skład S&P 500, 665/900 spółek z notowaniami w Yahoo — brakujące to głównie "
-             "spółki przejęte lub wycofane, więc skrzywienie przetrwania zawyża wynik; dlatego wymóg pobicia "
-             "równej wagi tego samego uniwersum.",
-             "Spółka zostająca w top 10 jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.",
-             "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    if (spec.get("universe") or {}).get("symbols"):
+        notes = ["Uniwersum: stały koszyk ETF — bez skrzywienia przetrwania spółek; ETF z krótszą historią "
+                 "(XLC od 2018, XLRE od 2015) wchodzą do rankingu po roku notowań.",
+                 "ETF zostający w czołówce jest sprzedawany i kupowany ponownie przy rebalansie — koszty liczone podwójnie.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    else:
+        notes = ["Uniwersum: historyczny skład S&P 500, 665/900 spółek z notowaniami w Yahoo — brakujące to głównie "
+                 "spółki przejęte lub wycofane, więc skrzywienie przetrwania zawyża wynik; dlatego wymóg pobicia "
+                 "równej wagi tego samego uniwersum.",
+                 "Spółka zostająca w czołówce jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     text = momentum.report_markdown(main, rob, spec, notes)
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     rows = []
     for r in [main] + rob:
-        wf = research.WalkForwardResult(momentum.KEY, "US-agresywny", [{"params": r.params}],
+        wf = research.WalkForwardResult(spec.get("strategy_key", momentum.KEY), "US-agresywny", [{"params": r.params}],
                                         research.PortfolioResult([], pd.Series(dtype=float)), r.metrics,
                                         status=r.status, reasons=r.reasons or ["spełnia bramkę profilu agresywnego"],
                                         notes=[f"SPY PLN CAGR {r.spy_cagr}", f"równa waga PLN CAGR {r.ew_cagr}"],

@@ -35,7 +35,7 @@ def test_spec_is_registered_and_hash_checked():
     spec = forward.load_frozen(SPEC)
     p = momentum.params_from_spec(spec)
     assert p == {"lookback_days": 252, "skip_days": 21, "top_n": 10, "regime_sma": 200, "stop_pct": 0.2,
-                 "absolute_momentum": True}
+                 "absolute_momentum": True, "score": "ret_12_1", "key": "momentum"}
     assert spec["portfolio"]["risk_pct"] == 0.02 and spec["gate"]["max_dd_pct"] == 30.0
 
 
@@ -112,7 +112,7 @@ def test_aggressive_gate():
     _, why = momentum.apply_aggressive_gate(dict(good, cagr_pct=12.0), gate, 15.0, 11.0)
     assert any("SPY" in w for w in why)
     _, why = momentum.apply_aggressive_gate(good, gate, 15.0, 19.0)
-    assert any("skrzywieniem przetrwania" in w for w in why)
+    assert any("równej wagi" in w for w in why)
     _, why = momentum.apply_aggressive_gate(good, gate, None, 14.0)
     assert why                                           # brak benchmarku = brak dowodu
 
@@ -146,3 +146,36 @@ class _NoBench:
             def fetchone(self):
                 return None
         return _R()
+
+
+def test_score_mean_3_6_12_uses_only_past():
+    c = np.linspace(100, 200, 400)
+    p = dict(P, score="mean_3_6_12")
+    t = 300
+    expect = np.mean([c[t] / c[t - n] - 1 for n in (63, 126, 252)])
+    assert momentum.score_at(c, t, p) == pytest.approx(expect)
+    c2 = c.copy()
+    c2[t + 1:] = 1.0
+    assert momentum.score_at(c2, t, p) == pytest.approx(expect)
+    assert np.isnan(momentum.score_at(c, 200, p))
+
+
+def test_sector_spec_registered():
+    spec = forward.load_frozen(ROOT / "paper-trading" / "frozen" / "strategia-v3-sektory.yaml")
+    p = momentum.params_from_spec(spec)
+    assert p["score"] == "mean_3_6_12" and p["top_n"] == 3 and p["key"] == "sektory"
+    assert spec["portfolio"]["risk_pct"] * 1 / p["stop_pct"] == pytest.approx(1 / 3)
+
+
+@pytest.mark.parametrize("name", ["strategia-v2-momentum.yaml", "strategia-v3-sektory.yaml"])
+def test_policy_matches_registered_portfolio(name):
+    """Wariant główny: wielkość pozycji i limit z reguły „po równo na top_n” = zapisane w specyfikacji."""
+    spec = forward.load_frozen(ROOT / "paper-trading" / "frozen" / name)
+    pol = momentum.policy_for(momentum.params_from_spec(spec))
+    assert pol.risk_pct == pytest.approx(spec["portfolio"]["risk_pct"])
+    assert pol.max_positions == spec["portfolio"]["max_positions"]
+
+
+def test_robustness_variant_rescales_positions():
+    pol = momentum.policy_for(dict(P, top_n=5, stop_pct=0.20))
+    assert pol.max_positions == 5 and pol.risk_pct == pytest.approx(0.04)
