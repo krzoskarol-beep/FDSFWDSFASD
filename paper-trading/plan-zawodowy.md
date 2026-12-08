@@ -63,6 +63,17 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
 7. **SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
    z 21 sesji w skali roku), reszta gotówka; bez dźwigni. Źródło: Moreira i Muir (2017). Uwaga zapisana z góry:
    bez dźwigni pobicie CAGR SPY jest mało prawdopodobne — test sprawdza, czy obniżone ryzyko nie kosztuje zbyt wiele.
+8. **Kopiowanie Berkshire Hathaway z raportów 13F** (prośba Karola 8.12). Na otwarciu pierwszej sesji po dniu
+   przyjęcia raportu 13F przez EDGAR (nie po końcu kwartału — dane są znane dopiero wtedy) portfel = 10 największych
+   pozycji akcyjnych Berkshire Hathaway (CIK 0001067983) wg wartości, po równo; trzymane do następnego raportu;
+   stop awaryjny 25%. Okres: od pierwszego raportu 13F w formacie XML (2013) do dziś. Spółki bez notowań w naszych
+   danych pomijane i wymienione w raporcie. Warianty odporności (informacyjne): top 5, top 20, wagi wg wartości.
+   Źródło: Martin i Puthenpurackal (2008), „Imitation is the Sincerest Form of Flattery: Warren Buffett and Berkshire
+   Hathaway” — dodatni wynik naśladowania z opóźnieniem w latach 1976–2006; 2013–2026 to sprawdzian po publikacji.
+   Uwaga zapisana z góry: wybór Berkshire wynika z tej publikacji, nie z naszych danych, ale sława funduszu to też
+   wiedza z perspektywy czasu — dlatego wymóg pobicia SPY w PLN. Dane: SEC EDGAR jest dziś zablokowany w sieci
+   środowiska i wymaga nagłówka User-Agent z kontaktem — **przed badaniem zgoda Karola** na dostęp do sec.gov i na to,
+   jaki kontakt podać. Bez niej hipoteza czeka, kolejka idzie dalej.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.

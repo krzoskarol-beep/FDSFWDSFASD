@@ -282,3 +282,13 @@ wyniku z benchmarkiem. Dlatego skille są tylko drugą opinią: decyduje bramka 
 - **Harmonogram**: codziennie o 22:37 jedno ulepszenie (błąd → następna hipoteza → pozycja U…), niedziela — przegląd
   tygodnia i uzupełnianie kolejki tylko z literatury. Granice bez zmian: bez luzowania bramki, bez handlu, live i resume.
 - Poprawka rano: intraday Yahoo przez datę startu (ZAB.WA bez świec 60m).
+
+### 8.12 — „Trader skill” z GitHuba (Jakeschincariol)
+
+Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Karola („tak, dodaj”):
+- **Dodany tylko `trader-timemachine`** — 10 000 symulacji reszty sesji z 5-minutowych świec + ta sama reguła na prawdziwych
+  sesjach; sprawdzony na danych autora (TSLA 19.10: 29,4% cel / 25,5% stop, zgodnie z opisem) i na żywych danych Yahoo.
+  Reszta paczki (skaner, wejście, ryzyko, zlecenia do Alpaca) celowo nie — omija bramkę; ORB już odrzucony.
+- **Hipoteza nr 8: kopiowanie Berkshire Hathaway z 13F** zapisana w planie z parametrami z Martin i Puthenpurackal (2008),
+  przed jakimkolwiek wynikiem. Czeka na zgodę Karola: sec.gov jest zablokowany w sieci środowiska, a SEC wymaga
+  nagłówka z kontaktem.

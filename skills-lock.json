@@ -318,6 +318,14 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "trader-timemachine": {
+      "commit": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "computedHash": "19eca0ec94a78e2ee29e9ddf9185330269f4b9f1eaa8c0c74e8f19466cf8dc7d",
+      "installMode": "copy",
+      "skillPath": "trader-timemachine/SKILL.md",
+      "source": "Jakeschincariol/day-trader-skill",
+      "sourceType": "github"
+    },
     "trading-strategy-review": {
       "commit": "f94906cbdf0afbe2183f07ad6f62e649b9c16d74",
       "computedHash": "00ee80847856e15f1527ce73c578af738fff401ae59ab983335666c076199b8d",
