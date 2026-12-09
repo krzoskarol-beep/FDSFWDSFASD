@@ -1222,12 +1222,25 @@ def cmd_research_momentum(conn, args):
     from . import forward, momentum, research
 
     spec = forward.load_frozen(args.spec)
+    cov = None
     if spec.get("strategy_key") == "przelom_miesiaca":
         from . import przelom
         main, rob = przelom.run_study(args.spec)
+    elif spec.get("strategy_key") == "pead":
+        from . import pead
+        main, rob, cov = pead.run_study(args.spec)
     else:
         main, rob = momentum.run_study(args.spec)
-    if spec.get("strategy_key") == "przelom_miesiaca":
+    if spec.get("strategy_key") == "pead":
+        g = getattr(main, "gross", None) or {}
+        notes = [f"Raporty kwartalne z Yahoo: {cov['spolki_z_raportami']}/{cov['spolki']} spółek uniwersum, "
+                 f"najstarszy raport {cov['pierwszy_raport']}. Tylko spółki wciąż notowane w Yahoo — skrzywienie "
+                 "przetrwania działa na korzyść wyniku; dlatego wymóg pobicia równej wagi uniwersum.",
+                 f"Przed kosztami i bez limitu pozycji: {g.get('n')} sygnałów, średnio "
+                 f"{momentum._f(g.get('mean_pct'), '+.2f')}% na transakcję, trafność {momentum._f(g.get('win_pct'), '.0f')}%.",
+                 f"Zaangażowanie: średnio {momentum._f(getattr(main, 'avg_positions', None), '.1f')} otwartych pozycji (limit 10).",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "przelom_miesiaca":
         notes = ["Jeden instrument (SPY), więc bez skrzywienia przetrwania; równa waga uniwersum = SPY, "
                  "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
                  "Poza oknem kapitał leży w gotówce bez odsetek — wynik nie zawiera oprocentowania gotówki.",
