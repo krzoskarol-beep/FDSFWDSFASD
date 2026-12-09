@@ -1,0 +1,65 @@
+# Strategia v5 — dryf po wynikach (PEAD), S&P 500, profil agresywny, tylko papier.
+# Hipoteza nr 3 z paper-trading/plan-zawodowy.md. Specyfikacja zapisana PRZED kodem i wynikiem.
+# Źródło: Bernard i Thomas (1989) — kursy dryfują w kierunku zaskoczenia wynikami przez tygodnie po raporcie.
+# Własna implementacja.
+# Uzupełnienia planu (przed jakimkolwiek wynikiem, plan ich nie określał):
+# - sesja reakcji: raport przed 9:30 czasu Nowego Jorku → ta sama sesja; po 9:30 albo godzina nieznana (00:00)
+#   → następna sesja. Przy nieznanej godzinie wejście bywa dzień później, ale nigdy przed publikacją.
+# - luka = otwarcie sesji reakcji / zamknięcie poprzedniej sesji − 1 (znana w chwili wejścia na otwarciu);
+# - stop 2×ATR14 liczony do sesji przed wejściem; sprawdzany od sesji wejścia (minimum dnia wejścia też);
+# - wyjście na zamknięciu 20. sesji licząc sesję wejścia jako 1.;
+# - maks. 10 pozycji, przy braku miejsca pierwszeństwo dla większego zaskoczenia; ryzyko 1% na pozycję (z planu).
+# Ograniczenie danych: zaskoczenia EPS z Yahoo (get_earnings_dates, do 100 ostatnich raportów na spółkę) tylko
+# dla spółek, które Yahoo jeszcze notuje — skrzywienie przetrwania; dlatego wymóg pobicia równej wagi uniwersum.
+
+schema_version: 1
+id: strategia-v5-pead
+name: "Dryf po wynikach — S&P 500, zaskoczenie EPS > 5% i luka > 2%, 20 sesji"
+registered_at: "2026-12-09"
+content_hash: "sha256:4d7c0b54a68f142e41778de33631efca16f0a4388b814756cfc52becc2ff691a"
+
+market: US
+strategy_key: pead
+universe:
+  source: sp500_historical       # skład point-in-time jak w badaniu głównym
+  benchmark: SPY
+
+signal:
+  min_surprise_pct: 5.0          # Surprise(%) z Yahoo, ściśle większe
+  min_gap_pct: 2.0               # luka na otwarciu sesji reakcji, ściśle większa
+  hold_sessions: 20
+  stop_atr: 2.0
+  atr_period: 14
+
+portfolio:
+  risk_pct: 0.01
+  max_positions: 10
+  capital_pln: 10000.0
+
+costs:                           # jak w badaniu głównym (config.py)
+  us_commission_pct: 0.001
+  us_slippage_usd: 0.02
+
+period:
+  test_start: "2011-01-01"
+  note: "Brak siatki parametrów: jedna symulacja na całym okresie, jak v2–v4."
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+
+robustness:
+  variants:
+  - {min_surprise_pct: 0.0}
+  - {min_surprise_pct: 10.0}
+  - {min_gap_pct: 0.0}
+  - {hold_sessions: 10}
+  - {hold_sessions: 40}
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie bije SPY — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."
