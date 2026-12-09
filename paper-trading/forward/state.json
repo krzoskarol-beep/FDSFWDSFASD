@@ -2,17 +2,17 @@
   "strategy_id": "strategia-v1",
   "content_hash": "5e5b7ab5c58ce3bf0a2f20d783acbfca0ec2f9c274fb2ad6b4ec2c90cf4b466b",
   "freeze_date": "2026-12-07",
-  "updated_at": "2026-12-08T21:39:26Z",
+  "updated_at": "2026-12-09T21:39:17Z",
   "trades": 0,
   "profit_factor": null,
   "expectancy_r": null,
-  "max_dd_pct": 0.0,
-  "net_pln": 0.0,
-  "cagr_pct": null,
+  "max_dd_pct": 0.03878483788765097,
+  "net_pln": -3.878483788765152,
+  "cagr_pct": -13.210895735257289,
   "stopped": false,
   "stop_reason": "kontynuuj",
   "period": {
     "start": "2026-12-08",
-    "end": "2026-12-08"
+    "end": "2026-12-09"
   }
 }
