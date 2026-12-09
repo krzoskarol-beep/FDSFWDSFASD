@@ -303,3 +303,15 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Sprawdzenie ręczne: przed kosztami SPY w oknach daje tylko ~+0,16% na okno w USD (+0,07% w PLN), a prowizje zabierają
   ~0,2% na okno. Efekt z literatury (1926–2005) w ostatnich 15 latach prawie zniknął. Handel bez zmian: wyłączony.
 - Rejestr prób: 49. Następna w kolejce: hipoteza nr 3 (PEAD) — z zastrzeżeniem krótkiej historii zaskoczeń w Yahoo.
+
+### 9.12 (22:37) — codzienne ulepszenie: hipoteza nr 3, dryf po wynikach (PEAD)
+
+- Specyfikacja `frozen/strategia-v5-pead.yaml` zapisana i wypchnięta przed kodem (a1cace5), kod `market_monitor/pead.py`
+  (ee2c41e), 9 testów bez sieci; cztery celowe zepsucia (ATR z dnia reakcji, zawsze ta sama sesja, wejście na zamknięciu,
+  stop od dnia po wejściu) — każde wyłapane.
+- Dane: raporty kwartalne z Yahoo dla 627/643 spółek, od 1999 r.; test 2011–2026.
+- Wynik: **odrzucona**. 1460 transakcji, PF 1,19, EV +0,15 R, DD 25,6%, CAGR +6,8% vs SPY +15,8% i równa waga
+  uniwersum +14,9% w PLN, Deflated Sharpe 0,37 przy 50 próbach. Odporność 0/5 wariantów bije SPY.
+- Przed kosztami efekt jest (+1,06% na sygnał, 4559 sygnałów), ale za mały, by pobić samo trzymanie indeksu; do tego
+  skrzywienie przetrwania działa na korzyść wyniku. Wariant 40 sesji (PF 1,28) tylko informacyjnie — nie strojone.
+- Handel bez zmian: wyłączony. Rejestr prób: 50. Następna w kolejce: hipoteza nr 4 z planu.

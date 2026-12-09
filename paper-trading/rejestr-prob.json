@@ -46,5 +46,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 0.78, DD 37.4%, CAGR -1.9% vs SPY 15.8% (PLN)",
   "zrodlo": "paper-trading/raport-przelom-miesiaca.md"
+ },
+ {
+  "id": "strategia-v5-pead",
+  "data": "2026-12-09",
+  "opis": "Dryf po wynikach — S&P 500, zaskoczenie EPS > 5% i luka > 2%, 20 sesji",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.19, DD 25.6%, CAGR 6.8% vs SPY 15.8% (PLN)",
+  "zrodlo": "paper-trading/raport-pead.md"
  }
 ]

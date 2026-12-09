@@ -47,7 +47,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    ryzyko 2% na pozycję, maks. 3 pozycje. Źródło: Moskowitz i Grinblatt (1999) — momentum branż.
 2. **[ZBADANA 8.12 — odrzucona, `raport-przelom-miesiaca.md`: netto −1,9% rocznie vs SPY +15,8% w PLN, DSR 0,00; brutto w USD tylko ~1,6% rocznie] Efekt przełomu miesiąca (SPY).** Kupno na zamknięciu przedostatniej sesji miesiąca, sprzedaż na zamknięciu
    3. sesji następnego miesiąca, stop 5%, ryzyko 2%. Źródło: Ariel (1987), McConnell i Xu (2008).
-3. **Dryf po wynikach (PEAD), S&P 500.** Kupno na otwarciu sesji po raporcie, gdy zaskoczenie EPS > +5%
+3. **[ZBADANA 9.12 — odrzucona, `raport-pead.md`: netto +6,8% rocznie vs SPY +15,8% i równa waga +14,9% w PLN, PF 1,19, DSR 0,37; brutto +1,06% na sygnał] Dryf po wynikach (PEAD), S&P 500.** Kupno na otwarciu sesji po raporcie, gdy zaskoczenie EPS > +5%
    i luka wzrostowa > 2%; wyjście po 20 sesjach albo na stopie 2×ATR14; ryzyko 1%. Źródło: Bernard i Thomas (1989).
    Ograniczenie danych: Yahoo daje historię zaskoczeń tylko z kilku lat — wynik będzie miał krótszy okres i to zostanie
    napisane wprost.
