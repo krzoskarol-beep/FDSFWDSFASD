@@ -276,6 +276,8 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
             rp = base_risk if base_risk is not None else config.RISK_PCT_BY_MARKET[m.code]
             if pol.atr_scale:
                 rp = min(0.01, max(0.005, rp * mult))
+            # Opcjonalna waga kandydata (np. kopiowanie 13F wagami wartości); domyślnie 1 — bez zmian dla reszty.
+            rp *= float(c.params.get("risk_mult", 1.0)) if c.params else 1.0
             risk_budget = eq_prev * rp
             if pol.heat_cap is not None:
                 room = max(0.0, pol.heat_cap * eq_prev - open_heat * eq_prev)

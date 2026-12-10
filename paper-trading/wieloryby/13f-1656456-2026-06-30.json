@@ -3,6 +3,8 @@
  "cik": "0001656456",
  "report_date": "2026-06-30",
  "filing_date": "2026-08-14",
+ "acceptance_datetime": "2026-08-14T20:00:15.000Z",
+ "form": "13F-HR",
  "accession": "0001656456-26-000003",
  "source_url": "https://www.sec.gov/Archives/edgar/data/1656456/000165645626000003/Form13FInfoTable.xml",
  "value_unit": "USD",

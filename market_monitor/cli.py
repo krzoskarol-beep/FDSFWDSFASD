@@ -1229,6 +1229,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "pead":
         from . import pead
         main, rob, cov = pead.run_study(args.spec)
+    elif spec.get("strategy_key") == "berkshire_13f":
+        from . import kopiowanie13f
+        main, rob, cov = kopiowanie13f.run_study(args.spec)
     else:
         main, rob = momentum.run_study(args.spec)
     if spec.get("strategy_key") == "pead":
@@ -1239,6 +1242,23 @@ def cmd_research_momentum(conn, args):
                  f"Przed kosztami i bez limitu pozycji: {g.get('n')} sygnałów, średnio "
                  f"{momentum._f(g.get('mean_pct'), '+.2f')}% na transakcję, trafność {momentum._f(g.get('win_pct'), '.0f')}%.",
                  f"Zaangażowanie: średnio {momentum._f(getattr(main, 'avg_positions', None), '.1f')} otwartych pozycji (limit 10).",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "berkshire_13f":
+        g = getattr(main, "gross", None) or {}
+        inf = getattr(main, "info", None) or {}
+        pom = ", ".join(f"{k} ({v})" for k, v in sorted(inf.get("pominiete", {}).items(), key=lambda x: -x[1]))
+        brak = ", ".join(f"{k} ({v})" for k, v in sorted(inf.get("brak_notowan", {}).items(), key=lambda x: -x[1]))
+        notes = [f"Raporty 13F Berkshire: {cov['raporty']} (kwartały {cov['pierwszy']} – {cov['ostatni']}); "
+                 "wejście na otwarciu pierwszej sesji po przyjęciu raportu przez EDGAR.",
+                 f"Pominięte w top {main.params['top_n']} (brak tickera; miejsce w gotówce): {pom or 'brak'}.",
+                 f"Bez notowań w Yahoo w dniu wejścia: {brak or 'brak'}.",
+                 f"Przed kosztami: {g.get('n')} pozycji, średnio {momentum._f(g.get('mean_pct'), '+.2f')}% na pozycję, "
+                 f"trafność {momentum._f(g.get('win_pct'), '.0f')}%.",
+                 f"Porównanie informacyjne (nie bramka): kupno i trzymanie BRK-B w PLN — CAGR "
+                 f"{momentum._f(cov.get('brk_cagr'))}%.",
+                 "Spółka zostająca w top 10 jest sprzedawana i kupowana ponownie przy każdym raporcie — koszty "
+                 "liczone podwójnie. Warianty top 5 / top 20 mają ryzyko na pozycję przeskalowane tak, by inwestować "
+                 "cały kapitał (ustalone przed wynikiem).",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "przelom_miesiaca":
         notes = ["Jeden instrument (SPY), więc bez skrzywienia przetrwania; równa waga uniwersum = SPY, "
