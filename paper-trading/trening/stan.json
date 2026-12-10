@@ -1,5 +1,5 @@
 {
- "wersja_regul": 2,
+ "wersja_regul": 3,
  "start": "2026-12-11",
  "ksiegi": {
   "jakosc": {
@@ -35,6 +35,22 @@
    "wycena_dnia": null
   },
   "zbieg": {
+   "gotowka": 10000.0,
+   "pozycje": [],
+   "zamkniete": [],
+   "zlecenia": [],
+   "wartosc": 10000.0,
+   "wycena_dnia": null
+  },
+  "podwyzki": {
+   "gotowka": 10000.0,
+   "pozycje": [],
+   "zamkniete": [],
+   "zlecenia": [],
+   "wartosc": 10000.0,
+   "wycena_dnia": null
+  },
+  "insiderzy": {
    "gotowka": 10000.0,
    "pozycje": [],
    "zamkniete": [],

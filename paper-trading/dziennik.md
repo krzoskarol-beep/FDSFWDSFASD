@@ -337,3 +337,12 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Czeka na dane: historia 13F 2013–2026 (ok. 52 kwartały) przez Firecrawl — kredyty wyczerpane do 11.12 rano.
   „Innych” wielorybów (konsensus kilku funduszy) — dopiero po wyniku Berkshire i jako osobna hipoteza z literatury
   (np. Cohen, Polk i Silli 2010, „Best Ideas”), z nową specyfikacją przed danymi.
+
+### 2026-12-10 22:37 — cykl wieczorny i ulepszenie dnia (U11)
+
+- Dane 65/66 OK (GLD: zła świeca 10.12, odrzucona przez kontrolę jakości). Żadna strategia nie jest dopuszczona —
+  brak handlu. Forward v1: 0 transakcji, DD 0,1%, status „kontynuuj”. Portfele treningowe: pierwsze zlecenia jutro 14:37.
+- Ulepszenie: U11 — wyniki badań w USD (`wyniki-usd.md`). SPY 2011–2026: +13,3% rocznie w USD (+15,7% w PLN).
+  Najlepsza dotąd strategia (PEAD) +4,5% w USD, czyli −8,8 pkt do SPY. Bramka bez zmian (ocena „bije/nie bije SPY”
+  nie zależy od waluty). Hipoteza 8 czeka na kredyty Firecrawl (rano), nowej hipotezy dziś nie zaczynam (limit:
+  jedna dziennie — v6 zaczęta dziś).

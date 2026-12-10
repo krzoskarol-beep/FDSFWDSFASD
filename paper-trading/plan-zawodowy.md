@@ -17,6 +17,14 @@ wynik także w USD (U11). Sekcja 1 poniżej (PLN, Belka) to rachunek sprzed 10.1
 
 ## 1. Uczciwa matematyka
 
+**W USD (Karol mieszka w USA; przeliczone 10.12.2026, `wyniki-usd.md`):** SPY 2011–2026 ≈ **13,3% rocznie w USD**
+(w PLN 15,7% — różnica to umocnienie dolara, ok. 2,2% rocznie). Rachunek przed podatkami:
+10 000 $ → ok. 1 330 $ rocznie; 100 000 $ → ok. 13 300 $. Rozsądne założenie długoterminowe 7–10% rocznie,
+z latami −20% i gorszymi. Żyć z kapitału przy bezpiecznej wypłacie ok. 4% rocznie: 60 000 $ rocznie wymaga
+ok. 1,5 mln $. Wniosek ten sam: najpierw udowodnić przewagę na papierze, potem mała skala na żywo.
+
+Rachunek z 8.12 w PLN (dla porządku):
+
 Zawodowiec zaczyna od rachunku, nie od wykresu.
 
 | Kapitał | Rok jak SPY 2011–2026 (≈ 15,8% w PLN) | Po podatku Belki (19%) | Miesięcznie |

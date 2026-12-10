@@ -1,6 +1,6 @@
 # Portfele treningowe (papier, bez brokera)
 
-Start 2026-12-11, kapitał 10,000 $ na portfel; reguły w `ksiegi.yaml` (wersja 2). To pomiar na żywo, nie handel — portfele nie generują zleceń do brokera.
+Start 2026-12-11, kapitał 10,000 $ na portfel; reguły w `ksiegi.yaml` (wersja 3). To pomiar na żywo, nie handel — portfele nie generują zleceń do brokera.
 
 SPY w USD od startu: —
 
@@ -11,6 +11,8 @@ SPY w USD od startu: —
 | liderzy | 10,000 | +0.00% | — | 0 | 0 | — | — |
 | wieloryby | 10,000 | +0.00% | — | 0 | 0 | — | — |
 | zbieg | 10,000 | +0.00% | — | 0 | 0 | — | — |
+| podwyzki | 10,000 | +0.00% | — | 0 | 0 | — | — |
+| insiderzy | 10,000 | +0.00% | — | 0 | 0 | — | — |
 
 ## Otwarte pozycje
 
