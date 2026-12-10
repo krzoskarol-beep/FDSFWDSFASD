@@ -74,6 +74,9 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    wiedza z perspektywy czasu — dlatego wymóg pobicia SPY w PLN. Dane: SEC EDGAR jest dziś zablokowany w sieci
    środowiska i wymaga nagłówka User-Agent z kontaktem — **przed badaniem zgoda Karola** na dostęp do sec.gov i na to,
    jaki kontakt podać. Bez niej hipoteza czeka, kolejka idzie dalej.
+   **[W TOKU 10.12 — priorytet Karola („kopiowanie Buffetta najpierw”), przed nr 4–7.]** Dane 13F przez Firecrawl
+   Alexandria (bez kontaktu Karola). Specyfikacja `frozen/strategia-v6-berkshire-13f.yaml` zapisana przed kodem
+   i danymi. Historię pobierać partiami (ok. 5 kredytów na kwartał).
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
