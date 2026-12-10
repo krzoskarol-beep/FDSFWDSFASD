@@ -326,3 +326,14 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   na dodanie dataroma.com): Berkshire, Baupost, Akre, Third Point, Duquesne, Appaloosa, Himalaya — Q2 i Q3 2026.
   Pershing Square nie złożył 13F pod dotychczasowym CIK za Q2/Q3 — do sprawdzenia, gdy wrócą kredyty Firecrawl.
 - Poprawka po pierwszym uruchomieniu: pusta ramka notowań jednej spółki wywracała raport.
+
+### 10.12 (wieczór) — hipoteza nr 8: kopiowanie Berkshire z 13F (priorytet Karola)
+
+- Karol: „kopiowanie Buffetta najpierw albo innych”. Zaczęte od Berkshire (hipoteza z literatury: Martin
+  i Puthenpurackal 2008). Specyfikacja `frozen/strategia-v6-berkshire-13f.yaml` zapisana i wypchnięta przed kodem
+  i przed pobraniem historii (58bd1c5). Kod `market_monitor/kopiowanie13f.py`, 7 testów bez sieci; dwie celowe
+  mutacje (wejście w dniu przyjęcia raportu, stop dopiero od dnia po wejściu) wyłapane — druga dopiero po dopisaniu
+  testu (pierwsza wersja testów jej nie łapała).
+- Czeka na dane: historia 13F 2013–2026 (ok. 52 kwartały) przez Firecrawl — kredyty wyczerpane do 11.12 rano.
+  „Innych” wielorybów (konsensus kilku funduszy) — dopiero po wyniku Berkshire i jako osobna hipoteza z literatury
+  (np. Cohen, Polk i Silli 2010, „Best Ideas”), z nową specyfikacją przed danymi.

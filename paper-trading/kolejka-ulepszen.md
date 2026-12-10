@@ -23,6 +23,14 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
       a nie z założenia 1/(T−1).
 - [ ] U3. Test forward: czy bieżący wynik mieści się w rozkładzie z badania (np. bootstrap PF i EV dla tej samej liczby
       transakcji) — sygnał wcześniejszy niż sztywny STOP.
+- [ ] U5a. **W TOKU — priorytet Karola 10.12.** Hipoteza nr 8, krok (c): specyfikacja (58bd1c5) i kod z testami (6bae0c3)
+      gotowe. Zostało: (1) pobrać 13F Berkshire (CIK 1067983) za kwartały 2013-06-30 … 2026-03-31 przez Alexandria
+      `sec-gov/filings/holdings_13f` (`report_date`, limit 200; po 10 wywołań w jednym `alexandria_library_read`),
+      zapisać `kopiowanie13f.snapshot_from_alexandria` → `paper-trading/wieloryby/13f-1067983-<kwartał>.json`;
+      (2) zbudować `paper-trading/wieloryby/tickery.json` (CUSIP → ticker) dla top 20 każdego kwartału:
+      `wieloryby.match_tickers` z nazwami Yahoo + ręczna kontrola, niejednoznaczne opisane; (3) `python -m market_monitor
+      badanie-momentum --spec paper-trading/frozen/strategia-v6-berkshire-13f.yaml --output paper-trading/raport-berkshire-13f.md`;
+      (4) [ZBADANA …] w planie, dziennik, commit. Nie zmieniać specyfikacji po zobaczeniu danych.
 - [ ] U5. Hipoteza nr 8 (13F Berkshire): dane 13F są osiągalne przez Firecrawl Alexandria (`sec-gov/filings/holdings_13f`,
       5 kredytów za kwartał; bez podawania kontaktu Karola). Historia od 2011 = ok. 60 kwartałów = ok. 300 kredytów —
       pobierać partiami, gdy kredyty są dostępne, zapis jak `paper-trading/wieloryby/13f-<cik>-<kwartał>.json`.
