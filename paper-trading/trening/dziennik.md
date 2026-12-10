@@ -8,6 +8,11 @@ zamkniętych transakcjach na portfel.
 
 ### 2026-12-10 — założenie
 
-- Reguły zapisane przed pierwszą transakcją. Pięć portfeli po 10 000 zł: jakosc, analitycy, liderzy, wieloryby, zbieg.
+- Reguły zapisane przed pierwszą transakcją. Pięć portfeli po 10 000 (od wersji 2: dolarów): jakosc, analitycy, liderzy, wieloryby, zbieg.
 - Hipoteza robocza na start (do sprawdzenia, nie do obrony): „zbieg” i „jakosc” powinny mieć mniejsze obsunięcia niż
   „liderzy”; „analitycy” w historii nie bili rynku (konsensus jest już w cenie) — jeśli tu będzie inaczej, zapiszę to.
+
+### 2026-12-10 — wersja 2 reguł (przed pierwszą transakcją)
+
+- Karol mieszka w USA: portfele i porównanie z SPY w dolarach zamiast złotówek. Poza walutą bez zmian. Zmiana przed
+  pierwszym zleceniem, więc nie dotyka żadnego wyniku.

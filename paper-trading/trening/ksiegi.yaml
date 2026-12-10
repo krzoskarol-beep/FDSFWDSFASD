@@ -8,9 +8,12 @@
 # Reguły zapisane z góry (10.12.2026, przed pierwszą transakcją). Zmiana reguł = nowa wersja z datą i powodem
 # w dzienniku, nigdy po cichu i nigdy po to, żeby poprawić wynik wstecz.
 
-wersja: 1
+# Wersja 2 (10.12.2026, przed pierwszą transakcją): Karol mieszka w USA — portfele i porównanie z SPY w dolarach.
+# Poza walutą reguły bez zmian.
+wersja: 2
 start: "2026-12-11"
-kapital_pln: 10000.0
+waluta: USD
+kapital: 10000.0
 pozycji_max: 10            # 10% kapitału na spółkę
 nowych_dziennie: 1         # „codziennie kupuj na otwarciu”: najwyżej jedna nowa spółka na portfel na sesję
 trzymanie_sesji: 20        # wyjście na zamknięciu 20. sesji (licząc sesję wejścia jako 1.)

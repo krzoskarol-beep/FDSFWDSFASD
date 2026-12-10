@@ -7,7 +7,7 @@ Kolejność dnia:
   z listy raportu brokerskiego; zlecenie dostaje znacznik czasu decyzji.
 - `rozlicz` (po sesji USA): zlecenie wykonuje się na otwarciu pierwszej sesji, która zaczęła się po decyzji
   (9:30 czasu Nowego Jorku) — nigdy po cenie znanej w chwili decyzji. Potem stop (od minimum dnia wejścia; luka →
-  otwarcie) i wyjście czasowe na zamknięciu `trzymanie_sesji`-tej sesji. Wycena w PLN, porównanie z SPY.
+  otwarcie) i wyjście czasowe na zamknięciu `trzymanie_sesji`-tej sesji. Wycena w walucie z `ksiegi.yaml` (`waluta`: USD albo PLN), porównanie z SPY w tej samej walucie.
 
 Ceny: seria skorygowana (dywidendy, splity) — zwrot pozycji = skorygowane zamknięcie / skorygowane otwarcie wejścia,
 więc split w trakcie pozycji nie psuje wyniku. Koszty: prowizja od wartości po obu stronach + poślizg na akcję.
@@ -36,8 +36,8 @@ def load_config(path: Path = CONFIG) -> dict:
 
 def new_state(cfg: dict) -> dict:
     return {"wersja_regul": cfg["wersja"], "start": cfg["start"],
-            "ksiegi": {k: {"gotowka": cfg["kapital_pln"], "pozycje": [], "zamkniete": [], "zlecenia": [],
-                           "wartosc": cfg["kapital_pln"], "wycena_dnia": None} for k in cfg["ksiegi"]},
+            "ksiegi": {k: {"gotowka": cfg["kapital"], "pozycje": [], "zamkniete": [], "zlecenia": [],
+                           "wartosc": cfg["kapital"], "wycena_dnia": None} for k in cfg["ksiegi"]},
             "spy_start": None}
 
 
@@ -110,9 +110,14 @@ def _fx(fx: pd.Series | None, d: pd.Timestamp) -> float:
     return float(v.iloc[-1]) if len(v) else float(fx.iloc[0])
 
 
+def _cur(cfg: dict) -> str:
+    return "$" if cfg.get("waluta", "PLN") == "USD" else "zł"
+
+
 def settle(st: dict, cfg: dict, prices: dict[str, pd.DataFrame], fx: pd.Series | None) -> list[str]:
-    """Wykonuje zlecenia, sprawdza stopy i wyjścia czasowe, wycenia portfele. Zwraca zdarzenia (opis po polsku)."""
-    ev = []
+    """Wykonuje zlecenia, sprawdza stopy i wyjścia czasowe, wycenia portfele. Zwraca zdarzenia (opis po polsku).
+    `fx` = kurs USD→waluta portfela (None przy portfelach w USD)."""
+    ev, cur = [], _cur(cfg)
     k = cfg["koszty"]
     for name, book in st["ksiegi"].items():
         # 1. zlecenia → pozycje (otwarcie pierwszej sesji po decyzji)
@@ -137,9 +142,9 @@ def settle(st: dict, cfg: dict, prices: dict[str, pd.DataFrame], fx: pd.Series |
             book["gotowka"] -= alloc
             book["pozycje"].append({"symbol": z["symbol"], "decyzja": z["decyzja"], "wejscie": str(d.date()),
                                     "cena_wejscia": o, "cena_wejscia_usd": raw, "fx_wejscia": _fx(fx, d),
-                                    "wplata_pln": alloc, "netto_pln": alloc * (1 - cost_rate),
+                                    "wplata": alloc, "netto": alloc * (1 - cost_rate),
                                     "stop": o * (1 - cfg["stop_pct"])})
-            ev.append(f"{name}: KUPNO {z['symbol']} na otwarciu {d.date()} po {raw:.2f} $ ({alloc:,.0f} zł)")
+            ev.append(f"{name}: KUPNO {z['symbol']} na otwarciu {d.date()} po {raw:.2f} $ ({alloc:,.0f} {cur})")
         book["zlecenia"] = keep
         # 2. stopy i wyjścia czasowe
         still = []
@@ -169,32 +174,32 @@ def settle(st: dict, cfg: dict, prices: dict[str, pd.DataFrame], fx: pd.Series |
             d = df.index[j]
             raw_px = px * p["cena_wejscia_usd"] / p["cena_wejscia"]
             cost_rate = k["prowizja_pct"] + k["poslizg_usd"] / max(raw_px, 0.01)
-            out = p["netto_pln"] * (px / p["cena_wejscia"]) * (_fx(fx, d) / p["fx_wejscia"]) * (1 - cost_rate)
+            out = p["netto"] * (px / p["cena_wejscia"]) * (_fx(fx, d) / p["fx_wejscia"]) * (1 - cost_rate)
             book["gotowka"] += out
-            wynik = out - p["wplata_pln"]
-            book["zamkniete"].append(dict(p, wyjscie=str(d.date()), cena_wyjscia=px, powod=why, wynik_pln=wynik,
-                                          wynik_pct=wynik / p["wplata_pln"]))
-            ev.append(f"{name}: SPRZEDAŻ {p['symbol']} {d.date()} ({why}) {wynik:+,.0f} zł ({wynik / p['wplata_pln']:+.1%})")
+            wynik = out - p["wplata"]
+            book["zamkniete"].append(dict(p, wyjscie=str(d.date()), cena_wyjscia=px, powod=why, wynik_kw=wynik,
+                                          wynik_pct=wynik / p["wplata"]))
+            ev.append(f"{name}: SPRZEDAŻ {p['symbol']} {d.date()} ({why}) {wynik:+,.0f} {cur} ({wynik / p['wplata']:+.1%})")
         book["pozycje"] = still
         # 3. wycena
         val, last_day = book["gotowka"], None
         for p in book["pozycje"]:
             df = prices.get(p["symbol"])
             if df is None or df.empty:
-                val += p["netto_pln"]
+                val += p["netto"]
                 continue
             d = df.index[-1]
             last_day = d if last_day is None or d > last_day else last_day
-            p["wartosc_pln"] = p["netto_pln"] * (float(df["close"].iloc[-1]) / p["cena_wejscia"]) * \
+            p["wartosc_biezaca"] = p["netto"] * (float(df["close"].iloc[-1]) / p["cena_wejscia"]) * \
                 (_fx(fx, d) / p["fx_wejscia"])
-            val += p["wartosc_pln"]
+            val += p["wartosc_biezaca"]
         book["wartosc"] = val
         book["wycena_dnia"] = str(last_day.date()) if last_day is not None else book.get("wycena_dnia")
     return ev
 
 
 def spy_since(st: dict, spy: pd.DataFrame | None, fx: pd.Series | None) -> float | None:
-    """Zwrot SPY w PLN od otwarcia pierwszej sesji startu treningu (ten sam sposób wejścia co portfele)."""
+    """Zwrot SPY w walucie portfela od otwarcia pierwszej sesji startu treningu (ten sam sposób wejścia co portfele)."""
     if spy is None or spy.empty:
         return None
     start = pd.Timestamp(st["start"])
@@ -206,24 +211,25 @@ def spy_since(st: dict, spy: pd.DataFrame | None, fx: pd.Series | None) -> float
 
 
 def report(st: dict, cfg: dict, spy_ret: float | None) -> str:
+    cur, w = _cur(cfg), cfg.get("waluta", "PLN")
     L = ["# Portfele treningowe (papier, bez brokera)", "",
-         f"Start {st['start']}, kapitał {cfg['kapital_pln']:,.0f} zł na portfel; reguły w `ksiegi.yaml` (wersja "
+         f"Start {st['start']}, kapitał {cfg['kapital']:,.0f} {cur} na portfel; reguły w `ksiegi.yaml` (wersja "
          f"{cfg['wersja']}). To pomiar na żywo, nie handel — portfele nie generują zleceń do brokera.", "",
-         f"SPY w PLN od startu: {'—' if spy_ret is None else f'{spy_ret:+.2%}'}", "",
-         "| Portfel | Wartość zł | Wynik | vs SPY | Otwarte | Zamknięte | Trafność | Śr. wynik transakcji |",
+         f"SPY w {w} od startu: {'—' if spy_ret is None else f'{spy_ret:+.2%}'}", "",
+         f"| Portfel | Wartość {cur} | Wynik | vs SPY | Otwarte | Zamknięte | Trafność | Śr. wynik transakcji |",
          "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for name, b in st["ksiegi"].items():
-        r = b["wartosc"] / cfg["kapital_pln"] - 1
+        r = b["wartosc"] / cfg["kapital"] - 1
         cl = b["zamkniete"]
-        hit = f"{np.mean([c['wynik_pln'] > 0 for c in cl]):.0%}" if cl else "—"
+        hit = f"{np.mean([c['wynik_kw'] > 0 for c in cl]):.0%}" if cl else "—"
         avg = f"{np.mean([c['wynik_pct'] for c in cl]):+.1%}" if cl else "—"
         vs = "—" if spy_ret is None else f"{(r - spy_ret) * 100:+.1f} pkt"
         L.append(f"| {name} | {b['wartosc']:,.0f} | {r:+.2%} | {vs} | {len(b['pozycje'])} | {len(cl)} | {hit} | {avg} |")
-    L += ["", "## Otwarte pozycje", "", "| Portfel | Spółka | Wejście | Cena $ | Wartość zł |", "|---|---|---|---:|---:|"]
+    L += ["", "## Otwarte pozycje", "", f"| Portfel | Spółka | Wejście | Cena $ | Wartość {cur} |", "|---|---|---|---:|---:|"]
     for name, b in st["ksiegi"].items():
         for p in b["pozycje"]:
             L.append(f"| {name} | {p['symbol']} | {p['wejscie']} | {p['cena_wejscia_usd']:.2f} | "
-                     f"{p.get('wartosc_pln', p['netto_pln']):,.0f} |")
+                     f"{p.get('wartosc_biezaca', p['netto']):,.0f} |")
         for z in b["zlecenia"]:
             L.append(f"| {name} | {z['symbol']} | zlecenie na otwarcie (decyzja {z['decyzja'][:16]}) | — | — |")
     L += ["", "Wnioski: `paper-trading/trening/dziennik.md`. Mała liczba transakcji = wynik w dużej mierze przypadkowy; "
@@ -273,6 +279,8 @@ def cmd_settle() -> tuple[list[str], Path]:
     st = load_state(cfg)
     syms = sorted({p["symbol"] for b in st["ksiegi"].values() for p in b["pozycje"] + b["zlecenia"]})
     prices, fx = _load_prices(syms)
+    if cfg.get("waluta", "PLN") == "USD":
+        fx = None                                                     # portfele w dolarach: bez przeliczenia
     ev = settle(st, cfg, prices, fx)
     spy_ret = spy_since(st, prices.get("SPY"), fx)
     save_state(st)

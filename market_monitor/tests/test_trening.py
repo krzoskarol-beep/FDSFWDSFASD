@@ -4,7 +4,7 @@ import pandas as pd
 
 from market_monitor import trening as t
 
-CFG = {"wersja": 1, "start": "2026-12-11", "kapital_pln": 10000.0, "pozycji_max": 10, "nowych_dziennie": 1,
+CFG = {"wersja": 1, "start": "2026-12-11", "kapital": 10000.0, "pozycji_max": 10, "nowych_dziennie": 1,
        "trzymanie_sesji": 3, "stop_pct": 0.15, "koszty": {"prowizja_pct": 0.0, "poslizg_usd": 0.0},
        "benchmark": "SPY", "ksiegi": {"a": "test", "b": "test"}}
 
@@ -60,7 +60,7 @@ def test_stop_od_minimum_dnia_wejscia_i_wyjscie_czasowe():
     cs, ct = st["ksiegi"]["a"]["zamkniete"][0], st["ksiegi"]["b"]["zamkniete"][0]
     assert cs["wyjscie"] == "2026-12-11" and cs["cena_wyjscia"] == 85.0 and cs["powod"] == "stop"
     assert ct["wyjscie"] == "2026-12-15" and ct["cena_wyjscia"] == 105.0       # 3. sesja licząc wejście jako 1.
-    assert abs(ct["wynik_pln"] - 1000 * 0.05) < 1e-6                            # 10% kapitału, +5%, bez kosztów
+    assert abs(ct["wynik_kw"] - 1000 * 0.05) < 1e-6                            # 10% kapitału, +5%, bez kosztów
     assert abs(st["ksiegi"]["b"]["wartosc"] - 10050) < 1e-6
 
 
@@ -80,3 +80,10 @@ def test_drugie_wywolanie_przed_otwarciem_nie_dodaje_zlecen():
     first = t.decide(st, CFG, ranks, now)
     assert len(first) == len(st["ksiegi"]) * CFG["nowych_dziennie"]
     assert t.decide(st, CFG, ranks, now + pd.Timedelta(minutes=30)) == []
+
+
+def test_portfel_w_dolarach_bez_przeliczenia_i_etykiety():
+    cfg = dict(CFG, waluta="USD")
+    st = t.new_state(cfg)
+    rep = t.report(st, cfg, 0.01)
+    assert "Wartość $" in rep and "SPY w USD" in rep and "zł" not in rep
