@@ -338,7 +338,7 @@ def run(refresh: bool = True, progress=print, out_dir: Path = OUT_DIR) -> tuple[
             progress(f"raporty kwartalne: {er}")
         info = load_info(cache, members)
         hist = pead.load(cache, members)
-    day = max(df.index[-1] for df in stocks.values())
+    day = max(df.index[-1] for df in stocks.values() if len(df))
     stats = price_stats(stocks, day)
     whales = wieloryby.latest_changes(wieloryby.load_snapshots())
     rep = build(stats, info, hist, whales, pd.Timestamp.now(tz="UTC"))

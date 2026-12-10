@@ -315,3 +315,14 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Przed kosztami efekt jest (+1,06% na sygnał, 4559 sygnałów), ale za mały, by pobić samo trzymanie indeksu; do tego
   skrzywienie przetrwania działa na korzyść wyniku. Wariant 40 sesji (PF 1,28) tylko informacyjnie — nie strojone.
 - Handel bez zmian: wyłączony. Rejestr prób: 50. Następna w kolejce: hipoteza nr 4 z planu.
+
+### 10.12 — raport brokerski i portfele wielorybów (prośba Karola)
+
+- Nowa komenda `python -m market_monitor raport-brokerski` (moduły `raport_brokerski.py`, `wieloryby.py`, 10 testów bez
+  sieci, dwa testy braku zaglądania w przyszłość sprawdzone celowym zepsuciem). Sześć list: wieloryby (13F), liderzy
+  roku, ulubieńcy analityków, solidne spółki, przed wynikami, zbieg list. **Opis, nie sygnały** — żadna lista nie
+  przeszła bramki, handel bez zmian; przy każdej liście wynik dotychczasowych testów (momentum i PEAD odrzucone).
+- 13F pobrane z SEC EDGAR przez Firecrawl Alexandria (sec.gov zablokowany w sieci środowiska; Karol nie zgodził się
+  na dodanie dataroma.com): Berkshire, Baupost, Akre, Third Point, Duquesne, Appaloosa, Himalaya — Q2 i Q3 2026.
+  Pershing Square nie złożył 13F pod dotychczasowym CIK za Q2/Q3 — do sprawdzenia, gdy wrócą kredyty Firecrawl.
+- Poprawka po pierwszym uruchomieniu: pusta ramka notowań jednej spółki wywracała raport.
