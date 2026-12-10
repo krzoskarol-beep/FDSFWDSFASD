@@ -16,3 +16,10 @@ zamkniętych transakcjach na portfel.
 
 - Karol mieszka w USA: portfele i porównanie z SPY w dolarach zamiast złotówek. Poza walutą bez zmian. Zmiana przed
   pierwszym zleceniem, więc nie dotyka żadnego wyniku.
+
+### 2026-12-10 — wersja 3 reguł (przed pierwszą transakcją)
+
+- Dwa nowe portfele z nowych źródeł: „podwyzki” (podwyżki rekomendacji z ostatnich 7 dni) i „insiderzy” (zakupy
+  insiderów na rynku z ostatnich 30 dni, ≥ 100 000 $). Razem 7 portfeli po 10 000 $.
+- Moje oczekiwanie z literatury (do weryfikacji): insiderzy kupujący za własne pieniądze to jeden z mocniejszych
+  sygnałów w badaniach; podwyżki rekomendacji dają mały dryf (ok. 2% w miesiąc), łatwo zjadany przez koszty.

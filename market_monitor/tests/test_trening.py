@@ -87,3 +87,13 @@ def test_portfel_w_dolarach_bez_przeliczenia_i_etykiety():
     st = t.new_state(cfg)
     rep = t.report(st, cfg, 0.01)
     assert "Wartość $" in rep and "SPY w USD" in rep and "zł" not in rep
+
+
+def test_nowa_wersja_regul_dopisuje_portfel_z_kapitalem_poczatkowym(tmp_path):
+    path = tmp_path / "stan.json"
+    st = t.new_state(CFG)
+    st["ksiegi"]["a"]["gotowka"] = 123.0
+    t.save_state(st, path)
+    cfg3 = dict(CFG, wersja=3, ksiegi={"a": "x", "b": "x", "c": "nowy"})
+    st3 = t.load_state(cfg3, path)
+    assert st3["ksiegi"]["a"]["gotowka"] == 123.0 and st3["ksiegi"]["c"]["gotowka"] == CFG["kapital"]

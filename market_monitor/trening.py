@@ -42,9 +42,15 @@ def new_state(cfg: dict) -> dict:
 
 
 def load_state(cfg: dict, path: Path = STATE) -> dict:
-    if Path(path).exists():
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    return new_state(cfg)
+    """Stan z pliku; portfele dopisane w nowszej wersji reguł startują z kapitałem początkowym."""
+    if not Path(path).exists():
+        return new_state(cfg)
+    st = json.loads(Path(path).read_text(encoding="utf-8"))
+    fresh = new_state(cfg)["ksiegi"]
+    for k in cfg["ksiegi"]:
+        st["ksiegi"].setdefault(k, fresh[k])
+    st["wersja_regul"] = cfg["wersja"]
+    return st
 
 
 def save_state(st: dict, path: Path = STATE) -> None:
@@ -267,8 +273,12 @@ def cmd_decide(progress=print) -> list[tuple[str, str]]:
 
     cfg = load_config()
     st = load_state(cfg)
+    from . import zrodla
+
     rep, *_ = raport_brokerski.compute(refresh=False, progress=progress)
-    made = decide(st, cfg, rankings(rep), pd.Timestamp.now(tz="UTC"))
+    now = pd.Timestamp.now(tz="UTC")
+    ranks = rankings(rep) | zrodla.rankings(now)
+    made = decide(st, cfg, ranks, now)
     save_state(st)
     append_journal([f"{n}: zlecenie kupna {s} na najbliższe otwarcie" for n, s in made] or ["brak nowych zleceń"])
     return made

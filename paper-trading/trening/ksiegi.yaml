@@ -10,7 +10,9 @@
 
 # Wersja 2 (10.12.2026, przed pierwszą transakcją): Karol mieszka w USA — portfele i porównanie z SPY w dolarach.
 # Poza walutą reguły bez zmian.
-wersja: 2
+# Wersja 3 (10.12.2026, przed pierwszą transakcją): dwa portfele z nowych źródeł (Karol: „rozwijaj projekt o nowe
+# źródła wiedzy i handlu, stosuj je”): podwyzki (rekomendacje analityków) i insiderzy (Form 4). Reszta bez zmian.
+wersja: 3
 start: "2026-12-11"
 waluta: USD
 kapital: 10000.0
@@ -29,3 +31,5 @@ ksiegi:
   liderzy:     "Liderzy roku w trendzie (nad SMA200, ≤ 10% od szczytu 52 tyg.); kolejność: zwrot od 1.01."
   wieloryby:   "Spółki, które ≥ 1 wieloryb kupił lub dołożył w ostatnim 13F (z tickerem); kolejność: ilu trzyma, ilu kupuje."
   zbieg:       "Spółki na ≥ 2 listach raportu brokerskiego; kolejność: liczba list."
+  podwyzki:    "Podwyżka rekomendacji przez dom maklerski w ostatnich 7 dniach (Yahoo upgrades_downgrades); kolejność: liczba podwyżek, potem wzrost ceny docelowej. Hipoteza 9 (Womack 1996)."
+  insiderzy:   "Zakupy insiderów na rynku (Form 4, „Purchase”) w ostatnich 30 dniach, łącznie ≥ 100 000 $; kolejność: wartość zakupów, potem liczba insiderów. Hipoteza 10 (Lakonishok i Lee 2001)."

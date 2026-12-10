@@ -1327,6 +1327,16 @@ def cmd_broker_report(conn, args):
     print(f"Raport: {path}")
 
 
+def cmd_sources(conn, args):
+    """Nowe źródła: zmiany rekomendacji analityków i zakupy insiderów (S&P 500) — opis, nie sygnały."""
+    from . import zrodla
+
+    rep, path = zrodla.run(refresh=not args.bez_aktualizacji)
+    if rep:
+        print(f"Pobrane: {rep}")
+    print(f"Raport: {path}")
+
+
 def cmd_training_decide(conn, args):
     """Portfele treningowe (tylko papier): zlecenia kupna na najbliższe otwarcie z list raportu brokerskiego."""
     from . import trening
@@ -1569,6 +1579,8 @@ def main(argv=None):
     parser = sub.add_parser("raport-brokerski",
                             help="wieloryby (13F), liderzy roku, analitycy, jakość, przed wynikami (opis, nie sygnały)")
     parser.add_argument("--bez-aktualizacji", action="store_true")
+    parser = sub.add_parser("zrodla", help="rekomendacje analityków i zakupy insiderów S&P 500 (opis, nie sygnały)")
+    parser.add_argument("--bez-aktualizacji", action="store_true")
     sub.add_parser("trening-decyduj", help="portfele treningowe (papier): zlecenia kupna na najbliższe otwarcie")
     sub.add_parser("trening-rozlicz", help="portfele treningowe (papier): rozliczenie i wynik vs SPY w PLN")
     parser = sub.add_parser("badanie-momentum",
@@ -1642,6 +1654,7 @@ def main(argv=None):
         "badanie-momentum": cmd_research_momentum,
         "odprawa": cmd_briefing,
         "raport-brokerski": cmd_broker_report,
+        "zrodla": cmd_sources,
         "trening-decyduj": cmd_training_decide,
         "trening-rozlicz": cmd_training_settle,
         "forward-run": cmd_forward_run,
