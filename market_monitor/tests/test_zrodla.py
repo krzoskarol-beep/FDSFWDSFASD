@@ -58,3 +58,9 @@ def test_zapis_kumuluje_historie_bez_duplikatow():
     got = z.load_upgrades(conn)
     assert len(got) == 1 and got.loc[0, "akcja"] == "up"
     assert list(z.rank_upgrades(got, NOW)["symbol"]) == ["A"]
+
+
+def test_ostrzezenie_o_starych_danych():
+    assert "UWAGA" in z.freshness(pd.Timestamp("2026-11-12 19:53"), NOW, "R")
+    assert "UWAGA" not in z.freshness(pd.Timestamp("2026-12-09"), NOW, "I")
+    assert "brak danych" in z.freshness(None, NOW, "X")

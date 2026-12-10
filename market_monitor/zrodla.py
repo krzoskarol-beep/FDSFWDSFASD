@@ -171,11 +171,24 @@ def rank_insider_buys(df: pd.DataFrame, now: pd.Timestamp, days: int = INSIDER_D
         .reset_index(drop=True)[cols]
 
 
-def render(up: pd.DataFrame, ins: pd.DataFrame, now: pd.Timestamp, n_members: int, n_hist: int) -> str:
+STALE_DAYS = 7   # źródło starsze niż tyle dni = ostrzeżenie w raporcie
+
+
+def freshness(last: pd.Timestamp | None, now: pd.Timestamp, label: str) -> str:
+    """Opis świeżości źródła; ostrzeżenie, gdy najnowszy wpis jest starszy niż STALE_DAYS."""
+    if last is None or pd.isna(last):
+        return f"{label}: brak danych w bazie."
+    age = (_naive(now) - pd.Timestamp(last)).days
+    warn = f" **UWAGA: dane opóźnione o {age} dni — lista może być pusta albo nieaktualna.**" if age > STALE_DAYS else ""
+    return f"{label}: najnowszy wpis {pd.Timestamp(last):%Y-%m-%d}.{warn}"
+
+
+def render(up: pd.DataFrame, ins: pd.DataFrame, now: pd.Timestamp, n_members: int, n_hist: int,
+           fresh: list[str] | None = None) -> str:
     L = [f"# Nowe źródła — rekomendacje i insiderzy (USA), {pd.Timestamp(now):%Y-%m-%d}", "",
          "To opis, nie sygnały: żadna z tych list nie przeszła bramki walidacji. Służą portfelom treningowym "
          "(papier) i badaniom (hipotezy 9 i 10).", "",
-         f"Spółki S&P 500: {n_members}; zmian rekomendacji w bazie: {n_hist:,}.", "",
+         f"Spółki S&P 500: {n_members}; zmian rekomendacji w bazie: {n_hist:,}.", "", *(fresh or []), "",
          f"## Podwyżki rekomendacji (ostatnie {UPGRADE_DAYS} dni)", ""]
     if len(up):
         L += ["| Spółka | Podwyżek | Śr. wzrost ceny docelowej | Ostatnia | Domy maklerskie |", "|---|---:|---:|---|---|"]
@@ -225,6 +238,8 @@ def run(refresh: bool = True, progress=print, out_dir: Path = OUT_DIR) -> tuple[
         up, ins = load_upgrades(cache, mem), load_insiders(cache, mem)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"zrodla-{now:%Y-%m-%d}.md"
-    path.write_text(render(rank_upgrades(up, now), rank_insider_buys(ins, now), now, len(mem), len(up)),
+    fresh = [freshness(up["ts"].max() if len(up) else None, now, "Rekomendacje (Yahoo)"),
+             freshness(ins["data"].max() if len(ins) else None, now, "Insiderzy (Form 4 przez Yahoo)")]
+    path.write_text(render(rank_upgrades(up, now), rank_insider_buys(ins, now), now, len(mem), len(up), fresh),
                     encoding="utf-8")
     return rep, path
