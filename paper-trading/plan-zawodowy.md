@@ -90,6 +90,24 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Alexandria (bez kontaktu Karola). Specyfikacja `frozen/strategia-v6-berkshire-13f.yaml` zapisana przed kodem
    i danymi. Historię pobierać partiami (ok. 5 kredytów na kwartał).
 
+9. **Podwyżki rekomendacji analityków, S&P 500** (Karol 10.12: „rozwijaj projekt o nowe źródła wiedzy i handlu, stosuj
+   je” — priorytet zaraz po nr 8, przed 4–7, bo to nowe źródło z historią). Zapisane 10.12.2026 przed pobraniem
+   i obejrzeniem jakichkolwiek wyników. Źródło danych: Yahoo `upgrades_downgrades` (od końca 2012). Sygnał: zmiana
+   rekomendacji w górę (`Action == "up"`) dowolnego domu maklerskiego dla spółki ze składu S&P 500 z tego dnia.
+   Wejście: otwarcie pierwszej sesji PO dniu kalendarzowym publikacji (strefa czasowa znacznika Yahoo nie jest pewna —
+   wybór ostrożny, bez zaglądania w przyszłość). Wyjście: zamknięcie 21. sesji (ok. miesiąc) albo stop 15% od wejścia.
+   Maks. 10 pozycji, ryzyko 1,5% na pozycję (przy stopie 15% = 10% kapitału na spółkę). Gdy sygnałów więcej niż
+   miejsc: najpierw więcej podwyżek tego dnia, potem większy procentowy wzrost ceny docelowej. Okres: 2013-01-01 do
+   dziś, te same koszty. Bramka profilu agresywnego + Deflated Sharpe ≥ 0,95; porównanie z SPY i z równą wagą tych
+   samych spółek. Warianty odporności (informacyjne): trzymanie 5 i 63 sesji; tylko podwyżki do „Buy/Outperform/
+   Overweight/Strong Buy”. Źródło: Womack (1996) „Do Brokerage Analysts' Recommendations Have Investment Value?”
+   — dryf po podwyżkach ok. +2,4% w miesiącu; Jegadeesh, Kim, Krische i Lee (2004). Uwaga zapisana z góry: Yahoo
+   daje historię tylko dla dzisiejszych tickerów — spółki usunięte z giełdy wypadają (błąd przeżycia, zawyża wynik);
+   raport musi to napisać wprost i podać, ile historycznych członków indeksu nie ma danych.
+10. **Zakupy insiderów na rynku (Form 4), S&P 500** — Lakonishok i Lee (2001), Cohen, Malloy i Pomorski (2012).
+   Yahoo daje tylko ok. 2 lata transakcji, więc na razie wyłącznie portfel treningowy „insiderzy” (pomiar na żywo);
+   badanie z bramką dopiero z pełną historią Form 4 (U6, Firecrawl Alexandria).
+
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
