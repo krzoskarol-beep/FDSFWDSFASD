@@ -3,6 +3,18 @@
 Spisany 8.12.2026 na prośbę Karola: „działaj jak zawodowiec, jakbyś miał z tego żyć”.
 Papierowy trening, nie porada inwestycyjna.
 
+**Zakres od 10.12.2026 (Karol: „Tylko USA!”): wyłącznie rynek USA.** GPW wstrzymana — bez nowych badań, raportów
+i ulepszeń dla GPW; stary kod GPW zostaje, ale rutyna go nie używa do decyzji.
+
+**Cel (Karol 10.12: „rozwinąć projekt tak, aby realnie zarabiał”).** Realny zarobek = wynik po kosztach i podatku
+lepszy niż bezczynne trzymanie S&P 500 w PLN. Dźwignie w kolejności pewności:
+1. Podatek: rachunek IKE/IKZE z akcjami/ETF USA zamiast zwykłego rachunku (Belka 19% od zysku nie jest pobierana
+   przy wypłacie na zasadach ustawy) — przewaga pewna, nie zależy od trafności. Limity 2026: IKE 28 260 zł,
+   IKZE 11 304 zł (obwieszczenia MRPiPS, listopad 2025).
+2. Koszty: niski koszt ETF i przewalutowania; mało transakcji.
+3. Rdzeń = szeroki indeks USA (jedyne, co w badaniach biło wszystkie strategie).
+4. Satelita = tylko strategie po bramce i teście forward (hipotezy 4–8, wszystkie USA).
+
 ## 1. Uczciwa matematyka
 
 Zawodowiec zaczyna od rachunku, nie od wykresu.

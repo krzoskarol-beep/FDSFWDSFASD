@@ -42,10 +42,10 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
       `paper-trading/dane/migawki/`; sekcja „prognozy rosną” w raporcie brokerskim.
 - [ ] U8. Hipoteza „zmiany rekomendacji analityków”: gdy migawki (`paper-trading/dane/migawki/`, od 10.12.2026) obejmą
       ≥ 6 miesięcy — specyfikacja z góry, badanie z Deflated Sharpe. Wcześniej za mało danych — nie badać.
-- [ ] U9. Raport brokerski dla GPW (WIG20 + mWIG40): liderzy roku, wycena, kalendarz wyników — źródło Yahoo/Stooq.
+- [—] U9. (wstrzymane 10.12 — Karol: „Tylko USA!”) Raport brokerski dla GPW (WIG20 + mWIG40): liderzy roku, wycena, kalendarz wyników — źródło Yahoo/Stooq.
 - [ ] U10. 13F co kwartał: odświeżyć migawki wielorybów 15–20 lutego, maja, sierpnia i listopada (termin SEC: 45 dni
       po kwartale); sprawdzić, pod jakim CIK składa raporty Pershing Square (stary CIK 1336528 bez 13F za Q2/Q3 2026).
-- [ ] U4. Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.
+- [—] U4. (wstrzymane 10.12 — tylko USA) Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.
 
 ## Zrobione
 
