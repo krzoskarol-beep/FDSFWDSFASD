@@ -1295,6 +1295,18 @@ def cmd_briefing(conn, args):
     print(f"Raport: {path}")
 
 
+def cmd_broker_report(conn, args):
+    """Raport brokerski: wieloryby (13F), liderzy roku, analitycy, jakość, przed wynikami — opis, nie sygnały."""
+    from . import raport_brokerski
+
+    rep, path = raport_brokerski.run(refresh=not args.bez_aktualizacji)
+    n = lambda df: 0 if df is None else len(df)
+    print(f"Wieloryby: {len(rep.whales)} inwestorów; liderzy roku {n(rep.leaders)}, ulubieńcy analityków "
+          f"{n(rep.analysts)}, solidne {n(rep.quality)}, przed wynikami {n(rep.earnings)}, zbieg list {n(rep.overlap)}.")
+    print("To opis rynku, nie sygnały: żadna lista nie przeszła bramki walidacji, handel bez zmian.")
+    print(f"Raport: {path}")
+
+
 def cmd_forward_run(conn, args):
     from . import forward
     cfg = forward.load_frozen(args.config)
@@ -1512,6 +1524,9 @@ def main(argv=None):
     parser.add_argument("--output", default="paper-trading/kontrola-obsuniecia.md")
     parser = sub.add_parser("odprawa", help="odprawa rynkowa: reżim, szerokość S&P 500, sektory (opis, nie sygnały)")
     parser.add_argument("--bez-aktualizacji", action="store_true")
+    parser = sub.add_parser("raport-brokerski",
+                            help="wieloryby (13F), liderzy roku, analitycy, jakość, przed wynikami (opis, nie sygnały)")
+    parser.add_argument("--bez-aktualizacji", action="store_true")
     parser = sub.add_parser("badanie-momentum",
                             help="strategia v2: momentum S&P 500, profil agresywny (specyfikacja zapisana z góry)")
     parser.add_argument("--spec", default="paper-trading/frozen/strategia-v2-momentum.yaml")
@@ -1582,6 +1597,7 @@ def main(argv=None):
         "badanie-nowe-strategie": cmd_research_new_strategies,
         "badanie-momentum": cmd_research_momentum,
         "odprawa": cmd_briefing,
+        "raport-brokerski": cmd_broker_report,
         "forward-run": cmd_forward_run,
         "forward-weekly": cmd_forward_weekly,
         "forward-status": cmd_forward_status,

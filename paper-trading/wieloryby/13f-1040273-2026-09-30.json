@@ -1,0 +1,308 @@
+{
+ "manager": "Third Point LLC",
+ "cik": "0001040273",
+ "report_date": "2026-09-30",
+ "filing_date": "2026-11-16",
+ "accession": "0001040273-26-000004",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1040273/000104027326000004/infotable.xml",
+ "value_unit": "USD",
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f)",
+ "holdings": [
+  {
+   "shares": 655000,
+   "value": 474992900,
+   "issuer": "META PLATFORMS INC",
+   "cusip": "30303M102",
+   "klasa": "CL A",
+   "put_call": null
+  },
+  {
+   "shares": 5000000,
+   "value": 438650000,
+   "issuer": "UNUM GROUP",
+   "cusip": "91529Y106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1500000,
+   "value": 342570000,
+   "issuer": "NVIDIA CORPORATION",
+   "cusip": "67066G104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2840000,
+   "value": 235152000,
+   "issuer": "CRH PLC",
+   "cusip": "G25508105",
+   "klasa": "ORD",
+   "put_call": null
+  },
+  {
+   "shares": 3180000,
+   "value": 233825400,
+   "issuer": "BLOCK INC",
+   "cusip": "852234103",
+   "klasa": "CL A",
+   "put_call": null
+  },
+  {
+   "shares": 450000,
+   "value": 230805000,
+   "issuer": "MICROSOFT CORP",
+   "cusip": "594918104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2000000,
+   "value": 219980000,
+   "issuer": "FLEX LTD",
+   "cusip": "Y2573F102",
+   "klasa": "ORD",
+   "put_call": null
+  },
+  {
+   "shares": 1110000,
+   "value": 214307700,
+   "issuer": "CAPITAL ONE FINL CORP",
+   "cusip": "14040H105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 570000,
+   "value": 207502800,
+   "issuer": "KEYSIGHT TECHNOLOGIES INC",
+   "cusip": "49338L103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1195000,
+   "value": 202313500,
+   "issuer": "LIVE NATION ENTERTAINMENT IN",
+   "cusip": "538034109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 4935000,
+   "value": 190491000,
+   "issuer": "API GROUP CORP",
+   "cusip": "00187Y100",
+   "klasa": "COM STK",
+   "put_call": null
+  },
+  {
+   "shares": 400000,
+   "value": 182476000,
+   "issuer": "TAIWAN SEMICONDUCTOR MANUFAC",
+   "cusip": "874039100",
+   "klasa": "SPONSORED ADS",
+   "put_call": null
+  },
+  {
+   "shares": 980415,
+   "value": 147905407,
+   "issuer": "SPACE EXPLORATION TECHN CORP",
+   "cusip": "84615Q103",
+   "klasa": "CLASS A COM STK",
+   "put_call": null
+  },
+  {
+   "shares": 4300000,
+   "value": 145856000,
+   "issuer": "TELEPHONE & DATA SYS INC",
+   "cusip": "879433829",
+   "klasa": "COM NEW",
+   "put_call": null
+  },
+  {
+   "shares": 1460000,
+   "value": 134904000,
+   "issuer": "LIBERTY MEDIA CORP DEL",
+   "cusip": "531229755",
+   "klasa": "COM SER C",
+   "put_call": null
+  },
+  {
+   "shares": 1160000,
+   "value": 134757200,
+   "issuer": "ARES MANAGEMENT CORPORATION",
+   "cusip": "03990B101",
+   "klasa": "CL A COM STK",
+   "put_call": null
+  },
+  {
+   "shares": 185000,
+   "value": 112565100,
+   "issuer": "CASEYS GEN STORES INC",
+   "cusip": "147528103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1800000,
+   "value": 111798000,
+   "issuer": "SOMNIGROUP INTERNATIONAL INC",
+   "cusip": "88023U101",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2000000,
+   "value": 108860000,
+   "issuer": "BANK OF AMER CORP",
+   "cusip": "060505104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 505000,
+   "value": 107878100,
+   "issuer": "MASTEC INC",
+   "cusip": "576323109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1224500,
+   "value": 105429450,
+   "issuer": "HUT 8 CORP",
+   "cusip": "44812J104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 175000,
+   "value": 60214000,
+   "issuer": "ALPHABET INC",
+   "cusip": "02079K305",
+   "klasa": "CAP STK CL A",
+   "put_call": null
+  },
+  {
+   "shares": 1100000,
+   "value": 53988000,
+   "issuer": "ALPHABET INC",
+   "cusip": "02079K404",
+   "klasa": "DEP SHS RP1/20 A",
+   "put_call": null
+  },
+  {
+   "shares": 61000,
+   "value": 46520430,
+   "issuer": "STATE STR SPDR S&P 500 ETF T",
+   "cusip": "78462F103",
+   "klasa": "TR UNIT",
+   "put_call": "Put"
+  },
+  {
+   "shares": 473252,
+   "value": 43307291,
+   "issuer": "PERFORMANCE FOOD GROUP CO",
+   "cusip": "71377A103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 5000000,
+   "value": 25550000,
+   "issuer": "STRATA CRITICAL MEDICAL INC",
+   "cusip": "092667104",
+   "klasa": "CL A COM",
+   "put_call": null
+  },
+  {
+   "shares": 921923,
+   "value": 18576748,
+   "issuer": "RIOT PLATFORMS INC",
+   "cusip": "767292105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 200000,
+   "value": 9698000,
+   "issuer": "ALPHABET INC",
+   "cusip": "02079K602",
+   "klasa": "DEP SHS RP1/20 B",
+   "put_call": null
+  },
+  {
+   "shares": 100000,
+   "value": 8941000,
+   "issuer": "ECHOSTAR CORP",
+   "cusip": "278768106",
+   "klasa": "CL A",
+   "put_call": null
+  },
+  {
+   "shares": 1032463,
+   "value": 5719845,
+   "issuer": "AURORA INNOVATION INC",
+   "cusip": "051774107",
+   "klasa": "CLASS A COM",
+   "put_call": null
+  },
+  {
+   "shares": 1000000,
+   "value": 4310000,
+   "issuer": "ARS PHARMACEUTICALS INC",
+   "cusip": "82835W108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 3329615,
+   "value": 2896765,
+   "issuer": "HERTZ GLOBAL HLDGS INC",
+   "cusip": "42806J148",
+   "klasa": "*W EXP 06/30/205",
+   "put_call": null
+  },
+  {
+   "shares": 85000,
+   "value": 1445000,
+   "issuer": "BAUSCH PLUS LOMB CORP",
+   "cusip": "071705107",
+   "klasa": "COMMON SHARES",
+   "put_call": null
+  },
+  {
+   "shares": 1022000,
+   "value": 1246840,
+   "issuer": "FLYEXCLUSIVE INC",
+   "cusip": "343928107",
+   "klasa": "COM CL A",
+   "put_call": null
+  },
+  {
+   "shares": 10000,
+   "value": 281300,
+   "issuer": "WOLFSPEED INC",
+   "cusip": "97785W106",
+   "klasa": "COMMON STOCK",
+   "put_call": null
+  },
+  {
+   "shares": 1835000,
+   "value": 56885,
+   "issuer": "AURORA INNOVATION INC",
+   "cusip": "051774115",
+   "klasa": "*W EXP 11/03/202",
+   "put_call": null
+  },
+  {
+   "shares": 367499,
+   "value": 55051,
+   "issuer": "FLYEXCLUSIVE INC",
+   "cusip": "343928115",
+   "klasa": "*W EXP 99/99/999",
+   "put_call": null
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "manager": "BAUPOST GROUP LLC/MA",
+ "cik": "0001061768",
+ "report_date": "2026-09-30",
+ "filing_date": "2026-11-13",
+ "accession": "0001061768-26-000015",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1061768/000106176826000015/baupost13fq32026.xml",
+ "value_unit": "USD",
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f)",
+ "holdings": [
+  {
+   "shares": 3743854,
+   "value": 932781,
+   "issuer": "AMAZON COM INC",
+   "cusip": "023135106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1275154,
+   "value": 495805,
+   "issuer": "ELEVANCE HEALTH INC FORMERLY",
+   "cusip": "036752103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 6753112,
+   "value": 480104,
+   "issuer": "RESTAURANT BRANDS INTL INC",
+   "cusip": "76131D103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 3097978,
+   "value": 389540,
+   "issuer": "GENUINE PARTS CO",
+   "cusip": "372460105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1571594,
+   "value": 349868,
+   "issuer": "FERGUSON ENTERPRISES INC",
+   "cusip": "31488V107",
+   "klasa": "COMMON STOCK NEW",
+   "put_call": null
+  },
+  {
+   "shares": 949931,
+   "value": 323679,
+   "issuer": "ALPHABET INC",
+   "cusip": "02079K107",
+   "klasa": "CAP STK CL C",
+   "put_call": null
+  },
+  {
+   "shares": 718523,
+   "value": 258374,
+   "issuer": "WESCO INTL INC",
+   "cusip": "95082P105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 701355,
+   "value": 252018,
+   "issuer": "VISA INC",
+   "cusip": "92826C839",
+   "klasa": "COM CL A",
+   "put_call": null
+  },
+  {
+   "shares": 795395,
+   "value": 216451,
+   "issuer": "UNION PAC CORP",
+   "cusip": "907818108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 674779,
+   "value": 186759,
+   "issuer": "AON PLC",
+   "cusip": "G0403H108",
+   "klasa": "SHS CL A",
+   "put_call": null
+  },
+  {
+   "shares": 685435,
+   "value": 179570,
+   "issuer": "CME GROUP INC",
+   "cusip": "12572Q105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1132000,
+   "value": 175426,
+   "issuer": "HONEYWELL AEROSPACE INC",
+   "cusip": "43849R105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 10259844,
+   "value": 124452,
+   "issuer": "HERBALIFE LTD",
+   "cusip": "G4412G101",
+   "klasa": "COM SHS",
+   "put_call": null
+  },
+  {
+   "shares": 3769818,
+   "value": 117731,
+   "issuer": "GDS HLDGS LTD",
+   "cusip": "36165L108",
+   "klasa": "SPONSORED ADS",
+   "put_call": null
+  },
+  {
+   "shares": 1245000,
+   "value": 112436,
+   "issuer": "SITEONE LANDSCAPE SUPPLY INC",
+   "cusip": "82982L103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 6830230,
+   "value": 95487,
+   "issuer": "AMERICOLD REALTY TRUST INC",
+   "cusip": "03064D108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 530763,
+   "value": 90771,
+   "issuer": "EAGLE MATLS INC",
+   "cusip": "26969P108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 449609,
+   "value": 85021,
+   "issuer": "MOLINA HEALTHCARE INC",
+   "cusip": "60855R100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2506031,
+   "value": 80594,
+   "issuer": "AXALTA COATING SYS LTD",
+   "cusip": "G0750C108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 4880188,
+   "value": 77058,
+   "issuer": "GRUPO AEROMEXICO SAB DE CV",
+   "cusip": "40054J109",
+   "klasa": "SPONSORED ADS",
+   "put_call": null
+  },
+  {
+   "shares": 392000,
+   "value": 21928,
+   "issuer": "PERSHING SQUARE INC",
+   "cusip": "71531U102",
+   "klasa": "COMMON STOCK",
+   "put_call": null
+  }
+ ]
+}

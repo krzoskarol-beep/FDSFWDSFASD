@@ -1,0 +1,772 @@
+{
+ "manager": "Duquesne Family Office LLC",
+ "cik": "0001536411",
+ "report_date": "2026-06-30",
+ "filing_date": "2026-08-14",
+ "accession": "0001536411-26-000006",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1536411/000153641126000006/form13f_20260630.xml",
+ "value_unit": "USD",
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f)",
+ "holdings": [
+  {
+   "shares": 3186306,
+   "value": 864923,
+   "issuer": "Natera Inc",
+   "cusip": "632307104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 589680,
+   "value": 281613,
+   "issuer": "Taiwan Semiconductor Manufac",
+   "cusip": "874039100",
+   "klasa": "SPONSORED ADS",
+   "put_call": null
+  },
+  {
+   "shares": 3102880,
+   "value": 232375,
+   "issuer": "Stmicroelectronics N V",
+   "cusip": "861012102",
+   "klasa": "NY REGISTRY",
+   "put_call": null
+  },
+  {
+   "shares": 821000,
+   "value": 174684,
+   "issuer": "Invesco Exchange Traded Fd T",
+   "cusip": "46137V357",
+   "klasa": "S&P500 EQL WGT",
+   "put_call": "Call"
+  },
+  {
+   "shares": 1424690,
+   "value": 151900,
+   "issuer": "Insmed Inc",
+   "cusip": "457669307",
+   "klasa": "COM PAR $.01",
+   "put_call": null
+  },
+  {
+   "shares": 4228000,
+   "value": 145866,
+   "issuer": "Ishares Inc",
+   "cusip": "464286400",
+   "klasa": "MSCI BRAZIL ETF",
+   "put_call": "Call"
+  },
+  {
+   "shares": 1350000,
+   "value": 143937,
+   "issuer": "Insmed Inc",
+   "cusip": "457669307",
+   "klasa": "COM PAR $.01",
+   "put_call": "Call"
+  },
+  {
+   "shares": 3138897,
+   "value": 142726,
+   "issuer": "Ypf Sociedad Anonima",
+   "cusip": "984245100",
+   "klasa": "SPON ADR CL D",
+   "put_call": null
+  },
+  {
+   "shares": 541600,
+   "value": 129085,
+   "issuer": "Amazon Com Inc",
+   "cusip": "023135106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2901733,
+   "value": 120915,
+   "issuer": "Bbb Foods Inc",
+   "cusip": "G0896C103",
+   "klasa": "CL A COM",
+   "put_call": null
+  },
+  {
+   "shares": 336300,
+   "value": 120184,
+   "issuer": "Alphabet Inc",
+   "cusip": "02079K305",
+   "klasa": "CAP STK CL A",
+   "put_call": null
+  },
+  {
+   "shares": 3436170,
+   "value": 118548,
+   "issuer": "Ishares Inc",
+   "cusip": "464286400",
+   "klasa": "MSCI BRAZIL ETF",
+   "put_call": null
+  },
+  {
+   "shares": 122000,
+   "value": 117730,
+   "issuer": "Seagate Technology Hldngs Pl",
+   "cusip": "G7997R103",
+   "klasa": "ORD SHS",
+   "put_call": null
+  },
+  {
+   "shares": 2204600,
+   "value": 114992,
+   "issuer": "Fox Corp",
+   "cusip": "35137L105",
+   "klasa": "CL A COM",
+   "put_call": null
+  },
+  {
+   "shares": 459300,
+   "value": 109470,
+   "issuer": "Amazon Com Inc",
+   "cusip": "023135106",
+   "klasa": "COM",
+   "put_call": "Call"
+  },
+  {
+   "shares": 794795,
+   "value": 108084,
+   "issuer": "United Airls Hldgs Inc",
+   "cusip": "910047109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1099905,
+   "value": 105404,
+   "issuer": "Sea Ltd",
+   "cusip": "81141R100",
+   "klasa": "SPONSORD ADS",
+   "put_call": null
+  },
+  {
+   "shares": 743950,
+   "value": 104629,
+   "issuer": "Cdw Corp",
+   "cusip": "12514G108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 3070146,
+   "value": 104047,
+   "issuer": "Newamsterdam Pharma Company",
+   "cusip": "N62509109",
+   "klasa": "ORDINARY SHARES",
+   "put_call": null
+  },
+  {
+   "shares": 330000,
+   "value": 99149,
+   "issuer": "Ishares Tr",
+   "cusip": "464287655",
+   "klasa": "RUSSELL 2000 ETF",
+   "put_call": "Call"
+  },
+  {
+   "shares": 34900,
+   "value": 79353,
+   "issuer": "Sandisk Corp",
+   "cusip": "80004C200",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 399587,
+   "value": 74835,
+   "issuer": "Revolution Medicines Inc",
+   "cusip": "76155X100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 90000,
+   "value": 67209,
+   "issuer": "State Str Spdr S&P 500 Etf T",
+   "cusip": "78462F103",
+   "klasa": "TR UNIT",
+   "put_call": "Call"
+  },
+  {
+   "shares": 4074993,
+   "value": 64670,
+   "issuer": "Bitdeer Technologies Group",
+   "cusip": "G11448100",
+   "klasa": "CL A ORD SHS",
+   "put_call": null
+  },
+  {
+   "shares": 553555,
+   "value": 59230,
+   "issuer": "Crh Plc",
+   "cusip": "G25508105",
+   "klasa": "ORD",
+   "put_call": null
+  },
+  {
+   "shares": 603000,
+   "value": 56477,
+   "issuer": "Delta Air Lines Inc",
+   "cusip": "247361702",
+   "klasa": "COM NEW",
+   "put_call": null
+  },
+  {
+   "shares": 126000,
+   "value": 52996,
+   "issuer": "Tesla Inc",
+   "cusip": "88160R101",
+   "klasa": "COM",
+   "put_call": "Call"
+  },
+  {
+   "shares": 982200,
+   "value": 51457,
+   "issuer": "Fluor Corp",
+   "cusip": "343412102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 299000,
+   "value": 48701,
+   "issuer": "D R Horton Inc",
+   "cusip": "23331A109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2667485,
+   "value": 46334,
+   "issuer": "Coupang Inc",
+   "cusip": "22266T109",
+   "klasa": "CL A",
+   "put_call": null
+  },
+  {
+   "shares": 72900,
+   "value": 42348,
+   "issuer": "Advanced Micro Devices Inc",
+   "cusip": "007903107",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 116650,
+   "value": 39780,
+   "issuer": "Palo Alto Networks Inc",
+   "cusip": "697435105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 4216184,
+   "value": 39590,
+   "issuer": "Cleveland-Cliffs Inc New",
+   "cusip": "185899101",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 314150,
+   "value": 36267,
+   "issuer": "Hut 8 Corp",
+   "cusip": "44812J104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 250000,
+   "value": 35160,
+   "issuer": "Cdw Corp",
+   "cusip": "12514G108",
+   "klasa": "COM",
+   "put_call": "Call"
+  },
+  {
+   "shares": 1894450,
+   "value": 33759,
+   "issuer": "Caris Life Sciences Inc",
+   "cusip": "142152107",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 328800,
+   "value": 30019,
+   "issuer": "Global X Fds",
+   "cusip": "37950E259",
+   "klasa": "GB MSCI AR ETF",
+   "put_call": null
+  },
+  {
+   "shares": 632600,
+   "value": 29631,
+   "issuer": "Fox Corp",
+   "cusip": "35137L204",
+   "klasa": "CL B COM",
+   "put_call": null
+  },
+  {
+   "shares": 67194,
+   "value": 28587,
+   "issuer": "Woodward Inc",
+   "cusip": "980745103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 50000,
+   "value": 28165,
+   "issuer": "Meta Platforms Inc",
+   "cusip": "30303M102",
+   "klasa": "CL A",
+   "put_call": "Call"
+  },
+  {
+   "shares": 4539800,
+   "value": 25786,
+   "issuer": "Nuvation Bio Inc",
+   "cusip": "67080N101",
+   "klasa": "COM CL A",
+   "put_call": null
+  },
+  {
+   "shares": 208900,
+   "value": 25607,
+   "issuer": "Protagonist Therapeutics Inc",
+   "cusip": "74366E102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 184055,
+   "value": 25425,
+   "issuer": "Roku Inc",
+   "cusip": "77543R102",
+   "klasa": "COM CL A",
+   "put_call": null
+  },
+  {
+   "shares": 39500,
+   "value": 24268,
+   "issuer": "Cavco Inds Inc Del",
+   "cusip": "149568107",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2784110,
+   "value": 23303,
+   "issuer": "Adma Biologics Inc",
+   "cusip": "000899104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2941500,
+   "value": 23150,
+   "issuer": "Hyperliquid Strategies Inc",
+   "cusip": "44916Y106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 173000,
+   "value": 22964,
+   "issuer": "Rambus Inc Del",
+   "cusip": "750917106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 203618,
+   "value": 22608,
+   "issuer": "Rhythm Pharmaceuticals Inc",
+   "cusip": "76243J105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 254400,
+   "value": 22418,
+   "issuer": "Champion Homes Inc",
+   "cusip": "830830105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1123109,
+   "value": 21968,
+   "issuer": "Daktronics Inc",
+   "cusip": "234264109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2681415,
+   "value": 21746,
+   "issuer": "Purecycle Technologies Inc",
+   "cusip": "74623V103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 123060,
+   "value": 21444,
+   "issuer": "Southern Copper Corp",
+   "cusip": "84265V105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 41200,
+   "value": 21380,
+   "issuer": "Linde Plc",
+   "cusip": "G54950103",
+   "klasa": "SHS",
+   "put_call": null
+  },
+  {
+   "shares": 118300,
+   "value": 21277,
+   "issuer": "Entegris Inc",
+   "cusip": "29362U104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 624999,
+   "value": 21175,
+   "issuer": "Teva Pharmaceutical Inds Ltd",
+   "cusip": "881624209",
+   "klasa": "SPONSORED ADS",
+   "put_call": null
+  },
+  {
+   "shares": 738785,
+   "value": 21114,
+   "issuer": "Unity Software Inc",
+   "cusip": "91332U101",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 720175,
+   "value": 20683,
+   "issuer": "Aeva Technologies Inc",
+   "cusip": "00835Q202",
+   "klasa": "COM NEW",
+   "put_call": null
+  },
+  {
+   "shares": 754800,
+   "value": 20666,
+   "issuer": "Riot Platforms Inc",
+   "cusip": "767292105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 125655,
+   "value": 20521,
+   "issuer": "Qnity Electronics Inc",
+   "cusip": "74743L100",
+   "klasa": "COMMON STOCK",
+   "put_call": null
+  },
+  {
+   "shares": 18450,
+   "value": 19232,
+   "issuer": "Equinix Inc",
+   "cusip": "29444U700",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 43600,
+   "value": 18893,
+   "issuer": "Lam Research Corp",
+   "cusip": "512807306",
+   "klasa": "COM NEW",
+   "put_call": null
+  },
+  {
+   "shares": 356600,
+   "value": 16774,
+   "issuer": "Definium Therapeutics Inc",
+   "cusip": "24477V105",
+   "klasa": "COM SHS",
+   "put_call": null
+  },
+  {
+   "shares": 106100,
+   "value": 16338,
+   "issuer": "Belite Bio Inc Sponsored",
+   "cusip": "07782B104",
+   "klasa": "ADS",
+   "put_call": null
+  },
+  {
+   "shares": 74400,
+   "value": 15830,
+   "issuer": "Invesco Exchange Traded Fd T",
+   "cusip": "46137V357",
+   "klasa": "S&P500 EQL WGT",
+   "put_call": null
+  },
+  {
+   "shares": 403100,
+   "value": 15455,
+   "issuer": "10X Genomics Inc",
+   "cusip": "88025U109",
+   "klasa": "CL A COM",
+   "put_call": null
+  },
+  {
+   "shares": 56595,
+   "value": 15258,
+   "issuer": "Wabtec",
+   "cusip": "929740108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 12380,
+   "value": 14849,
+   "issuer": "Eli Lilly & Co",
+   "cusip": "532457108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 238600,
+   "value": 14402,
+   "issuer": "Xenon Pharmaceuticals Inc",
+   "cusip": "98420N105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 986827,
+   "value": 12345,
+   "issuer": "Olema Pharmaceuticals Inc",
+   "cusip": "68062P106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 77400,
+   "value": 10560,
+   "issuer": "Repligen Corp",
+   "cusip": "759916109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 652220,
+   "value": 10272,
+   "issuer": "Rocket Cos Inc",
+   "cusip": "77311W101",
+   "klasa": "COM CL A",
+   "put_call": null
+  },
+  {
+   "shares": 88200,
+   "value": 10080,
+   "issuer": "Baidu Inc",
+   "cusip": "056752108",
+   "klasa": "SPON ADR REP A",
+   "put_call": null
+  },
+  {
+   "shares": 28090,
+   "value": 9960,
+   "issuer": "Arm Holdings Plc",
+   "cusip": "042068205",
+   "klasa": "SPONSORED ADS",
+   "put_call": null
+  },
+  {
+   "shares": 151000,
+   "value": 9939,
+   "issuer": "Carvana Co",
+   "cusip": "146869102",
+   "klasa": "CL A",
+   "put_call": null
+  },
+  {
+   "shares": 56550,
+   "value": 9816,
+   "issuer": "Reddit Inc",
+   "cusip": "75734B100",
+   "klasa": "CL A",
+   "put_call": null
+  },
+  {
+   "shares": 185640,
+   "value": 9679,
+   "issuer": "Alcoa Corp",
+   "cusip": "013872106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 19200,
+   "value": 9626,
+   "issuer": "Thermo Fisher Scientific Inc",
+   "cusip": "883556102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 50300,
+   "value": 9581,
+   "issuer": "Danaher Corp Del",
+   "cusip": "235851102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 22000,
+   "value": 9151,
+   "issuer": "F5 Inc",
+   "cusip": "315616102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 134700,
+   "value": 8594,
+   "issuer": "Vista Energy S.A.B. De C.V.",
+   "cusip": "92837L109",
+   "klasa": "SPONSORED ADS",
+   "put_call": null
+  },
+  {
+   "shares": 300200,
+   "value": 8003,
+   "issuer": "Skeena Res Ltd New",
+   "cusip": "83056P715",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 655900,
+   "value": 7772,
+   "issuer": "Jbs N.V.",
+   "cusip": "N4732M103",
+   "klasa": "CL A SHS",
+   "put_call": null
+  },
+  {
+   "shares": 297600,
+   "value": 7202,
+   "issuer": "Monte Rosa Therapeutics Inc",
+   "cusip": "61225M102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 349000,
+   "value": 6530,
+   "issuer": "Relay Therapeutics Inc",
+   "cusip": "75943R102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 383363,
+   "value": 6287,
+   "issuer": "Dbv Technologies S A Sponsored",
+   "cusip": "23306J309",
+   "klasa": "ADS",
+   "put_call": null
+  },
+  {
+   "shares": 1170900,
+   "value": 6042,
+   "issuer": "Ccc Intelligent Solutions Hl",
+   "cusip": "12510Q100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2583000,
+   "value": 5915,
+   "issuer": "Uwm Holdings Corporation",
+   "cusip": "91823B109",
+   "klasa": "COM CL A",
+   "put_call": null
+  },
+  {
+   "shares": 311100,
+   "value": 5575,
+   "issuer": "Navitas Semiconductor Corp",
+   "cusip": "63942X106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 62525,
+   "value": 5540,
+   "issuer": "Solstice Advanced Matls Inc",
+   "cusip": "83443Q103",
+   "klasa": "COM SHS",
+   "put_call": null
+  },
+  {
+   "shares": 20200,
+   "value": 5465,
+   "issuer": "Ftai Aviation Ltd",
+   "cusip": "G3730V105",
+   "klasa": "SHS",
+   "put_call": null
+  },
+  {
+   "shares": 153600,
+   "value": 5272,
+   "issuer": "Beam Therapeutics Inc",
+   "cusip": "07373V105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 633700,
+   "value": 4322,
+   "issuer": "Aurora Innovation Inc",
+   "cusip": "051774107",
+   "klasa": "CLASS A COM",
+   "put_call": null
+  },
+  {
+   "shares": 87100,
+   "value": 3983,
+   "issuer": "Iren Limited",
+   "cusip": "Q4982L109",
+   "klasa": "ORDINARY SHARES",
+   "put_call": null
+  },
+  {
+   "shares": 59500,
+   "value": 2977,
+   "issuer": "Grupo Financiero Galicia S.A",
+   "cusip": "399909100",
+   "klasa": "SPONSORED ADR",
+   "put_call": null
+  },
+  {
+   "shares": 173000,
+   "value": 1005,
+   "issuer": "Wave Life Sciences Ltd",
+   "cusip": "Y95308105",
+   "klasa": "SHS",
+   "put_call": null
+  }
+ ]
+}
