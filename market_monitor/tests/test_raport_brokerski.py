@@ -132,3 +132,16 @@ def test_raport_listy_i_zastrzezenia():
     txt = rb.render(rep)
     assert "nie sygnały i nie porada inwestycyjna" in txt
     assert "PEAD" in txt and "momentum" in txt
+
+
+def test_migawka_dzienna_zapis_i_odczyt(tmp_path):
+    stats = pd.DataFrame([dict(symbol="AAA", kurs=10.0), dict(symbol="BBB", kurs=20.0)])
+    info = pd.DataFrame([dict(symbol="AAA", recommendationMean=1.5, targetMeanPrice=12.0),
+                         dict(symbol="BBB", recommendationMean=2.5)])
+    rb.write_snapshot(stats, info, "2026-12-10", tmp_path)
+    rb.write_snapshot(stats.assign(kurs=[11.0, 21.0]), info, "2026-12-11", tmp_path)
+    d = rb.load_snapshots(tmp_path)
+    assert list(d.columns[:len(rb.SNAP_COLS)]) == rb.SNAP_COLS
+    assert sorted(d.dzien.unique()) == ["2026-12-10", "2026-12-11"]
+    assert d[(d.dzien == "2026-12-11") & (d.symbol == "AAA")].kurs.iloc[0] == 11.0
+    assert d[(d.dzien == "2026-12-10") & (d.symbol == "BBB")].targetMeanPrice.isna().all()

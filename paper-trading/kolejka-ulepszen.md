@@ -23,13 +23,26 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
       a nie z założenia 1/(T−1).
 - [ ] U3. Test forward: czy bieżący wynik mieści się w rozkładzie z badania (np. bootstrap PF i EV dla tej samej liczby
       transakcji) — sygnał wcześniejszy niż sztywny STOP.
-- [ ] U5. Hipoteza nr 8 (13F Berkshire): Karol dopisze `data.sec.gov` i `www.sec.gov` w ustawieniach środowiska na PC
-      (8.12). Przed badaniem sprawdzić dostęp (`curl -sI https://www.sec.gov`) i zapytać Karola, jaki kontakt podawać
-      w nagłówku User-Agent — bez jego odpowiedzi nie wysyłać żadnych danych osobowych, hipoteza czeka.
+- [ ] U5. Hipoteza nr 8 (13F Berkshire): dane 13F są osiągalne przez Firecrawl Alexandria (`sec-gov/filings/holdings_13f`,
+      5 kredytów za kwartał; bez podawania kontaktu Karola). Historia od 2011 = ok. 60 kwartałów = ok. 300 kredytów —
+      pobierać partiami, gdy kredyty są dostępne, zapis jak `paper-trading/wieloryby/13f-<cik>-<kwartał>.json`.
+      Mapowanie CUSIP → ticker: `wieloryby.match_tickers` + ręczna kontrola niejednoznacznych.
+- [ ] U6. Insiderzy: zakupy członków zarządów (SEC Form 4, Alexandria `filings/insider_transactions_list`) jako sekcja
+      raportu brokerskiego; po zebraniu historii — hipoteza „klastry zakupów insiderów” (literatura: Lakonishok i Lee
+      2001, Cohen, Malloy i Pomorski 2012) ze specyfikacją z góry.
+- [ ] U7. Rewizje prognoz analityków (yfinance `eps_trend`, `eps_revisions`) — dzienna migawka dla S&P 500 obok
+      `paper-trading/dane/migawki/`; sekcja „prognozy rosną” w raporcie brokerskim.
+- [ ] U8. Hipoteza „zmiany rekomendacji analityków”: gdy migawki (`paper-trading/dane/migawki/`, od 10.12.2026) obejmą
+      ≥ 6 miesięcy — specyfikacja z góry, badanie z Deflated Sharpe. Wcześniej za mało danych — nie badać.
+- [ ] U9. Raport brokerski dla GPW (WIG20 + mWIG40): liderzy roku, wycena, kalendarz wyników — źródło Yahoo/Stooq.
+- [ ] U10. 13F co kwartał: odświeżyć migawki wielorybów 15–20 lutego, maja, sierpnia i listopada (termin SEC: 45 dni
+      po kwartale); sprawdzić, pod jakim CIK składa raporty Pershing Square (stary CIK 1336528 bez 13F za Q2/Q3 2026).
 - [ ] U4. Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.
 
 ## Zrobione
 
+- [x] 10.12 Raport brokerski (`raport-brokerski`): wieloryby 13F, liderzy roku, analitycy, jakość, przed wynikami,
+      zbieg list; dzienna migawka ocen analityków i fundamentów w `paper-trading/dane/migawki/` (budowa historii).
 - [x] 8.12 Rejestr prób + Deflated Sharpe w bramce nowych hipotez (`market_monitor/proby.py`).
 - [x] 8.12 Intraday Yahoo przez datę startu (ZAB.WA bez świec 60m).
 

@@ -320,6 +320,30 @@ def render(rep: Report) -> str:
     return "\n".join(L) + "\n"
 
 
+SNAP_DIR = ROOT / "paper-trading" / "dane" / "migawki"
+SNAP_COLS = ["symbol", "kurs", "marketCap", "forwardPE", "trailingPE", "recommendationMean", "numberOfAnalystOpinions",
+             "targetMeanPrice", "earningsGrowth", "revenueGrowth", "returnOnEquity", "profitMargins", "debtToEquity",
+             "freeCashflow", "earningsTimestampStart"]
+
+
+def write_snapshot(stats: pd.DataFrame, info: pd.DataFrame, day: str, out_dir: Path = SNAP_DIR) -> Path:
+    """Dzienna migawka ocen analityków i fundamentów (Yahoo daje tylko stan bieżący — historię budujemy sami,
+    żeby za kilka miesięcy móc uczciwie zbadać np. zmiany rekomendacji). Jeden plik CSV.gz na dzień."""
+    d = stats[["symbol", "kurs"]].merge(info, on="symbol", how="left")
+    for c in SNAP_COLS:
+        if c not in d:
+            d[c] = np.nan
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{day}.csv.gz"
+    d[SNAP_COLS].sort_values("symbol").to_csv(path, index=False, compression="gzip")
+    return path
+
+
+def load_snapshots(out_dir: Path = SNAP_DIR) -> pd.DataFrame:
+    frames = [pd.read_csv(p).assign(dzien=p.name[:10]) for p in sorted(Path(out_dir).glob("*.csv.gz"))]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=SNAP_COLS + ["dzien"])
+
+
 def run(refresh: bool = True, progress=print, out_dir: Path = OUT_DIR) -> tuple[Report, Path]:
     from . import datastore, forward, pead, research, universe
 
@@ -345,6 +369,10 @@ def run(refresh: bool = True, progress=print, out_dir: Path = OUT_DIR) -> tuple[
     rep.day = f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d} (notowania do {day.date()})"
     if len(info) < len(members):
         rep.notes.append(f"Fundamenty z Yahoo: {len(info)}/{len(members)} spółek S&P 500.")
+    if len(info):
+        snap = write_snapshot(stats, info, str(day.date()))
+        rep.notes.append(f"Migawka ocen analityków i fundamentów: `{snap.relative_to(ROOT)}` "
+                         f"({len(load_snapshots().dzien.unique())} dni historii).")
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"raport-{pd.Timestamp.now(tz='UTC'):%Y-%m-%d}.md"
     path.write_text(render(rep), encoding="utf-8")
