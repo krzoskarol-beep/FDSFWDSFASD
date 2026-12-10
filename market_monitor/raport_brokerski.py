@@ -344,7 +344,8 @@ def load_snapshots(out_dir: Path = SNAP_DIR) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=SNAP_COLS + ["dzien"])
 
 
-def run(refresh: bool = True, progress=print, out_dir: Path = OUT_DIR) -> tuple[Report, Path]:
+def compute(refresh: bool = False, progress=print) -> tuple[Report, pd.DataFrame, pd.DataFrame, pd.Timestamp, int]:
+    """Listy raportu z pamięci notowań i fundamentów (bez zapisu plików). refresh=True najpierw pobiera dane."""
     from . import datastore, forward, pead, research, universe
 
     with datastore.connect() as cache:
@@ -367,8 +368,13 @@ def run(refresh: bool = True, progress=print, out_dir: Path = OUT_DIR) -> tuple[
     whales = wieloryby.latest_changes(wieloryby.load_snapshots())
     rep = build(stats, info, hist, whales, pd.Timestamp.now(tz="UTC"))
     rep.day = f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d} (notowania do {day.date()})"
-    if len(info) < len(members):
-        rep.notes.append(f"Fundamenty z Yahoo: {len(info)}/{len(members)} spółek S&P 500.")
+    return rep, stats, info, day, len(members)
+
+
+def run(refresh: bool = True, progress=print, out_dir: Path = OUT_DIR) -> tuple[Report, Path]:
+    rep, stats, info, day, n_members = compute(refresh, progress)
+    if len(info) < n_members:
+        rep.notes.append(f"Fundamenty z Yahoo: {len(info)}/{n_members} spółek S&P 500.")
     if len(info):
         snap = write_snapshot(stats, info, str(day.date()))
         rep.notes.append(f"Migawka ocen analityków i fundamentów: `{snap.relative_to(ROOT)}` "

@@ -1327,6 +1327,28 @@ def cmd_broker_report(conn, args):
     print(f"Raport: {path}")
 
 
+def cmd_training_decide(conn, args):
+    """Portfele treningowe (tylko papier): zlecenia kupna na najbliższe otwarcie z list raportu brokerskiego."""
+    from . import trening
+
+    made = trening.cmd_decide()
+    for book, sym in made:
+        print(f"{book}: kupno {sym} na najbliższym otwarciu (papier)")
+    if not made:
+        print("Brak nowych zleceń treningowych.")
+    print("Trening papierowy: nic nie idzie do brokera, bramka i handel bez zmian.")
+
+
+def cmd_training_settle(conn, args):
+    """Portfele treningowe: wykonanie zleceń po cenie otwarcia, stopy, wyjścia czasowe, wynik vs SPY w PLN."""
+    from . import trening
+
+    ev, path = trening.cmd_settle()
+    for e in ev:
+        print(e)
+    print(f"Raport portfeli treningowych: {path}")
+
+
 def cmd_forward_run(conn, args):
     from . import forward
     cfg = forward.load_frozen(args.config)
@@ -1547,6 +1569,8 @@ def main(argv=None):
     parser = sub.add_parser("raport-brokerski",
                             help="wieloryby (13F), liderzy roku, analitycy, jakość, przed wynikami (opis, nie sygnały)")
     parser.add_argument("--bez-aktualizacji", action="store_true")
+    sub.add_parser("trening-decyduj", help="portfele treningowe (papier): zlecenia kupna na najbliższe otwarcie")
+    sub.add_parser("trening-rozlicz", help="portfele treningowe (papier): rozliczenie i wynik vs SPY w PLN")
     parser = sub.add_parser("badanie-momentum",
                             help="strategia v2: momentum S&P 500, profil agresywny (specyfikacja zapisana z góry)")
     parser.add_argument("--spec", default="paper-trading/frozen/strategia-v2-momentum.yaml")
@@ -1618,6 +1642,8 @@ def main(argv=None):
         "badanie-momentum": cmd_research_momentum,
         "odprawa": cmd_briefing,
         "raport-brokerski": cmd_broker_report,
+        "trening-decyduj": cmd_training_decide,
+        "trening-rozlicz": cmd_training_settle,
         "forward-run": cmd_forward_run,
         "forward-weekly": cmd_forward_weekly,
         "forward-status": cmd_forward_status,

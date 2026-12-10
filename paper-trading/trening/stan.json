@@ -1,0 +1,47 @@
+{
+ "wersja_regul": 1,
+ "start": "2026-12-11",
+ "ksiegi": {
+  "jakosc": {
+   "gotowka": 10000.0,
+   "pozycje": [],
+   "zamkniete": [],
+   "zlecenia": [],
+   "wartosc": 10000.0,
+   "wycena_dnia": null
+  },
+  "analitycy": {
+   "gotowka": 10000.0,
+   "pozycje": [],
+   "zamkniete": [],
+   "zlecenia": [],
+   "wartosc": 10000.0,
+   "wycena_dnia": null
+  },
+  "liderzy": {
+   "gotowka": 10000.0,
+   "pozycje": [],
+   "zamkniete": [],
+   "zlecenia": [],
+   "wartosc": 10000.0,
+   "wycena_dnia": null
+  },
+  "wieloryby": {
+   "gotowka": 10000.0,
+   "pozycje": [],
+   "zamkniete": [],
+   "zlecenia": [],
+   "wartosc": 10000.0,
+   "wycena_dnia": null
+  },
+  "zbieg": {
+   "gotowka": 10000.0,
+   "pozycje": [],
+   "zamkniete": [],
+   "zlecenia": [],
+   "wartosc": 10000.0,
+   "wycena_dnia": null
+  }
+ },
+ "spy_start": null
+}

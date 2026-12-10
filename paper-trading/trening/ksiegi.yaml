@@ -1,0 +1,28 @@
+# Portfele treningowe (prośba Karola 10.12: „codziennie kupuj na otwarciu, rób papierowy trening, wyciągaj wnioski,
+# ucz się, pobieraj dane, miej własne wnioski”).
+#
+# TO NIE JEST system z bramką: portfele treningowe są wyłącznie papierowe, nie są podłączone do brokera, nie wpływają
+# na listę dopuszczonych strategii i nie mogą włączyć handlu. Służą do pomiaru na żywo (test forward), które
+# podejście z raportu brokerskiego działa, i do wniosków zapisanych w paper-trading/trening/dziennik.md.
+#
+# Reguły zapisane z góry (10.12.2026, przed pierwszą transakcją). Zmiana reguł = nowa wersja z datą i powodem
+# w dzienniku, nigdy po cichu i nigdy po to, żeby poprawić wynik wstecz.
+
+wersja: 1
+start: "2026-12-11"
+kapital_pln: 10000.0
+pozycji_max: 10            # 10% kapitału na spółkę
+nowych_dziennie: 1         # „codziennie kupuj na otwarciu”: najwyżej jedna nowa spółka na portfel na sesję
+trzymanie_sesji: 20        # wyjście na zamknięciu 20. sesji (licząc sesję wejścia jako 1.)
+stop_pct: 0.15             # stop od ceny wejścia, sprawdzany od minimum dnia wejścia
+koszty:
+  prowizja_pct: 0.001      # jak w badaniu (config.py), od wartości, przy kupnie i sprzedaży
+  poslizg_usd: 0.02        # na akcję
+benchmark: SPY
+
+ksiegi:
+  jakosc:      "Solidne spółki (≥ 5/6 kryteriów jakości, ≥ 20 mld $, fwd P/E ≤ 30) w trendzie wzrostowym (nad SMA200); kolejność: jakość, potem najniższy fwd P/E."
+  analitycy:   "Ulubieńcy analityków (średnia rekomendacja ≤ 1,8, ≥ 15 analityków); kolejność: największy potencjał do celu."
+  liderzy:     "Liderzy roku w trendzie (nad SMA200, ≤ 10% od szczytu 52 tyg.); kolejność: zwrot od 1.01."
+  wieloryby:   "Spółki, które ≥ 1 wieloryb kupił lub dołożył w ostatnim 13F (z tickerem); kolejność: ilu trzyma, ilu kupuje."
+  zbieg:       "Spółki na ≥ 2 listach raportu brokerskiego; kolejność: liczba list."
