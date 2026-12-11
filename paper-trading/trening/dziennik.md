@@ -32,3 +32,21 @@ zamkniętych transakcjach na portfel.
 - wieloryby: zlecenie kupna AMZN na najbliższe otwarcie
 - zbieg: zlecenie kupna MU na najbliższe otwarcie
 - insiderzy: zlecenie kupna PLTR na najbliższe otwarcie
+
+### 2026-12-11 21:39 UTC
+
+- jakosc: KUPNO EOG na otwarciu 2026-12-11 po 140.74 $ (1,000 $)
+- analitycy: KUPNO SNDK na otwarciu 2026-12-11 po 86.59 $ (1,000 $)
+- liderzy: KUPNO PANW na otwarciu 2026-12-11 po 439.16 $ (1,000 $)
+- wieloryby: KUPNO AMZN na otwarciu 2026-12-11 po 251.00 $ (1,000 $)
+- zbieg: KUPNO MU na otwarciu 2026-12-11 po 727.86 $ (1,000 $)
+- insiderzy: KUPNO PLTR na otwarciu 2026-12-11 po 178.29 $ (1,000 $)
+
+### 2026-12-11 22:40 UTC — wnioski i podsumowanie tygodnia
+
+- Pierwszy dzień 6 pozycji: wszystkie portfele w granicach ±0,4% od SPY (+0,35% od startu) — to szum, nie wynik.
+  Najlepszy „zbieg” (+0,39%), najsłabszy „analitycy” (−0,13%, SNDK dalej w trendzie spadkowym).
+- „podwyzki” bez kandydatów, bo dane Yahoo o rekomendacjach są ok. 4 tyg. stare; świeższe źródło (Benzinga przez
+  Alexandria) od 14.12 — U12.
+- Tydzień: wystartował trening (7 portfeli po 10 000 $), domyślny rdzeń S&P 500 w odprawie, zamrożone hipotezy
+  7 i 11. Żadna strategia nie przeszła bramki, więc satelita nie handluje. Rynek w trybie risk-off (SPY pod SMA200).

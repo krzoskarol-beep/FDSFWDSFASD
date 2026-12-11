@@ -50,6 +50,11 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
 - [ ] U12. Rekomendacje analityków: Yahoo `upgrades_downgrades` 10.12 kończy się na 12.11.2026 (opóźnienie ok. 4 tyg.),
   więc portfel treningowy „podwyzki” na razie nie ma kandydatów. Sprawdzać co tydzień; poszukać świeższego darmowego
   źródła (np. Alexandria, strony domów maklerskich). Historia do badania hipotezy 9 jest kompletna do 12.11.
+  11.12: znalezione świeższe źródło — Alexandria `benzinga` / `calendar/ratings` (30 kredytów za wywołanie, do 1000
+  wpisów; pola: data i godzina ET, ticker, dom maklerski, ocena przed/po, cel przed/po). Godzina publikacji pozwala
+  liczyć wejście bez zaglądania w przyszłość. Plan: od 14.12 (po pobraniu 13F) raz w tygodniu jedno wywołanie
+  (~30 kredytów), zapis do tabeli `rekomendacje` z oznaczeniem źródła; parser z testami bez sieci napisać na
+  podstawie pierwszej prawdziwej odpowiedzi (przykładu w katalogu Alexandria brak — nie zgadujemy formatu).
 - [x] U11. (10.12: `market_monitor/waluta.py`, `paper-trading/wyniki-usd.md`, plan sekcja 1 w USD; nowe badania podają USD w raporcie — w rutynie) Wynik każdego badania także w USD (informacyjnie: CAGR, DD, vs SPY w USD) obok PLN — Karol mieszka w USA.
   Bramka bez zmian. Przy okazji przeliczyć „Uczciwą matematykę” w planie na USD.
 - [—] U4. (wstrzymane 10.12 — tylko USA) Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.
