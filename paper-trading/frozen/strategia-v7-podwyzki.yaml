@@ -1,0 +1,67 @@
+# Strategia v7 — podwyżki rekomendacji analityków, S&P 500, profil agresywny, tylko papier.
+# Hipoteza nr 9 z paper-trading/plan-zawodowy.md (zapisana 10.12.2026 przed pobraniem danych; commit 61b0c1e).
+# Specyfikacja przepisana z planu PRZED kodem i wynikiem.
+# Źródło: Womack (1996) „Do Brokerage Analysts' Recommendations Have Investment Value?” — dryf po podwyżkach
+# ok. +2,4% w miesiącu; Jegadeesh, Kim, Krische i Lee (2004). Własna implementacja.
+# Uzupełnienia planu (przed jakimkolwiek wynikiem, plan ich nie określał):
+# - „podwyżka” = wpis Yahoo z Action == "up" (dowolny dom maklerski); kilka wpisów jednego dnia dla spółki = jeden
+#   sygnał z liczbą podwyżek;
+# - skład S&P 500 point-in-time z dnia publikacji (jak w badaniu głównym);
+# - dzień publikacji = data kalendarzowa znacznika GradeDate; wejście na otwarciu pierwszej sesji o dacie
+#   ściśle późniejszej (strefa czasowa znacznika niepewna — wybór ostrożny);
+# - stop 15% od ceny wejścia sprawdzany od minimum dnia wejścia; luka poniżej stopu → wyjście po otwarciu;
+# - wyjście na zamknięciu 21. sesji licząc sesję wejścia jako 1.;
+# - spółka już w portfelu: nowy sygnał pomijany (bez dokładania);
+# - wzrost ceny docelowej = średnia (cel / cel_przed − 1) z podwyżek tego dnia, gdy oba > 0; brak = najniżej.
+# Ograniczenie danych: Yahoo daje historię tylko dla dzisiejszych tickerów — spółki usunięte z giełdy wypadają
+# (skrzywienie przetrwania) — dlatego wymóg pobicia równej wagi uniwersum i podanie, ilu historycznych członków
+# indeksu nie ma danych.
+
+schema_version: 1
+id: strategia-v7-podwyzki
+name: "Podwyżki rekomendacji — S&P 500, wejście po dniu publikacji, 21 sesji, stop 15%"
+registered_at: "2026-12-11"
+content_hash: "sha256:9a42632df6b8d166af665f5f56f8bad065f867d5ddf9d064a0cc77c6bde20904"
+
+market: US
+strategy_key: podwyzki
+universe:
+  source: sp500_historical
+  benchmark: SPY
+
+signal:
+  action: up
+  hold_sessions: 21
+  stop_pct: 0.15
+  only_to_buy: false             # wariant odporności: tylko podwyżki do Buy/Outperform/Overweight/Strong Buy
+
+portfolio:
+  risk_pct: 0.015                # przy stopie 15% = 10% kapitału na spółkę
+  max_positions: 10
+  capital_pln: 10000.0
+
+costs:                           # jak w badaniu głównym (config.py)
+  us_commission_pct: 0.001
+  us_slippage_usd: 0.02
+
+period:
+  test_start: "2013-01-01"
+  note: "Brak siatki parametrów: jedna symulacja na całym okresie, jak v2–v5."
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+
+robustness:
+  variants:
+  - {hold_sessions: 5}
+  - {hold_sessions: 63}
+  - {only_to_buy: true}
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie bije SPY — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."
