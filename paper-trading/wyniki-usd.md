@@ -11,6 +11,7 @@ SPY kup i trzymaj: +15.7% rocznie w PLN, **+13.3% rocznie w USD**.
 | strategia-v3-sektory | +6.5% | +4.2% | +13.4% | -9.1 pkt |
 | strategia-v4-przelom-miesiaca | -1.9% | -4.0% | +13.4% | -17.3 pkt |
 | strategia-v5-pead | +6.8% | +4.5% | +13.4% | -8.8 pkt |
+| strategia-v7-podwyzki | +10.9% | +8.6% | +13.8% | -5.3 pkt |
 
 Uwaga: PEAD (v5) miał krótszy okres badania (historia zaskoczeń z Yahoo) — przeliczenie kursem z całego okresu jest tam przybliżone.
 

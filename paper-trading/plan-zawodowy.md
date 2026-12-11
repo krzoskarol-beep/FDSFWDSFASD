@@ -98,7 +98,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Alexandria (bez kontaktu Karola). Specyfikacja `frozen/strategia-v6-berkshire-13f.yaml` zapisana przed kodem
    i danymi. Historię pobierać partiami (ok. 5 kredytów na kwartał).
 
-9. **Podwyżki rekomendacji analityków, S&P 500** (Karol 10.12: „rozwijaj projekt o nowe źródła wiedzy i handlu, stosuj
+9. **[ZBADANA 11.12 — odrzucona, `raport-podwyzki.md`: netto +10,9% rocznie w PLN (+8,5% w USD) vs SPY +16,3% (+13,8% w USD), PF 1,28, DD 25,1%, DSR 0,58; brutto +1,51% na sygnał, trafność 58%; odporność 0/3 bije SPY] Podwyżki rekomendacji analityków, S&P 500** (Karol 10.12: „rozwijaj projekt o nowe źródła wiedzy i handlu, stosuj
    je” — priorytet zaraz po nr 8, przed 4–7, bo to nowe źródło z historią). Zapisane 10.12.2026 przed pobraniem
    i obejrzeniem jakichkolwiek wyników. Źródło danych: Yahoo `upgrades_downgrades` (od końca 2012). Sygnał: zmiana
    rekomendacji w górę (`Action == "up"`) dowolnego domu maklerskiego dla spółki ze składu S&P 500 z tego dnia.

@@ -346,3 +346,14 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   Najlepsza dotąd strategia (PEAD) +4,5% w USD, czyli −8,8 pkt do SPY. Bramka bez zmian (ocena „bije/nie bije SPY”
   nie zależy od waluty). Hipoteza 8 czeka na kredyty Firecrawl (rano), nowej hipotezy dziś nie zaczynam (limit:
   jedna dziennie — v6 zaczęta dziś).
+
+### 2026-12-11 (noc) — hipoteza 8 w toku, hipoteza 9 zbadana
+
+- Hipoteza 8 (Berkshire 13F): pobrane 20 kwartałów (2013-06 … 2018-03); dzienny limit Firecrawl ≈ 100 kredytów,
+  więc reszta 12.12 i 13.12 (przypomnienia ustawione), badanie dopiero na komplecie danych.
+- Hipoteza 9 (podwyżki rekomendacji, Womack 1996): specyfikacja v7 zamrożona przed kodem (8dff085), kod z testami
+  (df2bf89, 3 mutacje wykryte), badanie `raport-podwyzki.md`: **odrzucona**. Netto +10,9% rocznie w PLN / +8,5% w USD
+  vs SPY +16,3% / +13,8%; PF 1,28; DD 25,1%; Deflated Sharpe 0,58 przy 51 próbach. Przed kosztami sygnał istnieje
+  (+1,51% na transakcję, 58% trafień — zgodnie z literaturą), ale za mały, by przy 10 pozycjach pobić indeks.
+  Wariant 63 sesji (+15,9%) zbliża się do SPY — informacyjnie; wybieranie go po wyniku byłoby strojeniem pod dane.
+- Portfel treningowy „podwyzki” zostaje jako pomiar na żywo (gdy Yahoo odświeży dane).

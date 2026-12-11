@@ -54,5 +54,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 1.19, DD 25.6%, CAGR 6.8% vs SPY 15.8% (PLN)",
   "zrodlo": "paper-trading/raport-pead.md"
+ },
+ {
+  "id": "strategia-v7-podwyzki",
+  "data": "2026-12-11",
+  "opis": "Podwyżki rekomendacji — S&P 500, wejście po dniu publikacji, 21 sesji, stop 15%",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.28, DD 25.1%, CAGR 10.9% vs SPY 16.3% (PLN)",
+  "zrodlo": "paper-trading/raport-podwyzki.md"
  }
 ]

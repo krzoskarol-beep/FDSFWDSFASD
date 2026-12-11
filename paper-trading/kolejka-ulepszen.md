@@ -56,6 +56,8 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
 
 ## Zrobione
 
+- 11.12: hipoteza 9 (podwyżki rekomendacji) zbadana — odrzucona (`raport-podwyzki.md`).
+
 - 10.12: nowe źródła USA (`market_monitor/zrodla.py`, komenda `zrodla`): historia zmian rekomendacji analityków (Yahoo, od 2012, kumulowana w cache.db) i transakcje insiderów (Form 4, ok. 2 lata); raport `paper-trading/broker/zrodla-*.md`; portfele treningowe „podwyzki” i „insiderzy” (reguły v3). Hipotezy 9 i 10 dopisane do planu przed danymi.
 
 - [x] 10.12 Raport brokerski (`raport-brokerski`): wieloryby 13F, liderzy roku, analitycy, jakość, przed wynikami,
