@@ -82,6 +82,16 @@ def test_build_and_render_without_network():
               "XLK": _frame(np.linspace(100, 150, len(IDX)), IDX)}
     stocks = {f"S{i}": _frame(np.linspace(50, 50 + 10 * i, len(IDX)), IDX) for i in range(1, 11)}
     b = odprawa.build(frames, stocks, list(stocks))
-    text = odprawa.render(b, {})
+    text = odprawa.render(b, {}, odprawa.core_status(frames["SPY"]))
     assert "Stan rynku" in text and "Szerokość S&P 500" in text and "NIE sygnał" in text
-    assert "brak** — żadna strategia" in text
+    assert "trzymaj szeroki fundusz S&P 500" in text and "Satelita: **nie handluj**" in text
+    assert "nie zlecenie" in text
+
+
+def test_core_status_is_description_not_order():
+    c = np.r_[np.linspace(100, 200, len(IDX) - 10), np.linspace(200, 180, 10)]
+    core = odprawa.core_status(_frame(c, IDX))
+    assert core["od_szczytu"] == pytest.approx(-10.0, abs=0.01)
+    text = "\n".join(odprawa.decision_lines({"x": 1}, core))
+    assert "dopuszczone przez bramkę — x" in text and "nie handluj" not in text
+    assert odprawa.core_status(None) is None

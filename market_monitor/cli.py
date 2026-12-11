@@ -1363,6 +1363,32 @@ def cmd_sources(conn, args):
     print(f"Raport: {path}")
 
 
+def cmd_my_positions(conn, args):
+    """Prawdziwe pozycje Karola: wynik w USD i opis ryzyka. Tylko informacja — żadnych zleceń."""
+    from . import moje_pozycje as mp
+
+    if args.akcja in ("dodaj", "usun"):
+        if not args.symbol:
+            raise SystemExit("Podaj symbol, np. moje-pozycje dodaj SNDK --akcje 100 --cena 250")
+        d = mp.load()
+        if args.akcja == "dodaj":
+            if args.akcje is None or args.cena is None:
+                raise SystemExit("Podaj --akcje i --cena (średnia cena zakupu w USD).")
+            mp.add(d, args.symbol, args.akcje, args.cena, args.data)
+        elif not mp.remove(d, args.symbol):
+            print(f"Brak pozycji {args.symbol.upper()}.")
+        if args.kapital is not None:
+            d["kapital_usd"] = args.kapital
+        mp.save(d)
+        print(f"Zapisano {mp.FILE} (plik lokalny, poza gitem).")
+    rows, path = mp.run(kapital=args.kapital, refresh=not args.bez_aktualizacji)
+    for r in rows:
+        print(f"{r.symbol}: kurs {r.cena if r.cena is not None else '—'} $, wynik "
+              f"{'—' if r.wynik is None else f'{r.wynik:+,.0f} $ ({r.wynik_pct:+.1%})'}"
+              + ("" if not r.ostrzezenia else " — " + "; ".join(r.ostrzezenia)))
+    print(f"Raport: {path} (poza gitem). Tylko informacja: system nie składa zleceń.")
+
+
 def cmd_training_decide(conn, args):
     """Portfele treningowe (tylko papier): zlecenia kupna na najbliższe otwarcie z list raportu brokerskiego."""
     from . import trening
@@ -1607,6 +1633,14 @@ def main(argv=None):
     parser.add_argument("--bez-aktualizacji", action="store_true")
     parser = sub.add_parser("zrodla", help="rekomendacje analityków i zakupy insiderów S&P 500 (opis, nie sygnały)")
     parser.add_argument("--bez-aktualizacji", action="store_true")
+    parser = sub.add_parser("moje-pozycje", help="prawdziwe pozycje: wynik w USD, stop ATR, wyniki kw. (bez zleceń)")
+    parser.add_argument("akcja", nargs="?", choices=["dodaj", "usun", "raport"], default="raport")
+    parser.add_argument("symbol", nargs="?")
+    parser.add_argument("--akcje", type=float)
+    parser.add_argument("--cena", type=float, help="średnia cena zakupu w USD")
+    parser.add_argument("--data", help="data zakupu RRRR-MM-DD (opcjonalnie)")
+    parser.add_argument("--kapital", type=float, help="cały portfel w USD (do wag)")
+    parser.add_argument("--bez-aktualizacji", action="store_true")
     sub.add_parser("trening-decyduj", help="portfele treningowe (papier): zlecenia kupna na najbliższe otwarcie")
     sub.add_parser("trening-rozlicz", help="portfele treningowe (papier): rozliczenie i wynik vs SPY w PLN")
     parser = sub.add_parser("badanie-momentum",
@@ -1681,6 +1715,7 @@ def main(argv=None):
         "odprawa": cmd_briefing,
         "raport-brokerski": cmd_broker_report,
         "zrodla": cmd_sources,
+        "moje-pozycje": cmd_my_positions,
         "trening-decyduj": cmd_training_decide,
         "trening-rozlicz": cmd_training_settle,
         "forward-run": cmd_forward_run,

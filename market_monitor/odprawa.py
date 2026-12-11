@@ -199,16 +199,48 @@ def build(frames: dict[str, pd.DataFrame], stocks: dict[str, pd.DataFrame], memb
                     lead or [], state, why, notes)
 
 
+def core_status(spy: pd.DataFrame | None) -> dict | None:
+    """Stan rdzenia (SPY kupiony i trzymany): od szczytu 52 tyg., od początku roku, 12 mies. Opis, nie sygnał."""
+    if spy is None or len(spy) < 2:
+        return None
+    c = spy["close"].dropna()
+    last = c.index[-1]
+    y0 = c[c.index < pd.Timestamp(year=last.year, month=1, day=1)]
+    yr = c[c.index >= last - pd.DateOffset(years=1)]
+    return {"day": str(last.date()), "close": float(c.iloc[-1]),
+            "od_szczytu": float((c.iloc[-1] / c.iloc[-252:].max() - 1) * 100),
+            "od_poczatku_roku": float((c.iloc[-1] / y0.iloc[-1] - 1) * 100) if len(y0) else None,
+            "rok": float((c.iloc[-1] / yr.iloc[0] - 1) * 100) if len(yr) > 200 else None}
+
+
+def decision_lines(approved: dict | None, core: dict | None) -> list[str]:
+    """Domyślnie rdzeń S&P 500 (plan, sekcja 2); satelita handluje tylko strategią dopuszczoną przez bramkę."""
+    L = ["## Decyzja dnia (domyślnie rdzeń S&P 500)", ""]
+    if core:
+        L.append(f"- **Rdzeń (domyślnie ≥ 80–90% kapitału): trzymaj szeroki fundusz S&P 500** (np. SPY/VOO/IVV). "
+                 f"SPY {core['close']:,.2f} $ ({core['day']}): {_f(core['od_szczytu'])}% od szczytu 52 tyg., "
+                 f"{_f(core['od_poczatku_roku'])}% od początku roku, {_f(core['rok'])}% w 12 mies.")
+    else:
+        L.append("- **Rdzeń: trzymaj szeroki fundusz S&P 500** (brak notowań SPY w pamięci do opisu).")
+    if approved:
+        L.append("- Satelita (najwyżej 10–20%): strategie dopuszczone przez bramkę — " + ", ".join(approved) + ".")
+    else:
+        L.append("- Satelita: **nie handluj** — żadna strategia nie ma udowodnionej przewagi nad SPY po kosztach; "
+                 "pieniądze satelity zostają w rdzeniu, nie w gotówce.")
+    L.append("- To informacja, nie zlecenie: system niczego nie kupuje; decyzja i wykonanie należą do Karola. "
+             "Nie sprzedawać rdzenia w panice — wielkość rdzenia ustala się z góry.")
+    return L
+
+
 def _f(v, fmt="+.1f"):
     return "—" if v is None or (isinstance(v, float) and not math.isfinite(v)) else format(v, fmt)
 
 
-def render(b: Briefing, approved: dict | None = None) -> str:
+def render(b: Briefing, approved: dict | None = None, core: dict | None = None) -> str:
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     L = [f"# Odprawa rynkowa — stan po sesji {b.day}", "", f"Wygenerowano {ts}. Opis stanu rynku, nie sygnały.", "",
          f"## Stan rynku: **{b.state}**", ""] + [f"- {w}" for w in b.state_why]
-    L += ["", "Handel: " + ("strategie dopuszczone — " + ", ".join(approved) if approved else
-                             "**brak** — żadna strategia nie ma udowodnionej przewagi po kosztach."), ""]
+    L += [""] + decision_lines(approved, core) + [""]
     L += ["## Indeksy", "", "| Indeks | Sesja | Zamknięcie | vs SMA50 | vs SMA200 | 1 mies. | Zmienność 20d | Percentyl |",
           "|---|---|---:|---:|---:|---:|---:|---:|"]
     for r in b.indexes:
@@ -255,5 +287,5 @@ def run(refresh: bool = True, progress=print, out_dir: Path = OUT_DIR) -> tuple[
     b = build(frames, stocks, members)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"odprawa-{b.day}.md"
-    path.write_text(render(b, appr), encoding="utf-8")
+    path.write_text(render(b, appr, core_status(frames.get("SPY"))), encoding="utf-8")
     return b, path
