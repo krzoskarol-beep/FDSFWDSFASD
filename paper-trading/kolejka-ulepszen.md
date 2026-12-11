@@ -56,6 +56,12 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
 
 ## Zrobione
 
+- 11.12 (Karol: „rób 1, 4, 3 i 2”): (1) domyślnie rdzeń S&P 500 — plan sekcja 2, odprawa z „Decyzją dnia”
+  (rdzeń: trzymaj; satelita: nie handluj bez strategii po bramce); (4) komenda `moje-pozycje` (prawdziwe pozycje
+  Karola: wynik USD, stop chandelier 22/3 ATR, wyniki kw., ostrzeżenia; plik lokalny poza gitem — repozytorium jest
+  publiczne); (3) hipoteza 7: specyfikacja v8 + kod `spy_zmiennosc.py` (badanie 12.12); (2) nowa hipoteza 11
+  „przechył”: specyfikacja v9 + kod `przechyl.py` (badanie 14.12). Bramka hipotez 7 i 11 liczona w PLN i w USD.
+
 - 11.12: hipoteza 9 (podwyżki rekomendacji) zbadana — odrzucona (`raport-podwyzki.md`).
 
 - 10.12: nowe źródła USA (`market_monitor/zrodla.py`, komenda `zrodla`): historia zmian rekomendacji analityków (Yahoo, od 2012, kumulowana w cache.db) i transakcje insiderów (Form 4, ok. 2 lata); raport `paper-trading/broker/zrodla-*.md`; portfele treningowe „podwyzki” i „insiderzy” (reguły v3). Hipotezy 9 i 10 dopisane do planu przed danymi.

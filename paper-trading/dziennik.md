@@ -357,3 +357,16 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   (+1,51% na transakcję, 58% trafień — zgodnie z literaturą), ale za mały, by przy 10 pozycjach pobić indeks.
   Wariant 63 sesji (+15,9%) zbliża się do SPY — informacyjnie; wybieranie go po wyniku byłoby strojeniem pod dane.
 - Portfel treningowy „podwyzki” zostaje jako pomiar na żywo (gdy Yahoo odświeży dane).
+
+## 11.12.2026 rano — „rób 1, 4, 3 i 2”
+
+- Punkt 1: domyślnie rdzeń S&P 500. Z 8 zbadanych strategii żadna nie pobiła SPY, głównie przez czas w gotówce.
+  Plan (sekcja 2) i odprawa mówią teraz wprost: rdzeń — trzymaj szeroki fundusz S&P 500; satelita — nie handluj,
+  dopóki strategia nie przejdzie bramki. To opis, nie zlecenie.
+- Punkt 4: `python -m market_monitor moje-pozycje [dodaj SYMBOL --akcje N --cena P]` — wynik w USD, stop
+  chandelier (LeBeau 22/3 ATR), trend, wyniki kwartalne, ostrzeżenia. Plik pozycji lokalny i wyłączony z gita,
+  bo repozytorium jest publiczne.
+- Punkt 3 (hipoteza 7) i punkt 2 (nowa hipoteza 11, przechył SPY + satelita PEAD/podwyżki): specyfikacje zamrożone
+  przed kodem (e13dbc0), kod z testami bez sieci i mutacjami look-ahead (0efdd64, 9184b4c). Badania zgodnie z zasadą
+  „najwyżej jedno badanie dziennie” (dziś już była hipoteza 9): hipoteza 7 — 12.12, hipoteza 8 — 13.12,
+  hipoteza 11 — 14.12. Próba techniczna na ostatnich miesiącach tylko sprawdziła, że się liczy (bez oglądania wyniku).
