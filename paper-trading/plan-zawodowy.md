@@ -37,11 +37,25 @@ Zawodowiec zaczyna od rachunku, nie od wykresu.
 - Żeby **żyć** z kapitału bezpiecznie (wypłata ok. 4% rocznie, żeby kapitał przetrwał złe lata), 6 000 zł netto miesięcznie (72 000 zł rocznie, ok. 89 000 zł przed Belką) wymaga ok. **2,2 mln zł**.
 - Wniosek: przy 10 000 zł trading nie da pensji. Zawodowa droga to: (1) udowodnić przewagę na papierze, (2) mała skala na żywo, (3) dopiero potem więcej kapitału. Do tego czasu dochód z pracy, a kapitał rośnie.
 
-## 2. Struktura portfela (jak u zawodowców)
+## 2. Struktura portfela (jak u zawodowców) — domyślnie rdzeń S&P 500
 
-- **Rdzeń (większość kapitału):** szeroki indeks — jedyna rzecz, która w naszych badaniach biła wszystkie strategie (SPY ≈ 15,8%, równa waga S&P 500 ≈ 14,9% rocznie w PLN 2011–2026).
-- **Satelita (mała część):** tylko strategie, które przeszły bramkę i test forward. Dziś: żadna.
+**Zasada od 11.12.2026 (Karol: „rób 1, 4, 3 i 2” — punkt 1):** punktem wyjścia jest trzymanie szerokiego indeksu,
+nie gotówka. Z 8 zbadanych strategii żadna nie pobiła SPY (najlepsza +8,5% rocznie w USD vs SPY +13,8%), a główną
+przyczyną był czas w gotówce. System pyta więc nie „czy handlować”, tylko „czy coś ma udowodnioną przewagę nad
+zwykłym trzymaniem SPY”.
+
+- **Rdzeń (domyślnie ≥ 80–90% kapitału):** szeroki, tani fundusz na S&P 500 (np. SPY, VOO, IVV), kupiony
+  i trzymany. Jedyna rzecz, która w naszych badaniach biła wszystkie strategie (SPY 2011–2026 ≈ 13,3–13,8% rocznie
+  w USD; równa waga S&P 500 ≈ 14,9% rocznie w PLN). To informacja, nie zlecenie: system niczego nie kupuje,
+  decyzja i wykonanie należą do Karola.
+- **Satelita (najwyżej 10–20%):** tylko strategie, które przeszły bramkę i test forward. Dziś: żadna, więc satelita
+  „nie handluje”. Pieniądze satelity bez dopuszczonej strategii — w rdzeniu, nie w gotówce.
+- **Ocena każdej nowej hipotezy względem SPY:** bramka profilu agresywnego wymaga pobicia SPY; od hipotezy 11
+  (przechył) wynik transakcji liczony jest także względem SPY w tym samym okresie.
 - Ryzyko satelity na transakcję 0,5–2% satelity, nie całego kapitału.
+- Rdzeń też spada (2022: ok. −25%; 2008: ok. −55%). Zasada: nie sprzedawać rdzenia w panice; jeśli obsunięcie
+  byłoby nie do zniesienia, mniejszy rdzeń + gotówka od początku, nie sprzedaż w dołku. Hipoteza 7 (SPY
+  z zarządzaniem zmiennością) bada, czy da się zmniejszyć obsunięcie rdzenia bez dużej utraty zysku.
 
 ## 3. Rytm dnia
 
@@ -80,7 +94,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
 6. **Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
    z 5 sesji, tylko nad SMA200; wejście na otwarciu następnej sesji, wyjście na otwarciu po 5 sesjach, stop 10%;
    po równo. Źródło: Jegadeesh (1990); Lehmann (1990). Duża rotacja — koszty liczone jak w badaniu głównym.
-7. **SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
+7. **[SPECYFIKACJA 11.12 — `frozen/strategia-v8-spy-zmiennosc.yaml`, zapisana przed kodem; badanie 12.12 (Karol: „rób 1, 4, 3 i 2”), przed 4–6] SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
    z 21 sesji w skali roku), reszta gotówka; bez dźwigni. Źródło: Moreira i Muir (2017). Uwaga zapisana z góry:
    bez dźwigni pobicie CAGR SPY jest mało prawdopodobne — test sprawdza, czy obniżone ryzyko nie kosztuje zbyt wiele.
 8. **Kopiowanie Berkshire Hathaway z raportów 13F** (prośba Karola 8.12). Na otwarciu pierwszej sesji po dniu
@@ -115,6 +129,19 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
 10. **Zakupy insiderów na rynku (Form 4), S&P 500** — Lakonishok i Lee (2001), Cohen, Malloy i Pomorski (2012).
    Yahoo daje tylko ok. 2 lata transakcji, więc na razie wyłącznie portfel treningowy „insiderzy” (pomiar na żywo);
    badanie z bramką dopiero z pełną historią Form 4 (U6, Firecrawl Alexandria).
+
+11. **[SPECYFIKACJA 11.12 — `frozen/strategia-v9-przechyl.yaml`, zapisana przed kodem i wynikiem; badanie 14.12
+   (12.12 hipoteza 7, 13.12 hipoteza 8)] Przechył: SPY jako rdzeń + satelita z sygnałów, zawsze w pełni
+   zainwestowany** (Karol 11.12: „rób 1, 4, 3 i 2” — punkt 2). Portfel = SPY + najwyżej 10 spółek po 2% wartości
+   portfela (5 miejsc dla sygnałów PEAD z v5, 5 dla podwyżek z v7; parametry sygnałów, wyjść i stopów skopiowane bez
+   zmian z zamrożonych specyfikacji); pieniądze na pozycję pochodzą ze sprzedaży SPY i do SPY wracają. Wynik
+   transakcji do bramki liczony względem SPY w tym samym okresie, po kosztach wszystkich nóg. Okres od 2013-01-01,
+   bramka profilu agresywnego + Deflated Sharpe ≥ 0,95, w PLN i w USD. Warianty odporności (informacyjne): pozycje
+   po 1% i 3%; tylko PEAD; tylko podwyżki. Źródło: Grinold i Kahn (2000) „Active Portfolio Management”; sygnały:
+   Bernard i Thomas (1989), Womack (1996). Uwaga zapisana z góry: wybór tych dwóch sygnałów nastąpił po obejrzeniu
+   ich wyników brutto (hipotezy 3 i 9) — to też wiedza z danych, dlatego parametry bez zmian, liczba prób z rejestru
+   w Deflated Sharpe i wynik transakcji względem SPY (surowiej niż w v5/v7). Oczekiwane: odrzucenie, chyba że
+   przechył wyraźnie podnosi Sharpe ponad SPY.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.

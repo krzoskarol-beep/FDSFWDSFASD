@@ -1,0 +1,70 @@
+# Strategia v8 — SPY z zarządzaniem zmiennością (celowanie w zmienność), profil agresywny, tylko papier.
+# Hipoteza nr 7 z paper-trading/plan-zawodowy.md (zapisana 8.12.2026). Specyfikacja przepisana z planu PRZED kodem
+# i wynikiem (11.12.2026, Karol: „rób 1, 4, 3 i 2” — punkt 3).
+# Źródło: Moreira i Muir (2017) „Volatility-Managed Portfolios”; Harvey, Hoyle, Korgaonkar, Rattray, Sargaison
+# i Van Hemert (2018) „The Impact of Volatility Targeting”. Własna implementacja.
+# Z planu: udział SPY = min(1; 15% / zmienność zrealizowana z 21 sesji w skali roku), reszta gotówka, bez dźwigni,
+# rebalans raz w miesiącu. Uwaga zapisana w planie z góry: bez dźwigni pobicie CAGR SPY jest mało prawdopodobne —
+# test sprawdza, czy obniżone ryzyko nie kosztuje zbyt wiele.
+# Uzupełnienia planu (przed jakimkolwiek wynikiem, plan ich nie określał):
+# - zmienność = odchylenie standardowe dziennych zwrotów z zamknięć (skorygowanych) z 21 sesji kończących się na
+#   ostatniej sesji miesiąca, × √252;
+# - wykonanie: otwarcie pierwszej sesji następnego miesiąca (decyzja po zamknięciu — bez zaglądania w przyszłość;
+#   plan mówił „na ostatniej sesji miesiąca”, a wykonanie na tym samym zamknięciu użyłoby ceny, z której liczona
+#   jest zmienność);
+# - rebalans tylko o różnicę do udziału docelowego (koszty od wartości obrotu: prowizja 0,1% + 0,02 $ na akcję);
+# - gotówka bez odsetek (jak w hipotezie nr 2) — wynik zaniżony o oprocentowanie gotówki;
+# - „transakcja” do bramki = jeden miesiąc trzymania; wynik miesiąca = zmiana wartości pozycji SPY w tym miesiącu
+#   po kosztach rebalansu; R = wartość pozycji × 15% / √12 (miesięczna zmienność docelowa). Bramka liczona w PLN
+#   (jak wszystkie hipotezy) ORAZ w USD — przejście wymaga obu (tylko zaostrzenie).
+
+schema_version: 1
+id: strategia-v8-spy-zmiennosc
+name: "SPY z zarządzaniem zmiennością — udział min(1; 15% / zmienność 21 sesji), rebalans miesięczny"
+registered_at: "2026-12-11"
+content_hash: "sha256:894e428d2025089fb9e759736a86a58920e123f2a02037a9f4e181a86ce17252"
+
+market: US
+strategy_key: spy_zmiennosc
+universe:
+  symbols: [SPY]
+  benchmark: SPY
+
+signal:
+  target_vol: 0.15               # zmienność docelowa w skali roku
+  vol_window: 21                 # sesje
+  max_weight: 1.0                # bez dźwigni
+
+portfolio:
+  capital_pln: 10000.0
+
+costs:                           # jak w badaniu głównym (config.py)
+  us_commission_pct: 0.001
+  us_slippage_usd: 0.02
+
+period:
+  test_start: "2011-01-01"
+  note: "Brak siatki parametrów: jedna symulacja na całym okresie, jak v2–v7."
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: false   # jeden instrument: równa waga uniwersum = SPY, warunek wyżej
+  min_deflated_sharpe: 0.95
+  also_in_usd: true                        # te same warunki w USD; przejście wymaga obu walut
+
+robustness:
+  variants:
+  - {target_vol: 0.10}
+  - {target_vol: 0.20}
+  - {vol_window: 63}
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie bije SPY — wynik oznaczony jako kruchy."
+
+informational:
+  - "Sharpe i maks. obsunięcie strategii obok SPY (cel tej hipotezy: mniejsze obsunięcie przy podobnym zysku)."
+  - "Średni udział SPY i liczba miesięcy z udziałem < 50%."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."
