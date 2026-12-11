@@ -1232,6 +1232,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "berkshire_13f":
         from . import kopiowanie13f
         main, rob, cov = kopiowanie13f.run_study(args.spec)
+    elif spec.get("strategy_key") == "podwyzki":
+        from . import podwyzki
+        main, rob, cov = podwyzki.run_study(args.spec)
     else:
         main, rob = momentum.run_study(args.spec)
     if spec.get("strategy_key") == "pead":
@@ -1242,6 +1245,29 @@ def cmd_research_momentum(conn, args):
                  f"Przed kosztami i bez limitu pozycji: {g.get('n')} sygnałów, średnio "
                  f"{momentum._f(g.get('mean_pct'), '+.2f')}% na transakcję, trafność {momentum._f(g.get('win_pct'), '.0f')}%.",
                  f"Zaangażowanie: średnio {momentum._f(getattr(main, 'avg_positions', None), '.1f')} otwartych pozycji (limit 10).",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "podwyzki":
+        from . import waluta
+        g = getattr(main, "gross", None) or {}
+        m0 = main.metrics
+        usd = ""
+        try:
+            from . import datastore
+            with datastore.connect() as c0:
+                fxs = datastore.load(c0, ["PLN=X"], adjusted=True)["PLN=X"]["close"]
+            fxc = waluta.fx_cagr(fxs, m0["start"], m0["end"])
+            usd = (f"W USD (inwestor w USA): strategia {waluta.pln_to_usd_cagr(m0['cagr_pct'], fxc):+.1f}% rocznie, "
+                   f"SPY {waluta.pln_to_usd_cagr(main.spy_cagr, fxc):+.1f}% rocznie (kurs USD/PLN {fxc * 100:+.2f}% rocznie).")
+        except Exception as e:                                     # opis informacyjny, nie bramka
+            usd = f"Przeliczenie na USD niedostępne ({e})."
+        notes = [f"Rekomendacje z Yahoo: {cov['podwyzek']} podwyżek, wpisy {cov['od']} – {cov['do']}. Członków S&P 500 "
+                 f"od startu: {cov['czlonkowie']}, z jakimikolwiek danymi rekomendacji: {cov['z_danymi']} — brakujące to "
+                 "głównie spółki przejęte lub wycofane (Yahoo ich nie zwraca), więc skrzywienie przetrwania działa na "
+                 "korzyść wyniku; dlatego wymóg pobicia równej wagi uniwersum.",
+                 f"Przed kosztami i bez limitu pozycji: {g.get('n')} sygnałów, średnio "
+                 f"{momentum._f(g.get('mean_pct'), '+.2f')}% na transakcję, trafność {momentum._f(g.get('win_pct'), '.0f')}%.",
+                 f"Zaangażowanie: średnio {momentum._f(getattr(main, 'avg_positions', None), '.1f')} otwartych pozycji (limit 10).",
+                 usd,
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "berkshire_13f":
         g = getattr(main, "gross", None) or {}
