@@ -1217,6 +1217,16 @@ def cmd_research_new_strategies(conn, args):
         print("Żaden wariant nie przeszedł bramki — handel zostaje wyłączony.")
 
 
+def _usd_note(r) -> str:
+    """Wynik w USD obok SPY w USD (inwestor w USA) — z `run.usd` (hipotezy 7 i 11)."""
+    from . import momentum
+    u = getattr(r, "usd", None) or {}
+    return (f"W USD — {r.label}: CAGR {momentum._f(u.get('cagr_pct'), '+.1f')}% (SPY {momentum._f(u.get('spy_cagr_pct'), '+.1f')}%), "
+            f"maks. obsunięcie {momentum._f(u.get('max_dd_pct'), '.1f')}% (SPY {momentum._f(u.get('spy_dd_pct'), '.1f')}%), "
+            f"Sharpe {momentum._f(u.get('sharpe'), '.2f')} (SPY {momentum._f(u.get('spy_sharpe'), '.2f')}), "
+            f"Deflated Sharpe {momentum._f(u.get('dsr'), '.2f')}.")
+
+
 def cmd_research_momentum(conn, args):
     """Strategia v2 (momentum, profil agresywny) według specyfikacji zapisanej przed badaniem. Nie włącza handlu."""
     from . import forward, momentum, research
@@ -1235,6 +1245,12 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "podwyzki":
         from . import podwyzki
         main, rob, cov = podwyzki.run_study(args.spec)
+    elif spec.get("strategy_key") == "spy_zmiennosc":
+        from . import spy_zmiennosc
+        main, rob = spy_zmiennosc.run_study(args.spec)
+    elif spec.get("strategy_key") == "przechyl":
+        from . import przechyl
+        main, rob, cov = przechyl.run_study(args.spec)
     else:
         main, rob = momentum.run_study(args.spec)
     if spec.get("strategy_key") == "pead":
@@ -1285,6 +1301,32 @@ def cmd_research_momentum(conn, args):
                  "Spółka zostająca w top 10 jest sprzedawana i kupowana ponownie przy każdym raporcie — koszty "
                  "liczone podwójnie. Warianty top 5 / top 20 mają ryzyko na pozycję przeskalowane tak, by inwestować "
                  "cały kapitał (ustalone przed wynikiem).",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "spy_zmiennosc":
+        inf = getattr(main, "info", None) or {}
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Średni udział SPY {momentum._f((inf.get('sredni_udzial') or 0) * 100, '.0f')}%, najniższy "
+                 f"{momentum._f((inf.get('min_udzial') or 0) * 100, '.0f')}%; miesięcy z udziałem < 50%: "
+                 f"{inf.get('miesiecy_pod_50')}/{inf.get('miesiecy')}.",
+                 "Jeden instrument (SPY), więc bez skrzywienia przetrwania; równa waga uniwersum = SPY.",
+                 "Gotówka bez odsetek — wynik zaniżony o oprocentowanie gotówki (bony skarbowe USA). "
+                 "„Transakcja” = miesiąc trzymania; R = wartość pozycji × zmienność docelowa / √12.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "przechyl":
+        inf = getattr(main, "info", None) or {}
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Sygnały: PEAD {cov.get('pead')} i podwyżki {cov.get('podwyzki')} kandydatów od startu; "
+                 f"transakcji satelity {main.metrics['trades']}. Wynik transakcji liczony względem SPY w tym samym "
+                 "okresie, po kosztach wszystkich nóg (spółka i SPY).",
+                 f"Średni udział satelity {momentum._f((inf.get('sredni_satelita') or 0) * 100, '.1f')}% portfela; "
+                 f"błąd odwzorowania {momentum._f(inf.get('te_pct'), '.1f')}% rocznie, information ratio "
+                 f"{momentum._f(inf.get('ir'), '.2f')}.",
+                 f"Przed kosztami: średnio {momentum._f(inf.get('brutto_wzgl_pct'), '+.2f')}% na transakcję "
+                 f"względem SPY; po kosztach {momentum._f(inf.get('netto_wzgl_pct'), '+.2f')}%.",
+                 "Tylko spółki wciąż notowane w Yahoo (skrzywienie przetrwania na korzyść wyniku) — dlatego wymóg "
+                 "pobicia także równej wagi uniwersum.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "przelom_miesiaca":
         notes = ["Jeden instrument (SPY), więc bez skrzywienia przetrwania; równa waga uniwersum = SPY, "
