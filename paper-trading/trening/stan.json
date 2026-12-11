@@ -6,7 +6,12 @@
    "gotowka": 10000.0,
    "pozycje": [],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "EOG",
+     "decyzja": "2026-12-11T13:45:08.510020+00:00"
+    }
+   ],
    "wartosc": 10000.0,
    "wycena_dnia": null
   },
@@ -14,7 +19,12 @@
    "gotowka": 10000.0,
    "pozycje": [],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "SNDK",
+     "decyzja": "2026-12-11T13:45:08.510020+00:00"
+    }
+   ],
    "wartosc": 10000.0,
    "wycena_dnia": null
   },
@@ -22,7 +32,12 @@
    "gotowka": 10000.0,
    "pozycje": [],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "PANW",
+     "decyzja": "2026-12-11T13:45:08.510020+00:00"
+    }
+   ],
    "wartosc": 10000.0,
    "wycena_dnia": null
   },
@@ -30,7 +45,12 @@
    "gotowka": 10000.0,
    "pozycje": [],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "AMZN",
+     "decyzja": "2026-12-11T13:45:08.510020+00:00"
+    }
+   ],
    "wartosc": 10000.0,
    "wycena_dnia": null
   },
@@ -38,7 +58,12 @@
    "gotowka": 10000.0,
    "pozycje": [],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "MU",
+     "decyzja": "2026-12-11T13:45:08.510020+00:00"
+    }
+   ],
    "wartosc": 10000.0,
    "wycena_dnia": null
   },
@@ -54,7 +79,12 @@
    "gotowka": 10000.0,
    "pozycje": [],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "PLTR",
+     "decyzja": "2026-12-11T13:45:08.510020+00:00"
+    }
+   ],
    "wartosc": 10000.0,
    "wycena_dnia": null
   }

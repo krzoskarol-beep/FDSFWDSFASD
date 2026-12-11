@@ -23,3 +23,12 @@ zamkniętych transakcjach na portfel.
   insiderów na rynku z ostatnich 30 dni, ≥ 100 000 $). Razem 7 portfeli po 10 000 $.
 - Moje oczekiwanie z literatury (do weryfikacji): insiderzy kupujący za własne pieniądze to jeden z mocniejszych
   sygnałów w badaniach; podwyżki rekomendacji dają mały dryf (ok. 2% w miesiąc), łatwo zjadany przez koszty.
+
+### 2026-12-11 13:45 UTC
+
+- jakosc: zlecenie kupna EOG na najbliższe otwarcie
+- analitycy: zlecenie kupna SNDK na najbliższe otwarcie
+- liderzy: zlecenie kupna PANW na najbliższe otwarcie
+- wieloryby: zlecenie kupna AMZN na najbliższe otwarcie
+- zbieg: zlecenie kupna MU na najbliższe otwarcie
+- insiderzy: zlecenie kupna PLTR na najbliższe otwarcie
