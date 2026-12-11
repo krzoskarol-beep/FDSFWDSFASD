@@ -1,0 +1,191 @@
+{
+ "manager": "BERKSHIRE HATHAWAY INC",
+ "cik": "0001067983",
+ "report_date": "2017-09-30",
+ "filing_date": "2017-11-14",
+ "acceptance_datetime": "2017-11-14T21:09:45.000Z",
+ "form": "13F-HR",
+ "accession": "0000950123-17-010896",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1067983/000095012317010896/form13fInfoTable.xml",
+ "value_unit": "USD_thousands",
+ "total_value": 177678767,
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 30 największych pozycji akcyjnych (SH) po CUSIP",
+ "holdings": [
+  {
+   "shares": 464232268,
+   "value": 25602410,
+   "issuer": "WELLS FARGO & CO NEW",
+   "cusip": "949746101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 325634818,
+   "value": 25252980,
+   "issuer": "KRAFT HEINZ CO",
+   "cusip": "500754106",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 134092782,
+   "value": 20666379,
+   "issuer": "APPLE INC",
+   "cusip": "037833100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 400000000,
+   "value": 18004001,
+   "issuer": "COCA COLA CO",
+   "cusip": "191216100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 679000000,
+   "value": 17205859,
+   "issuer": "BANK AMER CORP",
+   "cusip": "060505104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 151610700,
+   "value": 13714704,
+   "issuer": "AMERICAN EXPRESS CO",
+   "cusip": "025816109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 80689892,
+   "value": 7392000,
+   "issuer": "PHILLIPS 66",
+   "cusip": "718546104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 37026698,
+   "value": 5371833,
+   "issuer": "INTERNATIONAL BUSINESS MACHS",
+   "cusip": "459200101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 85063167,
+   "value": 4558535,
+   "issuer": "US BANCORP DEL",
+   "cusip": "902973304",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 24669778,
+   "value": 3434280,
+   "issuer": "MOODYS CORP",
+   "cusip": "615369105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 8489391,
+   "value": 3085214,
+   "issuer": "CHARTER COMMUNICATIONS INC N",
+   "cusip": "16119P108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 47659456,
+   "value": 2667976,
+   "issuer": "SOUTHWEST AIRLS CO",
+   "cusip": "844741108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 50229588,
+   "value": 2663173,
+   "issuer": "BANK OF NEW YORK MELLON CORP",
+   "cusip": "064058100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 10959519,
+   "value": 2599488,
+   "issuer": "GOLDMAN SACHS GROUP INC",
+   "cusip": "38141G104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 53110395,
+   "value": 2560983,
+   "issuer": "DELTA AIR LINES INC DEL",
+   "cusip": "247361702",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 60000000,
+   "value": 2422799,
+   "issuer": "GENERAL MTRS CO",
+   "cusip": "37045V100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 38565570,
+   "value": 2290410,
+   "issuer": "DAVITA HEALTHCARE PARTNERS I",
+   "cusip": "23918K108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 47000000,
+   "value": 2232031,
+   "issuer": "AMERICAN AIRLS GROUP INC",
+   "cusip": "02376R102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 28211563,
+   "value": 1717519,
+   "issuer": "UNITED CONTL HLDGS INC",
+   "cusip": "910047109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 12952745,
+   "value": 1378042,
+   "issuer": "VERISIGN INC",
+   "cusip": "92343E102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 31090985,
+   "value": 1301779,
+   "issuer": "LIBERTY MEDIA CORP DELAWARE",
+   "cusip": "531229607",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 39002016,
+   "value": 1273416,
+   "issuer": "U S G CORP",
+   "cusip": "903293405",
+   "klasa": null,
+   "put_call": null
+  }
+ ]
+}

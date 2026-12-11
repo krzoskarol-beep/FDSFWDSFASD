@@ -1,0 +1,191 @@
+{
+ "manager": "BERKSHIRE HATHAWAY INC",
+ "cik": "0001067983",
+ "report_date": "2018-03-31",
+ "filing_date": "2018-05-15",
+ "acceptance_datetime": "2018-05-15T20:02:24.000Z",
+ "form": "13F-HR",
+ "accession": "0000950123-18-005732",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1067983/000095012318005732/form13fInfoTable.xml",
+ "value_unit": "USD_thousands",
+ "total_value": 188943876,
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 30 największych pozycji akcyjnych (SH) po CUSIP",
+ "holdings": [
+  {
+   "shares": 239567633,
+   "value": 40194658,
+   "issuer": "APPLE INC",
+   "cusip": "037833100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 456513244,
+   "value": 23925858,
+   "issuer": "WELLS FARGO & CO NEW",
+   "cusip": "949746101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 679000000,
+   "value": 20363209,
+   "issuer": "BANK AMER CORP",
+   "cusip": "060505104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 325634818,
+   "value": 20283793,
+   "issuer": "KRAFT HEINZ CO",
+   "cusip": "500754106",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 400000000,
+   "value": 17371999,
+   "issuer": "COCA COLA CO",
+   "cusip": "191216100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 151610700,
+   "value": 14142245,
+   "issuer": "AMERICAN EXPRESS CO",
+   "cusip": "025816109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 90847721,
+   "value": 4587811,
+   "issuer": "US BANCORP DEL",
+   "cusip": "902973304",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 45689892,
+   "value": 4382575,
+   "issuer": "PHILLIPS 66",
+   "cusip": "718546104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 24669778,
+   "value": 3979236,
+   "issuer": "MOODYS CORP",
+   "cusip": "615369105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 62191448,
+   "value": 3204724,
+   "issuer": "BANK OF NEW YORK MELLON CORP",
+   "cusip": "064058100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 53599357,
+   "value": 2937781,
+   "issuer": "DELTA AIR LINES INC DEL",
+   "cusip": "247361702",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 10959519,
+   "value": 2760264,
+   "issuer": "GOLDMAN SACHS GROUP INC",
+   "cusip": "38141G104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 47659456,
+   "value": 2729934,
+   "issuer": "SOUTHWEST AIRLS CO",
+   "cusip": "844741108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 8222873,
+   "value": 2559122,
+   "issuer": "CHARTER COMMUNICATIONS INC N",
+   "cusip": "16119P108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 38565570,
+   "value": 2543014,
+   "issuer": "DAVITA HEALTHCARE PARTNERS I",
+   "cusip": "23918K108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 46000000,
+   "value": 2390159,
+   "issuer": "AMERICAN AIRLS GROUP INC",
+   "cusip": "02376R102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 18970134,
+   "value": 2213625,
+   "issuer": "MOSANTO CO NEW",
+   "cusip": "61166W101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 27705963,
+   "value": 1924733,
+   "issuer": "UNITED CONTL HLDGS INC",
+   "cusip": "910047109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 50000000,
+   "value": 1816999,
+   "issuer": "GENERAL MTRS CO",
+   "cusip": "37045V100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 39002016,
+   "value": 1576461,
+   "issuer": "U S G CORP",
+   "cusip": "903293405",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 12952745,
+   "value": 1535678,
+   "issuer": "VERISIGN INC",
+   "cusip": "92343E102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 31090985,
+   "value": 1270067,
+   "issuer": "LIBERTY MEDIA CORP DELAWARE",
+   "cusip": "531229607",
+   "klasa": null,
+   "put_call": null
+  }
+ ]
+}

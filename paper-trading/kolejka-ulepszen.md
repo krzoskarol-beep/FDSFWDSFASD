@@ -23,7 +23,9 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
       a nie z założenia 1/(T−1).
 - [ ] U3. Test forward: czy bieżący wynik mieści się w rozkładzie z badania (np. bootstrap PF i EV dla tej samej liczby
       transakcji) — sygnał wcześniejszy niż sztywny STOP.
-- [ ] U5a. **W TOKU — priorytet Karola 10.12.** Hipoteza nr 8, krok (c): specyfikacja (58bd1c5) i kod z testami (6bae0c3)
+- [ ] U5a. **W TOKU — priorytet Karola 10.12.** Postęp 11.12: zapisane 2013-06-30 … 2018-03-31 (20 kwartałów, top 22–30 pozycji
+      po CUSIP; skrypt `paper-trading/wieloryby/wyciag13f.py`); dzienny limit Firecrawl ≈ 100 kredytów = 20 kwartałów;
+      dalej 12.12 (2018-06 … 2023-03) i 13.12 (reszta + badanie) — przypomnienia ustawione. Hipoteza nr 8, krok (c): specyfikacja (58bd1c5) i kod z testami (6bae0c3)
       gotowe. Zostało: (1) pobrać 13F Berkshire (CIK 1067983) za kwartały 2013-06-30 … 2026-03-31 przez Alexandria
       `sec-gov/filings/holdings_13f` (`report_date`, limit 200; po 10 wywołań w jednym `alexandria_library_read`),
       zapisać `kopiowanie13f.snapshot_from_alexandria` → `paper-trading/wieloryby/13f-1067983-<kwartał>.json`;

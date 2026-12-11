@@ -1,0 +1,255 @@
+{
+ "manager": "BERKSHIRE HATHAWAY INC",
+ "cik": "0001067983",
+ "report_date": "2013-09-30",
+ "filing_date": "2013-11-14",
+ "acceptance_datetime": "2013-11-14T21:17:58.000Z",
+ "form": "13F-HR",
+ "accession": "0000950123-13-009777",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1067983/000095012313009777/form13fInfoTable.xml",
+ "value_unit": "USD_thousands",
+ "total_value": 92035233,
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 30 największych pozycji akcyjnych (SH) po CUSIP",
+ "holdings": [
+  {
+   "shares": 463131623,
+   "value": 19136598,
+   "issuer": "WELLS FARGO & CO NEW",
+   "cusip": "949746101",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 400000000,
+   "value": 15152001,
+   "issuer": "COCA COLA CO",
+   "cusip": "191216100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 68121984,
+   "value": 12614828,
+   "issuer": "INTERNATIONAL BUSINESS MACHS",
+   "cusip": "459200101",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 151610700,
+   "value": 11449640,
+   "issuer": "AMERICAN EXPRESS CO",
+   "cusip": "025816109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 52793078,
+   "value": 3990629,
+   "issuer": "PROCTER & GAMBLE CO",
+   "cusip": "742718109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 49247235,
+   "value": 3642325,
+   "issuer": "WAL MART STORES INC",
+   "cusip": "931142103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 40089371,
+   "value": 3449290,
+   "issuer": "EXXON MOBIL CORP",
+   "cusip": "30231G102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 79117501,
+   "value": 2894119,
+   "issuer": "US BANCORP DEL",
+   "cusip": "902973304",
+   "klasa": "COM NEW",
+   "put_call": null
+  },
+  {
+   "shares": 36514700,
+   "value": 2182848,
+   "issuer": "DIRECTV",
+   "cusip": "25490A309",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 31446830,
+   "value": 1789325,
+   "issuer": "DAVITA HEALTHCARE PARTNERS I",
+   "cusip": "23918K108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 24922178,
+   "value": 1752777,
+   "issuer": "MOODYS CORP",
+   "cusip": "615369105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 27163918,
+   "value": 1570618,
+   "issuer": "PHILLIPS 66",
+   "cusip": "718546104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 40000000,
+   "value": 1438800,
+   "issuer": "GENERAL MTRS CO",
+   "cusip": "37045V100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1727765,
+   "value": 1056270,
+   "issuer": "WASHINGTON POST CO",
+   "cusip": "939640108",
+   "klasa": "CL B",
+   "put_call": null
+  },
+  {
+   "shares": 13529270,
+   "value": 940419,
+   "issuer": "CONOCOPHILLIPS",
+   "cusip": "20825C104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 5622340,
+   "value": 827327,
+   "issuer": "LIBERTY MEDIA CORP DELAWARE",
+   "cusip": "531229102",
+   "klasa": "CL A",
+   "put_call": null
+  },
+  {
+   "shares": 24652836,
+   "value": 744269,
+   "issuer": "BANK OF NEW YORK MELLON CORP",
+   "cusip": "064058100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 8880000,
+   "value": 693617,
+   "issuer": "NATIONAL OILWELL VARCO INC",
+   "cusip": "637071101",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 9550755,
+   "value": 647254,
+   "issuer": "CHICAGO BRIDGE & IRON CO N V",
+   "cusip": "167250109",
+   "klasa": "N Y REGISTRY SH",
+   "put_call": null
+  },
+  {
+   "shares": 18009957,
+   "value": 644396,
+   "issuer": "SUNCOR ENERGY INC NEW",
+   "cusip": "867224107",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 7607200,
+   "value": 635809,
+   "issuer": "VIACOM INC NEW",
+   "cusip": "92553P201",
+   "klasa": "CL B",
+   "put_call": null
+  },
+  {
+   "shares": 5382040,
+   "value": 602358,
+   "issuer": "M & T BK CORP",
+   "cusip": "55261F104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 10961520,
+   "value": 557832,
+   "issuer": "VERISIGN INC",
+   "cusip": "92343E102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 4333363,
+   "value": 499073,
+   "issuer": "COSTCO WHSL CORP NEW",
+   "cusip": "22160K105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 17072192,
+   "value": 487923,
+   "issuer": "U S G CORP",
+   "cusip": "903293405",
+   "klasa": "COM NEW",
+   "put_call": null
+  },
+  {
+   "shares": 1977336,
+   "value": 449330,
+   "issuer": "PRECISION CASTPARTS CORP",
+   "cusip": "740189105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 4076325,
+   "value": 343471,
+   "issuer": "WABCO HLDGS INC",
+   "cusip": "92927K102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 3978767,
+   "value": 323832,
+   "issuer": "DEERE & CO",
+   "cusip": "244199105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 4235818,
+   "value": 306461,
+   "issuer": "TORCHMARK CORP",
+   "cusip": "891027104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1555459,
+   "value": 297248,
+   "issuer": "VISA INC",
+   "cusip": "92826C839",
+   "klasa": "COM CL A",
+   "put_call": null
+  }
+ ]
+}
