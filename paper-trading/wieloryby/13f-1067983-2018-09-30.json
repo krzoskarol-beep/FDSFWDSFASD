@@ -1,0 +1,191 @@
+{
+ "manager": "BERKSHIRE HATHAWAY INC",
+ "cik": "0001067983",
+ "report_date": "2018-09-30",
+ "filing_date": "2018-11-14",
+ "acceptance_datetime": "2018-11-14T21:04:59.000Z",
+ "form": "13F-HR",
+ "accession": "0000950123-18-011885",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1067983/000095012318011885/form13fInfoTable.xml",
+ "value_unit": "USD_thousands",
+ "total_value": 221020177,
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 22 największych pozycji akcyjnych (SH) po CUSIP",
+ "holdings": [
+  {
+   "shares": 252478779,
+   "value": 56994561,
+   "issuer": "APPLE INC",
+   "cusip": "037833100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 877248600,
+   "value": 25843745,
+   "issuer": "BANK AMER CORP",
+   "cusip": "060505104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 442361700,
+   "value": 23250531,
+   "issuer": "WELLS FARGO & CO NEW",
+   "cusip": "949746101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 400000000,
+   "value": 18476000,
+   "issuer": "COCA COLA CO",
+   "cusip": "191216100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 325634818,
+   "value": 17945735,
+   "issuer": "KRAFT HEINZ CO",
+   "cusip": "500754106",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 151610700,
+   "value": 16145025,
+   "issuer": "AMERICAN EXPRESS CO",
+   "cusip": "025816109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 124923092,
+   "value": 6597189,
+   "issuer": "US BANCORP DEL",
+   "cusip": "902973304",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 24669778,
+   "value": 4124787,
+   "issuer": "MOODYS CORP",
+   "cusip": "615369105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 18353635,
+   "value": 4115619,
+   "issuer": "GOLDMAN SACHS GROUP INC",
+   "cusip": "38141G104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 35664767,
+   "value": 4024412,
+   "issuer": "JPMORGAN CHASE & CO",
+   "cusip": "46625H100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 77849476,
+   "value": 3969546,
+   "issuer": "BANK OF NEW YORK MELLON CORP",
+   "cusip": "064058100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 65535000,
+   "value": 3789889,
+   "issuer": "DELTA AIR LINES INC DEL",
+   "cusip": "247361702",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 56047399,
+   "value": 3500160,
+   "issuer": "SOUTHWEST AIRLS CO",
+   "cusip": "844741108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 38565570,
+   "value": 2762452,
+   "issuer": "DAVITA HEALTHCARE PARTNERS I",
+   "cusip": "23918K108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 7340985,
+   "value": 2392280,
+   "issuer": "CHARTER COMMUNICATIONS INC N",
+   "cusip": "16119P108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 25984542,
+   "value": 2314183,
+   "issuer": "UNITED CONTL HLDGS INC",
+   "cusip": "910047109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 41404791,
+   "value": 2134832,
+   "issuer": "ORACLE CORP",
+   "cusip": "68389X105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 12952745,
+   "value": 2073994,
+   "issuer": "VERISIGN INC",
+   "cusip": "92343E102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 43700000,
+   "value": 1806121,
+   "issuer": "AMERICAN AIRLS GROUP INC",
+   "cusip": "02376R102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 52461411,
+   "value": 1766376,
+   "issuer": "GENERAL MTRS CO",
+   "cusip": "37045V100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 15433024,
+   "value": 1739611,
+   "issuer": "PHILLIPS 66",
+   "cusip": "718546104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 39002016,
+   "value": 1689178,
+   "issuer": "U S G CORP",
+   "cusip": "903293405",
+   "klasa": null,
+   "put_call": null
+  }
+ ]
+}

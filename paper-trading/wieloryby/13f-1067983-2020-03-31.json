@@ -1,0 +1,191 @@
+{
+ "manager": "BERKSHIRE HATHAWAY INC",
+ "cik": "0001067983",
+ "report_date": "2020-03-31",
+ "filing_date": "2020-05-15",
+ "acceptance_datetime": "2020-05-15T20:06:46.000Z",
+ "form": "13F-HR",
+ "accession": "0000950123-20-005345",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1067983/000095012320005345/form13fInfoTable.xml",
+ "value_unit": "USD_thousands",
+ "total_value": 175526846,
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 22 największych pozycji akcyjnych (SH) po CUSIP",
+ "holdings": [
+  {
+   "shares": 245155566,
+   "value": 62340609,
+   "issuer": "APPLE INC",
+   "cusip": "037833100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 925008600,
+   "value": 19637932,
+   "issuer": "BANK AMER CORP",
+   "cusip": "060505104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 400000000,
+   "value": 17700001,
+   "issuer": "COCA COLA CO",
+   "cusip": "191216100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 151610700,
+   "value": 12979391,
+   "issuer": "AMERICAN EXPRESS CO",
+   "cusip": "025816109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 323212918,
+   "value": 9276210,
+   "issuer": "WELLS FARGO & CO NEW",
+   "cusip": "949746101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 325634818,
+   "value": 8056205,
+   "issuer": "KRAFT HEINZ CO",
+   "cusip": "500754106",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 24669778,
+   "value": 5217658,
+   "issuer": "MOODYS CORP",
+   "cusip": "615369105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 57714433,
+   "value": 5196030,
+   "issuer": "JPMORGAN CHASE & CO",
+   "cusip": "46625H100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 132459618,
+   "value": 4563233,
+   "issuer": "US BANCORP DEL",
+   "cusip": "902973304",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 38095570,
+   "value": 2897549,
+   "issuer": "DAVITA HEALTHCARE PARTNERS I",
+   "cusip": "23918K108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 79765057,
+   "value": 2686487,
+   "issuer": "BANK OF NEW YORK MELLON CORP",
+   "cusip": "064058100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 5426609,
+   "value": 2367684,
+   "issuer": "CHARTER COMMUNICATIONS INC N",
+   "cusip": "16119P108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 12815613,
+   "value": 2307964,
+   "issuer": "VERISIGN INC",
+   "cusip": "92343E102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 71886963,
+   "value": 2050935,
+   "issuer": "DELTA AIR LINES INC DEL",
+   "cusip": "247361702",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 53642713,
+   "value": 1910218,
+   "issuer": "SOUTHWEST AIRLS CO",
+   "cusip": "844741108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 10562460,
+   "value": 1701823,
+   "issuer": "VISA INC",
+   "cusip": "92826C839",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 74681000,
+   "value": 1551872,
+   "issuer": "GENERAL MTRS CO",
+   "cusip": "37045V100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 4333363,
+   "value": 1235572,
+   "issuer": "COSTCO WHSL CORP NEW",
+   "cusip": "22160K105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 4934756,
+   "value": 1192040,
+   "issuer": "MASTERCARD INC",
+   "cusip": "57636Q104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 533300,
+   "value": 1039786,
+   "issuer": "AMAZON COM INC",
+   "cusip": "023135106",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 30850985,
+   "value": 975508,
+   "issuer": "LIBERTY MEDIA CORP DELAWARE",
+   "cusip": "531229607",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 9197984,
+   "value": 880431,
+   "issuer": "PNC FINL SVCS GROUP INC",
+   "cusip": "693475105",
+   "klasa": null,
+   "put_call": null
+  }
+ ]
+}

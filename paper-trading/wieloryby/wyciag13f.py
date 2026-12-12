@@ -34,7 +34,7 @@ for x in found:
                 acceptance_datetime=f.get("acceptance_datetime"), form=f.get("form"), accession=f["accession_number"],
                 source_url=x.get("u"), value_unit=x.get("vu"), total_value=x.get("tv"),
                 zrodlo="SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); "
-                       "zapisane 30 największych pozycji akcyjnych (SH) po CUSIP",
+                       f"zapisane {len(x['h'])} największych pozycji akcyjnych (SH) po CUSIP",
                 holdings=[dict(shares=h.get("s"), value=h["v"], issuer=h["i"], cusip=h["c"], klasa=h.get("k"),
                                put_call=h.get("p")) for h in x["h"]])
     p = OUT / f"13f-{int(f['cik'])}-{f['report_date']}.json"

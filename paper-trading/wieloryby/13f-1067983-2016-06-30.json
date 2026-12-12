@@ -9,7 +9,7 @@
  "source_url": "https://www.sec.gov/Archives/edgar/data/1067983/000095012316020120/form13fInfoTable.xml",
  "value_unit": "USD_thousands",
  "total_value": 129704731,
- "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 30 największych pozycji akcyjnych (SH) po CUSIP",
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 22 największych pozycji akcyjnych (SH) po CUSIP",
  "holdings": [
   {
    "shares": 325634818,
