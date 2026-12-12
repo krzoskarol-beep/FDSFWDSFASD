@@ -94,7 +94,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
 6. **Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
    z 5 sesji, tylko nad SMA200; wejście na otwarciu następnej sesji, wyjście na otwarciu po 5 sesjach, stop 10%;
    po równo. Źródło: Jegadeesh (1990); Lehmann (1990). Duża rotacja — koszty liczone jak w badaniu głównym.
-7. **[SPECYFIKACJA 11.12 — `frozen/strategia-v8-spy-zmiennosc.yaml`, zapisana przed kodem; badanie 12.12 (Karol: „rób 1, 4, 3 i 2”), przed 4–6] SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
+7. **[ZBADANA 12.12 — odrzucona, `raport-spy-zmiennosc.md`: w USD CAGR +11,3% vs SPY +13,3%, maks. obsunięcie 25,4% vs 33,7%, Sharpe 0,84 vs 0,82, Deflated Sharpe 0,85 (w PLN +13,6% vs +15,7%, DSR 0,82); odporność 0/3 bije SPY. Mniejsze obsunięcie kosztuje ok. 2 pkt rocznie, a Sharpe praktycznie ten sam — nie warto; specyfikacja `frozen/strategia-v8-spy-zmiennosc.yaml`] SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
    z 21 sesji w skali roku), reszta gotówka; bez dźwigni. Źródło: Moreira i Muir (2017). Uwaga zapisana z góry:
    bez dźwigni pobicie CAGR SPY jest mało prawdopodobne — test sprawdza, czy obniżone ryzyko nie kosztuje zbyt wiele.
 8. **Kopiowanie Berkshire Hathaway z raportów 13F** (prośba Karola 8.12). Na otwarciu pierwszej sesji po dniu

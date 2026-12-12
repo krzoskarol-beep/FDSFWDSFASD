@@ -62,5 +62,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 1.28, DD 25.1%, CAGR 10.9% vs SPY 16.3% (PLN)",
   "zrodlo": "paper-trading/raport-podwyzki.md"
+ },
+ {
+  "id": "strategia-v8-spy-zmiennosc",
+  "data": "2026-12-12",
+  "opis": "SPY z zarządzaniem zmiennością — udział min(1; 15% / zmienność 21 sesji), rebalans miesięczny",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.87, DD 23.2%, CAGR 13.6% vs SPY 15.7% (PLN)",
+  "zrodlo": "paper-trading/raport-spy-zmiennosc.md"
  }
 ]

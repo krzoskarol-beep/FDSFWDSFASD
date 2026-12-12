@@ -370,3 +370,14 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   przed kodem (e13dbc0), kod z testami bez sieci i mutacjami look-ahead (0efdd64, 9184b4c). Badania zgodnie z zasadą
   „najwyżej jedno badanie dziennie” (dziś już była hipoteza 9): hipoteza 7 — 12.12, hipoteza 8 — 13.12,
   hipoteza 11 — 14.12. Próba techniczna na ostatnich miesiącach tylko sprawdziła, że się liczy (bez oglądania wyniku).
+
+## 2026-12-12 — hipoteza 7: SPY z zarządzaniem zmiennością (odrzucona)
+
+- Badanie według zamrożonej specyfikacji v8 (bez zmian po wyniku): udział SPY = min(1; 15% / zmienność 21 sesji),
+  rebalans miesięczny, gotówka bez odsetek, 2011–2026.
+- W USD: CAGR +11,3% vs SPY +13,3%; maks. obsunięcie 25,4% vs 33,7%; Sharpe 0,84 vs 0,82; Deflated Sharpe 0,85 < 0,95.
+  W PLN: +13,6% vs +15,7%, DSR 0,82. Odporność (cel 10%, 20%, okno 63) — 0/3 bije SPY.
+- Wniosek: mniejsze obsunięcie (o ok. 8 pkt) kosztuje ok. 2 pkt rocznie, a zysk na jednostkę ryzyka prawie się nie
+  zmienia. Gotówka bez odsetek zaniża wynik, ale nawet z odsetkami (średnio 9% kapitału w gotówce) nie zamknie to luki.
+  Rdzeń zostaje zwykłym SPY kup i trzymaj. Próba nr 52 w rejestrze.
+- 13F Berkshire: 42 kwartały w repo (2013-06 … 2023-03 + 2026-06, 2026-09); reszta 13.12, potem badanie hipotezy 8.
