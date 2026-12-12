@@ -1,0 +1,182 @@
+{
+ "manager": "AKRE CAPITAL MANAGEMENT LLC",
+ "cik": "0001112520",
+ "report_date": "2026-09-30",
+ "filing_date": "2026-11-13",
+ "acceptance_datetime": "2026-11-13T21:15:00.000Z",
+ "form": "13F-HR",
+ "accession": "0001112520-26-000022",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1112520/000111252026000022/infotable.xml",
+ "value_unit": "USD",
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f)",
+ "holdings": [
+  {
+   "shares": 1759235,
+   "value": 970165325,
+   "issuer": "MASTERCARD INCORPORATED",
+   "cusip": "57636Q104",
+   "klasa": "CL A",
+   "put_call": null
+  },
+  {
+   "shares": 1018916,
+   "value": 462720323,
+   "issuer": "MOODYS CORP",
+   "cusip": "615369105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 4309991,
+   "value": 393502138,
+   "issuer": "KKR & CO L P DEL",
+   "cusip": "48251W104",
+   "klasa": "COM UNITS",
+   "put_call": null
+  },
+  {
+   "shares": 10502604,
+   "value": 382924957,
+   "issuer": "BROOKFIELD CORP",
+   "cusip": "11271J107",
+   "klasa": "CL A LTD VT SH",
+   "put_call": null
+  },
+  {
+   "shares": 1002383,
+   "value": 350242644,
+   "issuer": "ROPER TECHNOLOGIES INC",
+   "cusip": "776696106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 930084,
+   "value": 334207084,
+   "issuer": "VISA INC",
+   "cusip": "92826C839",
+   "klasa": "COM CL A",
+   "put_call": null
+  },
+  {
+   "shares": 10809798,
+   "value": 296188465,
+   "issuer": "COSTAR GROUP INC",
+   "cusip": "22160N109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 376072,
+   "value": 222811378,
+   "issuer": "FAIR ISAAC CORP",
+   "cusip": "303250104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 7417241,
+   "value": 202342334,
+   "issuer": "COPART INC",
+   "cusip": "217204106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 29192329,
+   "value": 194420911,
+   "issuer": "CCC INTELLIGENT SOLUTIONS HL",
+   "cusip": "12510Q100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2030061,
+   "value": 173387510,
+   "issuer": "OREILLY AUTOMOTIVE INC",
+   "cusip": "67103H107",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1246099,
+   "value": 166989727,
+   "issuer": "SERVICENOW INC",
+   "cusip": "81762P102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 717799,
+   "value": 164785116,
+   "issuer": "SALESFORCE INC",
+   "cusip": "79466L302",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 3719140,
+   "value": 31166393,
+   "issuer": "SOPHIA GENETICS SA",
+   "cusip": "H82027105",
+   "klasa": "ORDINARY SHARES",
+   "put_call": null
+  },
+  {
+   "shares": 100000,
+   "value": 22957000,
+   "issuer": "SALESFORCE INC",
+   "cusip": "79466L302",
+   "klasa": "COM",
+   "put_call": "Call"
+  },
+  {
+   "shares": 414493,
+   "value": 18801402,
+   "issuer": "GOOSEHEAD INS INC",
+   "cusip": "38267D109",
+   "klasa": "COM CL A",
+   "put_call": null
+  },
+  {
+   "shares": 11500,
+   "value": 12449900,
+   "issuer": "TRANSDIGM GROUP INC",
+   "cusip": "893641100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 320000,
+   "value": 9638400,
+   "issuer": "ROLLINS INC",
+   "cusip": "775711104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 250000,
+   "value": 6580000,
+   "issuer": "PERIMETER SOLUTIONS INC",
+   "cusip": "71385M107",
+   "klasa": "COMMON STOCK",
+   "put_call": null
+  },
+  {
+   "shares": 28219,
+   "value": 4619168,
+   "issuer": "AMERICAN TOWER CORP NEW",
+   "cusip": "03027X100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 7984,
+   "value": 3975633,
+   "issuer": "BERKSHIRE HATHAWAY INC DEL",
+   "cusip": "084670702",
+   "klasa": "CL B NEW",
+   "put_call": null
+  }
+ ]
+}

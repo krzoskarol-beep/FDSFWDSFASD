@@ -1,0 +1,191 @@
+{
+ "manager": "BERKSHIRE HATHAWAY INC",
+ "cik": "0001067983",
+ "report_date": "2016-12-31",
+ "filing_date": "2017-02-14",
+ "acceptance_datetime": "2017-02-14T21:01:28.000Z",
+ "form": "13F-HR",
+ "accession": "0000950123-17-002417",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1067983/000095012317002417/form13fInfoTable.xml",
+ "value_unit": "USD_thousands",
+ "total_value": 147985198,
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 22 największych pozycji akcyjnych (SH) po CUSIP",
+ "holdings": [
+  {
+   "shares": 325634818,
+   "value": 28434432,
+   "issuer": "KRAFT HEINZ CO",
+   "cusip": "500754106",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 479704270,
+   "value": 26436503,
+   "issuer": "WELLS FARGO & CO NEW",
+   "cusip": "949746101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 400000000,
+   "value": 16584000,
+   "issuer": "COCA COLA CO",
+   "cusip": "191216100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 81232303,
+   "value": 13483751,
+   "issuer": "INTERNATIONAL BUSINESS MACHS",
+   "cusip": "459200101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 151610700,
+   "value": 11231321,
+   "issuer": "AMERICAN EXPRESS CO",
+   "cusip": "025816109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 80689892,
+   "value": 6972414,
+   "issuer": "PHILLIPS 66",
+   "cusip": "718546104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 57359652,
+   "value": 6643394,
+   "issuer": "APPLE INC",
+   "cusip": "037833100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 85063167,
+   "value": 4369696,
+   "issuer": "US BANCORP DEL",
+   "cusip": "902973304",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 60025995,
+   "value": 2952679,
+   "issuer": "DELTA AIR LINES INC DEL",
+   "cusip": "247361702",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 9443491,
+   "value": 2718970,
+   "issuer": "CHARTER COMMUNICATIONS INC N",
+   "cusip": "16119P108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 10959519,
+   "value": 2624257,
+   "issuer": "GOLDMAN SACHS GROUP INC",
+   "cusip": "38141G104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 38565570,
+   "value": 2475910,
+   "issuer": "DAVITA HEALTHCARE PARTNERS I",
+   "cusip": "23918K108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 24669778,
+   "value": 2325620,
+   "issuer": "MOODYS CORP",
+   "cusip": "615369105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 43203775,
+   "value": 2153276,
+   "issuer": "SOUTHWEST AIRLS CO",
+   "cusip": "844741108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 45544854,
+   "value": 2126489,
+   "issuer": "AMERICAN AIRLS GROUP INC",
+   "cusip": "02376R102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 28951353,
+   "value": 2109975,
+   "issuer": "UNITED CONTL HLDGS INC",
+   "cusip": "910047109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 50000000,
+   "value": 1741999,
+   "issuer": "GENERAL MTRS CO",
+   "cusip": "37045V100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 39002016,
+   "value": 1126378,
+   "issuer": "U S G CORP",
+   "cusip": "903293405",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 21671969,
+   "value": 1026818,
+   "issuer": "BANK OF NEW YORK MELLON CORP",
+   "cusip": "064058100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 12952745,
+   "value": 985315,
+   "issuer": "VERISIGN INC",
+   "cusip": "92343E102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 8041784,
+   "value": 846076,
+   "issuer": "MOSANTO CO NEW",
+   "cusip": "61166W101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 5382040,
+   "value": 841913,
+   "issuer": "M & T BK CORP",
+   "cusip": "55261F104",
+   "klasa": null,
+   "put_call": null
+  }
+ ]
+}

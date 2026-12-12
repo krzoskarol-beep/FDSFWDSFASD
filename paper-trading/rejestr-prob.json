@@ -1,0 +1,74 @@
+[
+ {
+  "id": "badanie-glowne",
+  "data": "2026-12-07",
+  "opis": "walk-forward: trend SEPA, RSI(2), swing, ORB × USA i GPW (siatka wybierana w oknie uczącym, nie liczona)",
+  "konfiguracje": 8,
+  "wynik": "odrzucone wszystkie 8",
+  "zrodlo": "paper-trading/badanie-strategii.md"
+ },
+ {
+  "id": "kontrola-obsuniecia-us",
+  "data": "2026-12-07",
+  "opis": "trend SEPA USA: 19 wariantów kontroli obsunięcia (reżim, ATR, pozycje, pauza, stage 2, RS, wybór w oknie)",
+  "konfiguracje": 19,
+  "wynik": "odrzucone wszystkie 19",
+  "zrodlo": "paper-trading/kontrola-obsuniecia.md"
+ },
+ {
+  "id": "nowe-strategie",
+  "data": "2026-12-07",
+  "opis": "13 wariantów tarczy DD trendu SEPA, 2 portfele rdzeń+satelita, GEM, GTAA, RSI2 na ETF, rotacja ETF GPW",
+  "konfiguracje": 19,
+  "wynik": "3 przechodzą bramkę główną (heat 2% + 3 poz.; pauza + 0,5% i pauza + heat 2,5% — wyniki identyczne), wszystkie przegrywają z SPY; pauza + 0,5% w teście forward",
+  "zrodlo": "paper-trading/raport-nowe-strategie.md"
+ },
+ {
+  "id": "strategia-v2-momentum",
+  "data": "2026-12-08",
+  "opis": "momentum przekrojowe S&P 500 top 10, 12-1, profil agresywny (warianty odporności informacyjne, nieliczone)",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1,09, DD 41,3%, CAGR 2,8% vs SPY 15,8% (PLN)",
+  "zrodlo": "paper-trading/raport-momentum.md"
+ },
+ {
+  "id": "strategia-v3-sektory",
+  "data": "2026-12-08",
+  "opis": "rotacja 11 sektorów SPDR, top 3, średnia 3/6/12 mies., profil agresywny",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1,54, DD 22,9%, CAGR 6,5% vs SPY 15,8% (PLN)",
+  "zrodlo": "paper-trading/raport-sektory.md"
+ },
+ {
+  "id": "strategia-v4-przelom-miesiaca",
+  "data": "2026-12-08",
+  "opis": "Przełom miesiąca — SPY od przedostatniej sesji miesiąca do 3. sesji następnego",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 0.78, DD 37.4%, CAGR -1.9% vs SPY 15.8% (PLN)",
+  "zrodlo": "paper-trading/raport-przelom-miesiaca.md"
+ },
+ {
+  "id": "strategia-v5-pead",
+  "data": "2026-12-09",
+  "opis": "Dryf po wynikach — S&P 500, zaskoczenie EPS > 5% i luka > 2%, 20 sesji",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.19, DD 25.6%, CAGR 6.8% vs SPY 15.8% (PLN)",
+  "zrodlo": "paper-trading/raport-pead.md"
+ },
+ {
+  "id": "strategia-v7-podwyzki",
+  "data": "2026-12-11",
+  "opis": "Podwyżki rekomendacji — S&P 500, wejście po dniu publikacji, 21 sesji, stop 15%",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.28, DD 25.1%, CAGR 10.9% vs SPY 16.3% (PLN)",
+  "zrodlo": "paper-trading/raport-podwyzki.md"
+ },
+ {
+  "id": "strategia-v8-spy-zmiennosc",
+  "data": "2026-12-12",
+  "opis": "SPY z zarządzaniem zmiennością — udział min(1; 15% / zmienność 21 sesji), rebalans miesięczny",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.87, DD 23.2%, CAGR 13.6% vs SPY 15.7% (PLN)",
+  "zrodlo": "paper-trading/raport-spy-zmiennosc.md"
+ }
+]

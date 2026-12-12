@@ -1,0 +1,78 @@
+{
+ "manager": "Himalaya Capital Management LLC",
+ "cik": "0001709323",
+ "report_date": "2026-06-30",
+ "filing_date": "2026-08-14",
+ "acceptance_datetime": "2026-08-14T19:28:42.000Z",
+ "form": "13F-HR",
+ "accession": "0002043585-26-000022",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1709323/000204358526000022/13fhciq226.xml",
+ "value_unit": "USD",
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f)",
+ "holdings": [
+  {
+   "shares": 2543300,
+   "value": 908899121,
+   "issuer": "ALPHABET INC",
+   "cusip": "02079K305",
+   "klasa": "CAP STK CL A",
+   "put_call": null
+  },
+  {
+   "shares": 2451300,
+   "value": 866117829,
+   "issuer": "ALPHABET INC",
+   "cusip": "02079K107",
+   "klasa": "CAP STK CL C",
+   "put_call": null
+  },
+  {
+   "shares": 10761119,
+   "value": 820858157,
+   "issuer": "PDD HOLDINGS INC",
+   "cusip": "722304102",
+   "klasa": "SPON ADS",
+   "put_call": null
+  },
+  {
+   "shares": 1108318,
+   "value": 554591244,
+   "issuer": "BERKSHIRE HATHAWAY INC DEL",
+   "cusip": "084670702",
+   "klasa": "CL B NEW",
+   "put_call": null
+  },
+  {
+   "shares": 2776351,
+   "value": 358399151,
+   "issuer": "EAST WEST BANCORP INC",
+   "cusip": "27579R104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 887093,
+   "value": 107018900,
+   "issuer": "CROCS INC",
+   "cusip": "227046109",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 6590836,
+   "value": 55033481,
+   "issuer": "TENCENT MUSIC ENTERTAINM",
+   "cusip": "88034P109",
+   "klasa": "SPON ADS",
+   "put_call": null
+  },
+  {
+   "shares": 110600,
+   "value": 32003216,
+   "issuer": "APPLE INC",
+   "cusip": "037833100",
+   "klasa": "COM",
+   "put_call": null
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+# Kolejka ulepszeń systemu (praca codzienna, 22:37)
+
+Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i ulepszenia sam”.
+
+## Co znaczy „trening” w tym systemie
+
+- **Nie** jest to codzienne strojenie parametrów pod ostatnie dane. Strategia dopasowana do historii każdego dnia
+  wygląda świetnie w backteście i traci na żywo (przeuczenie). Takiej „nauki” system nie robi.
+- Jest to: (1) codzienny pomiar na nowych danych — test forward zamrożonej strategii, (2) badanie nowych hipotez
+  z literatury według reguł zapisanych z góry, z poprawką na liczbę prób (Deflated Sharpe, `rejestr-prob.json`),
+  (3) poprawki kodu, danych i testów.
+
+## Kolejność pracy każdego wieczoru
+
+1. Błąd znaleziony w cyklu dnia (dane, kod, raport) — najpierw test, potem poprawka.
+2. Następna hipoteza z `plan-zawodowy.md` (sekcja 4), najwyżej jedna dziennie, kroki a–d jak w poleceniu niedzielnym.
+3. Pierwsza otwarta pozycja z listy poniżej.
+
+## Lista (otwarte)
+
+- [ ] U1. Deflated Sharpe informacyjnie w raporcie badania głównego (`badanie-strategii.md`) — liczba prób z rejestru.
+- [ ] U2. Zapisywać w rejestrze dzienny Sharpe każdej nowej próby, żeby wariancję między próbami liczyć z danych,
+      a nie z założenia 1/(T−1).
+- [ ] U3. Test forward: czy bieżący wynik mieści się w rozkładzie z badania (np. bootstrap PF i EV dla tej samej liczby
+      transakcji) — sygnał wcześniejszy niż sztywny STOP.
+- [ ] U5a. **W TOKU — priorytet Karola 10.12.** Postęp 11.12: zapisane 2013-06-30 … 2018-03-31 (20 kwartałów, top 22–30 pozycji
+      po CUSIP; skrypt `paper-trading/wieloryby/wyciag13f.py`); dzienny limit Firecrawl ≈ 100 kredytów = 20 kwartałów;
+      12.12: dopisane 2018-06-30 … 2023-03-31 (20 kwartałów, top 22 pozycji SH bez opcji; 100 kredytów). Jest 42 kwartały: 2013-06 … 2023-03 oraz 2026-06 i 2026-09. Zostało 13.12: 2023-06 … 2026-03 (12 kwartałów) + tickery.json + badanie — przypomnienie ustawione. Opis „zapisane N największych” w migawkach poprawiony na faktyczne N. Hipoteza nr 8, krok (c): specyfikacja (58bd1c5) i kod z testami (6bae0c3)
+      gotowe. Zostało: (1) pobrać 13F Berkshire (CIK 1067983) za kwartały 2013-06-30 … 2026-03-31 przez Alexandria
+      `sec-gov/filings/holdings_13f` (`report_date`, limit 200; po 10 wywołań w jednym `alexandria_library_read`),
+      zapisać `kopiowanie13f.snapshot_from_alexandria` → `paper-trading/wieloryby/13f-1067983-<kwartał>.json`;
+      (2) zbudować `paper-trading/wieloryby/tickery.json` (CUSIP → ticker) dla top 20 każdego kwartału:
+      `wieloryby.match_tickers` z nazwami Yahoo + ręczna kontrola, niejednoznaczne opisane; (3) `python -m market_monitor
+      badanie-momentum --spec paper-trading/frozen/strategia-v6-berkshire-13f.yaml --output paper-trading/raport-berkshire-13f.md`;
+      (4) [ZBADANA …] w planie, dziennik, commit. Nie zmieniać specyfikacji po zobaczeniu danych.
+- [ ] U5. Hipoteza nr 8 (13F Berkshire): dane 13F są osiągalne przez Firecrawl Alexandria (`sec-gov/filings/holdings_13f`,
+      5 kredytów za kwartał; bez podawania kontaktu Karola). Historia od 2011 = ok. 60 kwartałów = ok. 300 kredytów —
+      pobierać partiami, gdy kredyty są dostępne, zapis jak `paper-trading/wieloryby/13f-<cik>-<kwartał>.json`.
+      Mapowanie CUSIP → ticker: `wieloryby.match_tickers` + ręczna kontrola niejednoznacznych.
+- [ ] U6. Insiderzy: zakupy członków zarządów (SEC Form 4, Alexandria `filings/insider_transactions_list`) jako sekcja
+      raportu brokerskiego; po zebraniu historii — hipoteza „klastry zakupów insiderów” (literatura: Lakonishok i Lee
+      2001, Cohen, Malloy i Pomorski 2012) ze specyfikacją z góry.
+- [ ] U7. Rewizje prognoz analityków (yfinance `eps_trend`, `eps_revisions`) — dzienna migawka dla S&P 500 obok
+      `paper-trading/dane/migawki/`; sekcja „prognozy rosną” w raporcie brokerskim.
+- [ ] U8. Hipoteza „zmiany rekomendacji analityków”: gdy migawki (`paper-trading/dane/migawki/`, od 10.12.2026) obejmą
+      ≥ 6 miesięcy — specyfikacja z góry, badanie z Deflated Sharpe. Wcześniej za mało danych — nie badać.
+- [—] U9. (wstrzymane 10.12 — Karol: „Tylko USA!”) Raport brokerski dla GPW (WIG20 + mWIG40): liderzy roku, wycena, kalendarz wyników — źródło Yahoo/Stooq.
+- [ ] U10. 13F co kwartał: odświeżyć migawki wielorybów 15–20 lutego, maja, sierpnia i listopada (termin SEC: 45 dni
+      po kwartale); sprawdzić, pod jakim CIK składa raporty Pershing Square (stary CIK 1336528 bez 13F za Q2/Q3 2026).
+- [ ] U12. Rekomendacje analityków: Yahoo `upgrades_downgrades` 10.12 kończy się na 12.11.2026 (opóźnienie ok. 4 tyg.),
+  więc portfel treningowy „podwyzki” na razie nie ma kandydatów. Sprawdzać co tydzień; poszukać świeższego darmowego
+  źródła (np. Alexandria, strony domów maklerskich). Historia do badania hipotezy 9 jest kompletna do 12.11.
+  11.12: znalezione świeższe źródło — Alexandria `benzinga` / `calendar/ratings` (30 kredytów za wywołanie, do 1000
+  wpisów; pola: data i godzina ET, ticker, dom maklerski, ocena przed/po, cel przed/po). Godzina publikacji pozwala
+  liczyć wejście bez zaglądania w przyszłość. Plan: od 14.12 (po pobraniu 13F) raz w tygodniu jedno wywołanie
+  (~30 kredytów), zapis do tabeli `rekomendacje` z oznaczeniem źródła; parser z testami bez sieci napisać na
+  podstawie pierwszej prawdziwej odpowiedzi (przykładu w katalogu Alexandria brak — nie zgadujemy formatu).
+- [x] U11. (10.12: `market_monitor/waluta.py`, `paper-trading/wyniki-usd.md`, plan sekcja 1 w USD; nowe badania podają USD w raporcie — w rutynie) Wynik każdego badania także w USD (informacyjnie: CAGR, DD, vs SPY w USD) obok PLN — Karol mieszka w USA.
+  Bramka bez zmian. Przy okazji przeliczyć „Uczciwą matematykę” w planie na USD.
+- [—] U4. (wstrzymane 10.12 — tylko USA) Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.
+
+## Zrobione
+
+- 11.12 (Karol: „rób 1, 4, 3 i 2”): (1) domyślnie rdzeń S&P 500 — plan sekcja 2, odprawa z „Decyzją dnia”
+  (rdzeń: trzymaj; satelita: nie handluj bez strategii po bramce); (4) komenda `moje-pozycje` (prawdziwe pozycje
+  Karola: wynik USD, stop chandelier 22/3 ATR, wyniki kw., ostrzeżenia; plik lokalny poza gitem — repozytorium jest
+  publiczne); (3) hipoteza 7: specyfikacja v8 + kod `spy_zmiennosc.py` (badanie 12.12); (2) nowa hipoteza 11
+  „przechył”: specyfikacja v9 + kod `przechyl.py` (badanie 14.12). Bramka hipotez 7 i 11 liczona w PLN i w USD.
+
+- 11.12: hipoteza 9 (podwyżki rekomendacji) zbadana — odrzucona (`raport-podwyzki.md`).
+
+- 10.12: nowe źródła USA (`market_monitor/zrodla.py`, komenda `zrodla`): historia zmian rekomendacji analityków (Yahoo, od 2012, kumulowana w cache.db) i transakcje insiderów (Form 4, ok. 2 lata); raport `paper-trading/broker/zrodla-*.md`; portfele treningowe „podwyzki” i „insiderzy” (reguły v3). Hipotezy 9 i 10 dopisane do planu przed danymi.
+
+- [x] 10.12 Raport brokerski (`raport-brokerski`): wieloryby 13F, liderzy roku, analitycy, jakość, przed wynikami,
+      zbieg list; dzienna migawka ocen analityków i fundamentów w `paper-trading/dane/migawki/` (budowa historii).
+- [x] 8.12 Rejestr prób + Deflated Sharpe w bramce nowych hipotez (`market_monitor/proby.py`).
+- [x] 8.12 Intraday Yahoo przez datę startu (ZAB.WA bez świec 60m).
+
+## Granice (nie do przekroczenia bez Karola)
+
+- Progi bramki i siatki parametrów tylko zaostrzane, nigdy luzowane; nigdy zmieniane po zobaczeniu wyniku.
+- Zamrożonych YAML nie edytować, `rehash` tylko dla nowej specyfikacji przed kodem.
+- Nic nie włącza handlu: przejście bramki = informacja dla Karola. Tryb live, `resume`, zlecenia — tylko Karol.
+- Wszystkie testy muszą przechodzić przed commitem; każda zmiana w dzienniku.

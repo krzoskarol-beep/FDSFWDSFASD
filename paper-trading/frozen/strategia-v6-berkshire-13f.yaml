@@ -1,0 +1,73 @@
+# Strategia v6 — kopiowanie Berkshire Hathaway z raportów 13F, profil agresywny, tylko papier.
+# Hipoteza nr 8 z paper-trading/plan-zawodowy.md (prośba Karola 8.12; 10.12: „kopiowanie Buffetta najpierw”).
+# Specyfikacja zapisana PRZED kodem, przed pobraniem historii 13F i przed jakimkolwiek wynikiem.
+# Źródło: Martin i Puthenpurackal (2008), „Imitation is the Sincerest Form of Flattery: Warren Buffett and Berkshire
+# Hathaway” — naśladowanie z opóźnieniem dawało dodatni wynik w latach 1976–2006. 2013–2026 to sprawdzian po publikacji.
+# Uwaga zapisana z góry: wybór Berkshire wynika z publikacji, ale sława funduszu to też wiedza z perspektywy czasu —
+# dlatego wymóg pobicia SPY w PLN i Deflated Sharpe.
+# Dane: SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f; bez danych osobowych Karola).
+# Uzupełnienia planu (przed jakimkolwiek wynikiem, plan ich nie określał):
+# - dzień przyjęcia raportu = acceptance_datetime z EDGAR (czas Nowego Jorku); przyjęty przed 9:30 → wejście na
+#   otwarciu tej samej sesji, inaczej na otwarciu następnej sesji (nigdy przed publikacją);
+# - pozycja = emitent (klasy akcji jednego emitenta sumowane, np. Alphabet A + C); tylko akcje, bez opcji;
+#   ranking po łącznej wartości z raportu; raporty poprawiające (13F-HR/A) pomijane;
+# - wagi po równo: ryzyko 2,5% kapitału na pozycję przy stopie 25% = 10% kapitału na spółkę;
+# - wyjście na otwarciu sesji wejścia z następnego raportu; jeśli spółka zostaje w top 10 — zamknięcie i ponowne
+#   otwarcie (koszty liczone po obu stronach — ostrożnie, zawyża koszty);
+# - stop 25% od ceny wejścia, sprawdzany od minimum dnia wejścia; luka pod stop → wyjście na otwarciu;
+# - po stopie spółka czeka na następny raport (bez ponownego wejścia w kwartale);
+# - spółki bez notowań w naszych danych (Yahoo) pomijane i wymienione w raporcie; miejsce zostaje w gotówce
+#   (bez dobierania 11. spółki — to byłby wybór po fakcie);
+# - transakcja = jedna pozycja od wejścia do wyjścia (ok. 10 na kwartał);
+# - porównanie informacyjne (nie bramka): sam zakup akcji BRK-B w tym samym okresie.
+
+schema_version: 1
+id: strategia-v6-berkshire-13f
+name: "Kopiowanie Berkshire Hathaway — 10 największych pozycji z 13F, po równo, do następnego raportu"
+registered_at: "2026-12-10"
+content_hash: "sha256:71d7a097ff42df24b617b2959ec9a0f9b719d479eab228f9ece8103530784aa2"
+
+market: US
+strategy_key: berkshire_13f
+universe:
+  source: sec_13f
+  cik: "0001067983"
+  benchmark: SPY
+
+signal:
+  top_n: 10
+  weighting: equal
+  stop_pct: 0.25
+  entry: next_open_after_acceptance
+  exit: next_filing_entry_open
+
+portfolio:
+  risk_pct: 0.025
+  max_positions: 10
+  capital_pln: 10000.0
+
+costs:                           # jak w badaniu głównym (config.py)
+  us_commission_pct: 0.001
+  us_slippage_usd: 0.02
+
+period:
+  test_start: "2013-08-01"       # pierwsze raporty 13F z tabelą XML (II kw. 2013)
+  note: "Brak siatki parametrów: jedna symulacja na całym okresie, jak v2–v5."
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: false   # uniwersum = pozycje Berkshire; porównanie z BRK-B informacyjnie
+  min_deflated_sharpe: 0.95
+
+robustness:
+  variants:
+  - {top_n: 5}
+  - {top_n: 20}
+  - {weighting: value}
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie bije SPY — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."

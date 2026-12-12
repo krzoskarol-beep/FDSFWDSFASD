@@ -1,0 +1,157 @@
+# Plan zawodowy — jak prowadzić to jak pełny etat
+
+Spisany 8.12.2026 na prośbę Karola: „działaj jak zawodowiec, jakbyś miał z tego żyć”.
+Papierowy trening, nie porada inwestycyjna.
+
+**Zakres od 10.12.2026 (Karol: „Tylko USA!”): wyłącznie rynek USA.** GPW wstrzymana — bez nowych badań, raportów
+i ulepszeń dla GPW; stary kod GPW zostaje, ale rutyna go nie używa do decyzji.
+
+**Cel (Karol 10.12: „rozwinąć projekt tak, aby realnie zarabiał”; „jestem w USA — najpierw nauczmy się zarabiać,
+potem będziemy liczyć pod podatki”).** Realny zarobek = wynik po kosztach lepszy niż bezczynne trzymanie S&P 500.
+Karol mieszka w USA, więc liczy się dolar; podatki (USA) — później, gdy będzie przewaga do opodatkowania.
+Kolejność: (1) rdzeń = szeroki indeks USA (jedyne, co w badaniach biło wszystkie strategie); (2) satelita = tylko
+strategie po bramce i teście forward (hipotezy 4–8, wszystkie USA); (3) niskie koszty i mało transakcji.
+Bramka w zamrożonych specyfikacjach porównuje z SPY w PLN — dla strategii na akcjach USA to prawie to samo co
+w USD (kurs mnoży i strategię, i SPY; różnica tylko w okresach gotówki), więc progów nie ruszamy; raporty dostaną
+wynik także w USD (U11). Sekcja 1 poniżej (PLN, Belka) to rachunek sprzed 10.12 — do przeliczenia w USD.
+
+## 1. Uczciwa matematyka
+
+**W USD (Karol mieszka w USA; przeliczone 10.12.2026, `wyniki-usd.md`):** SPY 2011–2026 ≈ **13,3% rocznie w USD**
+(w PLN 15,7% — różnica to umocnienie dolara, ok. 2,2% rocznie). Rachunek przed podatkami:
+10 000 $ → ok. 1 330 $ rocznie; 100 000 $ → ok. 13 300 $. Rozsądne założenie długoterminowe 7–10% rocznie,
+z latami −20% i gorszymi. Żyć z kapitału przy bezpiecznej wypłacie ok. 4% rocznie: 60 000 $ rocznie wymaga
+ok. 1,5 mln $. Wniosek ten sam: najpierw udowodnić przewagę na papierze, potem mała skala na żywo.
+
+Rachunek z 8.12 w PLN (dla porządku):
+
+Zawodowiec zaczyna od rachunku, nie od wykresu.
+
+| Kapitał | Rok jak SPY 2011–2026 (≈ 15,8% w PLN) | Po podatku Belki (19%) | Miesięcznie |
+|---:|---:|---:|---:|
+| 10 000 zł | 1 580 zł | 1 280 zł | ≈ 107 zł |
+| 100 000 zł | 15 800 zł | 12 800 zł | ≈ 1 070 zł |
+| 600 000 zł | 94 800 zł | 76 800 zł | ≈ 6 400 zł |
+
+- 15,8% rocznie to wyjątkowo dobre 15 lat (w tym umocnienie dolara). Rozsądne założenie długoterminowe: 7–10% rocznie, z latami −20% i gorszymi.
+- Żeby **żyć** z kapitału bezpiecznie (wypłata ok. 4% rocznie, żeby kapitał przetrwał złe lata), 6 000 zł netto miesięcznie (72 000 zł rocznie, ok. 89 000 zł przed Belką) wymaga ok. **2,2 mln zł**.
+- Wniosek: przy 10 000 zł trading nie da pensji. Zawodowa droga to: (1) udowodnić przewagę na papierze, (2) mała skala na żywo, (3) dopiero potem więcej kapitału. Do tego czasu dochód z pracy, a kapitał rośnie.
+
+## 2. Struktura portfela (jak u zawodowców) — domyślnie rdzeń S&P 500
+
+**Zasada od 11.12.2026 (Karol: „rób 1, 4, 3 i 2” — punkt 1):** punktem wyjścia jest trzymanie szerokiego indeksu,
+nie gotówka. Z 8 zbadanych strategii żadna nie pobiła SPY (najlepsza +8,5% rocznie w USD vs SPY +13,8%), a główną
+przyczyną był czas w gotówce. System pyta więc nie „czy handlować”, tylko „czy coś ma udowodnioną przewagę nad
+zwykłym trzymaniem SPY”.
+
+- **Rdzeń (domyślnie ≥ 80–90% kapitału):** szeroki, tani fundusz na S&P 500 (np. SPY, VOO, IVV), kupiony
+  i trzymany. Jedyna rzecz, która w naszych badaniach biła wszystkie strategie (SPY 2011–2026 ≈ 13,3–13,8% rocznie
+  w USD; równa waga S&P 500 ≈ 14,9% rocznie w PLN). To informacja, nie zlecenie: system niczego nie kupuje,
+  decyzja i wykonanie należą do Karola.
+- **Satelita (najwyżej 10–20%):** tylko strategie, które przeszły bramkę i test forward. Dziś: żadna, więc satelita
+  „nie handluje”. Pieniądze satelity bez dopuszczonej strategii — w rdzeniu, nie w gotówce.
+- **Ocena każdej nowej hipotezy względem SPY:** bramka profilu agresywnego wymaga pobicia SPY; od hipotezy 11
+  (przechył) wynik transakcji liczony jest także względem SPY w tym samym okresie.
+- Ryzyko satelity na transakcję 0,5–2% satelity, nie całego kapitału.
+- Rdzeń też spada (2022: ok. −25%; 2008: ok. −55%). Zasada: nie sprzedawać rdzenia w panice; jeśli obsunięcie
+  byłoby nie do zniesienia, mniejszy rdzeń + gotówka od początku, nie sprzedaż w dołku. Hipoteza 7 (SPY
+  z zarządzaniem zmiennością) bada, czy da się zmniejszyć obsunięcie rdzenia bez dużej utraty zysku.
+
+## 3. Rytm dnia
+
+| Godzina | Co | Komenda |
+|---|---|---|
+| 8:37 | odprawa: stan rynku, szerokość, sektory, liderzy | `python -m market_monitor odprawa` |
+| 8:37–17:37 | cykl: dane, strategie dopuszczone, limity, alerty | `python -m market_monitor cykl` |
+| 14:37 | odprawa przed sesją USA | `python -m market_monitor odprawa` |
+| 22:37 | rozliczenie, raport dnia, test forward v1 | `cykl`, `forward run` |
+| niedziela | ponowne badanie, raport tygodnia, następna hipoteza z kolejki | `badanie`, `forward weekly` |
+
+## 4. Kolejka hipotez (zapisane z góry — parametry nie będą zmieniane po wyniku)
+
+Każda hipoteza: specyfikacja w `paper-trading/frozen/` przed kodem, ten sam okres 2011–2026, te same koszty,
+bramka profilu agresywnego (≥ 100 transakcji, PF ≥ 1,3, EV > 0, obsunięcie ≤ 30%, **pobija SPY w PLN**)
+oraz — dopisane 8.12.2026, przed zbadaniem hipotez 2–7 — **Deflated Sharpe ≥ 0,95** (`min_deflated_sharpe: 0.95`
+w specyfikacji). Liczba prób z `paper-trading/rejestr-prob.json` (48 przed hipotezą nr 2); każde badanie dopisuje się
+do rejestru. Dla porównania: przy 49 próbach sam SPY 2011–2026 miałby Deflated Sharpe 0,85, v3 0,37, v2 0,10.
+Kolejność wg siły dowodów w literaturze i dostępności danych:
+
+1. **[ZBADANA 8.12 — odrzucona, `raport-sektory.md`] Rotacja sektorowa (11 ETF SPDR).** Co miesiąc 3 sektory o najwyższej średniej zwrotów z 3, 6 i 12 miesięcy,
+   tylko gdy SPY > SMA200 (inaczej gotówka). Wejście na otwarciu po ostatniej sesji miesiąca, stop 15%,
+   ryzyko 2% na pozycję, maks. 3 pozycje. Źródło: Moskowitz i Grinblatt (1999) — momentum branż.
+2. **[ZBADANA 8.12 — odrzucona, `raport-przelom-miesiaca.md`: netto −1,9% rocznie vs SPY +15,8% w PLN, DSR 0,00; brutto w USD tylko ~1,6% rocznie] Efekt przełomu miesiąca (SPY).** Kupno na zamknięciu przedostatniej sesji miesiąca, sprzedaż na zamknięciu
+   3. sesji następnego miesiąca, stop 5%, ryzyko 2%. Źródło: Ariel (1987), McConnell i Xu (2008).
+3. **[ZBADANA 9.12 — odrzucona, `raport-pead.md`: netto +6,8% rocznie vs SPY +15,8% i równa waga +14,9% w PLN, PF 1,19, DSR 0,37; brutto +1,06% na sygnał] Dryf po wynikach (PEAD), S&P 500.** Kupno na otwarciu sesji po raporcie, gdy zaskoczenie EPS > +5%
+   i luka wzrostowa > 2%; wyjście po 20 sesjach albo na stopie 2×ATR14; ryzyko 1%. Źródło: Bernard i Thomas (1989).
+   Ograniczenie danych: Yahoo daje historię zaskoczeń tylko z kilku lat — wynik będzie miał krótszy okres i to zostanie
+   napisane wprost.
+
+4. **Niska zmienność, S&P 500.** Co miesiąc 20 spółek (skład historyczny) o najniższym odchyleniu standardowym
+   dziennych zwrotów z 252 sesji; po równo, wejście na otwarciu po ostatniej sesji miesiąca, wyjście przy rebalansie,
+   stop awaryjny 20%, bez filtra reżimu. Źródło: Ang, Hodrick, Xing i Zhang (2006); Baker, Bradley i Wurgler (2011).
+5. **Bliskość szczytu 52 tygodni, S&P 500.** Co miesiąc 10 spółek z najwyższym stosunkiem zamknięcia do maksimum
+   z 252 sesji; tylko gdy SPY > SMA200; stop 20%; po równo. Źródło: George i Hwang (2004).
+6. **Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
+   z 5 sesji, tylko nad SMA200; wejście na otwarciu następnej sesji, wyjście na otwarciu po 5 sesjach, stop 10%;
+   po równo. Źródło: Jegadeesh (1990); Lehmann (1990). Duża rotacja — koszty liczone jak w badaniu głównym.
+7. **[ZBADANA 12.12 — odrzucona, `raport-spy-zmiennosc.md`: w USD CAGR +11,3% vs SPY +13,3%, maks. obsunięcie 25,4% vs 33,7%, Sharpe 0,84 vs 0,82, Deflated Sharpe 0,85 (w PLN +13,6% vs +15,7%, DSR 0,82); odporność 0/3 bije SPY. Mniejsze obsunięcie kosztuje ok. 2 pkt rocznie, a Sharpe praktycznie ten sam — nie warto; specyfikacja `frozen/strategia-v8-spy-zmiennosc.yaml`] SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
+   z 21 sesji w skali roku), reszta gotówka; bez dźwigni. Źródło: Moreira i Muir (2017). Uwaga zapisana z góry:
+   bez dźwigni pobicie CAGR SPY jest mało prawdopodobne — test sprawdza, czy obniżone ryzyko nie kosztuje zbyt wiele.
+8. **Kopiowanie Berkshire Hathaway z raportów 13F** (prośba Karola 8.12). Na otwarciu pierwszej sesji po dniu
+   przyjęcia raportu 13F przez EDGAR (nie po końcu kwartału — dane są znane dopiero wtedy) portfel = 10 największych
+   pozycji akcyjnych Berkshire Hathaway (CIK 0001067983) wg wartości, po równo; trzymane do następnego raportu;
+   stop awaryjny 25%. Okres: od pierwszego raportu 13F w formacie XML (2013) do dziś. Spółki bez notowań w naszych
+   danych pomijane i wymienione w raporcie. Warianty odporności (informacyjne): top 5, top 20, wagi wg wartości.
+   Źródło: Martin i Puthenpurackal (2008), „Imitation is the Sincerest Form of Flattery: Warren Buffett and Berkshire
+   Hathaway” — dodatni wynik naśladowania z opóźnieniem w latach 1976–2006; 2013–2026 to sprawdzian po publikacji.
+   Uwaga zapisana z góry: wybór Berkshire wynika z tej publikacji, nie z naszych danych, ale sława funduszu to też
+   wiedza z perspektywy czasu — dlatego wymóg pobicia SPY w PLN. Dane: SEC EDGAR jest dziś zablokowany w sieci
+   środowiska i wymaga nagłówka User-Agent z kontaktem — **przed badaniem zgoda Karola** na dostęp do sec.gov i na to,
+   jaki kontakt podać. Bez niej hipoteza czeka, kolejka idzie dalej.
+   **[W TOKU 10.12 — priorytet Karola („kopiowanie Buffetta najpierw”), przed nr 4–7.]** Dane 13F przez Firecrawl
+   Alexandria (bez kontaktu Karola). Specyfikacja `frozen/strategia-v6-berkshire-13f.yaml` zapisana przed kodem
+   i danymi. Historię pobierać partiami (ok. 5 kredytów na kwartał).
+
+9. **[ZBADANA 11.12 — odrzucona, `raport-podwyzki.md`: netto +10,9% rocznie w PLN (+8,5% w USD) vs SPY +16,3% (+13,8% w USD), PF 1,28, DD 25,1%, DSR 0,58; brutto +1,51% na sygnał, trafność 58%; odporność 0/3 bije SPY] Podwyżki rekomendacji analityków, S&P 500** (Karol 10.12: „rozwijaj projekt o nowe źródła wiedzy i handlu, stosuj
+   je” — priorytet zaraz po nr 8, przed 4–7, bo to nowe źródło z historią). Zapisane 10.12.2026 przed pobraniem
+   i obejrzeniem jakichkolwiek wyników. Źródło danych: Yahoo `upgrades_downgrades` (od końca 2012). Sygnał: zmiana
+   rekomendacji w górę (`Action == "up"`) dowolnego domu maklerskiego dla spółki ze składu S&P 500 z tego dnia.
+   Wejście: otwarcie pierwszej sesji PO dniu kalendarzowym publikacji (strefa czasowa znacznika Yahoo nie jest pewna —
+   wybór ostrożny, bez zaglądania w przyszłość). Wyjście: zamknięcie 21. sesji (ok. miesiąc) albo stop 15% od wejścia.
+   Maks. 10 pozycji, ryzyko 1,5% na pozycję (przy stopie 15% = 10% kapitału na spółkę). Gdy sygnałów więcej niż
+   miejsc: najpierw więcej podwyżek tego dnia, potem większy procentowy wzrost ceny docelowej. Okres: 2013-01-01 do
+   dziś, te same koszty. Bramka profilu agresywnego + Deflated Sharpe ≥ 0,95; porównanie z SPY i z równą wagą tych
+   samych spółek. Warianty odporności (informacyjne): trzymanie 5 i 63 sesji; tylko podwyżki do „Buy/Outperform/
+   Overweight/Strong Buy”. Źródło: Womack (1996) „Do Brokerage Analysts' Recommendations Have Investment Value?”
+   — dryf po podwyżkach ok. +2,4% w miesiącu; Jegadeesh, Kim, Krische i Lee (2004). Uwaga zapisana z góry: Yahoo
+   daje historię tylko dla dzisiejszych tickerów — spółki usunięte z giełdy wypadają (błąd przeżycia, zawyża wynik);
+   raport musi to napisać wprost i podać, ile historycznych członków indeksu nie ma danych.
+10. **Zakupy insiderów na rynku (Form 4), S&P 500** — Lakonishok i Lee (2001), Cohen, Malloy i Pomorski (2012).
+   Yahoo daje tylko ok. 2 lata transakcji, więc na razie wyłącznie portfel treningowy „insiderzy” (pomiar na żywo);
+   badanie z bramką dopiero z pełną historią Form 4 (U6, Firecrawl Alexandria).
+
+11. **[SPECYFIKACJA 11.12 — `frozen/strategia-v9-przechyl.yaml`, zapisana przed kodem i wynikiem; badanie 14.12
+   (12.12 hipoteza 7, 13.12 hipoteza 8)] Przechył: SPY jako rdzeń + satelita z sygnałów, zawsze w pełni
+   zainwestowany** (Karol 11.12: „rób 1, 4, 3 i 2” — punkt 2). Portfel = SPY + najwyżej 10 spółek po 2% wartości
+   portfela (5 miejsc dla sygnałów PEAD z v5, 5 dla podwyżek z v7; parametry sygnałów, wyjść i stopów skopiowane bez
+   zmian z zamrożonych specyfikacji); pieniądze na pozycję pochodzą ze sprzedaży SPY i do SPY wracają. Wynik
+   transakcji do bramki liczony względem SPY w tym samym okresie, po kosztach wszystkich nóg. Okres od 2013-01-01,
+   bramka profilu agresywnego + Deflated Sharpe ≥ 0,95, w PLN i w USD. Warianty odporności (informacyjne): pozycje
+   po 1% i 3%; tylko PEAD; tylko podwyżki. Źródło: Grinold i Kahn (2000) „Active Portfolio Management”; sygnały:
+   Bernard i Thomas (1989), Womack (1996). Uwaga zapisana z góry: wybór tych dwóch sygnałów nastąpił po obejrzeniu
+   ich wyników brutto (hipotezy 3 i 9) — to też wiedza z danych, dlatego parametry bez zmian, liczba prób z rejestru
+   w Deflated Sharpe i wynik transakcji względem SPY (surowiej niż w v5/v7). Oczekiwane: odrzucenie, chyba że
+   przechył wyraźnie podnosi Sharpe ponad SPY.
+
+Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
+z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
+
+Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW.
+
+## 5. Zasady zawodowe, których system pilnuje sam
+
+- Brak udowodnionej przewagi = brak handlu („nie handluj” to też decyzja).
+- Parametry zapisane przed testem; wynik nie zmienia progów.
+- Każda transakcja w dzienniku z oceną: zasady tak/nie, emocja, błąd.
+- Na żywo tylko po bramce + 30 dniach papieru zgodnych z badaniem + Twoim potwierdzeniu każdego zlecenia.

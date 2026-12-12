@@ -1,0 +1,383 @@
+# Dziennik papierowego tradingu
+
+**Kapitał startowy:** 10 000 zł (wirtualne)
+**Zasady:** gra jednodniowa · ryzyko maks. 100 zł na pozycję · maks. 200 zł straty dziennie · maks. 2 transakcje dziennie · wszystko zamknięte przed końcem sesji
+**Koszty (symulowane):** GPW 0,39% prowizji od wartości transakcji (min. 5 zł) · USA: zakładamy subkonto USD (jednorazowe przewalutowanie już zrobione), prowizja 0,1% w każdą stronę + poślizg 0,02 USD na akcję
+**Kto decyduje:** Claude, samodzielnie, na podstawie danych 5-minutowych z Yahoo Finance (przez Alexandria). Decyzje zapisywane z godziną, zanim znany jest wynik.
+**Wykonanie (symulacja zleceń):** wejście zleceniem stop powyżej szczytu pierwszych 15 minut. Po wejściu od razu stop-loss i zlecenie z limitem na cel (OCO). Jeśli w tej samej 5-minutowej świecy zostaną dotknięte i stop, i cel, liczymy stop (wariant pesymistyczny). Pozycja zamykana po cenie rynkowej o 21:45.
+**Kurs USD/PLN do przeliczeń:** 4,12
+
+---
+
+## Pon. 7.12.2026
+
+### Plan
+| # | Spółka | Kierunek | Warunek wejścia | Stop | Cel |
+|---|---|---|---|---|---|
+| 1 | Atende (ATD) | kupno | wybicie szczytu pierwszych 15–30 min, kurs nad VWAP | dołek pierwszych 15–30 min | 1R / 2R / 16:50 |
+| 2 | SentinelOne (S) | kupno | wybicie szczytu pierwszych 15 min, kurs nad 31,89 USD i VWAP | dołek pierwszych 15 min | 1R / 2R / 21:45 |
+| 3 | DocuSign (DOCU) | kupno | jak S, ale nad 88,27 USD | dołek pierwszych 15 min | 1R / 2R / 21:45 |
+| 4 | Benefit Systems (BFT) | kupno warunkowe | powrót nad VWAP i wyższy dołek | dołek dnia (ok. −100 zł) | piątkowe zamknięcie |
+
+S i DOCU traktujemy jako jedną pozycję: wybieramy silniejszą w pierwszych 15 minutach.
+**Nie kupować:** NVDA, AVGO, MOD, BHF, LPP, banki GPW, mikrospółki ±50%.
+**Filtr dnia:** QQQ spada o więcej niż 1,5% → brak pozycji na kupno w USA.
+
+### Sesja GPW: przegląd o 14:40 (bez transakcji)
+Rano nikt nie podejmował decyzji, więc poranne okazje NIE są liczone. Nie wpisujemy niczego wstecz.
+- **Atende (ATD):** otwarcie 5,62 zł, szczyt pierwszych 15 minut 5,78 nigdy nie został przebity. Kurs spadł do 4,68–4,80 zł (ok. −15% od otwarcia, z dużym wolumenem). Warunek wejścia nie wystąpił, więc filtr ochronił przed stratą ✅
+- **Benefit (BFT):** dołek 6 320 zł w pierwszych 15 minutach, potem powrót nad VWAP i wyższe dołki, maksimum 6 845. Schemat odbicia zadziałał, ale rano nikt nie decydował, więc nie jest liczony. Wejście o 14:40 (1 akcja, około 6 780 zł) pominięte: koszty ok. 53 zł w obie strony przy ryzyku ok. 100 zł dają zbyt słaby stosunek zysku do ryzyka.
+
+### Sesja USA: dane przed otwarciem (14:40)
+- DOCU: piątek O 87,69 / H 93,34 / L 86,21 / C 88,28. Przed otwarciem 89,86 (+1,8%).
+- S: piątek O 29,21 / H 32,30 / L 28,65 / C 31,89.
+- O 15:46 Claude sprawdza pierwsze 15 minut sesji i QQQ, a potem składa zlecenia albo rezygnuje z handlu.
+
+### Transakcje (wpisujemy na bieżąco)
+**Decyzja o 15:47 (14:47 UTC). Dane: Yahoo Finance, świece 5-minutowe**
+- Filtr: QQQ −1,23% od piątkowego zamknięcia (654,41 → 646,35), czyli powyżej progu −1,5%. **Handel dozwolony**, ale rynek jest słaby.
+- **DOCU:** pierwsze 15 minut H 92,49 / L 88,29, VWAP 90,65, kurs 92,58. Kurs jest nad VWAP (+2,1%) i nad piątkowym zamknięciem (88,28), wolumen wysoki. Szczyt pierwszych 15 minut przebity o 14:46 UTC, kurs atakuje 52-tygodniowe maksimum (93,34). ✅ **Wybrana.**
+- **S:** pierwsze 15 minut H 33,13 / L 31,89, VWAP 32,54, kurs 32,45. Kurs jest **pod VWAP**, więc warunek nie jest spełniony ❌. Spółka zostaje tylko jako druga próba.
+
+**Zlecenie 1: DOCU, kupno**
+- Wejście: **92,58 USD** (zlecenie stop 92,51 aktywowane, wypełnienie po bieżącym kursie, wariant ostrożny)
+- Stop-loss: **90,65** (VWAP; bliżej niż dołek pierwszych 15 minut 88,29). 1R = 1,93 USD
+- Liczba akcji: **12** (24 USD / 1,93), wartość ok. 1 111 USD. Ryzyko ok. 23,2 USD ≈ 95 zł
+- Cel 1: **94,51** (sprzedaż 6 akcji, potem stop na 92,58) · Cel 2: **96,44** (sprzedaż 6 akcji) · Zamknięcie najpóźniej o 20:45 UTC
+
+**Zlecenie 2 (warunkowe): S, kupno**, tylko jeśli zlecenie 1 skończy się stopem przed 16:00 UTC
+- Wejście: zlecenie stop **33,15** · Stop-loss **32,54** (VWAP) · 1R = 0,61 · **39 akcji** (ok. 1 293 USD, ryzyko ok. 23,8 USD)
+- Cel 1: 33,76 (połowa) · Cel 2: 34,37 · Zlecenie wygasa o 16:00 UTC
+
+| Godz. wejścia | Spółka | Liczba akcji | Wejście | Stop | Godz. wyjścia | Wyjście | Wynik brutto | Koszty | Wynik netto (zł) | Uwagi |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 14:47 UTC | DOCU | 12 | 92,60 (z poślizgiem) | 90,65 | 16:00–16:05 UTC | 90,63 (stop) | −23,64 USD | 2,20 USD | **−106,46** | wybicie nie utrzymało się, Nasdaq −1,7% |
+
+**Kontrola o 17:03 (16:03 UTC):** DOCU po 90,83 (maksimum dnia 93,19 o 14:55 UTC, cel 1 nieosiągnięty). Najniższy dołek po wejściu to 90,67, czyli 0,02 nad stopem. Strata niezrealizowana ok. −21 USD (≈ −86 zł). QQQ −1,58%: filtr blokuje nowe pozycje na kupno. Zlecenie 2 (S) wygasło o 16:00 UTC i nie zostało aktywowane. **Decyzja: bez zmian.** Stop zostaje na 90,65, nie przesuwamy go.
+
+**Korekta (17:35):** świeca 16:00–16:05 UTC nie była jeszcze zamknięta podczas kontroli o 16:03. Po jej zamknięciu dołek wyniósł **90,50**, więc **stop zadziałał między 17:00 a 17:05 czasu polskiego**. Wyjście po 90,63 (stop 90,65 minus poślizg). Zlecenie warunkowe na S anulowane, bo stop wypadł dopiero po wygaśnięciu zlecenia (16:00 UTC). Rozliczenie z bazy `market_monitor`: **−106,46 zł netto** (12 × (90,63 − 92,60) USD minus prowizje, kurs 4,12).
+
+### Podsumowanie dnia
+- Wynik netto: **−106,46 zł** (1 transakcja, stop)
+- Saldo konta: **9 893,54 zł**
+- Trafność planu: —, rozpisana niżej („Rozliczenie wieczorne 22:30”)
+- Wnioski: rozpisane niżej
+
+**Rozliczenie wieczorne (22:30, 7.12):** `settle` + `report` z bazy: saldo **9 893,54 zł**, brak otwartych pozycji. Zamknięcia dzienne z Yahoo (`fetch … --interval 1d`).
+
+**(A) Transakcje dnia**
+- **DOCU (stop): −106,46 zł**, czyli ok. −1,1 R. Planowane ryzyko wynosiło ok. 95 zł, różnicę dały poślizg i prowizje. Wybicie z 92,58 nie utrzymało się: maksimum dnia 93,19 było o 14:55 UTC, stop zadziałał między 16:00 a 16:05 UTC. Zamknięcie dnia to **87,96 USD**. Gdyby trzymać pozycję do 21:45 bez stopu, strata wyniosłaby ok. −56 USD ≈ −230 zł, więc **stop ograniczył stratę mniej więcej o połowę**.
+- **S (anulowane):** zlecenie warunkowe wygasło o 16:00 UTC, zanim zadziałał stop DOCU. Gdyby było aktywne od rana, wejście 33,15 nastąpiłoby o 14:50 UTC. Maksimum wyniosło 33,57, cel 1 (33,76) nie został osiągnięty, a o 15:50 UTC kurs spadł do 32,45, poniżej stopu 32,54. Byłaby to **druga strata ok. −100 zł**. Zasada „jedna próba” ochroniła kapitał. Zamknięcie dnia: 32,22 (+1,0% d/d, ale pod poziomem wejścia).
+
+**(B) Trafność planu** (zmiana od piątkowego zamknięcia)
+| Pozycja planu | Wynik dnia | Ocena |
+|---|---|---|
+| ATD: kupno tylko po wybiciu | −13,95% (O→C −15,5%), wybicia nie było | ✅ warunek ochronił |
+| BFT: kupno warunkowe na odbiciu | −2,1% d/d, ale od dołka 6 320 do 6 775 (+7%) | ⚪ schemat zadziałał, rano nikt nie decydował, o 14:40 pominięte z powodu kosztów |
+| DOCU: kupno po wybiciu | −0,4% d/d, O→C −1,6% | ❌ fałszywe wybicie, strata |
+| S: kupno po wybiciu nad VWAP | +1,0% d/d, ale pod 33,15 | ✅ brak wejścia był słuszny |
+| Nie kupować NVDA | −5,72% | ✅ |
+| Nie kupować AVGO | −2,19% | ✅ |
+| Nie kupować banków GPW | PKO +0,2%, PEO +0,1%, MBK +0,2%, ALR −0,3% | ✅ neutralnie: nic nie straciliśmy i nic nie uciekło |
+| Nie kupować LPP | +2,79% | ❌ uciekło, ale 1 akcja (33 840 zł) i tak przekracza kapitał 10 000 zł |
+| Filtr Nasdaq (QQQ < −1,5% = brak kupna) | QQQ −1,57%, Nasdaq −1,49%, S&P 500 −1,02% | ⚠️ w chwili decyzji było −1,23%, więc handel był dozwolony. Rynek spadał dalej i pociągnął DOCU |
+| WIG20 | Yahoo zwróciło zepsutą świecę (O/H/L = 0, C 4 208,02). ETF WIG20TR: +0,5% | ⚠️ błąd danych, ocena niemożliwa |
+
+Bilans listy „nie kupować” i filtrów: 6 trafień, 1 pudło bez znaczenia (LPP i tak za drogie dla konta), 1 nierozstrzygnięty (WIG20). Wejście na kupno okazało się chybione: 1 transakcja, 1 strata.
+
+**Pomyłki (uczciwie)**
+1. **Kontrola o 17:03 oceniła niezamkniętą świecę 16:00–16:05 UTC.** Uznała, że stop nie zadziałał i że „dołek 90,67 jest 0,02 nad stopem”. W rzeczywistości świeca zamknęła się z dołkiem 90,50, a stop wypadł. Korekta nastąpiła dopiero o 17:35. Zasada od teraz: oceniamy wyłącznie zamknięte świece. Nowy cykl (`daily.py`) rozlicza wejścia i wyjścia po zamknięciu świecy.
+2. **Kupno przy słabnącym Nasdaqu.** Filtr −1,5% jest progiem „na teraz”, a w chwili decyzji QQQ był już −1,23% i spadał. To hipoteza do zbadania (np. QQQ nad VWAP lub nad otwarciem). **Nie zmieniam reguł po jednym dniu.**
+3. **Rano na GPW nikt nie podejmował decyzji.** Odbicie BFT przepadło, bo nie mogliśmy go zaliczyć wstecz.
+4. **Najważniejsze:** strategia, na której handlowaliśmy (ORB / wybicie z pierwszych 15 minut w USA), w wieczornym badaniu walk-forward **miała ujemną expectancy w każdym oknie uczącym i jest odrzucona przez bramkę**. Dzisiejsza strata jest z tym zgodna. Ta transakcja nie powinna była się odbyć w systemie produkcyjnym. Teraz kod jej nie dopuści.
+
+**(C) Wtorek 8.12: wnioski**
+- **Żadna strategia nie jest dopuszczona przez bramkę, więc system mówi „nie handluj”.** Nowych zleceń nie będzie, ani jednodniowych (ORB odrzucony), ani swing (trend USA odrzucony z powodu obsunięcia 26%). Cykle z harmonogramu tylko aktualizują dane i pilnują limitów.
+- Kalendarz podwyższonego ryzyka: **Fed w środę 9.12**, **CPI i wyniki Broadcomu w czwartek 10.12**. Nawet gdyby jakaś strategia była dopuszczona, filtr wyników blokuje AVGO w czwartek, a przed Fedem i CPI zmienność rośnie. Spokojny tydzień to dobra pora na badania, nie na handel.
+- Do sprawdzenia w badaniu (na danych, nie na wyczucie): filtr rynku dla ORB i swing (QQQ/SPY nad VWAP lub SMA200), dopiero gdy zbierze się więcej danych 5-minutowych. Dane z Yahoo dla WIG20.WA są niewiarygodne, więc dla GPW benchmarkiem zostaje ETF WIG20TR.
+- Saldo dnia: **−106,46 zł (−1,06%)**. Limit dzienny 200 zł nie został przekroczony.
+
+**Przegląd 18:47:** brak otwartych pozycji, saldo 9 893,54 zł. QQQ −1,89% → blokada nowych pozycji na kupno w USA, GPW zamknięta. Bez transakcji.
+
+---
+Od 7.12 wieczorem dziennik prowadzony jest także w bazie SQLite (`market_monitor/store/market.db`). Komendy: `python -m market_monitor report`.
+
+### 7.12, 19:05 — rozbudowa narzędzi (bez nowych transakcji)
+
+- Przeglądy przesunięte na 10:07, 13:07, 16:07, 19:07, 22:07, bo przy zakresie otwarcia 30 minut sygnał z USA jest gotowy po 16:00.
+- Testy monitora uruchamiają się automatycznie na GitHubie (`.github/workflows/market-monitor.yml`).
+- Druga strategia, swing na świecach dziennych, testowana od 2016 r. na 62 spółkach.
+  - Wariant wybrany na próbie to „trend+wybicie20”: CAGR +15,6% na próbie i +20,5% na sprawdzianie, przy obsunięciu 14,5% i 12,3%.
+  - SPY w PLN dał +13,4% i +17,1%.
+  - Te same spółki kupione po równo dały jednak +23,1% i +33,4%, przy obsunięciu 33,0% i 18,2%.
+  - Wniosek: strategia głównie ogranicza obsunięcia i nie wybiera lepiej niż trzymanie. Lista spółek jest dzisiejsza, więc wszystkie liczby są zawyżone. To nie jest gotowy system do handlu.
+- Panel wyników: `paper-trading/panel.html` (komenda `panel`).
+
+### 7.12, 19:15: swing włączony do papierowego handlu, start uczenia się
+
+- **Swing.** Osobna pula 10 000 zł, liczona tym samym silnikiem co backtest (test potwierdza identyczne transakcje).
+  - Decyzja działa tylko na sesji, która zaczęła się po jej zapisaniu.
+  - Pierwszy przebieg o 19:13: sygnały wybicia na GPW to LPP, CDR, ALE, OPL, PCO i ACP. Kupno na otwarciu 8.12, najwyżej 5 najsilniejszych.
+  - LPP nie zmieści się w limicie 25% puli, bo jedna akcja kosztuje 33 840 zł.
+  - Sygnały z USA dopiero po zamknięciu sesji w USA, w przebiegu o 22:07.
+- **Uczenie (`learn`, w piątki).** Wariant zmienia się tylko przy wyraźnej przewadze, a ryzyko zależy od wyników z handlu na żywo.
+  - Pierwsze uczenie: bez zmian.
+  - Swing: „trend+wybicie55” był minimalnie lepszy (2,04 wobec 2,01), poniżej progu 1,15×.
+  - ORB: „ORB30 rynek+siła” nadal najlepszy, EV +0,02 R na 29 transakcjach z ostatnich ok. 59 dni.
+  - Ryzyko w obu pulach pełne, bo za mało transakcji na wnioski.
+
+### 7.12, 19:15: przegląd z 19:07
+
+Gra jednodniowa: brak otwartych zleceń, saldo 9 893,54 zł, wyłącznik w porządku (obsunięcie 1,1%). Swing: sesja GPW jest już rozliczona, nowych świec nie ma. W kolejce na otwarcie 8.12 czeka 6 sygnałów z GPW.
+
+### 7.12, 19:30: prognozy „co kupić” i trzecia pula
+
+- **Model uczony (gradient boosting, 23 cechy)** sprawdzony uczciwie w walk-forward: co miesiąc trening tylko na przeszłości, przerwa 35 dni.
+  - 2019–2022: IC +0,043.
+  - 2023–2026: IC −0,006, czyli brak trafności.
+- **Momentum 12-1:** IC +0,064 i +0,036. Słaby, niepewny statystycznie, ale dodatni sygnał.
+- **Uczenie wybrało momentum.** Model może je zastąpić dopiero przy wyraźnej i istotnej przewadze.
+- **Ranking z 7.12** (spółki GPW z zamknięcia 7.12, z USA z 4.12): ASB, MU, AMD, CRI, ALE.
+  - Pełny ranking zostanie przeliczony o 22:07 po zamknięciu sesji w USA.
+  - Wtedy portfel prognoz (osobne 10 000 zł) zapisze piątkę do kupienia na otwarciu 8.12.
+- **Każda prognoza jest rozliczana po 20 sesjach.** Trafność na żywo widać w panelu.
+
+### 7.12, 19:40: tylko rynek amerykański
+
+Decyzja użytkownika: nowe pozycje tylko w USA, we wszystkich trzech pulach.
+
+**Swing**
+- Sześć zleceń kupna na GPW (LPP, CDR, ALE, OPL, PCO, ACP) anulowane przed otwarciem 8.12. Nic nie zostało kupione.
+- Swing w USA na historii (34 spółki i ETF-y), sprawdzian 2023–2026: wariant „trend+wybicie20” dał +13,4% rocznie, przy SPY w PLN +16,9%.
+- Inne warianty dały od +5,8% do +12,1%.
+- Wniosek: swing w USA nie bije indeksu i działa tylko jako ochrona przed dużym obsunięciem (11% zamiast 22%).
+
+**Uczenie na liście USA**
+- Swing zostaje przy „trend+wybicie20”.
+- Prognozy zostają przy momentum. Model ma IC +0,05 przy t 1,3, momentum +0,04 przy t 0,8, więc oba są niepewne.
+- Gra jednodniowa (ORB) jest wstrzymana: wszystkie warianty na ostatnich ok. 59 dniach dały od −0,30 R do −0,51 R.
+
+**Poprawka błędu w regule uczenia**
+- Przy zbyt małej próbie obecnego wariantu reguła przełączała na wariant z gorszym wynikiem: „rynek+siła” −0,33 R zamiast −0,32 R.
+- Ten jeden błędny wpis usunąłem, a wariant przywróciłem. Test pilnuje, żeby to się nie powtórzyło.
+
+**Ranking prognoz USA** (zamknięcie 4.12): MU, AMD, CRWD, PANW, FTNT. Pierwsza piątka portfela prognoz zostanie zapisana o 22:07 po sesji.
+
+**Przeglądy:** 13:07, 16:07, 19:07, 22:07. Poranny przegląd GPW usunięty.
+
+### 7.12, wieczór — przebudowa na system produkcyjny (GPW + USA)
+
+**Zmiana zasad.** Użytkownik zażądał systemu, który handluje tylko strategiami z udowodnioną przewagą. Nadrzędna zasada to ochrona kapitału przed zyskiem. Zakres obejmuje znów GPW i USA. Poprzednia decyzja „tylko USA” jest nieaktualna.
+
+**Etap 1, zasady planu:**
+- minimalny stop: GPW 2%, USA 0,4%;
+- plan odrzucany, gdy zysk netto przy 1R jest mniejszy niż 0,8 R ryzyka netto;
+- stop po pierwszym celu nigdy nad ceną sprzedaży połowy;
+- filtr wyników uwzględnia porę raportu.
+
+**Etap 2, dane:**
+- pamięć SQLite z danymi z Yahoo, kontrola jakości; brak danych oznacza brak handlu;
+- Stooq blokuje automaty stroną weryfikacji, więc system traktuje go jako źródło niedostępne;
+- zmiana tickerów: SPL.WA → EBP.WA, CCC.WA → MDV.WA.
+
+**Etap 3, badanie.** Walk-forward 2011–2026, z kosztami i historycznym składem S&P 500. **Żadna strategia nie przeszła bramki.**
+- Najlepszy był trend w USA: +0,22 R na transakcję, profit factor 1,34, ale obsunięcie 25%. Dał 5% rocznie wobec 15,7% dla SPY w PLN.
+- Na GPW przy 10 000 zł żadna transakcja nie przechodzi progu 0,8 R przez minimalną prowizję 5 zł.
+
+**Skutek:**
+- ORB, swing i portfel prognoz nie składają nowych zleceń;
+- otwartych pozycji brak;
+- konto ORB: 9 893,54 zł; swing: 10 000 zł.
+
+**Harmonogram:**
+- dni robocze 8:37, 12:37, 14:37, 17:37 i 22:37: `dane` i `cykl`;
+- niedziela 18:43: ponowne badanie i raport tygodniowy.
+
+### 7.12, noc — kontrola obsunięcia i prowizja GPW
+
+**Pytanie.** Czy da się ściąć obsunięcie trendu SEPA w USA poniżej 15% bez psucia bramki, i od jakiego kapitału albo prowizji trend na GPW w ogóle ma transakcje.
+
+**USA.** Powtórzenie bazy na świeżych notowaniach: 560 transakcji, PF 1,33, +0,194 R, DD 26,4%, CAGR +4,3% wobec SPY +15,8% i równej wagi +12,6%. Poprzedni zapis (590 transakcji, DD 25,1%, +5,0% wobec SPY +15,7%) różni się danymi, nie regułami. Filtr reżimu (SPY pod SMA200), skalowanie ryzyka przez ATR, węższy limit pozycji w słabym reżimie oraz 8–10 pozycji przy ryzyku 0,5% — osobno i razem — **nie przeszły bramki**. Najbliżej był wybór wariantu na oknie uczącym: PF 1,50, DD 16,8% (limit 15%). Handlu nie włączam.
+
+**GPW.** Przy 10 000 zł zero transakcji przy 0,39%, 0,29% i 0,19% — zostaje minimum 5 zł. Pierwsze transakcje od 12 000 zł, gdy nie ma dodatkowego progu wartości pozycji. Lista to dzisiejsze spółki, więc wynik jest zawyżony. Nie jest to zgoda na handel.
+
+Raport: `paper-trading/kontrola-obsuniecia.md`.
+
+### 7.12, noc — poprawki po audycie kontroli
+
+- `save()` przy wynikach z etykietą (kontrola / wrażliwość) **nie kasuje** już listy dopuszczonych strategii.
+- Prowizja przy wyjściu bierze stawkę z dnia wejścia — zmiana wariantu w trakcie pozycji nie przepisuje kosztów.
+- Wybór wariantu na oknie uczącym przy remisie wyniku uczenia bierze niższe obsunięcie; handel w oknie wymaga ≥ 30 transakcji jawnie.
+- Raport GPW: kolumna „Progi (informacyjnie)” zamiast mylącego „Bramka”; werdykt wypisuje najniższy kapitał z transakcjami per stawka.
+
+### 7.12, noc — elementy z otwartych repo
+
+**Cel.** Wmieszać tylko to, co poprawia wynik albo uczciwość; bramka bez zmian.
+
+**Wzięte.** WIG20 PIT (antekipod-pixel, MIT/CC0); block-bootstrap MC (pomysł july-backtester); RS + Weinstein stage 2 (pomysł stock-screener); filtr wolumenu ORB 1,2× (pomysł trading-orb); pauza po stratach (pomysł freqtrade); koszt złamanej zasady w R (pomysł plainbook); URL Stooq d1/d2 (pystooq).
+
+**Odrzucone.** vectorbt (niejasna licencja); kopiowanie GPL/LGPL/PolyForm; pełna szerokość rynku stock-screener; VIX heatmap.
+
+**Wynik ponownego badania.** Żaden wariant USA nie przeszedł bramki. Najbliżej: pauza po 3 stratach — DD 16,6%, PF 1,56. GPW z WIG20 PIT: nadal 0 transakcji przy 10k zł; pierwsze od 12k. Raport: `paper-trading/raport-podobne-repo.md`.
+
+### 7.12, noc — tarcza DD i nowe strategie
+
+**Pytanie Karola.** Szukać rozwiązania albo innej strategii — DD trendu bez luzowania bramki; sprawdzić momentum/GTAA/mean-rev/core+sat/GPW ETF.
+
+**DD.** Liczbowo DD ≤ 15% przy PF ≥ 1,3 i ≥ 100 tx dały m.in. „pauza + 0,5%” (DD 11,4%, PF 1,38) i „heat 2% + 3 pozycje” (DD 14,5%, PF 1,59). Wybór wariantu tylko na IS nadal odpada (DD 16,3%). Handlu nie włączam — wiele wariantów naraz, brak jednej reguły z góry. Wszystkie przegrywają SPY na CAGR.
+
+**Alternatywy.** GEM: PF 1,29, DD 3,2%, za niski PF. GTAA: PF 1,22, niski DD. ETF MR: EV ≤ 0. GPW ETF przy 10k: 0 tx (min. 5 zł + 0,8 R). Raport: `paper-trading/raport-nowe-strategie.md`.
+
+### 7.12, noc — zamrożenie i test forward
+
+**Decyzja Karola.** „Wybierz optymalnie” → forward na **pauza + 0,5%** (DD 11,4%, 565 tx). Reguły w `paper-trading/frozen/strategia-v1.yaml` (hash). Komendy: `python -m market_monitor.forward run|weekly|status`. Opis: `paper-trading/forward-test.md`. Pierwsze wejścia możliwe od sesji po 2026-12-07.
+
+### 8.12 — przegląd zmian z Cursora (Claude)
+
+Sprawdzone commity 4d36395…7b2aca5. Bramka i progi bez zmian, lista dopuszczonych strategii pusta — to się zgadza. Poprawione błędy:
+1. **Forward nie aktualizował notowań spółek** — `forward run` odświeżał tylko SPY i USD/PLN. Od pierwszej nowej sesji liczyłby się na ok. 60 spółkach z listy obserwowanych zamiast na S&P 500 (nieporównywalne z badaniem). Teraz aktualizuje cały obecny skład (505 symboli, ok. 1 min), a sesja liczy się dopiero, gdy ma ją ≥ 90% członków indeksu.
+2. **Forward mógł uciąć historię badania** — odświeżanie SPY i USD/PLN ze startem „zamrożenie − 2 lata”: przy zmianie korekty dywidendowej Yahoo seria jest pobierana od nowa od tej daty, a starsze świece kasowane. Kurs USD/PLN 2008–2024 i benchmark SPY zniknęłyby po cichu. Teraz pełna historia.
+3. **Filtr wolumenu ORB zaglądał w przyszłość** — decyzję o wejściu podejmował na pełnym wolumenie świecy wybicia, znanym dopiero po jej zamknięciu. Teraz porównuje wolumen świecy otwarcia (zamkniętej przed wejściem) ze średnią z poprzednich sesji. ORB i tak odrzucony; wynik ORB zostanie przeliczony w niedzielnym badaniu.
+4. **Pusty `content_hash` wyłączał kontrolę zamrożenia** — teraz brak hasha blokuje uruchomienie; test pilnuje też, że koszty w YAML = koszty silnika.
+
+### 8.12 — strategia v2: momentum S&P 500, profil agresywny (prośba „bardziej ryzykowne”)
+
+Specyfikacja zapisana **przed** badaniem (commit 22b1c98, `frozen/strategia-v2-momentum.yaml`): co miesiąc 10 spółek S&P 500 z najwyższym zwrotem 12-1, tylko gdy SPY > SMA200, ryzyko 2% na pozycję (4× więcej niż v1), bramka agresywna DD ≤ 30% + musi pobić SPY i równą wagę uniwersum.
+
+**Wynik 2011–2026: odrzucona.** 1 363 transakcje, PF 1,09, +0,027 R, obsunięcie 41,3%, CAGR 2,8% wobec SPY 15,8% (PLN) i równej wagi 14,9%. Żaden z 4 wariantów odporności (top 5/20, 6 mies., bez filtra) nie bije SPY (najlepszy 7,8%). Sama strategia przed kosztami i przy pełnym zaangażowaniu: ok. 4,9% rocznie — słabość jest w sygnale, nie w kosztach. 256 zakupów pominiętych: przy 10 000 zł (ok. 1 000 zł na pozycję) jedna akcja drogich spółek przekracza budżet. Raport: `paper-trading/raport-momentum.md`. Handel bez zmian: wyłączony.
+
+### 8.12, noc — tryb „zawodowy”: odprawa rynkowa, plan, hipoteza nr 1
+
+- **Odprawa rynkowa** (`python -m market_monitor odprawa`, raporty w `paper-trading/odprawa/`): reżim indeksów, szerokość S&P 500, sektory, liderzy. Po 7.12: stan **defensywny** — SPY −1,6% pod SMA200, Nasdaq 100 −5,9%, ale 60% spółek S&P 500 nad SMA200 (spadek ciągną największe spółki technologiczne); technologia −10,6 pkt vs rynek w 3 mies., ochrona zdrowia i dobra podstawowe +16–17 pkt (ucieczka w obronę).
+- **Plan zawodowy** (`paper-trading/plan-zawodowy.md`): uczciwa matematyka (10 000 zł przy wyniku jak SPY ≈ 107 zł/mies. po Belce; życie z kapitału ≈ 2,2 mln zł), rdzeń w indeksie + satelita tylko z przewagą, kolejka 3 hipotez zapisanych z góry.
+- **Hipoteza nr 1 — rotacja sektorowa (v3), odrzucona.** 486 transakcji, PF 1,54, obsunięcie 22,9%, ale CAGR 6,5% wobec SPY 15,8% i równej wagi sektorów 14,4% (PLN). 0/4 wariantów odporności bije SPY. Sama selekcja przed kosztami: 9,3% rocznie wobec 13,5% SPY (USD) w tych samych miesiącach.
+- **Poprawka metody (przyznaję błąd):** warianty odporności z inną liczbą spółek nie zmieniały wielkości pozycji (np. „top 5” w v2 trzymał tylko 50% kapitału). Teraz kapitał po równo na `top_n`; oba badania przeliczone — wnioski bez zmian (wariant główny był spójny od początku).
+
+### 8.12 — skille tradingowe z GitHuba (prośba „dodaj najlepsze skile do tradingu”)
+
+Przejrzane: tradermonty/claude-trading-skills (ok. 10 tys. gwiazdek, MIT, ok. 80 skilli), Viprasol-Tech/trading-strategy-review,
+friday-james/quant-review, alpacahq/alpaca-skills i kilka mniejszych. Dodane 4 skille (opis i powody odrzuceń: `.claude/skills/THIRD_PARTY.md`):
+
+| Skill | Do czego | Sprawdzenie na naszych danych |
+|---|---|---|
+| `trading-strategy-review` | lista 16 błędów backtestu (zaglądanie w przyszłość, przetrwanie, wiele prób — Deflated Sharpe, PBO) | sam tekst, bez kodu |
+| `backtest-expert` | punktowa ocena wyniku (próba, expectancy, ryzyko, odporność, koszty) | v2: RISK_LIMIT_EXCEEDED (DD 41,3% > 30%); v3: **DEPLOY 83/100** |
+| `position-sizer` | wielkość pozycji z ryzyka i stopu | 10 000 zł, ryzyko 5%, stop 15%, limit 34% → 33 akcje po 100 USD, ryzyko 4,95% |
+| `data-quality-checker` | błędy dat, skali cen, sum alokacji w raportach | 4 raporty: 0 błędów, 1 fałszywy alarm (S&P 500 vs SPY); polskich dat nie czyta |
+
+**Wniosek z v3:** `backtest-expert` mówi „wdrażaj”, choć v3 przegrywa z samym SPY o ok. 9 pkt proc. rocznie — skill nie porównuje
+wyniku z benchmarkiem. Dlatego skille są tylko drugą opinią: decyduje bramka systemu, która v3 słusznie odrzuciła. Handel bez zmian: wyłączony.
+
+### 8.12 — codzienny „trening” i samodzielne ulepszenia (prośba Karola)
+
+„Trening” = codzienny pomiar na nowych danych + badanie nowych hipotez z poprawką na wielokrotne testowanie + poprawki kodu.
+**Nie** codzienne strojenie parametrów pod ostatnie dane (to przeuczenie: piękny backtest, strata na żywo).
+
+- **Rejestr prób** (`paper-trading/rejestr-prob.json`): 48 konfiguracji ocenionych dotąd poza oknem uczącym (z raportów).
+- **Deflated Sharpe** (`market_monitor/proby.py`, Bailey i López de Prado 2014): prawdopodobieństwo prawdziwej przewagi po
+  uwzględnieniu liczby prób. Nowe hipotezy muszą mieć ≥ 0,95 (zapisane w planie przed ich badaniem). Informacyjnie:
+  v3 0,37, v2 0,10, a nawet SPY jako 49. próba 0,85 — poprzeczka jest wysoka i rośnie z każdą próbą.
+- **Kolejka**: hipotezy 4–7 z literatury dopisane z parametrami z publikacji (niska zmienność, szczyt 52 tyg.,
+  odwrócenie tygodniowe, SPY z zarządzaniem zmiennością); `paper-trading/kolejka-ulepszen.md` z pozycjami U1–U4.
+- **Harmonogram**: codziennie o 22:37 jedno ulepszenie (błąd → następna hipoteza → pozycja U…), niedziela — przegląd
+  tygodnia i uzupełnianie kolejki tylko z literatury. Granice bez zmian: bez luzowania bramki, bez handlu, live i resume.
+- Poprawka rano: intraday Yahoo przez datę startu (ZAB.WA bez świec 60m).
+
+### 8.12 — „Trader skill” z GitHuba (Jakeschincariol)
+
+Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Karola („tak, dodaj”):
+- **Dodany tylko `trader-timemachine`** — 10 000 symulacji reszty sesji z 5-minutowych świec + ta sama reguła na prawdziwych
+  sesjach; sprawdzony na danych autora (TSLA 19.10: 29,4% cel / 25,5% stop, zgodnie z opisem) i na żywych danych Yahoo.
+  Reszta paczki (skaner, wejście, ryzyko, zlecenia do Alpaca) celowo nie — omija bramkę; ORB już odrzucony.
+- **Hipoteza nr 8: kopiowanie Berkshire Hathaway z 13F** zapisana w planie z parametrami z Martin i Puthenpurackal (2008),
+  przed jakimkolwiek wynikiem. Czeka na zgodę Karola: sec.gov jest zablokowany w sieci środowiska, a SEC wymaga
+  nagłówka z kontaktem.
+
+### 8.12 (22:37) — codzienne ulepszenie: hipoteza nr 2, przełom miesiąca na SPY
+
+- Specyfikacja `frozen/strategia-v4-przelom-miesiaca.yaml` zapisana i wypchnięta przed kodem (korekta przed wynikiem:
+  cały kapitał w oknie zamiast ~40%). Kod `market_monitor/przelom.py`, 8 testów bez sieci; test braku zaglądania
+  w przyszłość sprawdzony celowym zepsuciem (wejście dzień później, stop w dniu wejścia) — oba wyłapane.
+- Wynik (2011–2026, 191 okien): **odrzucona**. PF 0,78, EV −0,03 R, DD 37%, CAGR −1,9% vs SPY +15,8% w PLN,
+  Deflated Sharpe 0,00 przy 49 próbach. Odporność 0/4 wariantów bije SPY.
+- Sprawdzenie ręczne: przed kosztami SPY w oknach daje tylko ~+0,16% na okno w USD (+0,07% w PLN), a prowizje zabierają
+  ~0,2% na okno. Efekt z literatury (1926–2005) w ostatnich 15 latach prawie zniknął. Handel bez zmian: wyłączony.
+- Rejestr prób: 49. Następna w kolejce: hipoteza nr 3 (PEAD) — z zastrzeżeniem krótkiej historii zaskoczeń w Yahoo.
+
+### 9.12 (22:37) — codzienne ulepszenie: hipoteza nr 3, dryf po wynikach (PEAD)
+
+- Specyfikacja `frozen/strategia-v5-pead.yaml` zapisana i wypchnięta przed kodem (a1cace5), kod `market_monitor/pead.py`
+  (ee2c41e), 9 testów bez sieci; cztery celowe zepsucia (ATR z dnia reakcji, zawsze ta sama sesja, wejście na zamknięciu,
+  stop od dnia po wejściu) — każde wyłapane.
+- Dane: raporty kwartalne z Yahoo dla 627/643 spółek, od 1999 r.; test 2011–2026.
+- Wynik: **odrzucona**. 1460 transakcji, PF 1,19, EV +0,15 R, DD 25,6%, CAGR +6,8% vs SPY +15,8% i równa waga
+  uniwersum +14,9% w PLN, Deflated Sharpe 0,37 przy 50 próbach. Odporność 0/5 wariantów bije SPY.
+- Przed kosztami efekt jest (+1,06% na sygnał, 4559 sygnałów), ale za mały, by pobić samo trzymanie indeksu; do tego
+  skrzywienie przetrwania działa na korzyść wyniku. Wariant 40 sesji (PF 1,28) tylko informacyjnie — nie strojone.
+- Handel bez zmian: wyłączony. Rejestr prób: 50. Następna w kolejce: hipoteza nr 4 z planu.
+
+### 10.12 — raport brokerski i portfele wielorybów (prośba Karola)
+
+- Nowa komenda `python -m market_monitor raport-brokerski` (moduły `raport_brokerski.py`, `wieloryby.py`, 10 testów bez
+  sieci, dwa testy braku zaglądania w przyszłość sprawdzone celowym zepsuciem). Sześć list: wieloryby (13F), liderzy
+  roku, ulubieńcy analityków, solidne spółki, przed wynikami, zbieg list. **Opis, nie sygnały** — żadna lista nie
+  przeszła bramki, handel bez zmian; przy każdej liście wynik dotychczasowych testów (momentum i PEAD odrzucone).
+- 13F pobrane z SEC EDGAR przez Firecrawl Alexandria (sec.gov zablokowany w sieci środowiska; Karol nie zgodził się
+  na dodanie dataroma.com): Berkshire, Baupost, Akre, Third Point, Duquesne, Appaloosa, Himalaya — Q2 i Q3 2026.
+  Pershing Square nie złożył 13F pod dotychczasowym CIK za Q2/Q3 — do sprawdzenia, gdy wrócą kredyty Firecrawl.
+- Poprawka po pierwszym uruchomieniu: pusta ramka notowań jednej spółki wywracała raport.
+
+### 10.12 (wieczór) — hipoteza nr 8: kopiowanie Berkshire z 13F (priorytet Karola)
+
+- Karol: „kopiowanie Buffetta najpierw albo innych”. Zaczęte od Berkshire (hipoteza z literatury: Martin
+  i Puthenpurackal 2008). Specyfikacja `frozen/strategia-v6-berkshire-13f.yaml` zapisana i wypchnięta przed kodem
+  i przed pobraniem historii (58bd1c5). Kod `market_monitor/kopiowanie13f.py`, 7 testów bez sieci; dwie celowe
+  mutacje (wejście w dniu przyjęcia raportu, stop dopiero od dnia po wejściu) wyłapane — druga dopiero po dopisaniu
+  testu (pierwsza wersja testów jej nie łapała).
+- Czeka na dane: historia 13F 2013–2026 (ok. 52 kwartały) przez Firecrawl — kredyty wyczerpane do 11.12 rano.
+  „Innych” wielorybów (konsensus kilku funduszy) — dopiero po wyniku Berkshire i jako osobna hipoteza z literatury
+  (np. Cohen, Polk i Silli 2010, „Best Ideas”), z nową specyfikacją przed danymi.
+
+### 2026-12-10 22:37 — cykl wieczorny i ulepszenie dnia (U11)
+
+- Dane 65/66 OK (GLD: zła świeca 10.12, odrzucona przez kontrolę jakości). Żadna strategia nie jest dopuszczona —
+  brak handlu. Forward v1: 0 transakcji, DD 0,1%, status „kontynuuj”. Portfele treningowe: pierwsze zlecenia jutro 14:37.
+- Ulepszenie: U11 — wyniki badań w USD (`wyniki-usd.md`). SPY 2011–2026: +13,3% rocznie w USD (+15,7% w PLN).
+  Najlepsza dotąd strategia (PEAD) +4,5% w USD, czyli −8,8 pkt do SPY. Bramka bez zmian (ocena „bije/nie bije SPY”
+  nie zależy od waluty). Hipoteza 8 czeka na kredyty Firecrawl (rano), nowej hipotezy dziś nie zaczynam (limit:
+  jedna dziennie — v6 zaczęta dziś).
+
+### 2026-12-11 (noc) — hipoteza 8 w toku, hipoteza 9 zbadana
+
+- Hipoteza 8 (Berkshire 13F): pobrane 20 kwartałów (2013-06 … 2018-03); dzienny limit Firecrawl ≈ 100 kredytów,
+  więc reszta 12.12 i 13.12 (przypomnienia ustawione), badanie dopiero na komplecie danych.
+- Hipoteza 9 (podwyżki rekomendacji, Womack 1996): specyfikacja v7 zamrożona przed kodem (8dff085), kod z testami
+  (df2bf89, 3 mutacje wykryte), badanie `raport-podwyzki.md`: **odrzucona**. Netto +10,9% rocznie w PLN / +8,5% w USD
+  vs SPY +16,3% / +13,8%; PF 1,28; DD 25,1%; Deflated Sharpe 0,58 przy 51 próbach. Przed kosztami sygnał istnieje
+  (+1,51% na transakcję, 58% trafień — zgodnie z literaturą), ale za mały, by przy 10 pozycjach pobić indeks.
+  Wariant 63 sesji (+15,9%) zbliża się do SPY — informacyjnie; wybieranie go po wyniku byłoby strojeniem pod dane.
+- Portfel treningowy „podwyzki” zostaje jako pomiar na żywo (gdy Yahoo odświeży dane).
+
+## 11.12.2026 rano — „rób 1, 4, 3 i 2”
+
+- Punkt 1: domyślnie rdzeń S&P 500. Z 8 zbadanych strategii żadna nie pobiła SPY, głównie przez czas w gotówce.
+  Plan (sekcja 2) i odprawa mówią teraz wprost: rdzeń — trzymaj szeroki fundusz S&P 500; satelita — nie handluj,
+  dopóki strategia nie przejdzie bramki. To opis, nie zlecenie.
+- Punkt 4: `python -m market_monitor moje-pozycje [dodaj SYMBOL --akcje N --cena P]` — wynik w USD, stop
+  chandelier (LeBeau 22/3 ATR), trend, wyniki kwartalne, ostrzeżenia. Plik pozycji lokalny i wyłączony z gita,
+  bo repozytorium jest publiczne.
+- Punkt 3 (hipoteza 7) i punkt 2 (nowa hipoteza 11, przechył SPY + satelita PEAD/podwyżki): specyfikacje zamrożone
+  przed kodem (e13dbc0), kod z testami bez sieci i mutacjami look-ahead (0efdd64, 9184b4c). Badania zgodnie z zasadą
+  „najwyżej jedno badanie dziennie” (dziś już była hipoteza 9): hipoteza 7 — 12.12, hipoteza 8 — 13.12,
+  hipoteza 11 — 14.12. Próba techniczna na ostatnich miesiącach tylko sprawdziła, że się liczy (bez oglądania wyniku).
+
+## 2026-12-12 — hipoteza 7: SPY z zarządzaniem zmiennością (odrzucona)
+
+- Badanie według zamrożonej specyfikacji v8 (bez zmian po wyniku): udział SPY = min(1; 15% / zmienność 21 sesji),
+  rebalans miesięczny, gotówka bez odsetek, 2011–2026.
+- W USD: CAGR +11,3% vs SPY +13,3%; maks. obsunięcie 25,4% vs 33,7%; Sharpe 0,84 vs 0,82; Deflated Sharpe 0,85 < 0,95.
+  W PLN: +13,6% vs +15,7%, DSR 0,82. Odporność (cel 10%, 20%, okno 63) — 0/3 bije SPY.
+- Wniosek: mniejsze obsunięcie (o ok. 8 pkt) kosztuje ok. 2 pkt rocznie, a zysk na jednostkę ryzyka prawie się nie
+  zmienia. Gotówka bez odsetek zaniża wynik, ale nawet z odsetkami (średnio 9% kapitału w gotówce) nie zamknie to luki.
+  Rdzeń zostaje zwykłym SPY kup i trzymaj. Próba nr 52 w rejestrze.
+- 13F Berkshire: 42 kwartały w repo (2013-06 … 2023-03 + 2026-06, 2026-09); reszta 13.12, potem badanie hipotezy 8.

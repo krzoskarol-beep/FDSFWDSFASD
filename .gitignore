@@ -3,4 +3,17 @@ __pycache__/
 .pytest_cache/
 .venv/
 data/
+!market_monitor/data/
+!market_monitor/data/**
 logs/
+market_monitor/store/cache/
+market_monitor/store/cache.db
+market_monitor/store/cache.db-*
+.env
+market_monitor/store/tickets/
+paper-trading/forward/journal.sqlite
+paper-trading/forward/journal.sqlite-*
+
+# prywatne pozycje Karola (repozytorium jest publiczne)
+paper-trading/moje-pozycje.yaml
+paper-trading/moje-pozycje.md
