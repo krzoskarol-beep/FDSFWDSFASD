@@ -4,3 +4,4 @@ numpy==2.5.3
 pytest==8.4.2
 scikit-learn==1.9.1
 PyYAML==6.0.2
+exchange-calendars==4.13.4

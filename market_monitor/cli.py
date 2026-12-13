@@ -353,11 +353,15 @@ def loss_today(conn) -> float:
 def insert_order(
     conn, symbol, qty, stop, t1, t2, trigger=None, entry=None, expires=None, close_at=None,
     fx=1.0, risk_pln=None, parent_id=None, note=None, created=None, partial=True, variant=None,
-    already_filled=False,
+    already_filled=False, volume_share=None, spread=0.0, delay_bars=0,
 ) -> int:
     filled = int(bool(already_filled))
     broker.fill_mode({"entry": entry, "trigger": trigger, "already_filled": filled})   # odrzuca błędne pola
     market = market_of(symbol)
+    if (not math.isfinite(spread) or spread < 0 or delay_bars < 0
+            or (volume_share is not None and not 0 < volume_share <= 1)
+            or (filled and (delay_bars or volume_share is not None))):
+        raise ValueError("sprawdź spread, opóźnienie i udział w wolumenie dla nowego zlecenia")
     price = entry if entry is not None else trigger
     if qty <= 0 or not all(math.isfinite(x) and x > 0 for x in (price, stop, t1, t2, fx)):
         raise ValueError("liczba akcji, ceny i kurs muszą być dodatnie i skończone")
@@ -378,11 +382,11 @@ def insert_order(
     created, expires, close_at = iso(created_ts), iso(expiry_ts), iso(close_ts)
     cur = conn.execute(
         "INSERT INTO orders (created, symbol, qty, trigger, entry, stop, target1, target2, expires, close_at,"
-        " fx, risk_pln, parent_id, note, partial, variant, already_filled)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " fx, risk_pln, parent_id, note, partial, variant, already_filled, volume_share, spread, delay_bars)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             created, symbol, qty, trigger, entry, stop, t1, t2,
-            expires, close_at, fx, risk_pln, parent_id, note, int(bool(partial)), variant, filled,
+            expires, close_at, fx, risk_pln, parent_id, note, int(bool(partial)), variant, filled, volume_share, spread, delay_bars,
         ),
     )
     conn.commit()
@@ -503,6 +507,8 @@ def cmd_order(conn, args):
             entry=args.entry, expires=args.expires, close_at=args.close_at, fx=fx, risk_pln=risk,
             parent_id=args.parent, note=args.note, created=args.created,
             already_filled=getattr(args, "wypelnione", False),
+            spread=getattr(args, "spread", 0.0), delay_bars=getattr(args, "delay_bars", 0),
+            volume_share=getattr(args, "volume_share", None),
         )
     except ValueError as e:
         print(f"Zlecenie odrzucone: {e}.")
@@ -518,11 +524,11 @@ def evaluate(conn, order, final_only: bool = False):
     active_from = None
     if row["parent_id"] is not None:
         parent = conn.execute("SELECT * FROM orders WHERE id=?", (row["parent_id"],)).fetchone()
-        if parent is None or parent["id"] >= row["id"] or parent["status"] in ("expired", "cancelled"):
+        if parent is None or parent["id"] >= row["id"] or parent["status"] in ("expired", "cancelled", "rejected"):
             return broker.Result(status="cancelled")
         parent_result = evaluate(conn, parent, False)
         if parent_result is None or parent_result.stopped_at is None:
-            if parent_result is not None and parent_result.status in ("closed", "expired", "cancelled"):
+            if parent_result is not None and parent_result.status in ("closed", "expired", "cancelled", "rejected"):
                 return broker.Result(status="cancelled")
             return broker.Result(status="pending")
         if row["expires"] and parent_result.stopped_at >= broker.utc(row["expires"]):
@@ -558,12 +564,17 @@ def cmd_settle(conn, args):
     now = pd.Timestamp(now_utc())
     for row in rows:
         res = evaluate(conn, row, True)
-        done = res.status in ("closed", "expired", "cancelled") or (
+        done = res.status in ("closed", "expired", "cancelled", "rejected") or (
             res.status == "pending" and now >= broker.utc(row["close_at"])
         )
         if not done:
             continue
         status = "expired" if res.status == "pending" else res.status
+        # Tylko jeden proces może zaksięgować to zlecenie.
+        if not conn.execute("UPDATE orders SET status=? WHERE id=? AND status='open'",
+                            (status, row["id"])).rowcount:
+            conn.rollback()
+            continue
         for fill in res.fills:
             conn.execute(
                 "INSERT INTO fills (order_id, ts, side, qty, price, reason, fee) VALUES (?,?,?,?,?,?,?)",
@@ -576,11 +587,11 @@ def cmd_settle(conn, args):
         if res.fills:
             exit_fx = exit_fx_for(row["symbol"], row["fx"], res.fills[-1].ts)
             pnl = round(res.pnl_ccy() * exit_fx, 2)
-            if risk is None:
+            if risk is None or row["volume_share"] is not None or row["spread"]:
                 buy = next((fill for fill in res.fills if fill.side == "buy"), None)
                 if buy is not None:
                     computed = costs.initial_risk_pln(
-                        market_of(row["symbol"]), buy.price, buy.fee, row["stop"], row["qty"], row["fx"],
+                        market_of(row["symbol"]), buy.price, buy.fee, row["stop"] - row["spread"]/2, buy.qty, row["fx"],
                     )
                     risk = round(computed, 2) if computed > 0 else None
             if risk:
@@ -1693,6 +1704,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--expires")
     parser.add_argument("--close-at")
     parser.add_argument("--fx", type=float)
+    parser.add_argument("--volume-share", type=float, help="maksymalny udział w poprzednim wolumenie, np. 0.01")
+    parser.add_argument("--spread", type=float, default=0.0, help="pełny spread w walucie notowania")
+    parser.add_argument("--delay-bars", type=int, default=0, help="opóźnienie wejścia w świecach 5m")
     parser.add_argument("--parent", type=int)
     parser.add_argument("--note")
     parser.add_argument("--created")

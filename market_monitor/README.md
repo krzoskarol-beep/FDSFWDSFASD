@@ -7,6 +7,59 @@ na danych spoza próby (walk-forward, po kosztach).
 Strategia bez dopuszczenia przez bramkę nie generuje żadnego zlecenia. Dotyczy to ORB, swing, portfela
 prognoz i portfeli badanych strategii.
 
+## Szybki start monitora USA
+
+Monitor symuluje zamrożoną strategię na kolejnych zamkniętych sesjach USA. Wszystkie pozycje,
+wykonania i salda są papierowe. Program nie łączy się z brokerem.
+
+1. Na Windows zainstaluj Python 3.13 z programem uruchamiającym `py`. Rozpakuj cały pakiet
+   `Monitor-Windows` do własnego katalogu z prawem zapisu.
+2. Kliknij `Monitor.cmd`. Pierwsza instalacja i pobranie historii ponad 500 symboli wymagają
+   internetu i mogą potrwać kilkadziesiąt minut. Przy limicie Yahoo uruchom później ponownie
+   z tego samego katalogu. Program wykorzysta już pobrane notowania.
+3. Otworzy się [panel lokalny](http://127.0.0.1:8765/). Jedno uruchomienie przelicza jedną aktualizację.
+   Panel odczytuje stan co 30 sekund. Po zakończeniu aktualizacji zamknij serwer przez Ctrl+C.
+   Uruchamiaj ponownie po kolejnych sesjach. Przerwanie w trakcie pracy przez Ctrl+C zakłada blokadę STOP.
+4. Na telefon przenieś sam plik `paper-trading/forward/panel.html` i otwórz go w przeglądarce.
+   Pokazuje ostatni zapis, bez połączenia z komputerem. Raport zawiera historię symulacji.
+   Ranking badań jest dostępny po przeprowadzeniu badań w lokalnej bazie.
+
+Na innych systemach użyj środowiska Python 3.13 i poleceń z głównego katalogu projektu.
+
+```bash
+python -m pip install -r market_monitor/requirements.txt
+python -m market_monitor.monitor --serve
+```
+
+Do jednorazowego uruchomienia bez serwera służy `python -m market_monitor.monitor`.
+Opcja `--offline` używa lokalnej historii i wyłącza wysyłkę. Opcja `--scheduled` pomija dni
+bez nowej zamkniętej sesji. Opcja `--notify` włącza skonfigurowane alerty Telegram i e-mail.
+Domyślnie wysyłka jest wyłączona. Nie zapisuj kluczy ani haseł w repozytorium.
+
+### Kontrola i odzyskiwanie
+
+- Sprawdź datę sesji, pokrycie oraz zgodność archiwum. Monitor uwzględnia święta i skrócone
+  sesje XNYS oraz czeka 15 minut od zamknięcia. Każda sesja wymaga SPY, USD/PLN i danych
+  przynajmniej 90% symboli z aktualnej listy źródłowej. Przy pierwszym pobraniu odrzuca listy
+  poniżej 450 symboli. Data ostatniej zmiany składu nie gwarantuje aktualności źródła.
+- W razie błędu otwórz panel i sprawdź komunikat. Ostatni poprawny stan może być historyczny.
+  Opcjonalna zmienna `FORWARD_QUOTES_DIR` wskazuje katalog z pełnymi seriami zapasowymi,
+  np. `SPY.csv` z kolumnami `date,open,high,low,close,adj_close,volume,split` w kolejności dat.
+  Monitor sprawdza poprawność serii i zgodność cen z wcześniejszymi notowaniami.
+- `Stop-monitor.cmd` lub `python -m market_monitor.forward stop` blokuje lokalne aktualizacje.
+  STOP nie zamyka pozycji ani nie zatrzymuje osobnego zadania GitHub Actions. Nie ma automatycznego wznowienia.
+- Po zakończeniu pracy skopiuj katalog `paper-trading/forward` na osobny nośnik.
+  Po utracie baz przywróć `obserwacje.jsonl` z kopii i uruchom `python -m market_monitor.forward recover`.
+  Sprawdź wynik przez `python -m market_monitor.forward status`. Odtworzenie zachowuje blokady.
+- `python -m market_monitor.reconcile --export executions.csv` zapisuje wykonania.
+  `python -m market_monitor.reconcile --compare demo.csv` sprawdza niezależny plik o tym samym
+  układzie i identyfikatorach. Pusta historia nie potwierdza zgodności z rachunkiem demo.
+
+Dla osobnych portfeli strategii dziennych na tym samym rynku obowiązuje wspólny limit planowanego
+ryzyka 2,5% kapitału. Kolejne wejście blokuje też korelacja co najmniej 0,85 z 60 wcześniejszych
+stóp zwrotu lub brak danych do porównania. Zamrożony test forward zachowuje własne parametry
+opisane w [instrukcji próby](../paper-trading/forward-test.md).
+
 ## Stan na 7.12.2026
 
 Żadna strategia nie przeszła bramki, więc system nie składa zleceń. Szczegóły są w

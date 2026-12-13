@@ -195,3 +195,28 @@ def test_conditional_order_cannot_be_filled_before_creation():
     res = broker.simulate(order(entry=100.0, created="2026-12-07T14:40:00Z"), DF, US,
                           active_from=DF.index[0])
     assert res.fills[0].ts == DF.index[2]
+
+
+def test_liquidity_spread_latency_roundtrip(tmp_path):
+    conn = db.connect(tmp_path / "liq.db")
+    cli.cmd_order(conn, _args(volume_share=.1, spread=.20, delay_bars=1))
+    row = dict(cli.open_orders(conn)[0])
+    frame = DF.copy()
+    frame["volume"] = [1000, 30, 100000]
+    res = broker.simulate(row, frame, US)
+    assert res.fills[0].ts == DF.index[2]
+    assert res.fills[0].qty == 3
+    assert res.fills[0].price == pytest.approx(102.5 + slippage(US) + .1)
+    frame.loc[frame.index[1], "volume"] = 0
+    rejected = broker.simulate(row, frame, US)
+    assert rejected.status == "rejected" and not rejected.fills
+
+
+def test_rejected_order_has_no_ledger_posting(tmp_path, monkeypatch):
+    conn = db.connect(tmp_path / "settle.db")
+    cli.cmd_order(conn, _args(volume_share=.1))
+    monkeypatch.setattr(cli, "refresh", lambda *a: None)
+    monkeypatch.setattr(db, "load_bars", lambda *a, **k: DF)
+    cli.cmd_settle(conn, None)
+    assert conn.execute("SELECT status FROM orders").fetchone()[0] == "rejected"
+    assert conn.execute("SELECT COUNT(*) FROM ledger WHERE order_id IS NOT NULL").fetchone()[0] == 0

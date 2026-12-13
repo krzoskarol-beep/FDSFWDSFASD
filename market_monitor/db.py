@@ -109,6 +109,9 @@ def _migrate(conn: sqlite3.Connection) -> None:
         ("r_multiple", "REAL"),
         ("partial", "INTEGER DEFAULT 1"),
         ("variant", "TEXT"),
+        ("volume_share", "REAL"),
+        ("spread", "REAL NOT NULL DEFAULT 0"),
+        ("delay_bars", "INTEGER NOT NULL DEFAULT 0"),
     ):
         if name not in cols:
             conn.execute(f"ALTER TABLE orders ADD COLUMN {name} {decl}")

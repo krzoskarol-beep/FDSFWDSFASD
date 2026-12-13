@@ -107,6 +107,7 @@ def test_frozen_without_hash_is_refused(tmp_path):
 
 def test_refresh_updates_all_current_members_with_full_history(monkeypatch):
     """Forward aktualizuje cały obecny skład S&P 500 (nie tylko SPY) i nie skraca historii badania."""
+    monkeypatch.setattr(forward, "MIN_INDEX_SIZE", 2)
     members = pd.DataFrame({"symbol": ["AAA", "BBB", "OLD"],
                             "start": pd.to_datetime(["2000-01-01"] * 3),
                             "end": pd.to_datetime([None, None, "2015-01-01"])})

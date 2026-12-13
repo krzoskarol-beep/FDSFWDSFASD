@@ -112,9 +112,9 @@ def test_download_outage_halts_without_replacing_state(setup, tmp_path, monkeypa
     seed()
     forward.run_forward(setup, refresh=False)
     old = (tmp_path / "state.json").read_bytes()
-    symbols = [f"S{n}" for n in range(60)]
-    members = pd.DataFrame({"symbol": symbols, "start": pd.to_datetime(["2020-01-01"]*60),
-                            "end": pd.to_datetime([None]*60)})
+    symbols = [f"S{n}" for n in range(503)]
+    members = pd.DataFrame({"symbol": symbols, "start": pd.to_datetime(["2020-01-01"]*len(symbols)),
+                            "end": pd.to_datetime([None]*len(symbols))})
     monkeypatch.setattr(universe, "fetch_sp500", lambda: members)
     calls = []
 
@@ -138,3 +138,121 @@ def test_closed_trade_serializes_in_audit_and_weekly(setup, tmp_path):
     event = json.loads((tmp_path / "obserwacje.jsonl").read_text())
     assert json.loads(event["payload"])["trades"][0]["symbol"] == "AAA"
     assert "AAA" in forward.weekly_report(setup)
+
+
+@pytest.mark.parametrize("sym", ["PLN=X", "SPY"])
+@pytest.mark.parametrize("change", ["delete", "zero", "gap"])
+def test_reference_data_required_even_offline(setup, tmp_path, sym, change):
+    seed()
+    forward.run_forward(setup, refresh=False)
+    files = [tmp_path / name for name in ("state.json", "journal.sqlite", "obserwacje.jsonl")]
+    before = [p.read_bytes() for p in files]
+    with datastore.connect() as db:
+        if change == "zero":
+            db.execute("UPDATE daily SET close=0,adj_close=0 WHERE symbol=? AND day='2026-12-11'", (sym,))
+        else:
+            db.execute("DELETE FROM daily WHERE symbol=? AND day=?", (sym, "2026-12-09" if change=="gap" else "2026-12-11"))
+    assert forward.run_command(setup, refresh=False) == 2
+    assert before == [p.read_bytes() for p in files]
+
+
+def test_calendar_holiday_early_close_and_dst():
+    from market_monitor.sessions import last_closed
+    assert str(last_closed("2026-11-26T23:00Z").date()) == "2026-11-25"
+    assert str(last_closed("2026-11-27T18:14Z").date()) == "2026-11-25"
+    assert str(last_closed("2026-11-27T18:15Z").date()) == "2026-11-27"
+    assert str(last_closed("2026-06-01T20:15Z").date()) == "2026-06-01"
+
+
+def test_online_cannot_use_previous_session(setup, monkeypatch):
+    from market_monitor import sessions
+    seed()
+    monkeypatch.setattr(forward, "refresh_data", lambda *a, **kw: {})
+    monkeypatch.setattr(sessions, "last_closed", lambda now: pd.Timestamp("2026-12-14"))
+    with pytest.raises(RuntimeError, match="Nieaktualne"):
+        forward.run_forward(setup)
+
+
+def test_gap_across_all_stocks_cannot_be_skipped(setup):
+    seed()
+    with datastore.connect() as db:
+        db.execute("DELETE FROM daily WHERE day='2026-12-09' AND symbol IN ('AAA','BBB','CCC')")
+    with pytest.raises(RuntimeError, match="2026-12-09"):
+        forward.run_forward(setup, refresh=False)
+
+
+def test_restore_from_only_jsonl_without_doubling_positions(setup, tmp_path):
+    seed()
+    first = forward.run_forward(setup, refresh=False)
+    forward.run_forward(setup, refresh=False)
+    with sqlite3.connect(tmp_path / "journal.sqlite") as db:
+        assert db.execute("SELECT COUNT(*) FROM executions").fetchone()[0] == 1
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("DELETE FROM executions")
+    db.close()
+    for name in ("state.json", "journal.sqlite", "observations.sqlite"):
+        (tmp_path / name).unlink()
+    restored = forward.recover(setup)
+    assert restored["positions"] == first["positions"]
+    assert restored["cash_pln"] == first["cash_pln"]
+    assert "2026-12-11" in forward.weekly_report(setup)
+    assert verify_jsonl(tmp_path / "obserwacje.jsonl")["events"] == 2
+
+
+def test_correction_cannot_rewrite_fills(setup, tmp_path):
+    seed()
+    forward.run_forward(setup, refresh=False)
+    with datastore.connect() as db:
+        db.execute("UPDATE daily SET open=open+0.1 WHERE symbol='AAA' AND day='2026-12-09'")
+    with pytest.raises(RuntimeError, match="historyczne wykonania"):
+        forward.run_forward(setup, refresh=False)
+    assert verify_jsonl(tmp_path / "obserwacje.jsonl")["events"] == 1
+
+
+def test_manual_stop_and_status(setup, tmp_path, monkeypatch):
+    monkeypatch.setattr(forward, "load_frozen", lambda *_: setup)
+    assert forward.main(["stop"]) == 0
+    assert forward.main(["run"]) == 2
+    assert "STOP" in forward.status(setup)
+
+
+def test_backup_csv_is_whole_and_validated(tmp_path, monkeypatch):
+    from market_monitor.quote_backup import fill_missing
+    monkeypatch.setenv("FORWARD_QUOTES_DIR", str(tmp_path))
+    path = tmp_path / "PLN=X.csv"
+    path.write_text("date,open,high,low,close,adj_close,volume,split\n2026-12-11,4,5,3,4,4,0,0\n")
+    with datastore.connect(tmp_path / "quotes.db") as db:
+        def load():
+            return fill_missing(db, ["PLN=X"], "2026-12-07", pd.Timestamp("2026-12-11"))
+        assert load() == ["PLN=X"]
+        path.write_text(path.read_text().replace(",4,4,0,0", ",0,0,0,0"))
+        with pytest.raises(ValueError, match="Błędne świece"):
+            load()
+        assert datastore.load(db, ["PLN=X"])["PLN=X"].close.iloc[-1] == 4
+
+
+def test_dashboard_export_offline(setup, tmp_path):
+    from market_monitor import control_center
+    seed()
+    forward.run_forward(setup, refresh=False)
+    control_center.export(tmp_path / "panel.html", tmp_path)
+    page = (tmp_path / "panel.html").read_text(encoding="utf8")
+    assert "/*SNAPSHOT*/null" not in page and "AAA" in page
+    assert control_center.status(tmp_path)["zgodne_dzienniki"]
+
+
+def test_first_online_load_rejects_truncated_index(setup, monkeypatch):
+    members = pd.DataFrame({"symbol": ["AAA"], "start": pd.to_datetime(["2010-01-01"]),
+                            "end": pd.to_datetime([None])})
+    monkeypatch.setattr(universe, "fetch_sp500", lambda: members)
+    with datastore.connect() as db:
+        with pytest.raises(RuntimeError, match="Niepełny skład"):
+            forward.refresh_data(db, since="2026-12-07")
+        assert universe.load_membership(db, universe.SP500).empty
+
+
+def test_short_period_does_not_extrapolate_one_year(setup):
+    seed()
+    state = forward.run_forward(setup, refresh=False)
+    assert state["cagr_pct"] is None
+    assert "SPY CAGR: —" in forward.weekly_report(setup)

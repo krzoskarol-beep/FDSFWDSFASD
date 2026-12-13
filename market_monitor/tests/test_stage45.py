@@ -431,3 +431,28 @@ def test_sector_lookup_caches_and_survives_errors(tmp_path):
         raise OSError("sieć")
 
     assert datastore.sector_lookup(cache, fetch=boom)("BBB") is None
+
+
+def test_shared_book_limits_and_correlation(conn, fake):
+    run_book(conn, frame("2026-12-01"), datetime(2026, 12, 1, 22, tzinfo=UTC))
+    run_book(conn, frame("2026-12-02"), datetime(2026, 12, 2, 22, tzinfo=UTC))
+    df = frame("2026-12-03")
+    df["close"] += np.sin(np.arange(len(df)))
+    def check(symbol, budget):
+        return risk.check_books(conn, "US", symbol, {"AAA": df, "BBB": df}, pd.Timestamp("2026-12-03"),
+                                budget, lambda _: "Tech")
+    assert "innym portfelu" in check("AAA", 50).reason
+    assert "korelacja" in check("BBB", 50).reason
+    assert "limit ryzyka" in check("BBB", 240).reason
+
+
+def test_missing_open_price_preserves_cash_and_position(conn, fake):
+    run_book(conn, frame("2026-12-01"), datetime(2026, 12, 1, 22, tzinfo=UTC))
+    run_book(conn, frame("2026-12-02"), datetime(2026, 12, 2, 22, tzinfo=UTC))
+    before = paper.load_state(conn, "fake", "US")
+    with pytest.raises(RuntimeError, match="otwartej pozycji"):
+        paper.run(conn, "fake", "US", {}, {"BBB": frame("2026-12-03")},
+                  pd.Series([4], index=[pd.Timestamp("2026-12-03")]), datetime(2026,12,3,22,tzinfo=UTC),
+                  swing_live.session_complete, swing_live.next_session_not_started, in_time)
+    assert before == paper.load_state(conn, "fake", "US")
+    assert len(paper.open_trades(conn, "fake", "US")) == 1

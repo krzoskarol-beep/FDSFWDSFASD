@@ -82,3 +82,32 @@ def can_open(symbol: str, sector: str | None, held: dict[str, str], equity: pd.S
     if not ks.ok:
         return ks
     return Decision(True, "w limitach")
+
+
+def check_books(conn, market, symbol, frames, asof, budget, sector_of):
+    """Przed wejściem sprawdź łączne ryzyko aktywnych strategii na tym rynku.
+    Korelacja obejmuje tylko zamknięcia sprzed sesji wejścia.
+    """
+    rows = conn.execute("SELECT symbol, risk_pln FROM book_trades WHERE market=? AND exit_day IS NULL",
+                        (market,)).fetchall()
+    if any(r["symbol"] == symbol for r in rows):
+        return Decision(False, "spółka już w innym portfelu")
+    if len(rows) >= config.MAX_POSITIONS:
+        return Decision(False, "łączny limit pozycji")
+    if sum(r["risk_pln"] for r in rows) + budget > config.CAPITAL * config.BOOK_RISK_LIMIT:
+        return Decision(False, "łączny limit ryzyka strategii")
+    if rows and sum((sector_of(r["symbol"]) or UNKNOWN_SECTOR) == (sector_of(symbol) or UNKNOWN_SECTOR)
+                    for r in rows) >= config.MAX_SECTOR_POSITIONS:
+        return Decision(False, "łączny limit sektora")
+    for row in rows:
+        other = row["symbol"]
+        if other not in frames or symbol not in frames:
+            return Decision(False, "brak danych do porównania pozycji")
+        raw = pd.concat([frames[k]["close"] for k in (symbol, other)], axis=1)
+        returns = raw.loc[raw.index < asof].pct_change(fill_method=None).dropna().tail(config.BOOK_CORRELATION_DAYS)
+        if len(returns) < config.BOOK_CORRELATION_DAYS or (returns.std() == 0).any():
+            return Decision(False, "za mało danych do oceny korelacji")
+        rho = returns.iloc[:, 0].corr(returns.iloc[:, 1])
+        if pd.isna(rho) or rho >= config.BOOK_CORRELATION_LIMIT:
+            return Decision(False, f"wysoka lub nieznana korelacja z {other} ({rho:.2f})")
+    return Decision(True, "w limitach")

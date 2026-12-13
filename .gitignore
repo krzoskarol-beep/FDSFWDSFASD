@@ -23,3 +23,10 @@ paper-trading/forward/observations.sqlite-wal
 paper-trading/forward/observations.sqlite-shm
 paper-trading/forward/observations-*.sqlite*
 paper-trading/forward/obserwacje-ci.jsonl
+
+# Stan lokalnego monitora i raport do otwarcia na telefonie
+paper-trading/forward/STOP
+paper-trading/forward/last-error.json
+paper-trading/forward/notifications.sqlite*
+paper-trading/forward/panel.html
+paper-trading/forward/tydzien-*.md

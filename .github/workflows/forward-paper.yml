@@ -32,7 +32,19 @@ jobs:
         run: pip install -r market_monitor/requirements.txt
       - name: Testy forward
         run: python -m pytest market_monitor/tests/test_forward*.py market_monitor/tests/test_audit*.py -q
+      - name: Kalendarz sesji XNYS
+        id: calendar
+        run: |
+          python - <<'PYTHON'
+          import os
+          from datetime import datetime, timezone
+          from market_monitor.sessions import last_closed
+          run = os.environ["GITHUB_EVENT_NAME"] != "schedule" or last_closed().date() == datetime.now(timezone.utc).date()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print(f"run={int(run)}", file=f)
+          PYTHON
       - name: Ostatni udany przebieg na tej samej gałęzi
+        if: steps.calendar.outputs.run == '1'
         id: previous
         uses: actions/github-script@v7
         with:
@@ -42,12 +54,22 @@ jobs:
               ...context.repo, workflow_id: "forward-paper.yml",
               branch: process.env.GITHUB_REF_NAME, status: "success", per_page: 10
             })
-            const last = data.workflow_runs.find(run =>
+            const candidates = data.workflow_runs.filter(run =>
               run.id !== context.runId &&
               run.head_repository?.full_name === process.env.GITHUB_REPOSITORY &&
               ["schedule", "workflow_dispatch"].includes(run.event))
-            if (!last && data.total_count) core.setFailed("Brak wiarygodnego poprzedniego przebiegu")
-            return last ? String(last.id) : ""
+            for (const run of candidates) {
+              const {data: artifacts} = await github.rest.actions.listWorkflowRunArtifacts({
+                ...context.repo, run_id: run.id
+              })
+              if (artifacts.artifacts.some(a => a.name === "forward-paper-" + run.id)) return String(run.id)
+              const {data: jobs} = await github.rest.actions.listJobsForWorkflowRun({...context.repo, run_id: run.id})
+              if (!jobs.jobs.some(j => j.steps?.some(s => s.name === "Przebieg forward" && s.conclusion === "skipped"))) {
+                throw Error("Brak artefaktu poprzedniego przebiegu " + run.id)
+              }
+            }
+            if (data.total_count > candidates.length) throw Error("Brak wiarygodnego poprzedniego przebiegu")
+            return ""
       - name: Pobranie poprzedniego stanu i archiwum
         if: steps.previous.outputs.result != ''
         uses: actions/download-artifact@v4
@@ -71,6 +93,7 @@ jobs:
             python -c 'import json, sys; sys.exit("Brak archiwum CI" if "open_positions" in json.load(open(sys.argv[1])) else 0)' "$dest/state.json"
           fi
       - name: Poprzednie notowania (odtwarzalna pamięć podręczna)
+        if: steps.calendar.outputs.run == '1'
         uses: actions/cache/restore@v4
         with:
           path: market_monitor/store/cache.db
@@ -78,21 +101,19 @@ jobs:
           restore-keys: |
             forward-quotes-v1-${{ github.ref_name }}-
       - name: Przebieg forward
+        if: steps.calendar.outputs.run == '1'
         id: replay
         env:
           FORWARD_AUDIT_STREAM: ci
-        run: python -m market_monitor.forward run
+        run: python -m market_monitor.monitor
       - name: Zachowanie pobranych notowań także po częściowej awarii Yahoo
         if: ${{ !cancelled() && steps.replay.outcome != 'skipped' && hashFiles('market_monitor/store/cache.db') != '' }}
         uses: actions/cache/save@v4
         with:
           path: market_monitor/store/cache.db
           key: forward-quotes-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Raport tygodniowy
-        run: python -m market_monitor.forward weekly
-      - name: Status
-        run: python -m market_monitor.forward status
       - name: Sprawdzenie dziennika obserwacji
+        if: steps.calendar.outputs.run == '1'
         run: |
           python - <<'PYTHON'
           from market_monitor.audit_ledger import AuditLedger, verify_jsonl
@@ -103,6 +124,7 @@ jobs:
           print(sql)
           PYTHON
       - name: Artefakty
+        if: steps.calendar.outputs.run == '1'
         uses: actions/upload-artifact@v4
         with:
           name: forward-paper-${{ github.run_id }}
@@ -110,6 +132,7 @@ jobs:
             paper-trading/forward/observations-ci.sqlite*
             paper-trading/forward/obserwacje-ci.jsonl
             paper-trading/forward/state.json
+            paper-trading/forward/panel.html
             paper-trading/forward/journal.sqlite
             paper-trading/forward/tydzien-*.md
           if-no-files-found: error

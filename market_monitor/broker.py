@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import math
+
 import pandas as pd
 
 from .costs import breakeven_stop
@@ -92,6 +94,26 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
     close_at = utc(order["close_at"])
     step = pd.Timedelta(minutes=interval_min)
     mode = fill_mode(order)
+    spread = float(order.get("spread", 0))
+    delay = order.get("delay_bars", 0)
+    share = order.get("volume_share")
+    if (not math.isfinite(spread) or spread < 0 or not isinstance(delay, int) or delay < 0
+            or (share is not None and not 0 < share <= 1)):
+        raise ValueError("Nieprawidłowy spread, udział w wolumenie lub opóźnienie")
+    if mode == MARKET:
+        created += delay * step
+    # Limit wykonania wejścia szacowany tylko z ostatniej ZAKOŃCZONEJ świecy.
+    # Pozostała część zlecenia wygasa. Brak obserwacji oznacza odmowę.
+    def available(ts, requested):
+        if share is None:
+            return requested
+        prev = ts - step
+        if prev not in history.index or "volume" not in history.columns:
+            return 0
+        volume = float(history.at[prev, "volume"])
+        return min(requested, int(share * volume)) if math.isfinite(volume) and volume > 0 else 0
+
+    history = bars
     if bars.empty:
         # Pusta ramka z SQLite nie ma indeksu czasowego.
         bars = bars.iloc[:0]
@@ -99,7 +121,7 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
         bars = bars[bars.index + step > created]      # dawna reguła, tylko dla zapisów sprzed migracji
     else:
         bars = bars[bars.index >= created]
-    slip = slippage(market)
+    slip = slippage(market) + spread / 2
     qty = int(order["qty"])
     res = Result(status="pending")
     stop = float(order["stop"])
@@ -122,6 +144,9 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
         if ts >= close_at or (expires is not None and ts >= expires):
             res.status = "expired"
             return res
+        qty = available(ts, qty)
+        if not qty:
+            return Result(status="rejected")
         entry_price = float(bars.iloc[0]["open"]) + slip
         add(ts, "buy", qty, entry_price, "entry")
         held = qty
@@ -137,6 +162,9 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
                 res.status = "expired"
                 return res
             if order.get("trigger") is not None and bar["high"] >= order["trigger"]:
+                qty = available(ts, qty)
+                if not qty:
+                    return Result(status="rejected")
                 entry_price = max(float(order["trigger"]), float(bar["open"])) + slip
                 add(ts, "buy", qty, entry_price, "entry")
                 held = qty
