@@ -1227,6 +1227,22 @@ def _usd_note(r) -> str:
             f"Deflated Sharpe {momentum._f(u.get('dsr'), '.2f')}.")
 
 
+def _usd_from_pln(main, extra: dict | None = None) -> str:
+    """CAGR w USD przeliczony z PLN kursem z okresu badania (strategia, SPY i porównania informacyjne)."""
+    from . import datastore, waluta
+    m0 = main.metrics
+    try:
+        with datastore.connect() as c0:
+            fxs = datastore.load(c0, ["PLN=X"], adjusted=True)["PLN=X"]["close"]
+        fxc = waluta.fx_cagr(fxs, m0["start"], m0["end"])
+        parts = [f"strategia {waluta.pln_to_usd_cagr(m0['cagr_pct'], fxc):+.1f}% rocznie",
+                 f"SPY {waluta.pln_to_usd_cagr(main.spy_cagr, fxc):+.1f}% rocznie"]
+        parts += [f"{k} {waluta.pln_to_usd_cagr(v, fxc):+.1f}% rocznie" for k, v in (extra or {}).items() if v is not None]
+        return f"W USD (inwestor w USA): {', '.join(parts)} (kurs USD/PLN {fxc * 100:+.2f}% rocznie)."
+    except Exception as e:                                         # opis informacyjny, nie bramka
+        return f"Przeliczenie na USD niedostępne ({e})."
+
+
 def cmd_research_momentum(conn, args):
     """Strategia v2 (momentum, profil agresywny) według specyfikacji zapisanej przed badaniem. Nie włącza handlu."""
     from . import forward, momentum, research
@@ -1298,6 +1314,9 @@ def cmd_research_momentum(conn, args):
                  f"trafność {momentum._f(g.get('win_pct'), '.0f')}%.",
                  f"Porównanie informacyjne (nie bramka): kupno i trzymanie BRK-B w PLN — CAGR "
                  f"{momentum._f(cov.get('brk_cagr'))}%.",
+                 _usd_from_pln(main, {"BRK-B": cov.get("brk_cagr")}),
+                 "Migawki 13F zawierają 22 największe pozycje (po CUSIP), więc wariant top 20 może mieć w części "
+                 "kwartałów mniej niż 20 emitentów (klasy akcji jednego emitenta są łączone).",
                  "Spółka zostająca w top 10 jest sprzedawana i kupowana ponownie przy każdym raporcie — koszty "
                  "liczone podwójnie. Warianty top 5 / top 20 mają ryzyko na pozycję przeskalowane tak, by inwestować "
                  "cały kapitał (ustalone przed wynikiem).",

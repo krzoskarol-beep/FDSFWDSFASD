@@ -1,0 +1,191 @@
+{
+ "manager": "BERKSHIRE HATHAWAY INC",
+ "cik": "0001067983",
+ "report_date": "2025-06-30",
+ "filing_date": "2025-08-14",
+ "acceptance_datetime": "2025-08-14T20:05:02.000Z",
+ "form": "13F-HR",
+ "accession": "0000950123-25-008343",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1067983/000095012325008343/43977.xml",
+ "value_unit": "USD",
+ "total_value": 257521776925,
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 22 największych pozycji akcyjnych (SH) po CUSIP",
+ "holdings": [
+  {
+   "shares": 280000000,
+   "value": 57447600000,
+   "issuer": "APPLE INC",
+   "cusip": "037833100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 151610700,
+   "value": 48360781086,
+   "issuer": "AMERICAN EXPRESS CO",
+   "cusip": "025816109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 605267375,
+   "value": 28641252185,
+   "issuer": "BANK AMER CORP",
+   "cusip": "060505104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 400000000,
+   "value": 28300000000,
+   "issuer": "COCA COLA CO",
+   "cusip": "191216100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 122064792,
+   "value": 17478457567,
+   "issuer": "CHEVRON CORP NEW",
+   "cusip": "166764100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 24669778,
+   "value": 12374113948,
+   "issuer": "MOODYS CORP",
+   "cusip": "615369105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 264941431,
+   "value": 11130189516,
+   "issuer": "OCCIDENTAL PETE CORP",
+   "cusip": "674599105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 325634818,
+   "value": 8407891001,
+   "issuer": "KRAFT HEINZ CO",
+   "cusip": "500754106",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 27033784,
+   "value": 7832227900,
+   "issuer": "CHUBB LIMITED",
+   "cusip": "H1467J104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 33796541,
+   "value": 4814317266,
+   "issuer": "DAVITA INC",
+   "cusip": "23918K108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 13289880,
+   "value": 3838117344,
+   "issuer": "VERISIGN INC",
+   "cusip": "92343E102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 50000000,
+   "value": 3586500001,
+   "issuer": "KROGER CO",
+   "cusip": "501044101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 8297460,
+   "value": 2946013173,
+   "issuer": "VISA INC",
+   "cusip": "92826C839",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 119776692,
+   "value": 2751270614,
+   "issuer": "SIRIUS XM HOLDINGS INC",
+   "cusip": "829933100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 3986648,
+   "value": 2240256977,
+   "issuer": "MASTERCARD INC",
+   "cusip": "57636Q104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 10000000,
+   "value": 2193900000,
+   "issuer": "AMAZON COM INC",
+   "cusip": "023135106",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 13400000,
+   "value": 2179912000,
+   "issuer": "CONSTELLATION BRANDS INC",
+   "cusip": "21036P108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 5039564,
+   "value": 1572192781,
+   "issuer": "UNITEDHEALTH GROUP INC",
+   "cusip": "91324P102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 7150000,
+   "value": 1521234000,
+   "issuer": "CAPITAL ONE FINL CORP",
+   "cusip": "14040H105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 4100000,
+   "value": 1462716000,
+   "issuer": "AON PLC",
+   "cusip": "G0403H108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 2633868,
+   "value": 1186820921,
+   "issuer": "DOMINOS PIZZA INC",
+   "cusip": "25754A201",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 29000000,
+   "value": 1129550000,
+   "issuer": "ALLY FINL INC",
+   "cusip": "02005N100",
+   "klasa": null,
+   "put_call": null
+  }
+ ]
+}
