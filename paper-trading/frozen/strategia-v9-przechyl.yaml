@@ -1,0 +1,85 @@
+# Strategia v9 — przechył: S&P 500 (SPY) jako rdzeń + satelita z sygnałów, zawsze w pełni zainwestowany.
+# Profil agresywny, tylko papier. Hipoteza nr 11 z paper-trading/plan-zawodowy.md, zapisana 11.12.2026 PRZED kodem
+# i wynikiem (Karol: „rób 1, 4, 3 i 2” — punkt 2).
+# Źródło: Grinold i Kahn (2000) „Active Portfolio Management” — aktywne odchylenia od indeksu oceniane względem
+# indeksu (prawo podstawowe: IR ≈ IC × √liczba niezależnych zakładów); sygnały z literatury: Bernard i Thomas
+# (1989) — dryf po wynikach; Womack (1996) — dryf po podwyżkach rekomendacji. Własna implementacja.
+# Dlaczego: hipotezy 3 (PEAD) i 9 (podwyżki) dały dodatni wynik brutto na sygnał (+1,06% i +1,51%), ale przegrały
+# z SPY — także dlatego, że kapitał bez sygnału leżał w gotówce. Tu kapitał bez sygnału jest w SPY.
+# Uczciwie, zapisane z góry: wybór tych dwóch sygnałów jest po obejrzeniu ich wyników brutto (to też wiedza
+# z danych). Dlatego: parametry sygnałów skopiowane BEZ ZMIAN z zamrożonych v5 i v7, Deflated Sharpe z pełną liczbą
+# prób z rejestru, wynik transakcji liczony względem SPY (surowiej niż w v5/v7).
+# Reguły:
+# - portfel = SPY + najwyżej 10 pozycji satelity po 2% wartości portfela w chwili wejścia (czyli rdzeń ≥ 80%);
+#   5 miejsc dla sygnałów PEAD (reguły v5: zaskoczenie EPS > 5%, luka > 2%, 20 sesji, stop 2×ATR14, kolejność
+#   wg zaskoczenia) i 5 miejsc dla podwyżek (reguły v7: wejście na otwarciu po dniu publikacji, 21 sesji, stop 15%,
+#   kolejność wg liczby podwyżek i wzrostu ceny docelowej); osobne miejsca, bo rankingi obu źródeł są nieporównywalne;
+# - wejście: sprzedaż SPY za 2% portfela na otwarciu dnia wejścia i kupno spółki na tym samym otwarciu; wyjście
+#   (stop, luka, czas — jak w v5/v7): sprzedaż spółki i kupno SPY za całą kwotę w tej samej chwili (otwarcie albo
+#   zamknięcie); koszty każdej nogi: prowizja 0,1% + 0,02 $ na akcję;
+# - spółka już w portfelu (z dowolnego źródła): nowy sygnał pomijany;
+# - poza tym SPY bez rebalansu (kupione i trzymane);
+# - wynik transakcji do bramki = wynik spółki MINUS wynik tej samej kwoty w SPY w tym samym okresie, po kosztach
+#   wszystkich nóg; R = wartość pozycji × (wejście − stop) / wejście;
+# - skład S&P 500 point-in-time jak w v5 i v7; ograniczenie danych to samo (Yahoo zwraca tylko dzisiejsze tickery —
+#   skrzywienie przetrwania), dlatego wymóg pobicia także równej wagi uniwersum;
+# - okres od 2013-01-01 (pierwszy pełny rok danych rekomendacji), bramka w PLN i w USD — przejście wymaga obu.
+# Uwaga zapisana z góry: przy ponad 50 próbach w rejestrze Deflated Sharpe ≥ 0,95 jest trudny nawet dla samego SPY
+# (0,85 przy 49 próbach) — oczekiwany wynik to odrzucenie, chyba że przechył wyraźnie podnosi Sharpe ponad SPY.
+
+schema_version: 1
+id: strategia-v9-przechyl
+name: "Przechył — SPY + do 10 spółek po 2% z sygnałów PEAD (v5) i podwyżek (v7), reszta w SPY"
+registered_at: "2026-12-11"
+content_hash: "sha256:d25f5c7f0955b3474610e1393c92d85e7812585f3e6f0f89d56732d542971c5e"
+
+market: US
+strategy_key: przechyl
+universe:
+  source: sp500_historical
+  benchmark: SPY
+
+signals:
+  pead:
+    spec: paper-trading/frozen/strategia-v5-pead.yaml        # parametry sygnału, wyjścia i stopu bez zmian
+    slots: 5
+  podwyzki:
+    spec: paper-trading/frozen/strategia-v7-podwyzki.yaml    # parametry sygnału, wyjścia i stopu bez zmian
+    slots: 5
+
+portfolio:
+  core: SPY
+  slot_weight: 0.02              # 2% wartości portfela na pozycję w chwili wejścia
+  capital_pln: 10000.0
+
+costs:                           # jak w badaniu głównym (config.py)
+  us_commission_pct: 0.001
+  us_slippage_usd: 0.02
+
+period:
+  test_start: "2013-01-01"
+  note: "Brak siatki parametrów: jedna symulacja na całym okresie, jak v2–v8."
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3         # na wynikach transakcji względem SPY
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+  also_in_usd: true              # te same warunki w USD; przejście wymaga obu walut
+
+robustness:
+  variants:
+  - {slot_weight: 0.01}          # rdzeń ≥ 90%
+  - {slot_weight: 0.03}          # rdzeń ≥ 70%
+  - {only: pead}                 # 10 miejsc tylko dla PEAD
+  - {only: podwyzki}             # 10 miejsc tylko dla podwyżek
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie bije SPY — wynik oznaczony jako kruchy."
+
+informational:
+  - "Błąd odwzorowania (tracking error) i information ratio względem SPY."
+  - "Średni udział satelity; wynik brutto i netto na transakcję względem SPY."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."

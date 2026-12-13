@@ -1,0 +1,191 @@
+{
+ "manager": "BERKSHIRE HATHAWAY INC",
+ "cik": "0001067983",
+ "report_date": "2022-06-30",
+ "filing_date": "2022-08-15",
+ "acceptance_datetime": "2022-08-15T20:12:18.000Z",
+ "form": "13F-HR",
+ "accession": "0000950123-22-009450",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1067983/000095012322009450/15796.xml",
+ "value_unit": "USD_thousands",
+ "total_value": 300130772,
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f); zapisane 22 największych pozycji akcyjnych (SH) po CUSIP",
+ "holdings": [
+  {
+   "shares": 894802319,
+   "value": 122337373,
+   "issuer": "APPLE INC",
+   "cusip": "037833100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 1010100606,
+   "value": 31444432,
+   "issuer": "BANK AMER CORP",
+   "cusip": "060505104",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 400000000,
+   "value": 25164000,
+   "issuer": "COCA COLA CO",
+   "cusip": "191216100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 161440149,
+   "value": 23373304,
+   "issuer": "CHEVRON CORP NEW",
+   "cusip": "166764100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 151610700,
+   "value": 21016276,
+   "issuer": "AMERICAN EXPRESS CO",
+   "cusip": "025816109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 325634818,
+   "value": 12419712,
+   "issuer": "KRAFT HEINZ CO",
+   "cusip": "500754106",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 158549729,
+   "value": 9335408,
+   "issuer": "OCCIDENTAL PETE CORP",
+   "cusip": "674599105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 24669778,
+   "value": 6709439,
+   "issuer": "MOODYS CORP",
+   "cusip": "615369105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 119805135,
+   "value": 5513432,
+   "issuer": "US BANCORP DEL",
+   "cusip": "902973304",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 68401150,
+   "value": 5325713,
+   "issuer": "ACTIVISION BLIZZARD INC",
+   "cusip": "00507V109",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 104476035,
+   "value": 3424725,
+   "issuer": "HP INC",
+   "cusip": "40434L105",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 72357453,
+   "value": 3018027,
+   "issuer": "BANK OF NEW YORK MELLON CORP",
+   "cusip": "064058100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 36095570,
+   "value": 2886202,
+   "issuer": "DAVITA INC",
+   "cusip": "23918K108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 55155797,
+   "value": 2536616,
+   "issuer": "CITIGROUP INC",
+   "cusip": "172967424",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 52437295,
+   "value": 2481858,
+   "issuer": "KROGER CO",
+   "cusip": "501044101",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 12815613,
+   "value": 2144436,
+   "issuer": "VERISIGN INC",
+   "cusip": "92343E102",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 78421645,
+   "value": 1935448,
+   "issuer": "PARAMOUNT GLOBAL",
+   "cusip": "92556H206",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 3828941,
+   "value": 1793974,
+   "issuer": "CHARTER COMMUNICATIONS INC N",
+   "cusip": "16119P108",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 52877359,
+   "value": 1679385,
+   "issuer": "GENERAL MTRS CO",
+   "cusip": "37045V100",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 8297460,
+   "value": 1633687,
+   "issuer": "VISA INC",
+   "cusip": "92826C839",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 43208291,
+   "value": 1557660,
+   "issuer": "LIBERTY MEDIA CORP DELAWARE",
+   "cusip": "531229607",
+   "klasa": null,
+   "put_call": null
+  },
+  {
+   "shares": 3986648,
+   "value": 1257708,
+   "issuer": "MASTERCARD INC",
+   "cusip": "57636Q104",
+   "klasa": null,
+   "put_call": null
+  }
+ ]
+}

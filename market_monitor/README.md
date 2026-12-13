@@ -1,0 +1,209 @@
+# market_monitor — system tradingowy GPW + USA (tryb papierowy)
+
+System bada strategie na prawdziwych notowaniach. Handluje wyłącznie tymi, które przeszły bramkę walidacji
+na danych spoza próby (walk-forward, po kosztach).
+
+**Zasada nadrzędna: ochrona kapitału > zysk.** System ma prawo i obowiązek powiedzieć „nie handluj”.
+Strategia bez dopuszczenia przez bramkę nie generuje żadnego zlecenia. Dotyczy to ORB, swing, portfela
+prognoz i portfeli badanych strategii.
+
+## Stan na 7.12.2026
+
+Żadna strategia nie przeszła bramki, więc system nie składa zleceń. Szczegóły są w
+[`paper-trading/badanie-strategii.md`](../paper-trading/badanie-strategii.md) i w sekcji „Wyniki” niżej.
+
+## Architektura
+
+| Moduł | Rola |
+|---|---|
+| `config.py` | **jedyny plik konfiguracji**: koszty, minimalny stop, próg 0,8 R, ryzyko, limity, bramka, tryby (`rules.py` to alias) |
+| `datastore.py` | dane: Yahoo (główne źródło) + Stooq (zapas), pamięć SQLite `store/cache.db` (poza repo), kontrola jakości, sektory |
+| `universe.py` | historyczny skład S&P 500 (bez skrzywienia przetrwania, na ile pozwalają dane) |
+| `strategies.py` | 4 strategie generujące kandydatów bez zaglądania w przyszłość |
+| `research.py` | portfel z kosztami, metryki, Monte Carlo, walk-forward, bramka, zapis w bazie, raport markdown |
+| `risk.py` | ryzyko 0,5–1% kapitału, limity dzienny i tygodniowy, maks. pozycji, limit sektora, wyłącznik |
+| `paper.py` | portfel strategii dopuszczonych: ten sam kod co w badaniu, na żywych danych; dziennik psychologiczny |
+| `modes.py` | tryb paper/live, ręczne potwierdzanie zleceń, `.env`, maskowanie sekretów w logach |
+| `alerts.py` | alerty Telegram i e-mail (z `.env`), każdy alert zapisany w bazie |
+| `daily.py` | cykl dnia (przed sesją, w trakcie, po sesji), raport dnia i tygodnia |
+| `market.db` (`store/`) | baza handlu: zlecenia, transakcje, kapitał, badania, alerty, dziennik (w repozytorium) |
+
+Starsze moduły nadal działają, ale nowe zlecenia blokuje im bramka:
+- ORB na świecach 5-minutowych: `strategy.py`, `broker.py`, `filters.py`, `backtest.py`;
+- swing: `swing.py`, `swing_live.py`;
+- prognozy: `predict.py`, `forecast.py`;
+- uczenie: `learn.py`.
+
+## Najważniejsze polecenia
+
+Wszystkie polecenia uruchamia się z katalogu repozytorium jako `python -m market_monitor <polecenie>`.
+
+| Polecenie | Co robi |
+|---|---|
+| `dane [--sp500] [--bez-intraday] [--pokrycie]` | aktualizacja świec dziennych (od 2000 r.), godzinowych (ok. 730 dni) i 5-minutowych (ok. 60 dni), raport jakości danych |
+| `badanie [--strategie …] [--rynki US GPW]` | walk-forward wszystkich strategii, bramka, zapis w bazie i w `paper-trading/badanie-strategii.md` |
+| `badanie-kontrole` | kontrola obsunięcia trendu USA i siatka prowizji GPW; raport `paper-trading/kontrola-obsuniecia.md`; nie włącza handlu |
+| `badanie-nowe-strategie` | tarcza DD (heat/krzywa/pauza) + ETF (GEM/GTAA/MR/GPW); raport `paper-trading/raport-nowe-strategie.md`; nie luzuje bramki |
+| `forward-run` / `python -m market_monitor.forward run` | test forward zamrożonej strategii v1 (papier, tylko po `freeze_date`) |
+| `forward-weekly` | raport tygodniowy forward vs badanie i vs SPY (PL) |
+| `cykl` | cykl dnia: portfele strategii dopuszczonych, limity, wyłącznik, alerty, raporty |
+| `portfel` | stan zleceń i transakcji |
+| `tryb STRATEGIA RYNEK [paper\|live]` | podgląd warunków trybu live albo zmiana trybu (live tylko po spełnieniu warunków) |
+| `potwierdz ID` / `odrzuc ID` | ręczne potwierdzenie albo odrzucenie zlecenia live |
+| `dziennik ID --zasady tak\|nie --emocja … --blad …` | wpis w dzienniku psychologicznym transakcji |
+
+## Zasady w kodzie (etap 1)
+
+- **Minimalna odległość stopu:** USA 0,4%, GPW 2% (`MIN_STOP_PCT`).
+- **Próg 0,8 R netto przy 1R.** Plan jest odrzucany, gdy zysk netto przy wyjściu całością na 1R jest mniejszy niż 0,8 ryzyka netto. Do zysku i ryzyka wliczane są prowizja i poślizg obu stron.
+- **Stop po pierwszym celu** nigdy nie jest wyżej niż cena sprzedaży połowy pozycji. W przeciwnym razie zostaje na cenie wejścia.
+- **Filtr wyników spółek:**
+  - zawsze blokowany jest dzień sesyjny przed publikacją;
+  - raport po sesji (albo o nieznanej porze) blokuje także dzień publikacji;
+  - raport przed sesją nie blokuje dnia luki.
+- **Brak danych oznacza brak handlu.** Dotyczy złej świecy, dziury, podejrzenia splitu, nieświeżych danych i braku kursu USD/PLN.
+
+## Dane (etap 2)
+
+- **Źródła.** Głównym źródłem jest Yahoo, zapasowym Stooq. Jedna spółka ma jedno źródło w całej serii; nie sklejamy danych z różnych źródeł. Stooq zwraca obecnie stronę weryfikacji JavaScript zamiast danych. System wykrywa ją jako błąd danych i jej nie obchodzi.
+- **Aktualizacja** jest przyrostowa, z zakładką 10 dni. Gdy na zakładce zmieni się współczynnik korekty (dywidenda albo split) lub surowa cena, cała seria jest pobierana od nowa.
+- **Splity.** Yahoo podaje ceny skorygowane o splity. Koszty liczone od akcji (poślizg 0,02 USD) idą od ceny, po której wtedy naprawdę handlowano. Służy do tego kolumna `scale`.
+- **Kontrola jakości:**
+  - złe świece;
+  - duplikaty;
+  - dziury względem kalendarza rynku;
+  - skoki ceny wskazujące na niezaksięgowany split;
+  - zerowy wolumen;
+  - dziury w świecach intraday.
+- **Zmienione tickery w Yahoo:** SPL.WA to teraz EBP.WA (Erste Bank Polska), a CCC.WA to MDV.WA (Modivo).
+
+## Badanie strategii (etap 3)
+
+**Strategie:**
+1. **Trend + wybicie z bazy (SEPA).** Pełny szablon trendu, zamknięcie nad szczytem z 20 albo 50 sesji przy wolumenie co najmniej 1,3× średniej. Stop na k×ATR, wyjście po zamknięciu pod SMA(20 albo 50), najwyżej 120 sesji.
+2. **Powrót do średniej.** RSI(2) poniżej progu przy cenie nad SMA200. Wyjście po zamknięciu nad SMA5 albo po 5–10 sesjach. Stop na k×ATR.
+3. **Swing 2–10 dni.** Cofnięcie w trendzie (SMA50 nad SMA200, SMA200 rośnie), potem kupno stop nad szczytem dnia sygnału. Cel w R, najwyżej 10 sesji.
+4. **ORB.** Przełamanie zakresu pierwszej godziny na świecach 60-minutowych (ok. 2 lata danych), wyjście najpóźniej na koniec sesji.
+
+**Uczciwość symulacji:**
+- Decyzja zapada na zamknięciu, wejście najwcześniej na następnej sesji.
+- Stop jest sprawdzany przed celem w tej samej świecy. Przy luce przez stop wyjście następuje po cenie otwarcia.
+- Test sprawdza, że dopisanie przyszłych danych nie zmienia transakcji zamkniętych wcześniej.
+
+**Koszty:**
+- GPW: 0,39% wartości transakcji, minimum 5 zł, w każdą stronę.
+- USA: 0,1% wartości plus 0,02 USD na akcję, w każdą stronę.
+- Wynik liczony w PLN po kursie z dnia transakcji.
+
+**Portfel:**
+- kapitał 10 000 zł na strategię i rynek;
+- ryzyko na transakcję: USA 0,75%, GPW 1% (minimalna prowizja; uzasadnienie w `config.py`);
+- najwyżej 5 pozycji;
+- każde wejście musi przejść próg 0,8 R netto.
+
+**Walk-forward:**
+- Dla strategii dziennych: optymalizacja na 36 miesiącach, sprawdzian na kolejnych 12, okno przesuwane co rok. Sprawdzian obejmuje lata 2011–2026.
+- Dla ORB: optymalizacja na 6 miesiącach, sprawdzian na 3.
+- Parametry wybierane są tylko z transakcji zamkniętych przed końcem okna optymalizacji.
+- Okno, w którym najlepszy parametr nie ma dodatniego wyniku, nie handluje.
+
+**Skrzywienie przetrwania:**
+- USA: historyczny skład S&P 500. Yahoo ma notowania 665 z 900 spółek, które należały do indeksu od 2008 roku; brakujące są raportowane.
+- GPW: bieżąca lista spółek, więc wyniki są zawyżone. Raport zawiera jawne porównanie z kupieniem i trzymaniem po równo tego samego koszyka.
+
+**Raport** dla każdej strategii i rynku zawiera:
+- liczbę transakcji i trafność;
+- średnie R i expectancy w R i w zł;
+- profit factor;
+- maksymalne obsunięcie i Sharpe;
+- najdłuższą serię strat i wynik po kosztach;
+- Monte Carlo obsunięcia (percentyle 5, 50 i 95);
+- porównanie z indeksem i z równą wagą uniwersum.
+
+**Bramka.** Strategia jest dopuszczona tylko wtedy, gdy na sprawdzianie spełnia wszystkie warunki:
+- co najmniej 100 transakcji;
+- profit factor co najmniej 1,3;
+- expectancy powyżej 0 po kosztach;
+- maksymalne obsunięcie najwyżej 15% (ten sam próg co wyłącznik).
+
+W przeciwnym razie strategia jest odrzucona z podanym powodem.
+
+Każde okno sprawdzianu zapisuje własne metryki testowe (transakcje, profit factor, expectancy w R, obsunięcie, zwrot) w `research_results.windows` i w tabeli raportu. To osobna symulacja roku od kapitału startowego. Bramka dalej patrzy na jedną zszytą krzywą.
+
+**Kontrola obsunięcia (trend SEPA, USA).** `badanie-kontrole` sprawdza, osobno i w kombinacjach, filtr reżimu (SMA200 lub Weinstein stage 2 na SPY), ryzyko ATR, pauzę po seriach strat, szablon 8/8 z RS vs SPY, limity pozycji. Parametry i wariant wybierane tylko na oknie uczącym. Progi bramki bez zmian. Szczegóły: [`paper-trading/kontrola-obsuniecia.md`](../paper-trading/kontrola-obsuniecia.md) oraz porównanie z otwartymi repo: [`paper-trading/raport-podobne-repo.md`](../paper-trading/raport-podobne-repo.md). Atrybucje: [`THIRD_PARTY.md`](THIRD_PARTY.md).
+
+**Tarcza DD i nowe strategie.** `badanie-nowe-strategie` dokłada heat portfela, filtr krzywej kapitału, limit sektora (diagnostycznie) oraz rodziny ETF: dual momentum GEM (Antonacci), GTAA Faber, mean reversion na SPY/QQQ/IWM, core+satellite, rotację ETF GPW. Raport: [`paper-trading/raport-nowe-strategie.md`](../paper-trading/raport-nowe-strategie.md). Bramka bez zmian; handel nie włącza się automatycznie.
+
+**Test forward (v1).** Zamrożony wariant „pauza + 0,5%” w [`paper-trading/frozen/strategia-v1.yaml`](../paper-trading/frozen/strategia-v1.yaml). Uruchomienie: `python -m market_monitor.forward run` / `weekly`. Opis dla Karola: [`paper-trading/forward-test.md`](../paper-trading/forward-test.md). Tylko papier, tylko sesje po `freeze_date`.
+
+**GPW.** Od 2020-03-20 badanie używa składu WIG20 point-in-time (`data/wig20.csv`). Przy 10 000 zł trend ma zwykle 0 transakcji (minimum 5 zł + próg 0,8 R). Pierwsze transakcje przy braku progu wartości pojawiają się od ok. 12 000 zł. Poza horyzontem WIG20 i spółki spoza indeksu nadal mają ostrzeżenie o skrzywieniu przetrwania.
+
+## Ryzyko i tryby (etapy 4–5)
+
+**Limity** (wszystkie w `config.py`):
+- ryzyko na transakcję 0,5–1% kapitału;
+- dzienny limit straty 2%;
+- tygodniowy limit straty 4%;
+- najwyżej 5 pozycji;
+- najwyżej 2 pozycje w jednym sektorze.
+
+**Wyłącznik.** Po przekroczeniu obsunięcia 15% system blokuje nowe wejścia i sam przełącza tryb live na papierowy.
+
+**Tryb paper** jest domyślny i symuluje pełny handel na żywych danych.
+
+**Tryb live** jest możliwy dla danej pary strategia–rynek tylko wtedy, gdy:
+1. strategia jest dopuszczona przez bramkę;
+2. ma co najmniej 30 dni handlu papierowego;
+3. średnie R w papierze nie odbiega od wyniku sprawdzianu o więcej niż 0,30 R (przy co najmniej 10 transakcjach);
+4. wyłącznik nie jest aktywny.
+
+Nawet wtedy każde zlecenie ma status „do potwierdzenia”. Dopiero `potwierdz ID` tworzy bilet do ręcznego wprowadzenia u brokera. System nie łączy się z żadnym brokerem.
+
+**Klucze** trzymaj tylko w `.env`. Plik jest w `.gitignore`, a filtr logów maskuje sekrety.
+
+## Codzienna praca (etap 6)
+
+Harmonogram w dni robocze (czas polski) uruchamia `dane` oraz `cykl`:
+- 8:37: przed sesją GPW, skan i plan;
+- 12:37 i 14:37: monitoring oraz przygotowanie przed sesją USA;
+- 17:37: po sesji GPW;
+- 22:37: po sesji USA, rozliczenie, dziennik i raport dnia (`paper-trading/dzienne/`).
+
+W niedzielę o 18:43 harmonogram uruchamia `dane`, `badanie` i `cykl`. Powstaje raport tygodniowy (`paper-trading/tydzien-*.md`).
+
+**Alerty** wysyłane przez `.env`:
+- Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`;
+- e-mail: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_EMAIL_TO`.
+
+Alerty dotyczą sygnału, wejścia, stopu, celu, wyjścia, przekroczenia limitu i błędu danych. Bez skonfigurowanego kanału alert trafia tylko do tabeli `alerts`. W obecnym środowisku chmurowym adres api.telegram.org jest zablokowany w sieci.
+
+**Dziennik psychologiczny.** Każda transakcja ma pola:
+- zasady przestrzegane: tak albo nie;
+- emocja;
+- błąd.
+
+Statystyki są liczone osobno dla zasad przestrzeganych i złamanych.
+
+## Wyniki badania (sprawdzian 2011–2026, po kosztach, 7.12.2026)
+
+| Strategia | Rynek | Transakcje | Expectancy | PF | Maks. DD | Bramka |
+|---|---|---:|---:|---:|---:|---|
+| Trend + wybicie (SEPA) | USA | 590 | +0,224 R | 1,34 | 25,1% | odrzucona (obsunięcie) |
+| Powrót do średniej | USA | 1329 | −0,030 R | 0,81 | 32,4% | odrzucona |
+| Swing 2–10 dni | USA | 1091 | −0,052 R | 0,85 | 37,0% | odrzucona |
+| ORB 60 min | USA | 0 | — | — | — | odrzucona (brak przewagi w każdym oknie optymalizacji) |
+| wszystkie | GPW, 10 000 zł | 0 | — | — | — | odrzucone: próg 0,8 R przy minimalnej prowizji 5 zł |
+
+**Trend w USA.** Wynik +5,0% rocznie przy obsunięciu 25%. Kupienie i trzymanie SPY w PLN dało w tym samym czasie +15,7% rocznie przy obsunięciu 29,7%.
+
+**GPW przy 30 000 zł.** To analiza wrażliwości, a nie decyzja bramki. Trend dał +0,418 R i profit factor 2,16, ale tylko na bieżącej liście 29 spółek. Kupienie i trzymanie tych samych spółek po równo dało ok. 20% rocznie. Wynik jest skażony skrzywieniem przetrwania i nie dowodzi przewagi.
+
+## Instalacja i testy
+
+```bash
+pip install -r market_monitor/requirements.txt
+python -m pytest -q market_monitor/tests      # bez sieci, na danych testowych
+```
+
+Testy są jednostkowe i integracyjne, wszystkie bez sieci: źródła danych, Telegram i SMTP są podstawiane w testach.
+GitHub Actions uruchamia je przy każdym pushu (`.github/workflows/market-monitor.yml`).

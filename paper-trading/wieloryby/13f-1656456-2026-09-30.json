@@ -1,0 +1,206 @@
+{
+ "manager": "Appaloosa LP",
+ "cik": "0001656456",
+ "report_date": "2026-09-30",
+ "filing_date": "2026-11-16",
+ "acceptance_datetime": "2026-11-16T21:08:45.000Z",
+ "form": "13F-HR",
+ "accession": "0001656456-26-000004",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1656456/000165645626000004/Form13FInfoTable.xml",
+ "value_unit": "USD",
+ "zrodlo": "SEC EDGAR 13F-HR (przez Firecrawl Alexandria, sec-gov/filings/holdings_13f)",
+ "holdings": [
+  {
+   "shares": 1250000,
+   "value": 1331387500,
+   "issuer": "MICRON TECHNOLOGY INC",
+   "cusip": "595112103",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 4475000,
+   "value": 1114946250,
+   "issuer": "AMAZON COM INC",
+   "cusip": "023135106",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1575000,
+   "value": 718499250,
+   "issuer": "TAIWAN SEMICONDUCTOR MANUFAC",
+   "cusip": "874039100",
+   "klasa": "SPONSORED ADS",
+   "put_call": null
+  },
+  {
+   "shares": 3883329,
+   "value": 556547062,
+   "issuer": "SPACE EXPLORATION TECHN CORP",
+   "cusip": "84615Q103",
+   "klasa": "CLASS A COM STK",
+   "put_call": null
+  },
+  {
+   "shares": 7315000,
+   "value": 501150650,
+   "issuer": "UBER TECHNOLOGIES INC",
+   "cusip": "90353T100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2000000,
+   "value": 456760000,
+   "issuer": "NVIDIA CORPORATION",
+   "cusip": "67066G104",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2106149,
+   "value": 384961914,
+   "issuer": "ISHARES INC",
+   "cusip": "464286772",
+   "klasa": "MSCI STH KOR ETF",
+   "put_call": null
+  },
+  {
+   "shares": 525000,
+   "value": 380719500,
+   "issuer": "META PLATFORMS INC",
+   "cusip": "30303M102",
+   "klasa": "CL A",
+   "put_call": null
+  },
+  {
+   "shares": 1000000,
+   "value": 340740000,
+   "issuer": "ALPHABET INC",
+   "cusip": "02079K107",
+   "klasa": "CAP STK CL C",
+   "put_call": null
+  },
+  {
+   "shares": 2115272,
+   "value": 292647881,
+   "issuer": "VISTRA CORP",
+   "cusip": "92840M102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 625000,
+   "value": 205318750,
+   "issuer": "LAM RESEARCH CORP",
+   "cusip": "512807306",
+   "klasa": "COM NEW",
+   "put_call": null
+  },
+  {
+   "shares": 1850000,
+   "value": 198949000,
+   "issuer": "ALIBABA GROUP HLDG LTD",
+   "cusip": "01609W102",
+   "klasa": "SPONSORED ADS",
+   "put_call": null
+  },
+  {
+   "shares": 1253932,
+   "value": 172164864,
+   "issuer": "ORACLE CORP",
+   "cusip": "68389X105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 760000,
+   "value": 141398000,
+   "issuer": "BOEING CO",
+   "cusip": "097023105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1425000,
+   "value": 136301250,
+   "issuer": "NRG ENERGY INC",
+   "cusip": "629377508",
+   "klasa": "COM NEW",
+   "put_call": null
+  },
+  {
+   "shares": 65000,
+   "value": 117758550,
+   "issuer": "ASML HLDG NV",
+   "cusip": "N07059210",
+   "klasa": "N Y REGISTRY SHS",
+   "put_call": null
+  },
+  {
+   "shares": 225000,
+   "value": 115060500,
+   "issuer": "APPLIED MATLS INC",
+   "cusip": "038222105",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1215000,
+   "value": 105850800,
+   "issuer": "COREWEAVE INC",
+   "cusip": "21873S108",
+   "klasa": "COM CL A",
+   "put_call": null
+  },
+  {
+   "shares": 1100000,
+   "value": 95557000,
+   "issuer": "BAIDU INC",
+   "cusip": "056752108",
+   "klasa": "SPON ADR REP A",
+   "put_call": null
+  },
+  {
+   "shares": 282959,
+   "value": 52969925,
+   "issuer": "MODINE MFG CO",
+   "cusip": "607828100",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 3928435,
+   "value": 52523176,
+   "issuer": "AMERICAN AIRLINES GROUP INC",
+   "cusip": "02376R102",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 2525000,
+   "value": 30931250,
+   "issuer": "PG&E CORP",
+   "cusip": "69331C108",
+   "klasa": "COM",
+   "put_call": null
+  },
+  {
+   "shares": 1497317,
+   "value": 29601957,
+   "issuer": "ENERGY TRANSFER L P",
+   "cusip": "29273V100",
+   "klasa": "COM UT LTD PTN",
+   "put_call": null
+  },
+  {
+   "shares": 477336,
+   "value": 26883564,
+   "issuer": "MPLX LP",
+   "cusip": "55336V100",
+   "klasa": "COM UNIT REP LTD",
+   "put_call": null
+  }
+ ]
+}

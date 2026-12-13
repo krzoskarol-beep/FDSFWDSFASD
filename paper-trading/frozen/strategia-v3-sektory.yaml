@@ -1,0 +1,58 @@
+# Strategia v3 — rotacja sektorowa (11 ETF SPDR), profil agresywny, tylko papier.
+# Hipoteza nr 1 z paper-trading/plan-zawodowy.md. Specyfikacja zapisana PRZED kodem i wynikiem.
+# Korekta względem planu (przed jakimkolwiek wynikiem): w planie „ryzyko 2% na pozycję” przy stopie 15%
+# dawało tylko ok. 40% kapitału w rynku — strategia przegrywałaby z SPY z samej konstrukcji.
+# Teraz: 1/3 kapitału na sektor (przy stopie 15% to ryzyko 5% kapitału na pozycję).
+# Źródło: Moskowitz i Grinblatt (1999) — momentum branż. Własna implementacja.
+
+schema_version: 1
+id: strategia-v3-sektory
+name: "Rotacja sektorowa — 3 najsilniejsze z 11 ETF SPDR, rebalans miesięczny"
+registered_at: "2026-12-08"
+content_hash: "sha256:a90e9d803eacec61e39f4dc170f1f8958227a1cd21c49eb25645a9b4fae84e94"
+
+market: US
+strategy_key: sektory
+universe:
+  symbols: [XLK, XLC, XLY, XLF, XLI, XLV, XLP, XLE, XLB, XLU, XLRE]
+  benchmark: SPY
+
+signal:
+  rebalance: monthly
+  score: mean_3_6_12           # średnia zwrotów z 63, 126 i 252 sesji do dnia sygnału włącznie
+  lookback_days: 252           # wymagana historia
+  skip_days: 0
+  top_n: 3
+  absolute_momentum: true      # tylko sektory z dodatnim wynikiem
+  regime_sma: 200              # tylko gdy SPY > SMA200; inaczej gotówka
+  stop_pct: 0.15
+
+portfolio:
+  risk_pct: 0.05               # 1/3 kapitału na sektor przy stopie 15%
+  max_positions: 3
+  capital_pln: 10000.0
+
+costs:
+  us_commission_pct: 0.001
+  us_slippage_usd: 0.02
+
+period:
+  test_start: "2011-01-01"
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true   # równa waga 11 sektorów w PLN
+
+robustness:
+  variants:
+  - {top_n: 2}
+  - {top_n: 4}
+  - {score: ret_12_1, skip_days: 21}
+  - {regime_sma: 0}
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie bije SPY — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."

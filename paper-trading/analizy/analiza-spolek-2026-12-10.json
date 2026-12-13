@@ -1,0 +1,607 @@
+[
+ {
+  "symbol": "MU",
+  "nazwa": "Micron Technology, Inc.",
+  "sektor": "Technology",
+  "kurs": 739.0800170898438,
+  "dzien": "2026-12-09",
+  "ytd": 1.5914320710581018,
+  "od_szczytu": -0.3907923827911379,
+  "trend": false,
+  "zmiennosc": 0.8887289768370099,
+  "forwardPE": 3.6301942,
+  "trailingPE": 8.948784,
+  "recommendationMean": 1.36735,
+  "targetMeanPrice": 1450.5778,
+  "numberOfAnalystOpinions": 45,
+  "marketCap": 838807257088,
+  "fcf_lata": {
+   "2023-08-31": -6117000000.0,
+   "2024-08-31": 121000000.0,
+   "2025-08-31": 1668000000.0,
+   "2026-08-31": 58963000000.0
+  },
+  "wycena": {
+   "pesymistyczny": 191.10744039677058,
+   "bazowy": 642.8233394279631,
+   "optymistyczny": 1477.780934151252
+  },
+  "fcf_najnowszy": 58963000000.0,
+  "fcf_sredni": 13658750000.0,
+  "fcf_yield": 0.07029385849770373,
+  "impl_wzrost": 0.19941166301439905,
+  "dlug_netto": -38255000000.0,
+  "mc": {
+   "mediana": 0.036880351139317535,
+   "p_zysk": 0.5218,
+   "p_plus20": 0.4176,
+   "p_minus20": 0.3488,
+   "p5": -0.6477286928790862,
+   "p95": 2.0922626534554447
+  },
+  "analogi": {
+   "n": 44,
+   "m6": [
+    0.023733736989462684,
+    0.5227272727272727
+   ],
+   "m12": [
+    0.04684594513881235,
+    0.5116279069767442
+   ],
+   "n12": 43
+  },
+  "potencjal_bazowy": -0.13023850657049973,
+  "werdykt": "OMIJAJ"
+ },
+ {
+  "symbol": "NVDA",
+  "nazwa": "NVIDIA Corporation",
+  "sektor": "Technology",
+  "kurs": 132.82000732421875,
+  "dzien": "2026-12-09",
+  "ytd": -0.2850210436213543,
+  "od_szczytu": -0.4439379438135652,
+  "trend": false,
+  "zmiennosc": 0.5313498024997679,
+  "forwardPE": 7.9757066,
+  "trailingPE": 13.951681,
+  "recommendationMean": 1.66154,
+  "targetMeanPrice": 235.6312,
+  "numberOfAnalystOpinions": 59,
+  "marketCap": 3207204700160,
+  "fcf_lata": {
+   "2023-01-31": 3808000000.0,
+   "2024-01-31": 27021000000.0,
+   "2025-01-31": 60853000000.0,
+   "2026-01-31": 96676000000.0
+  },
+  "wycena": {
+   "pesymistyczny": 27.63853982053033,
+   "bazowy": 58.80900161990152,
+   "optymistyczny": 113.41830098545591
+  },
+  "fcf_najnowszy": 96676000000.0,
+  "fcf_sredni": 47089500000.0,
+  "fcf_yield": 0.030143381451168783,
+  "impl_wzrost": 0.21755885094102234,
+  "dlug_netto": -51516000000.0,
+  "mc": {
+   "mediana": 0.11940072161198734,
+   "p_zysk": 0.5933,
+   "p_plus20": 0.4402,
+   "p_minus20": 0.2334,
+   "p5": -0.4717862646201166,
+   "p95": 1.297319280216877
+  },
+  "analogi": {
+   "n": 26,
+   "m6": [
+    0.13111109712087232,
+    0.5769230769230769
+   ],
+   "m12": [
+    0.33893035575287134,
+    0.6538461538461539
+   ],
+   "n12": 26
+  },
+  "potencjal_bazowy": -0.5572278393544544,
+  "werdykt": "OMIJAJ"
+ },
+ {
+  "symbol": "STX",
+  "nazwa": "Seagate Technology Holdings PLC",
+  "sektor": "Technology",
+  "kurs": 537.9199829101562,
+  "dzien": "2026-12-09",
+  "ytd": 0.9596744193596229,
+  "od_szczytu": -0.5075727895176301,
+  "trend": false,
+  "zmiennosc": 0.8036543369449086,
+  "forwardPE": 8.362239,
+  "trailingPE": 28.207655,
+  "recommendationMean": 1.5,
+  "targetMeanPrice": 975.875,
+  "numberOfAnalystOpinions": 24,
+  "marketCap": 123485503488,
+  "fcf_lata": {
+   "2023-06-30": 626000000.0,
+   "2024-06-30": 664000000.0,
+   "2025-06-30": 818000000.0,
+   "2026-06-30": 3105000000.0
+  },
+  "wycena": {
+   "pesymistyczny": 64.86675184577945,
+   "bazowy": 173.41525781955175,
+   "optymistyczny": 366.57889022908074
+  },
+  "fcf_najnowszy": 3105000000.0,
+  "fcf_sredni": 1303250000.0,
+  "fcf_yield": 0.025144652699645123,
+  "impl_wzrost": 0.2674624198203549,
+  "dlug_netto": 2154000000.0,
+  "mc": {
+   "mediana": 0.056842259504977344,
+   "p_zysk": 0.5383,
+   "p_plus20": 0.4096,
+   "p_minus20": 0.3196,
+   "p5": -0.602083253007383,
+   "p95": 1.8086101641894379
+  },
+  "analogi": {
+   "n": 10,
+   "m6": [
+    0.08493871064642977,
+    0.6
+   ],
+   "m12": [
+    0.46310102792066243,
+    0.8
+   ],
+   "n12": 10
+  },
+  "potencjal_bazowy": -0.6776188590701311,
+  "werdykt": "OMIJAJ"
+ },
+ {
+  "symbol": "WDC",
+  "nazwa": "Western Digital Corporation",
+  "sektor": "Technology",
+  "kurs": 315.1199951171875,
+  "dzien": "2026-12-09",
+  "ytd": 0.8321341164106726,
+  "od_szczytu": -0.5773574631326488,
+  "trend": false,
+  "zmiennosc": 0.8572229926368604,
+  "forwardPE": 7.9385066,
+  "trailingPE": 10.5005,
+  "recommendationMean": 1.5,
+  "targetMeanPrice": 569.5,
+  "numberOfAnalystOpinions": 24,
+  "marketCap": 117956747264,
+  "fcf_lata": {
+   "2023-06-30": -1229000000.0,
+   "2024-06-30": -781000000.0,
+   "2025-06-30": 1279000000.0,
+   "2026-06-30": 3511000000.0
+  },
+  "wycena": {
+   "pesymistyczny": 25.69098151143658,
+   "bazowy": 108.36922058372821,
+   "optymistyczny": 262.12205624049204
+  },
+  "fcf_najnowszy": 3511000000.0,
+  "fcf_sredni": 695000000.0,
+  "fcf_yield": 0.029765148122856085,
+  "impl_wzrost": 0.3467310460430205,
+  "dlug_netto": -527000000.0,
+  "mc": {
+   "mediana": 0.067585615028668,
+   "p_zysk": 0.5454,
+   "p_plus20": 0.4222,
+   "p_minus20": 0.3167,
+   "p5": -0.5980462257905713,
+   "p95": 1.8097843582216442
+  },
+  "analogi": {
+   "n": 16,
+   "m6": [
+    0.3459569344214205,
+    0.8125
+   ],
+   "m12": [
+    0.7709071928528979,
+    0.9375
+   ],
+   "n12": 16
+  },
+  "potencjal_bazowy": -0.6561017318389217,
+  "werdykt": "OMIJAJ"
+ },
+ {
+  "symbol": "AMAT",
+  "nazwa": "Applied Materials, Inc.",
+  "sektor": "Technology",
+  "kurs": 325.9800109863281,
+  "dzien": "2026-12-09",
+  "ytd": 0.2748928107039448,
+  "od_szczytu": -0.5479664418061616,
+  "trend": false,
+  "zmiennosc": 0.6715992328055747,
+  "forwardPE": 13.07231,
+  "trailingPE": 25.075386,
+  "recommendationMean": 1.45,
+  "targetMeanPrice": 557.1429,
+  "numberOfAnalystOpinions": 35,
+  "marketCap": 258696904704,
+  "fcf_lata": {
+   "2022-10-31": 4612000000.0,
+   "2023-10-31": 7594000000.0,
+   "2024-10-31": 7487000000.0,
+   "2025-10-31": 5698000000.0
+  },
+  "wycena": {
+   "pesymistyczny": 106.53214711802632,
+   "bazowy": 146.40917249777692,
+   "optymistyczny": 201.49258195407756
+  },
+  "fcf_najnowszy": 5698000000.0,
+  "fcf_sredni": 6347750000.0,
+  "fcf_yield": 0.022025774968135067,
+  "impl_wzrost": 0.14993213372485414,
+  "dlug_netto": -1523000000.0,
+  "mc": {
+   "mediana": 0.08093215770968365,
+   "p_zysk": 0.5635,
+   "p_plus20": 0.4139,
+   "p_minus20": 0.2623,
+   "p5": -0.5086323948722621,
+   "p95": 1.3153639421314178
+  },
+  "analogi": {
+   "n": 7,
+   "m6": [
+    0.31655488149694877,
+    1.0
+   ],
+   "m12": [
+    0.5615363678459957,
+    1.0
+   ],
+   "n12": 7
+  },
+  "potencjal_bazowy": -0.550864569717689,
+  "werdykt": "OMIJAJ"
+ },
+ {
+  "symbol": "ORCL",
+  "nazwa": "Oracle Corporation",
+  "sektor": "Technology",
+  "kurs": 99.3499984741211,
+  "dzien": "2026-12-09",
+  "ytd": -0.4834576374669961,
+  "od_szczytu": -0.5967585676243343,
+  "trend": false,
+  "zmiennosc": 0.6215981923225024,
+  "forwardPE": 8.999167,
+  "trailingPE": 15.23773,
+  "recommendationMean": 1.48837,
+  "targetMeanPrice": 227.4966,
+  "numberOfAnalystOpinions": 41,
+  "marketCap": 309744304128,
+  "fcf_lata": {
+   "2023-05-31": 8470000000.0,
+   "2024-05-31": 11807000000.0,
+   "2025-05-31": -394000000.0,
+   "2026-05-31": -23686000000.0
+  },
+  "wycena": {
+   "pesymistyczny": null,
+   "bazowy": null,
+   "optymistyczny": null
+  },
+  "fcf_najnowszy": -23686000000.0,
+  "fcf_sredni": -950750000.0,
+  "fcf_yield": -0.07646952679393317,
+  "impl_wzrost": null,
+  "dlug_netto": 124295000000.0,
+  "mc": {
+   "mediana": 0.1520184115896398,
+   "p_zysk": 0.6029,
+   "p_plus20": 0.4694,
+   "p_minus20": 0.2471,
+   "p5": -0.5310332101236996,
+   "p95": 1.6986338441365563
+  },
+  "analogi": {
+   "n": 7,
+   "m6": [
+    -0.07793065386677345,
+    0.2857142857142857
+   ],
+   "m12": [
+    -0.289619813535837,
+    0.3333333333333333
+   ],
+   "n12": 6
+  },
+  "potencjal_bazowy": null,
+  "werdykt": "OMIJAJ"
+ },
+ {
+  "symbol": "LRCX",
+  "nazwa": "Lam Research Corporation",
+  "sektor": "Technology",
+  "kurs": 191.72000122070312,
+  "dzien": "2026-12-09",
+  "ytd": 0.12510694037432768,
+  "od_szczytu": -0.5563890953143169,
+  "trend": false,
+  "zmiennosc": 0.7222529859233007,
+  "forwardPE": 15.649208,
+  "trailingPE": 28.57228,
+  "recommendationMean": 1.38235,
+  "targetMeanPrice": 355.4,
+  "numberOfAnalystOpinions": 30,
+  "marketCap": 239491055616,
+  "fcf_lata": {
+   "2023-06-30": 4677370000.0,
+   "2024-06-30": 4255599000.0,
+   "2025-06-30": 5414078000.0,
+   "2026-06-30": 4891252000.0
+  },
+  "wycena": {
+   "pesymistyczny": 51.832648857341894,
+   "bazowy": 75.40165743458843,
+   "optymistyczny": 110.31422850003881
+  },
+  "fcf_najnowszy": 4891252000.0,
+  "fcf_sredni": 4809574750.0,
+  "fcf_yield": 0.020423526700301804,
+  "impl_wzrost": 0.17644534575183768,
+  "dlug_netto": -1844608000.0,
+  "mc": {
+   "mediana": 0.1138483245798394,
+   "p_zysk": 0.5837,
+   "p_plus20": 0.4404,
+   "p_minus20": 0.2588,
+   "p5": -0.5291543703662193,
+   "p95": 1.389693744299163
+  },
+  "analogi": {
+   "n": 6,
+   "m6": [
+    0.16101681374737797,
+    0.8333333333333334
+   ],
+   "m12": [
+    0.6383142610078556,
+    0.8333333333333334
+   ],
+   "n12": 6
+  },
+  "potencjal_bazowy": -0.6067094880320391,
+  "werdykt": "OMIJAJ"
+ },
+ {
+  "symbol": "NEM",
+  "nazwa": "Newmont Corporation",
+  "sektor": "Basic Materials",
+  "kurs": 114.58000183105469,
+  "dzien": "2026-12-09",
+  "ytd": 0.1579476374814308,
+  "od_szczytu": -0.14815191273778694,
+  "trend": true,
+  "zmiennosc": 0.49577282593694255,
+  "forwardPE": 11.52968,
+  "trailingPE": 13.292344,
+  "recommendationMean": 1.625,
+  "targetMeanPrice": 132.52,
+  "numberOfAnalystOpinions": 15,
+  "marketCap": 119070760960,
+  "fcf_lata": {
+   "2022-12-31": 1089000000.0,
+   "2023-12-31": 97000000.0,
+   "2024-12-31": 2961000000.0,
+   "2025-12-31": 7299000000.0
+  },
+  "wycena": {
+   "pesymistyczny": 38.56534584885413,
+   "bazowy": 95.62486607081568,
+   "optymistyczny": 197.78249453206618
+  },
+  "fcf_najnowszy": 7299000000.0,
+  "fcf_sredni": 2861500000.0,
+  "fcf_yield": 0.06129968284833374,
+  "impl_wzrost": 0.15049066215563867,
+  "dlug_netto": -2652000000.0,
+  "mc": {
+   "mediana": 0.07851142454115045,
+   "p_zysk": 0.5728,
+   "p_plus20": 0.395,
+   "p_minus20": 0.2326,
+   "p5": -0.4469290126073682,
+   "p95": 1.0586557977131137
+  },
+  "analogi": {
+   "n": 84,
+   "m6": [
+    0.0032279713695592682,
+    0.5
+   ],
+   "m12": [
+    0.07479357215300264,
+    0.6341463414634146
+   ],
+   "n12": 82
+  },
+  "potencjal_bazowy": -0.16543144926972397,
+  "werdykt": "OMIJAJ"
+ },
+ {
+  "symbol": "SNDK",
+  "nazwa": "Sandisk Corporation",
+  "sektor": "Technology",
+  "kurs": 93.41999816894531,
+  "dzien": "2026-12-09",
+  "ytd": 2.1483695761170454,
+  "od_szczytu": -0.6799314837894808,
+  "trend": false,
+  "zmiennosc": 1.1493595991680232,
+  "forwardPE": 2.6330688,
+  "trailingPE": 6.054439,
+  "recommendationMean": 1.48,
+  "targetMeanPrice": 235.98958,
+  "numberOfAnalystOpinions": 24,
+  "marketCap": 106341376000,
+  "fcf_lata": {
+   "2023-06-30": -932000000.0,
+   "2024-06-30": -475000000.0,
+   "2025-06-30": -120000000.0,
+   "2026-06-30": 11494000000.0
+  },
+  "wycena": {
+   "pesymistyczny": 32.65702572582743,
+   "bazowy": 120.98529900594308,
+   "optymistyczny": 284.69363958806815
+  },
+  "fcf_najnowszy": 11494000000.0,
+  "fcf_sredni": 2491750000.0,
+  "fcf_yield": 0.10808587078359035,
+  "impl_wzrost": 0.15098972195837257,
+  "dlug_netto": -4585000000.0,
+  "mc": {
+   "mediana": 0.014094795702419227,
+   "p_zysk": 0.5054,
+   "p_plus20": 0.4457,
+   "p_minus20": 0.422,
+   "p5": -0.8705859017001533,
+   "p95": 6.274546428211497
+  },
+  "analogi": {
+   "n": 0,
+   "m6": [
+    null,
+    null
+   ],
+   "m12": [
+    null,
+    null
+   ],
+   "n12": 0
+  },
+  "potencjal_bazowy": 0.2950685225571008,
+  "werdykt": "OMIJAJ"
+ },
+ {
+  "symbol": "EOG",
+  "nazwa": "EOG Resources, Inc.",
+  "sektor": "Energy",
+  "kurs": 150.11000061035156,
+  "dzien": "2026-12-09",
+  "ytd": 0.4749651522259619,
+  "od_szczytu": -0.0932100598138288,
+  "trend": true,
+  "zmiennosc": 0.30455979844379816,
+  "forwardPE": 8.824394,
+  "trailingPE": 9.684516,
+  "recommendationMean": 2.42424,
+  "targetMeanPrice": 167.27586,
+  "numberOfAnalystOpinions": 29,
+  "marketCap": 77829668864,
+  "fcf_lata": {
+   "2022-12-31": 6093000000.0,
+   "2023-12-31": 5155000000.0,
+   "2024-12-31": 5771000000.0,
+   "2025-12-31": 3450000000.0
+  },
+  "wycena": {
+   "pesymistyczny": 119.41585701861538,
+   "bazowy": 147.6266870241623,
+   "optymistyczny": 175.2875552255116
+  },
+  "fcf_najnowszy": 3450000000.0,
+  "fcf_sredni": 5117250000.0,
+  "fcf_yield": 0.044327568603699845,
+  "impl_wzrost": 0.028492288511622443,
+  "dlug_netto": 5012000000.0,
+  "mc": {
+   "mediana": 0.0844281465039558,
+   "p_zysk": 0.6339,
+   "p_plus20": 0.3406,
+   "p_minus20": 0.0976,
+   "p5": -0.26090686285290865,
+   "p95": 0.6210826337585496
+  },
+  "analogi": {
+   "n": 71,
+   "m6": [
+    0.05074758911432142,
+    0.6197183098591549
+   ],
+   "m12": [
+    0.09415808587160202,
+    0.6666666666666666
+   ],
+   "n12": 69
+  },
+  "potencjal_bazowy": -0.0165432920930787,
+  "werdykt": "TRZYMAJ / OBSERWUJ"
+ },
+ {
+  "symbol": "COP",
+  "nazwa": "ConocoPhillips",
+  "sektor": "Energy",
+  "kurs": 136.1199951171875,
+  "dzien": "2026-12-09",
+  "ytd": 0.4959499181196505,
+  "od_szczytu": -0.11046167493374903,
+  "trend": true,
+  "zmiennosc": 0.31588430067414697,
+  "forwardPE": 11.962387,
+  "trailingPE": 14.268343,
+  "recommendationMean": 2.03226,
+  "targetMeanPrice": 153.5357,
+  "numberOfAnalystOpinions": 28,
+  "marketCap": 160939442176,
+  "fcf_lata": {
+   "2022-12-31": 18155000000.0,
+   "2023-12-31": 8717000000.0,
+   "2024-12-31": 8006000000.0,
+   "2025-12-31": 7243000000.0
+  },
+  "wycena": {
+   "pesymistyczny": 102.55935777695714,
+   "bazowy": 129.17291889100753,
+   "optymistyczny": 156.3538744482902
+  },
+  "fcf_najnowszy": 7243000000.0,
+  "fcf_sredni": 10530250000.0,
+  "fcf_yield": 0.0450045070486552,
+  "impl_wzrost": 0.03378780171935836,
+  "dlug_netto": 16463000000.0,
+  "mc": {
+   "mediana": 0.08047106986544483,
+   "p_zysk": 0.6142,
+   "p_plus20": 0.3449,
+   "p_minus20": 0.128,
+   "p5": -0.29454952946856056,
+   "p95": 0.6863112839882264
+  },
+  "analogi": {
+   "n": 88,
+   "m6": [
+    0.07258419519263737,
+    0.6363636363636364
+   ],
+   "m12": [
+    0.13398990469697802,
+    0.6511627906976745
+   ],
+   "n12": 86
+  },
+  "potencjal_bazowy": -0.05103641254320601,
+  "werdykt": "TRZYMAJ / OBSERWUJ"
+ }
+]
