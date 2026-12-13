@@ -28,7 +28,7 @@ Z katalogu repozytorium:
 
 ```bash
 # 1) Codzienny przebieg: dane Yahoo → sygnały → symulacja fills → dziennik
-python -m market_monitor.forward run
+python -m market_monitor.monitor
 
 # 2) Stan
 python -m market_monitor.forward status
@@ -40,10 +40,15 @@ python -m market_monitor.forward weekly
 Bez pobierania (gdy pamięć już aktualna):
 
 ```bash
-python -m market_monitor.forward run --bez-aktualizacji
+python -m market_monitor.monitor --offline
 ```
 
-Wyjścia:
+[Instrukcja startu, STOP, kopii i odzyskiwania](../market_monitor/README.md#szybki-start-monitora-usa)
+
+## Pliki po przebiegu
+
+- panel na komputer i telefon `paper-trading/forward/panel.html`
+- archiwum wykonań, sald i obserwacji `paper-trading/forward/obserwacje.jsonl` (w CI `obserwacje-ci.jsonl`)
 
 - dziennik SQLite: `paper-trading/forward/journal.sqlite`
 - stan JSON: `paper-trading/forward/state.json`
@@ -53,7 +58,7 @@ Wyjścia:
 
 - Zamrożenie: **2026-12-07**.
 - Pierwsze możliwe wejście: sesja USA **po** tej dacie (od **2026-12-08**).
-- Zamknięcie pozycji SEPA trwa zwykle dni–tygodnie — pierwsze wpisy w dzienniku pojawią się dopiero po sygnale **i** wyjściu (albo po kolejnych `run` w kolejnych dniach).
+- Kupno pojawia się w historii wykonań zaraz po symulowanym wejściu. Licznik zamkniętych transakcji rośnie dopiero po sprzedaży.
 - Raport tygodniowy ma sens po pierwszym zamknięciu albo po tygodniu pustych sesji (wtedy widać „0 tx”).
 
 ## GitHub Actions
@@ -61,9 +66,11 @@ Wyjścia:
 Workflow: `.github/workflows/forward-paper.yml`
 
 - `workflow_dispatch` — ręczne uruchomienie (działa też z gałęzi PR).
-- `schedule` (cron 22:00 UTC) — **tylko na domyślnej gałęzi** po merge; przy draft PR #18 **nie odpali się sam**.
+- `schedule` (cron 22:00 UTC) — **tylko na domyślnej gałęzi**. Zmiany z PR #19 wejdą do harmonogramu po scaleniu.
 
-Żadnych sekretów ani kluczy. Tylko papier.
+Workflow używa wbudowanego tokenu GitHub z prawem odczytu poprzedniego artefaktu. Odtwarza stan oraz
+archiwum obserwacji CI na tej samej gałęzi. Brak dostępu do poprzedniego artefaktu zatrzymuje zadanie.
+Notowania są zapisywane w osobnej pamięci podręcznej. Symulacja działa wyłącznie w trybie papierowym.
 
 ## Czego nie robi ten tryb
 

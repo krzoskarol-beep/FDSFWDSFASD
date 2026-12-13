@@ -1,4 +1,5 @@
 import argparse
+import io
 from datetime import date
 
 import pandas as pd
@@ -92,8 +93,16 @@ def test_killswitch_blocks_place_until_resume(tmp_path, capsys):
     cli.cmd_place(conn, argparse.Namespace(symbols=["X"], or_minutes=15, risk=100, note=None,
                                            bez_wynikow=True, wariant="brak"))
     assert "WYŁĄCZNIK" in capsys.readouterr().out
-    cli.cmd_resume(conn, argparse.Namespace())
+    assert cli.cmd_resume(conn, argparse.Namespace()) == 2      # automat (CI/sesja Claude) albo brak terminala
+    assert killswitch.state(conn).halted
+    human = {"env": {}, "stdin": _TTY(), "ask": lambda _p: "TAK WZNOWIENIE"}
+    cli.cmd_resume(conn, argparse.Namespace(straz=human))
     assert not killswitch.state(conn).halted
+
+
+class _TTY(io.StringIO):
+    def isatty(self):
+        return True
 
 
 def test_default_variant_blocks_place_without_index_data(monkeypatch, tmp_path, capsys):

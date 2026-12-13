@@ -143,11 +143,19 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    w Deflated Sharpe i wynik transakcji względem SPY (surowiej niż w v5/v7). Oczekiwane: odrzucenie, chyba że
    przechył wyraźnie podnosi Sharpe ponad SPY.
 
+12. **[ZBADANA 13.12 — odrzucona, `raport-trend-wieloaktywowy.md`: w USD +4,7% rocznie vs SPY +13,3%, 60/40 +9,0%,
+   równa waga 6 ETF +6,9% i mieszanka SPY/SHY 45/55 o tej samej zmienności +6,8%; maks. obsunięcie 14,8% vs SPY 33,7%;
+   Sharpe 0,65 vs 0,82; w PLN +6,9% vs +15,7%, DSR 0,46 (próba nr 54); odporność 0/8 bije SPY; specyfikacja
+   `frozen/strategia-v10-trend-wieloaktywowy.yaml`] Zdywersyfikowany trend wielohoryzontowy** (kod Karola z PR #19,
+   badanie na jego wyraźne polecenie 13.12 — druga hipoteza tego dnia). SPY, EFA, EEM, IEF, GLD, VNQ po 1/6; udział
+   = 1/6 × odsetek horyzontów 63/126/252 sesji z dodatnim trendem, reszta SHY; rebalans na otwarciu pierwszej sesji
+   miesiąca. Źródła: Moskowitz, Ooi i Pedersen (2012); Faber (2007); Hurst, Ooi i Pedersen (2017).
+
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW.
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 

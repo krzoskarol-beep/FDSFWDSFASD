@@ -93,7 +93,8 @@ def _fx_on(fx: pd.Series | None, day: pd.Timestamp, symbol: str) -> float | None
     s = fx[fx.index <= day]
     if s.empty or (day - s.index[-1]).days > 5:
         return None
-    return float(s.iloc[-1])
+    value = float(s.iloc[-1])
+    return value if np.isfinite(value) and value > 0 else None
 
 
 @dataclass
@@ -111,6 +112,14 @@ def run(conn, strategy: str, market: str, params: dict, data: dict[str, pd.DataF
         sectors: dict[str, str] | Callable[[str], str | None] | None = None, mode: str = "paper") -> BookReport:
     """Jeden przebieg portfela (strategia, rynek). `data`: świece dzienne skorygowane z kolumną `scale`."""
     ensure_schema(conn)
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        return _run(conn, strategy, market, params, data, fx, now, session_complete,
+                    next_session_not_started, in_time, sectors, mode)
+
+
+def _run(conn, strategy, market, params, data, fx, now, session_complete, next_session_not_started,
+         in_time, sectors, mode):
     st = STRATEGIES[strategy]
     rep = BookReport(strategy, market)
     sector_of = sectors if callable(sectors) else (sectors or {}).get
@@ -122,11 +131,20 @@ def run(conn, strategy: str, market: str, params: dict, data: dict[str, pd.DataF
         if market_of(s).code != market or not len(df):
             continue
         keep = [session_complete(s, ts.date(), now) for ts in df.index]
-        done[s] = df[keep]
+        if any(keep):
+            done[s] = df[keep]
     if not done:
         rep.events.append("brak danych rynku — brak handlu")
         return rep
     last_day = max(df.index[-1] for df in done.values() if len(df))
+    if state["last_mark"] and pd.Timestamp(state["last_mark"]) > last_day:
+        raise RuntimeError("Dane starsze niż ostatnia wycena portfela")
+    if market == "US" and _fx_on(fx, last_day, "SPY") is None:
+        raise RuntimeError("Brak aktualnego kursu USD/PLN")
+    for trade in open_trades(conn, strategy, market):
+        frame = done.get(trade["symbol"])
+        if frame is None or frame.index[-1] != last_day:
+            raise RuntimeError(f"Brak notowań otwartej pozycji {trade['symbol']}")
     cands: dict[tuple[str, pd.Timestamp], Cand] = {}
     for s, df in done.items():
         if len(df) < 260:
@@ -176,7 +194,13 @@ def run(conn, strategy: str, market: str, params: dict, data: dict[str, pd.DataF
         m = market_of(sym)
         real_entry, real_stop = c.entry * c.scale, c.stop * c.scale
         mult = float(db.get_setting(conn, f"risk_mult:{strategy}:{market}", "1.0"))
-        qty, why = _size(m, real_entry, real_stop, risk.risk_budget_pln(eq_prev, market, mult), state["cash"], rate)
+        budget = risk.risk_budget_pln(eq_prev, market, mult)
+        decision = risk.check_books(conn, market, sym, done, entry_day, budget, sector_of)
+        if not decision.ok:
+            _set_status(conn, o["id"], "odrzucone", decision.reason)
+            rep.alerts.append(("limit", f"{sym}: {decision.reason}"))
+            continue
+        qty, why = _size(m, real_entry, real_stop, budget, state["cash"], rate)
         if why:
             _set_status(conn, o["id"], "odrzucone", why)
             rep.events.append(f"{sym}: wejście odrzucone — {why}")
@@ -203,7 +227,9 @@ def run(conn, strategy: str, market: str, params: dict, data: dict[str, pd.DataF
         if c is None or c.exit_day is None:
             continue
         m = market_of(t["symbol"])
-        rate = _fx_on(fx, c.exit_day, t["symbol"]) or t["fx_entry"]
+        rate = _fx_on(fx, c.exit_day, t["symbol"])
+        if rate is None:
+            raise RuntimeError("Brak kursu USD/PLN do rozliczenia wyjścia")
         real_entry = t["entry_ref"] * t["scale"]
         px = real_entry * (c.exit / t["entry_ref"]) - slippage(m)
         proceeds = (px * t["qty"] - commission(m, max(px, 0.0) * t["qty"])) * rate
@@ -224,7 +250,7 @@ def run(conn, strategy: str, market: str, params: dict, data: dict[str, pd.DataF
     for t in trades:
         df = done.get(t["symbol"])
         rel = float(df["close"].iloc[-1]) / t["entry_ref"] if df is not None and len(df) else 1.0
-        rate = _fx_on(fx, last_day, t["symbol"]) or t["fx_entry"]
+        rate = _fx_on(fx, last_day, t["symbol"])
         value += t["qty"] * t["entry_ref"] * t["scale"] * rel * rate
     equity = state["cash"] + value
     conn.execute("INSERT OR REPLACE INTO book_equity VALUES (?,?,?,?,?,?)",
@@ -239,7 +265,7 @@ def run(conn, strategy: str, market: str, params: dict, data: dict[str, pd.DataF
 
     # 4) nowe sygnały
     if rep.halted is None:
-        fresh = sorted((c for (s, sig), c in cands.items() if c.entry_day is None and sig == done[s].index[-1]
+        fresh = sorted((c for (s, sig), c in cands.items() if c.entry_day is None and sig == last_day
                         and next_session_not_started(s, sig.date(), now)), key=lambda c: -c.rank)
         held = {t["symbol"]: sector_of(t["symbol"]) for t in trades}
         for o in conn.execute("SELECT symbol FROM book_orders WHERE strategy=? AND market=? AND status IN "

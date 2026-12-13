@@ -397,6 +397,25 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Uwaga techniczna: „MC DD 95%” w raporcie (5,4%) jest zaniżone, bo losowanie kolejności transakcji nie uwzględnia
   10 pozycji otwartych naraz — miarodajne jest rzeczywiste obsunięcie 25,7%.
 
+## 2026-12-13 — trend wieloaktywowy (kod Karola z PR #19): odrzucony
+
+- Na wyraźne polecenie Karola (PR #19, zadania 5–8) — druga hipoteza tego dnia, wyjątek od zasady „jedno badanie
+  dziennie”. Kolejność: specyfikacja `frozen/strategia-v10-trend-wieloaktywowy.yaml` z parametrami z kodu Karola,
+  hash i wpis w rejestrze prób, commit i push (69cb77d) → kod badania i testy bez sieci → dopiero potem dane.
+- Dane: ETF z Yahoo skorygowane o dywidendy, wspólna historia od 18.11.2004 (GLD); gotówka SHY; kurs PLN=X; ^IRX.
+- Wynik (okres bramki 2011–2026, koszt 10 pb na stronę): w USD +4,7% rocznie, maks. obsunięcie 14,8%, Sharpe 0,65.
+  Porównania w USD: SPY +13,3% (DD 33,7%), 60/40 +9,0% (DD 21,2%, Sharpe 0,93), równa waga 6 ETF +6,9%, mieszanka
+  SPY/SHY 45/55 o tej samej zmienności (dobrana po fakcie) +6,8% przy DD 15,0% i Sharpe 0,92.
+  W PLN +6,9% vs SPY +15,7%. Deflated Sharpe 0,46 (próba nr 54). Odporność: 0/8 wariantów bije SPY; koszt 50 pb
+  obcina wynik do +3,3% w USD; zmiana horyzontów ±0,5 pkt.
+- Kryzysy (okres pełny od 12.2005, USD): 2008 −0,2% vs SPY −54,8% i 60/40 −32,2%; Covid −14,3% vs −33,4%;
+  2022 −9,4% vs −24,1% (60/40 −20,7%). Ochrona w kryzysach jest prawdziwa, ale ta sama zmienność kupiona prostą
+  mieszanką SPY + krótkie obligacje dała więcej zysku — trend nie dodał wartości ponad zwykłe zmniejszenie udziału akcji.
+- Błąd znaleziony przez test przed uruchomieniem: w rozgrzewce (< 252 sesje) sygnał wychodził jako „cała gotówka”
+  zamiast braku sygnału — poprawione, symulacja odmawia startu bez pełnej historii.
+- Uwaga techniczna: „MC DD 95%” (55,8%) jest zawyżone — losowanie kolejności sumuje wyniki 6 części portfela jak
+  kolejne transakcje; miarodajne jest rzeczywiste obsunięcie 19,0% w PLN / 14,8% w USD.
+
 ## 2026-12-13 (niedziela) — przegląd tygodnia
 
 - Dane: 66/66 spółek do handlu, 0 błędów, 141 ostrzeżeń jakości. Intraday odświeżone.
@@ -413,5 +432,5 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   najsilniejsze sektory: ochrona zdrowia, dobra podstawowe, dobra zbywalne.
 - Hipotezy w tygodniu: nr 1, 2, 3, 7, 8, 9 zbadane i odrzucone (żadna nie bije SPY w PLN, najwyższy Deflated Sharpe
   0,82 — v8). Nr 12 (trend wieloaktywowy, prośba Karola w PR #19) odrzucona, DSR 0,46 — wpis w rejestrze na gałęzi
-  PR #19 (próba nr 54). Rejestr na tej gałęzi: 53 próby, nic nie przeszło. Niezbadane: 4, 5, 6, 11 (+10 czeka
+  PR #19 (próba nr 54). Rejestr po scaleniu PR #19: 54 próby, nic nie przeszło. Niezbadane: 4, 5, 6, 11 (+10 czeka
   na dane) — nowych hipotez nie dopisuję. Następna: nr 11 jutro.

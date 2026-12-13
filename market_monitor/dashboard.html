@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor rynku · Portfel testowy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1119;color:#f0f6fa;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1120px;padding:0 24px;margin:auto}header,.row,nav,button{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{height:74px}header svg{vertical-align:middle;margin-right:10px}header strong{font-size:17px}header small{letter-spacing:.06em;color:#6fe0ba}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em;margin:18px 0 4px}h2{font-size:17px;margin:0 0 14px;letter-spacing:-.02em}p,small,td,.sub{color:#a6b8ca}p{margin:4px 0 14px}button{border:1px solid #304256;background:transparent;color:#c4d3e3;padding:9px 15px;cursor:pointer;border-radius:8px;font:inherit;font-size:13px}button:hover,button.active{background:#24364a;color:white}section,article{border:1px solid #243343;background:#111c28;border-radius:14px;padding:20px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.grid strong{display:block;font-size:clamp(19px,2.4vw,26px);margin:5px 0;letter-spacing:-.04em}.good{color:#66ddb7}.bad{color:#ff967e}#health{padding:12px 15px;border-radius:9px;overflow-wrap:anywhere;background:#12322e;color:#8ce7c6}#health.alert{background:#34291e;color:#ffcb85}
+nav{flex-wrap:wrap;gap:4px}nav button{padding:7px 13px;border:0}canvas{width:100%;height:235px;display:block;margin:10px 0}section{margin-top:14px}#key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}.spy{color:#a59afb}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{padding:12px 12px 12px 0;border-bottom:1px solid #263444;text-align:right}th:first-child,td:first-child{text-align:left}td:first-child{color:#eef5fa;font-weight:600}th{font-weight:500;color:#91a7b9;font-size:12px}tr:last-child td{border:0}footer{padding:20px 0 35px;font-size:13px;color:#93a6bd}details{margin-top:10px}summary{cursor:pointer}#info{line-height:1.9;overflow-wrap:anywhere}
+@media(max-width:680px){main,header{padding:0 13px}header{height:56px}header strong{font-size:15px}header small{font-size:10px}.grid{grid-template-columns:1fr 1fr;gap:8px}article,section{padding:13px}.row{flex-wrap:wrap;gap:5px}canvas{height:190px}nav button{padding:8px 10px}h1{margin-top:8px}h2{margin-bottom:6px}td,th{font-size:12px}.grid strong{font-size:20px}p,.sub{font-size:13px}}
+@media(max-width:680px){
+  table{display:block;white-space:normal}
+  tr:first-child{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  tr:not(:first-child){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;border-top:1px solid #263444;padding:12px 0}
+  td{overflow-wrap:anywhere;text-align:left;border:0;padding:0;color:#e2edf4;font-size:13px}
+  td::before{content:attr(data-label);display:block;color:#92a9bf;font-weight:400;font-size:11px}
+  #fills td:last-child{grid-column:1/-1}
+  #rank tr:not(:first-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #rank td:nth-child(even){text-align:right}
+  #rank tr:not(:first-child){padding:9px 0;gap:5px}
+  .grid strong{font-size:clamp(16px,5vw,20px)}
+}
+</style></head>
+<body><header><strong><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#75e4bf"/><path d="M5 19L12 10L16 15L23 7" stroke="#122b2d" stroke-width="2.6" fill="none"/></svg>Monitor rynku</strong><small>TYLKO SYMULACJA</small></header>
+<main><div class="row"><div><h1>Portfel testowy</h1><p id="sub">Trend SEPA · USA</p></div><button id="refresh">↻ Odśwież</button></div>
+<div id="health" role="status">Sprawdzanie danych…</div><div id="metrics" class="grid"></div>
+<section><div class="row"><h2>Portfel i SPY w PLN</h2><nav id="range"></nav></div>
+<div id="key"></div><canvas id="plot" aria-label="Zmiana wartości portfela i SPY w procentach"></canvas><small id="chartNote"></small></section>
+<section><h2>Otwarte pozycje</h2><div class="scroll" id="positions"></div></section>
+<section><h2>Historia wykonań</h2><div class="scroll" id="fills"></div></section>
+<section><h2>Stan danych i ryzyko</h2><div id="info" class="sub"></div></section>
+<section><h2>Ranking ostatnich badań</h2><p>Według rocznej stopy zwrotu. Okresy badań i poziomy ryzyka mogą się różnić.</p><div class="scroll" id="rank"></div></section>
+<footer>Handel rzeczywisty zablokowany. Dane z symulacji historycznej i testu forward.<details><summary>Kontrola dziennika</summary><p id="audit"></p></details></footer></main>
+<script>
+const snapshot=/*SNAPSHOT*/null, el=id=>document.getElementById(id), node=(tag,str,style='')=>{const n=document.createElement(tag);n.textContent=str;n.className=style;return n};
+const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d}):'—',money=n=>fmt(n)+' zł',pct=n=>fmt(n)+'%',tone=n=>n<0?'bad':n>0?'good':'';
+function table(id,head,rows,empty){const root=el(id);root.replaceChildren();if(!rows.length){root.append(node('p',empty));return}
+const t=node('table',''),h=node('tr','');head.forEach(k=>h.append(node('th',k)));t.append(h);for(const row of rows){let r=node('tr','');row.forEach((v,i)=>{const cell=node('td',v);cell.dataset.label=head[i];r.append(cell)});t.append(r)}root.append(t)}
+let data,period=0;
+for(const [title,n] of [['Dzień',1],['Tydzień',7],['Miesiąc',30],['Rok',365],['Całość',0]]){const b=node('button',title,n?'':'active');b.onclick=()=>{period=n;for(const x of el('range').children)x.classList.toggle('active',x===b);draw()};el('range').append(b)}
+function draw(){if(!data)return;const rows=data.daily,canvas=el('plot');canvas.hidden=!rows.length;el('key').replaceChildren();el('chartNote').textContent='Brak zweryfikowanych sesji do porównania.';if(!rows.length)return;
+const limit=Date.parse(rows.at(-1)[0])-period*86400000;
+let i=period?rows.findIndex(r=>Date.parse(r[0])>limit):0;
+const part=rows.slice(i),base=i?rows[i-1]:['start',data.forward.capital_pln,rows[0][2]];
+const series=[1,2].map(k=>[0,...part.map(r=>100*(r[k]/base[k]-1))]);
+el('key').append(node('span','● Portfel  '+pct(series[0].at(-1)),'good'),node('span','● SPY  '+pct(series[1].at(-1)),'spy'));
+el('chartNote').textContent=part[0][0]+' – '+part.at(-1)[0]+'  ·  Sesje: '+part.length+'  ·  SPY od pierwszego dostępnego zamknięcia';
+const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);
+let min=Math.min(-.01,...series.flat()),max=Math.max(.01,...series.flat());const Y=v=>14+(max-v)/(max-min)*(h-31);
+c.font='11px system-ui';for(let k=0;k<5;k++){let val=max-(max-min)*k/4,y=Y(val);c.fillStyle='#9fb1c4';c.fillText(pct(val),0,y+4);c.strokeStyle='#263749';c.beginPath();c.moveTo(63,y);c.lineTo(w-4,y);c.stroke()}
+series.forEach((s,k)=>{c.beginPath();c.lineJoin='round';c.lineWidth=k?2:2.6;c.strokeStyle=k?'#a59afb':'#66ddb7';s.forEach((v,j)=>c.lineTo(63+(w-68)*j/(s.length-1),Y(v)));c.stroke()})}
+function show(d){data=d;const f=d.forward,q=f.quality||{},pos=f.positions||[];
+el('sub').textContent='Trend SEPA · USA  /  '+(f.period?.end||'Brak sesji')+(snapshot?'  /  Zapis offline':'');
+el('health').textContent=d.warning||'✓ Sprawdzono dane oraz historię wykonań';el('health').className=d.warning?'alert':'';
+el('metrics').replaceChildren();for(const [title,v,note,col] of [['Kapitał',money(f.equity_pln),'Gotówka '+money(f.cash_pln)],['Wynik netto',money(f.net_pln),'Od początku próby',tone(f.net_pln)],['Maks. obsunięcie',pct(f.max_dd_pct),'Limit 15%'],['Zamknięte transakcje',f.trades??'—','Profit factor '+fmt(f.profit_factor)]]){let a=node('article','');a.append(node('small',title),node('strong',v,col),node('small',note));el('metrics').append(a)}
+table('positions',['Symbol','Szt.','Wejście USD','Stop USD','Wartość PLN','Wynik PLN'],pos.map(p=>[p.symbol,p.qty,fmt(p.entry),fmt(p.stop),fmt(p.value),fmt(p.pnl)]),'Brak otwartych pozycji w dostępnym zapisie.');
+table('fills',['Symbol','Sesja','Operacja','Szt.','Cena USD','Przepływ PLN','Powód'],[...d.executions].reverse().map(t=>[t.symbol,t.day,t.side==='buy'?'Kupno':'Sprzedaż',t.qty,fmt(t.price),fmt(t.amount),t.reason]),'Brak wykonań w dostępnym dzienniku.');
+const info=el('info');info.replaceChildren();for(const t of ['Pokrycie S&P 500  ·  '+(q.covered??'—')+' / '+(q.members??'—'),'Ostatnia zmiana w pobranym składzie indeksu  ·  '+(q.last_membership_change??'—'),...(q.missing?.length?['Spółki bez pełnych danych lub historii  ·  '+q.missing.join(', ')]:[]),...(q.backup?.length?['Rezerwowe pliki CSV  ·  '+q.backup.join(', ')]:[]),'USD/PLN  ·  '+fmt(q.usd_pln,4)+'     ·     SPY  '+fmt(q.spy)+' USD','Ryzyko otwartych pozycji przy stopach  ·  '+(f.positions?money(pos.reduce((s,p)=>s+p.risk,0)):'—'),'Ostatni zapis  ·  '+(f.updated_at||'—'),...Object.entries(f.skipped||{}).map(([k,n])=>'Pominięto '+n+'  ·  '+k)])info.append(node('div',t));
+table('rank',['Strategia','Rynek','Decyzja','Rocznie'],d.ranking.map(r=>[...r.slice(0,3),pct(r[3])]),'Brak wyników badań.');
+el('audit').textContent=(d.zgodne_dzienniki?'Zgodne kopie':'Brak zgodnych kopii')+' · Liczba obserwacji '+(d.audit?.events??'—')+' · SHA-256 '+(d.audit?.head?.slice(0,16)||'—');draw()}
+async function load(){try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw Error();show(await r.json())}catch{el('health').className='alert';el('health').textContent='Brak połączenia. Wyświetlane dane mogą być nieaktualne.'}}
+if(snapshot){el('refresh').hidden=true;el('refresh').style.display='none';show(snapshot)}else{el('refresh').onclick=load;load();setInterval(load,30000)}
+window.addEventListener('resize',draw)
+</script></body></html>

@@ -100,7 +100,7 @@ def _prev_closes(grouped: dict[date, pd.DataFrame]) -> dict[date, float | None]:
 def _index_change(today: pd.DataFrame | None, prev: float | None, decision: pd.Timestamp) -> float | None:
     if today is None or today.empty or prev is None or prev <= 0:
         return None
-    upto = today[today.index <= decision]
+    upto = today[today.index + pd.Timedelta(minutes=5) <= decision]
     if upto.empty:
         return None
     last = float(upto["close"].iloc[-1])
