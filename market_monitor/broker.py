@@ -6,6 +6,14 @@ Cele też dostają poślizg (sprzedaż po gorszej cenie). Po pierwszym celu stop
 na próg rentowności, który pokrywa prowizję obu stron, a nie na samą cenę wejścia.
 Gdy ten próg wypadłby nad ceną sprzedaży połowy (koszty większe niż ruch do celu),
 stop zostaje na cenie wejścia. Stop nigdy nie jest przesuwany w dół.
+
+Tryby wejścia (pole `already_filled`, kolumna o tej samej nazwie w tabeli `orders`):
+- 0 / brak — zlecenie po rynku (`entry`) albo kupno stop (`trigger`): wypełnienie dopiero na otwarciu pierwszej
+  świecy zaczynającej się w chwili zlecenia lub później, plus poślizg (bez zaglądania w niedokończoną świecę);
+- 1 — pozycja już kupiona: `entry` to rzeczywista cena wypełnienia (poślizg już w niej jest), wypełnienie w chwili
+  `created`;
+- 2 — zapis sprzed migracji (stare zlecenia z `entry`): dokładnie dawne zasady — `entry` + poślizg w chwili
+  `created`, świece liczone jak wcześniej — żeby rozliczone wyniki historyczne się nie zmieniły.
 """
 from __future__ import annotations
 
@@ -48,6 +56,24 @@ class Result:
         return self.pnl_ccy()
 
 
+MARKET, FILLED, LEGACY = 0, 1, 2
+
+
+def fill_mode(order: dict) -> int:
+    """Tryb wejścia zlecenia; błędne połączenia pól są odrzucane, a nie zgadywane."""
+    raw = order.get("already_filled")
+    mode = MARKET if raw is None else int(raw)
+    if mode not in (MARKET, FILLED, LEGACY):
+        raise ValueError(f"nieznany tryb already_filled: {raw!r}")
+    if mode in (FILLED, LEGACY) and order.get("entry") is None:
+        raise ValueError("already_filled wymaga ceny entry")
+    if mode in (FILLED, LEGACY) and order.get("trigger") is not None:
+        raise ValueError("zlecenie kupione (already_filled) nie może mieć ceny trigger")
+    if order.get("entry") is None and order.get("trigger") is None:
+        raise ValueError("zlecenie wymaga entry albo trigger")
+    return mode
+
+
 def utc(value) -> pd.Timestamp:
     ts = pd.Timestamp(value)
     return ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
@@ -60,7 +86,11 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
     expires = utc(order["expires"]) if order.get("expires") else None
     close_at = utc(order["close_at"])
     step = pd.Timedelta(minutes=interval_min)
-    bars = bars[bars.index >= created]
+    mode = fill_mode(order)
+    if mode == LEGACY:
+        bars = bars[bars.index + step > created]      # dawna reguła, tylko dla zapisów sprzed migracji
+    else:
+        bars = bars[bars.index >= created]
     slip = slippage(market)
     qty = int(order["qty"])
     res = Result(status="pending")
@@ -72,8 +102,8 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
     def add(ts, side, n, price, reason):
         res.fills.append(Fill(ts, side, n, round(price, 4), reason, round(commission(market, price * n), 4)))
 
-    if order.get("entry") is not None and order.get("already_filled", False):
-        entry_price = float(order["entry"])
+    if mode in (FILLED, LEGACY):
+        entry_price = float(order["entry"]) + (slip if mode == LEGACY else 0.0)
         add(created, "buy", qty, entry_price, "entry")
         held = qty
         res.status = "open"

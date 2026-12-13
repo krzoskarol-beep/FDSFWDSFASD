@@ -8,7 +8,7 @@ import pytest
 
 from market_monitor import broker, cli, costs, data, db, earnings
 from market_monitor.backtest import clamp_intraday_days, run_backtest
-from market_monitor.markets import MARKETS
+from market_monitor.markets import MARKETS, slippage
 from market_monitor.report import parse_week, render_weekly, upsert_marked_section
 from market_monitor.stats import Trade, format_report, iter_blocks, series_stats
 from market_monitor.strategy import orb_plan
@@ -162,6 +162,25 @@ def test_sized_stop_in_simulator_stays_within_risk():
 
 
 def test_gap_through_stop_can_exceed_planned_risk():
+    """Pozycja już kupiona po cenie wyzwalacza; następna świeca otwiera się z luką pod stopem."""
+    plan = orb_plan("X", orb_session(), US, orb_session().index[0], 99, 15, 100, 10_000, 4.0)
+    df = bars(
+        [[plan.stop - 1.0, plan.stop - 0.4, plan.stop - 1.2, plan.stop - 0.8, 10]],
+        start="2026-12-07T14:50:00Z",
+    )
+    res = broker.simulate(
+        dict(order(qty=plan.qty, entry=plan.trigger, stop=plan.stop, target1=plan.target1, target2=plan.target2),
+             already_filled=True),
+        df, US,
+    )
+    assert res.fills[0].price == plan.trigger            # rzeczywista cena kupna, bez dodatkowego poślizgu
+    assert res.fills[-1].reason == "stop"
+    assert res.fills[-1].price < plan.stop               # wyjście po otwarciu luki, nie po stopie
+    assert round(res.pnl_ccy() * 4.0, 2) < -100
+
+
+def test_market_entry_waits_for_next_candle_open():
+    """Nowe wejście po rynku: cena z otwarcia pierwszej świecy od chwili zlecenia + poślizg, nie cena planu."""
     plan = orb_plan("X", orb_session(), US, orb_session().index[0], 99, 15, 100, 10_000, 4.0)
     df = bars(
         [[plan.stop - 1.0, plan.stop - 0.4, plan.stop - 1.2, plan.stop - 0.8, 10]],
@@ -171,8 +190,8 @@ def test_gap_through_stop_can_exceed_planned_risk():
         order(qty=plan.qty, entry=plan.trigger, stop=plan.stop, target1=plan.target1, target2=plan.target2),
         df, US,
     )
-    assert res.fills[-1].reason == "stop"
-    assert round(res.pnl_ccy() * 4.0, 2) < -100
+    assert res.fills[0].ts == df.index[0]
+    assert res.fills[0].price == pytest.approx(plan.stop - 1.0 + slippage(US))
 
 
 def test_breakeven_after_target_covers_round_trip():

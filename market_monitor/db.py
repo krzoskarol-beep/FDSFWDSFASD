@@ -45,7 +45,9 @@ CREATE TABLE IF NOT EXISTS orders (
     symbol    TEXT NOT NULL,
     qty       INTEGER NOT NULL,
     trigger   REAL,                   -- kupno stop; NULL gdy wejście po rynku
-    entry     REAL,                   -- cena wejścia, gdy zlecenie wypełnione od razu
+    entry     REAL,                   -- cena wejścia po rynku albo rzeczywista cena kupna (already_filled=1)
+    already_filled INTEGER NOT NULL DEFAULT 0 CHECK (already_filled IN (0, 1, 2)),
+                                      -- 0 po rynku/trigger, 1 już kupione po entry, 2 zapis sprzed migracji
     stop      REAL NOT NULL,
     target1   REAL NOT NULL,
     target2   REAL NOT NULL,
@@ -110,6 +112,12 @@ def _migrate(conn: sqlite3.Connection) -> None:
     ):
         if name not in cols:
             conn.execute(f"ALTER TABLE orders ADD COLUMN {name} {decl}")
+    if "already_filled" not in cols:
+        # Migracja 2026-12-13: tryb wejścia. Stare zlecenia z `entry` liczyły wejście jako entry + poślizg
+        # w chwili utworzenia — oznaczamy je trybem 2, żeby ich rozliczone wyniki się nie zmieniły.
+        conn.execute("ALTER TABLE orders ADD COLUMN already_filled INTEGER NOT NULL DEFAULT 0 "
+                     "CHECK (already_filled IN (0, 1, 2))")
+        conn.execute("UPDATE orders SET already_filled = 2 WHERE entry IS NOT NULL")
     conn.executescript(
         """
         CREATE TABLE IF NOT EXISTS settings (

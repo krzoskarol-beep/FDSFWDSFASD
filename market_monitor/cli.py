@@ -353,7 +353,10 @@ def loss_today(conn) -> float:
 def insert_order(
     conn, symbol, qty, stop, t1, t2, trigger=None, entry=None, expires=None, close_at=None,
     fx=1.0, risk_pln=None, parent_id=None, note=None, created=None, partial=True, variant=None,
+    already_filled=False,
 ) -> int:
+    filled = int(bool(already_filled))
+    broker.fill_mode({"entry": entry, "trigger": trigger, "already_filled": filled})   # odrzuca błędne pola
     market = market_of(symbol)
     day = session_day(symbol)
     start, end = market.session_bounds(day)
@@ -361,10 +364,11 @@ def insert_order(
     expires = expires or iso(start + timedelta(minutes=ORDER_TTL_MIN[market.code]))
     cur = conn.execute(
         "INSERT INTO orders (created, symbol, qty, trigger, entry, stop, target1, target2, expires, close_at,"
-        " fx, risk_pln, parent_id, note, partial, variant) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " fx, risk_pln, parent_id, note, partial, variant, already_filled)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             created or iso(now_utc()), symbol, qty, trigger, entry, stop, t1, t2,
-            expires, close_at, fx, risk_pln, parent_id, note, int(bool(partial)), variant,
+            expires, close_at, fx, risk_pln, parent_id, note, int(bool(partial)), variant, filled,
         ),
     )
     conn.commit()
@@ -475,12 +479,19 @@ def cmd_order(conn, args):
     risk = None
     if raw is not None:
         risk = round(costs.loss_at_stop_pln(market_of(args.symbol), raw, args.stop, args.qty, fx), 2)
-    oid = insert_order(
-        conn, args.symbol, args.qty, args.stop, args.t1, args.t2, trigger=args.trigger,
-        entry=args.entry, expires=args.expires, close_at=args.close_at, fx=fx, risk_pln=risk,
-        parent_id=args.parent, note=args.note, created=args.created,
-    )
-    print(f"Zlecenie #{oid} zapisane")
+    try:
+        oid = insert_order(
+            conn, args.symbol, args.qty, args.stop, args.t1, args.t2, trigger=args.trigger,
+            entry=args.entry, expires=args.expires, close_at=args.close_at, fx=fx, risk_pln=risk,
+            parent_id=args.parent, note=args.note, created=args.created,
+            already_filled=getattr(args, "wypelnione", False),
+        )
+    except ValueError as e:
+        print(f"Zlecenie odrzucone: {e}.")
+        return
+    mode = ("już kupione po " + str(args.entry)) if getattr(args, "wypelnione", False) else (
+        "po rynku na następnej świecy" if args.entry is not None else f"kupno stop {args.trigger}")
+    print(f"Zlecenie #{oid} zapisane ({mode})")
 
 
 def evaluate(conn, order, final_only: bool = False):
@@ -1588,7 +1599,7 @@ def cmd_book_journal(conn, args):
               f"{'—' if st['expectancy_r'] is None else f'{st['expectancy_r']:+.2f} R'}, wynik {st['pnl_pln']:+.2f} zł")
 
 
-def main(argv=None):
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="market_monitor", description="Monitor rynku i papierowy trading")
     ap.add_argument("--db", help="ścieżka do bazy SQLite")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1619,7 +1630,10 @@ def main(argv=None):
     parser.add_argument("symbol")
     parser.add_argument("--qty", type=int, required=True)
     parser.add_argument("--trigger", type=float)
-    parser.add_argument("--entry", type=float)
+    parser.add_argument("--entry", type=float,
+                        help="wejście po rynku (wypełnienie na otwarciu następnej świecy + poślizg)")
+    parser.add_argument("--wypelnione", action="store_true",
+                        help="pozycja już kupiona: --entry to rzeczywista cena wypełnienia (bez dodatkowego poślizgu)")
     parser.add_argument("--stop", type=float, required=True)
     parser.add_argument("--t1", type=float, required=True)
     parser.add_argument("--t2", type=float, required=True)
@@ -1736,7 +1750,11 @@ def main(argv=None):
     parser.add_argument("--blad")
     parser = sub.add_parser("ingest-json")
     parser.add_argument("files", nargs="+")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
     from . import modes
 
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
