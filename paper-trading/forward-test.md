@@ -61,9 +61,11 @@ Wyjścia:
 Workflow: `.github/workflows/forward-paper.yml`
 
 - `workflow_dispatch` — ręczne uruchomienie (działa też z gałęzi PR).
-- `schedule` (cron 22:00 UTC) — **tylko na domyślnej gałęzi** po merge; przy draft PR #18 **nie odpali się sam**.
+- `schedule` (cron 22:00 UTC) — **tylko na domyślnej gałęzi**. Zmiany z PR #19 wejdą do harmonogramu po scaleniu.
 
-Żadnych sekretów ani kluczy. Tylko papier.
+Workflow używa wbudowanego tokenu GitHub z prawem odczytu poprzedniego artefaktu. Odtwarza stan oraz
+archiwum obserwacji CI na tej samej gałęzi. Brak dostępu do poprzedniego artefaktu zatrzymuje zadanie.
+Notowania są zapisywane w osobnej pamięci podręcznej. Symulacja działa wyłącznie w trybie papierowym.
 
 ## Czego nie robi ten tryb
 

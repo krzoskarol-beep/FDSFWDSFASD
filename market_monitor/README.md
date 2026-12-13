@@ -226,9 +226,16 @@ Dziennik obserwacji ma dwie części:
 
 Archiwum jest dopisywane przyrostowo przy każdym przebiegu forward. Gdy bazy brak, zostaje z niego odtworzona.
 Rozbieżność baza ↔ archiwum zatrzymuje przebieg. GitHub Actions używa osobnego strumienia
-(`FORWARD_AUDIT_STREAM=ci` → `observations-ci.sqlite`, `obserwacje-ci.jsonl`) w cache i artefaktach. Cache może
-zniknąć, a niezależną kopią lokalnego strumienia jest archiwum JSONL w repozytorium. Dziennik zapisuje obserwacje
-rekonstrukcji, nie wykonane zlecenia.
+(`FORWARD_AUDIT_STREAM=ci` → `observations-ci.sqlite`, `obserwacje-ci.jsonl`). Przed kolejnym przebiegiem
+pobiera stan i archiwum z ostatniego udanego uruchomienia na tej samej gałęzi. Jeśli artefakt wygasł, zadanie
+zatrzymuje się. Osobny cache przechowuje tylko notowania i można go odbudować. Dziennik zawiera obserwacje
+symulacji papierowej.
+
+Obie komendy uruchomienia respektują STOP w stanie i ostatniej obserwacji. Odmowa zwraca kod 2.
+Opcja `--bez-aktualizacji` korzysta wyłącznie z lokalnych danych. Po awarii Yahoo ponów zwykły przebieg
+po ustąpieniu ograniczenia. Program zachowuje pobrane partie i sprawdza obecność notowań co najmniej 90%
+obecnych członków indeksu na tej samej sesji. Starszy koniec okresu nie może zastąpić nowszego.
+Raport uwzględnia obsunięcie od kapitału początkowego, również w pierwszym dniu.
 
 Handel na żywo jest zablokowany w kodzie (`market_monitor/blokada_live.py`). `tryb … live`, `potwierdz` i `resume`
 odmawiają automatom (CI, GitHub Actions, sesje Claude Code), procesom bez terminala i wpisom bez dokładnej frazy.
