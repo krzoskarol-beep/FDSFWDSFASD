@@ -1,6 +1,7 @@
-"""Research-only diversified long/cash trend model. No order routing.
-Input: aligned daily adjusted opens/closes, including cash proxy.
-Signals at close; rebalance at following open. Fractional shares, USD, no leverage.
+"""Badawczy model trendu na zdywersyfikowanym koszyku (długie pozycje albo gotówka). Bez wysyłania zleceń.
+Wejście: wyrównane dzienne otwarcia i zamknięcia (skorygowane), łącznie z zamiennikiem gotówki.
+Sygnały na zamknięciu, rebalans na następnym otwarciu. Ułamkowe udziały, USD, bez dźwigni.
+Badanie z bramką: market_monitor/trend_wieloaktywowy.py (specyfikacja strategia-v10-trend-wieloaktywowy.yaml).
 """
 from __future__ import annotations
 import argparse
@@ -12,9 +13,9 @@ ASSETS = ("SPY", "EFA", "EEM", "IEF", "GLD", "VNQ")
 CASH = "SHY"
 
 def targets(closes: pd.DataFrame, assets=ASSETS, cash=CASH):
-    """Equal sleeves; positive 3/6/12-month trend vote determines exposure."""
+    """Równe części; głosowanie trendu 3/6/12 miesięcy (63/126/252 sesji) wyznacza zaangażowanie."""
     if closes.isna().any().any() or (closes <= 0).any().any():
-        raise ValueError("Missing or invalid prices")
+        raise ValueError("brak albo nieprawidłowe ceny")
     prices = closes.loc[:, list(assets)]
     votes = sum((prices > prices.shift(n)).astype(float) for n in (63,126,252)) / 3
     w = votes / len(assets)
@@ -24,15 +25,15 @@ def targets(closes: pd.DataFrame, assets=ASSETS, cash=CASH):
 def simulate(opens, closes, cost_bps=10.0, assets=ASSETS, cash=CASH):
     names = list(assets) + [cash]
     if not opens.index.equals(closes.index) or not opens.index.is_unique or not opens.index.is_monotonic_increasing:
-        raise ValueError("Prices must share a unique chronological calendar")
+        raise ValueError("ceny muszą mieć wspólny, unikalny, rosnący kalendarz")
     o = opens.loc[:, names].astype(float)
     c = closes.loc[:, names].astype(float)
     if len(o) < 254 or not np.isfinite(o.to_numpy()).all() or not np.isfinite(c.to_numpy()).all() or (o <= 0).any().any() or (c <= 0).any().any():
-        raise ValueError("Need complete positive data and 252-session warmup")
+        raise ValueError("wymagane kompletne, dodatnie dane i rozgrzewka 252 sesji")
     if not np.isfinite(cost_bps) or not 0 <= cost_bps <= 1000:
-        raise ValueError("Invalid cost")
+        raise ValueError("nieprawidłowy koszt")
     signals = targets(c, assets, cash)
-    # First session of month: only previous session close is known.
+    # Pierwsza sesja miesiąca: znane jest tylko zamknięcie poprzedniej sesji.
     periods = o.index.to_period("M")
     weights = np.zeros(len(names))
     weights[-1] = 1

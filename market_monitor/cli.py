@@ -1119,9 +1119,14 @@ def cmd_panel(conn, args):
 
 
 def cmd_resume(conn, args):
-    ks = killswitch.state(conn)
-    print(f"Stan przed wznowieniem: {ks.message}")
-    db.set_setting(conn, killswitch.RESUME_KEY, iso(now_utc()))
+    from . import blokada_live
+
+    print(f"Stan przed wznowieniem: {killswitch.state(conn).message}")
+    try:
+        killswitch.resume(conn, iso(now_utc()), getattr(args, "straz", None))
+    except blokada_live.BlokadaLive as exc:
+        print(f"Odmowa wznowienia: {exc}")
+        return 2
     print("Wyłącznik zresetowany: liczy się tylko historia od teraz.")
 
 
@@ -1577,11 +1582,13 @@ def cmd_book_status(conn, args):
 def cmd_confirm(conn, args):
     from . import modes
 
+    from . import blokada_live
+
     try:
-        path = modes.confirm(conn, args.id)
-    except ValueError as exc:
+        path = modes.confirm(conn, args.id, straz=getattr(args, "straz", None))
+    except (ValueError, blokada_live.BlokadaLive) as exc:
         print(f"Nie potwierdzono: {exc}")
-        return
+        return 2
     print(f"Zlecenie #{args.id} potwierdzone. Bilet do ręcznego wprowadzenia u brokera: {path}")
 
 
@@ -1600,7 +1607,13 @@ def cmd_mode(conn, args):
         print(f"Tryb {args.strategia} {args.rynek}: {modes.get_mode(conn, args.strategia, args.rynek)}. "
               f"Warunki live: " + "; ".join(el.reasons))
         return
-    el = modes.set_mode(conn, args.strategia, args.rynek, args.tryb)
+    from . import blokada_live
+
+    try:
+        el = modes.set_mode(conn, args.strategia, args.rynek, args.tryb, straz=getattr(args, "straz", None))
+    except blokada_live.BlokadaLive as exc:
+        print(f"Odmowa trybu live: {exc}")
+        return 2
     print(("Ustawiono: " if el.ok else "Odmowa trybu live: ") + "; ".join(el.reasons))
 
 
@@ -1780,7 +1793,7 @@ def main(argv=None):
     modes.load_env()
     modes.install_secret_filter()
     conn = db.connect(args.db)
-    {
+    rc = {
         "init": cmd_init,
         "watch": cmd_watch,
         "fetch": cmd_fetch,
@@ -1826,6 +1839,7 @@ def main(argv=None):
         "tryb": cmd_mode,
         "dziennik": cmd_book_journal,
     }[args.cmd](conn, args)
+    return rc if isinstance(rc, int) else 0     # odmowa (np. blokada live) = kod 2
 
 
 if __name__ == "__main__":

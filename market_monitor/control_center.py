@@ -1,26 +1,32 @@
-"""Read-only local operations dashboard; no trading endpoints."""
+"""Lokalny panel kontrolny tylko do odczytu (127.0.0.1): stan forward i integralność dziennika obserwacji.
+Bez żadnych akcji handlowych ani zapisu — tylko GET; tryb zawsze PAPER, `live_ready` zawsze False."""
 import argparse
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from .audit_ledger import AuditLedger
+from .audit_ledger import AuditLedger, verify_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
 FORWARD = ROOT / "paper-trading" / "forward"
 
-def status():
-    state_path = FORWARD / "state.json"
-    state = json.loads(state_path.read_text()) if state_path.exists() else {}
-    path = FORWARD / "observations.sqlite"
+def status(forward_dir: Path = FORWARD):
+    state_path = forward_dir / "state.json"
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    path = forward_dir / "observations.sqlite"
+    archive = forward_dir / "obserwacje.jsonl"
     audit = AuditLedger(path).verify() if path.exists() else None
-    return {"mode": "PAPER", "live_ready": False, "forward": state, "audit": audit}
+    try:
+        arch = verify_jsonl(archive) if archive.exists() else None
+    except ValueError as exc:                     # uszkodzone archiwum: pokazać, nie ukrywać
+        arch = {"ok": False, "blad": str(exc)}
+    return {"mode": "PAPER", "live_ready": False, "forward": state, "audit": audit, "archiwum": arch}
 
 HTML = """<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trading Control Center</title><style>
+<title>Panel kontrolny — handel papierowy</title><style>
 body{background:#101822;color:#e2e8f0;font:16px system-ui;margin:24px auto;max-width:960px;padding:0 16px}h1{font-size:28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}article,pre{background:#1e293b;padding:18px;border-radius:12px;overflow:auto}
 small{color:#94a3b8}b{display:block;font-size:24px;margin-top:8px}.warn{color:#fbbf24}button{padding:10px}
-</style><h1>Trading Control Center</h1><p class="warn">PAPER — handel rzeczywisty zablokowany</p>
+</style><h1>Panel kontrolny</h1><p class="warn">PAPER — handel rzeczywisty zablokowany</p>
 <div class="grid" id="metrics"></div><h2>Stan i integralność</h2><pre id="details"></pre><button id="refresh">Odśwież</button>
 <script>
 async function load(){try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw Error('Błąd statusu');const d=await r.json(),f=d.forward;
@@ -40,7 +46,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_error(404); return
         except Exception:
-            self.send_error(503, "Status unavailable"); return
+            self.send_error(503, "Stan niedostępny"); return
         self.send_response(200)
         self.send_header("Content-Type", kind)
         self.send_header("Cache-Control", "no-store")
@@ -50,8 +56,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--port", type=int, default=8765)
+    p = argparse.ArgumentParser(description="Lokalny panel kontrolny (tylko odczyt).")
+    p.add_argument("--port", type=int, default=8765, help="port na 127.0.0.1 (domyślnie 8765)")
     args = p.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         print(f"http://127.0.0.1:{args.port}")

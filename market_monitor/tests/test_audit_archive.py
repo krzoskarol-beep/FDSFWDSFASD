@@ -87,3 +87,22 @@ def test_working_files_are_gitignored(name):
 def test_archive_itself_is_not_ignored():
     r = subprocess.run(["git", "check-ignore", "-q", "paper-trading/forward/obserwacje.jsonl"], cwd=ROOT)
     assert r.returncode == 1
+
+
+def test_control_center_reports_archive_integrity(tmp_path):
+    from market_monitor import control_center
+    from market_monitor.audit_ledger import AuditLedger
+
+    led = AuditLedger(tmp_path / "observations.sqlite")
+    led.append("a1", "obserwacja", {"x": 1})
+    led.append("a2", "obserwacja", {"x": 2})
+    led.export_jsonl(tmp_path / "obserwacje.jsonl")
+    st = control_center.status(tmp_path)
+    assert st["live_ready"] is False and st["mode"] == "PAPER"
+    assert st["audit"]["events"] == 2 and st["archiwum"]["events"] == 2
+    assert st["audit"]["head"] == st["archiwum"]["head"]
+    arch = tmp_path / "obserwacje.jsonl"
+    lines = [json.loads(x) for x in arch.read_text(encoding="utf-8").splitlines()]
+    lines[1]["payload"] = '{"x":3}'
+    arch.write_text("".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8")
+    assert control_center.status(tmp_path)["archiwum"]["ok"] is False   # podmiana wykryta, panel nie ukrywa

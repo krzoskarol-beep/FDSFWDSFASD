@@ -110,13 +110,18 @@ def live_eligibility(conn, strategy: str, market: str) -> Eligibility:
     return Eligibility(not reasons, reasons or ["wszystkie warunki spełnione"])
 
 
-def set_mode(conn, strategy: str, market: str, mode: str, now: datetime | None = None) -> Eligibility:
+def set_mode(conn, strategy: str, market: str, mode: str, now: datetime | None = None,
+             straz: dict | None = None) -> Eligibility:
+    """Powrót do paper zawsze wolno. Live: warunki z `live_eligibility` ORAZ człowiek przy terminalu
+    (blokada_live.operator — odmowa dla automatów, bez TTY albo bez dokładnej frazy; wtedy BlokadaLive)."""
     if mode not in ("paper", "live"):
         raise ValueError("tryb musi być 'paper' albo 'live'")
     if mode == "live":
         el = live_eligibility(conn, strategy, market)
         if not el.ok:
             return el
+        from . import blokada_live
+        blokada_live.operator(f"LIVE {strategy} {market}", **(straz or {}))
     db.set_setting(conn, MODE_KEY.format(strategy=strategy, market=market), mode)
     _log(conn, now, strategy, market, mode, "zmiana trybu na żądanie")
     return Eligibility(True, [f"tryb {mode}"])
@@ -142,8 +147,10 @@ def _log(conn, now, strategy, market, mode, reason) -> None:
 
 # ------------------------------------------------------------------ potwierdzanie zleceń live
 
-def confirm(conn, order_id: int, now: datetime | None = None, tickets_dir: Path | None = None) -> Path:
-    """Ręczne potwierdzenie zlecenia live. Tylko po nim powstaje bilet dla brokera (do ręcznego wprowadzenia)."""
+def confirm(conn, order_id: int, now: datetime | None = None, tickets_dir: Path | None = None,
+            straz: dict | None = None) -> Path:
+    """Ręczne potwierdzenie zlecenia live. Tylko po nim powstaje bilet dla brokera (do ręcznego wprowadzenia).
+    Wymaga człowieka przy terminalu (blokada_live.operator) — automat dostaje BlokadaLive."""
     from . import paper
 
     paper.ensure_schema(conn)
@@ -154,6 +161,8 @@ def confirm(conn, order_id: int, now: datetime | None = None, tickets_dir: Path 
         raise ValueError(f"zlecenie #{order_id} ma status „{o['status']}” — nie czeka na potwierdzenie")
     if o["mode"] != "live" or get_mode(conn, o["strategy"], o["market"]) != "live":
         raise ValueError("zlecenie nie jest w trybie live")
+    from . import blokada_live
+    blokada_live.operator(f"POTWIERDZ {order_id}", **(straz or {}))
     now = now or datetime.now(timezone.utc)
     conn.execute("UPDATE book_orders SET status='potwierdzone', confirmed_at=? WHERE id=?",
                  (now.strftime("%Y-%m-%dT%H:%M:%SZ"), order_id))

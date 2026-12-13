@@ -209,10 +209,27 @@ Testy są jednostkowe i integracyjne, wszystkie bez sieci: źródła danych, Tel
 GitHub Actions uruchamia je przy każdym pushu (`.github/workflows/market-monitor.yml`).
 
 
-## Trading Control Center i audyt operacyjny
+## Panel kontrolny i audyt operacyjny
 
 ```bash
-python -m market_monitor.control_center
+python -m market_monitor.control_center                     # http://127.0.0.1:8765, tylko odczyt
+python -m market_monitor.audit_ledger paper-trading/forward/obserwacje.jsonl   # weryfikacja archiwum
 python -m pytest market_monitor/tests -q
 ```
-Panel tylko lokalny (127.0.0.1:8765), odczyt stanu forward i integralności archiwum. Nie jest terminalem brokerskim. Archiwum observations.sqlite jest dziennikiem obserwacji rekonstrukcji, nie wykonanych zleceń. Cache GitHub Actions może zostać usunięty; przechowuj niezależne kopie. Tryb rzeczywisty pozostaje niedopuszczony do czasu spełnienia [bramek produkcyjnych](../paper-trading/live-readiness.md).
+
+Panel działa tylko lokalnie (127.0.0.1:8765). Pokazuje stan forward i integralność dziennika obserwacji. Nie jest
+terminalem brokerskim i nie ma żadnych akcji zapisu.
+
+Dziennik obserwacji ma dwie części:
+- roboczą bazę `paper-trading/forward/observations.sqlite`, poza repozytorium (`.gitignore`, razem z `-wal` i `-shm`);
+- niezależne archiwum `paper-trading/forward/obserwacje.jsonl`, w repozytorium, z łańcuchem skrótów SHA-256.
+
+Archiwum jest dopisywane przyrostowo przy każdym przebiegu forward. Gdy bazy brak, zostaje z niego odtworzona.
+Rozbieżność baza ↔ archiwum zatrzymuje przebieg. GitHub Actions używa osobnego strumienia
+(`FORWARD_AUDIT_STREAM=ci` → `observations-ci.sqlite`, `obserwacje-ci.jsonl`) w cache i artefaktach. Cache może
+zniknąć, a niezależną kopią lokalnego strumienia jest archiwum JSONL w repozytorium. Dziennik zapisuje obserwacje
+rekonstrukcji, nie wykonane zlecenia.
+
+Handel na żywo jest zablokowany w kodzie (`market_monitor/blokada_live.py`). `tryb … live`, `potwierdz` i `resume`
+odmawiają automatom (CI, GitHub Actions, sesje Claude Code), procesom bez terminala i wpisom bez dokładnej frazy.
+Szczegóły i bramki produkcyjne: [gotowość do handlu na żywo](../paper-trading/live-readiness.md).
