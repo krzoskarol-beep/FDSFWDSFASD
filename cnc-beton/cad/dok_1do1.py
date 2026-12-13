@@ -51,16 +51,18 @@ WIDOKI_BETON = [("prowadniki", "prowadniki kablowe 15×30 R38: łańcuch Y na po
 USTALENIA = [
     ("Śruba Y", "930 mm (nie 940): 12 mm w sprzęgle 5–8, 3 mm za tylnym KP08; sprzęgło 8,5 mm od czoła silnika."),
     ("Śruba X", "685 mm (nie 720): KFL08 na lewej płycie, sprzęgło X wewnątrz prawej płyty."),
-    ("Kątowniki nakrętek", "nakrętka Y i X na kątownikach z R4 (rysunki katownik_nakretki_Y/X); kołnierz nakrętki X "
-     "na zewnętrznej (+X) stronie półki F przyciętej do 24 mm; 4 × M3 na PCD 16."),
+    ("Bloki N4", "Trzy bloki 34 × 33 × 12 na jarzmie X i kątownikach Y. Pod nakrętki M5 po jednym "
+     "pierścieniu 7,6 × 5,3 × 2,5 mm. Potwierdzić docisk i utrzymanie nakrętek w gniazdach na prototypie."),
+    ("Mocowanie przy szynach", "Łby stożkowe M5 kątowników Y i stołu Z wpuszczone o 1,3 mm. "
+     "Dystanse wsporników 5 mm, złożone z tulejki R10 i podkładki M5 na śrubę M3."),
     ("Płyta narożna", "100 × 57,5 mm (było 75): wewnętrzna krawędź w licu poprzeczki. Przy Y max dolne koło Y "
      "wjeżdżało 2,8 mm w płytę – reguła „koło–płyta” była dozwolona dla płyty wózka i maskowała płytę narożną "
      "(teraz „koło–płyta_wozka”). Wykryte kontrolą 1:1 w położeniach skrajnych."),
     ("Krańcówki", "Y: na zewn. ścianie płyty wózka Y, tył-dół, na podkładce 6,35 mm (ścinek R3), rolka na ucho "
-     "tylnego KP08. X: na wsporniku z pasa R4 przy prawej płycie, rolka na półkę F kątownika nakrętki X. Z: na "
+     "tylnego KP08. X: na wsporniku z pasa R4 przy prawej płycie, rolka na blok nakrętki X. Z: na "
      "górnym bloku stołu Z, zderzak na wózku Z, zadziała przy Z = Z_BAZA."),
     ("Śruby stołu Z", "M5 ISO 10642 (łeb stożkowy) wpuszczone od strony toru X – łeb walcowy był 0,75 mm od toru 2080 "
-     "(test ruchu 1:1, drewno); otwory trasowane z części i fazowane 90° do Ø11,6."),
+     "(test ruchu 1:1, drewno); otwory trasowane z części i fazowane 90° do Ø13,8."),
     ("Kółka dolne Y", "śruby z łbem grzybkowym ISO 7380 (łeb walcowy wchodził pod krańcówkę)."),
     ("Króciec odciągu", "z kolankiem – prosty przecinał pierścień obejmy (1,6 mm)."),
     ("Przewód E6", "trasy z modelu w 8 położeniach skrajnych (+15 % i 0,3 m na zakończenia) – patrz tabela przewodów; "
@@ -199,7 +201,7 @@ def dokument(nazwa: str) -> tuple[Path, str]:
     a("|---|---|")
     ust = list(USTALENIA)
     if nazwa == "drewno":
-        ust.append(("Wspornik stopki środkowej", "4 mm dystanse Al Ø10 między wspornikiem a szyną (końcówka śruby "
+        ust.append(("Wspornik stopki środkowej", "5 mm (tulejka Al 4 mm i podkładka M5 1 mm) Ø10 między wspornikiem a szyną (końcówka śruby "
                     "kółka dolnego trafiała we wspornik); śruba wspornika o grubość dystansu dłuższa. Pion wspornika do Z 70 (było 73): "
                     "płyta wózka X przechodziła 0,5 mm od jego krawędzi (test ruchu 1:1)."))
     for k, v in ust:

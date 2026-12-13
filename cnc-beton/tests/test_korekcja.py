@@ -88,8 +88,8 @@ def test_przejazd_ponizej_min_wysokosci_to_blad(cfg):
 def test_ciecie_poza_mapa_blad_przejazd_poza_mapa_ok(cfg):
     m = mapa(POCHYLONA)
     with pytest.raises(BladKorekcji, match="poza mapą"):
-        koryguj(["G0 Z5", "G0 X390 Y10", "G1 Z-0.5 F100", "G1 X420 Y10"], m, OZ, cfg)
-    wy, _ = koryguj(["G0 Z5", "G0 X-20 Y-20", "G0 Z3", "G0 X10 Y10"], m, OZ, cfg)
+        koryguj(["G0 Z5", "G0 X390 Y10", "G1 Z-0.5 F100", "G1 X405 Y10"], m, OZ, cfg)
+    wy, _ = koryguj(["G0 Z5", "G0 X-20 Y-10", "G0 Z3", "G0 X10 Y10"], m, OZ, cfg)
     poza = [z for g, x, y, z in ruchy(wy) if x is not None and x < 0]
     assert poza and all(z == cfg.z_max for z in poza)
 

@@ -72,6 +72,8 @@ ZL = {3: dict(dk=5.5, k=3.0, s=2.5, dk7380=5.7, k7380=1.65, s7380=2.0, dk10642=6
               m_nyl=8.0, dp=16.0, hp=1.6),
       10: dict(dk=16.0, k=10.0, s=8.0, dk7380=17.5, k7380=5.5, s7380=6.0, dk10642=22.4, k10642=6.2, sn=16.0, m=8.4,
                m_nyl=10.0, dp=20.0, hp=2.0)}
+WPUSZCZENIE = 1.3
+DYSTANS_N4 = 2.5
 DLUGOSCI = (4, 5, 6, 8, 10, 12, 14, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 80)
 NAZWY_LBA = {"4762": "ISO 4762 (imbus, łeb walcowy)", "7380": "ISO 7380 (imbus, łeb grzybkowy)",
              "10642": "ISO 10642 (imbus, łeb stożkowy)", "4017": "ISO 4017 (łeb sześciokątny)"}
@@ -181,7 +183,9 @@ class Polaczenie:
         elif koniec == "T":
             Lw = L or dlugosc_std(h0 + grub + 3.5, h0 + grub + T_GLEB_MAX)
         elif koniec == "gniazdo":
-            Lw = L or dlugosc_std(h0 + gniazdo + z["m_nyl"] + 0.5)
+            if d != 5:
+                raise ValueError("gniazdo tylko dla M5 bloku N4")
+            Lw = L or dlugosc_std(h0 + gniazdo + DYSTANS_N4 + z["m_nyl"] + 0.5)
         elif koniec == "gwint":
             Lw = L or dlugosc_std(h0 + grub + 0.6 * gwint, h0 + grub + gwint)
         else:
@@ -203,7 +207,9 @@ class Polaczenie:
             self._licz(f"podkładka M{d} ISO 7089", 1)
             self._licz(f"nakrętka M{d} " + ("samokontrująca ISO 7040" if nyloc else "ISO 4032"), 1)
         elif koniec == "gniazdo":
-            self.ksztalty.append(nakretka(d, gniazdo, True))
+            self.ksztalty.append(tuleja(3.8, 2.65, gniazdo, gniazdo + DYSTANS_N4))
+            self._licz("pierścień N4 Ø7,6/5,3 × 2,5 mm", 1)
+            self.ksztalty.append(nakretka(d, gniazdo + DYSTANS_N4, True))
             self._licz(f"nakrętka M{d} samokontrująca ISO 7040", 1)
         elif koniec == "T":
             self.ksztalty.append(nakretka_t(d).translate((0, 0, grub)))

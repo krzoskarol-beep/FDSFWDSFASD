@@ -23,6 +23,7 @@ import argparse
 import json
 import math
 import os
+import runpy
 import sys
 import time
 from collections import defaultdict
@@ -41,10 +42,9 @@ from mathutils.bvhtree import BVHTree
 TOL_OBJ = 1.0        # mm³ – jak cad/model.py
 MARGINES = 15.0      # mm – prześwity liczone dla par bliżej niż to
 POSADZKA_TOL = 1e-3  # mm
-# kryterium prześwitu par ruchomych względem siebie (tolerancje cięcia profili i montażu na wkręty ~±0,5 mm,
-# luz kółek V, ugięcie pod siłą skrawania < 0,5 mm – docs/09): poniżej 1 mm błąd, 1–2 mm sprawdzić szczelinomierzem
-PRZESWIT_MIN = 1.0
-PRZESWIT_UWAGA = 2.0
+# Wspólny próg z modelem B-rep, niezależnie od katalogu uruchomienia Blendera.
+PRZESWIT_MIN = runpy.run_path(str(Path(__file__).resolve().parents[2] / "parametry.py"))["LUZ_MIN"]
+PRZESWIT_UWAGA = PRZESWIT_MIN + 1.0
 TOL_GLEB = 0.1       # mm – dokładność zagłębienia liczonego na siatkach (cięciwa 0,05 mm z obu stron)
 
 
@@ -74,6 +74,7 @@ class Obiekt:
         self.bb = np.concatenate([self.v.min(0), self.v.max(0)])
         self.mesh = None
         self.ob = None
+        self._ruch = {}
 
     zastapione = {}   # wariant konstrukcji -> nazwy części, które zastępuje
 
@@ -89,7 +90,10 @@ class Obiekt:
 
     def ruchoma_wzgledem(self, b):
         """Czy położenie względne zależy od X, Y, Z (albo kształt od Z – osłona z odciągiem)."""
-        return not np.allclose(self.wsp, b.wsp) or self.d["tylko_tz"] is not None or b.d["tylko_tz"] is not None
+        if b.id not in self._ruch:
+            self._ruch[b.id] = (not np.allclose(self.wsp, b.wsp) or self.d["tylko_tz"] is not None
+                                or b.d["tylko_tz"] is not None)
+        return self._ruch[b.id]
 
     def przes(self, k):
         return self.wsp * (np.array([k["tx"], k["ty"], k["tz"]]) - self.h)
@@ -203,58 +207,64 @@ def sprawdz_klatke(k, ob_wid, pomijane, wolno_pod, rel_cache, tylko_ruchome=Fals
     for o in ob_wid:
         if BB[o.id][2] < -POSADZKA_TOL and not _wolne(o.nazwa, wolno_pod):
             kol.append((o.nazwa, "posadzka", "pod posadzką", -BB[o.id][2]))
-    for i, a in enumerate(ob_wid):
-        for b in ob_wid[i + 1:]:
-            if frozenset((a.nazwa, b.nazwa)) in pomijane or a.nazwa == b.nazwa:
-                continue
-            if tylko_ruchome and not a.ruchoma_wzgledem(b):
-                continue
-            A, B = BB[a.id], BB[b.id]
-            if np.any(A[:3] > B[3:] + MARGINES) or np.any(B[:3] > A[3:] + MARGINES):
-                continue
-            lim = styki.get(frozenset((a.nazwa, b.nazwa)))
-            klucz = (a.id, b.id, tuple(np.round(P[b.id] - P[a.id], 6)))
-            if lim is not None:
-                if klucz not in rel_cache:
-                    g = 0.0
-                    if not (np.any(A[:3] > B[3:]) or np.any(B[:3] > A[3:])) and \
-                            bvh(a, P[a.id]).overlap(bvh(b, P[b.id])):
-                        v, g = objetosc_wspolna(a, P[a.id], b, P[b.id])
-                        g = g if v > TOL_OBJ else 0.0
-                    rel_cache[klucz] = ("styk zamierzony", g)
-                g = rel_cache[klucz][1]
-                if g > lim + TOL_GLEB:
-                    kol.append((a.nazwa, b.nazwa, f"zagłębienie ponad styk (limit {lim:g} mm)", g))
-                else:
-                    sty[(a.nazwa, b.nazwa)] = g
-                continue
-            if klucz in rel_cache:            # ta sama względna pozycja już sprawdzona
-                wyn = rel_cache[klucz]
+    # Najpierw wszystkie obwiednie w NumPy. Zachowaj kolejność par i dokładnie
+    # ten sam margines. Szczegółowe testy BVH i Boolean wykonuj jak dotąd.
+    if not ob_wid:
+        return kol, prz, sty
+    granice = np.array([BB[o.id] for o in ob_wid])
+    blisko = np.ones((len(ob_wid), len(ob_wid)), dtype=bool)
+    for wymiar in range(3):
+        blisko &= granice[:, None, wymiar] <= granice[None, :, wymiar + 3] + MARGINES
+    for i, j in zip(*np.nonzero(np.triu(blisko & blisko.T, k=1))):
+        a, b = ob_wid[i], ob_wid[j]
+        if frozenset((a.nazwa, b.nazwa)) in pomijane or a.nazwa == b.nazwa:
+            continue
+        if tylko_ruchome and not a.ruchoma_wzgledem(b):
+            continue
+        A, B = BB[a.id], BB[b.id]
+        lim = styki.get(frozenset((a.nazwa, b.nazwa)))
+        klucz = (a.id, b.id, tuple(np.round(P[b.id] - P[a.id], 6)))
+        if lim is not None:
+            if klucz not in rel_cache:
+                g = 0.0
+                if not (np.any(A[:3] > B[3:]) or np.any(B[:3] > A[3:])) and \
+                        bvh(a, P[a.id]).overlap(bvh(b, P[b.id])):
+                    v, g = objetosc_wspolna(a, P[a.id], b, P[b.id])
+                    g = g if v > TOL_OBJ else 0.0
+                rel_cache[klucz] = ("styk zamierzony", g)
+            g = rel_cache[klucz][1]
+            if g > lim + TOL_GLEB:
+                kol.append((a.nazwa, b.nazwa, f"zagłębienie ponad styk (limit {lim:g} mm)", g))
             else:
-                wyn = None
-                nakladaja = not (np.any(A[:3] > B[3:]) or np.any(B[:3] > A[3:]))
-                if nakladaja:
-                    ta, tb = bvh(a, P[a.id]), bvh(b, P[b.id])
-                    if ta.overlap(tb):
-                        v, _ = objetosc_wspolna(a, P[a.id], b, P[b.id])
-                        wyn = ("przenikanie", v) if v > TOL_OBJ else ("styk", v)
-                    elif wewnatrz(a.v[0] + P[a.id], tb, B) or wewnatrz(b.v[0] + P[b.id], ta, A):
-                        wyn = ("część w części", math.nan)
-                if wyn is None or wyn[0] == "styk":
-                    d1, g1 = odleglosc(a, P[a.id], b, P[b.id], B)
-                    d2, g2 = odleglosc(b, P[b.id], a, P[a.id], A)
-                    d, g = (d1, g1) if d1 <= d2 else (d2, g2)
-                    if wyn is None:
-                        wyn = ("prześwit", d, g)
-                    else:
-                        wyn = ("styk", wyn[1], d, g)
-                rel_cache[klucz] = wyn
-            if wyn[0] in ("przenikanie", "część w części"):
-                kol.append((a.nazwa, b.nazwa, wyn[0], wyn[1]))
-            elif wyn[0] == "prześwit" and math.isfinite(wyn[1]):
-                prz[(a.nazwa, b.nazwa)] = (wyn[1], wyn[2], a.ruchoma_wzgledem(b))
-            elif wyn[0] == "styk":
-                prz[(a.nazwa, b.nazwa)] = (0.0, wyn[3], a.ruchoma_wzgledem(b))
+                sty[(a.nazwa, b.nazwa)] = g
+            continue
+        if klucz in rel_cache:            # ta sama względna pozycja już sprawdzona
+            wyn = rel_cache[klucz]
+        else:
+            wyn = None
+            nakladaja = not (np.any(A[:3] > B[3:]) or np.any(B[:3] > A[3:]))
+            if nakladaja:
+                ta, tb = bvh(a, P[a.id]), bvh(b, P[b.id])
+                if ta.overlap(tb):
+                    v, _ = objetosc_wspolna(a, P[a.id], b, P[b.id])
+                    wyn = ("przenikanie", v) if v > TOL_OBJ else ("styk", v)
+                elif wewnatrz(a.v[0] + P[a.id], tb, B) or wewnatrz(b.v[0] + P[b.id], ta, A):
+                    wyn = ("część w części", math.nan)
+            if wyn is None or wyn[0] == "styk":
+                d1, g1 = odleglosc(a, P[a.id], b, P[b.id], B)
+                d2, g2 = odleglosc(b, P[b.id], a, P[a.id], A)
+                d, g = (d1, g1) if d1 <= d2 else (d2, g2)
+                if wyn is None:
+                    wyn = ("prześwit", d, g)
+                else:
+                    wyn = ("styk", wyn[1], d, g)
+            rel_cache[klucz] = wyn
+        if wyn[0] in ("przenikanie", "część w części"):
+            kol.append((a.nazwa, b.nazwa, wyn[0], wyn[1]))
+        elif wyn[0] == "prześwit" and math.isfinite(wyn[1]):
+            prz[(a.nazwa, b.nazwa)] = (wyn[1], wyn[2], a.ruchoma_wzgledem(b))
+        elif wyn[0] == "styk":
+            prz[(a.nazwa, b.nazwa)] = (0.0, wyn[3], a.ruchoma_wzgledem(b))
     return kol, prz, sty
 
 
@@ -314,7 +324,8 @@ def scena(man, obiekty, klatki):
         x.keyframe_insert("location", frame=1)
         x.keyframe_insert("hide_viewport", frame=1)
         x.keyframe_insert("hide_render", frame=1)
-        cb = anim_utils.action_get_channelbag_for_slot(x.animation_data.action, x.animation_data.action_slot)
+        cb = (anim_utils.action_get_channelbag_for_slot(x.animation_data.action, x.animation_data.action_slot)
+              if hasattr(anim_utils, "action_get_channelbag_for_slot") else x.animation_data.action)
         for fc in cb.fcurves:
             wart = loc[:, fc.array_index] if fc.data_path == "location" else (~wid).astype(float)
             # tylko klatki, w których wartość się zmienia (interpolacja stała)
@@ -335,8 +346,13 @@ def _f(x, n=1):
     return f"{x:.{n}f}".replace(".", ",").replace("-", "−")
 
 
-def ocena(d):
-    return "BŁĄD" if d < PRZESWIT_MIN else ("UWAGA" if d < PRZESWIT_UWAGA else "OK")
+def ocena(d, para, luzy):
+    limit = luzy.get(frozenset(para), PRZESWIT_MIN)
+    if d < limit - 1e-6:
+        return "BŁĄD"
+    if limit < PRZESWIT_MIN and d < PRZESWIT_MIN:
+        return "WYJĄTEK"
+    return "UWAGA" if d < PRZESWIT_UWAGA else "OK"
 
 
 def podsumuj(klatki, wyniki):
@@ -367,8 +383,8 @@ def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
     kontrola_ok = all(wyniki[i][0] for i in kontrolne) and bool(kontrolne)
     naj, styki = podsumuj(klatki, wyniki)
     luzy = {frozenset((x, y)): d for x, y, d in man.get("luzy", [])}
-    za_male = {p: v for p, v in naj.items() if v[0] < luzy.get(frozenset(p), PRZESWIT_MIN) - 0.05}
-    uwaga = {p: v for p, v in naj.items() if PRZESWIT_MIN <= v[0] < PRZESWIT_UWAGA and frozenset(p) not in luzy}
+    za_male = {p: v for p, v in naj.items() if ocena(v[0], p, luzy) == "BŁĄD"}
+    uwaga = {p: v for p, v in naj.items() if ocena(v[0], p, luzy) == "UWAGA"}
     ok = not kol_norm and kontrola_ok and not za_male
     a(f"# Test kolizji w Blenderze – {man['projekt']} (generowane: `make {'blender-1do1' if '1:1' in man['projekt'] else 'blender'}`)\n")
     model = ("Model 1:1 z `cad/szczegoly.py` (śruby, nakrętki, podkładki, krańcówki, skrzynka elektroniki; bez "
@@ -382,8 +398,8 @@ def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
     wynik = "OK – brak kolizji" if ok else ("KOLIZJA" if kol_norm else
                                              ("ZA MAŁY PRZEŚWIT" if za_male else "BŁĄD DETEKTORA"))
     a(f"**Wynik: {wynik}** w {len(normalne)} położeniach trajektorii; "
-      f"detektor {'wykrył' if kontrola_ok else 'NIE wykrył'} kolizji we wszystkich {len(kontrolne)} klatkach kontrolnych "
-      f"(celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < {_f(PRZESWIT_MIN, 0)} mm: "
+      f"kontrola detektora {'OK' if kontrola_ok else 'NIEUDANA'}, liczba klatek kontrolnych: {len(kontrolne)} "
+      f"(celowo poza oknem ruchu albo z dawną wersją części). Pary poniżej wymaganego minimum po uwzględnieniu wyjątków: "
       f"{len(za_male)}; {_f(PRZESWIT_MIN, 0)}–{_f(PRZESWIT_UWAGA, 0)} mm (UWAGA – sprawdzić przy montażu): {len(uwaga)}.\n")
     a("Metoda w każdej klatce: drzewa BVH (`mathutils.bvhtree`) → przecięcie trójkątów → objętość wspólna "
       f"modyfikatorem Boolean EXACT (> {_f(TOL_OBJ, 0)} mm³ = kolizja); bez przecięcia – test „część w części” "
@@ -391,7 +407,7 @@ def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
     if man.get("uzasadnienie"):
         a(man["uzasadnienie"] + "\n")
     a(f"Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ {_f(PRZESWIT_UWAGA, 0)} mm OK, "
-      f"{_f(PRZESWIT_MIN, 0)}–{_f(PRZESWIT_UWAGA, 0)} mm UWAGA, < {_f(PRZESWIT_MIN, 0)} mm błąd. Uzasadnienie: cięcie "
+      f"{_f(PRZESWIT_MIN, 0)}–{_f(PRZESWIT_UWAGA, 0)} mm UWAGA, < {_f(PRZESWIT_MIN, 0)} mm błąd poza jawnymi wyjątkami. Uzasadnienie: cięcie "
       "profili i otwory pod wkręty ±0,5 mm, luz kółek V, ugięcie pod siłą skrawania < 0,5 mm (docs/09) – razem do ~1 mm.\n")
     a("## Odcinki trajektorii\n")
     a("| odcinek | klatki | kolizje | najmniejszy prześwit par ruchomych [mm] | między |")
@@ -449,7 +465,7 @@ def raport(man, klatki, wyniki, sciezka: Path, obrazy=()):
     a("|---:|---|---|---|---:|---|---|")
     for para, (d, i, g) in sorted(naj.items(), key=lambda x: (round(x[1][0], 6), x[0]))[:20]:
         k = klatki[i]
-        a(f"| {_f(d)} | {ocena(d)} | {para[0]} | {para[1]} | {i + 1} | {_f(k['tx'])}, {_f(k['ty'])}, {_f(k['tz'])} | "
+        a(f"| {_f(d)} | {ocena(d, para, luzy)} | {para[0]} | {para[1]} | {i + 1} | {_f(k['tx'])}, {_f(k['ty'])}, {_f(k['tz'])} | "
           f"{k['odc']} |")
     a("")
     a("Prześwit liczony od wierzchołków siatki do powierzchni – na łukach siatki dokładność ~0,05 mm.\n")
@@ -637,7 +653,7 @@ def main(argv=None):
     otwarte = [o.nazwa for o in obiekty if not o.zamknieta]
     if otwarte:
         print("UWAGA: siatki niezamknięte (Boolean może być niedokładny):", sorted(set(otwarte)))
-    scena(man, obiekty, klatki)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
     pomijane = {frozenset(p) for p in man["pomijane"]}
     styki = {frozenset(p[:2]): float(p[2]) for p in man.get("styki", [])}
     wyniki, rel_cache = [], {}
@@ -649,6 +665,7 @@ def main(argv=None):
             print(f"  klatka {n + 1}/{len(klatki)}  {time.time() - t0:.0f} s", flush=True)
     rap = a.raport or a.katalog.parent / "kolizje_blender.md"
     blend = a.blend or a.katalog / f"{man['projekt']}_ruch.blend"
+    scena(man, obiekty, klatki)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend.resolve()), compress=True)
     naj, _ = podsumuj(klatki, wyniki)
     obr = []
@@ -661,7 +678,7 @@ def main(argv=None):
     ok, naj, uwaga, za_male = raport(man, klatki, wyniki, rap, obr)
     print(f"zapisano {rap} i {blend} ({time.time() - t0:.0f} s); obrazy: {[str(p) for p, _ in obr]}")
     for para, (d, i, _) in sorted({**za_male, **uwaga}.items(), key=lambda x: x[1][0]):
-        print(f"  {ocena(d)}: {para[0]} × {para[1]} {d:.2f} mm (klatka {i + 1})")
+        print(f"  {'BŁĄD' if para in za_male else 'UWAGA'}: {para[0]} × {para[1]} {d:.2f} mm (klatka {i + 1})")
     print(f"wynik: {'OK' if ok else 'KOLIZJA / za mały prześwit / błąd detektora'}")
     return 0 if ok else 1
 

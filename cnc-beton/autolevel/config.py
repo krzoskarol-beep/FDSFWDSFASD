@@ -41,6 +41,8 @@ class Konfiguracja:
     posuw_blokady: float = 200.0       # mm/min dla G38.5 (test „sonda schowana”)
     rozkrecenie_s: float = 3.0         # s pauzy po M3 (Makita nie ma sterowania obrotami)
     extra: dict = field(default_factory=dict)
+    z_min: float = -3.0  # dolna pozycja modelu CAD betonu, do weryfikacji w G54
+    max_glebokosc: float = 2.0  # mm względem powierzchni, niezależnie od limitów G54
 
     @classmethod
     def wczytaj(cls, sciezka: str | Path | None) -> "Konfiguracja":

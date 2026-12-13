@@ -65,13 +65,13 @@ arkuszu) – prąd Y 13 %, X 26 %: oś utknie przy ~43 N, zanim rama zsunie się
 wykryte). Znalazł 2 błędy, których nie widziała kontrola narożników: **schowana sonda wjeżdżała we
 wspornik stopki środkowej** (rama na materiale, frez X +240, Y 0: 460 mm³) i **śruba Y 985 mm z listy
 cięcia wchodziła 45 mm w silnik** (model miał 900 mm). Poprawki: stopka pod osią szyny (kątownik 2",
-+26,99 USD), śruba 930 mm (model 1:1). Po poprawce: 0 kolizji, 5 par ruchomych z prześwitem 1,1–1,44 mm do sprawdzenia
++26,99 USD), śruba 930 mm (model 1:1). W rewizji V2 sprawdź prześwity z cad/out/przeswity.md oraz trzy wyjątki płyta–prowadnica
 szczelinomierzem przy montażu (T-K1, docs/07).
 
 **Model 1:1** (`make szczegoly` → `docs/13_model_1do1.md`, `cad/out/grawerka_1do1.step.zip`,
 `cad/out/blender_1do1/model_1do1.blend`): każda śruba, nakrętka, podkładka i dystans, materiał każdego detalu,
 jednostka centralna i trasy przewodów; kontrola montażowa w 9 położeniach + krańcówki. Poprawki: śruby Y 930 /
-X 685 mm, dystanse 4 mm pod wspornikiem stopki (śruba kółka), płyta narożna 57,5 mm (koło Y przy Y max), E6 2 szpule.
+X 685 mm, dystanse 5 mm (4 + 1) pod wspornikiem stopki (śruba kółka), płyta narożna 57,5 mm (koło Y przy Y max), E6 2 szpule.
 
 **Ustawienie Z** (`docs/04`, `docs/05`): krążek NC → Z0, test płaskości 5 punktów → tryb płaski z
 blokadami. Mapa opcjonalnie: siatka 25 mm + test między węzłami nad obszarem zadania (garb między
@@ -83,24 +83,24 @@ węzłami: błąd 0,392 → 0,067 mm; 0/20 fałszywych alarmów).
 
 | pozycja | USD |
 |---|---:|
-| **części maszyny – rekomendacja** | **1125,27** (w tym 52,39 szacowane/niejednoznaczne; +27,99 druga szpula E6 po modelu 1:1) |
+| **części maszyny – rekomendacja** | **1171,97** (w tym 111,58 szacowane/niejednoznaczne; +27,99 druga szpula E6 po modelu 1:1) |
 | opcja: sonda do mapy | +60,39 |
 | pomocnicze (bloki 1-2-3, MDF, mata, ściski, taśma + CA) | 93,00 (szacunki) |
 | bezpieczeństwo (półmaska P100) | 27,99 |
 | **wysyłka** – osobno, szacunek niesprawdzony | 15–40 |
 | **odciąg** – osobno: filtr HEPA do odkurzacza 5 gal (+ odkurzacz, jeśli brak ~70) | 22,99 |
 
-**Cel 600–750 USD się nie spina** (+375 USD). Konkretne pozycje zamiast naciągania kosztorysu
+**Cel 600–750 USD się nie spina** (+422 USD). Konkretne pozycje zamiast naciągania kosztorysu
 (`bom/BOM.md`): tańsza frezarka Ø65 (−100,52), pręty i rura lokalnie (−39), bez PETG (−13) →
-**972 USD** bez utraty tolerancji; tor 2040 z zapasowej sztaby i bez łańcucha (−55) → 917 USD tylko
-dla napisów; pasek (−83) → 834 USD przy ~½ wydajności B. E-stop, przekaźnik, osłona i odciąg nie są
+**1019 USD** bez utraty tolerancji; tor 2040 z zapasowej sztaby i bez łańcucha (−55) → 964 USD tylko
+dla napisów; pasek (−113) → 851 USD przy ~½ wydajności B. E-stop, przekaźnik, osłona i odciąg nie są
 na liście cięć. 750 USD wymaga części już posiadanych (frezarka, zasilacz, silniki).
 
 ## Pierwszy krok budowy – próba jednej osi (X) bez skrawania
 
 `docs/06`: tor 2080 na rurze na dwóch klockach, wózek X, śruba Tr8x8, jeden silnik, SKR Pico, E-stop.
-Pomiar tarcia, siły utknięcia vs prąd, luzu, sztywności napędu i wózka. Koszt **389 USD** części,
-które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy kupować resztę (708 USD).
+Pomiar tarcia, siły utknięcia vs prąd, luzu, sztywności napędu i wózka. Koszt **418 USD** części,
+które zostają w maszynie, + ~35 USD narzędzi pomiarowych. Wynik decyduje, czy kupować resztę (753 USD).
 
 ## Pliki
 

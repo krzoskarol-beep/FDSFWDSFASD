@@ -178,6 +178,8 @@ def test_lancuch_cam_sekcje_korekta_nadzor(cfg):
     """Sekcje po korekcie (z testem G38.5 „sonda schowana”) przechodzą przez nadzór na wirtualnym grblHAL."""
     from autolevel.correct import koryguj
     mapa, oz = _mapa_plaska()
+    # program_rowki ma zero w środku wirtualnego stanowiska, nie w rogu pola.
+    cfg.x_min, cfg.x_max, cfg.y_min, cfg.y_max = mapa.granice()
     m = WirtualnyGrblBeton(Material(d_narz=6.0, u=5.0))
     n = Nadzorca(m, None, ustawienia())
     wyslane = []

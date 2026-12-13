@@ -21,7 +21,7 @@ NP3;napęd;pasek;Rolka GT2 20T bez zębów, szer. 10 mm, otwór 5 mm;6;1;2;9.99;
 NP4;napęd;pasek;Śruby M5×35, podkładki, tulejki dystansowe rolek;1;1;1;8.00;szacunek;sklep budowlany;-;2026-12-04;NOWA (drewno);NIE sprawdzone – szacunek
 NS1;napęd;sruba;Śruba Tr8x8 1000 mm + nakrętka (oś Y);2;1;2;30.39;sprawdzona;Amazon;https://www.amazon.com/dp/B0DMW5JGV6;2026-12-03;PR#17 N2;tylko wariant śrubowy
 NS2;napęd;sruba;Śruba Tr8x8 800 mm + nakrętka (oś X);1;1;1;24.99;sprawdzona;Amazon;https://www.amazon.com/dp/B08DJ7YD1P;2026-12-03;PR#17 N3;tylko wariant śrubowy
-NS3;napęd;sruba;Nakrętka antyluzowa POM Tr8x8 (4 szt.);3;4;1;12.49;sprawdzona;Amazon;https://www.amazon.com/dp/B0DSZKT3Z1;2026-12-03;PR#17 N4;tylko wariant śrubowy
+NS3;napęd;sruba;Blok POM Tr8x8 34×33×12 HW1021GC;3;1;3;9.99;niejednoznaczna;MakerTechStore;https://www.makertechstore.com/products/anti-backlash-nut-block-for-8mm-metric-acme-lead-screw;2026-12-05;PR#17 N4;tylko wariant śrubowy
 NS4;napęd;sruba;Łożysko KP08 (6 szt.);4;6;1;9.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0D2L8M4QR;2026-12-03;PR#17 N5;tylko wariant śrubowy
 NS5;napęd;sruba;Łożysko kołnierzowe KFL08 (6 szt.);1;6;1;9.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0BL2CZR3C;2026-12-03;PR#17 N6;tylko wariant śrubowy
 NS6;napęd;sruba;Sprzęgło 5–8 mm (4 szt.);3;4;1;11.99;sprawdzona;Amazon;https://www.amazon.com/dp/B09C4GNHXW;2026-12-03;PR#17 N7;tylko wariant śrubowy
@@ -54,3 +54,8 @@ B1;bezpieczeństwo;;Półmaska 3M 6291 z filtrami P100 (2091);1;1;1;27.99;sprawd
 X1;odciąg;;Filtr kartridżowy HEPA do odkurzacza Shop-Vac 5 gal (90304);1;1;1;22.99;sprawdzona;Amazon;https://www.amazon.com/dp/B0BRXRSZWN;2026-12-04;NOWA (drewno);do posiadanego odkurzacza warsztatowego
 X2;odciąg;;Odkurzacz warsztatowy 5 gal (zakup, jeśli brak);1;1;1;70.00;szacunek;-;-;2026-12-04;NOWA (drewno);NIE sprawdzone – szacunek 60–100 USD
 X3;odciąg;;DeWalt DWV012 – odkurzacz HEPA z otrząsaniem (opcja z wersji do betonu);1;1;1;799.00;sprawdzona;walltools;https://walltools.com/dewalt-10-gallon-wet-dry-hepa-dust-extractor-DEWA-dwv012/;2026-12-03;PR#17 X1;dla drewna nie jest wymagany
+R10;rama;;Tulejka Al 5,2×10×4 mm;4;20;1;11.51;szacunek;Amazon;https://www.amazon.com/dp/B0BYT2XZBG;2026-12-05;beton R10;1 szt. na śrubę i jedna podkładka M5 1 mm
+NS8;napęd;sruba;Pierścień stalowy Ø7,6/5,3 × 2,5 mm;6;6;1;12.00;szacunek;warsztat;-;2026-12-12;beton N4a;Rezerwa bez wyceny. Sprawdzić gniazda i docisk.
+R6b;rama;;Nakrętki T M3 do V-slot (100 szt.);4;100;1;4.99;szacunek;Amazon;https://www.amazon.com/dp/B0B1LTNX7F;2026-12-05;beton R6b;Wsporniki stopek
+R6c;rama;;M3×12 ISO 7380;4;1;6;0.07;szacunek;Bolt Depot;https://boltdepot.com/Product-Details?product=7221;2026-12-05;katalog betonu 7221;Do R6b z zapasem
+R6d;rama;;Podkładka M5 ISO 7089 1 mm;4;1;6;0.05;szacunek;Bolt Depot;https://boltdepot.com/Product-Details?product=4515;2026-12-05;katalog betonu 4515;Na dystanse wsporników

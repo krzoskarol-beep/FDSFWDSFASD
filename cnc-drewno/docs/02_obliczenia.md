@@ -119,8 +119,8 @@ Sztywność napędu jednej strony (elementy szeregowo):
 | konstrukcja | X na końcu frezu [mm] | Y [mm] | Z [mm] | luz X [mm] | luz Y [mm] | X+½luzu / Y+½luzu [mm] | ugięcie w tol.? | luz w tol.? | maks. Fxy w tol. [N] | koszt napędu [USD] |
 |---|---:|---:|---:|---:|---:|---:|---|---|---:|---:|
 | pasek GT2 10 mm X i Y | 0,295 | 0,214 | 0,032 | 0,10–0,13 | 0,12–0,15 | 0,36 / 0,29 | nie | nie | 6,5 | 63,95 |
-| śruba Tr8x8 X i Y (jak PR #17) | 0,148 | 0,116 | 0,032 | 0,03–0,09 | 0,03–0,09 | 0,19 / 0,16 | TAK | TAK | 14,5 | 147,22 |
-| hybryda: Y pasek GT2 10, X śruba | 0,148 | 0,214 | 0,032 | 0,03–0,09 | 0,12–0,15 | 0,19 / 0,29 | nie | nie | 8,2 | 115,42 |
+| śruba Tr8x8 X i Y (jak PR #17) | 0,148 | 0,116 | 0,032 | 0,03–0,09 | 0,03–0,09 | 0,19 / 0,16 | TAK | TAK | 14,5 | 176,70 |
+| hybryda: Y pasek GT2 10, X śruba | 0,148 | 0,214 | 0,032 | 0,03–0,09 | 0,12–0,15 | 0,19 / 0,29 | nie | nie | 8,2 | 144,90 |
 | pętla GT2 6 mm (odniesienie) | 0,376 | 0,267 | 0,032 | 0,16–0,21 | 0,19–0,24 | 0,48 / 0,39 | nie | nie | 3,5 | 63,95 |
 
 Kryterium (parametry.py): ugięcie + ½ luzu ≤ 0,20 mm w X i Y, ugięcie Z ≤ 0,10 mm, luz ≤ 0,10 mm. Luz = mechaniczny (zakres katalogowy) + sprężysty 2·F_tarcia/k_napędu (F_tarcia X 3 N, Y 6 N **[ZMIERZYĆ T-1]**). „Maks. Fxy w tol.” – największa siła na końcu frezu, przy której słabsza oś mieści się w tolerancji; siła rośnie liniowo z MRR, więc to także limit wydajności (B = 14,1 N).
@@ -142,12 +142,12 @@ Częstotliwość własna osi (napęd jako sprężyna, masa wózka/bramy) i ugię
 | sruba | X | 5,1 | 424 | 46 | 0,002 |
 | sruba | Y | 10,5 | 834 | 45 | 0,003 |
 
-**Wynik: śruba Tr8x8 X i Y (jak PR #17)** – najtańsza konstrukcja, której ugięcie na końcu frezu mieści się w tolerancji przy B (koszt napędu 147,22 USD; luz: TAK).
+**Wynik: śruba Tr8x8 X i Y (jak PR #17)** – najtańsza konstrukcja, której ugięcie na końcu frezu mieści się w tolerancji przy B (koszt napędu 176,70 USD; luz: TAK).
 
 Co to znaczy w praktyce:
 
 - **Pasek GT2 10 mm (stały, silnik na wózku jak w LowRider V4)** jest ~1,5× sztywniejszy od pętli GT2 6 mm z PR #17, ale napęd jest i tak najsłabszym ogniwem łańcucha (rozdz. 3). W B ugięcie na końcu frezu 0,29 mm (X) przekracza tolerancję już bez luzu; mieści się do Fxy ≈ 6,5 N, czyli ~46 % wydajności B. Luz sprężysty od tarcia kółek (2·F/k) jest przy pasku porównywalny z tolerancją sam w sobie – to on, a nie ugięcie, psuje napisy przy zmianie kierunku.
-- **Śruba Tr8x8** mieści B (X 0,15, Y 0,12 mm), dopuszcza do ~15 N, a luz zależy głównie od nakrętki antyluzowej – zakres katalogowy (0,09 mm) mieści się w 0,10 mm, ale zapas jest mały; stąd pomiar T-3 przed dalszym montażem. Kosztuje 83 USD więcej niż pasek. Zapas siły w B tylko 3 % – niepewność i ulepszenia: docs/10.
+- **Śruba Tr8x8** mieści B (X 0,15, Y 0,12 mm), dopuszcza do ~15 N, a luz zależy głównie od nakrętki antyluzowej – zakres katalogowy (0,09 mm) mieści się w 0,10 mm, ale zapas jest mały; stąd pomiar T-3 przed dalszym montażem. Kosztuje 113 USD więcej niż pasek. Zapas siły w B tylko 3 % – niepewność i ulepszenia: docs/10.
 - **Hybryda** (Y pasek, X śruba) nie pomaga: oś Y z paskiem nadal przekracza tolerancję.
 - W A (napisy) obie konstrukcje uginają się o setne części milimetra – różnicę robi luz, nie ugięcie.
 - Wariant C jest błędem (sęk, tępy frez, zły CAM): pasek ugina się ~1 mm, śruba ~0,45 mm. Przed C chroni ograniczenie posuwu/głębokości w CAM i tryb ograniczonego prądu (rozdz. 5).

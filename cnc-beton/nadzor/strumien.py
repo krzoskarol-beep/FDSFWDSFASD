@@ -14,6 +14,10 @@ from .protokol import RX_BUFOR_GRBLHAL, oczysc_linie
 class Strumien:
     def __init__(self, linie, transport, bufor=RX_BUFOR_GRBLHAL, stop_na_bledzie=True):
         self.do_wyslania = deque(l for l in (oczysc_linie(x) for x in linie) if l)
+        # Sprawdź całą kolejkę przed wysłaniem pierwszego polecenia.
+        for nr, linia in enumerate(self.do_wyslania, 1):
+            if not linia.isascii() or len(linia) + 1 > bufor:
+                raise ValueError(f"linia {nr}: wymagane ASCII i maksymalnie {bufor} bajtów RX z LF")
         self.transport = transport
         self.bufor = bufor
         self.w_buforze = deque()        # (nr, długość)

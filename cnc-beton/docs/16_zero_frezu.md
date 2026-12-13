@@ -34,11 +34,11 @@ i `cad/akcesoria.py` (12 położeń pracy, wynik OK):
 | wzorzec poślizgu S7 (posadzka, VHB) | X 461, Y 100 ±1 | 10 mm | jw.; kopułka Ø10 stopki sondy dotyka skosu 3,5 mm bliżej wierzchu niż jej oś – styk zostaje na skosie | 1,46 mm (styk na skosie) |
 
 Wsporniki czujnika i podkładki: płaskownik Al nisko (Z 3–7 mm) i pion przy wewnętrznym licu szyny Y z dystansem
-4 mm, jak wspornik stopki środkowej. Płyty wózków Y jeżdżą po zewnętrznej stronie szyny. Pierwsza wersja z pionem
+5 mm, jak wspornik stopki środkowej. Płyty wózków Y jeżdżą po zewnętrznej stronie szyny. Pierwsza wersja z pionem
 na zewnętrznym licu kolidowała z płytą wózka Y (wykryte w `cad/akcesoria.py`).
 
-**Rysunek wykonawczy** (korpus, tłoczek, kapturek, wspornik) jest generowany z tych samych liczb:
-`python cad/czujnik_dlugosci.py` → `cad/dxf/czujnik_dlugosci_wspornik.dxf` (rozwinięcie do cięcia)
+**Rysunek kontrolny** (korpus, tłoczek, kapturek, wspornik) jest generowany z tych samych liczb:
+`python cad/czujnik_dlugosci.py` → `cad/dxf/czujnik_dlugosci_wspornik.dxf` (dwa rzuty, 2 × Ø3,4 na M3, bez rozwinięcia do cięcia)
 i `docs/img/czujnik_dlugosci.png` (widok boczny). Model kolizji (`cad/akcesoria.py`) ma korpus, tłoczek
 i kapturek jako osobne bryły.
 

@@ -1,12 +1,12 @@
 # Test kolizji w Blenderze – cnc-beton (generowane: `make blender`)
 
-Blender 5.0.1 (moduł bpy, bez okna). Model z `cad/model.py` (uproszczony – jak STEP), tessellacja 0,05 mm. Kinematyka każdej części wyznaczona z modelu (`cad/blender/eksport.py`), nie wpisana ręcznie. Styki zamierzone (kółko–szyna, nakrętka–śruba itp.) **nie są pomijane**: każda para ma jawny limit zagłębienia (`cad/model.py` STYKI, `cad/szczegoly.py` STYKI_1DO1), przekroczenie o > 0,1 mm = KOLIZJA. Pominięte tylko pary nieruchome ramy (sprawdza je B-rep w `cad/model.py`). **To symulacja na modelu, nie pomiar na maszynie.**
+Blender 4.3.2 (moduł bpy, bez okna). Model z `cad/model.py` (uproszczony – jak STEP), tessellacja 0,05 mm. Kinematyka każdej części wyznaczona z modelu (`cad/blender/eksport.py`), nie wpisana ręcznie. Styki zamierzone (kółko–szyna, nakrętka–śruba itp.) **nie są pomijane**: każda para ma jawny limit zagłębienia (`cad/model.py` STYKI, `cad/szczegoly.py` STYKI_1DO1), przekroczenie o > 0,1 mm = KOLIZJA. Pominięte tylko pary nieruchome ramy (sprawdza je B-rep w `cad/model.py`). **To symulacja na modelu, nie pomiar na maszynie.**
 
-**Wynik: OK – brak kolizji** w 2582 położeniach trajektorii; detektor wykrył kolizji we wszystkich 4 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 0.
+**Wynik: OK – brak kolizji** w 2582 położeniach trajektorii; kontrola detektora OK, liczba klatek kontrolnych: 4 (celowo poza oknem ruchu albo z dawną wersją części). Pary poniżej wymaganego minimum po uwzględnieniu wyjątków: 0; 2–3 mm (UWAGA – sprawdzić przy montażu): 14.
 
 Metoda w każdej klatce: drzewa BVH (`mathutils.bvhtree`) → przecięcie trójkątów → objętość wspólna modyfikatorem Boolean EXACT (> 1 mm³ = kolizja); bez przecięcia – test „część w części” (promień) i najmniejszy prześwit; posadzka Z = 0 (frez, sonda, posadzka i kotwa_wkret mogą zejść niżej).
 
-Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 2 mm OK, 1–2 mm UWAGA, < 1 mm błąd. Uzasadnienie: cięcie profili i otwory pod wkręty ±0,5 mm, luz kółek V, ugięcie pod siłą skrawania < 0,5 mm (docs/09) – razem do ~1 mm.
+Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 3 mm OK, 2–3 mm UWAGA, < 2 mm błąd poza jawnymi wyjątkami. Uzasadnienie: cięcie profili i otwory pod wkręty ±0,5 mm, luz kółek V, ugięcie pod siłą skrawania < 0,5 mm (docs/09) – razem do ~1 mm.
 
 ## Odcinki trajektorii
 
@@ -74,7 +74,7 @@ Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 2 mm 
 | frezarka_RT0701C | tulejka_nakretka | 0,0 | 22,0 |
 | jarzmo_nakretki_X | katownik_jarzma_1 | 0,0 | 0,0 |
 
-Prześwity dopuszczone poniżej 1 mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną granicą): plyta_wozka_X × tor_X_2080 ≥ 1,0 mm, plyta_wozka_Y_L × szyna_Y_L ≥ 1,0 mm, plyta_wozka_Y_L × szyna_Y_R ≥ 1,0 mm, plyta_wozka_Y_R × szyna_Y_L ≥ 1,0 mm, plyta_wozka_Y_R × szyna_Y_R ≥ 1,0 mm.
+Prześwity dopuszczone poniżej 2 mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną granicą): plyta_wozka_X × tor_X_2080 ≥ 1,0 mm, plyta_wozka_Y_L × szyna_Y_L ≥ 1,0 mm, plyta_wozka_Y_L × szyna_Y_R ≥ 1,0 mm, plyta_wozka_Y_R × szyna_Y_L ≥ 1,0 mm, plyta_wozka_Y_R × szyna_Y_R ≥ 1,0 mm.
 
 ## Kontrola detektora (kolizja oczekiwana)
 
@@ -89,21 +89,21 @@ Prześwity dopuszczone poniżej 1 mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną g
 
 | prześwit [mm] | ocena | część | część | klatka | X, Y, Z frezu | odcinek |
 |---:|---|---|---|---:|---|---|
-| 1,1 | UWAGA | tor_X_2080 | plyta_wozka_X | 84 | 235,0, −388,0, −3,0 | obwód pola graweru, Z dół |
-| 2,0 | OK | poprzeczka_P | oslona_odciag | 2 | −175,0, −388,0, −3,0 | obwód pola graweru, Z dół |
-| 2,2 | OK | czujnik_dlugosci_wspornik | plyta_wozka_X | 812 | −240,0, −158,0, 60,0 | obwód okna frezu, Z góra |
-| 2,2 | OK | podkladka_wspornik | plyta_wozka_X | 127 | 240,0, −178,0, −3,0 | obwód pola graweru, Z dół |
-| 2,2 | OK | wspornik_prowadnika_Y_staly | plyta_wozka_X | 149 | 240,0, −68,0, −3,0 | obwód pola graweru, Z dół |
-| 2,2 | OK | wspornik_stopki_+1 | plyta_wozka_X | 141 | 240,0, −108,0, −3,0 | obwód pola graweru, Z dół |
-| 2,2 | OK | wspornik_stopki_-1 | plyta_wozka_X | 795 | −240,0, −73,0, 60,0 | obwód okna frezu, Z góra |
-| 2,3 | OK | tor_X_2080 | jarzmo_nakretki_X | 1 | −180,0, −388,0, −3,0 | obwód pola graweru, Z dół |
-| 2,5 | OK | stol_Z_SFU1605 | oslona_odciag | 418 | −240,0, −388,0, 60,0 | obwód okna frezu, Z góra |
-| 2,6 | OK | poprzeczka_T | plyta_wozka_Y_L | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
-| 2,6 | OK | poprzeczka_T | plyta_wozka_Y_R | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
-| 2,7 | OK | plyta_narozna_+1+1 | plyta_wozka_Y_R | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
-| 2,7 | OK | plyta_narozna_-1+1 | plyta_wozka_Y_L | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
-| 2,9 | OK | zderzak_krancowki_Y_+1 | plyta_wozka_Y_R | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
-| 2,9 | OK | zderzak_krancowki_Y_-1 | plyta_wozka_Y_L | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
+| 1,1 | WYJĄTEK | tor_X_2080 | plyta_wozka_X | 84 | 235,0, −388,0, −3,0 | obwód pola graweru, Z dół |
+| 2,0 | UWAGA | poprzeczka_P | oslona_odciag | 2 | −175,0, −388,0, −3,0 | obwód pola graweru, Z dół |
+| 2,2 | UWAGA | czujnik_dlugosci_wspornik | plyta_wozka_X | 812 | −240,0, −158,0, 60,0 | obwód okna frezu, Z góra |
+| 2,2 | UWAGA | podkladka_wspornik | plyta_wozka_X | 127 | 240,0, −178,0, −3,0 | obwód pola graweru, Z dół |
+| 2,2 | UWAGA | wspornik_prowadnika_Y_staly | plyta_wozka_X | 149 | 240,0, −68,0, −3,0 | obwód pola graweru, Z dół |
+| 2,2 | UWAGA | wspornik_stopki_+1 | plyta_wozka_X | 141 | 240,0, −108,0, −3,0 | obwód pola graweru, Z dół |
+| 2,2 | UWAGA | wspornik_stopki_-1 | plyta_wozka_X | 795 | −240,0, −73,0, 60,0 | obwód okna frezu, Z góra |
+| 2,3 | UWAGA | tor_X_2080 | jarzmo_nakretki_X | 1 | −180,0, −388,0, −3,0 | obwód pola graweru, Z dół |
+| 2,5 | UWAGA | stol_Z_SFU1605 | oslona_odciag | 418 | −240,0, −388,0, 60,0 | obwód okna frezu, Z góra |
+| 2,6 | UWAGA | poprzeczka_T | plyta_wozka_Y_L | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
+| 2,6 | UWAGA | poprzeczka_T | plyta_wozka_Y_R | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
+| 2,7 | UWAGA | plyta_narozna_+1+1 | plyta_wozka_Y_R | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
+| 2,7 | UWAGA | plyta_narozna_-1+1 | plyta_wozka_Y_L | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
+| 2,9 | UWAGA | zderzak_krancowki_Y_+1 | plyta_wozka_Y_R | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
+| 2,9 | UWAGA | zderzak_krancowki_Y_-1 | plyta_wozka_Y_L | 209 | 240,0, 232,0, −3,0 | obwód pola graweru, Z dół |
 | 3,0 | OK | czujnik_dlugosci_kapturek | frez_diamentowy_6mm | 2063 | −240,0, −68,0, 15,0 | sonda rozłożona – obwód pola sondowania, dotyk stopki |
 | 3,0 | OK | czujnik_dlugosci_kapturek | oslona_odciag | 355 | −180,0, −78,0, −3,0 | obwód pola graweru, Z dół |
 | 3,0 | OK | czujnik_dlugosci_korpus | oslona_odciag | 355 | −180,0, −78,0, −3,0 | obwód pola graweru, Z dół |
@@ -117,25 +117,5 @@ Prześwit liczony od wierzchołków siatki do powierzchni – na łukach siatki 
 Prześwit stały, nie zmienia się w ruchu. Styk ścian bez przenikania (< 1 mm³), par: 0 – brak. Najbliższe bez styku: wspornik_prowadnika_X × katownik_jarzma_1 2,1 mm, korytko_X × plyta_wozka_Y_L 2,1 mm, korytko_X × plyta_wozka_Y_R 2,1 mm, nakretka_X × katownik_jarzma_2 3,0 mm, korytko_X × kolo_Y_+1_+60_106 4,9 mm, korytko_X × kolo_Y_-1_+60_106 4,9 mm.
 
 **Zgodność z `cad/model.py`:** 14 położeń skrajnych kontroli CadQuery (objętość wspólna OCC) – w Blenderze wszystkie bez kolizji, zgodnie.
-
-![blender_widok](../../docs/img/blender_widok.png)
-
-*cnc-beton: położenie 912 z 2586 (frez X 0,0, Y −78,0, Z −3,0) – render Blender Workbench*
-
-![blender_najmniejszy_przeswit](../../docs/img/blender_najmniejszy_przeswit.png)
-
-*najmniejszy prześwit par ruchomych: tor_X_2080 × plyta_wozka_X = 1,1 mm (położenie 84: frez X 235,0, Y −388,0, Z −3,0); obie części na czerwono, reszta półprzezroczysta*
-
-![blender_kp08_y_max](../../docs/img/blender_kp08_y_max.png)
-
-*łożysko KP08 i płyta wózka Y przy Y max po poprawce KP08_DY (położenie 209: frez X 240,0, Y 232,0, Z −3,0); części wyróżnione na czerwono; prześwity: lozysko_KP08_+1+1 × plyta_wozka_Y_R 5,9 mm*
-
-![blender_kontrola_okno](../../docs/img/blender_kontrola_okno.png)
-
-*klatka kontrolna 2583 (Y o 40 mm za oknem (przód)): wykryte poprzeczka_P × frezarka_RT0701C 15683 mm³ – kolizja celowa, sprawdza detektor*
-
-![blender_kontrola_sruba_Y_985](../../docs/img/blender_kontrola_sruba_Y_985.png)
-
-*klatka kontrolna 2586 (śruba Y 985 mm z dawnej listy cięcia (docs/08 przed poprawką)): wykryte silnik_Y_L × sruba_Y_L 1532 mm³ – kolizja celowa, sprawdza detektor*
 
 Plik `cad/out/blender/cnc-beton_ruch.blend` (tworzy go `make blender`): animacja 2586 klatek – klatka = położenie z tabel wyżej; części mają właściwości `grupa` i `kinematyka_XYZ`.

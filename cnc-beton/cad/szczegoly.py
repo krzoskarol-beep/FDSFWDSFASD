@@ -232,6 +232,12 @@ def _ustaw_x(w, kier, p, kier_x):
 
 
 # ------------------------------------------------------------------ detal
+def pakiet_dystansu(dyst):
+    if not math.isclose(dyst, 4.0 + C.ZL[5]["hp"], abs_tol=1e-6):
+        raise ValueError("Dystans wspornika nie odpowiada R10 i podkładce")
+    return C.zlacz([C.tuleja(5, 2.6, 0, 4), C.podkladka(5, 4)])
+
+
 class Detalizator:
     def __init__(self, pr: Projekt):
         self.pr, self.M, self.MB, self.P = pr, pr.M, pr.MB, pr.P
@@ -448,9 +454,9 @@ class Detalizator:
             pol = C.Polaczenie(3, M.WSP_T + dyst, "7380", "T")
             self.Z.polaczenie(nos, "rama", pol, "+X" if s > 0 else "-X", (xw, dy, zo), rowek="Y")
             if dyst:
-                tul.append(C.ustaw(C.tuleja(5.0, do / 2, 0, dyst), "+X" if s > 0 else "-X", (xw + s * M.WSP_T, dy, zo)))
+                tul.append(C.ustaw(pakiet_dystansu(dyst), "+X" if s > 0 else "-X", (xw + s * M.WSP_T, dy, zo)))
         if tul:
-            self.Z.dodaj(f"tulejki_{nos}", "rama", "al_katownik", "R4b", tul, {"tulejka Al Ø10 × 4 (dystans wspornika)": 2})
+            self.Z.dodaj(f"tulejki_{nos}", "rama", "al_katownik", "R4b", tul, {"tulejka Al Ø10 × 4 (dystans wspornika)": 2, "podkładka M5 ISO 7089": 2})
         x_lo = min(xw, xw + s * M.WSP_T)
         otw = [((x_lo, dy, zo), do) for dy in (-10, 10)]
         w = _plyta(c.bryla, otw, 10, "X")
@@ -613,12 +619,12 @@ class Detalizator:
         dyst = M.WSP_X[0] + M.WSP_T + M.WSP_DYST - (xw + t)    # do wewnętrznej ściany szyny (jak wspornik stopki)
         yc = sum(M.WSP_PYS_Y) / 2
         tul = []
-        for dy in (-10.0, 10.0):              # M3 + nakrętka T w rowku Z 65 szyny, tulejka dystansowa 4 mm
+        for dy in (-10.0, 10.0):              # M3 + nakrętka T w rowku Z 65 szyny, tulejka 4 mm i podkładka 1 mm
             w = w.cut(C.ustaw(C.walec(MB.WSP_OTW_D / 2, -1, t + 2), "+X", (xw - 1, yc + dy, MB.WSP_OTW_Z)))
             pol = C.Polaczenie(3, t + dyst, "7380", "T")
             self.Z.polaczenie(nos, c.grupa, pol, "+X", (xw, yc + dy, MB.WSP_OTW_Z), rowek="Y", bom="R6b")
-            tul.append(C.ustaw(C.tuleja(5.0, MB.WSP_OTW_D / 2, 0, dyst), "+X", (xw + t, yc + dy, MB.WSP_OTW_Z)))
-        self.Z.dodaj(f"tulejki_{nos}", c.grupa, "al_katownik", "R10", tul, {"tulejka Al Ø10 × 4 (dystans wspornika)": 2})
+            tul.append(C.ustaw(pakiet_dystansu(dyst), "+X", (xw + t, yc + dy, MB.WSP_OTW_Z)))
+        self.Z.dodaj(f"tulejki_{nos}", c.grupa, "al_katownik", "R10", tul, {"tulejka Al Ø10 × 4 (dystans wspornika)": 2, "podkładka M5 ISO 7089": 2})
         return [Detal(c.nazwa, w, c.grupa, "al_katownik", "R14",
                       f"wspornik złącza stałego łańcucha Y – płaskownik Al {M.PLASK[0]:g} × {t:g} gięty 90° "
                       "(plaskie.wspornik_prowadnika_Y_staly, DXF): pion 2 × M3 + nakrętka T na szynie Y R, półka pod kółkami")]
@@ -703,7 +709,7 @@ class Detalizator:
         for p, d, o in otw:
             q = (x_in, p[1], p[2])
             if "nakrętki Y" in o.opis or ("silnik X" in o.opis and "M3" in o.opis):
-                D = C.ZL[5 if d > 5 else 3]["dk10642"] + 0.4
+                D = C.ZL[5]["dk10642"] + 2 * C.WPUSZCZENIE if d > 5 else C.ZL[3]["dk10642"] + 0.4
                 fazy.append((q, D, kier_zew))
         w = _plyta(c.bryla, [(p, d) for p, d, o in otw], b.xlen, "X", fazy)
         out = [Detal(c.nazwa, w, c.grupa, "al_plyta", "R3", f"płyta wózka Y {st} {P.PLYTA_Y[0]:g} × {P.PLYTA_Y[1]:g} (plaskie, DXF)")]
@@ -845,8 +851,8 @@ class Detalizator:
             self.Z.polaczenie(nos, c.grupa, pol, "-Z", (x, y, z0 + T), bom="N4")
         # kątownik → płyta wózka Y: M5 ISO 10642 od wewnątrz płyty (fazowane), nakrętka na półce pionowej
         for (dy, z) in MB.KNY_OTW:
-            pol = C.Polaczenie(5, t + T, "10642", "nakretka")
-            self.Z.polaczenie(nos, c.grupa, pol, "+X" if s > 0 else "-X", (x_in, by + dy, z), bom="R6")
+            pol = C.Polaczenie(5, t + T - C.WPUSZCZENIE, "10642", "nakretka")
+            self.Z.polaczenie(nos, c.grupa, pol, "+X" if s > 0 else "-X", (x_in + s * C.WPUSZCZENIE, by + dy, z), bom="R6")
         return [Detal(c.nazwa, blok, c.grupa, "pom_zloty", "N4", "blok nakrętki antyluzowej Tr8x8 (OpenBuilds/Rat Rig "
                       "HW1021GC) 34 × 33 × 12, 2 × M5, gniazda na nakrętki"),
                 Detal(nos, kat, c.grupa, "al_katownik", "R4b",
@@ -919,15 +925,15 @@ class Detalizator:
             if "jarzma" in o.opis:
                 fazy.append(((p[0], y0, p[2]), C.ZL[4]["dk10642"] + 0.4, "+Y"))
             elif "stół Z" in o.opis:
-                fazy.append(((p[0], b.ymax, p[2]), C.ZL[5]["dk10642"] + 0.4, "-Y"))
+                fazy.append(((p[0], b.ymax, p[2]), C.ZL[5]["dk10642"] + 2 * C.WPUSZCZENIE, "-Y"))
         w = _plyta(c.bryla, [(p, d) for p, d, o in otw], b.ylen, "Y", fazy)
         nos = "plyta_wozka_X"
         tx = (b.xmin + b.xmax) / 2
         for p, d, o in otw:
             if "stół Z" in o.opis:
                 # łeb stożkowy wpuszczony od strony toru X (łeb walcowy: 0,75 mm do toru 2080 – test ruchu 1:1)
-                pol = C.Polaczenie(5, P.GRUBOSC_PLYTY, "10642", "gwint", gwint=8.0)
-                self.Z.polaczenie(nos, c.grupa, pol, "-Y", (p[0], b.ymax, p[2]), bom="N10")
+                pol = C.Polaczenie(5, P.GRUBOSC_PLYTY - C.WPUSZCZENIE, "10642", "gwint", gwint=8.0)
+                self.Z.polaczenie(nos, c.grupa, pol, "-Y", (p[0], b.ymax - C.WPUSZCZENIE, p[2]), bom="N10")
             elif "jarzma" in o.opis:
                 pol = C.Polaczenie(4, P.GRUBOSC_PLYTY + 3.2, "10642", "nakretka")
                 self.Z.polaczenie(nos, c.grupa, pol, "+Y", (p[0], y0, p[2]), bom="R6")
@@ -1221,6 +1227,9 @@ class Detalizator:
                 w = w.cut(C.ustaw(C.walec(1.7, -1, MB.WSP_T + 2), "-X", (xf, yc + dy, MB.WSP_OTW_Z)))
                 pol = C.Polaczenie(3, MB.WSP_T + MB.WSP_DYST, "7380", "T")
                 self.Z.polaczenie(c.nazwa, c.grupa, pol, "-X", (xf, yc + dy, MB.WSP_OTW_Z), rowek="Y")
+                tul = C.ustaw(pakiet_dystansu(MB.WSP_DYST), "-X", (xf - MB.WSP_T, yc + dy, MB.WSP_OTW_Z))
+                self.Z.dodaj("tulejki_" + c.nazwa, c.grupa, "al_katownik", "R10", [tul],
+                             {"tulejka Al Ø10 × 4 (dystans wspornika)": 1, "podkładka M5 ISO 7089": 1})
             return [Detal(c.nazwa, w, c.grupa, "al_katownik", "S2",
                           "wspornik czujnika długości (rysunek cad/czujnik_dlugosci.py, DXF)")]
         if c.nazwa.endswith("_korpus"):
@@ -1251,6 +1260,9 @@ class Detalizator:
             w = w.cut(C.ustaw(C.walec(1.7, -1, MB.WSP_T + 2), "+X", (xf, yc + dy, MB.WSP_OTW_Z)))
             pol = C.Polaczenie(3, MB.WSP_T + MB.WSP_DYST, "7380", "T")
             self.Z.polaczenie(c.nazwa, c.grupa, pol, "+X", (xf, yc + dy, MB.WSP_OTW_Z), rowek="Y")
+            tul = C.ustaw(pakiet_dystansu(MB.WSP_DYST), "+X", (xf + MB.WSP_T, yc + dy, MB.WSP_OTW_Z))
+            self.Z.dodaj("tulejki_" + c.nazwa, c.grupa, "al_katownik", "R10", [tul],
+                         {"tulejka Al Ø10 × 4 (dystans wspornika)": 1, "podkładka M5 ISO 7089": 1})
         return [Detal(c.nazwa, w, c.grupa, "al_katownik", "S6", "wspornik podkładki odniesienia do szyny Y")]
 
     def wzorzec_cz(self, c, b):

@@ -90,6 +90,12 @@ def test_rysunek_wspornika(tmp_path):
     assert w["polka"] > 20 and w["skok"] == 6.5
     dxf = R.dxf_wspornika(tmp_path / "wspornik.dxf")
     assert "LWPOLYLINE" in dxf.read_text(encoding="utf-8")
+    import ezdxf
+    otwory = list(ezdxf.readfile(dxf).modelspace().query("CIRCLE"))
+    assert len(otwory) == 2
+    assert all(o.dxf.radius == pytest.approx(1.7) for o in otwory)
+    assert otwory[1].dxf.center.x - otwory[0].dxf.center.x == pytest.approx(12)
+    assert all(o.dxf.center.y + w["wsp_z"][0] == pytest.approx(65) for o in otwory)
     png = R.arkusz(tmp_path / "arkusz.png")
     assert png.stat().st_size > 1000
 

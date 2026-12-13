@@ -13,10 +13,10 @@ Wszystkie wymiary z `geometria.py` (to samo źródło co obliczenia i model 3D).
 | pręty ściągające | pręt gwintowany M8 ocynk | 719 | 2 | + 4 nakrętki M8 + 4 podkładki |
 | śruba Y | Tr8x8 | 930 | 2 | czop Ø8 pod KP08 i sprzęgło 5–8 – zamówić cięcie na wymiar; w sprzęgle 12 mm (sprzęgło 8,5 mm od czoła silnika); podpory KP08 oś–oś 890 mm |
 | śruba X | Tr8x8 | 685 | 1 | z pręta 800 mm; sprzęgło X wewnątrz prawej płyty (silnik na jej zewn. ścianie) |
-| wspornik stopki środkowej | kątownik Al 2"×2"×1/8" (R4b) | 38 | 2 | półki przyciąć wg rysunku; 2 tulejki Al Ø10 × 4 na wspornik |
+| wspornik stopki środkowej | kątownik Al 2"×2"×1/8" (R4b) | 38 | 2 | półki przyciąć wg rysunku; 2 tulejki Al Ø10 × 4 i 2 podkładki 1 mm na wspornik |
 | kątownik nakrętki Y | kątownik Al 2"×2"×1/8" (R4b) | 38 | 2 | otwory podłużne wg rysunku |
 | korytko łańcucha X | kątownik Al 2"×2"×1/8"×36" (R4c) | 678 | 1 | otwory wg rysunku korytko_X (2 × Ø4,5 złącze stałe – trasować ze złącza, 2 × Ø5,5 kątowniki R9) |
-| wsporniki łańcucha Y | płaskownik Al 1,5"×1/8" (R14) | 180 + 213 | 1 + 1 | z naddatkiem 10 mm na gięcie (rysunki wspornik_prowadnika_Y_*) |
+| wsporniki łańcucha Y | płaskownik Al 1,5"×1/8" (R14) | 180 + 214 | 1 + 1 | z naddatkiem 10 mm na gięcie (rysunki wspornik_prowadnika_Y_*) |
 | stopka kotwiąca (opcja) | kątownik stal S235 60×60×5 (R11) | 60 | 4 | odcinki z 1 m kątownika; otwory wg rysunku (1 × Ø8,5, 2 × podłużny Ø5,5); tylko gdy zlecenie wymaga kotwienia |
 | oś sondy | pręt stal Ø6 h6 | 40 | 1 | |
 | trzpień sondy | pręt stal Ø6 h6 | 70 | 1 | koniec M6 pod nakrętkę kołpakową (stopka Ø10) |
@@ -51,11 +51,11 @@ Kątowniki rysowane w rozwinięciu (półki obok siebie).
 | wspornik_krancowki_X | pas 19 mm z półki kątownika R4 (1/8"), gięty 90° | 19,05 × 91,92 | 1 | 4 | 0 | 0 |
 | podkladka_krancowki_Y | ścinek płyty Al 6061 1/4" (R3) | 14 × 20 | 2 | 2 | 0 | 0 |
 | zderzak_krancowki_Y | kątownik Al 1,5"×1/8" (R4) | 12 × 54,28 | 2 | 1 | 0 | 0 |
-| wspornik_stopki_srodkowej | kątownik Al 2"×2"×1/8" (R4b) | 38 × 72,2 | 2 | 3 | 0 | 0 |
+| wspornik_stopki_srodkowej | kątownik Al 2"×2"×1/8" (R4b) | 38 × 73,2 | 2 | 3 | 0 | 0 |
 | wspornik_prowadnika_X | Al 6061 1/4" | 40 × 94,2 | 1 | 4 | 2 | 0 |
 | korytko_X | kątownik Al 2"×2"×1/8"×36" (R4c) | 678 × 101,6 | 1 | 4 | 0 | 0 |
 | wspornik_prowadnika_Y_ruchomy | płaskownik Al 1,5"×1/8" (R14) | 169,73 × 38,1 | 1 | 4 | 0 | 0 |
-| wspornik_prowadnika_Y_staly | płaskownik Al 1,5"×1/8" (R14) | 203,2 × 38,1 | 1 | 4 | 0 | 0 |
+| wspornik_prowadnika_Y_staly | płaskownik Al 1,5"×1/8" (R14) | 204,18 × 38,1 | 1 | 4 | 0 | 0 |
 | kotwa_katownik | kątownik stal S235 60×60×5 (R11) | 60 × 120 | 4 | 3 | 2 | 0 |
 
 Kątowniki R4 / płaskownik: łącznie katownik_jarzma_k1 30×1 + katownik_jarzma_k2 30×1 + zderzak_krancowki_Y 12×2 = **84 mm** długości (+ rzazy).
@@ -84,7 +84,7 @@ Kryterium: mostek otwór–otwór i otwór–krawędź ≥ 3 mm (≈ ½ grubośc
 | wspornik_krancowki_X | pas 19 mm z półki kątownika R4 (1/8"), gięty 90° | 3 | 'M3 → płyta wózka Y (R)' (4.7,86.7) Ø3.4 – krawędź | OK |
 | podkladka_krancowki_Y | ścinek płyty Al 6061 1/4" (R3) | 3,45 | 'M3 → płyta wózka Y (gwint)' (7.0,5.2) Ø3.4 – krawędź | OK |
 | zderzak_krancowki_Y | kątownik Al 1,5"×1/8" (R4) | 3,25 | 'M5 → ucho KP08 i płyta narożna' (6.0,6.5) Ø5.5 – krawędź | OK |
-| wspornik_stopki_srodkowej | kątownik Al 2"×2"×1/8" (R4b) | 3,3 | 'M3 + nakrętka T M3, rowek Z 65' (9.0,67.2) Ø3.4 – krawędź | OK |
+| wspornik_stopki_srodkowej | kątownik Al 2"×2"×1/8" (R4b) | 3,3 | 'M3 + nakrętka T M3, rowek Z 65' (9.0,68.2) Ø3.4 – krawędź | OK |
 | wspornik_prowadnika_X | Al 6061 1/4" | 5,75 | 'złącze ruchome łańcucha X – M4 (rozstaw TRASUJ ze złącza)' (30.0,86.2 | OK |
 | korytko_X | kątownik Al 2"×2"×1/8"×36" (R4c) | 5,15 | 'kątownik narożny R9 – M5' (7.9,64.0) Ø5.5 – krawędź | OK |
 | wspornik_prowadnika_Y_ruchomy | płaskownik Al 1,5"×1/8" (R14) | 6,75 | 'złącze ruchome łańcucha Y – M4 (rozstaw TRASUJ ze złącza)' (160.7,9.1 | OK |

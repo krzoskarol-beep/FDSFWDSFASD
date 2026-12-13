@@ -1,12 +1,12 @@
 # Test kolizji w Blenderze – cnc-drewno (generowane: `make blender`)
 
-Blender 5.0.1 (moduł bpy, bez okna). Model z `cad/model.py` (uproszczony – jak STEP), tessellacja 0,05 mm. Kinematyka każdej części wyznaczona z modelu (`cad/blender/eksport.py`), nie wpisana ręcznie. Styki zamierzone (kółko–szyna, nakrętka–śruba itp.) **nie są pomijane**: każda para ma jawny limit zagłębienia (`cad/model.py` STYKI, `cad/szczegoly.py` STYKI_1DO1), przekroczenie o > 0,1 mm = KOLIZJA. Pominięte tylko pary nieruchome ramy (sprawdza je B-rep w `cad/model.py`). **To symulacja na modelu, nie pomiar na maszynie.**
+Blender 4.3.2 (moduł bpy, bez okna). Model z `cad/model.py` (uproszczony – jak STEP), tessellacja 0,05 mm. Kinematyka każdej części wyznaczona z modelu (`cad/blender/eksport.py`), nie wpisana ręcznie. Styki zamierzone (kółko–szyna, nakrętka–śruba itp.) **nie są pomijane**: każda para ma jawny limit zagłębienia (`cad/model.py` STYKI, `cad/szczegoly.py` STYKI_1DO1), przekroczenie o > 0,1 mm = KOLIZJA. Pominięte tylko pary nieruchome ramy (sprawdza je B-rep w `cad/model.py`). **To symulacja na modelu, nie pomiar na maszynie.**
 
-**Wynik: OK – brak kolizji** w 6330 położeniach trajektorii; detektor wykrył kolizji we wszystkich 3 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 0.
+**Wynik: OK – brak kolizji** w 6330 położeniach trajektorii; kontrola detektora OK, liczba klatek kontrolnych: 3 (celowo poza oknem ruchu albo z dawną wersją części). Pary poniżej wymaganego minimum po uwzględnieniu wyjątków: 0; 2–3 mm (UWAGA – sprawdzić przy montażu): 12.
 
 Metoda w każdej klatce: drzewa BVH (`mathutils.bvhtree`) → przecięcie trójkątów → objętość wspólna modyfikatorem Boolean EXACT (> 1 mm³ = kolizja); bez przecięcia – test „część w części” (promień) i najmniejszy prześwit; posadzka Z = 0 (frez i sonda mogą zejść niżej).
 
-Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 2 mm OK, 1–2 mm UWAGA, < 1 mm błąd. Uzasadnienie: cięcie profili i otwory pod wkręty ±0,5 mm, luz kółek V, ugięcie pod siłą skrawania < 0,5 mm (docs/09) – razem do ~1 mm.
+Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 3 mm OK, 2–3 mm UWAGA, < 2 mm błąd poza jawnymi wyjątkami. Uzasadnienie: cięcie profili i otwory pod wkręty ±0,5 mm, luz kółek V, ugięcie pod siłą skrawania < 0,5 mm (docs/09) – razem do ~1 mm.
 
 ## Odcinki trajektorii
 
@@ -91,7 +91,7 @@ Kryterium prześwitu dla par, które poruszają się względem siebie: ≥ 2 mm 
 | frezarka_RT0701C | tulejka_nakretka | 0,0 | 22,0 |
 | jarzmo_nakretki_X | katownik_jarzma_1 | 0,0 | 0,0 |
 
-Prześwity dopuszczone poniżej 1 mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną granicą): plyta_wozka_X × tor_X_2080 ≥ 1,0 mm, plyta_wozka_Y_L × szyna_Y_L ≥ 1,0 mm, plyta_wozka_Y_L × szyna_Y_R ≥ 1,0 mm, plyta_wozka_Y_R × szyna_Y_L ≥ 1,0 mm, plyta_wozka_Y_R × szyna_Y_R ≥ 1,0 mm.
+Prześwity dopuszczone poniżej 2 mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną granicą): plyta_wozka_X × tor_X_2080 ≥ 1,0 mm, plyta_wozka_Y_L × szyna_Y_L ≥ 1,0 mm, plyta_wozka_Y_L × szyna_Y_R ≥ 1,0 mm, plyta_wozka_Y_R × szyna_Y_L ≥ 1,0 mm, plyta_wozka_Y_R × szyna_Y_R ≥ 1,0 mm.
 
 ## Kontrola detektora (kolizja oczekiwana)
 
@@ -105,19 +105,19 @@ Prześwity dopuszczone poniżej 1 mm (jawna lista `LUZY_PONIZEJ_MIN`, z dolną g
 
 | prześwit [mm] | ocena | część | część | klatka | X, Y, Z frezu | odcinek |
 |---:|---|---|---|---:|---|---|
-| 1,1 | UWAGA | tor_X_2080 | plyta_wozka_X | 1 | −240,0, −388,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,0 | OK | oslona_odciag | material_deska | 2114 | −225,0, −388,0, 18,0 | t=19 mm: obwód okna frezu, Z dół |
-| 2,0 | OK | poprzeczka_P | oslona_odciag | 1 | −240,0, −388,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,2 | OK | wspornik_stopki_+1 | plyta_wozka_X | 153 | 240,0, −108,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,2 | OK | wspornik_stopki_-1 | plyta_wozka_X | 378 | −240,0, −73,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,3 | OK | tor_X_2080 | jarzmo_nakretki_X | 1 | −240,0, −388,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,5 | OK | stol_Z_SFU1605 | oslona_odciag | 442 | −240,0, −388,0, 35,0 | t=0 mm: obwód okna frezu, Z góra |
-| 2,6 | OK | poprzeczka_T | plyta_wozka_Y_L | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,6 | OK | poprzeczka_T | plyta_wozka_Y_R | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,7 | OK | plyta_narozna_+1+1 | plyta_wozka_Y_R | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,7 | OK | plyta_narozna_-1+1 | plyta_wozka_Y_L | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,9 | OK | zderzak_krancowki_Y_+1 | plyta_wozka_Y_R | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
-| 2,9 | OK | zderzak_krancowki_Y_-1 | plyta_wozka_Y_L | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 1,1 | WYJĄTEK | tor_X_2080 | plyta_wozka_X | 1 | −240,0, −388,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,0 | UWAGA | oslona_odciag | material_deska | 2114 | −225,0, −388,0, 18,0 | t=19 mm: obwód okna frezu, Z dół |
+| 2,0 | UWAGA | poprzeczka_P | oslona_odciag | 1 | −240,0, −388,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,2 | UWAGA | wspornik_stopki_+1 | plyta_wozka_X | 153 | 240,0, −108,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,2 | UWAGA | wspornik_stopki_-1 | plyta_wozka_X | 378 | −240,0, −73,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,3 | UWAGA | tor_X_2080 | jarzmo_nakretki_X | 1 | −240,0, −388,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,5 | UWAGA | stol_Z_SFU1605 | oslona_odciag | 442 | −240,0, −388,0, 35,0 | t=0 mm: obwód okna frezu, Z góra |
+| 2,6 | UWAGA | poprzeczka_T | plyta_wozka_Y_L | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,6 | UWAGA | poprzeczka_T | plyta_wozka_Y_R | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,7 | UWAGA | plyta_narozna_+1+1 | plyta_wozka_Y_R | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,7 | UWAGA | plyta_narozna_-1+1 | plyta_wozka_Y_L | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,9 | UWAGA | zderzak_krancowki_Y_+1 | plyta_wozka_Y_R | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
+| 2,9 | UWAGA | zderzak_krancowki_Y_-1 | plyta_wozka_Y_L | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
 | 3,1 | OK | poprzeczka_T | kolo_Y_+1_+60_44 | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
 | 3,1 | OK | poprzeczka_T | kolo_Y_-1_+60_44 | 221 | 240,0, 232,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |
 | 4,0 | OK | wspornik_stopki_+1 | kolo_Y_+1_+60_44 | 134 | 240,0, −203,0, −1,0 | t=0 mm: obwód okna frezu, Z dół |

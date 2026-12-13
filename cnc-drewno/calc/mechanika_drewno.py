@@ -354,7 +354,7 @@ def koszt_napedu(naped):
 def koszt_hybrydy():
     """Y pasek + X śruba: pasek (bez części X) + śruba X, KFL08, sprzęgło, nakrętka."""
     b = {w["id"]: w["koszt"] for w in wczytaj_bom()}
-    return b["NP1"] + b["NP2"] / 2 * 1 + b["NP3"] + b["NP4"] + b["NS2"] + b["NS3"] + b["NS5"] + b["NS6"]
+    return b["NP1"] + b["NP2"] / 2 * 1 + b["NP3"] + b["NP4"] + b["NS2"] + b["NS3"] + b["NS5"] + b["NS6"] + b["NS8"]
 
 
 # ================================================================ 6. przyczepność

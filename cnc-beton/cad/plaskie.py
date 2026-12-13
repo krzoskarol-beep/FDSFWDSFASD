@@ -86,7 +86,7 @@ def plyta_wozka_y(strona: str, prowadniki: bool = False) -> Czesc:
     for s in (-1, 1):
         c.otwory.append(Otwor(w / 2, M.BELKA_ZC + s * M.PRET_DZ - z0, 8.5, "pręt M8 ściągający belkę"))
     for (dy, z) in M.KNY_OTW:
-        c.otwory.append(Otwor(w / 2 + dy, z - z0, 5.5, "kątownik nakrętki Y (M5 ISO 10642 od wewnątrz – fazować 90° do Ø11,6)"))
+        c.otwory.append(Otwor(w / 2 + dy, z - z0, 5.5, "kątownik nakrętki Y (M5 ISO 10642 od wewnątrz – fazować 90° do Ø13,8)"))
     for (dy, z) in M.KRANC_Y_OTW:
         c.otwory.append(Otwor(w / 2 + dy, z - z0, 2.5, "krańcówka Y – gwint M3 (wiertło 2,5)"))
     u_s, v_s = w / 2 + M.SRUBA_X_DY, M.BELKA_ZC - z0
@@ -129,7 +129,7 @@ def plyta_wozka_x() -> Czesc:
         c.otwory.append(Otwor(w / 2 + du, _v_kat_k1() - z0, 4.5, "kątownik jarzma k1 (M4)"))
     for du in (-20, 20):
         for dv in (-45, 45):
-            c.otwory.append(Otwor(w / 2 + du, h / 2 + dv, 5.5, "stół Z – TRASUJ z części; M5 łeb stożkowy od tyłu (strona toru X) – fazować 90° do Ø11,6", trasuj=True))
+            c.otwory.append(Otwor(w / 2 + du, h / 2 + dv, 5.5, "stół Z – TRASUJ z części; M5 łeb stożkowy od tyłu (strona toru X) – fazować 90° do Ø13,8", trasuj=True))
     return c
 
 
@@ -314,7 +314,7 @@ def wspornik_stopki() -> Czesc:
                     f"(stopka M10 w osi szyny), pionowa przycięta do {hz:g} mm na wewnętrznej ścianie szyny (rowek Z "
                     f"{M.WSP_OTW_Z:g}). v 0–{lx:g}: półka pozioma (v = 0 to wolna krawędź pod zewnętrzną ścianą szyny); "
                     f"v {lx:g}–{lx + hz:g}: półka pionowa. Trzpień stopki równo z górą półki: dolne kółka Y przejeżdżają "
-                    f"4 mm wyżej. Pion odsunięty od szyny o {M.WSP_DYST:g} mm 2 tulejkami Al Ø10 × {M.WSP_DYST:g}")
+                    f"4 mm wyżej. Pion odsunięty od szyny o {M.WSP_DYST:g} mm R10 4 mm + podkładka M5 1 mm na śrubę")
     c.otwory.append(Otwor(M.WSP_L / 2, M.WSP_X[1] - M.STOPKA_SR_X, 8.5,
                           "gwint M10 w półce (trzyma stopkę przy podnoszeniu ramy) + kontra pod półką (przenosi nacisk)"))
     for du in (-10, 10):
@@ -414,7 +414,7 @@ def wspornik_prowadnika_Y_staly() -> Czesc:
     c = Czesc("wspornik_prowadnika_Y_staly", a + b, M.PLASK[0], 1, PLASK, os_x="rozwinięcie: u 0–%.0f pion (u = 0 "
               "góra), u %.0f = gięcie" % (a, a), os_y="Y ramy − %.1f" % y0,
               uwagi=f"płaskownik {M.PLASK[0]:g} × {t:g} gięty 90°: pion na wewnętrznej ścianie prawej szyny Y (2 × M3 "
-                    f"+ nakrętka T w rowku Z {M.WSP_OTW_Z:g}, 2 tulejki Al Ø10 × {M.WSP_DYST:g} jak wspornik stopki), "
+                    f"+ nakrętka T w rowku Z {M.WSP_OTW_Z:g}, 2 tulejki R10 z podkładkami M5 jak wspornik stopki), "
                     f"półka pod kółkami Y – pod nią język złącza stałego łańcucha Y (2 × M4). {GIECIE}")
     for dy in (-10.0, 10.0):
         c.otwory.append(Otwor(M.WSP_PYS_Z[1] - M.WSP_OTW_Z, yc + dy - y0, M.WSP_OTW_D, "M3 + nakrętka T M3, rowek Z 65"))
@@ -675,7 +675,7 @@ def lista_ciecia() -> str:
          f"| pręty ściągające | pręt gwintowany M8 ocynk | {_liczba(L_pret, 0)} | 2 | + 4 nakrętki M8 + 4 podkładki |",
          f"| śruba Y | Tr8x8 | {_liczba(L_y, 0)} | 2 | czop Ø8 pod KP08 i sprzęgło 5–8 – zamówić cięcie na wymiar; w sprzęgle 12 mm (sprzęgło 8,5 mm od czoła silnika); podpory KP08 oś–oś {_liczba(M.ROZPIETOSC_SRUBY_Y, 0)} mm |",
          f"| śruba X | Tr8x8 | {_liczba(L_x, 0)} | 1 | z pręta 800 mm; sprzęgło X wewnątrz prawej płyty (silnik na jej zewn. ścianie) |",
-         f"| wspornik stopki środkowej | kątownik Al 2\"×2\"×1/8\" (R4b) | {_liczba(M.WSP_L, 0)} | 2 | półki przyciąć wg rysunku; 2 tulejki Al Ø10 × {_liczba(M.WSP_DYST, 0)} na wspornik |",
+         f"| wspornik stopki środkowej | kątownik Al 2\"×2\"×1/8\" (R4b) | {_liczba(M.WSP_L, 0)} | 2 | półki przyciąć wg rysunku; 2 tulejki Al Ø10 × 4 i 2 podkładki 1 mm na wspornik |",
          f"| kątownik nakrętki Y | kątownik Al 2\"×2\"×1/8\" (R4b) | {_liczba(M.KNY_L, 0)} | 2 | otwory podłużne wg rysunku |",
          *([f"| korytko łańcucha X | {KAT2_DL} | {_liczba(M.KORYTKO_X[1] - M.KORYTKO_X[0], 0)} | 1 | otwory wg rysunku "
              f"korytko_X (2 × Ø4,5 złącze stałe – trasować ze złącza, 2 × Ø5,5 kątowniki R9) |",

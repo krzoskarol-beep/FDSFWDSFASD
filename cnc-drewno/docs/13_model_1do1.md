@@ -1,14 +1,16 @@
 # Model 1:1 – wersja drewno (generowane: `make szczegoly`)
 
+> Wygenerowano z bieżącego stanu repozytorium (`python cad/dok_1do1.py`); testów pytest w `tests/`: 355 (zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).
+
 Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunków płaskich (`cad/plaskie.py`): każda płyta ma otwory z rysunku DXF, każde połączenie ma śrubę o długości z typoszeregu ISO (dobraną do grubości pakietu i długości gwintu), podkładki i nakrętki, części kupne mają wymiary z ofert. Skrzynka elektroniki i przewody z trasami. **To model i symulacja – nie pomiar na maszynie.** Wymiary części kupnych do sprawdzenia suwmiarką po dostawie (docs/07 drewno, docs/06 beton).
 
 ## Wynik
 
-- detale: **211** (+ 12 przewodów), drobne złączne i kupne: **316 szt.**
+- detale: **219** (+ 12 przewodów), drobne złączne i kupne: **326 szt.**
 - kolizje montażowe (objętość wspólna > 1 mm³, także każda śruba): **0** w położeniu odniesienia (0.0, -78.0, 25.0) i **0** w 8 położeniach skrajnych (narożniki okna × Z dół / Z bazowania)
 - krańcówki: **4/4** – w położeniu bazowania nic nie dotyka rolki, po nadjeździe 3 mm rolka styka się z celem
 - przewód E6: potrzeba **18,46 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
-- test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 518 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 8. – [raport](../cad/out/kolizje_blender_1do1.md)
+- test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 518 położeniach trajektorii; kontrola detektora OK, liczba klatek kontrolnych: 1 (celowo poza oknem ruchu albo z dawną wersją części). Pary poniżej wymaganego minimum po uwzględnieniu wyjątków: 0; 2–3 mm (UWAGA – sprawdzić przy montażu): 34. – [raport](../cad/out/kolizje_blender_1do1.md)
 
 Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blender_1do1/model_1do1.blend` (Blender: kolekcje wg zespołów, materiały PBR, w każdym obiekcie właściwości `bom`, `opis`, `material`, `zespol`, `sztuki`), `cad/out/model_1do1.json` (pełne zestawienie).
 
@@ -34,7 +36,7 @@ Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blende
 
 ![os_z](img/model_1do1_os_z.jpg)
 
-**jednostka centralna: puszka ABS, SKR Pico, zasilacz LRS-150-24, IoT Relay, listwa, E-stop, dławnice**
+**jednostka centralna: puszka ABS 300×200×130, SKR Pico, zasilacz LRS-150-24, K1/K2 na szynie DIN, START/STOP/SA1, IoT Relay, dławnice**
 
 ![elektronika](img/model_1do1_elektronika.jpg)
 
@@ -48,34 +50,47 @@ Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blende
 |---|---|
 | Śruba Y | 930 mm (nie 940): 12 mm w sprzęgle 5–8, 3 mm za tylnym KP08; sprzęgło 8,5 mm od czoła silnika. |
 | Śruba X | 685 mm (nie 720): KFL08 na lewej płycie, sprzęgło X wewnątrz prawej płyty. |
-| Kątowniki nakrętek | nakrętka Y i X na kątownikach z R4 (rysunki katownik_nakretki_Y/X); kołnierz nakrętki X na zewnętrznej (+X) stronie półki F przyciętej do 24 mm; 4 × M3 na PCD 16. |
+| Bloki N4 | Trzy bloki 34 × 33 × 12 na jarzmie X i kątownikach Y. Pod nakrętki M5 po jednym pierścieniu 7,6 × 5,3 × 2,5 mm. Potwierdzić docisk i utrzymanie nakrętek w gniazdach na prototypie. |
+| Mocowanie przy szynach | Łby stożkowe M5 kątowników Y i stołu Z wpuszczone o 1,3 mm. Dystanse wsporników 5 mm, złożone z tulejki R10 i podkładki M5 na śrubę M3. |
 | Płyta narożna | 100 × 57,5 mm (było 75): wewnętrzna krawędź w licu poprzeczki. Przy Y max dolne koło Y wjeżdżało 2,8 mm w płytę – reguła „koło–płyta” była dozwolona dla płyty wózka i maskowała płytę narożną (teraz „koło–płyta_wozka”). Wykryte kontrolą 1:1 w położeniach skrajnych. |
-| Krańcówki | Y: na zewn. ścianie płyty wózka Y, tył-dół, na podkładce 6,35 mm (ścinek R3), rolka na ucho tylnego KP08. X: na wsporniku z pasa R4 przy prawej płycie, rolka na półkę F kątownika nakrętki X. Z: na górnym bloku stołu Z, zderzak na wózku Z, zadziała przy Z = Z_BAZA. |
-| Śruby stołu Z | M5 ISO 10642 (łeb stożkowy) wpuszczone od strony toru X – łeb walcowy był 0,75 mm od toru 2080 (test ruchu 1:1, drewno); otwory trasowane z części i fazowane 90° do Ø11,6. |
+| Krańcówki | Y: na zewn. ścianie płyty wózka Y, tył-dół, na podkładce 6,35 mm (ścinek R3), rolka na ucho tylnego KP08. X: na wsporniku z pasa R4 przy prawej płycie, rolka na blok nakrętki X. Z: na górnym bloku stołu Z, zderzak na wózku Z, zadziała przy Z = Z_BAZA. |
+| Śruby stołu Z | M5 ISO 10642 (łeb stożkowy) wpuszczone od strony toru X – łeb walcowy był 0,75 mm od toru 2080 (test ruchu 1:1, drewno); otwory trasowane z części i fazowane 90° do Ø13,8. |
 | Kółka dolne Y | śruby z łbem grzybkowym ISO 7380 (łeb walcowy wchodził pod krańcówkę). |
 | Króciec odciągu | z kolankiem – prosty przecinał pierścień obejmy (1,6 mm). |
 | Przewód E6 | trasy z modelu w 8 położeniach skrajnych (+15 % i 0,3 m na zakończenia) – patrz tabela przewodów; jedna szpula 50 ft (15,24 m) nie wystarcza. |
 | Nakrętka antyluzowa | korpus Ø13 wg ofert; gwinty M3 na PCD 16 zostawiają ~0 mm ścianki do otworu Ø13,5 – zmierzyć nakrętkę po dostawie, potem trasować otwory (największe ryzyko geometrii). |
-| Wspornik stopki środkowej | 4 mm dystanse Al Ø10 między wspornikiem a szyną (końcówka śruby kółka dolnego trafiała we wspornik); śruba wspornika o grubość dystansu dłuższa. Pion wspornika do Z 70 (było 73): płyta wózka X przechodziła 0,5 mm od jego krawędzi (test ruchu 1:1). |
+| Skrzynka (E14) | 300×200×130 z szyną DIN: K1 (E7) + LADN11 (E17), K2 (E9), START/STOP (E10), SA1 (E11), Q1 (E13), F1/F2 i listwa (E15) – układ z docs/13 sprawdzony kontrolą montażową. Poprzednia puszka 250×180×110 bez K1/K2 była nieaktualna względem BOM i została zastąpiona. |
+| Balast | worki 25 lb przewieszone przez poprzeczki na zewnątrz ramy, w X między stopkami kotwiącymi. Worek na środku poprzeczki wchodził we frezarkę (przód) i w tor X (tył) przy skrajnym Y – kolizję wykrył model po dodaniu balastu do złożenia; prześwity liczy geometria.balast_bilans. |
+| Akcesoria i posadzka w 1:1 | czujnik długości (z mikrołącznikiem BL), podkładka, wzorzec poślizgu, posadzka i balast są w złożeniu 1:1 (przez cad/model.py zloz). Test ruchu ma klatki sondy rozłożonej w dotyku (frez Z 15, stopka na posadzce), nie tylko w przejeździe Z 20. |
+| Przewody ruchome | zamiast masztu z balanserami (commit 5c0cda8) dwa prowadniki kablowe 15×30 R38 (rozdz. „Prowadniki kablowe”): wiązka głowicy w łańcuchu X, wszystkie przewody bramy w łańcuchu Y. Łańcuch jest bryłą 1:1 w każdym położeniu (odcinek górny, łuk 180°, odcinek dolny), trasy przewodów biegną w jego wnętrzu i są sprawdzane z częściami w położeniu odniesienia i w 8 skrajnych. Wąż odciągu nie jest częścią modelu (osłona z króćcem zostaje; odkurzacz i blokada prądowa odciągu bez zmian). |
+| Wspornik stopki środkowej | 5 mm (tulejka Al 4 mm i podkładka M5 1 mm) Ø10 między wspornikiem a szyną (końcówka śruby kółka dolnego trafiała we wspornik); śruba wspornika o grubość dystansu dłuższa. Pion wspornika do Z 70 (było 73): płyta wózka X przechodziła 0,5 mm od jego krawędzi (test ruchu 1:1). |
 
 - **uchwyt silnika Y**: podstawa uchwytu N8 musi leżeć POD płytą narożną (oś silnika 15 mm nad płytą = wysokość osi KP08; zwykły uchwyt na płycie dałby oś ~25 mm wyżej) i być skrócona do 22 mm – inaczej trafia w dolną nakrętkę stopki M10
 
 ## Jednostka centralna (elektronika)
 
-Puszka ABS przy narożniku przednim prawym; w środku SKR Pico (grblHAL), zasilacz LRS-150-24 (przez bezpiecznik, gniazdo z RCD), listwa zaciskowa łańcucha E-stop, przekaźnik IoT Relay (frezarka – gniazdo normally OFF), grzybek E-stop na pokrywie, dławnice PG7 w ściance. Krańcówki NC do GND (przerwa w przewodzie = alarm), E-stop rozłącza 24 V przekaźnika frezarki i wejście E-stop sterownika (beton: docs/05, drewno: docs/09).
+Puszka ABS 300×200×130 (E14) przy narożniku przednim prawym; w środku SKR Pico (grblHAL), zasilacz LRS-150-24, stycznik K1 z blokiem LADN11 i przekaźnik zaniku sieci K2 na szynie DIN, listwa zaciskowa, bezpieczniki F1/F2, gniazdo Q1 z wyłącznikiem głównym; na pokrywie E-stop, START, STOP i przełącznik PRACA/POMIAR; przekaźnik IoT Relay (frezarka – gniazdo normally OFF) na zewnątrz przy puszce, dławnice PG7 w ściance. Układ i sekwencje: docs/13 (beton).
 
 | element | materiał | BOM | opis |
 |---|---|---|---|
-| skrzynka_korpus | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E7 | puszka ABS 250 × 180 × 110 |
-| skrzynka_pokrywa | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E7 | pokrywa z otworem Ø22,5 na E-stop |
+| skrzynka_korpus | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E14 | puszka ABS 300 × 200 × 130 |
+| skrzynka_pokrywa | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E14 | pokrywa z otworami Ø22,5 na E-stop, START, STOP i przełącznik PRACA/POMIAR |
 | skrzynka_zasilacz_LRS-150-24 | stal ocynkowana (obudowa zasilacza LRS-150-24) | E2 | Mean Well LRS-150-24 (159 × 97 × 30), 24 V 6,5 A |
 | skrzynka_SKR_Pico | laminat FR4, maska czarna (SKR Pico) | E1 | BTT SKR Pico 85 × 56 (grblHAL), 4 × TMC2209 |
 | skrzynka_SKR_Pico_elementy | aluminium – pokrywy silnika | E1 | radiatory sterowników, tuleje |
-| skrzynka_listwa_zaciskowa | tworzywo białe (listwa zaciskowa) | E7 | złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik) |
-| skrzynka_bezpiecznik | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | gniazdo bezpiecznika 5×20 (T 2 A) na przewodzie sieciowym zasilacza |
-| skrzynka_E-stop | tworzywo czerwone (grzybek E-stop) | E4 | wyłącznik awaryjny grzybkowy NC, 2 styki NC (styk 1 → GPIO29, styk 2 → łańcuch zasilania frezarki) |
+| skrzynka_listwa_zaciskowa | tworzywo białe (listwa zaciskowa) | E15 | złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik) |
+| skrzynka_szyna_DIN | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | E15 | szyna DIN 35 mm pod K1 i K2 |
+| skrzynka_K1_stycznik | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | K1 stycznik Schneider LC1D09BD (cewka 24 V DC) na szynie DIN – gabaryt katalogowy |
+| skrzynka_K1a_LADN11 | tworzywo białe (listwa zaciskowa) | E17 | K1a blok pomocniczy LADN11 (53-54 NO do wejścia E-stop grblHAL) |
+| skrzynka_K2_przekaznik | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E9 | K2 przekaźnik zaniku sieci TE KUP-11A55 w gnieździe DIN – gabaryt przybliżony |
+| skrzynka_bezpieczniki_F1_F2 | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E15 | oprawki bezpieczników F1 T 1 A (K1) i F2 T 0,5 A (hamulec Z) |
+| skrzynka_gniazdo_Q1 | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E13 | Q1 gniazdo IEC C14 z wyłącznikiem głównym i bezpiecznikiem (ścianka +X) |
+| skrzynka_START | tworzywo zielone (przycisk START) | E10 | SB1 przycisk START (zielony, NO) – załącza K1 (docs/13) |
+| skrzynka_STOP | tworzywo czerwone (grzybek E-stop) | E10 | SB2 przycisk STOP (czerwony, NC) – w łańcuchu cewki K1 |
+| skrzynka_przelacznik_SA1 | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E11 | SA1 przełącznik PRACA/POMIAR (bloki E11 + E16) |
+| skrzynka_E-stop | tworzywo czerwone (grzybek E-stop) | E4 | wyłącznik awaryjny grzybkowy, 2 styki NC (kanał 1 → cewka K1, kanał 2 → wejście E-stop grblHAL przez K1a, docs/13) |
 | skrzynka_E-stop_tabliczka | tworzywo żółte (tabliczka E-stop) | E4 | tabliczka E-stop |
-| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | 8 × dławnica PG7 |
+| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E8 | 8 × dławnica PG7 |
 | przekaznik_IoT | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E3 | IoT Power Relay (~140 × 75 × 55, wymiar przybliżony): wejście 3–48 V DC, gniazda: normally OFF – frezarka, always ON – odkurzacz |
 
 ## Okablowanie
@@ -110,7 +125,7 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 
 | pozycja | szt. |
 |---|---:|
-| dławnica PG7 (E7) | 8 |
+| dławnica PG7 (E8) | 8 |
 | krańcówka mechaniczna (E5) | 4 |
 | kątownik narożny 2020 (R9) | 8 |
 | nakrętka M10 ISO 4032 | 10 |
@@ -120,10 +135,11 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | nakrętka M8 ISO 4032 | 4 |
 | nakrętka T M3 do V-slot | 4 |
 | nakrętka T M5 do V-slot | 24 |
+| pierścień N4 Ø7,6/5,3 × 2,5 mm | 6 |
 | podkładka M10 ISO 7089 | 4 |
 | podkładka M3 ISO 7089 | 2 |
 | podkładka M4 ISO 7089 | 8 |
-| podkładka M5 ISO 7089 | 62 |
+| podkładka M5 ISO 7089 | 66 |
 | podkładka M8 ISO 7089 | 4 |
 | tulejka Al Ø10 × 4 (dystans wspornika) | 4 |
 | tulejka dystansowa 6 mm (N1) | 6 |
@@ -136,13 +152,14 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | śruba M3×8 ISO 4762 (imbus, łeb walcowy) | 2 |
 | śruba M4×16 ISO 10642 (imbus, łeb stożkowy) | 2 |
 | śruba M4×16 ISO 7380 (imbus, łeb grzybkowy) | 6 |
-| śruba M5×12 ISO 10642 (imbus, łeb stożkowy) | 4 |
+| śruba M5×10 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M5×12 ISO 7380 (imbus, łeb grzybkowy) | 8 |
-| śruba M5×16 ISO 7380 (imbus, łeb grzybkowy) | 4 |
-| śruba M5×20 ISO 10642 (imbus, łeb stożkowy) | 8 |
+| śruba M5×16 ISO 10642 (imbus, łeb stożkowy) | 4 |
+| śruba M5×20 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M5×20 ISO 4762 (imbus, łeb walcowy) | 12 |
-| śruba M5×20 ISO 7380 (imbus, łeb grzybkowy) | 2 |
+| śruba M5×20 ISO 7380 (imbus, łeb grzybkowy) | 4 |
 | śruba M5×25 ISO 4762 (imbus, łeb walcowy) | 2 |
+| śruba M5×25 ISO 7380 (imbus, łeb grzybkowy) | 2 |
 | śruba M5×30 ISO 4762 (imbus, łeb walcowy) | 12 |
 | śruba M5×30 ISO 7380 (imbus, łeb grzybkowy) | 4 |
 | śruba M5×35 ISO 4762 (imbus, łeb walcowy) | 1 |
@@ -380,18 +397,26 @@ Długość z modelu = najdłuższa trasa w 8 położeniach skrajnych; do cięcia
 | krancowka_X_wspornik | aluminium 6061-T6, kątownik 1/8" | R4 | wspornik krańcówki X: płaskownik Al 1/8" × 3/4" gięty 90° (pas + stopa na prawej płycie) |
 | krancowka_Z | laminat FR4 zielony / tworzywo mikrołącznika | E5 | krańcówka Z (bazowanie +Z) – rolka na występie wózka stołu Z |
 
-### elektronika (11)
+### elektronika (19)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
-| skrzynka_korpus | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E7 | puszka ABS 250 × 180 × 110 |
-| skrzynka_pokrywa | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E7 | pokrywa z otworem Ø22,5 na E-stop |
+| skrzynka_korpus | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E14 | puszka ABS 300 × 200 × 130 |
+| skrzynka_pokrywa | ABS szary (puszka sterownika) – półprzezroczysty na renderach | E14 | pokrywa z otworami Ø22,5 na E-stop, START, STOP i przełącznik PRACA/POMIAR |
 | skrzynka_zasilacz_LRS-150-24 | stal ocynkowana (obudowa zasilacza LRS-150-24) | E2 | Mean Well LRS-150-24 (159 × 97 × 30), 24 V 6,5 A |
 | skrzynka_SKR_Pico | laminat FR4, maska czarna (SKR Pico) | E1 | BTT SKR Pico 85 × 56 (grblHAL), 4 × TMC2209 |
 | skrzynka_SKR_Pico_elementy | aluminium – pokrywy silnika | E1 | radiatory sterowników, tuleje |
-| skrzynka_listwa_zaciskowa | tworzywo białe (listwa zaciskowa) | E7 | złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik) |
-| skrzynka_bezpiecznik | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | gniazdo bezpiecznika 5×20 (T 2 A) na przewodzie sieciowym zasilacza |
-| skrzynka_E-stop | tworzywo czerwone (grzybek E-stop) | E4 | wyłącznik awaryjny grzybkowy NC, 2 styki NC (styk 1 → GPIO29, styk 2 → łańcuch zasilania frezarki) |
+| skrzynka_listwa_zaciskowa | tworzywo białe (listwa zaciskowa) | E15 | złączki 10 tor (24 V, GND, łańcuch E-stop → S_stow → przekaźnik) |
+| skrzynka_szyna_DIN | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | E15 | szyna DIN 35 mm pod K1 i K2 |
+| skrzynka_K1_stycznik | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | K1 stycznik Schneider LC1D09BD (cewka 24 V DC) na szynie DIN – gabaryt katalogowy |
+| skrzynka_K1a_LADN11 | tworzywo białe (listwa zaciskowa) | E17 | K1a blok pomocniczy LADN11 (53-54 NO do wejścia E-stop grblHAL) |
+| skrzynka_K2_przekaznik | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E9 | K2 przekaźnik zaniku sieci TE KUP-11A55 w gnieździe DIN – gabaryt przybliżony |
+| skrzynka_bezpieczniki_F1_F2 | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E15 | oprawki bezpieczników F1 T 1 A (K1) i F2 T 0,5 A (hamulec Z) |
+| skrzynka_gniazdo_Q1 | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E13 | Q1 gniazdo IEC C14 z wyłącznikiem głównym i bezpiecznikiem (ścianka +X) |
+| skrzynka_START | tworzywo zielone (przycisk START) | E10 | SB1 przycisk START (zielony, NO) – załącza K1 (docs/13) |
+| skrzynka_STOP | tworzywo czerwone (grzybek E-stop) | E10 | SB2 przycisk STOP (czerwony, NC) – w łańcuchu cewki K1 |
+| skrzynka_przelacznik_SA1 | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E11 | SA1 przełącznik PRACA/POMIAR (bloki E11 + E16) |
+| skrzynka_E-stop | tworzywo czerwone (grzybek E-stop) | E4 | wyłącznik awaryjny grzybkowy, 2 styki NC (kanał 1 → cewka K1, kanał 2 → wejście E-stop grblHAL przez K1a, docs/13) |
 | skrzynka_E-stop_tabliczka | tworzywo żółte (tabliczka E-stop) | E4 | tabliczka E-stop |
-| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E7 | 8 × dławnica PG7 |
+| skrzynka_dlawnice | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E8 | 8 × dławnica PG7 |
 | przekaznik_IoT | tworzywo czarne (złącza, dławnice, przekaźnik IoT) | E3 | IoT Power Relay (~140 × 75 × 55, wymiar przybliżony): wejście 3–48 V DC, gniazda: normally OFF – frezarka, always ON – odkurzacz |

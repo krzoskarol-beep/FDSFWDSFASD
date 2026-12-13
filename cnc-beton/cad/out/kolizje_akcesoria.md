@@ -13,9 +13,9 @@ Generowane: `python cad/akcesoria.py`. Model uproszczony (`cad/model.py`) + akce
 | sonda na podkładce | 402.0 | 300.0 | 23.0 | TAK | OK | 5.0 (podkladka_wspornik – sonda_trzpien) | – | sonda* × podkladka_odniesienia |
 | grawer na krawędzi +X pola przy podkładce | 400.0 | 300.0 | -3.0 | nie | OK | 14.0 (podkladka_odniesienia – oslona_odciag) | – | – |
 | skraj okna +X nisko przy podkładce | 410.0 | 300.0 | -3.0 | nie | OK | 4.0 (podkladka_odniesienia – oslona_odciag) | – | – |
-| sonda na skosie X wzorca | 408.0 | 100.0 | 20.0 | TAK | OK | 8.9 (czujnik_dlugosci_wspornik – kolo_Y_-1_+60_44) | – | sonda* × wzorzec_poslizgu |
-| sonda na wierzchu wzorca | 401.0 | 100.0 | 25.0 | TAK | OK | 8.9 (czujnik_dlugosci_wspornik – kolo_Y_-1_+60_44) | – | sonda* × wzorzec_poslizgu |
-| grawer na krawędzi +X pola przy wzorcu | 400.0 | 100.0 | -3.0 | nie | OK | 8.9 (czujnik_dlugosci_wspornik – kolo_Y_-1_+60_44) | – | – |
+| sonda na skosie X wzorca | 408.0 | 100.0 | 20.0 | TAK | OK | 9.9 (czujnik_dlugosci_wspornik – kolo_Y_-1_+60_44) | – | sonda* × wzorzec_poslizgu |
+| sonda na wierzchu wzorca | 401.0 | 100.0 | 25.0 | TAK | OK | 9.9 (czujnik_dlugosci_wspornik – kolo_Y_-1_+60_44) | – | sonda* × wzorzec_poslizgu |
+| grawer na krawędzi +X pola przy wzorcu | 400.0 | 100.0 | -3.0 | nie | OK | 9.9 (czujnik_dlugosci_wspornik – kolo_Y_-1_+60_44) | – | – |
 | skraj okna +X nisko przy wzorcu | 410.0 | 100.0 | -3.0 | nie | OK | 4.0 (wzorzec_poslizgu – oslona_odciag) | – | – |
 | skraj okna +X, schowana sonda nad wzorcem | 410.0 | 102.0 | -3.0 | nie | OK | 4.0 (wzorzec_poslizgu – oslona_odciag) | – | – |
 

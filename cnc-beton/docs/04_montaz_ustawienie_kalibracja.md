@@ -18,19 +18,19 @@ przód = −Y (strona silników Y i operatora).
    aż wózek nie ma luzu, a kółko da się jeszcze obrócić palcem z lekkim oporem. Za mocno = płaskie
    miejsca na kółkach POM.
 5. **Belka**: rura między płytami wózków Y, dwa pręty M8 wewnątrz rury, nakrętki z podkładkami
-   dokręcić po wyrównaniu bramy prostopadle do szyn (bloki 1-2-3 przy szynie). Tor X (2040) na nitonakrętkach M5.
+   dokręcić po wyrównaniu bramy prostopadle do szyn (bloki 1-2-3 przy szynie). Tor X (2080) na nitonakrętkach M5.
 6. **Śruby Y**: KP08 na płytach narożnych, śruba 930 mm (docs/08; 12 mm w sprzęgle, 3 mm za tylnym KP08), sprzęgło
    5–8 do silnika (przód) **8,5 mm od czoła silnika** – wałek i śruba po 12 mm w sprzęgle. Uchwyt silnika N8 podstawą
    **pod** płytą narożną, podstawa skrócona do 22 mm (inaczej trafia w dolną nakrętkę M10 stopki). Nakrętka antyluzowa na kątowniku nakrętki Y
    (rysunek `katownik_nakretki_Y`; półka A na zewn. ścianie płyty wózka Y, 2 × M5 łeb stożkowy od wewnątrz – pod nimi
-   jedzie szyna). Otwór Ø13,5 i gwinty M3 w półce B trasować z nakrętki po zmierzeniu korpusu. Śruba nie może się
+   jedzie szyna). Blok N4 z dwoma otworami M5 sprawdzić z częścią. Pod nakrętki w gniazdach wchodzą dwa pierścienie N4a. Łby M5 przy szynach mają być zagłębione o 1,3 mm (rysunki płyt). Śruba nie może się
    uginać przy przesuwaniu bramy ręką – jeśli „bije”, wypoziomować KP08 podkładkami.
 7. **Oś X**: KFL08 na lewej płycie, silnik na prawej (piasta w otworze Ø22,5, wkręty M3 z łbem stożkowym od wewnątrz
    płyty – łby walcowe wchodziły w rurę), śruba 685 mm za belką, sprzęgło X wewnątrz prawej płyty. Jarzmo: płytka
    pozioma 2 mm nad rurą + płytka pionowa za nakrętką, połączone kątownikiem k2; k1 łączy płytkę poziomą z płytą X.
-   Nakrętka na kątowniku nakrętki X (półka F przycięta do 24 mm), **kołnierz na zewnętrznej (+X) stronie półki F**.
+   Blok N4 na jarzmie X, po jednym pierścieniu N4a pod każdą z dwóch nakrętek M5. Sprawdzić osadzenie w gnieździe i pełne zazębienie nakrętki samokontrującej.
    Model 1:1 i jego rendery: docs/12_model_1do1.md.
-8. **Oś Z i frezarka**: stół SFU1605 na płycie X (otwory trasowane), płytka dystansowa 15 mm, obejma 65 mm,
+8. **Oś Z i frezarka**: stół SFU1605 na płycie X (otwory trasowane, łby M5 zagłębione o 1,3 mm od strony toru), płytka dystansowa 15 mm, obejma 65 mm,
    osłona odciągu z króćcem w górę (wynik kontroli kolizji `cad/out/kolizje.md`).
 9. **Sonda**: wspornik przy obejmie (+X), oś Ø6, ramię z tulejką, zatrzask kulkowy M8, blok trzpienia
    z 2 tulejkami, trzpień Ø6 z nakrętką kołpakową M6 (stopka), sprężyna ~3 N, łącznik NC nad trzpieniem.
@@ -45,7 +45,7 @@ przód = −Y (strona silników Y i operatora).
     zaciągniętym hamulcu (docs/17).
 12. **Akcesoria pomiarowe** (docs/16): czujnik długości na wsporniku od szyny Y po stronie −X (G54 X −66, Y 300,
     wierzch tłoczka 12 mm nad posadzką), podkładka odniesienia (trzpień S6 czołem do góry) na wsporniku od szyny
-    +X (G54 X 462, Y 300, wierzch 8 mm). Wsporniki przy **wewnętrznym** licu szyny z dystansem 4 mm, bo po
+    +X (G54 X 462, Y 300, wierzch 8 mm). Wsporniki przy **wewnętrznym** licu szyny z dystansem 5 mm (R10 i podkładka M5 1 mm na śrubę), bo po
     zewnętrznej jeżdżą płyty wózków Y. Położenie sprawdzić jogiem po bazowaniu i wpisać G53 do `Stanowisko`.
     Rysunku wykonawczego czujnika jeszcze nie ma (docs/16 rozdz. 2).
 13. **Prowadniki kablowe** (R13, 2 × łańcuch 15 × 30 R38; model 1:1, wymiary i zapełnienie: docs/12, rozdz.
@@ -65,7 +65,7 @@ przód = −Y (strona silników Y i operatora).
        językiem na płytce (2 × M4 + nakrętki samokontrujące), złącze stałe w środku korytka (X −19, 2 × M4).
     5. Wsporniki łańcucha Y z płaskownika 1,5" × 1/8" (R14), gięte 90° wg docs/08: ruchomy – pion na zewnętrznej
        ścianie prawej płyty wózka Y (2 × M5, nakrętki od środka płyty nad szyną), ramię pod odcinkiem górnym; stały –
-       pion przy wewnętrznej ścianie prawej szyny Y (2 × M3 w rowku, nakrętki T R6b, 2 tulejki dystansowe 4 mm R10),
+       pion przy wewnętrznej ścianie prawej szyny Y (2 × M3 w rowku, nakrętki T R6b, 2 tulejki dystansowe 4 mm R10 z podkładkami M5),
        ramię na wierzchu odcinka dolnego. Odcinek dolny łańcucha Y leży na posadzce na zewnątrz ramy
        (X 420–460), poza stopkami narożnymi.
     6. Przewody: najpierw łańcuch X – frezarka 230 V, silnik Z, krańcówka Z, sonda (jedna warstwa, frezarka od

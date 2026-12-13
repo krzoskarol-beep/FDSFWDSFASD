@@ -1,16 +1,16 @@
 # Model 1:1 – grawerka do betonu (generowane: `make szczegoly`)
 
-> Wygenerowano z bieżącego stanu repozytorium (`python cad/dok_1do1.py`); testów pytest w `tests/`: 334 (zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).
+> Wygenerowano z bieżącego stanu repozytorium (`python cad/dok_1do1.py`); testów pytest w `tests/`: 355 (zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).
 
 Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunków płaskich (`cad/plaskie.py`): każda płyta ma otwory z rysunku DXF, każde połączenie ma śrubę o długości z typoszeregu ISO (dobraną do grubości pakietu i długości gwintu), podkładki i nakrętki, części kupne mają wymiary z ofert. Skrzynka elektroniki i przewody z trasami. **To model i symulacja – nie pomiar na maszynie.** Wymiary części kupnych do sprawdzenia suwmiarką po dostawie (docs/07 drewno, docs/06 beton).
 
 ## Wynik
 
-- detale: **272** (+ 12 przewodów), drobne złączne i kupne: **406 szt.**
+- detale: **274** (+ 12 przewodów), drobne złączne i kupne: **426 szt.**
 - kolizje montażowe (objętość wspólna > 1 mm³, także każda śruba): **0** w położeniu odniesienia (0.0, -78.0, 25.0) i **0** w 8 położeniach skrajnych (narożniki okna × Z dół / Z bazowania)
 - krańcówki: **4/4** – w położeniu bazowania nic nie dotyka rolki, po nadjeździe 3 mm rolka styka się z celem
 - przewód E6: potrzeba **22,93 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
-- test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 1150 położeniach trajektorii; detektor wykrył kolizji we wszystkich 1 klatkach kontrolnych (celowo poza oknem ruchu albo z dawną wersją części). Pary ruchome z prześwitem < 1 mm: 0; 1–2 mm (UWAGA – sprawdzić przy montażu): 11. – [raport](../cad/out/kolizje_blender_1do1.md)
+- test kolizji w ruchu (Blender, model 1:1): **OK – brak kolizji** w 1150 położeniach trajektorii; kontrola detektora OK, liczba klatek kontrolnych: 1 (celowo poza oknem ruchu albo z dawną wersją części). Pary poniżej wymaganego minimum po uwzględnieniu wyjątków: 0; 2–3 mm (UWAGA – sprawdzić przy montażu): 44. – [raport](../cad/out/kolizje_blender_1do1.md)
 
 Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blender_1do1/model_1do1.blend` (Blender: kolekcje wg zespołów, materiały PBR, w każdym obiekcie właściwości `bom`, `opis`, `material`, `zespol`, `sztuki`), `cad/out/model_1do1.json` (pełne zestawienie).
 
@@ -54,10 +54,11 @@ Pliki: `cad/out/grawerka_1do1.step.zip` (STEP, kolory części), `cad/out/blende
 |---|---|
 | Śruba Y | 930 mm (nie 940): 12 mm w sprzęgle 5–8, 3 mm za tylnym KP08; sprzęgło 8,5 mm od czoła silnika. |
 | Śruba X | 685 mm (nie 720): KFL08 na lewej płycie, sprzęgło X wewnątrz prawej płyty. |
-| Kątowniki nakrętek | nakrętka Y i X na kątownikach z R4 (rysunki katownik_nakretki_Y/X); kołnierz nakrętki X na zewnętrznej (+X) stronie półki F przyciętej do 24 mm; 4 × M3 na PCD 16. |
+| Bloki N4 | Trzy bloki 34 × 33 × 12 na jarzmie X i kątownikach Y. Pod nakrętki M5 po jednym pierścieniu 7,6 × 5,3 × 2,5 mm. Potwierdzić docisk i utrzymanie nakrętek w gniazdach na prototypie. |
+| Mocowanie przy szynach | Łby stożkowe M5 kątowników Y i stołu Z wpuszczone o 1,3 mm. Dystanse wsporników 5 mm, złożone z tulejki R10 i podkładki M5 na śrubę M3. |
 | Płyta narożna | 100 × 57,5 mm (było 75): wewnętrzna krawędź w licu poprzeczki. Przy Y max dolne koło Y wjeżdżało 2,8 mm w płytę – reguła „koło–płyta” była dozwolona dla płyty wózka i maskowała płytę narożną (teraz „koło–płyta_wozka”). Wykryte kontrolą 1:1 w położeniach skrajnych. |
-| Krańcówki | Y: na zewn. ścianie płyty wózka Y, tył-dół, na podkładce 6,35 mm (ścinek R3), rolka na ucho tylnego KP08. X: na wsporniku z pasa R4 przy prawej płycie, rolka na półkę F kątownika nakrętki X. Z: na górnym bloku stołu Z, zderzak na wózku Z, zadziała przy Z = Z_BAZA. |
-| Śruby stołu Z | M5 ISO 10642 (łeb stożkowy) wpuszczone od strony toru X – łeb walcowy był 0,75 mm od toru 2080 (test ruchu 1:1, drewno); otwory trasowane z części i fazowane 90° do Ø11,6. |
+| Krańcówki | Y: na zewn. ścianie płyty wózka Y, tył-dół, na podkładce 6,35 mm (ścinek R3), rolka na ucho tylnego KP08. X: na wsporniku z pasa R4 przy prawej płycie, rolka na blok nakrętki X. Z: na górnym bloku stołu Z, zderzak na wózku Z, zadziała przy Z = Z_BAZA. |
+| Śruby stołu Z | M5 ISO 10642 (łeb stożkowy) wpuszczone od strony toru X – łeb walcowy był 0,75 mm od toru 2080 (test ruchu 1:1, drewno); otwory trasowane z części i fazowane 90° do Ø13,8. |
 | Kółka dolne Y | śruby z łbem grzybkowym ISO 7380 (łeb walcowy wchodził pod krańcówkę). |
 | Króciec odciągu | z kolankiem – prosty przecinał pierścień obejmy (1,6 mm). |
 | Przewód E6 | trasy z modelu w 8 położeniach skrajnych (+15 % i 0,3 m na zakończenia) – patrz tabela przewodów; jedna szpula 50 ft (15,24 m) nie wystarcza. |
@@ -154,12 +155,13 @@ Dwa łańcuchy 15 × 30 R38 (R13, wnętrze wysokość × szerokość; zewn. 19 �
 | nakrętka M8 ISO 4032 | 4 |
 | nakrętka T M3 do V-slot | 10 |
 | nakrętka T M5 do V-slot | 32 |
+| pierścień N4 Ø7,6/5,3 × 2,5 mm | 6 |
 | podkładka M10 ISO 7089 | 4 |
 | podkładka M3 ISO 7089 | 2 |
 | podkładka M4 ISO 7089 | 16 |
-| podkładka M5 ISO 7089 | 76 |
+| podkładka M5 ISO 7089 | 86 |
 | podkładka M8 ISO 7089 | 4 |
-| tulejka Al Ø10 × 4 (dystans wspornika) | 6 |
+| tulejka Al Ø10 × 4 (dystans wspornika) | 10 |
 | tulejka dystansowa 6 mm (N1) | 6 |
 | tulejka mimośrodowa 6 mm (N1) | 6 |
 | wkręt do betonu 7,5×60 (R12) | 4 |
@@ -174,15 +176,16 @@ Dwa łańcuchy 15 × 30 R38 (R13, wnętrze wysokość × szerokość; zewn. 19 �
 | śruba M4×16 ISO 10642 (imbus, łeb stożkowy) | 2 |
 | śruba M4×16 ISO 7380 (imbus, łeb grzybkowy) | 6 |
 | śruba M4×25 ISO 7380 (imbus, łeb grzybkowy) | 2 |
+| śruba M5×10 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M5×10 ISO 7380 (imbus, łeb grzybkowy) | 8 |
-| śruba M5×12 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M5×12 ISO 7380 (imbus, łeb grzybkowy) | 8 |
 | śruba M5×14 ISO 7380 (imbus, łeb grzybkowy) | 2 |
-| śruba M5×16 ISO 7380 (imbus, łeb grzybkowy) | 4 |
-| śruba M5×20 ISO 10642 (imbus, łeb stożkowy) | 8 |
+| śruba M5×16 ISO 10642 (imbus, łeb stożkowy) | 4 |
+| śruba M5×20 ISO 10642 (imbus, łeb stożkowy) | 4 |
 | śruba M5×20 ISO 4762 (imbus, łeb walcowy) | 12 |
-| śruba M5×20 ISO 7380 (imbus, łeb grzybkowy) | 6 |
+| śruba M5×20 ISO 7380 (imbus, łeb grzybkowy) | 8 |
 | śruba M5×25 ISO 4762 (imbus, łeb walcowy) | 2 |
+| śruba M5×25 ISO 7380 (imbus, łeb grzybkowy) | 2 |
 | śruba M5×30 ISO 4762 (imbus, łeb walcowy) | 12 |
 | śruba M5×30 ISO 7380 (imbus, łeb grzybkowy) | 4 |
 | śruba M5×35 ISO 4762 (imbus, łeb walcowy) | 1 |
@@ -190,7 +193,7 @@ Dwa łańcuchy 15 × 30 R38 (R13, wnętrze wysokość × szerokość; zewn. 19 �
 
 ## Części i materiały
 
-### rama (86)
+### rama (88)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
@@ -278,8 +281,10 @@ Dwa łańcuchy 15 × 30 R38 (R13, wnętrze wysokość × szerokość; zewn. 19 �
 | tulejki_wspornik_prowadnika_Y_staly | aluminium 6061-T6, kątownik 1/8" | R10 | złączne |
 | sruby_czujnik_dlugosci_wspornik | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_czujnik_dlugosci_wspornik | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| tulejki_czujnik_dlugosci_wspornik | aluminium 6061-T6, kątownik 1/8" | R10 | złączne |
 | sruby_podkladka_wspornik | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_podkladka_wspornik | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
+| tulejki_podkladka_wspornik | aluminium 6061-T6, kątownik 1/8" | R10 | złączne |
 
 ### napędy (52)
 

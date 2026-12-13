@@ -24,7 +24,7 @@ Konstrukcja rekomendowana: **napęd sruba** (docs/02 rozdz. 4), tor X 2080, 6 st
 | N10 | napęd | Stół Z ze śrubą kulową SFU1605, skok 100 mm | 1 | 1× op. 1 | 65.78 | 65.78 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0FD2V6B1H) | PR#17 N10 | sztywność Z = głębokość V-carve |
 | NS1 | napęd | Śruba Tr8x8 1000 mm + nakrętka (oś Y) | 2 | 2× op. 1 | 30.39 | 60.78 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DMW5JGV6) | PR#17 N2 | tylko wariant śrubowy |
 | NS2 | napęd | Śruba Tr8x8 800 mm + nakrętka (oś X) | 1 | 1× op. 1 | 24.99 | 24.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B08DJ7YD1P) | PR#17 N3 | tylko wariant śrubowy |
-| NS3 | napęd | Nakrętka antyluzowa POM Tr8x8 (4 szt.) | 3 | 1× op. 4 | 12.49 | 12.49 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0DSZKT3Z1) | PR#17 N4 | tylko wariant śrubowy |
+| NS3 | napęd | Blok POM Tr8x8 34×33×12 HW1021GC | 3 | 3× op. 1 | 9.99 | 29.97 | niejednoznaczna | [MakerTechStore](https://www.makertechstore.com/products/anti-backlash-nut-block-for-8mm-metric-acme-lead-screw) | PR#17 N4 | tylko wariant śrubowy |
 | NS4 | napęd | Łożysko KP08 (6 szt.) | 4 | 1× op. 6 | 9.99 | 9.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0D2L8M4QR) | PR#17 N5 | tylko wariant śrubowy |
 | NS5 | napęd | Łożysko kołnierzowe KFL08 (6 szt.) | 1 | 1× op. 6 | 9.99 | 9.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BL2CZR3C) | PR#17 N6 | tylko wariant śrubowy |
 | NS6 | napęd | Sprzęgło 5–8 mm (4 szt.) | 3 | 1× op. 4 | 11.99 | 11.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B09C4GNHXW) | PR#17 N7 | tylko wariant śrubowy |
@@ -57,6 +57,11 @@ Konstrukcja rekomendowana: **napęd sruba** (docs/02 rozdz. 4), tor X 2080, 6 st
 | X1 | odciąg | Filtr kartridżowy HEPA do odkurzacza Shop-Vac 5 gal (90304) | 1 | 1× op. 1 | 22.99 | 22.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BRXRSZWN) | NOWA (drewno) | do posiadanego odkurzacza warsztatowego |
 | X2 | odciąg | Odkurzacz warsztatowy 5 gal (zakup, jeśli brak) | 1 | 1× op. 1 | 70.00 | 70.00 | szacunek | - | NOWA (drewno) | NIE sprawdzone – szacunek 60–100 USD |
 | X3 | odciąg | DeWalt DWV012 – odkurzacz HEPA z otrząsaniem (opcja z wersji do betonu) | 1 | 1× op. 1 | 799.00 | 799.00 | sprawdzona | [walltools](https://walltools.com/dewalt-10-gallon-wet-dry-hepa-dust-extractor-DEWA-dwv012/) | PR#17 X1 | dla drewna nie jest wymagany |
+| R10 | rama | Tulejka Al 5,2×10×4 mm | 4 | 1× op. 20 | 11.51 | 11.51 | szacunek | [Amazon](https://www.amazon.com/dp/B0BYT2XZBG) | beton R10 | 1 szt. na śrubę i jedna podkładka M5 1 mm |
+| NS8 | napęd | Pierścień stalowy Ø7,6/5,3 × 2,5 mm | 6 | 1× op. 6 | 12.00 | 12.00 | szacunek | warsztat | beton N4a | Rezerwa bez wyceny. Sprawdzić gniazda i docisk. |
+| R6b | rama | Nakrętki T M3 do V-slot (100 szt.) | 4 | 1× op. 100 | 4.99 | 4.99 | szacunek | [Amazon](https://www.amazon.com/dp/B0B1LTNX7F) | beton R6b | Wsporniki stopek |
+| R6c | rama | M3×12 ISO 7380 | 4 | 6× op. 1 | 0,07 | 0,42 | szacunek | [Bolt Depot](https://boltdepot.com/Product-Details?product=7221) | katalog betonu 7221 | Do R6b z zapasem |
+| R6d | rama | Podkładka M5 ISO 7089 1 mm | 4 | 6× op. 1 | 0,05 | 0,30 | szacunek | [Bolt Depot](https://boltdepot.com/Product-Details?product=4515) | katalog betonu 4515 | Na dystanse wsporników |
 
 Pozycje tylko dla napędu paskowego (alternatywa, nie kupować przy rekomendacji):
 
@@ -71,13 +76,13 @@ Pozycje tylko dla napędu paskowego (alternatywa, nie kupować przy rekomendacji
 
 | część | USD |
 |---|---:|
-| rama | 314.99 |
-| napęd | 292.88 |
+| rama | 332.21 |
+| napęd | 322.36 |
 | wrzeciono | 245.68 |
 | elektronika | 235.73 |
 | ustawienie Z | 35.99 |
-| **części maszyny (rekomendacja)** | **1125.27** |
-| w tym pozycje szacowane / niejednoznaczne | 52.39 |
+| **części maszyny (rekomendacja)** | **1171.97** |
+| w tym pozycje szacowane / niejednoznaczne | 111.58 |
 | opcja: sonda wychylna do mapy (płyty nierówne) | +60.39 |
 | pomocnicze (bloki 1-2-3, MDF 4×4 ft, mata, ściski, taśma + CA) | 93.00 |
 | bezpieczeństwo (półmaska P100) | 27.99 |
@@ -85,29 +90,29 @@ Pozycje tylko dla napędu paskowego (alternatywa, nie kupować przy rekomendacji
 | odciąg: filtr HEPA do posiadanego odkurzacza 5 gal | 22.99 |
 | odciąg: odkurzacz 5 gal, jeśli brak (szacunek) | +70.00 |
 
-Wariant z paskiem GT2 10 mm: części maszyny **1042.00 USD** – nie spełnia tolerancji w B (docs/02 rozdz. 4), pokazany tylko do porównania.
+Wariant z paskiem GT2 10 mm: części maszyny **1059.22 USD** – nie spełnia tolerancji w B (docs/02 rozdz. 4), pokazany tylko do porównania.
 
 ## Cel 600–750 USD – nie spina się
 
-Części maszyny w konstrukcji rekomendowanej: **1125 USD**, czyli **375 USD ponad górną granicę**. Nie naciągam kosztorysu – poniżej konkretne pozycje, każda z konsekwencją:
+Części maszyny w konstrukcji rekomendowanej: **1172 USD**, czyli **422 USD ponad górną granicę**. Nie naciągam kosztorysu – poniżej konkretne pozycje, każda z konsekwencją:
 
 | cięcie | oszczędność [USD] | zmiana | konsekwencja | zalecenie |
 |---|---:|---|---|---|
 | C1 | 100.52 | frezarka AVID POWER 1,25 KM (69,99, B07CQK4ZL4) zamiast Makity | korpus Ø65 i bicie nie są potwierdzone; łożyska tańszej frezarki – trwałość nieznana. Przed zakupem: zmierzyć korpus suwmiarką w sklepie / zdjęcie z wymiarem; po zakupie bicie ≤ 0,03 mm (T-3) | TAK, jeśli korpus = 65 mm |
-| C2 | 83.27 | pasek GT2 10 mm zamiast śrub Tr8x8 | ugięcie X na końcu frezu w B 0,29 mm (śruba 0,15); dopuszczalna siła 6.5 N zamiast 14.5 N → posuw/głębokość ×0.46 B; luz X do 0,13 mm | tylko jeśli maszyna ma robić wyłącznie napisy V-bitem (A) przy ~½ wydajności B |
+| C2 | 112.75 | pasek GT2 10 mm zamiast śrub Tr8x8 | ugięcie X na końcu frezu w B 0,29 mm (śruba 0,15); dopuszczalna siła 6.5 N zamiast 14.5 N → posuw/głębokość ×0.46 B; luz X do 0,13 mm | tylko jeśli maszyna ma robić wyłącznie napisy V-bitem (A) przy ~½ wydajności B |
 | C3 | 41.23 | tor X z 5. sztuki 2040 (jest w R1) zamiast kupnego 2080 | ugięcie Y na końcu frezu w B 0,169 mm + ½ luzu > 0,20 mm; dopuszczalna siła 12.7 N (B = 14.1 N); w A bez znaczenia | możliwe przy pracy głównie A; wymaga rysunków płyty X z PR #17 (rozstaw kółek 61,2) |
 | C4 | 39.33 | pręty M8 i rura 1×2" z lokalnego składu zamiast wysyłkowych | brak wpływu na konstrukcję; ceny lokalne NIESPRAWDZONE – przyjęto 20 USD za oba (2 pręty ~4 USD, rura 3 ft ~12 USD) | TAK |
 | C5 | 13.99 | bez łańcucha przewodów osi Y (przewody na klipsach i pętli) | zużycie przewodów przy częstym ruchu Y; ryzyko zaczepienia o materiał | nie zalecane |
 | C6 | 12.99 | bez filamentu PETG (klipsy z opasek, obudowa wtyku z puszki) | brak wpływu na dokładność | TAK, jeśli brak drukarki |
 | C7 | 29.99 | krążek Z własnej roboty (płytka Al + krokodylek, obwód NO) | utrata blokady wrzeciona przez gniazdo GX16 (krążek NO zamiast NC) i kontroli zerwanego przewodu – jedyne zabezpieczenie przed ustawieniem Z0 bez krążka znika | NIE |
 
-- Cięcia bez utraty tolerancji (C1 + C4 + C6; C1 po sprawdzeniu korpusu): **972 USD**.
-- + C3 i C5 (tolerancja tylko dla napisów A, krótsza trwałość przewodów): **917 USD**.
-- + C2 (pasek; wydajność ~½ B, luz do 0,13 mm): **834 USD** – nadal ponad 750.
+- Cięcia bez utraty tolerancji (C1 + C4 + C6; C1 po sprawdzeniu korpusu): **1019 USD**.
+- + C3 i C5 (tolerancja tylko dla napisów A, krótsza trwałość przewodów): **964 USD**.
+- + C2 (pasek; wydajność ~½ B, luz do 0,13 mm): **851 USD** – nadal ponad 750.
 - C7 (krążek DIY) odrzucony: usuwa blokadę bezpieczeństwa.
-- Największe pozycje: napęd śrubowy + silniki + stół Z 293, elektronika z E-stopem i przekaźnikiem 236, frezarka 171 USD. Przekaźnik, E-stop, osłona i odciąg nie podlegają cięciom (wymaganie).
+- Największe pozycje: napęd śrubowy + silniki + stół Z 322, elektronika z E-stopem i przekaźnikiem 236, frezarka 171 USD. Przekaźnik, E-stop, osłona i odciąg nie podlegają cięciom (wymaganie).
 
-**Wniosek:** z zachowaniem tolerancji B, E-stopu, osłony i odciągu realne minimum to ok. 972 USD. Nawet po wszystkich dopuszczalnych cięciach (834 USD) cel 750 nie jest osiągalny z nowych części. Do 750 USD da się zejść tylko, gdy część pozycji już jest w warsztacie: frezarka (171 lub 70 USD), zasilacz 24 V (23), przewody (56), silniki NEMA17 (42).
+**Wniosek:** z zachowaniem tolerancji B, E-stopu, osłony i odciągu realne minimum to ok. 1019 USD. Nawet po wszystkich dopuszczalnych cięciach (851 USD) cel 750 nie jest osiągalny z nowych części. Do 750 USD da się zejść tylko, gdy część pozycji już jest w warsztacie: frezarka (171 lub 70 USD), zasilacz 24 V (23), przewody (56), silniki NEMA17 (42).
 
 ## Najtańsza próba jednej osi (X) bez skrawania – zakup etapu 1
 
@@ -124,7 +129,7 @@ Plan: `docs/06_proba_jednej_osi.md`. Same pozycje z BOM maszyny (po próbie idą
 | N1 | Kółka V z łożyskami + tulejki (10 szt.) – 1 op. | 18.99 | sprawdzona |
 | N9 | Silnik NEMA17 17HS19-2004S1 0,59 N·m (5 szt.) | 41.90 | sprawdzona |
 | NS2 | Śruba Tr8x8 800 mm + nakrętka (oś X) | 24.99 | sprawdzona |
-| NS3 | Nakrętka antyluzowa POM Tr8x8 (4 szt.) | 12.49 | sprawdzona |
+| NS3 | Blok POM Tr8x8 34×33×12 HW1021GC | 29.97 | niejednoznaczna |
 | NS5 | Łożysko kołnierzowe KFL08 (6 szt.) | 9.99 | sprawdzona |
 | NS6 | Sprzęgło 5–8 mm (4 szt.) | 11.99 | sprawdzona |
 | NS7 | Uchwyt silnika NEMA17 (6 szt.) | 16.99 | sprawdzona |
@@ -133,9 +138,10 @@ Plan: `docs/06_proba_jednej_osi.md`. Same pozycje z BOM maszyny (po próbie idą
 | E4 | Wyłącznik awaryjny grzybkowy NC | 11.99 | sprawdzona |
 | E5 | Krańcówki mechaniczne (6 szt.) | 10.99 | sprawdzona |
 | E7 | Drobne: przewód zasilający, bezpiecznik, puszka, złączki, opaski | 25.00 | szacunek |
-| | **razem części (zostają w maszynie)** | **389.00** | |
+| NS8 | Pierścień stalowy Ø7,6/5,3 × 2,5 mm | 12.00 | szacunek |
+| | **razem części (zostają w maszynie)** | **418.48** | |
 | | czujnik zegarowy 0,01 mm + statyw magnetyczny – narzędzie pomiarowe | 25.00 | szacunek, NIE sprawdzone |
 | | waga hakowa (bagażowa) 0–50 kg, odczyt 10 g – narzędzie pomiarowe | 10.00 | szacunek, NIE sprawdzone |
-| | **razem etap 1 z narzędziami** | **424.00** | |
+| | **razem etap 1 z narzędziami** | **453.48** | |
 
-Udział etapu 1 w częściach maszyny: 35 %. Jeśli próba wypadnie źle (luz, przechył wózka X), wycofujemy się przed zakupem frezarki, osi Y i stołu Z (736 USD).
+Udział etapu 1 w częściach maszyny: 36 %. Jeśli próba wypadnie źle (luz, przechył wózka X), wycofujemy się przed zakupem frezarki, osi Y i stołu Z (753 USD).

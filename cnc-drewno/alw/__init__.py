@@ -29,7 +29,7 @@ def cfg_drewno(**kw) -> Konfiguracja:
     * tol_odstajacy 0,30 – drewno nie ma kruszywa ani pyłu betonowego pod sondą;
     * tol_interpolacja 0,05 – tolerancja Z dla V-carve (parametry.TOL_Z / 2).
     """
-    d = dict(z_max=35.0, z_przejazd_sondy=20.0, max_zakres=5.0, tol_odstajacy=0.30,
+    d = dict(z_max=35.0, z_min=-20.0, max_glebokosc=20.0, z_przejazd_sondy=20.0, max_zakres=5.0, tol_odstajacy=0.30,
              tol_interpolacja=0.05, tol_weryfikacja=0.05, tol_powtarzalnosc=0.03)
     d.update(kw)
     return Konfiguracja(**d)

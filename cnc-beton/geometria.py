@@ -126,10 +126,10 @@ JARZMO_ZJ = BELKA_ZC + P.TOR_X_WYS / 2 + 2.0     # spód płytki poziomej jarzma
 KNX_OTW = tuple((BLOK_OTW[1], BELKA_ZC + s * BLOK_OTW[0]) for s in (-1, 1))   # (X − tx, Z) M5 bloku X
 
 # ------------------------------------------------------------------ stopki środkowe (rewizja K1, jak w ../cnc-drewno)
-# Pion kątownika 2"×2"×1/8" na wewnętrznej ścianie szyny (rowek Z 65) odsunięty o 4 mm tulejkami (koniec śruby
+# Pion kątownika 2"×2"×1/8" na wewnętrznej ścianie szyny (rowek Z 65) odsunięty o 5 mm tulejkami (koniec śruby
 # dolnego kółka Y), półka pozioma na zewnątrz pod szyną, poniżej dolnych kółek Y; trzpień stopki w osi szyny.
 STOPKA_SR_X = RAIL_X
-WSP_DYST = 4.0
+WSP_DYST = 5.0
 WSP_T = 3.2                                       # 1/8"
 WSP_X = (RAIL_X - 10.0 - WSP_DYST - WSP_T, RAIL_X + 10.0)
 WSP_Z = (25.0, 70.0)                              # półka Z 25–28,2; pion do Z 70 (płyta wózka X: dół Z 72,2)
@@ -225,10 +225,10 @@ if getattr(P, "PROWADNIKI", False):
     WSP_PY_XK = PROW_Y_X[1] + 5.0                   # koniec ramienia
     PROW_Y_YM = WSP_PY_Y[1]                         # koniec łańcucha przy złączu ruchomym (Y − oś belki)
     # wspornik stały: pion na wewnętrznej ścianie prawej szyny (M3 + nakrętka T w dolnym rowku, jak wspornik
-    # stopki), dystans 4 mm, pod kółkami pozioma półka do łańcucha; Y od stopki środkowej (Y ≤ 19) + 2,9
+    # stopki), dystans 5 mm, pod kółkami pozioma półka do łańcucha; Y od stopki środkowej (Y ≤ 19) + 2,9
     PROW_Y_YF = 60.0                                # koniec łańcucha przy złączu stałym (Y ramy)
     WSP_PYS_Y = (PROW_Y_YF - PLASK[0], PROW_Y_YF)
-    WSP_PYS_X = (WSP_X[0], WSP_X[0] + PLASK[1])     # pion jak wspornik stopki (dystans WSP_DYST do szyny)
+    WSP_PYS_X = (WSP_X[0] + WSP_T - PLASK[1], WSP_X[0] + WSP_T)     # pion jak wspornik stopki (dystans WSP_DYST do szyny)
     WSP_PYS_Z = (PROW_Y_ZD + PROW_H, WSP_Z[1])      # od wierzchu łańcucha do Z 70 (pod płytą wózka X)
     WSP_PYS_XK = PROW_Y_X[1] + 5.0
     _ym = (_BY[0] + PROW_Y_YM, _BY[1] + PROW_Y_YM)

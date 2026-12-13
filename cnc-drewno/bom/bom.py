@@ -18,7 +18,7 @@ KAT_MASZYNA = ("rama", "napęd", "wrzeciono", "elektronika", "ustawienie Z")
 LOKALNIE = {"R8": 8.0, "R2": 12.0}   # USD, szacunek niesprawdzony (skład budowlany)
 WYSYLKA = (15.0, 40.0)
 # Próba jednej osi (X) bez skrawania i bez frezarki – tylko części z docelowego BOM (nic się nie marnuje)
-PROBA_X = ("R1b", "R2", "R3", "R4", "R6", "R7", "N1", "N9", "NS2", "NS3", "NS5", "NS6", "NS7",
+PROBA_X = ("R1b", "R2", "R3", "R4", "R6", "R7", "N1", "N9", "NS2", "NS3", "NS5", "NS6", "NS7", "NS8",
            "E1", "E2", "E4", "E5", "E7")
 PROBA_OPAK = {"N1": 1}      # w próbie wystarczy 1 opakowanie kółek (4 szt. na wózek X); drugie przy osi Y
 PROBA_NARZEDZIA = (("czujnik zegarowy 0,01 mm + statyw magnetyczny", 25.0),

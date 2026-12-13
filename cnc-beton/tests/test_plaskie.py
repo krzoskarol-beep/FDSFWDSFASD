@@ -140,3 +140,19 @@ def test_prześwity_w_polozeniach_skrajnych(M):
 def test_styki_maja_limit_i_opis(M):
     for k, (g, opis) in M.STYKI.items():
         assert g >= 0 and opis, k
+
+
+@pytest.mark.parametrize("wariant,liczba", [("beton", 11), ("drewno", 8)])
+def test_luzy_zlacznych_na_brylach(M, wariant, liczba):
+    """Nie maskuj błędu eksportu siatki przez zmianę listy wyjątków."""
+    import json
+    import subprocess
+
+    # W obu projektach moduł ustawień nazywa się parametry.
+    kod = ("import json, kontrola_luzow as k, sys; "
+           "print(json.dumps(list(k.pomiary(sys.argv[1]))))")
+    pary = json.loads(subprocess.check_output(
+        [sys.executable, "-c", kod, wariant], cwd=ROOT / "cad", text=True))
+    assert len(pary) == liczba
+    for a, b, y, odstep in pary:
+        assert odstep >= M.P.LUZ_MIN, (a, b, y, odstep)

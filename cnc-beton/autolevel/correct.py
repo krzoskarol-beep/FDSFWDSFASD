@@ -79,11 +79,15 @@ class Raport:
 
 class Korektor:
     def __init__(self, mapa: Mapa, oz: float, cfg: Konfiguracja):
+        limity = (cfg.x_min, cfg.x_max, cfg.y_min, cfg.y_max, cfg.z_min, cfg.z_max, cfg.max_glebokosc, oz)
+        if (not all(map(math.isfinite, limity)) or cfg.x_min >= cfg.x_max or cfg.y_min >= cfg.y_max
+                or cfg.z_min > 0 or cfg.z_max <= 1 or cfg.max_glebokosc <= 0):
+            raise BladKorekcji("nieprawidłowe granice ruchu lub kalibracja Z")
         self.m = mapa
         self.oz = oz
         self.cfg = cfg
         zs = mapa.wartosci()
-        if len(zs) != mapa.nx * mapa.ny:
+        if len(zs) != mapa.nx * mapa.ny or not all(map(math.isfinite, zs)):
             raise BladKorekcji("mapa niekompletna")
         self.h_max = max(zs) - oz
         self.h_min = min(zs) - oz
@@ -124,7 +128,14 @@ class Korektor:
     def emit(self, s):
         self.wy.append(s)
 
+    def sprawdz_xy(self, x, y, ctx):
+        if x is not None and y is not None and not self.cfg.osiagalny_dla_narzedzia(x, y):
+            raise BladKorekcji(f"{ctx}: XY ({x}, {y}) poza zakresem narzędzia G54")
+
     def ruch(self, g, x, y, z, ctx):
+        self.sprawdz_xy(x, y, ctx)
+        if not math.isfinite(z) or z < self.cfg.z_min - 1e-9:
+            raise BladKorekcji(f"{ctx}: Z={z} niepoprawne lub poniżej z_min={self.cfg.z_min}")
         if z > self.cfg.z_max + 1e-9:
             raise BladKorekcji(f"{ctx}: Z={z:.3f} ponad z_max={self.cfg.z_max} (h_max={self.h_max:.3f})")
         if g == 1 and (self.f is None or self.f <= 0):
@@ -268,6 +279,20 @@ class Korektor:
         return self.wy
 
     def linia(self, ws, ctx):
+        pola = [lit for lit, _ in ws if lit not in ("G", "M", "N")]
+        if len(set(pola)) != len(pola) or not all(math.isfinite(v) for _, v in ws):
+            raise BladKorekcji(f"{ctx}: powtórzone słowo lub niepoprawna liczba")
+        gs = [v for lit, v in ws if lit == "G"]
+        if sum(v in (0, 1, 2, 3, 80) for v in gs) > 1 or sum(
+                lit == "M" and v in (3, 4, 5) for lit, v in ws) > 1:
+            raise BladKorekcji(f"{ctx}: sprzeczne polecenia ruchu lub wrzeciona")
+        if 4 in gs:
+            if gs != [4] or pola != ["P"] or any(l == "M" or (l == "P" and v < 0) for l, v in ws):
+                raise BladKorekcji(f"{ctx}: wymagane osobne G4 P z nieujemnym czasem")
+            self.emit("G4 P" + fmt(dict(ws)["P"]))
+            return
+        if "R" in pola and ("I" in pola or "J" in pola):
+            raise BladKorekcji(f"{ctx}: łuk wymaga R albo I/J")
         osie = {}
         luk = {}
         m_kody = []
@@ -275,7 +300,7 @@ class Korektor:
             if lit == "N":
                 continue
             if lit == "G":
-                kod = int(round(val * 10)) / 10
+                kod = val
                 baza = int(kod)
                 if baza in ZABRONIONE_G:
                     raise BladKorekcji(f"{ctx}: G{fmt(val)} niedozwolone – {ZABRONIONE_G[baza]}")
@@ -308,11 +333,11 @@ class Korektor:
             else:
                 raise BladKorekcji(f"{ctx}: nieobsługiwane słowo {lit}{fmt(val)}")
 
-        g4 = any(l == "G" and int(v) == 4 for l, v in ws)
-        if g4:
-            p = [v for l, v in ws if l == "P"]
-            self.emit(f"G4 P{fmt(p[0] if p else 0)}")
-            return
+        if luk and self.tryb not in (2, 3):
+            raise BladKorekcji(f"{ctx}: I/J/R poza łukiem")
+        if osie.get("Z", 0) < -self.cfg.max_glebokosc:
+            raise BladKorekcji(f"{ctx}: przekroczona głębokość CAM {self.cfg.max_glebokosc} mm")
+        self.sprawdz_xy(osie.get("X", self.x), osie.get("Y", self.y), ctx)
         wrzeciono = [kod for kod in m_kody if kod in (3, 4)]
         if wrzeciono and (self.s is None or self.s <= 0):
             raise BladKorekcji(f"{ctx}: M{wrzeciono[0]} bez obrotów S – podaj S (np. S25000) w tej linii albo wcześniej; "

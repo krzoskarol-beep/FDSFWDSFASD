@@ -24,6 +24,7 @@ POKRYCIE = {
     "kątownik narożny 2020 (R9)": "R9",
     "nakrętka T M5 do V-slot": "R6",
     "nakrętka T M3 do V-slot": "R6b",
+    "pierścień N4 Ø7,6/5,3 × 2,5 mm": "N4a",
     "tulejka Al Ø10 × 4 (dystans wspornika)": "R10",
     "tulejka dystansowa 6 mm (N1)": "N1",
     "tulejka mimośrodowa 6 mm (N1)": "N1",
