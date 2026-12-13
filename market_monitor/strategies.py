@@ -155,7 +155,8 @@ class MeanReversion:
     grid = _grid(rsi_max=[5, 10], max_hold=[5, 10], stop_atr=[2.5, 4.0])
 
     def candidates(self, sym: str, df: pd.DataFrame, p: dict, allowed: np.ndarray,
-                   pending: bool = False) -> list[Cand]:
+                   pending: bool = False, bench: pd.Series | None = None) -> list[Cand]:
+        # bench (indeks odniesienia) przyjmowany dla zgodności z run_all; ta strategia go nie używa
         a = _Arrays(df)
         c = df["close"]
         r2 = rsi(c, 2).to_numpy()
@@ -187,7 +188,8 @@ class PullbackSwing:
     grid = _grid(lookback=[3, 5], target_r=[1.5, 3.0], stop_atr=[1.5, 3.0])
 
     def candidates(self, sym: str, df: pd.DataFrame, p: dict, allowed: np.ndarray,
-                   pending: bool = False) -> list[Cand]:
+                   pending: bool = False, bench: pd.Series | None = None) -> list[Cand]:
+        # bench (indeks odniesienia) przyjmowany dla zgodności z run_all; ta strategia go nie używa
         a = _Arrays(df)
         c = df["close"]
         s50, s200 = sma(c, 50).to_numpy(), sma(c, 200)
