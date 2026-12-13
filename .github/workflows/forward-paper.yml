@@ -33,32 +33,37 @@ jobs:
         run: pip install -r market_monitor/requirements.txt
       - name: Testy forward
         run: python -m pytest market_monitor/tests/test_forward.py -q
-      - name: Restore previous observation archive
+      - name: Odtworzenie dziennika obserwacji (cache)
         uses: actions/cache/restore@v4
         with:
-          path: paper-trading/forward/observations.sqlite*
+          path: paper-trading/forward/observations-ci.sqlite*
           key: forward-observations-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: |
             forward-observations-${{ github.ref_name }}-
-      - name: Forward run
+      - name: Przebieg forward
+        env:
+          FORWARD_AUDIT_STREAM: ci
         run: python -m market_monitor.forward run
       - name: Raport tygodniowy
         run: python -m market_monitor.forward weekly
       - name: Status
         run: python -m market_monitor.forward status
-      - name: Verify observation archive
-        run: python -c "from market_monitor.audit_ledger import AuditLedger; print(AuditLedger('paper-trading/forward/observations.sqlite').verify())"
-      - name: Save observation archive
+      - name: Sprawdzenie dziennika obserwacji
+        run: |
+          python -c "from market_monitor.audit_ledger import AuditLedger; print(AuditLedger('paper-trading/forward/observations-ci.sqlite').verify())"
+          python -m market_monitor.audit_ledger paper-trading/forward/obserwacje-ci.jsonl
+      - name: Zapis dziennika obserwacji (cache)
         uses: actions/cache/save@v4
         with:
-          path: paper-trading/forward/observations.sqlite*
+          path: paper-trading/forward/observations-ci.sqlite*
           key: forward-observations-${{ github.ref_name }}-${{ github.run_id }}
       - name: Artefakty
         uses: actions/upload-artifact@v4
         with:
           name: forward-paper-${{ github.run_id }}
           path: |
-            paper-trading/forward/observations.sqlite*
+            paper-trading/forward/observations-ci.sqlite*
+            paper-trading/forward/obserwacje-ci.jsonl
             paper-trading/forward/state.json
             paper-trading/forward/journal.sqlite
             paper-trading/forward/tydzien-*.md

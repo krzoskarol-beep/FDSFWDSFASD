@@ -1,0 +1,89 @@
+"""Niezależne archiwum dziennika obserwacji (JSONL w repozytorium). Bez sieci."""
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from market_monitor import forward
+from market_monitor.audit_ledger import AuditLedger, read_jsonl, sync_archive, verify_jsonl
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _ledger(tmp_path, n=3):
+    led = AuditLedger(tmp_path / "observations.sqlite")
+    for i in range(n):
+        led.append(str(i), "run", {"i": i})
+    return led
+
+
+def test_export_is_incremental_and_verifiable(tmp_path):
+    led = _ledger(tmp_path)
+    arch = tmp_path / "obserwacje.jsonl"
+    assert led.export_jsonl(arch) == 3
+    assert led.export_jsonl(arch) == 0                    # nic nowego — nic nie dopisane
+    led.append("3", "run", {"i": 3})
+    assert led.export_jsonl(arch) == 1
+    assert verify_jsonl(arch) == led.verify()
+
+
+def test_tampered_archive_detected(tmp_path):
+    led = _ledger(tmp_path)
+    arch = tmp_path / "obserwacje.jsonl"
+    led.export_jsonl(arch)
+    lines = arch.read_text().splitlines()
+    e = json.loads(lines[1])
+    e["payload"] = json.dumps({"i": 999})
+    lines[1] = json.dumps(e)
+    arch.write_text("\n".join(lines) + "\n")
+    with pytest.raises(ValueError):
+        verify_jsonl(arch)
+    with pytest.raises(ValueError):
+        led.export_jsonl(arch)                            # rozjazd z bazą też wykryty
+
+
+def test_restore_after_lost_database(tmp_path):
+    led = _ledger(tmp_path)
+    arch = tmp_path / "obserwacje.jsonl"
+    led.export_jsonl(arch)
+    head = led.verify()["head"]
+    for p in tmp_path.glob("observations.sqlite*"):
+        p.unlink()                                       # np. wyczyszczony cache CI
+    info = sync_archive(tmp_path / "observations.sqlite", arch)
+    assert info["head"] == head and info["events"] == 3
+    restored = AuditLedger(tmp_path / "observations.sqlite")
+    restored.append("4", "run", {"i": 4})                 # łańcuch biegnie dalej
+    sync_archive(tmp_path / "observations.sqlite", arch)
+    assert verify_jsonl(arch)["events"] == 4
+    assert read_jsonl(arch)[-1]["prev_hash"] == head
+
+
+def test_diverged_streams_fail_closed(tmp_path):
+    arch = tmp_path / "obserwacje.jsonl"
+    _ledger(tmp_path / "a").export_jsonl(arch)
+    other = AuditLedger(tmp_path / "b" / "observations.sqlite")
+    other.append("x", "run", {"inny": True})
+    with pytest.raises(ValueError):
+        other.export_jsonl(arch)
+
+
+def test_ci_stream_uses_separate_files(monkeypatch, tmp_path):
+    paths = {"journal": tmp_path / "journal.sqlite"}
+    monkeypatch.delenv("FORWARD_AUDIT_STREAM", raising=False)
+    assert [p.name for p in forward.observation_paths(paths)] == ["observations.sqlite", "obserwacje.jsonl"]
+    monkeypatch.setenv("FORWARD_AUDIT_STREAM", "ci")
+    assert [p.name for p in forward.observation_paths(paths)] == ["observations-ci.sqlite", "obserwacje-ci.jsonl"]
+
+
+@pytest.mark.parametrize("name", ["observations.sqlite", "observations.sqlite-wal", "observations.sqlite-shm",
+                                  "observations-ci.sqlite", "obserwacje-ci.jsonl"])
+def test_working_files_are_gitignored(name):
+    path = f"paper-trading/forward/{name}"
+    r = subprocess.run(["git", "check-ignore", "-q", path], cwd=ROOT)
+    assert r.returncode == 0, f"{path} nie jest w .gitignore"
+
+
+def test_archive_itself_is_not_ignored():
+    r = subprocess.run(["git", "check-ignore", "-q", "paper-trading/forward/obserwacje.jsonl"], cwd=ROOT)
+    assert r.returncode == 1

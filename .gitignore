@@ -17,3 +17,9 @@ paper-trading/forward/journal.sqlite-*
 # prywatne pozycje Karola (repozytorium jest publiczne)
 paper-trading/moje-pozycje.yaml
 paper-trading/moje-pozycje.md
+# Dziennik obserwacji forward: baza robocza poza repo; archiwum to paper-trading/forward/obserwacje.jsonl
+paper-trading/forward/observations.sqlite
+paper-trading/forward/observations.sqlite-wal
+paper-trading/forward/observations.sqlite-shm
+paper-trading/forward/observations-*.sqlite*
+paper-trading/forward/obserwacje-ci.jsonl

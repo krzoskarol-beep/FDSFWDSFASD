@@ -267,6 +267,17 @@ def last_complete_session(data: dict[str, pd.DataFrame], symbols: list[str],
     return pd.Timestamp(last[len(last) - required])
 
 
+def observation_paths(paths: dict[str, Path]) -> tuple[Path, Path]:
+    """Baza robocza dziennika obserwacji (poza repo) i jej niezależne archiwum JSONL (w repo).
+    FORWARD_AUDIT_STREAM (np. „ci” w GitHub Actions) daje osobny łańcuch, żeby przebiegi CI i lokalne
+    nie dopisywały do jednego archiwum z dwóch miejsc."""
+    import os
+    stream = os.environ.get("FORWARD_AUDIT_STREAM", "").strip()
+    suffix = f"-{stream}" if stream else ""
+    return (paths["journal"].with_name(f"observations{suffix}.sqlite"),
+            paths["journal"].with_name(f"obserwacje{suffix}.jsonl"))
+
+
 def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print) -> dict:
     """Przelicz cały okres forward od dnia po freeze_date do ostatniej sesji w pamięci."""
     cfg = cfg or load_frozen()
@@ -349,11 +360,12 @@ def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print
         "stop_reason": reason,
         "period": {"start": m.get("start"), "end": m.get("end")},
     }
-    # Record each observation independently of the mutable research replay.
-    from .audit_ledger import AuditLedger
+    # Każda obserwacja trafia do dziennika tylko do dopisywania, niezależnie od odtwarzanej powtórki badawczej.
+    from .audit_ledger import AuditLedger, sync_archive
     import uuid
     import os
     import tempfile
+
     def finite_json(value):
         if isinstance(value, float) and not math.isfinite(value):
             return None
@@ -363,12 +375,15 @@ def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print
             return [finite_json(v) for v in value]
         return value
     state = finite_json(state)
-    audit = AuditLedger(paths["journal"].with_name("observations.sqlite"))
+    obs_db, obs_archive = observation_paths(paths)
+    sync_archive(obs_db, obs_archive)                                # odtwarza bazę z archiwum, gdy jej brak
+    audit = AuditLedger(obs_db)
     audit.append(uuid.uuid4().hex, "forward_replay_observation", {
         "state": state, "git_sha": os.environ.get("GITHUB_SHA", "unknown"),
         "trades": [finite_json(vars(t)) for t in res.trades],
         "equity": [[str(d), finite_json(float(v))] for d, v in res.equity.items()],
     })
+    sync_archive(obs_db, obs_archive)
     paths["state"].parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=paths["state"].parent,
                                      delete=False) as tmp:
