@@ -67,8 +67,9 @@ def fill_mode(order: dict) -> int:
         raise ValueError(f"nieznany tryb already_filled: {raw!r}")
     if mode in (FILLED, LEGACY) and order.get("entry") is None:
         raise ValueError("already_filled wymaga ceny entry")
-    if mode in (FILLED, LEGACY) and order.get("trigger") is not None:
+    if mode == FILLED and order.get("trigger") is not None:
         raise ValueError("zlecenie kupione (already_filled) nie może mieć ceny trigger")
+    # LEGACY: stary kod przy entry i trigger naraz brał entry, a trigger pomijał — zgodność zachowana
     if order.get("entry") is None and order.get("trigger") is None:
         raise ValueError("zlecenie wymaga entry albo trigger")
     return mode

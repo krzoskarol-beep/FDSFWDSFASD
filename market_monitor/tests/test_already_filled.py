@@ -49,6 +49,13 @@ def test_legacy_mode_reproduces_old_rule():
     assert res.last_price == pytest.approx(102.8)
 
 
+def test_legacy_row_with_entry_and_trigger_behaves_like_old_code():
+    """Stary kod przy entry i trigger naraz brał entry (+ poślizg w chwili utworzenia), trigger pomijał."""
+    a = broker.simulate(order(entry=100.0, trigger=101.0, already_filled=2), DF, US)
+    b = broker.simulate(order(entry=100.0, already_filled=2), DF, US)
+    assert [(f.ts, f.price, f.reason) for f in a.fills] == [(f.ts, f.price, f.reason) for f in b.fills]
+
+
 def test_missing_key_means_market_entry():
     a = broker.simulate(order(entry=100.0), DF, US)
     b = broker.simulate(order(entry=100.0, already_filled=0), DF, US)
