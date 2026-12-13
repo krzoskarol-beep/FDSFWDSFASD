@@ -256,3 +256,12 @@ def test_short_period_does_not_extrapolate_one_year(setup):
     state = forward.run_forward(setup, refresh=False)
     assert state["cagr_pct"] is None
     assert "SPY CAGR: —" in forward.weekly_report(setup)
+
+
+def test_report_distinguishes_open_positions_from_closed_trades(setup):
+    seed()
+    forward.run_forward(setup, refresh=False)
+    report = forward.weekly_report(setup)
+    assert "| Otwarte pozycje | 1 |" in report
+    assert "| Zamknięte transakcje | 0 |" in report
+    assert "bez wejść" not in report

@@ -524,6 +524,8 @@ def weekly_report(cfg: dict | None = None, *, out_path: Path | None = None) -> s
     pf = (gains / losses) if losses > 0 else (math.inf if gains > 0 else None)
     ev = (sum(rs) / len(rs)) if rs else None
     capital = float(cfg.get("capital_pln") or 10_000)
+    spy_return = None
+    open_positions = eq_rows[-1]["open_positions"] if eq_rows else None
     if eq_rows:
         series = pd.Series({pd.Timestamp(r["day"]): r["equity_pln"] for r in eq_rows})
         dd = _drawdown(series, capital)
@@ -534,6 +536,7 @@ def weekly_report(cfg: dict | None = None, *, out_path: Path | None = None) -> s
         cagr = ((series.iloc[-1] / capital) ** (1 / years) - 1) * 100 if full_year and series.iloc[-1] > 0 else None
         spy = pd.Series({pd.Timestamp(r["day"]): r["spy_pln"] for r in eq_rows if r["spy_pln"] is not None})
         if len(spy) > 1:
+            spy_return = (spy.iloc[-1] / spy.iloc[0] - 1) * 100
             spy_cagr = ((spy.iloc[-1] / spy.iloc[0]) ** (1 / years) - 1) * 100 if full_year else None
             spy_dd = float(research.max_drawdown_pct(spy))
         else:
@@ -568,7 +571,8 @@ def weekly_report(cfg: dict | None = None, *, out_path: Path | None = None) -> s
         "",
         "| Metryka | Forward | Badanie (oczekiwanie) |",
         "|---|---:|---:|",
-        f"| Transakcje | {n} | {exp.get('trades', '—')} |",
+        f"| Otwarte pozycje | {_fmt(open_positions, '.0f')} | — |",
+        f"| Zamknięte transakcje | {n} | {exp.get('trades', '—')} |",
         f"| Profit factor | {_fmt(pf)} | {_fmt(exp.get('profit_factor'))} |",
         f"| EV R | {_fmt(ev, '+.3f')} | {_fmt(exp.get('expectancy_r'), '+.3f')} |",
         f"| Maks. DD | {_fmt(dd, '.1f')}% | {_fmt(exp.get('max_dd_pct'), '.1f')}% |",
@@ -579,6 +583,8 @@ def weekly_report(cfg: dict | None = None, *, out_path: Path | None = None) -> s
         "",
         "## vs SPY (ten sam okres, PLN)",
         "",
+        f"- Zmiana wartości portfela w okresie próby {_fmt(100 * net / capital if net is not None else None, '+.2f')}%",
+        f"- Zmiana SPY od pierwszego zamknięcia {_fmt(spy_return, '+.2f')}%",
         f"- SPY CAGR: {_fmt(spy_cagr, '+.1f')}%",
         f"- SPY maks. DD: {_fmt(spy_dd, '.1f')}%",
         f"- Różnica CAGR (strategia − SPY): "
@@ -595,7 +601,7 @@ def weekly_report(cfg: dict | None = None, *, out_path: Path | None = None) -> s
         "",
     ]
     if not trades:
-        lines.append("Brak zamkniętych transakcji forward (rynek po dacie zamrożenia jeszcze bez wejść).")
+        lines.append("Brak zamkniętych transakcji forward.")
     else:
         lines += [
             "| Wejście | Wyjście | Symbol | R | PnL zł | Powód |",
