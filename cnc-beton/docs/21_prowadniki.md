@@ -13,7 +13,7 @@ Wartości wymagają zważenia wiązek i pomiaru oporu na całym skoku.
 Przybliżenie o jednym stopniu swobody na oś pomija tłumienie, sprzężenia i bezwładność
 wirników. Użyto sztywności na końcu frezu. Pełna analiza modalna pozostaje do wykonania.
 
-## Wrażliwość na opór węża, prowadników i luz
+## Wrażliwość na opór prowadników i luz (wąż odciągu usunięty – opcja na przyszłość)
 
 5000 wspólnych losowań z weryfikacja.monte_carlo, ziarno 4060. Siła skrawania ograniczona
 w modelu do 39.00 N. Do każdego kierunku osobno doliczono opór i m·a

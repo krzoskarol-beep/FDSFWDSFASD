@@ -23,7 +23,7 @@ def raport():
         print(f"| {os} | {m:.3f} | {k:.2f} | {math.sqrt(k * 1000 / m) / (2 * math.pi):.2f} |")
     print("\nPrzybliżenie o jednym stopniu swobody na oś pomija tłumienie, sprzężenia i bezwładność")
     print("wirników. Użyto sztywności na końcu frezu. Pełna analiza modalna pozostaje do wykonania.\n")
-    print("## Wrażliwość na opór węża, prowadników i luz\n")
+    print("## Wrażliwość na opór prowadników i luz (wąż odciągu usunięty – opcja na przyszłość)\n")
     print("5000 wspólnych losowań z weryfikacja.monte_carlo, ziarno 4060. Siła skrawania ograniczona")
     print(f"w modelu do {W.f_dop_pracy():.2f} N. Do każdego kierunku osobno doliczono opór i m·a")
     print("w niekorzystnym kierunku. Wynik obejmuje większy z błędów osi i połowę luzu.")
