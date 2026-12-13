@@ -1,0 +1,99 @@
+# Obliczenia, BOM, symulacja i testy wariantu do drewna (katalog cnc-drewno/).
+# Wariant importuje moduły wersji do betonu, dlatego reaguje też na zmiany w cnc-beton/.
+name: Grawerka do drewna
+
+on:
+  push:
+    paths:
+      - "cnc-drewno/**"
+      - "cnc-beton/**"
+      - ".github/workflows/cnc-drewno.yml"
+  pull_request:
+    paths:
+      - "cnc-drewno/**"
+      - "cnc-beton/**"
+      - ".github/workflows/cnc-drewno.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cnc-drewno-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: cnc-drewno
+
+jobs:
+  testy:
+    name: Obliczenia, BOM, symulacja, pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt ruff==0.16.9
+      - name: Lint – błędy pyflakes (nieużywane importy i zmienne, niezdefiniowane nazwy); bez stylu (../cnc-beton/docs/19)
+        run: ruff check --select F --ignore F403,F405 --output-format concise .
+      - run: make obliczenia bom symulacja weryfikacja nadzor
+      - run: make testy
+      - name: Wygenerowane pliki zgodne z repozytorium
+        run: >-
+          git diff --stat --exit-code -- docs/02_obliczenia.md bom/BOM.md docs/05_symulacja.md
+          docs/10_weryfikacja.md docs/12_nadzor_symulacja.md
+
+  cad:
+    name: Model 3D (CadQuery) – STEP, DXF, kolizje, pole
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - run: make cad
+      - run: "! grep -q KOLIZJA cad/out/kolizje.md"
+      - run: "! grep -q '| NIE |' cad/out/kolizje.md"
+
+  szczegoly:
+    name: Model 1:1 – śruby, kolizje montażowe (odniesienie + 8 położeń skrajnych), krańcówki
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - name: Model 1:1 (kod wyjścia 1 = kolizja albo krańcówka nie działa)
+        run: python ../cnc-beton/cad/szczegoly.py drewno --bez-step
+
+  blender:
+    name: Test kolizji w Blenderze – cały ruch (bpy 5.0, bez renderów)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py312
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - name: Eksport siatek i kinematyki z modelu CadQuery
+        run: make blender-eksport PY=${{ steps.py312.outputs.python-path }}
+      - uses: actions/setup-python@v5
+        id: py311
+        with:
+          python-version: "3.11"
+      - name: Blender jako moduł Pythona
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6
+          ${{ steps.py311.outputs.python-path }} -m pip install bpy==5.0.1
+      - name: Test kolizji (kod wyjścia 1 = kolizja, prześwit < 1 mm albo detektor nie wykrył klatki kontrolnej)
+        run: make blender-test BPY=${{ steps.py311.outputs.python-path }} BLENDER_OPCJE=--bez-obrazow

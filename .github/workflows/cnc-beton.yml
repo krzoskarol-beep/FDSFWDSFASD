@@ -1,0 +1,139 @@
+# Obliczenia, weryfikacja, BOM, symulacja, nadzór i testy grawerki do betonu (katalog cnc-beton/).
+name: Grawerka do betonu
+
+on:
+  push:
+    paths:
+      - "cnc-beton/**"
+      - ".github/workflows/cnc-beton.yml"
+  pull_request:
+    paths:
+      - "cnc-beton/**"
+      - ".github/workflows/cnc-beton.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cnc-beton-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: cnc-beton
+
+jobs:
+  testy:
+    name: Obliczenia, weryfikacja, BOM, symulacja, nadzór, pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest-cov ruff==0.16.9
+      - name: Lint – błędy pyflakes (nieużywane importy i zmienne, niezdefiniowane nazwy); bez stylu (docs/19)
+        run: ruff check --select F --ignore F403,F405 --output-format concise .
+      - run: make obliczenia weryfikacja bom symulacja nadzor
+      - name: pytest + próg pokrycia (przegląd W5; bez cad/ – wymaga cadquery, testowane w jobie „cad”)
+        run: >-
+          python -m pytest -q tests --cov=bom --cov=calc --cov=autolevel --cov=nadzor --cov=scripts
+          --cov-report=term --cov-fail-under=90
+      - name: Kontrola cen BOM offline (W3) – niezapisana zmiana ceny = błąd, wiek i dryf w raporcie
+        run: python bom/sprawdz_ceny.py --wyjscie /tmp/CENY.md && cat /tmp/CENY.md
+      - name: Wygenerowane pliki zgodne z repozytorium
+        run: >-
+          git diff --stat --exit-code --
+          docs/02_obliczenia.md docs/09_weryfikacja.md docs/11_nadzor_symulacja.md bom/BOM.md bom/KOSZT_PL.md docs/07_symulacja.md
+          docs/18_symulacja_cyklu.md docs/15_mocowanie_poslizg.md
+
+  cad:
+    name: Model 3D (CadQuery) – STEP, DXF, kolizje
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - run: make cad
+      - run: "! grep -q KOLIZJA cad/out/kolizje.md"
+      - name: DXF do cięcia, szablon PDF 1:1, DFM, prześwity, jedno źródło wymiarów, akcesoria (W4/W5, docs/16)
+        run: python -m pytest -q tests/test_plaskie.py tests/test_geometria.py tests/test_akcesoria_cad.py
+      - name: Kolizje akcesoriów pomiarowych (kod 1 = kolizja)
+        run: python cad/akcesoria.py > /dev/null
+
+  szczegoly:
+    name: Model 1:1 – śruby, kolizje montażowe (odniesienie + 8 położeń skrajnych), krańcówki
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - name: Model 1:1 (kod wyjścia 1 = kolizja albo krańcówka nie działa)
+        run: python cad/szczegoly.py beton --bez-step
+      - name: docs/12 i cykl.json zapisane w repozytorium
+        run: |
+          python cad/dok_1do1.py beton
+          python scripts/cykl_do_blendera.py
+          git diff --stat --exit-code -- cad/out/model_1do1.json cad/out/blender_cykl/cykl.json docs/12_model_1do1.md
+
+  blender:
+    name: Test kolizji w Blenderze – cały ruch (bpy 5.0, bez renderów)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py312
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - name: Eksport siatek i kinematyki z modelu CadQuery
+        run: make blender-eksport PY=${{ steps.py312.outputs.python-path }}
+      - uses: actions/setup-python@v5
+        id: py311
+        with:
+          python-version: "3.11"
+      - name: Blender jako moduł Pythona
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6
+          ${{ steps.py311.outputs.python-path }} -m pip install bpy==5.0.1
+      - name: Test kolizji (kod wyjścia 1 = kolizja, prześwit < 1 mm albo detektor nie wykrył klatki kontrolnej)
+        run: make blender-test BPY=${{ steps.py311.outputs.python-path }} BLENDER_OPCJE=--bez-obrazow
+
+  blender_1do1:
+    name: Test kolizji w Blenderze – model 1:1 w ruchu (bpy 5.0, bez renderów)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py312
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cadquery
+      - name: Eksport siatek i kinematyki modelu 1:1 (śruby, nakrętki, krańcówki, skrzynka)
+        run: ${{ steps.py312.outputs.python-path }} cad/blender/eksport.py beton_1do1
+      - uses: actions/setup-python@v5
+        id: py311
+        with:
+          python-version: "3.11"
+      - name: Blender jako moduł Pythona
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6
+          ${{ steps.py311.outputs.python-path }} -m pip install bpy==5.0.1
+      - name: Test kolizji 1:1 (kod wyjścia 1 = kolizja, styk ponad limit z STYKI_1DO1, prześwit < 1 mm)
+        run: ${{ steps.py311.outputs.python-path }} cad/blender/kolizje.py cad/out/blender_1do1_ruch --raport /tmp/kolizje_1do1.md --bez-obrazow
+      - name: Scena całego cyklu (model 1:1 jedzie po ruchu z symulacji programów)
+        run: |
+          ${{ steps.py312.outputs.python-path }} scripts/cykl_do_blendera.py /tmp/cykl.json
+          ${{ steps.py311.outputs.python-path }} cad/blender/scena_cyklu.py --cykl /tmp/cykl.json --blend /tmp/grawerka_cykl.blend
