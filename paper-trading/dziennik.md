@@ -396,3 +396,22 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   Wynik zgodny z tym, że efekt opisany do 2006 r. zniknął po publikacji.
 - Uwaga techniczna: „MC DD 95%” w raporcie (5,4%) jest zaniżone, bo losowanie kolejności transakcji nie uwzględnia
   10 pozycji otwartych naraz — miarodajne jest rzeczywiste obsunięcie 25,7%.
+
+## 2026-12-13 (niedziela) — przegląd tygodnia
+
+- Dane: 66/66 spółek do handlu, 0 błędów, 141 ostrzeżeń jakości. Intraday odświeżone.
+- Błąd w kodzie: pełne `badanie` od commitu 0073744 wywracało się (`MeanReversion.candidates()` i
+  `PullbackSwing.candidates()` nie przyjmowały `bench`), więc tabela bramki była z 7.12. Dodany test dla każdej
+  strategii dziennej z indeksem odniesienia, poprawka, 336 testów zielonych (8c2ab56). Progi i siatki bez zmian.
+- Bramka po ponownym badaniu: bez zmian — żadna strategia nie przechodzi. Trend US: PF 1,40, DD 25,6% (limit 15%).
+  ORB US pierwszy raz z transakcjami (218, dzięki danym intraday): PF 0,54, expectancy −0,10 R — odrzucona.
+  Trend GPW przy 30 000 zł nadal tylko informacyjnie (PF 2,37, DD 14,0%).
+- Papier: brak zamkniętych transakcji w tygodniu; dziennik psychologiczny pusty (0 tak / 0 nie).
+- Forward v1 (od 8.12): 0 zamkniętych transakcji, wynik −14 zł (otwarte pozycje), DD 0,2% — kontynuuj.
+  SPY w tygodniu −3,1% w USD (−1,7% w PLN).
+- Odprawa: rynek defensywny (SPY 3,8% pod SMA200, 50% spółek nad SMA200, zmienność 96. percentyl roku);
+  najsilniejsze sektory: ochrona zdrowia, dobra podstawowe, dobra zbywalne.
+- Hipotezy w tygodniu: nr 1, 2, 3, 7, 8, 9 zbadane i odrzucone (żadna nie bije SPY w PLN, najwyższy Deflated Sharpe
+  0,82 — v8). Nr 12 (trend wieloaktywowy, prośba Karola w PR #19) odrzucona, DSR 0,46 — wpis w rejestrze na gałęzi
+  PR #19 (próba nr 54). Rejestr na tej gałęzi: 53 próby, nic nie przeszło. Niezbadane: 4, 5, 6, 11 (+10 czeka
+  na dane) — nowych hipotez nie dopisuję. Następna: nr 11 jutro.
