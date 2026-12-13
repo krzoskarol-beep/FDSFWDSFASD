@@ -349,8 +349,34 @@ def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print
         "stop_reason": reason,
         "period": {"start": m.get("start"), "end": m.get("end")},
     }
+    # Record each observation independently of the mutable research replay.
+    from .audit_ledger import AuditLedger
+    import uuid
+    import os
+    import tempfile
+    def finite_json(value):
+        if isinstance(value, float) and not math.isfinite(value):
+            return None
+        if isinstance(value, dict):
+            return {k: finite_json(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [finite_json(v) for v in value]
+        return value
+    state = finite_json(state)
+    audit = AuditLedger(paths["journal"].with_name("observations.sqlite"))
+    audit.append(uuid.uuid4().hex, "forward_replay_observation", {
+        "state": state, "git_sha": os.environ.get("GITHUB_SHA", "unknown"),
+        "trades": [finite_json(vars(t)) for t in res.trades],
+        "equity": [[str(d), finite_json(float(v))] for d, v in res.equity.items()],
+    })
     paths["state"].parent.mkdir(parents=True, exist_ok=True)
-    paths["state"].write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=paths["state"].parent,
+                                     delete=False) as tmp:
+        tmp.write(json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+        tmp.flush()
+        os.fsync(tmp.fileno())
+        temp_name = tmp.name
+    os.replace(temp_name, paths["state"])
     progress(
         f"Forward: {m['trades']} tx, PF {_fmt(m['profit_factor'])}, EV {_fmt(m['expectancy_r'], '+.3f')} R, "
         f"DD {m['max_dd_pct']:.1f}% — {reason}"
