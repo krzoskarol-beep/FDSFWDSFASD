@@ -167,6 +167,7 @@ def _running_stats(closed: list, capital: float) -> tuple[float | None, float | 
 
 
 def _sync_journal(conn: sqlite3.Connection, cfg: dict, res, capital: float, spy_pln: pd.Series | None) -> None:
+    # To jest rekonstrukcja badawcza, nie rejestr wykonania zleceń live.
     conn.execute("DELETE FROM trades")
     conn.execute("DELETE FROM equity")
     closed = list(res.trades)
@@ -260,9 +261,10 @@ def last_complete_session(data: dict[str, pd.DataFrame], symbols: list[str],
     (np. tylko z listy obserwowanych) — wynik nieporównywalny z badaniem na całym S&P 500.
     """
     last = sorted(data[s].index[-1] for s in symbols if s in data and len(data[s]))
-    if not last:
+    required = math.ceil(len(symbols) * min_share)
+    if not last or len(last) < required:
         return None
-    return pd.Timestamp(last[math.floor(len(last) * (1 - min_share) + 1e-9)])
+    return pd.Timestamp(last[len(last) - required])
 
 
 def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print) -> dict:
@@ -282,6 +284,8 @@ def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print
         members = universe.load_membership(cache, universe.SP500)
         current = sorted(members[members["end"].isna()]["symbol"].unique()) if len(members) else []
         complete = last_complete_session(u["data"], current)
+        if complete is None:
+            raise RuntimeError("Brak wymaganej kompletności danych rynku; forward zablokowany")
         spy = datastore.load(cache, ["SPY"], adjusted=True, with_scale=False).get("SPY")
         fx = u["fx"]
 
