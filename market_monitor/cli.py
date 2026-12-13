@@ -1278,6 +1278,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "przechyl":
         from . import przechyl
         main, rob, cov = przechyl.run_study(args.spec)
+    elif spec.get("strategy_key") == "trend_wieloaktywowy":
+        from . import trend_wieloaktywowy
+        main, rob, cov = trend_wieloaktywowy.run_study(args.spec)
     else:
         main, rob = momentum.run_study(args.spec)
     if spec.get("strategy_key") == "pead":
@@ -1358,6 +1361,19 @@ def cmd_research_momentum(conn, args):
                  "pobicia także równej wagi uniwersum.",
                  "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "trend_wieloaktywowy":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: ceny skorygowane o dywidendy (Yahoo), wspólna historia od {cov['start_danych']} do "
+                 f"{cov['koniec']}; okres bramki od {spec['period']['test_start']}.",
+                 f"Średni udział aktywów ryzykownych {momentum._f(inf['sredni_udzial_ryzykowny'] * 100, '.0f')}%, "
+                 f"obrót {momentum._f(inf['obrot_roczny'], '.2f')}× kapitału rocznie (suma obu stron).",
+                 "Gotówka w wariancie głównym = SHY (obligacje skarbowe USA 1–3 lata, z odsetkami); warianty: bony "
+                 "13-tyg. (^IRX) i gotówka bez odsetek.",
+                 "„Transakcja” = miesiąc trzymania jednego aktywa z udziałem > 0 (bez SHY); R = wartość części × 15% / √12.",
+                 "Stały koszyk ETF — bez skrzywienia przetrwania spółek.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności, porównań i kryzysów są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "przelom_miesiaca":
         notes = ["Jeden instrument (SPY), więc bez skrzywienia przetrwania; równa waga uniwersum = SPY, "
                  "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
@@ -1375,6 +1391,9 @@ def cmd_research_momentum(conn, args):
                  "Spółka zostająca w czołówce jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     text = momentum.report_markdown(main, rob, spec, notes)
+    if spec.get("strategy_key") == "trend_wieloaktywowy":
+        from . import trend_wieloaktywowy
+        text += trend_wieloaktywowy.extra_markdown(main, rob, cov)
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
