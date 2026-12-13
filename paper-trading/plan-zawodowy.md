@@ -97,7 +97,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
 7. **[ZBADANA 12.12 — odrzucona, `raport-spy-zmiennosc.md`: w USD CAGR +11,3% vs SPY +13,3%, maks. obsunięcie 25,4% vs 33,7%, Sharpe 0,84 vs 0,82, Deflated Sharpe 0,85 (w PLN +13,6% vs +15,7%, DSR 0,82); odporność 0/3 bije SPY. Mniejsze obsunięcie kosztuje ok. 2 pkt rocznie, a Sharpe praktycznie ten sam — nie warto; specyfikacja `frozen/strategia-v8-spy-zmiennosc.yaml`] SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
    z 21 sesji w skali roku), reszta gotówka; bez dźwigni. Źródło: Moreira i Muir (2017). Uwaga zapisana z góry:
    bez dźwigni pobicie CAGR SPY jest mało prawdopodobne — test sprawdza, czy obniżone ryzyko nie kosztuje zbyt wiele.
-8. **Kopiowanie Berkshire Hathaway z raportów 13F** (prośba Karola 8.12). Na otwarciu pierwszej sesji po dniu
+8. **[ZBADANA 13.12 — odrzucona, `raport-berkshire-13f.md`: w USD +5,3% rocznie vs SPY +13,1% i BRK-B +12,4% (w PLN +7,4% vs SPY +15,3%), PF 1,57, DD 25,7%, Sharpe 0,54, DSR 0,38; brutto +2,27% na pozycję na kwartał; odporność 0/3 bije SPY; 54 raporty 13F 2013–2026] Kopiowanie Berkshire Hathaway z raportów 13F** (prośba Karola 8.12). Na otwarciu pierwszej sesji po dniu
    przyjęcia raportu 13F przez EDGAR (nie po końcu kwartału — dane są znane dopiero wtedy) portfel = 10 największych
    pozycji akcyjnych Berkshire Hathaway (CIK 0001067983) wg wartości, po równo; trzymane do następnego raportu;
    stop awaryjny 25%. Okres: od pierwszego raportu 13F w formacie XML (2013) do dziś. Spółki bez notowań w naszych

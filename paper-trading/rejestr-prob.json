@@ -70,5 +70,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 1.87, DD 23.2%, CAGR 13.6% vs SPY 15.7% (PLN)",
   "zrodlo": "paper-trading/raport-spy-zmiennosc.md"
+ },
+ {
+  "id": "strategia-v6-berkshire-13f",
+  "data": "2026-12-13",
+  "opis": "Kopiowanie Berkshire Hathaway — 10 największych pozycji z 13F, po równo, do następnego raportu",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.57, DD 25.7%, CAGR 7.4% vs SPY 15.3% (PLN)",
+  "zrodlo": "paper-trading/raport-berkshire-13f.md"
  }
 ]

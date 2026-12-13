@@ -13,8 +13,9 @@ SPY kup i trzymaj: +15.7% rocznie w PLN, **+13.3% rocznie w USD**.
 | strategia-v5-pead | +6.8% | +4.6% | +13.4% | -8.8 pkt |
 | strategia-v7-podwyzki | +10.9% | +8.6% | +13.9% | -5.3 pkt |
 | strategia-v8-spy-zmiennosc | +13.6% | +11.2% | +13.3% | -2.1 pkt |
+| strategia-v6-berkshire-13f | +7.4% | +5.2% | +12.9% | -7.7 pkt |
 
-Uwaga: SPY z kontrolą zmienności (v8) liczony też bezpośrednio w USD w badaniu: CAGR +11.3% vs SPY +13.3%, maks. obsunięcie 25.4% vs 33.7% (`raport-spy-zmiennosc.md`).
+Uwaga: kopiowanie Berkshire (v6) od 08.2013 — przeliczenie kursem z całego okresu jest przybliżone; w raporcie: +5.3% w USD vs SPY +13.1% i BRK-B +12.4%.
 Uwaga: PEAD (v5) miał krótszy okres badania (historia zaskoczeń z Yahoo) — przeliczenie kursem z całego okresu jest tam przybliżone.
 
 Źródło liczb strategii: `rejestr-prob.json` (wyniki netto po kosztach, w PLN). Przeliczenie: (1 + CAGR_PLN) / (1 + zmiana kursu) − 1.

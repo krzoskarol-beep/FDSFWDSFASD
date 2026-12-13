@@ -381,3 +381,18 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   zmienia. Gotówka bez odsetek zaniża wynik, ale nawet z odsetkami (średnio 9% kapitału w gotówce) nie zamknie to luki.
   Rdzeń zostaje zwykłym SPY kup i trzymaj. Próba nr 52 w rejestrze.
 - 13F Berkshire: 42 kwartały w repo (2013-06 … 2023-03 + 2026-06, 2026-09); reszta 13.12, potem badanie hipotezy 8.
+
+## 2026-12-13 — hipoteza 8: kopiowanie Berkshire z 13F (odrzucona)
+
+- Dane: 54 raporty 13F-HR Berkshire (2013-06-30 … 2026-09-30) z SEC EDGAR przez Firecrawl Alexandria; mapowanie CUSIP →
+  ticker ręczne (`wieloryby/tickery.md`): 67 CUSIP, 13 pominiętych (przejęte bez notowań; USG i PARA to dziś inne
+  spółki w Yahoo — celowo niezmapowane). W top 10 zabrakło tylko DIRECTV (8 kwartałów) i Activision (5) — gotówka.
+- Wynik według zamrożonej v6 (bez zmian po wyniku): w USD +5,3% rocznie vs SPY +13,1% i BRK-B +12,4%; w PLN +7,4% vs
+  +15,3%. PF 1,57, DD 25,7%, Sharpe 0,54, Deflated Sharpe 0,38 (próba nr 53). Brutto +2,27% na pozycję na kwartał.
+  Odporność (top 5, top 20, wagi wg wartości): 0/3 bije SPY.
+- Wniosek: kopiowanie z opóźnieniem 45 dni nie działa po 2013 — spółki z portfela Berkshire (banki, Kraft Heinz,
+  IBM, linie lotnicze) były słabsze od indeksu (kup i trzymaj od 08.2013 w USD: KHC −4,8%, AAL −1,7%, USB +6,2%,
+  WFC +7,2%, IBM +7,4% rocznie vs SPY +13,3%), a Apple (+26,2%) przy wadze 10% tego nie nadrobił. Nawet samo BRK-B przegrało z SPY.
+  Wynik zgodny z tym, że efekt opisany do 2006 r. zniknął po publikacji.
+- Uwaga techniczna: „MC DD 95%” w raporcie (5,4%) jest zaniżone, bo losowanie kolejności transakcji nie uwzględnia
+  10 pozycji otwartych naraz — miarodajne jest rzeczywiste obsunięcie 25,7%.
