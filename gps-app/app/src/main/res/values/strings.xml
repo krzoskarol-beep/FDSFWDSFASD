@@ -185,6 +185,6 @@
     <string name="badge" translatable="false">P</string>
     <string name="unknown" translatable="false">—</string>
     <string name="profile_button">%1$s  ▾</string>
-    <string name="fix_time">%1$s  (%2$s temu)</string>
+    <string name="measurement_age">%1$s  (%2$s temu)</string>
     <string name="status_detail">%1$s%2$s</string>
 </resources>

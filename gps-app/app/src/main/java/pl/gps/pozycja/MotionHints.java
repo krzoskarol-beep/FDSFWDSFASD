@@ -24,7 +24,8 @@ final class MotionHints implements SensorEventListener {
         try {
             if (sensors != null && AutoParking.hasActivityRecognitionPermission(c)) {
                 Sensor s = sensors.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR);
-                if (s != null) sensors.registerListener(this, s, SensorManager.SENSOR_DELAY_NORMAL);
+                if (s != null) detector.stepSensor(
+                        sensors.registerListener(this, s, SensorManager.SENSOR_DELAY_NORMAL));
             }
         } catch (SecurityException ignored) { }
     }

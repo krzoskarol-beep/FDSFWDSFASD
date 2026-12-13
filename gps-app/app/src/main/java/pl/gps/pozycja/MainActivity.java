@@ -547,7 +547,7 @@ public class MainActivity extends Activity {
     private void updateFixTime() {
         if (best == null) return;
         String clock = DateFormat.getTimeInstance(DateFormat.MEDIUM).format(new Date(best.getTime()));
-        fixTime.setText(getString(R.string.fix_time, clock, Formatters.formatAge(ageMs(best))));
+        fixTime.setText(getString(R.string.measurement_age, clock, Formatters.formatAge(ageMs(best))));
     }
 
     private static String providerName(String p) {

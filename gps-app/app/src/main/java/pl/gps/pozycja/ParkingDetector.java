@@ -41,6 +41,10 @@ final class ParkingDetector {
     private Fix slowStart;
     private long stepAt = -1;
     private boolean carAudio;
+    private boolean stepSensor;
+    private double slowMeters;
+
+    void stepSensor(boolean active) { stepSensor = active; }
 
     void step(long elapsedMs) { stepAt = elapsedMs; }
     void carAudio(boolean active) { carAudio = active; }
@@ -55,6 +59,7 @@ final class ParkingDetector {
         last = lastDriving = stopCandidate = slowStart = null;
         stepAt = -1;
         carAudio = false;
+        stepSensor = false;
     }
 
     void add(Fix fix) {
@@ -71,19 +76,32 @@ final class ParkingDetector {
             if (distance > (inferred ? 70 : speed + 15) * seconds + last.accuracy + fix.accuracy) return;
             if (seconds > 10) slowStart = null;
         }
+        Fix previous = last;
         last = fix;
-        if (Float.isNaN(speed)) return;
+        if (Float.isNaN(speed)) {
+            slowStart = null;
+            return;
+        }
         boolean walking = stepAt >= 0 && Math.abs(fix.timeMs - stepAt) <= 6000;
+        // Przy dostępnym krokomierzu sygnał chodu ma pierwszeństwo przed wolną jazdą.
+        // Bez niego nie da się pewnie odróżnić tempa spacerowego od manewrowania.
+        float threshold = stepSensor ? 1.30f : (carAudio ? 1.65f : 1.90f);
         if (speed >= DRIVING_SPEED_MS && !(walking && speed < 7)) {
             lastDriving = fix;
             stopCandidate = slowStart = null;
         } else if (lastDriving != null && !walking && !inferred
-                && speed >= (carAudio ? 1.65f : 1.95f) && fix.accuracy <= 25) {
+                && speed >= Math.max(1.0f, threshold - 0.4f) && fix.accuracy <= 25) {
             // Nawrót ruchu po szlabanie musi potrwać i wyjść poza szum GPS.
-            if (slowStart == null) slowStart = fix;
+            if (slowStart == null) {
+                slowStart = fix;
+                slowMeters = 0;
+            } else {
+                slowMeters += speed * (fix.timeMs - previous.timeMs) / 1000.0;
+            }
             double moved = Geo.distanceMeters(slowStart.latitude, slowStart.longitude,
                     fix.latitude, fix.longitude);
-            if (fix.timeMs - slowStart.timeMs >= 6000
+            double elapsed = (fix.timeMs - slowStart.timeMs) / 1000.0;
+            if (elapsed >= 6 && slowMeters >= threshold * elapsed
                     && moved >= Math.max(12f, slowStart.accuracy + fix.accuracy)) {
                 lastDriving = fix;
                 stopCandidate = null;

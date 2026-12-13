@@ -69,8 +69,11 @@ Późniejsze pozycje są odrzucane. Bez odpowiedniego pomiaru pojawia się proś
 
 Jak wybierany jest punkt postoju (`ParkingDetector`): pierwszy pomiar z prędkością poniżej
 ok. 3,6 km/h po ostatnim odcinku jazdy powyżej ok. 15 km/h. Postój na światłach kasuje się,
-gdy auto znów rusza. Przy wolnej jeździe od 1,95 m/s detektor wymaga co najmniej 6 sekund i przemieszczenia
-ponad próg błędu. Czujnik kroków pomaga odróżnić spacer. Opcjonalne wyjście audio Bluetooth obniża próg do 1,65 m/s.
+gdy auto znów rusza. Przy wolnej jeździe detektor wymaga co najmniej 6 sekund i przemieszczenia
+ponad próg błędu. Liczy średnią prędkość w odcinku, żeby pojedyncze wahanie nie resetowało manewru.
+Próg wynosi 1,90 m/s bez dodatkowych sygnałów, 1,30 m/s przy działającym czujniku kroków
+lub 1,65 m/s przy opcjonalnym sygnale Bluetooth audio bez czujnika. Wykryte kroki blokują wolny manewr.
+Przy braku czujnika bardzo wolna jazda może zostać uznana za spacer. Sygnał Bluetooth
 Dotyczy również słuchawek. Nie identyfikuje konkretnego pojazdu. Gdy GPS zniknie, ostatni punkt jazdy musi mieścić
 się w oknie czasowym zdarzenia. W przeciwnym razie potrzebny jest zapis ręczny.
 

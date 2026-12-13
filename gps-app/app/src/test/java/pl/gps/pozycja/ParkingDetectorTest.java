@@ -159,4 +159,57 @@ public class ParkingDetectorTest {
         for (int k=0;k<60;k++) step(1.6f);
         assertSame(parked, detector.parkingFix());
     }
+
+    @Test public void speedJitterDoesNotLoseBarrierDeparture() {
+        step(12);
+        step(0);
+        for (int k=0; k<40; k++) step(k%2==0 ? 1.8f : 2.2f);
+        assertSame(step(0), detector.parkingFix());
+    }
+
+    @Test public void crawlWithStepSensorThenWalk() {
+        detector.stepSensor(true);
+        step(12);
+        step(0);
+        for (int k=0; k<40; k++) step(1.5f);
+        ParkingDetector.Fix parked = step(0);
+        for (int k=0; k<60; k++) {
+            detector.step(t);
+            step(1.5f);
+        }
+        assertSame(parked, detector.parkingFix());
+    }
+
+    /** Powtarzalne dane syntetyczne, nie pomiary dokładności rzeczywistego telefonu. */
+    @Test public void noisyBarrierThenWalk() {
+        for (boolean sensor : new boolean[]{false,true}) {
+            java.util.Random rng = new java.util.Random(4060);
+            for (double v : new double[]{1.5,2,3,4,5}) {
+                int hits = 0;
+                for (int k=0; k<500; k++) {
+                    detector.reset();
+                    detector.stepSensor(sensor);
+                    t = 0;
+                    for (int i=-20;i<0;i++) noisy(rng,i*20,10,false);
+                    for (int i=0;i<5;i++) noisy(rng,0,0,false);
+                    for (int i=1;i<=20;i++) noisy(rng,i*2*v,v,false);
+                    for (int i=0;i<5;i++) noisy(rng,40*v,0,false);
+                    for (int i=1;i<=45;i++) noisy(rng,40*v+2.8*i,1.4,sensor);
+                    ParkingDetector.Fix f = detector.parkingFix();
+                    if (Geo.distanceMeters(42+40*v/111195.,-88,f.latitude,f.longitude)<15) hits++;
+                }
+                // Bez czujnika prędkość 1,5 m/s jest nierozróżnialna od marszu.
+                if (sensor || v>=2) assertTrue(hits>=490);
+            }
+        }
+    }
+
+    private void noisy(java.util.Random rng, double x, double v, boolean walking) {
+        t += 2000;
+        if (walking) detector.step(t-250);
+        double y = rng.nextGaussian()*3;
+        double z = rng.nextGaussian()*3;
+        detector.add(new ParkingDetector.Fix(42+(x+y)/111195., -88+z/82633., 6f,
+                (float)Math.max(0,v+rng.nextGaussian()*0.12),t));
+    }
 }
