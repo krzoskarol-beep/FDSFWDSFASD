@@ -123,6 +123,8 @@ public class ParkingDetectorTest {
         step(12);
         ParkingDetector.Fix parked = step(0);
         stepWith(150, 180, Float.NaN);
+        detector.add(new ParkingDetector.Fix(parked.latitude + 150.0/111195,
+                parked.longitude, 5, Float.NaN, parked.timeMs + 2000));
         assertSame(parked, detector.parkingFix());
         assertSame(parked, detector.lastFix());
     }
@@ -141,5 +143,20 @@ public class ParkingDetectorTest {
         assertTrue(DrivePolicy.nearExit(115000,100000));
         assertFalse(DrivePolicy.nearExit(115001,100000));
         assertFalse(DrivePolicy.nearExit(800000,100000));
+    }
+
+    @Test public void optionalBluetoothSupportsVerySlowManeuver() {
+        detector.carAudio(true);
+        step(12);
+        step(0);
+        for (int k=0;k<40;k++) step(1.8f);
+        assertSame(step(0), detector.parkingFix());
+    }
+
+    @Test public void steadyWalkingWithoutSensorDoesNotMoveParking() {
+        step(12);
+        ParkingDetector.Fix parked = step(0);
+        for (int k=0;k<60;k++) step(1.6f);
+        assertSame(parked, detector.parkingFix());
     }
 }

@@ -1,5 +1,13 @@
 # Zmiany – Moja pozycja GPS
 
+## 3.0
+
+- Osobne lokalizacje, zdjęcia i historia dla samochodu, ciągnika, motocykla i naczepy.
+- Czujnik kroków, opcjonalny sygnał Bluetooth audio i ponowna ocena postoju po szlabanie.
+- Ochrona przed spóźnionymi pomiarami oraz zapisem po anulowaniu. Osobne powiadomienie o błędzie.
+- Radar z wibracją, widżet, trasa piesza na mapie i opcjonalna historia przejazdów.
+- Wariant TEST instaluje się obok wydania standardowego. Dane tych aplikacji są rozdzielone.
+
 ## 2.2
 
 - **Nowy wygląd** inspirowany oznakowaniem drogowym: niebieski znak „P” w nagłówku, karta

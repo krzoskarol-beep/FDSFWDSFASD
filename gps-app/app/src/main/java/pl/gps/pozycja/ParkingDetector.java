@@ -5,9 +5,8 @@ package pl.gps.pozycja;
  *
  * <p>System zgłasza koniec jazdy z opóźnieniem (zwykle po 1–3 minutach), kiedy kierowca
  * może już odejść od auta. Dlatego nie bierzemy pozycji z chwili tego zgłoszenia, tylko
- * pierwszy pomiar, w którym auto stanęło po ostatnim odcinku jazdy. Chodzenie pieszo
- * (wolniej niż {@link #DRIVING_SPEED_MS}) tego punktu nie zmienia. Ponowna jazda
- * (np. po czerwonym świetle) go kasuje.
+ * pierwszy pomiar, w którym auto stanęło po ostatnim odcinku jazdy. Wolne
+ * manewry rozpoznajemy z prędkości, dystansu, czasu i opcjonalnych sygnałów.
  *
  * <p>Klasa nie zależy od Androida, więc można ją testować zwykłym JUnitem.
  */
@@ -66,6 +65,9 @@ final class ParkingDetector {
         if (last != null) {
             double distance = Geo.distanceMeters(last.latitude, last.longitude, fix.latitude, fix.longitude);
             double seconds = (fix.timeMs - last.timeMs) / 1000.0;
+            // Po zatrzymaniu duży nagły skok bez prędkości z GPS nie potwierdza ruchu.
+            if (inferred && stopCandidate != null && seconds <= 5
+                    && distance > 12 * seconds + last.accuracy + fix.accuracy) return;
             if (distance > (inferred ? 70 : speed + 15) * seconds + last.accuracy + fix.accuracy) return;
             if (seconds > 10) slowStart = null;
         }

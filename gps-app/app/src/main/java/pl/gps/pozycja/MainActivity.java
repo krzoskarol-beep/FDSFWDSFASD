@@ -32,7 +32,6 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -493,13 +492,13 @@ public class MainActivity extends Activity {
         String coarseNote = hasFinePermission() ? "" : "\n" + getString(R.string.status_coarse_only);
 
         if (best == null) {
-            status.setText(getString(R.string.status_waiting) + coarseNote);
+            status.setText(getString(R.string.status_detail, getString(R.string.status_waiting), coarseNote));
             tintStatus(R.color.warn);
         } else if (ageMs(best) <= FRESH_MS) {
-            status.setText(getString(R.string.status_ok) + coarseNote);
+            status.setText(getString(R.string.status_detail, getString(R.string.status_ok), coarseNote));
             tintStatus(R.color.ok);
         } else {
-            status.setText(getString(R.string.status_stale, Formatters.formatAge(ageMs(best))) + coarseNote);
+            status.setText(getString(R.string.status_detail, getString(R.string.status_stale, Formatters.formatAge(ageMs(best))), coarseNote));
             tintStatus(R.color.warn);
         }
     }
@@ -548,7 +547,7 @@ public class MainActivity extends Activity {
     private void updateFixTime() {
         if (best == null) return;
         String clock = DateFormat.getTimeInstance(DateFormat.MEDIUM).format(new Date(best.getTime()));
-        fixTime.setText(clock + "  (" + Formatters.formatAge(ageMs(best)) + " temu)");
+        fixTime.setText(getString(R.string.fix_time, clock, Formatters.formatAge(ageMs(best))));
     }
 
     private static String providerName(String p) {
@@ -562,7 +561,7 @@ public class MainActivity extends Activity {
 
     /** Pokazuje kartę „Mój samochód” zgodnie z tym, czy miejsce jest zapisane. */
     private void showParking() {
-        ((Button)findViewById(R.id.vehicle)).setText(Fleet.NAMES[parkingStore.vehicle] + "  ▾");
+        ((Button)findViewById(R.id.vehicle)).setText(getString(R.string.profile_button, Fleet.NAMES[parkingStore.vehicle]));
         ((TextView)findViewById(R.id.vehicleCaption)).setText(parkingStore.vehicle == Fleet.TRAILER
                 ? getString(R.string.manual_trailer) : getString(R.string.info_title));
         radarVibration = Fleet.prefs(this).getBoolean("vibe", true);
@@ -612,8 +611,9 @@ public class MainActivity extends Activity {
 
         if (best == null || ageMs(best) > SAVE_STALE_MS || !updatesRunning) {
             parkingDistance.setText("—");
-            parkingDirection.setText(R.string.parking_waiting_position);
-            setArrowDescription(getString(R.string.parking_waiting_position));
+            int message = best == null ? R.string.parking_waiting_position : R.string.refresh_position;
+            parkingDirection.setText(message);
+            setArrowDescription(getString(message));
             parkingArrow.setArrived(false);
             parkingArrow.hideArrow();
             return;
@@ -990,6 +990,8 @@ public class MainActivity extends Activity {
                     parkingStore.removeListener(parkingChanged);
                     Fleet.select(this, id);
                     parkingStore = new ParkingStore(this);
+                    radarSpot = -1;
+                    pendingSave = false;
                     parkingStore.addListener(parkingChanged);
                     spot = parkingStore.load();
                     showParking();

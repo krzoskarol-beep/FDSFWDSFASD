@@ -252,11 +252,11 @@ public class DrivingService extends Service {
                 EventLog.log(DrivingService.this, String.format(java.util.Locale.US,
                         "GPS potwierdza jazdę (%.0f km/h)", l.getSpeed() * 3.6f));
             }
-            if (waitingExitMs >= 0 && ParkingDetector.usable(toFix(l))
-                    && DrivePolicy.nearExit(toFix(l).timeMs, waitingExitMs)) {
+            if (waitingExitMs >= 0 && detector.lastFix() == sample
+                    && DrivePolicy.nearExit(sample.timeMs, waitingExitMs)) {
                 waitingExitMs = -1;
                 handler.removeCallbacks(waitTimeout);
-                save(toFix(l), true);
+                save(sample, true);
             }
         }
 
@@ -449,6 +449,7 @@ public class DrivingService extends Service {
      * żeby zapisał miejsce ręcznie (lepsze niż zapis miejsca z trasy).
      */
     static void saveLastKnown(Context c, long eventTimeMs) {
+        if (AutoParking.skipping(c) || !AutoParking.isEnabled(c)) return;
         ParkingDetector.Fix f = cachedFixNear(c, eventTimeMs);
         if (f == null) {
             EventLog.log(c, "Zapis awaryjny: brak pozycji z okolic zdarzenia, proszę o ręczny zapis");

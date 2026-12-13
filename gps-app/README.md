@@ -1,6 +1,31 @@
 # Moja pozycja GPS (Android)
 
-Prosta aplikacja na Androida, która pokazuje aktualną pozycję telefonu.
+### Wersja 3.0
+
+Przycisk u góry wybiera samochód, ciągnik, motocykl lub naczepę. Każdy profil ma osobny punkt i 30 ostatnich postojów.
+Wydanie standardowe korzysta z dotychczasowych danych 2.2 w profilu Samochód. Wersja TEST
+(`pl.mojapozycja.gps.testdrive`) działa oddzielnie. Nie trzeba usuwać starej aplikacji.
+
+Wybierz ciągnik przed jazdą. Po odpięciu naczepy przełącz się na Naczepę i zapisz miejsce ręcznie.
+Automat dalej dotyczy ciągnika. Zmiana pojazdu po wykryciu jazdy nie przenosi trwającego przejazdu.
+Wybranie naczepy nigdy nie kieruje na nią zapisu automatycznego.
+
+- Wpisz piętro, sektor, numer i notatkę w oknie zapisu. Punkt jest ustalany w momencie otwarcia okna.
+- Po zapisie wybierz „Zdjęcie miejsca”. Zdjęcie można obejrzeć, wymienić lub usunąć również po przytrzymaniu wpisu historii.
+  Zdjęcie znika z pamięci aplikacji, kiedy punkt znika zarówno z historii, jak i z karty pojazdu.
+- Dodaj widżet „Gdzie jest pojazd?” na ekranie głównym. Pokazuje adres lub współrzędne oraz godzinę zapisu.
+- Radar na otwartym ekranie wibruje raz po podejściu z co najmniej 40 m, przy dokładności obu pomiarów do 15 m.
+- „Mapa i trasa piesza” wymaga potwierdzenia. Telefon pobiera kafelki OpenStreetMap i wysyła oba punkty do
+  routing.openstreetmap.de w celu wyznaczenia trasy do 50 km w linii prostej. To podgląd trasy z chwili otwarcia.
+  Przycisk „Prowadź” otwiera niezależną aplikację do nawigacji. Bez internetu pozostaje kierunek i odległość GPS.
+- „Trasy i ustawienia” pozwalają włączyć zapis dziesięciu ostatnich śladów dla każdego pojazdu.
+  Wymaga automatycznego parkowania. Ślad powstaje z próbek GPS do chwili postoju. Odległości są przybliżone.
+  Domyślnie zbieranie śladów jest wyłączone. Aby usunąć je z wybranego profilu, użyj „Zobacz trasy” → „Usuń trasy”.
+  Ślady pozostają lokalne. Wyświetlenie mapy śladu pobiera kafelki dla widocznego obszaru.
+- Zdjęcia, lokalizacje i ślady mogą zawierać poufne informacje. Aplikacja wyłącza standardowy backup Androida.
+  Adres pobiera systemowy Geocoder. Widżet pokazuje miejsce każdemu, kto widzi odblokowany ekran.
+
+### Pozycja telefonu
 
 - szerokość i długość geograficzna (stopnie dziesiętne oraz stopnie, minuty i sekundy)
 - dokładność, wysokość, prędkość, kierunek ruchu
@@ -39,12 +64,15 @@ Jazda autobusem, pociągiem czy jako pasażer też wygląda na jazdę, dlatego w
 
 Zasada (za projektem ParKing, patrz niżej): **pozycja ustalona po fakcie to miejsce, gdzie stoi
 kierowca, a nie auto.** Dlatego pozycje zapamiętane przez system są brane pod uwagę tylko z okolic
-zdarzenia (do 60 s przed). Jeśli takiej pozycji brak, aplikacja prosi o ręczny zapis zamiast
-zapisywać zgadywane miejsce.
+zdarzenia (do 60 s przed). Po zdarzeniu dopuszcza jeszcze 15 sekund na pomiar.
+Późniejsze pozycje są odrzucane. Bez odpowiedniego pomiaru pojawia się prośba o ręczny zapis.
 
 Jak wybierany jest punkt postoju (`ParkingDetector`): pierwszy pomiar z prędkością poniżej
 ok. 3,6 km/h po ostatnim odcinku jazdy powyżej ok. 15 km/h. Postój na światłach kasuje się,
-gdy auto znów rusza. Gdy GPS zniknie (garaż podziemny), zapisywany jest ostatni punkt jazdy.
+gdy auto znów rusza. Przy wolnej jeździe od 1,95 m/s detektor wymaga co najmniej 6 sekund i przemieszczenia
+ponad próg błędu. Czujnik kroków pomaga odróżnić spacer. Opcjonalne wyjście audio Bluetooth obniża próg do 1,65 m/s.
+Dotyczy również słuchawek. Nie identyfikuje konkretnego pojazdu. Gdy GPS zniknie, ostatni punkt jazdy musi mieścić
+się w oknie czasowym zdarzenia. W przeciwnym razie potrzebny jest zapis ręczny.
 
 Wymagane uprawnienia: lokalizacja „Zezwalaj zawsze”, „Aktywność fizyczna” i (opcjonalnie)
 powiadomienia. Zalecane: wyłączenie optymalizacji baterii, bo inaczej Android może zablokować
@@ -77,7 +105,7 @@ Biblioteki Robolectric są pobierane z mirrora Maven Central od Google (`setting
 - **Historia parkowań** (przycisk pod kartami): 30 ostatnich miejsc. Dotknięcie otwiera mapę,
   przytrzymanie pozwala **przywrócić miejsce jako aktualne** albo je usunąć.
 
-Jedyna zewnętrzna biblioteka: `play-services-location` (rozpoznawanie jazdy).
+Biblioteki aplikacji obejmują Google Play Services, AndroidX Core oraz osmdroid.
 Działa na Androidzie 7.0 lub nowszym (minSdk 24, targetSdk 36).
 Identyfikator aplikacji od wersji 2.0: `pl.mojapozycja.gps` (pakiet kodu Java pozostaje `pl.gps.pozycja`).
 
@@ -116,7 +144,7 @@ keyPassword=...
 Albo ustaw zmienne środowiskowe `SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`,
 `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`. Bez klucza `assembleRelease` tworzy APK niepodpisany.
 
-Wersja release jest zoptymalizowana przez R8 (ok. 60 KB).
+Wersja release jest zoptymalizowana przez R8.
 
 ## CI (GitHub Actions)
 

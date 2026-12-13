@@ -39,7 +39,7 @@ public class TransitionReceiver extends BroadcastReceiver {
         if (started && ageMs > MAX_ENTER_EVENT_AGE_MS) return;
         if (started && !AutoParking.isInVehicle(context)) {
             AutoParking.skipRide(context, false);
-            Fleet.start(context);
+            if (!DrivingService.driving) Fleet.start(context);
         }
         AutoParking.setInVehicle(context, started);
         if (AutoParking.skipping(context)) {
