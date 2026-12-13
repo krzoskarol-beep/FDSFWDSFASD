@@ -29,7 +29,7 @@ import pandas as pd
 
 from . import broker, costs, data, db, earnings, filters, killswitch, series
 from .backtest import clamp_intraday_days, run_backtest, window_for_days
-from .markets import market_of
+from .markets import commission, market_of
 from .report import parse_week, render_journal_section, render_weekly, upsert_marked_section
 from .rules import (
     ACTIVE_MARKETS,
@@ -358,16 +358,30 @@ def insert_order(
     filled = int(bool(already_filled))
     broker.fill_mode({"entry": entry, "trigger": trigger, "already_filled": filled})   # odrzuca błędne pola
     market = market_of(symbol)
-    day = session_day(symbol)
+    price = entry if entry is not None else trigger
+    if qty <= 0 or not all(math.isfinite(x) and x > 0 for x in (price, stop, t1, t2, fx)):
+        raise ValueError("liczba akcji, ceny i kurs muszą być dodatnie i skończone")
+    if not stop < price < t1 <= t2:
+        raise ValueError("wymagane stop < wejście < pierwszy cel ≤ drugi cel")
+    if parent_id is not None:
+        if filled or not conn.execute("SELECT 1 FROM orders WHERE id=?", (parent_id,)).fetchone():
+            raise ValueError("zlecenie warunkowe wymaga istniejącego rodzica i nie może być już kupione")
+    created_ts = broker.utc(created if created is not None else now_utc())
+    if pd.isna(created_ts):
+        raise ValueError("nieprawidłowa data utworzenia")
+    day = created_ts.tz_convert(market.tz).date()
     start, end = market.session_bounds(day)
-    close_at = close_at or iso(end - timedelta(minutes=CLOSE_BEFORE_MIN[market.code]))
-    expires = expires or iso(start + timedelta(minutes=ORDER_TTL_MIN[market.code]))
+    close_ts = broker.utc(close_at or end - timedelta(minutes=CLOSE_BEFORE_MIN[market.code]))
+    expiry_ts = broker.utc(expires or start + timedelta(minutes=ORDER_TTL_MIN[market.code]))
+    if pd.isna(close_ts) or pd.isna(expiry_ts):
+        raise ValueError("nieprawidłowy termin zlecenia")
+    created, expires, close_at = iso(created_ts), iso(expiry_ts), iso(close_ts)
     cur = conn.execute(
         "INSERT INTO orders (created, symbol, qty, trigger, entry, stop, target1, target2, expires, close_at,"
         " fx, risk_pln, parent_id, note, partial, variant, already_filled)"
         " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
-            created or iso(now_utc()), symbol, qty, trigger, entry, stop, t1, t2,
+            created, symbol, qty, trigger, entry, stop, t1, t2,
             expires, close_at, fx, risk_pln, parent_id, note, int(bool(partial)), variant, filled,
         ),
     )
@@ -474,11 +488,15 @@ def cmd_order(conn, args):
     fx = args.fx if args.fx is not None else entry_fx(args.symbol)
     if fx is None:
         print("Zlecenie odrzucone: brak kursu USD/PLN (podaj --fx ręcznie albo spróbuj później).")
-        return
+        return 2
     raw = args.entry if args.entry is not None else args.trigger
+    market = market_of(args.symbol)
     risk = None
-    if raw is not None:
-        risk = round(costs.loss_at_stop_pln(market_of(args.symbol), raw, args.stop, args.qty, fx), 2)
+    if getattr(args, "wypelnione", False) and args.entry is not None:
+        fee = commission(market, args.entry * args.qty)
+        risk = round(costs.initial_risk_pln(market, args.entry, fee, args.stop, args.qty, fx), 2)
+    elif raw is not None:
+        risk = round(costs.loss_at_stop_pln(market, raw, args.stop, args.qty, fx), 2)
     try:
         oid = insert_order(
             conn, args.symbol, args.qty, args.stop, args.t1, args.t2, trigger=args.trigger,
@@ -488,7 +506,7 @@ def cmd_order(conn, args):
         )
     except ValueError as e:
         print(f"Zlecenie odrzucone: {e}.")
-        return
+        return 2
     mode = ("już kupione po " + str(args.entry)) if getattr(args, "wypelnione", False) else (
         "po rynku na następnej świecy" if args.entry is not None else f"kupno stop {args.trigger}")
     print(f"Zlecenie #{oid} zapisane ({mode})")
@@ -498,11 +516,13 @@ def evaluate(conn, order, final_only: bool = False):
     row = dict(order)
     market = market_of(row["symbol"])
     active_from = None
-    if row["parent_id"]:
+    if row["parent_id"] is not None:
         parent = conn.execute("SELECT * FROM orders WHERE id=?", (row["parent_id"],)).fetchone()
+        if parent is None or parent["id"] >= row["id"] or parent["status"] in ("expired", "cancelled"):
+            return broker.Result(status="cancelled")
         parent_result = evaluate(conn, parent, False)
         if parent_result is None or parent_result.stopped_at is None:
-            if parent_result is not None and parent_result.status == "closed":
+            if parent_result is not None and parent_result.status in ("closed", "expired", "cancelled"):
                 return broker.Result(status="cancelled")
             return broker.Result(status="pending")
         if row["expires"] and parent_result.stopped_at >= broker.utc(row["expires"]):
@@ -1510,7 +1530,7 @@ def cmd_training_settle(conn, args):
 def cmd_forward_run(conn, args):
     from . import forward
     cfg = forward.load_frozen(args.config)
-    forward.run_forward(cfg, refresh=not args.bez_aktualizacji)
+    return forward.run_command(cfg, refresh=not args.bez_aktualizacji)
 
 
 def cmd_forward_weekly(conn, args):
@@ -1615,6 +1635,7 @@ def cmd_mode(conn, args):
         print(f"Odmowa trybu live: {exc}")
         return 2
     print(("Ustawiono: " if el.ok else "Odmowa trybu live: ") + "; ".join(el.reasons))
+    return 0 if el.ok else 2
 
 
 def cmd_book_journal(conn, args):

@@ -110,7 +110,8 @@ def test_refresh_updates_all_current_members_with_full_history(monkeypatch):
     members = pd.DataFrame({"symbol": ["AAA", "BBB", "OLD"],
                             "start": pd.to_datetime(["2000-01-01"] * 3),
                             "end": pd.to_datetime([None, None, "2015-01-01"])})
-    monkeypatch.setattr(research, "ensure_sp500", lambda cache, progress=print: members)
+    monkeypatch.setattr(forward.universe, "fetch_sp500", lambda: members)
+    monkeypatch.setattr(research, "ensure_sp500", lambda *_: pytest.fail("podwójne pobranie danych"))
     calls = []
 
     def fake_update(cache, symbols, **kw):
@@ -118,7 +119,9 @@ def test_refresh_updates_all_current_members_with_full_history(monkeypatch):
         return forward.datastore.UpdateReport()
 
     monkeypatch.setattr(forward.datastore, "update_daily", fake_update)
-    forward.refresh_data(object(), progress=lambda *_: None)
+    with forward.datastore.connect(":memory:") as cache:
+        forward.refresh_data(cache, progress=lambda *_: None, since="2026-12-07")
+    assert sum(len(syms) for syms, _ in calls) == 4
     requested = {s for syms, _ in calls for s in syms}
     assert requested == {"AAA", "BBB", "SPY", "PLN=X"}
     assert all("start" not in kw for _, kw in calls)   # pełne pobranie od FULL_START, nie od freeze − 2 lata

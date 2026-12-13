@@ -150,3 +150,48 @@ def test_cli_parser_has_flag():
     ns = cli.build_parser().parse_args(["order", "AAPL", "--qty", "1", "--entry", "1", "--wypelnione",
                                         "--stop", "0.5", "--t1", "2", "--t2", "3"])
     assert ns.wypelnione is True
+
+
+@pytest.mark.parametrize("bad", [
+    {"trigger": 101.0}, {"qty": 0}, {"fx": -2}, {"entry": float("nan")},
+    {"stop": 102.0}, {"t2": float("inf")}, {"parent": 999},
+    {"created": "NaT"}, {"close_at": "wczoraj"},
+])
+def test_bad_order_never_reaches_database(tmp_path, bad):
+    conn = db.connect(tmp_path / "bad.db")
+    assert cli.cmd_order(conn, _args(**bad)) == 2
+    assert not cli.open_orders(conn)
+
+
+def test_exit_code_of_real_entry_point(tmp_path):
+    import subprocess
+    import sys
+
+    result = subprocess.run([
+        sys.executable, "-m", "market_monitor", "--db", str(tmp_path / "cli.db"),
+        "order", "AAPL", "--qty", "1", "--trigger", "100", "--wypelnione",
+        "--stop", "95", "--t1", "110", "--t2", "120", "--fx", "4",
+    ], capture_output=True, text=True)
+    assert result.returncode == 2 and "odrzucone" in result.stdout
+
+
+def test_missing_quotes_do_not_turn_cost_into_loss(tmp_path):
+    from market_monitor import costs
+    from market_monitor.markets import commission
+
+    conn = db.connect(tmp_path / "empty.db")
+    cli.cmd_order(conn, _args())
+    cli.cmd_order(conn, _args(wypelnione=True, close_at=None, expires=None))
+    pending, filled = cli.open_orders(conn)
+    assert cli.evaluate(conn, pending).status == "pending"
+    position = cli.evaluate(conn, filled)
+    assert position.status == "open"
+    assert position.unrealized_ccy() == pytest.approx(-commission(US, 1000))
+    assert filled["close_at"].startswith("2026-12-07")
+    assert filled["risk_pln"] == round(costs.initial_risk_pln(US, 100, commission(US, 1000), 95, 10, 4), 2)
+
+
+def test_conditional_order_cannot_be_filled_before_creation():
+    res = broker.simulate(order(entry=100.0, created="2026-12-07T14:40:00Z"), DF, US,
+                          active_from=DF.index[0])
+    assert res.fills[0].ts == DF.index[2]

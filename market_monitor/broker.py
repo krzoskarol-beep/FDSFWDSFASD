@@ -67,6 +67,8 @@ def fill_mode(order: dict) -> int:
         raise ValueError(f"nieznany tryb already_filled: {raw!r}")
     if mode in (FILLED, LEGACY) and order.get("entry") is None:
         raise ValueError("already_filled wymaga ceny entry")
+    if mode == MARKET and order.get("entry") is not None and order.get("trigger") is not None:
+        raise ValueError("podaj tylko jedną cenę: entry albo trigger")
     if mode == FILLED and order.get("trigger") is not None:
         raise ValueError("zlecenie kupione (already_filled) nie może mieć ceny trigger")
     # LEGACY: stary kod przy entry i trigger naraz brał entry, a trigger pomijał — zgodność zachowana
@@ -83,12 +85,17 @@ def utc(value) -> pd.Timestamp:
 def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int = 5,
              active_from: pd.Timestamp | None = None) -> Result:
     """order: qty, trigger|entry, stop, target1, target2, created, expires, close_at (UTC ISO)."""
-    created = utc(active_from if active_from is not None else order["created"])
+    created = utc(order["created"])
+    if active_from is not None:
+        created = max(created, utc(active_from))
     expires = utc(order["expires"]) if order.get("expires") else None
     close_at = utc(order["close_at"])
     step = pd.Timedelta(minutes=interval_min)
     mode = fill_mode(order)
-    if mode == LEGACY:
+    if bars.empty:
+        # Pusta ramka z SQLite nie ma indeksu czasowego.
+        bars = bars.iloc[:0]
+    elif mode == LEGACY:
         bars = bars[bars.index + step > created]      # dawna reguła, tylko dla zapisów sprzed migracji
     else:
         bars = bars[bars.index >= created]
@@ -107,6 +114,8 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
         entry_price = float(order["entry"]) + (slip if mode == LEGACY else 0.0)
         add(created, "buy", qty, entry_price, "entry")
         held = qty
+        # Do pierwszego notowania wycena po cenie zakupu, z uwzględnieniem prowizji.
+        res.last_price = entry_price
         res.status = "open"
     elif order.get("entry") is not None and not bars.empty:
         ts = bars.index[0]

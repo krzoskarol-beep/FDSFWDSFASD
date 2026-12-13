@@ -106,3 +106,46 @@ def test_control_center_reports_archive_integrity(tmp_path):
     lines[1]["payload"] = '{"x":3}'
     arch.write_text("".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8")
     assert control_center.status(tmp_path)["archiwum"]["ok"] is False   # podmiana wykryta, panel nie ukrywa
+
+
+def test_sync_empty_database_preserves_other_tables(tmp_path):
+    led = _ledger(tmp_path / "source")
+    archive = tmp_path / "log.jsonl"
+    led.export_jsonl(archive)
+    copy = AuditLedger(tmp_path / "copy.sqlite")
+    with copy.connect() as conn:
+        conn.execute("CREATE TABLE unrelated(n)")
+        conn.execute("INSERT INTO unrelated VALUES (4)")
+    sync_archive(copy.path, archive)
+    with copy.connect() as conn:
+        assert conn.execute("SELECT n FROM unrelated").fetchone()[0] == 4
+    assert copy.verify() == led.verify()
+
+
+def test_archive_accepts_missing_final_newline_and_unicode(tmp_path):
+    led = _ledger(tmp_path)
+    archive = tmp_path / "log.jsonl"
+    led.export_jsonl(archive)
+    archive.write_bytes(archive.read_bytes().rstrip(b"\n"))
+    led.append("more", "run", {"note": "linia\u2028druga"})
+    led.export_jsonl(archive)
+    assert verify_jsonl(archive) == led.verify()
+
+
+def test_panel_reports_corrupt_files_without_mutating_them(tmp_path):
+    from market_monitor import control_center
+    for name in ("observations.sqlite", "obserwacje.jsonl", "state.json"):
+        (tmp_path / name).write_bytes(b"{}\n" if name.endswith("jsonl") else b"BAD")
+    status = control_center.status(tmp_path)
+    for key in ("audit", "archiwum", "forward"):
+        assert status[key]["ok"] is False
+    assert (tmp_path / "observations.sqlite").read_bytes() == b"BAD"
+
+
+def test_database_sequence_is_checked(tmp_path):
+    led = _ledger(tmp_path)
+    with led.connect() as conn:
+        conn.execute("DROP TRIGGER audit_no_update")
+        conn.execute("UPDATE audit SET seq=7 WHERE seq=3")
+    with pytest.raises(ValueError, match="numeracji"):
+        led.verify()

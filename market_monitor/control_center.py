@@ -2,6 +2,7 @@
 Bez żadnych akcji handlowych ani zapisu — tylko GET; tryb zawsze PAPER, `live_ready` zawsze False."""
 import argparse
 import json
+import sqlite3
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .audit_ledger import AuditLedger, verify_jsonl
@@ -9,17 +10,29 @@ from .audit_ledger import AuditLedger, verify_jsonl
 ROOT = Path(__file__).resolve().parents[1]
 FORWARD = ROOT / "paper-trading" / "forward"
 
-def status(forward_dir: Path = FORWARD):
-    state_path = forward_dir / "state.json"
-    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
-    path = forward_dir / "observations.sqlite"
-    archive = forward_dir / "obserwacje.jsonl"
-    audit = AuditLedger(path).verify() if path.exists() else None
+def _read(path, reader, default=None):
     try:
-        arch = verify_jsonl(archive) if archive.exists() else None
-    except ValueError as exc:                     # uszkodzone archiwum: pokazać, nie ukrywać
-        arch = {"ok": False, "blad": str(exc)}
-    return {"mode": "PAPER", "live_ready": False, "forward": state, "audit": audit, "archiwum": arch}
+        return reader(path) if path.exists() else default
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        return {"ok": False, "blad": str(exc)}
+
+
+def _state(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("Uszkodzony stan forward")
+    json.dumps(data, allow_nan=False)
+    return data
+
+
+def status(forward_dir: Path = FORWARD):
+    state = _read(forward_dir / "state.json", _state, {})
+    audit = _read(forward_dir / "observations.sqlite", AuditLedger.verify_file)
+    arch = _read(forward_dir / "obserwacje.jsonl", verify_jsonl)
+    consistent = bool(audit and audit.get("head") and audit == arch)
+    return {"mode": "PAPER", "live_ready": False, "forward": state, "audit": audit,
+            "archiwum": arch, "zgodne_dzienniki": consistent}
+
 
 HTML = """<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel kontrolny — handel papierowy</title><style>

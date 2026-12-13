@@ -138,6 +138,8 @@ class PortfolioResult:
     equity: pd.Series
     skipped: Counter = field(default_factory=Counter)
     open_positions: int = 0
+    daily_positions: dict = field(default_factory=dict)
+    daily_cash: dict = field(default_factory=dict)
 
 
 def _size(market, entry: float, stop: float, risk_pln: float, cash: float, fx: float,
@@ -197,6 +199,7 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
     trades: list[ClosedTrade] = []
     skipped: Counter = Counter()
     equity = {}
+    daily_positions, daily_cash = {}, {}
     eq_hist: list[float] = []
     loss_streak = 0
     cooldown_left = 0
@@ -310,11 +313,12 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
             rate = f if market_of(sym).currency == "USD" else 1.0
             value += p["qty"] * p["real_entry"] * p["rel"] * rate
         equity[d] = cash + value
+        daily_positions[d], daily_cash[d] = len(pos), cash
         eq_prev = equity[d]
         eq_hist.append(eq_prev)
         if cooldown_left > 0:
             cooldown_left -= 1
-    return PortfolioResult(trades, pd.Series(equity, dtype=float), skipped, len(pos))
+    return PortfolioResult(trades, pd.Series(equity, dtype=float), skipped, len(pos), daily_positions, daily_cash)
 
 
 # ------------------------------------------------------------------ metryki
@@ -623,7 +627,7 @@ def ensure_sp500(conn, progress=print) -> pd.DataFrame:
     return universe.load_membership(conn, universe.SP500)
 
 
-def load_market(market: str, cache=None) -> dict:
+def load_market(market: str, cache=None, *, offline: bool = False) -> dict:
     """Dane dzienne rynku do badania + maska „wolno kupić” (skład indeksu) + kurs + notatki o pokryciu."""
     from . import datastore, universe
     from .scanner import DEFAULT_WATCHLIST
@@ -634,7 +638,9 @@ def load_market(market: str, cache=None) -> dict:
     have = {c["symbol"] for c in datastore.coverage(conn)}
     bench_sym = None
     if market == "US":
-        members = ensure_sp500(conn)
+        members = universe.load_membership(conn, universe.SP500) if offline else ensure_sp500(conn)
+        if members.empty:
+            raise RuntimeError("Brak składu S&P 500 w lokalnej bazie. Uruchom aktualizację danych.")
         have = {c["symbol"] for c in datastore.coverage(conn)}
         syms = [s for s in universe.members_since(members, config.RESEARCH_START) if s in have]
         cov = universe.coverage(members, have, config.RESEARCH_START)
@@ -643,7 +649,7 @@ def load_market(market: str, cache=None) -> dict:
                      f"wycofane — pozostałe skrzywienie przetrwania działa na korzyść wyników.")
         bench_sym = "SPY"
     else:
-        wig = universe.ensure_wig20(conn)
+        wig = universe.load_membership(conn, universe.WIG20) if offline else universe.ensure_wig20(conn)
         have = {c["symbol"] for c in datastore.coverage(conn)}
         wig_syms = [s for s in universe.members_since(wig, "2020-03-20") if s in have]
         extra = [s for s in DEFAULT_WATCHLIST["GPW"] if s in have and s not in wig_syms]

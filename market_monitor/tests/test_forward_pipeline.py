@@ -1,0 +1,140 @@
+"""Przebiegi od lokalnej bazy notowań po raport i wznowienie po awarii, bez sieci."""
+import json
+import sqlite3
+
+import pandas as pd
+import pytest
+
+from market_monitor import cli, datastore, forward, universe
+from market_monitor.audit_ledger import verify_jsonl
+
+
+@pytest.fixture
+def setup(tmp_path, monkeypatch):
+    monkeypatch.delenv("FORWARD_AUDIT_STREAM", raising=False)
+    monkeypatch.setattr(datastore, "CACHE_DB", tmp_path / "cache.db")
+    cfg = forward.load_frozen()
+    cfg["paths"] = {"state_json": str(tmp_path / "state.json"),
+                    "journal_db": str(tmp_path / "journal.sqlite"), "weekly_dir": str(tmp_path)}
+    return cfg
+
+
+def seed():
+    with datastore.connect() as db:
+        for sym in ("AAA", "BBB", "CCC", "PLN=X", "SPY"):
+            if sym not in ("PLN=X", "SPY"):
+                db.execute("INSERT INTO membership VALUES (?,?,'2010-01-01',NULL)", (universe.SP500, sym))
+            days = pd.bdate_range(end="2026-12-11", periods=310)
+            for i, day in enumerate(days):
+                price = 4 if sym == "PLN=X" else 100 + i * .2
+                if sym == "AAA" and str(day.date()) >= "2026-12-08":
+                    price += 4
+                volume = 3000 if sym == "AAA" and str(day.date()) == "2026-12-08" else 1000
+                db.execute("INSERT INTO daily VALUES (?,?,?,?,?,?,?,?,'test',0)",
+                           (sym, str(day.date()), price, price+.4, price-.4, price, price, volume))
+
+
+def test_stop_on_both_entry_points_before_data_access(setup, tmp_path, monkeypatch):
+    (tmp_path / "state.json").write_text(json.dumps({"stopped": True, "stop_reason": "test"}))
+    monkeypatch.setattr(forward, "load_frozen", lambda *_: setup)
+    monkeypatch.setattr(datastore, "connect", lambda: pytest.fail("STOP ma działać przed pobraniem danych"))
+    assert forward.main(["run"]) == 2
+    assert cli.main(["--db", str(tmp_path / "m.db"), "forward-run"]) == 2
+    with pytest.raises(RuntimeError, match="test"):
+        forward.run_forward(setup)
+
+
+def test_offline_is_actually_offline(setup, monkeypatch):
+    monkeypatch.setattr(universe, "fetch_sp500", lambda: pytest.fail("wywołanie sieci"))
+    with pytest.raises(RuntimeError, match="skład"):
+        forward.run_forward(setup, refresh=False)
+
+
+def test_coverage_requires_bars_on_same_day():
+    days = pd.bdate_range("2026-12-08", periods=3)
+    a = pd.DataFrame({"close": [1, 2]}, index=days[[0, 2]])
+    b = pd.DataFrame({"close": [1, 2]}, index=days[[0, 1]])
+    assert forward.last_complete_session({"a": a, "b": b}, ["a", "b"]) == days[0]
+
+
+def test_offline_replay_restore_and_daily_positions(setup, tmp_path):
+    seed()
+    state = forward.run_forward(setup, refresh=False)
+    assert state["period"]["end"] == "2026-12-11"
+    assert state["open_positions"] == 1
+    with sqlite3.connect(tmp_path / "journal.sqlite") as db:
+        rows = db.execute("SELECT open_positions,cash_pln FROM equity ORDER BY day").fetchall()
+    assert [r[0] for r in rows] == [0, 1, 1, 1]
+    assert rows[0][1] == 10000 and 0 < rows[-1][1] < 10000
+    (tmp_path / "observations.sqlite").unlink()
+    forward.run_forward(setup, refresh=False)
+    assert verify_jsonl(tmp_path / "obserwacje.jsonl")["events"] == 2
+    assert "2026-12-11" in forward.weekly_report(setup)
+
+
+def test_bad_archive_does_not_change_journal(setup, tmp_path):
+    seed()
+    forward.run_forward(setup, refresh=False)
+    path = tmp_path / "journal.sqlite"
+    before = path.read_bytes()
+    (tmp_path / "obserwacje.jsonl").write_text("INVALID")
+    with pytest.raises(ValueError):
+        forward.run_forward(setup, refresh=False)
+    assert path.read_bytes() == before
+
+
+def test_no_rewind_when_quotes_disappear(setup, tmp_path):
+    seed()
+    forward.run_forward(setup, refresh=False)
+    with datastore.connect() as db:
+        db.execute("DELETE FROM daily WHERE day='2026-12-11'")
+    with pytest.raises(RuntimeError, match="cofn"):
+        forward.run_forward(setup, refresh=False)
+    assert verify_jsonl(tmp_path / "obserwacje.jsonl")["events"] == 1
+
+
+def test_one_day_loss_is_counted_and_stop_survives_lost_state(setup, tmp_path):
+    seed()
+    with datastore.connect() as db:
+        db.execute("DELETE FROM daily WHERE day>'2026-12-08'")
+        db.execute("UPDATE daily SET volume=3000, close=165, high=166, adj_close=165 "
+                   "WHERE day='2026-12-07' AND symbol='AAA'")
+    setup["forward_stop"]["max_dd_pct"] = 0.0001
+    state = forward.run_forward(setup, refresh=False)
+    assert state["max_dd_pct"] > 0 and state["stopped"]
+    assert state["cagr_pct"] is None and "∞" not in forward.weekly_report(setup)
+    (tmp_path / "state.json").unlink()
+    with pytest.raises(RuntimeError, match="STOP"):
+        forward.run_forward(setup, refresh=False)
+
+
+def test_download_outage_halts_without_replacing_state(setup, tmp_path, monkeypatch):
+    seed()
+    forward.run_forward(setup, refresh=False)
+    old = (tmp_path / "state.json").read_bytes()
+    symbols = [f"S{n}" for n in range(60)]
+    members = pd.DataFrame({"symbol": symbols, "start": pd.to_datetime(["2020-01-01"]*60),
+                            "end": pd.to_datetime([None]*60)})
+    monkeypatch.setattr(universe, "fetch_sp500", lambda: members)
+    calls = []
+
+    def outage(cache, batch, **kw):
+        calls.append(batch)
+        return datastore.UpdateReport(failed=dict.fromkeys(batch, "timeout"))
+
+    monkeypatch.setattr(datastore, "update_daily", outage)
+    assert forward.run_command(setup, refresh=True) == 2
+    assert len(calls) == 1 and calls[0][:2] == ["SPY", "PLN=X"]
+    assert (tmp_path / "state.json").read_bytes() == old
+
+
+def test_closed_trade_serializes_in_audit_and_weekly(setup, tmp_path):
+    seed()
+    with datastore.connect() as db:
+        db.execute("UPDATE daily SET low=100 WHERE symbol='AAA' AND day='2026-12-10'")
+    state = forward.run_forward(setup, refresh=False)
+    assert state["trades"] == 1 and state["open_positions"] == 0
+    assert state["net_pln"] < 0
+    event = json.loads((tmp_path / "obserwacje.jsonl").read_text())
+    assert json.loads(event["payload"])["trades"][0]["symbol"] == "AAA"
+    assert "AAA" in forward.weekly_report(setup)

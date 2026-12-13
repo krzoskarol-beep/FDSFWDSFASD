@@ -13,6 +13,10 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import tempfile
+import uuid
+from contextlib import closing
 import sqlite3
 import sys
 from datetime import datetime, timezone
@@ -22,7 +26,8 @@ import pandas as pd
 import yaml
 
 from . import config, datastore, research, stats, universe
-from .research import PortfolioPolicy, apply_gate, metrics, simulate_portfolio
+from .audit_ledger import AuditLedger, sync_archive
+from .research import PortfolioPolicy, metrics, simulate_portfolio
 from .strategies import STRATEGIES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -167,6 +172,7 @@ def _running_stats(closed: list, capital: float) -> tuple[float | None, float | 
 
 
 def _sync_journal(conn: sqlite3.Connection, cfg: dict, res, capital: float, spy_pln: pd.Series | None) -> None:
+    standalone = not conn.in_transaction
     # To jest rekonstrukcja badawcza, nie rejestr wykonania zleceń live.
     conn.execute("DELETE FROM trades")
     conn.execute("DELETE FROM equity")
@@ -178,7 +184,8 @@ def _sync_journal(conn: sqlite3.Connection, cfg: dict, res, capital: float, spy_
             spy_v = float(spy_pln.loc[day])
         conn.execute(
             "INSERT INTO equity(day, equity_pln, spy_pln, cash_pln, open_positions) VALUES (?,?,?,?,?)",
-            (str(pd.Timestamp(day).date()), float(eq), spy_v, None, res.open_positions),
+            (str(pd.Timestamp(day).date()), float(eq), spy_v,
+             res.daily_cash.get(day), res.daily_positions.get(day, res.open_positions)),
         )
     # trades with running stats after each close
     acc = []
@@ -212,7 +219,8 @@ def _sync_journal(conn: sqlite3.Connection, cfg: dict, res, capital: float, spy_
     conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('content_hash', ?)", (cfg["_digest"],))
     conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('freeze_date', ?)", (cfg["freeze_date"],))
     conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('updated_at', ?)", (_utc_now(),))
-    conn.commit()
+    if standalone:
+        conn.commit()
 
 
 def check_stop(cfg: dict, m: dict) -> tuple[bool, str]:
@@ -233,20 +241,31 @@ def check_stop(cfg: dict, m: dict) -> tuple[bool, str]:
 FRESH_MIN_SHARE = 0.9   # sesja liczy się w forward, gdy ma ją ≥ 90% obecnych członków S&P 500
 
 
-def refresh_data(cache, progress=print) -> dict[str, str]:
+def refresh_data(cache, progress=print, *, since=None) -> dict[str, str]:
     """Przyrostowa aktualizacja notowań WSZYSTKICH obecnych członków S&P 500 + SPY + USD/PLN.
 
     Bez jawnej daty startu: gdy Yahoo zmieni korektę (dywidenda, split), seria jest pobierana od nowa
     w pełnej długości — skrócenie startu ucięłoby historię, na której liczy się badanie (od 2008).
     Zwraca spółki, których nie udało się zaktualizować (z powodem).
     """
-    members = research.ensure_sp500(cache, progress=progress)
+    # Badanie pobiera także spółki wycofane od 2008 r. Forward potrzebuje tylko
+    # członków indeksu od zamrożenia. Nie pobieraj po raz drugi tych samych świec.
+    members = universe.fetch_sp500()
+    if members.empty or not members["end"].isna().any():
+        raise RuntimeError("Brak aktualnego składu S&P 500")
+    universe.store(cache, universe.SP500, members)
     current = sorted(members[members["end"].isna()]["symbol"].unique())
-    syms = list(dict.fromkeys(current + ["SPY", "PLN=X"]))
-    progress(f"Aktualizacja notowań: {len(syms)} symboli (obecny skład S&P 500, SPY, USD/PLN)…")
+    wanted = universe.members_since(members, since) if since else current
+    have = {row["symbol"] for row in datastore.coverage(cache)}
+    syms = list(dict.fromkeys(["SPY", "PLN=X"] + sorted(wanted, key=lambda s: s in have)))
+    progress(f"Aktualizacja notowań: {len(syms)} symboli (S&P 500, SPY, USD/PLN)…")
     failed: dict[str, str] = {}
-    for i in range(0, len(syms), 100):
-        failed.update(datastore.update_daily(cache, syms[i:i + 100], stooq=None).failed)
+    for i in range(0, len(syms), 25):
+        batch = syms[i:i + 25]
+        report = datastore.update_daily(cache, batch, stooq=None)
+        failed.update(report.failed)
+        if len(batch) >= 10 and len(report.failed) == len(batch):
+            raise RuntimeError("Yahoo nie zwróciło całej partii. Zachowano pobrane dane, spróbuj później.")
     if failed:
         progress(f"Nieudana aktualizacja {len(failed)} symboli: {', '.join(sorted(failed)[:10])}"
                  f"{'…' if len(failed) > 10 else ''}")
@@ -260,43 +279,78 @@ def last_complete_session(data: dict[str, pd.DataFrame], symbols: list[str],
     Bez tej granicy forward po niepełnej aktualizacji liczyłby nowe sesje na garstce spółek
     (np. tylko z listy obserwowanych) — wynik nieporównywalny z badaniem na całym S&P 500.
     """
-    last = sorted(data[s].index[-1] for s in symbols if s in data and len(data[s]))
+    symbols = set(symbols)
+    indexes = [data[s].index.unique() for s in symbols if s in data and len(data[s])]
     required = math.ceil(len(symbols) * min_share)
-    if not last or len(last) < required:
+    if not indexes or len(indexes) < required:
         return None
-    return pd.Timestamp(last[len(last) - required])
+    counts = indexes[0].append(indexes[1:]).value_counts(sort=False)
+    valid = counts.index[counts >= required]
+    return pd.Timestamp(valid.max()) if len(valid) else None
 
 
 def observation_paths(paths: dict[str, Path]) -> tuple[Path, Path]:
     """Baza robocza dziennika obserwacji (poza repo) i jej niezależne archiwum JSONL (w repo).
     FORWARD_AUDIT_STREAM (np. „ci” w GitHub Actions) daje osobny łańcuch, żeby przebiegi CI i lokalne
     nie dopisywały do jednego archiwum z dwóch miejsc."""
-    import os
     stream = os.environ.get("FORWARD_AUDIT_STREAM", "").strip()
     suffix = f"-{stream}" if stream else ""
     return (paths["journal"].with_name(f"observations{suffix}.sqlite"),
             paths["journal"].with_name(f"obserwacje{suffix}.jsonl"))
 
 
+def _guard(cfg, paths, last_day=None):
+    """Wspólna blokada dla obu CLI i wywołań z Pythona. Uwzględnia utratę state.json."""
+    states = []
+    if paths["state"].exists():
+        states.append(json.loads(paths["state"].read_text(encoding="utf-8")))
+    obs_db, archive = observation_paths(paths)
+    if obs_db.exists() or archive.exists():
+        sync_archive(obs_db, archive)
+        with closing(AuditLedger(obs_db).connect()) as db:
+            row = db.execute("SELECT payload FROM audit WHERE kind='forward_replay_observation' "
+                             "ORDER BY seq DESC LIMIT 1").fetchone()
+        if row:
+            states.append(json.loads(row[0])["state"])
+    for state in states:
+        if not isinstance(state, dict) or type(state.get("stopped")) is not bool:
+            raise ValueError("Nieprawidłowy stan forward")
+        if state["stopped"]:
+            raise RuntimeError(f"STOP forward — {state.get('stop_reason')}")
+        if state.get("content_hash") != cfg["_digest"]:
+            raise RuntimeError("Inna wersja strategii w zapisanym stanie. Użyj osobnego katalogu.")
+        previous = state.get("period", {}).get("end")
+        if previous and last_day is not None and last_day < pd.Timestamp(previous):
+            raise RuntimeError(f"Nie można cofnąć wyniku forward z {previous} do {last_day.date()}")
+
+
+def _drawdown(series, capital):
+    # Także strata poniesiona w pierwszej sesji obciąża kapitał startowy.
+    return research.max_drawdown_pct(pd.concat([pd.Series([capital]), series], ignore_index=True))
+
+
 def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print) -> dict:
     """Przelicz cały okres forward od dnia po freeze_date do ostatniej sesji w pamięci."""
     cfg = cfg or load_frozen()
     paths = _paths(cfg)
+    _guard(cfg, paths)
     freeze = pd.Timestamp(cfg["freeze_date"])
     capital = float(cfg.get("capital_pln") or config.CAPITAL)
     pol = policy_from_cfg(cfg)
     params = candle_params(cfg)
 
-    with datastore.connect() as cache:
+    with closing(datastore.connect()) as cache:
         if refresh:
-            refresh_data(cache, progress=progress)
+            refresh_data(cache, progress=progress, since=cfg["freeze_date"])
         progress("Ładowanie rynku US…")
-        u = research.load_market("US", cache)
+        u = research.load_market("US", cache, offline=True)
         members = universe.load_membership(cache, universe.SP500)
         current = sorted(members[members["end"].isna()]["symbol"].unique()) if len(members) else []
         complete = last_complete_session(u["data"], current)
         if complete is None:
             raise RuntimeError("Brak wymaganej kompletności danych rynku; forward zablokowany")
+        if u["calendar"] is None or not len(u["calendar"]):
+            raise RuntimeError("Brak kalendarza sesji rynku US")
         spy = datastore.load(cache, ["SPY"], adjusted=True, with_scale=False).get("SPY")
         fx = u["fx"]
 
@@ -323,34 +377,24 @@ def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print
                 fwd, u["closes"], cal, fx, start, end, capital=capital, policy=pol,
             )
         m = metrics(res, capital)
+        m["max_dd_pct"] = _drawdown(res.equity, capital)
         # SPY w PLN na ten sam okres
         spy_pln = None
         if spy is not None and len(spy) and fx is not None:
             px = spy["close"].reindex(res.equity.index).ffill()
-            fxd = fx.reindex(res.equity.index).ffill().fillna(config.FX_FALLBACK)
+            fxd = fx.reindex(res.equity.index, method="ffill").fillna(config.FX_FALLBACK)
             if len(px.dropna()):
                 base = float(px.dropna().iloc[0] * fxd.loc[px.dropna().index[0]])
                 spy_pln = (px * fxd) / base * capital
 
-    conn = connect_journal(paths["journal"])
-    _sync_journal(conn, cfg, res, capital, spy_pln)
     stopped, reason = check_stop(cfg, m)
-    conn.execute(
-        "INSERT INTO events(ts, kind, message) VALUES (?,?,?)",
-        (_utc_now(), "stop" if stopped else "run", reason if stopped else
-         f"Przeliczono forward: {m['trades']} transakcji, DD {m['max_dd_pct']:.1f}%"),
-    )
-    conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('stopped', ?)", ("1" if stopped else "0",))
-    conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('stop_reason', ?)", (reason,))
-    conn.commit()
-    conn.close()
-
     state = {
         "strategy_id": cfg["id"],
         "content_hash": cfg["_digest"],
         "freeze_date": cfg["freeze_date"],
         "updated_at": _utc_now(),
         "trades": m["trades"],
+        "open_positions": res.open_positions,
         "profit_factor": m["profit_factor"],
         "expectancy_r": m["expectancy_r"],
         "max_dd_pct": m["max_dd_pct"],
@@ -361,11 +405,6 @@ def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print
         "period": {"start": m.get("start"), "end": m.get("end")},
     }
     # Każda obserwacja trafia do dziennika tylko do dopisywania, niezależnie od odtwarzanej powtórki badawczej.
-    from .audit_ledger import AuditLedger, sync_archive
-    import uuid
-    import os
-    import tempfile
-
     def finite_json(value):
         if isinstance(value, float) and not math.isfinite(value):
             return None
@@ -375,23 +414,32 @@ def run_forward(cfg: dict | None = None, *, refresh: bool = True, progress=print
             return [finite_json(v) for v in value]
         return value
     state = finite_json(state)
-    obs_db, obs_archive = observation_paths(paths)
-    sync_archive(obs_db, obs_archive)                                # odtwarza bazę z archiwum, gdy jej brak
-    audit = AuditLedger(obs_db)
-    audit.append(uuid.uuid4().hex, "forward_replay_observation", {
+    observation = {
         "state": state, "git_sha": os.environ.get("GITHUB_SHA", "unknown"),
         "trades": [finite_json(vars(t)) for t in res.trades],
         "equity": [[str(d), finite_json(float(v))] for d, v in res.equity.items()],
-    })
-    sync_archive(obs_db, obs_archive)
-    paths["state"].parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=paths["state"].parent,
-                                     delete=False) as tmp:
-        tmp.write(json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
-        tmp.flush()
-        os.fsync(tmp.fileno())
-        temp_name = tmp.name
-    os.replace(temp_name, paths["state"])
+    }
+    # Ponowna kontrola po długim pobieraniu. Błąd audytu wycofuje zmiany dziennika.
+    with closing(connect_journal(paths["journal"])) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        _guard(cfg, paths, pd.Timestamp(m["end"]) if m["end"] else freeze)
+        _sync_journal(conn, cfg, res, capital, spy_pln)
+        message = reason if stopped else f"Przeliczono forward: {m['trades']} transakcji, DD {m['max_dd_pct']:.1f}%"
+        conn.execute("INSERT INTO events(ts, kind, message) VALUES (?,?,?)",
+                     (state["updated_at"], "stop" if stopped else "run", message))
+        conn.executemany("INSERT OR REPLACE INTO meta(key, value) VALUES (?,?)",
+                         [("stopped", "1" if stopped else "0"), ("stop_reason", reason)])
+        obs_db, obs_archive = observation_paths(paths)
+        audit = AuditLedger(obs_db)
+        audit.append(uuid.uuid4().hex, "forward_replay_observation", observation)
+        audit.export_jsonl(obs_archive)
+        paths["state"].parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=paths["state"].parent,
+                                         delete=False) as tmp:
+            tmp.write(json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        os.replace(tmp.name, paths["state"])
     progress(
         f"Forward: {m['trades']} tx, PF {_fmt(m['profit_factor'])}, EV {_fmt(m['expectancy_r'], '+.3f')} R, "
         f"DD {m['max_dd_pct']:.1f}% — {reason}"
@@ -429,11 +477,11 @@ def weekly_report(cfg: dict | None = None, *, out_path: Path | None = None) -> s
     capital = float(cfg.get("capital_pln") or 10_000)
     if eq_rows:
         series = pd.Series({pd.Timestamp(r["day"]): r["equity_pln"] for r in eq_rows})
-        dd = float(research.max_drawdown_pct(series))
+        dd = _drawdown(series, capital)
         net = float(series.iloc[-1] - capital)
         start, end = str(series.index[0].date()), str(series.index[-1].date())
-        years = max((series.index[-1] - series.index[0]).days / 365.25, 1e-9)
-        cagr = ((series.iloc[-1] / capital) ** (1 / years) - 1) * 100 if series.iloc[-1] > 0 else None
+        years = (series.index[-1] - series.index[0]).days / 365.25
+        cagr = ((series.iloc[-1] / capital) ** (1 / years) - 1) * 100 if years and series.iloc[-1] > 0 else None
         spy = pd.Series({pd.Timestamp(r["day"]): r["spy_pln"] for r in eq_rows if r["spy_pln"] is not None})
         if len(spy) > 1:
             spy_cagr = ((spy.iloc[-1] / spy.iloc[0]) ** (1 / years) - 1) * 100
@@ -530,6 +578,15 @@ def status(cfg: dict | None = None) -> str:
     )
 
 
+def run_command(cfg, *, refresh):
+    try:
+        run_forward(cfg, refresh=refresh)
+    except (RuntimeError, ValueError, sqlite3.Error, OSError, datastore.DataError) as exc:
+        print(f"Przebieg forward przerwany — {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="market_monitor.forward", description="Forward paper na strategii v1")
     ap.add_argument("--config", default=str(DEFAULT_CFG), help="ścieżka do zamrożonego YAML")
@@ -560,14 +617,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = load_frozen(args.config)
     if args.cmd == "run":
-        if Path(_paths(cfg)["state"]).exists():
-            st = json.loads(Path(_paths(cfg)["state"]).read_text(encoding="utf-8"))
-            if st.get("stopped"):
-                print(f"Test forward zatrzymany: {st.get('stop_reason')}. "
-                      f"Nie uruchamiam (usuń flagę w state.json tylko świadomie).")
-                return 2
-        run_forward(cfg, refresh=not args.bez_aktualizacji)
-        return 0
+        return run_command(cfg, refresh=not args.bez_aktualizacji)
     if args.cmd == "weekly":
         text = weekly_report(cfg, out_path=Path(args.output) if args.output else None)
         print(text)
