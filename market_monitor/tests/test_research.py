@@ -113,6 +113,16 @@ def test_min_stop_distance_enforced_per_market():
         assert cs and all((c.entry - c.stop) / c.entry >= pct - 1e-9 for c in cs)
 
 
+@pytest.mark.parametrize("key", [k for k, st in STRATEGIES.items() if hasattr(st, "grid") and not hasattr(st, "candidates_intraday")])
+def test_daily_candidates_with_benchmark_runs_for_every_strategy(key):
+    """run_all podaje indeks odniesienia (bench) każdej strategii dziennej — żadna nie może się wywrócić."""
+    df = trending(400, seed=3)
+    df["scale"] = 1.0
+    u = {"data": {"AAA": df}, "allowed": {"AAA": np.ones(len(df), bool)}, "bench": trending(400, seed=4)["close"]}
+    out = research.daily_candidates(key, u, [STRATEGIES[key].grid[0]])
+    assert len(out) == 1
+
+
 # ---------------------------------------------------------------- portfel
 
 def cand(sym, d_in, d_out, entry=100.0, stop=90.0, exit_=110.0, rank=0.0, at_open=False, scale=1.0):
