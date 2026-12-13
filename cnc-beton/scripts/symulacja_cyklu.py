@@ -38,7 +38,8 @@ from autolevel.przebieg import GLEBOKOSC, graweruj, rozloz, skanuj, sonduj_punkt
 from autolevel.wejscia import program_wejsc, sprawdz_wejscia  # noqa: E402
 from nadzor.analiza import podsumowanie, prompt_dla_ai, propozycje  # noqa: E402
 from nadzor.nadzorca import Nadzorca  # noqa: E402
-from nadzor.scenariusze import POSUW, WirtualnyGrblBeton, program_rowki, sonda_wirtualna, ustawienia  # noqa: E402
+from nadzor.scenariusze import (POSUW, WirtualnyGrblBeton, WzorzecPosadzki, program_rowki, sonda_wirtualna,  # noqa: E402
+                                ustawienia)
 from nadzor.sekcje import wykonaj_sekcjami  # noqa: E402
 from nadzor.wirtualny import CzujnikMocy, Material  # noqa: E402
 import geometria as G  # noqa: E402
@@ -211,17 +212,28 @@ def przebieg(klasa_maszyny=S.SimMaszyna, klasa_czujnika=SimCzujnik, zapis=None):
     log()
     log("## C. Nadzór: wysyłanie sekcjami z kontrolą wzorca na posadzce (wirtualny grblHAL + moc)")
     wyn["C"] = {}
-    for nazwa, us in (("bez poślizgu", {}), ("poślizg ramy X +0,40 mm w 1. sekcji", {"poslizg_ramy": (22, 0.40, 0.0)})):
+    s7, s7b = WzorzecPosadzki(150.0, 60.0), WzorzecPosadzki(150.0, -240.0)    # świat wirtualny: odstęp 300 mm
+    obrot = {"obrot_ramy": (40, 0.05, s7.x, s7.y)}                            # 0,05° wokół S7, w 1. sekcji
+    for nazwa, us, wz in (("bez poślizgu", {}, [s7]),
+                          ("poślizg ramy X +0,40 mm w 1. sekcji", {"poslizg_ramy": (22, 0.40, 0.0)}, [s7]),
+                          ("obrót ramy 0,05° wokół wzorca S7, tylko S7", obrot, [s7]),
+                          ("obrót ramy 0,05° wokół wzorca S7, wzorce S7 i S7b", obrot, [s7, s7b])):
         ust = ustawienia()
-        mg = WirtualnyGrblBeton(Material(d_narz=6.0, u=5.0), usterki=us)
+        mg = WirtualnyGrblBeton(Material(d_narz=6.0, u=5.0), usterki=us, wzorzec=wz)
         n = Nadzorca(mg, CzujnikMocy(mg, p_jalowy=ust.p_jalowy, sprawnosc=ust.sprawnosc, szum=ust.szum), ust)
         if us:
             ses.nowa_mapa(m.skrot(), zp_pod)      # ta sama sesja: mapa ważna przed zadaniem
-        r = wykonaj_sekcjami(n, mg.wzorzec, program_rowki(n=6), 2, sesja=ses, sonda=sonda_wirtualna(mg))
+        r = wykonaj_sekcjami(n, wz if len(wz) > 1 else wz[0], program_rowki(n=6), 2, sesja=ses,
+                             sonda=sonda_wirtualna(mg))
         pods = podsumowanie(n.w, ust, POSUW)
         prz = ", ".join(f"({d[0]:+.3f};{d[1]:+.3f})" for d in r["przesuniecia"])
+        dod = ""
+        if len(wz) > 1 or "obrót" in nazwa:
+            dod = ("; obrót wg wzorców [°]: " + ", ".join(f"{k:+.4f}" for k in r["obroty_deg"]) +
+                   "; największe przesunięcie w narożnikach obszaru cięcia [mm]: " +
+                   ", ".join(f"{k:.3f}" for k in r["max_w_obszarze"]))
         log(f"- {nazwa}: koniec = {r['koniec']}, sekcje {r['wykonane']}/{r['sekcji']}, przesunięcie wzorca "
-            f"po sekcjach [mm]: {prz}; siła maks. {pods['sila_maks_N']} N (F_dop {pods['F_dop_N']} N), "
+            f"po sekcjach [mm]: {prz}{dod}; siła maks. {pods['sila_maks_N']} N (F_dop {pods['F_dop_N']} N), "
             f"nadpisanie posuwu mediana {pods['nadpisanie_mediana_proc']} %; wrzeciono po końcu: "
             f"{'pracuje' if mg.wrzeciono else 'stoi'}.")
         if r["koniec"] == "poslizg":

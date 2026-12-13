@@ -90,12 +90,16 @@ class WirtualnyGrblBeton(WirtualnyGrbl):
     sondy jest zamknięty (sonda opadła albo przewód zwarty do GND) – wejście nieaktywne."""
 
     def __init__(self, *a, wzorzec=None, sonda=None, **kw):
-        self.wzorzec = wzorzec or WzorzecPosadzki()
+        wz = wzorzec or WzorzecPosadzki()
+        self.wzorce = list(wz) if isinstance(wz, (list, tuple)) else [wz]
+        self.wzorzec = self.wzorce[0]
         self.sonda = tuple(sonda or _sonda_z_parametrow())
         super().__init__(*a, **kw)
 
     def reset_twardy(self):
         self.rama = [0.0, 0.0]          # przesunięcie ramy względem posadzki
+        self.obrot = 0.0                # obrót ramy względem posadzki [rad] wokół self.obrot_c (usterka obrot_ramy)
+        self.obrot_c = (0.0, 0.0)
         self.sonda_rozlozona = False
         return super().reset_twardy()
 
@@ -107,14 +111,25 @@ class WirtualnyGrblBeton(WirtualnyGrbl):
         mx, my, mz = self.rzeczywista()
         x, y, z = mx - self.wco[0], my - self.wco[1], mz - self.wco[2]
         dx, dy, dz = self.sonda
-        pod_stopka = max(0.0, self.wzorzec.wysokosc(x + dx + self.rama[0], y + dy + self.rama[1]))
+        fx, fy = self.na_posadzce(x + dx, y + dy)
+        pod_stopka = max(0.0, *(w.wysokosc(fx, fy) for w in self.wzorce))
         return z + dz <= pod_stopka + 1e-9
+
+    def na_posadzce(self, x, y):
+        """Punkt posadzki pod punktem (x, y) układu roboczego: obrót ramy wokół obrot_c, potem przesunięcie."""
+        cx, cy = self.obrot_c
+        c, s = math.cos(self.obrot), math.sin(self.obrot)
+        return (cx + c * (x - cx) - s * (y - cy) + self.rama[0], cy + s * (x - cx) + c * (y - cy) + self.rama[1])
 
     def _usterki_po_linii(self):
         super()._usterki_po_linii()
         pr = self.u.get("poslizg_ramy")
         if pr and self.wykonane == pr[0]:
             self.rama = [self.rama[0] + pr[1], self.rama[1] + pr[2]]
+        ob = self.u.get("obrot_ramy")         # (n, kąt [°], x, y środka obrotu na posadzce)
+        if ob and self.wykonane == ob[0]:
+            self.obrot += math.radians(ob[1])
+            self.obrot_c = (ob[2], ob[3])
 
 
 class BladSondy(RuntimeError):
@@ -144,8 +159,9 @@ def sonda_reczna(pytaj: Callable[[str], object], dx: float, dy: float, dz: float
                        lambda: pytaj("SCHOWAJ sondę do oporu i potwierdź [Enter]: "), dx, dy, dz)
 
 
-def pomiar_wzorca(n: Nadzorca, wz: WzorzecPosadzki, z_start=12.0, zakres=10.0, posuw=60.0, sonda: SondaBoczna = None):
+def pomiar_wzorca(n: Nadzorca, wz, z_start=12.0, zakres=10.0, posuw=60.0, sonda: SondaBoczna = None):
     """Trzy sondowania G38.2 na wzorcu. Zwraca {nazwa: Z dotknięcia} (None – brak dotknięcia).
+    `wz` może być listą wzorców (S7 i S7b): wszystkie mierzy przy jednym rozłożeniu sondy i zwraca listę słowników.
 
     z_start to wysokość elementu sondującego nad posadzką. Bez `sonda` sonduje koniec frezu (maszyna z krążkiem).
     Z `sonda` nad punkty jedzie stopka: frez stoi o (dx, dy) obok i |dz| wyżej, przed rozłożeniem oś Z idzie w górę
@@ -159,19 +175,23 @@ def pomiar_wzorca(n: Nadzorca, wz: WzorzecPosadzki, z_start=12.0, zakres=10.0, p
         if n.wejscie_sondy():
             raise BladSondy("po rozłożeniu wejście sondy nadal aktywne (Pn:P) – ramię nie doszło do położenia "
                             "roboczego albo przerwa w obwodzie; wzorzec niezmierzony")
-    out = {}
-    for nazwa, x, y in wz.punkty():
-        n.w.pozycja_prb = None
-        n.wyslij(["G90", f"G0 Z{zt:.3f}", f"G0 X{x - dx:.3f} Y{y - dy:.3f}",
-                  f"G38.2 Z{zt - zakres:.3f} F{posuw:g}", f"G0 Z{zt:.3f}"])
-        out[nazwa] = n.w.pozycja_prb[2] if n.w.pozycja_prb else None
+    lista = isinstance(wz, (list, tuple))
+    wyniki = []
+    for w in (wz if lista else [wz]):
+        out = {}
+        for nazwa, x, y in w.punkty():
+            n.w.pozycja_prb = None
+            n.wyslij(["G90", f"G0 Z{zt:.3f}", f"G0 X{x - dx:.3f} Y{y - dy:.3f}",
+                      f"G38.2 Z{zt - zakres:.3f} F{posuw:g}", f"G0 Z{zt:.3f}"])
+            out[nazwa] = n.w.pozycja_prb[2] if n.w.pozycja_prb else None
+        wyniki.append(out)
     n.wyslij([f"G0 Z{zt:.3f}", "G0 X0 Y0"])          # odjazd znad wzorca na bezpiecznej wysokości
     if sonda:
         sonda.schowaj()
         if not n.wejscie_sondy():
             raise BladSondy("po schowaniu brak Pn:P – sonda nie jest schowana; frezarka nie może ruszyć "
                             "(test G38.5 w pliku zadania dałby ALARM 4)")
-    return out
+    return wyniki if lista else wyniki[0]
 
 
 def przesuniecie_ramy(przed: dict, po: dict):
@@ -181,6 +201,44 @@ def przesuniecie_ramy(przed: dict, po: dict):
         return None
     dz0 = po["wierzch"] - przed["wierzch"]
     return (-(po["skos X"] - przed["skos X"] - dz0), -(po["skos Y"] - przed["skos Y"] - dz0))
+
+
+def ruch_ramy(przed, po, wzorce, punkty=()):
+    """Ruch ramy po posadzce jako bryły sztywnej z pomiarów 1 albo 2 wzorców (S7, S7b).
+
+    Jeden wzorzec mierzy tylko przesunięcie w swoim miejscu – obrót ramy wokół punktu blisko niego jest
+    niewidoczny. Dwa wzorce dają przesunięcie i kąt: różnica przesunięć prostopadła do odcinka S7–S7b / jego
+    długość. Składowa wzdłuż odcinka (`rozciagniecie`) dla bryły sztywnej wynosi 0 – większa znaczy, że wzorzec
+    sam się ruszył (odklejony, potrącony) albo pomiar jest błędny.
+    `punkty` – miejsca, w których liczy się błąd (narożniki obszaru cięcia, G54). Zwraca None, gdy któregoś
+    dotknięcia brak, inaczej słownik: d (przesunięcia wzorców), kat [rad], rozciagniecie, max (największa
+    składowa przesunięcia w punktach i na wzorcach), punkt, w_punkcie."""
+    if not isinstance(wzorce, (list, tuple)):
+        przed, po, wzorce = [przed], [po], [wzorce]
+    if len(wzorce) > 2:
+        raise ValueError("obsługiwane 1 albo 2 wzorce")
+    d = [przesuniecie_ramy(a, b) for a, b in zip(przed, po)]
+    if any(x is None for x in d):
+        return None
+    x1, y1 = wzorce[0].x, wzorce[0].y
+    dx1, dy1 = d[0]
+    kat = rozc = 0.0
+    if len(d) == 2:
+        x2, y2 = wzorce[1].x, wzorce[1].y
+        dl = math.hypot(x2 - x1, y2 - y1)
+        ux, uy = (x2 - x1) / dl, (y2 - y1) / dl
+        ex, ey = d[1][0] - dx1, d[1][1] - dy1
+        kat = (-ex * uy + ey * ux) / dl
+        rozc = ex * ux + ey * uy
+
+    def w(px, py):
+        return (dx1 - kat * (py - y1), dy1 + kat * (px - x1))
+
+    pkt = [(z.x, z.y) for z in wzorce] + [tuple(p) for p in punkty]
+    p_max = max(pkt, key=lambda p: max(abs(c) for c in w(*p)))
+    w_max = w(*p_max)
+    return {"d": d, "kat": kat, "rozciagniecie": rozc, "max": max(abs(w_max[0]), abs(w_max[1])),
+            "punkt": p_max, "w_punkcie": w_max}
 
 
 # ------------------------------------------------------------------ program i scenariusze

@@ -10,16 +10,16 @@ Kurs: USD 3,7224 zł, EUR 4,3211 zł (NBP, tabela 171/A/NBP/2026 z 2026-09-03). 
 
 | zakres | sprawdzone | niejednoznaczne | przeliczenia z USD/EUR | szacunki | dostawa (szacunek) | razem |
 |---|---:|---:|---:|---:|---:|---:|
-| **maszyna** (rama, napęd, wrzeciono, elektronika z blokadami, sonda, złączne) | 4 334,07 | 187,89 | 628,22 | 212,18 | 409,59 – 1 066,00 | **5 771,94 – 6 428,35** |
-| **stanowisko** (maszyna + odciąg klasy M – kupno, narzędzia, półmaska, bloki 1-2-3, balast) | 8 092,38 | 306,27 | 628,22 | 249,40 | 489,51 – 1 274,00 | **9 765,78 – 10 550,27** |
+| **maszyna** (rama, napęd, wrzeciono, elektronika z blokadami, sonda, złączne) | 4 334,07 | 187,89 | 628,22 | 286,62 | 409,59 – 1 066,00 | **5 846,39 – 6 502,80** |
+| **stanowisko** (maszyna + odciąg klasy M – kupno, narzędzia, półmaska, bloki 1-2-3, balast) | 8 092,38 | 306,27 | 628,22 | 323,85 | 489,51 – 1 274,00 | **9 840,23 – 10 624,72** |
 
-- **Maszyna: 5 771,94 – 6 428,35 zł**, z czego ceny sprawdzone w PL: 4 334,07 zł (81 %). Reszta to ceny niepewne, przeliczone albo szacowane.
-- **Stanowisko: 9 765,78 – 10 550,27 zł**; sam odkurzacz klasy M to 2 970,00 zł. Wynajem zamiast kupna: 100,00 zł/doba + kaucja 500 zł (stanowisko bez odkurzacza: 6 795,78 – 7 580,27 zł + wynajem).
+- **Maszyna: 5 846,39 – 6 502,80 zł**, z czego ceny sprawdzone w PL: 4 334,07 zł (80 %). Reszta to ceny niepewne, przeliczone albo szacowane.
+- **Stanowisko: 9 840,23 – 10 624,72 zł**; sam odkurzacz klasy M to 2 970,00 zł. Wynajem zamiast kupna: 100,00 zł/doba + kaucja 500 zł (stanowisko bez odkurzacza: 6 870,23 – 7 654,72 zł + wynajem).
 - Dostawa: 41 sklepów z ceną w zł dla maszyny (49 dla stanowiska) × 9,99–26,00 zł (najniższa i najwyższa stawka odczytana w tych sklepach) – **szacunek**; darmowe progi i odbiór osobisty mogą ją obniżyć. Wysyłka z zagranicy (Bolt Depot, Amazon USA, Amatec NL) i cło – NIEZWERYFIKOWANE, nie wliczone. Zebranie zamówienia w mniejszej liczbie sklepów (np. TME, TIM) może obniżyć dostawę – dostępności wszystkich pozycji tam ani ceny takiego koszyka nie sprawdzono.
 - Bez ceny (NIEZWERYFIKOWANE, poza sumą): N10b Adapter kołnierza NEMA23→NEMA17 + sprzęgło 5×10 mm do stołu Z.
 - Pomiar pyłu respirabilnego (docs/14) – NIE WYCENIONY, jak w BOM USA.
 - **Opcja kotwienia** (R11, R12, R12b – stopki kotwiące, tylko gdy zlecenie wymaga; poza sumą maszyny i stanowiska): 78,40 zł + dostawa; młotowiertarka SDS-plus nie w BOM (pożyczyć – cena NIEZWERYFIKOWANE).
-- Dla porównania BOM USA (bez podatku) × kurs: maszyna 5 928,11 zł, stanowisko 9 529,75 zł – bez VAT, cła i wysyłki do PL.
+- Dla porównania BOM USA (bez podatku) × kurs: maszyna 6 002,56 zł, stanowisko 9 604,20 zł – bez VAT, cła i wysyłki do PL.
 
 ## Gdzie zaoszczędzić (także z Chin)
 
@@ -37,8 +37,8 @@ Import spoza UE: VAT 23 % + **3,00 € cła** (od 2026-07-01) i **2,00 € opła
 
 Różnica „−” = taniej niż obecnie, „+” = drożej (nie opłaca się).
 
-- **Maszyna z opłacalnymi zamianami (O2, O3, O4, O5): 5 244,39 – 5 900,80 zł** (−527,55 zł). Wszystkie te zamiany są niejednoznaczne i część zmienia model.
-- **Stanowisko (O1, O2, O3, O4, O5): 8 281,78 – 9 066,27 zł** (−1 484,00 zł); największa pewna oszczędność to odkurzacz klasy M kupiony taniej w PL (O1, cena sprawdzona).
+- **Maszyna z opłacalnymi zamianami (O2, O3, O4, O5): 5 318,84 – 5 975,25 zł** (−527,55 zł). Wszystkie te zamiany są niejednoznaczne i część zmienia model.
+- **Stanowisko (O1, O2, O3, O4, O5): 8 356,22 – 9 140,71 zł** (−1 484,00 zł); największa pewna oszczędność to odkurzacz klasy M kupiony taniej w PL (O1, cena sprawdzona).
 - **Nie kupować z Chin:** K1 (E7), K2 (E9), E-stop (E4), PRCD (E18), przekaźnik prądowy (E12), zasilacz (E2), gniazda i przewód 230 V (E3b, E13, E15), frezarka (W1), odkurzacz klasy M (X1), półmaska (B1) – to łańcuch bezpieczeństwa i sieć 230 V; potrzebne oznakowanie CE i dystrybutor w UE (podróbki styczników, brak odpowiedzialnego podmiotu w UE).
 - Długie i ciężkie części (profile V-slot, rura, śruby Tr8 1000 mm, płyty) – dostawy z Chin dla nich nie wyceniono; ceny Tr8 na AliExpress podane tylko jako zakres 1,60–30,99 $ dla długości 100–1200 mm, więc ceny 1000 mm nie da się odczytać – NIEZWERYFIKOWANE.
 
@@ -51,7 +51,7 @@ Różnica „−” = taniej niż obecnie, „+” = drożej (nie opłaca się).
 | napęd | 1 255,09 | 135,55 | 323,65 | 44,67 | **1 758,96** |
 | wrzeciono | 874,00 | 0,00 | 0,00 | 0,00 | **874,00** |
 | elektronika | 1 209,98 | 0,00 | 0,00 | 93,06 | **1 303,04** |
-| sonda | 38,72 | 38,95 | 86,84 | 74,45 | **238,96** |
+| sonda | 38,72 | 38,95 | 86,84 | 148,90 | **313,41** |
 | pomocnicze | 0,00 | 118,38 | 0,00 | 37,22 | **155,60** |
 | odciąg (kupno) | 2 970,00 | 0,00 | 0,00 | 0,00 | **2 970,00** |
 | odciąg (wynajem) | 100,00 | 0,00 | 0,00 | 0,00 | **100,00** |
@@ -108,7 +108,7 @@ Części inne niż w `bom/bom.csv` (wymiar, napięcie, sposób montażu). Model 
 - **E16** Styk pomocniczy zwierny NO AS22-BE101 (Adelid): zgodność bloków Adelid AS22 z przełącznikiem IND115 – NIEZWERYFIKOWANE
 - **E8** Dławnica PG7 mosiężna z nakrętką: mosiądz zamiast nylonu – bez wpływu na otwory PG7; 10 szt. – jedna dławnica na przewód (skrzynka E14)
 - **S3** Zatrzask kulkowy nierdzewny GN 615.5-M8-KN (kulka ceramiczna): stan magazynowy 0 – termin i cena do potwierdzenia; siła kulki inna niż w zestawie 20 szt. – powtarzalność rozłożenia sondy NIEZWERYFIKOWANE
-- **S7** Wzorzec poślizgu – kostka stalowa 14×14×10 + taśma VHB (warsztat): cena USA (warsztat, szacunek) × kurs; bez cła i wysyłki
+- **S7** Wzorzec poślizgu – kostka stalowa 14×14×10 + taśma VHB (warsztat), 2 szt. (S7, S7b): cena USA (warsztat, szacunek) × kurs; bez cła i wysyłki
 - **P1** Bloki 1-2-3 WEN 10457 (para): cena odczytana z listy produktów powiązanych – potwierdzić na stronie produktu
 - **P2** Balast: 2 worki piasku: cena USA (sklep budowlany, szacunek) × kurs; bez cła i wysyłki
 - **X1** Odkurzacz przemysłowy DeWalt 38 l klasy M: inny model niż DWV012 (klasa M, 38 l); otrząsanie filtra i średnica węża do króćca 35 mm (W4) – NIEZWERYFIKOWANE
@@ -187,7 +187,7 @@ Części inne niż w `bom/bom.csv` (wymiar, napięcie, sposób montażu). Model 
 | S4 | S4 | Sprężyny (zestaw) – oferty PL nie sprawdzono | 1 | 1× op. 1 | 7,39 USD | 27,51 | przeliczenie | [Amazon (USA)](https://www.amazon.com/dp/B0BVTDP29W) | 2026-12-05 |
 | S5 | S5 | Mikrołącznik Omron SS-5GL2 z rolką | 4 | 4× op. 1 | 8,68 zł | 34,72 | sprawdzona | [TME](https://www.tme.eu/pl/details/ss-5gl2/mikroprzelaczniki-snap-action/aratas-formerly-omron-components/) | 2026-12-05 |
 | S6 | S6 | Kołek walcowy 6m6×40 DIN 6325 hartowany | 2 | 2× op. 1 | 2,00 zł | 4,00 | sprawdzona | [normal.net.pl](https://normal.net.pl/produkt/kolek-walcowy-6m6x40-din-6325) | 2026-12-05 |
-| S7 | S7 | Wzorzec poślizgu – kostka stalowa 14×14×10 + taśma VHB (warsztat) | 1 | 1× op. 1 | 20,00 USD | 74,45 | szacunek | warsztat | 2026-12-05 |
+| S7 | S7 | Wzorzec poślizgu – kostka stalowa 14×14×10 + taśma VHB (warsztat), 2 szt. (S7, S7b) | 2 | 2× op. 1 | 20,00 USD | 148,90 | szacunek | warsztat | 2026-12-05 |
 | P1 | P1 | Bloki 1-2-3 WEN 10457 (para) | 1 | 1× op. 1 | 118,38 zł | 118,38 | niejednoznaczna | [Amazon.pl](https://www.amazon.pl/1-2-3-Parallel-Blocks-metric-25x50x75/dp/B0764JZGX8) | 2026-12-05 |
 | P2 | P2 | Balast: 2 worki piasku | 2 | 2× op. 1 | 5,00 USD | 37,22 | szacunek | sklep budowlany | 2026-12-05 |
 | X1 | X1 | Odkurzacz przemysłowy DeWalt 38 l klasy M | 1 | 1× op. 1 | 2 970,00 zł | 2 970,00 | sprawdzona | [dewalt.com.pl](https://www.dewalt.com.pl/sklep/odkurzacz-przemyslowy-dewalt-38l-klasa-m.html) | 2026-12-05 |

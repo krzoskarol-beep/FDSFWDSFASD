@@ -81,5 +81,6 @@ def test_cykl_json_w_repozytorium_zgodny_z_geometria():
     akc = d["akcesoria"]
     assert akc["czujnik_dlugosci"]["xy"] == list(G.CZUJNIK_DL_G54)
     assert akc["czujnik_dlugosci"]["h"] == G.CZUJNIK_DL_H
+    assert [akc["wzorzec_poslizgu"]["xy"], akc["wzorzec_poslizgu_2"]["xy"]] == [list(w) for w in G.WZORCE_G54]
     cz = [r for r in d["ruch"] if r[6] == "czujnik"]
     assert cz[-1][1] == pytest.approx(G.CZUJNIK_DL_G54[0])

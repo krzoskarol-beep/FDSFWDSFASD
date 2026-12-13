@@ -18,6 +18,12 @@ Generowane: `python cad/akcesoria.py`. Model uproszczony (`cad/model.py`) + akce
 | grawer na krawędzi +X pola przy wzorcu | 400.0 | 100.0 | -3.0 | nie | OK | 9.9 (czujnik_dlugosci_wspornik – kolo_Y_-1_+60_44) | – | – |
 | skraj okna +X nisko przy wzorcu | 410.0 | 100.0 | -3.0 | nie | OK | 4.0 (wzorzec_poslizgu – oslona_odciag) | – | – |
 | skraj okna +X, schowana sonda nad wzorcem | 410.0 | 102.0 | -3.0 | nie | OK | 4.0 (wzorzec_poslizgu – oslona_odciag) | – | – |
+| S7b: sonda na skosie X wzorca | 408.0 | 560.0 | 20.0 | TAK | OK | 14.3 (wzorzec_poslizgu_2 – oslona_odciag) | – | sonda* × wzorzec_poslizgu_2 |
+| S7b: sonda na skosie Y wzorca | 401.0 | 567.0 | 20.0 | TAK | OK | 18.5 (wzorzec_poslizgu_2 – oslona_odciag) | – | sonda* × wzorzec_poslizgu_2 |
+| S7b: sonda na wierzchu wzorca | 401.0 | 560.0 | 25.0 | TAK | OK | 22.2 (wzorzec_poslizgu_2 – oslona_odciag) | – | sonda* × wzorzec_poslizgu_2 |
+| S7b: grawer na krawędzi +X pola przy wzorcu | 400.0 | 560.0 | -3.0 | nie | OK | 14.0 (wzorzec_poslizgu_2 – oslona_odciag) | – | – |
+| S7b: skraj okna +X nisko przy wzorcu | 410.0 | 560.0 | -3.0 | nie | OK | 4.0 (wzorzec_poslizgu_2 – oslona_odciag) | – | – |
+| S7b: skraj okna +X i +Y, Z dół | 410.0 | 610.0 | -3.0 | nie | OK | 17.3 (wzorzec_poslizgu_2 – oslona_odciag) | – | – |
 
 ## Bilans z wymiarów (geometria.akcesoria_bilans)
 
@@ -32,3 +38,6 @@ Generowane: `python cad/akcesoria.py`. Model uproszczony (`cad/model.py`) + akce
 | wzorzec_styk_na_skosie | 1.46 |
 | wzorzec_od_oslony_na_skraju | 4.00 |
 | wzorzec_wysokosc_pod_frezem | 5.00 |
+| wzorzec2_zasieg_sondy_Y | 43.00 |
+| wzorzec2_od_podkladki | 245.00 |
+| wzorzec_od_podkladki | 185.00 |

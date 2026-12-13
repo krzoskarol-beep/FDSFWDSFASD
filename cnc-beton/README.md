@@ -17,13 +17,13 @@ Ceny **sprawdzone** (odczytane w sklepie, z datą) są oddzielone od **szacunkó
 
 | pozycja | sprawdzone [USD] | szacunki [USD] |
 |---|---:|---:|
-| **maszyna**: rama (tor X 2080, stopki środkowe), napęd, frezarka Makita RT0701C z osłoną odciągu, elektronika z blokadami (K1, LADN11, przekaźnik prądowy odciągu, PRCD), sonda, czujnik długości, przeciwwaga Z, 2 prowadniki kablowe 15×30 R38 (łańcuch X i Y, korytko, wsporniki), złączne z numerami | 1377,05 | 215,50 |
-| **razem maszyna** | **1592,55** | |
+| **maszyna**: rama (tor X 2080, stopki środkowe), napęd, frezarka Makita RT0701C z osłoną odciągu, elektronika z blokadami (K1, LADN11, przekaźnik prądowy odciągu, PRCD), sonda, czujnik długości, 2 wzorce poślizgu (S7, S7b), przeciwwaga Z, 2 prowadniki kablowe 15×30 R38 (łańcuch X i Y, korytko, wsporniki), złączne z numerami | 1377,05 | 235,50 |
+| **razem maszyna** | **1612,55** | |
 | odciąg klasy M/HEPA (kupno DWV012) | 799,00 | – |
 | narzędzia montażowe i pomiarowe, półmaska P100, bloki 1-2-3 i balast | 158,56 | 10,00 |
 | dostawa | – | 15–40 |
 | pomiar pyłu respirabilnego (higienista + laboratorium) | – | **NIE WYCENIONE** |
-| **stanowisko** | **2334,61** | **240,50–265,50** → **2575–2600** |
+| **stanowisko** | **2334,61** | **260,50–285,50** → **2595–2620** |
 | opcja kotwienia (R11 kątownik stalowy, R12 wkręty do betonu – tylko gdy zlecenie wymaga, poza sumami) | 82,58 | – |
 
 Cel 600–750 USD nie jest osiągnięty. Poprzednia wersja podawała 984,61 USD (stan przed modelem 1:1) i 1012,60 USD
@@ -59,26 +59,26 @@ Oszczędności (`bom/oszczednosci_pl.csv`, sekcja „Gdzie zaoszczędzić”):
 
 | co | wynik | podstawa |
 |---|---|---|
-| testy programowe | beton **355 passed** (pokrycie 95 %, próg w CI 90 %), drewno **78 passed** | `make testy`, CI |
+| testy programowe | beton **360 passed** (pokrycie 94 %, próg w CI 90 %), drewno **78 passed** | `make testy`, CI |
 | sztywność, konstrukcja bazowa (tor X 2080 + stopki środkowe) | X 0,32 / Y 0,26 / Z 0,14 mm przy 30 N; **F_dop 42,4 N** z dokładności, do pracy 39,0 N (typowy beton u 8 → posuw ≤ 542 mm/min); Monte Carlo XY 72 % | obliczenia, docs/09 |
 | poślizg ramy | przesunie się przy **116 N** (zapylona, μ 0,35 – założenie), a obrotem ruszy już przy ok. **78 N**, gdy frez pracuje w narożniku pola (oszacowanie, docs/09 rozdz. 4); silniki Y przy 350 mA utykają przy 89 N, silnik X przy 1200 mA dopiero przy 153 N (otwarte, docs/19 R15); nadzór zwalnia od 39,0 N i wstrzymuje przy 62,4 N | obliczenia, docs/02, docs/09, docs/15 |
 | kotwienie (opcja) | 4 kątowniki 60×60×5 + wkręty do betonu: przy 135 N (szczyt S4) ugięcie ≤ 0,019 mm (kryterium 0,05), docisk M5 z zapasem ×36; nośność wkrętów w posadzce klienta NIEZWERYFIKOWANE – próba 270 N | obliczenia, model, docs/15 rozdz. 6 |
 | opadanie Z po zaniku zasilania | przeciwwaga + hamulec: ≤ 0,040 mm w najgorszym przypadku (limit 0,1) | obliczenia, docs/02 |
-| kolizje | model uproszczony, akcesoria pomiarowe (12 położeń), model 1:1 (8 położeń skrajnych + krańcówki), ruch w Blenderze; styki zamierzone na jawnej liście; prześwit ≥ 2 mm | model, `cad/out/kolizje*.md`, docs/12 |
+| kolizje | model uproszczony, akcesoria pomiarowe (18 położeń), model 1:1 (8 położeń skrajnych + krańcówki), ruch w Blenderze; styki zamierzone na jawnej liście; prześwit ≥ 2 mm | model, `cad/out/kolizje*.md`, docs/12 |
 | DXF do cięcia | tylko obrys i otwory (otwory „TRASUJ” na osobnej warstwie, niecięte), rysunki z tolerancjami w PDF, kontrola DFM: mostek otwór–krawędź i otwór–otwór ≥ 3 mm | `cad/plaskie.py`, `cad/dxf/`, docs/08 |
 | autolevel | błąd głębokości 0,005–0,061 mm na płaskiej, pochylonej i nierównej posadzce (siatka 25 mm); garb między węzłami 100 mm → 0,515 mm, stąd siatka 25 mm i pomiar punktów wejścia | symulacja, docs/07, docs/16 |
 | zero frezu | czujnik długości: 6 kodów przerwania, kalibracja przez wspólny punkt, wymiana frezu bez nowej mapy | symulacja, docs/16 |
-| nadzór pracy | reguły bez AI (posuw, wstrzymanie, sonda, frez wysunięty); kontrola wzorca S7 między sekcjami | symulacja, docs/10, docs/11, docs/15 |
+| nadzór pracy | reguły bez AI (posuw, wstrzymanie, sonda, frez wysunięty); kontrola dwóch wzorców (S7, S7b: przesunięcie i obrót ramy) między sekcjami | symulacja, docs/10, docs/11, docs/15 |
 
 ## Największe ryzyko
 
 **Przyczepność ramy do zapylonej posadzki i siła skrawania w kruszywie.** Ziarno granitu daje w symulacji
 135 N, a rama rusza przy 116 N (przesunięcie) albo ok. 78 N (obrót, frez w narożniku pola). Obie wartości
 pochodzą z założonego μ 0,35. Nadzór wstrzymuje pracę, ale
-wstrzymanie nie cofa przesunięcia. Dlatego przesunięcie wykrywa kontrola wzorca S7 między sekcjami (docs/15),
+wstrzymanie nie cofa przesunięcia. Dlatego przesunięcie i obrót ramy wykrywa kontrola wzorców S7 i S7b między sekcjami (docs/15),
 a strefę kruszywa trzeba ciąć wolniej. Dopóki T-B1 nie pokaże ≥ 106 N na zapylonej posadzce, maszyna nie
 przechodzi dalej (docs/14 etap 2). Gdy posadzka nie daje 106 N, a klient zgadza się na 4 otwory Ø6, rama może być
-zakotwiona (docs/15 rozdz. 6) – kontrola wzorca S7 zostaje.
+zakotwiona (docs/15 rozdz. 6) – kontrola wzorców S7 i S7b zostaje.
 
 ## Pierwszy krok budowy
 
@@ -100,7 +100,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `autolevel/` | brakujący moduł: siatka, program sondy, log, walidacja mapy, kalibracja frezu, weryfikacja, korekcja Z, symulator |
 | `calc/weryfikacja.py` → `docs/09_weryfikacja.md` | niezależna weryfikacja: pełny łańcuch, bryły sztywne, MES, Monte Carlo, ulepszenia z kosztem |
 | `nadzor/` → `docs/10`, `docs/11` | nadzór pracy grblHAL (moduły wspólne z `cnc-drewno`), wirtualny sterownik, wzorzec poślizgu ramy |
-| `tests/` | 355 testów pytest (próg pokrycia 90 % w CI) |
+| `tests/` | 360 testów pytest (próg pokrycia 90 % w CI) |
 | `scripts/sim_raport.py` → `docs/07_symulacja.md` | symulacja przebiegu na powierzchniach płaskiej/pochylonej/nierównej |
 | `cad/model.py` | edytowalny model parametryczny (CadQuery) → `cad/out/*.step`, kontrola kolizji |
 | `cad/blender/` → `cad/out/kolizje_blender.md` | test kolizji w Blenderze: eksport siatek i kinematyki z modelu, cały ruch, prześwity, animacja `.blend` (też dla `cnc-drewno`) |
@@ -116,7 +116,7 @@ a `make wszystko` przelicza F_dop i posuw.
 | `geometria.py` | wymiary pochodne (jedno źródło dla CAD, DXF, testów i dokumentacji) |
 | `cad/akcesoria.py` → `cad/out/kolizje_akcesoria.md` | kolizje czujnika długości, podkładki i wzorca poślizgu |
 | `autolevel/dlugosc_frezu.py`, `autolevel/wejscia.py` | czujnik długości frezu, kalibracja, sesja; pomiar punktów wejścia frezu |
-| `nadzor/sekcje.py` | praca sekcjami z kontrolą wzorca S7 (poślizg ramy) |
+| `nadzor/sekcje.py` | praca sekcjami z kontrolą wzorców S7 i S7b (przesunięcie i obrót ramy) |
 | `bom/sprawdz_ceny.py`, `bom/ceny_historia.csv` | kontrola cen: wiek, historia, alarm dryfu |
 | `docs/13` | schemat elektryczny, części, zachowanie przy awariach, co robi elektryk |
 | `docs/14` | odbiór fizyczny: etapy, progi, zatwierdzający, blokady; lista przepisów UE |

@@ -11,8 +11,9 @@ def test_wzorzec_na_porcie_z_geometrii_nie_z_symulacji():
     import geometria as GE
     from nadzor.__main__ import wzorzec_z_geometrii
     wz = wzorzec_z_geometrii()
-    assert (wz.x, wz.y) == GE.WZORZEC_G54
-    assert (wz.pol, wz.skos, wz.h) == GE.WZORZEC_WYM
+    assert [(w.x, w.y) for w in wz] == list(GE.WZORCE_G54)       # S7 i S7b (obrót ramy)
+    assert wz[0].x == GE.WZORZEC_G54[0] and wz[0].y == GE.WZORZEC_G54[1]
+    assert all((w.pol, w.skos, w.h) == GE.WZORZEC_WYM for w in wz)
 
 
 class _PortLinii:
@@ -330,13 +331,14 @@ def test_po_sekcji_postoj_na_wybieg_przed_rozlozeniem_sondy():
 
     def pomiar(n, wz, sonda=None):
         pomiary.append(list(wyslane))
-        return {"a": 0.0}
+        return [{"a": 0.0} for _ in wz]
     sonda = SimpleNamespace(dx=60.0, dy=0.0, dz=-15.0)
     prog = ["G21 G90", "M3 S25000", "G0 X10 Y10", "G1 Z-0.5 F100", "G1 X20 F600", "G0 Z5", "M5", "M30"]
-    orig_pomiar, orig_przes = S.pomiar_wzorca, S.przesuniecie_ramy
-    S.pomiar_wzorca, S.przesuniecie_ramy = pomiar, lambda a, b: (0.0, 0.0)
+    bez_ruchu = {"d": [(0.0, 0.0)], "kat": 0.0, "rozciagniecie": 0.0, "max": 0.0, "punkt": (0, 0), "w_punkcie": (0, 0)}
+    orig_pomiar, orig_ruch = S.pomiar_wzorca, S.ruch_ramy
+    S.pomiar_wzorca, S.ruch_ramy = pomiar, lambda a, b, w, p: bez_ruchu
     try:
         assert S.wykonaj_sekcjami(_N(), None, prog, sonda=sonda)["koniec"] == "zakonczone"
     finally:
-        S.pomiar_wzorca, S.przesuniecie_ramy = orig_pomiar, orig_przes
+        S.pomiar_wzorca, S.ruch_ramy = orig_pomiar, orig_ruch
     assert pomiary[1][-2:] == ["SEKCJA", [f"G4 P{P.WYBIEG_FREZARKI_S:g}"]]

@@ -62,7 +62,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | S4 | Sprężyny (zestaw) | 1 | 1× op. 1 | 7.39 | 7.39 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0BVTDP29W) |  | docisk trzpienia ~3 N |
 | S5 | Mikrołącznik Omron SS-5GL2 z rolką (paczka 5 szt.) | 4 | 1× op. 5 | 8.99 | 8.99 | sprawdzona | [Amazon](https://www.amazon.com/dp/B07FZBZGZD) |  | paczka 5 szt. – kupić 1 (przegląd W3); sonda 3 (z zapasem) + czujnik długości 1 (styk przełączny NC/NO) |
 | S6 | Trzpień wzorcowy Ø6×40 hartowany 60 HRC DIN 6325 (10 szt.) | 2 | 1× op. 10 | 14.38 | 14.38 | sprawdzona | [Amazon](https://www.amazon.com/dp/B078Z7CK77) | uxcell 30 szt. 14,99 (B0DHH4N6KJ) – bez tolerancji h6 | 1 – podkładka odniesienia (czołem do góry, G54 X 462 Y 300, wierzch 8 mm nad posadzką), 1 – kalibracja czujnika długości (docs/16) |
-| S7 | Wzorzec poślizgu na posadzce: kostka stalowa 14×14×10 (wierzch 4×4, skosy 45° 10 mm od +X i +Y) + taśma VHB | 1 | 1× op. 1 | 20.00 | 20.00 | szacunek | warsztat |  | NIE sprawdzone – szacunek; wymiary geometria.WZORZEC_*, położenie G54 X 461 Y 100 ±1 mm (docs/15, docs/16); przyklejana, bez wiercenia |
+| S7 | Wzorzec poślizgu na posadzce: kostka stalowa 14×14×10 (wierzch 4×4, skosy 45° 10 mm od +X i +Y) + taśma VHB | 2 | 2× op. 1 | 20.00 | 40.00 | szacunek | warsztat |  | NIE sprawdzone – szacunek za sztukę; 2 szt.: S7 G54 X 461 Y 100 i S7b X 461 Y 560 ±1 mm (przesunięcie i obrót ramy, docs/15 rozdz. 5); wymiary geometria.WZORZEC_*; przyklejane, bez wiercenia |
 | P1 | Bloki 1-2-3 (para) | 1 | 1× op. 1 | 19.00 | 19.00 | sprawdzona | [Amazon](https://www.amazon.com/dp/B0000AY61E) |  | kalibracja, prostopadłość |
 | P2 | Balast: 2 worki piasku 25 lb | 2 | 2× op. 1 | 5.00 | 10.00 | szacunek | sklep budowlany |  | NIE sprawdzone – szacunek, przewieszane przez poprzeczki na zewnątrz ramy (docs/15 – na środku poprzeczki kolizja w modelu) |
 | X1 | DeWalt DWV012 – odkurzacz klasy M/HEPA z otrząsaniem filtra | 1 | 1× op. 1 | 799.00 | 799.00 | sprawdzona | [walltools](https://walltools.com/dewalt-10-gallon-wet-dry-hepa-dust-extractor-DEWA-dwv012/) |  | poza kosztem maszyny – założenie: pożyczony |
@@ -117,7 +117,7 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | napęd | 378.61 |
 | wrzeciono | 255.24 |
 | elektronika | 440.85 |
-| sonda | 76.79 |
+| sonda | 96.79 |
 | pomocnicze | 29.00 |
 | odciąg (kupno) | 799.00 |
 | odciąg (wynajem) | 144.00 |
@@ -125,10 +125,10 @@ Generowane z `bom/bom.csv` przez `python bom/bom.py`. Status ceny: **sprawdzona*
 | narzędzia | 111.57 |
 | złączne | 41.99 |
 
-**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1592.55 USD** (w tym 215.50 USD pozycji szacowanych).
+**Maszyna (rama+napęd+wrzeciono+elektronika+sonda): 1612.55 USD** (w tym 235.50 USD pozycji szacowanych).
 
-- z frezarką Makita RT0701C (170,51): **1593 USD** – cel 600–750 USD przekroczony o 843 USD;
-- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **1492 USD** – nadal ponad celem;
+- z frezarką Makita RT0701C (170,51): **1613 USD** – cel 600–750 USD przekroczony o 863 USD;
+- z frezarką AVID POWER 69,99 (korpus Ø65 do sprawdzenia przed zakupem): **1512 USD** – nadal ponad celem;
 - + bezpieczeństwo (półmaska P100): 27.99 USD; pomocnicze (bloki 1-2-3, balast): 29.00 USD;
 - wysyłka: Amazon – 0 USD przy Prime / zamówieniu ≥ 35 USD; StepperOnline, metals4uonline, Walmart – do sprawdzenia w koszyku, przyjęty szacunek **15–40 USD** (niesprawdzony);
 - odciąg: pożyczony = 0 USD; kupno DeWalt DWV012 = 799.00 USD; wynajem Home Depot = 144.00 USD/dzień (432 USD/tydzień);
@@ -141,16 +141,16 @@ Ceny **sprawdzone** (odczytane ze sklepu, data w tabeli) oddzielone od **szacunk
 
 | składnik | sprawdzone [USD] | szacunki i niejednoznaczne [USD] |
 |---|---:|---:|
-| maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, złączne) | 1377.05 | 215.50 |
+| maszyna (rama, napęd, frezarka z osłoną odciągu, elektronika z blokadami, sonda i czujnik długości, złączne) | 1377.05 | 235.50 |
 | odciąg klasy M/HEPA – kupno DeWalt DWV012 | 799.00 | 0.00 |
 | narzędzia montażowe i pomiarowe (T1–T4) | 111.57 | 0.00 |
 | ochrona osobista (półmaska P100) | 27.99 | 0.00 |
 | pomocnicze (bloki 1-2-3, balast) | 19.00 | 10.00 |
 | dostawa (Amazon Prime 0; StepperOnline, metals4uonline, Walmart, McMaster, Kele) | – | 15–40 |
 | pomiar pyłu respirabilnego (pompka osobista + cyklon, analiza krzemionki w laboratorium, docs/14) | – | **NIE WYCENIONE** |
-| **razem** | **2334.61** | **240.50–265.50** |
+| **razem** | **2334.61** | **260.50–285.50** |
 
-**Stanowisko: 2575–2600 USD** bez pomiaru pyłu (usługa higienisty pracy – cena nieznana, wymagana przed pracą u klienta). Ceny są z USA; w UE trzeba przeliczyć z lokalnych sklepów (napięcie 230 V: K2 i frezarka w wersji 230 V).
+**Stanowisko: 2595–2620 USD** bez pomiaru pyłu (usługa higienisty pracy – cena nieznana, wymagana przed pracą u klienta). Ceny są z USA; w UE trzeba przeliczyć z lokalnych sklepów (napięcie 230 V: K2 i frezarka w wersji 230 V).
 
 ## Dlaczego ponad cel
 

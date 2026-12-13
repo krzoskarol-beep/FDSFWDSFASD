@@ -327,14 +327,19 @@ def zbuduj(d, kin_man, kin_npz):
         v, f = _walec(a["xy"][0] + gx, a["xy"][1] + gy, 0.0, a["h"], a["r"])
         ob = _obiekt(kol_ak, nazwa, v, f, [czer])
         ob["opis"] = f"G54 X {a['xy'][0]:g} Y {a['xy'][1]:g}, wierzch {a['h']:g} mm nad posadzką (geometria.py, docs/16)"
-    pol, skos, h = ak["wzorzec_poslizgu"]["wym"]
-    wx, wy = ak["wzorzec_poslizgu"]["xy"][0] + gx, ak["wzorzec_poslizgu"]["xy"][1] + gy
-    v = [(wx - pol, wy - pol, 0), (wx + pol + skos, wy - pol, 0), (wx + pol + skos, wy + pol + skos, 0),
-         (wx - pol, wy + pol + skos, 0), (wx - pol, wy - pol, h), (wx + pol, wy - pol, h), (wx + pol, wy + pol, h),
-         (wx - pol, wy + pol, h)]
-    f = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
-    ob = _obiekt(kol_ak, "wzorzec poślizgu (uproszczony)", v, f, [czer])
-    ob["opis"] = "wierzch 4×4 mm na 10 mm, skosy 45° od +X i +Y (nadzor.WzorzecPosadzki); kształt uproszczony"
+    # S7 i S7b (drugi wzorzec – obrót ramy, docs/15 rozdz. 5); starszy cykl.json ma tylko pierwszy
+    for klucz, nazwa in (("wzorzec_poslizgu", "S7"), ("wzorzec_poslizgu_2", "S7b")):
+        if klucz not in ak:
+            continue
+        pol, skos, h = ak[klucz]["wym"]
+        wx, wy = ak[klucz]["xy"][0] + gx, ak[klucz]["xy"][1] + gy
+        v = [(wx - pol, wy - pol, 0), (wx + pol + skos, wy - pol, 0), (wx + pol + skos, wy + pol + skos, 0),
+             (wx - pol, wy + pol + skos, 0), (wx - pol, wy - pol, h), (wx + pol, wy - pol, h), (wx + pol, wy + pol, h),
+             (wx - pol, wy + pol, h)]
+        f = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        ob = _obiekt(kol_ak, f"wzorzec poślizgu {nazwa} (uproszczony)", v, f, [czer])
+        ob["opis"] = (f"G54 X {ak[klucz]['xy'][0]:g} Y {ak[klucz]['xy'][1]:g}; wierzch 4×4 mm na 10 mm, skosy 45° "
+                      "od +X i +Y (nadzor.WzorzecPosadzki); kształt uproszczony")
 
     # ---------------- opisy przypięte do kamery: faza (lewy górny róg) i tablica stanu (prawa strona)
     kol_op = _kolekcja(sc, "opisy")

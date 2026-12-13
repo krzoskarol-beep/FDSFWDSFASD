@@ -30,7 +30,11 @@ Posadzka: nierówna: pochylenie 0.4%, falowanie ±0.5 mm/λ900, garb 0.8 mm σ40
 ## C. Nadzór: wysyłanie sekcjami z kontrolą wzorca na posadzce (wirtualny grblHAL + moc)
 - bez poślizgu: koniec = zakonczone, sekcje 3/3, przesunięcie wzorca po sekcjach [mm]: (-0.001;-0.001), (-0.001;-0.001), (-0.000;-0.000); siła maks. 27.6 N (F_dop 39.0 N), nadpisanie posuwu mediana 100 %; wrzeciono po końcu: stoi.
 - poślizg ramy X +0,40 mm w 1. sekcji: koniec = poslizg, sekcje 1/3, przesunięcie wzorca po sekcjach [mm]: (+0.399;-0.001); siła maks. 27.6 N (F_dop 39.0 N), nadpisanie posuwu mediana 100.0 %; wrzeciono po końcu: stoi.
-  Zdarzenie: POŚLIZG RAMY – STOP – po sekcji 1/3: wzorzec przesunięty o X +0.399, Y -0.001 mm; kolejne sekcje NIE wysłane. Wymagane: kontrola balastu i stopek, $H, nowe G54, skan, pomiar podkładki; sekcja do oceny
+  Zdarzenie: POŚLIZG RAMY – STOP – po sekcji 1/3: wzorzec przesunięty o X +0.399, Y -0.001 mm; w punkcie X 150 Y 60 przesunięcie X +0.399, Y -0.001 mm; kolejne sekcje NIE wysłane. Wymagane: kontrola balastu, stopek i wzorców, $H, nowe G54, skan, pomiar podkładki; sekcja do oceny
+  Sesja po poślizgu: BladPomiaru MAPA – wymagany nowy skan i dotyk podkładki.
+- obrót ramy 0,05° wokół wzorca S7, tylko S7: koniec = zakonczone, sekcje 3/3, przesunięcie wzorca po sekcjach [mm]: (-0.001;-0.001), (-0.001;-0.001), (-0.000;-0.000); obrót wg wzorców [°]: +0.0000, +0.0000, +0.0000; największe przesunięcie w narożnikach obszaru cięcia [mm]: 0.001, 0.001, 0.000; siła maks. 27.6 N (F_dop 39.0 N), nadpisanie posuwu mediana 100 %; wrzeciono po końcu: stoi.
+- obrót ramy 0,05° wokół wzorca S7, wzorce S7 i S7b: koniec = poslizg, sekcje 1/3, przesunięcie wzorca po sekcjach [mm]: (-0.001;-0.001); obrót wg wzorców [°]: +0.0512; największe przesunięcie w narożnikach obszaru cięcia [mm]: 0.267; siła maks. 27.6 N (F_dop 39.0 N), nadpisanie posuwu mediana 100 %; wrzeciono po końcu: stoi.
+  Zdarzenie: POŚLIZG RAMY – STOP – po sekcji 1/3: wzorzec przesunięty o X -0.001, Y -0.001 mm, obrót ramy +0.0512°; w punkcie X 150 Y -240 przesunięcie X +0.267, Y -0.001 mm; kolejne sekcje NIE wysłane. Wymagane: kontrola balastu, stopek i wzorców, $H, nowe G54, skan, pomiar podkładki; sekcja do oceny
   Sesja po poślizgu: BladPomiaru MAPA – wymagany nowy skan i dotyk podkładki.
 
 ## D. Usterka czujnika długości: przerwany przewód NC

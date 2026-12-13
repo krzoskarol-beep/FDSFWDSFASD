@@ -75,7 +75,7 @@ płaskiej posadzce też nie.
 |---|---|---|
 | zapobieganie 1 | prąd silników Y 350 mA: silnik utyka (89 N) przed poślizgiem (116 N) także przy postoju | docs/02 rozdz. 9, docs/04, poprawka z docs/09 rozdz. 4 |
 | zapobieganie 2 | nadzór: wstrzymanie przy 62,4 N, posuw w dół od 39,0 N | R3 |
-| wykrycie (po zadaniu albo co N rowków) | **wzorzec na posadzce**: kostka stalowa ze skosami 45° przyklejona taśmą dwustronną poza polem; 3 sondowania Z (wierzch, skos X, skos Y) przed i po, **stopką sondy bocznej** (frez stoi 60 mm obok i 15 mm wyżej; sondę rozkłada się na czas pomiaru, a nadzór sprawdza w raporcie, że po pomiarze znów jest schowana). Na skosie 45° przesunięcie o d zmienia wysokość dotyku o d; wierzch odejmuje podniesienie ramy | `scenariusze.py: WzorzecPosadzki, pomiar_wzorca, przesuniecie_ramy`, S11 |
+| wykrycie (po zadaniu albo co N rowków) | **wzorzec na posadzce**: kostka stalowa ze skosami 45° przyklejona taśmą dwustronną poza polem; 3 sondowania Z (wierzch, skos X, skos Y) przed i po, **stopką sondy bocznej** (frez stoi 60 mm obok i 15 mm wyżej; sondę rozkłada się na czas pomiaru, a nadzór sprawdza w raporcie, że po pomiarze znów jest schowana). Na skosie 45° przesunięcie o d zmienia wysokość dotyku o d; wierzch odejmuje podniesienie ramy | `scenariusze.py: WzorzecPosadzki, pomiar_wzorca, przesuniecie_ramy`, S11; dwa wzorce (S7, S7b) i obrót ramy: `ruch_ramy`, docs/15 rozdz. 5 |
 | rozróżnienie | krańcówki przesunięte → zgubione kroki (S10); krańcówki bez zmian, wzorzec przesunięty → rama (S11) | `uruchom()` |
 
 W symulacji wstrzyknięte 0,40 mm poślizgu w X wyszło jako 0,400 mm, a krańcówki pokazały −0,003 mm.
@@ -126,7 +126,7 @@ watomierzem (T-N1); zamilknięcie czujnika nadzór wykrywa po czasie próbki (re
 świadomego `--bez-czujnika`. Każde uruchomienie zapisuje dziennik JSONL i aktualizuje licznik serwisu
 `serwis.json` (droga Z i cykle sprężyny przeciwwagi z docs/17).
 | zamknięty adapter z rozdzielonymi żyłami (przewodu sieciowego się nie rozbiera) | żeby objąć jedną żyłę | ~15 (szac.) |
-| wzorzec: kostka stalowa ~20×20×10 ze skosami 45° (frezowana/szlifowana albo kupna) + taśma | wykrycie poślizgu ramy | ~10–20 (szac.) |
+| wzorzec: kostka stalowa ~20×20×10 ze skosami 45° (frezowana/szlifowana albo kupna) + taśma, 2 szt. (S7, S7b) | wykrycie poślizgu i obrotu ramy | ~10–20 za sztukę (szac.) |
 
 ## 7. Pierwsze uruchomienie na sprzęcie (kolejność; nic z tego nie było wykonane)
 

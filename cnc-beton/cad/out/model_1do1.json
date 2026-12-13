@@ -5,7 +5,7 @@
   -78.0,
   25.0
  ],
- "liczba_detali": 274,
+ "liczba_detali": 275,
  "czesci": [
   {
    "nazwa": "poprzeczka_P",
@@ -769,6 +769,15 @@
   },
   {
    "nazwa": "wzorzec_poslizgu",
+   "zespol": "rama",
+   "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
+   "mat": "stal_ocynk",
+   "bom": "S7",
+   "opis": "wzorzec poślizgu na posadzce (kostka stalowa, przyklejona taśmą VHB – warstwa kleju poza modelem)",
+   "sztuki": {}
+  },
+  {
+   "nazwa": "wzorzec_poslizgu_2",
    "zespol": "rama",
    "material": "stal 8.8 ocynkowana (pręty, nakrętki, podkładki)",
    "mat": "stal_ocynk",

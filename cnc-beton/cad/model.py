@@ -182,8 +182,9 @@ def czesci_akcesoriow():
     out.append(Czesc("podkladka_wspornik",
                      box(xp + PODKLADKA_R - 1, x_pion, yp - 10, yp + 10, 0.5, CZUJNIK_DL_WSP_Z[0]).union(
                          box(x_pion - WSP_T, x_pion, yp - 10, yp + 10, 0.5, WSP_Z[1])), "gray70", "rama"))
-    xw, yw = _r(*WZORZEC_G54)
-    out.append(Czesc("wzorzec_poslizgu", _wzorzec(xw, yw), "red", "rama"))
+    for i, xy in enumerate(WZORCE_G54):                  # S7 i S7b (obrót ramy, docs/15 rozdz. 5)
+        xw, yw = _r(*xy)
+        out.append(Czesc("wzorzec_poslizgu" + ("" if i == 0 else f"_{i + 1}"), _wzorzec(xw, yw), "red", "rama"))
     return out
 
 

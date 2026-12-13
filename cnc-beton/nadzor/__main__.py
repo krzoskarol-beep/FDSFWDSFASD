@@ -185,7 +185,7 @@ def uruchom_na_porcie(a, nadzorca=None, pytaj=None):
         from .czujnik import CzujnikSzeregowy
         cz = CzujnikSzeregowy(TransportSzeregowy(a.czujnik)) if getattr(a, "czujnik", None) else None
         n = Nadzorca(TransportSzeregowy(a.port), cz, ustawienia())
-    wz = getattr(getattr(n, "tr", None), "wzorzec", None) or wzorzec_z_geometrii()
+    wz = getattr(getattr(n, "tr", None), "wzorce", None) or wzorzec_z_geometrii()
     if pytaj is None:
         pytaj = input
     # Wirtualny grbl składa sondę sam. Na kablu robi to operator i nadzór sprawdza Pn w raporcie.
@@ -215,11 +215,12 @@ def uruchom_na_porcie(a, nadzorca=None, pytaj=None):
 
 
 def wzorzec_z_geometrii():
-    """Wzorzec poślizgu S7 tam, gdzie naprawdę stoi: geometria.WZORZEC_G54 (nie środek pola z symulacji)."""
+    """Wzorce poślizgu S7 i S7b tam, gdzie naprawdę stoją: geometria.WZORCE_G54 (nie środek pola z symulacji).
+    Dwa wzorce – przesunięcie i obrót ramy (sekcje.py, docs/15 rozdz. 5)."""
     import geometria as GE
     from .scenariusze import WzorzecPosadzki
     pol, skos, h = GE.WZORZEC_WYM
-    return WzorzecPosadzki(x=GE.WZORZEC_G54[0], y=GE.WZORZEC_G54[1], h=h, pol=pol, skos=skos)
+    return [WzorzecPosadzki(x=x, y=y, h=h, pol=pol, skos=skos) for x, y in GE.WZORCE_G54]
 
 
 def _kalibracja_oz(sciezka):

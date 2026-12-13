@@ -1,12 +1,12 @@
 # Model 1:1 – grawerka do betonu (generowane: `make szczegoly`)
 
-> Wygenerowano z bieżącego stanu repozytorium (`python cad/dok_1do1.py`); testów pytest w `tests/`: 355 (zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).
+> Wygenerowano z bieżącego stanu repozytorium (`python cad/dok_1do1.py`); testów pytest w `tests/`: 360 (zebrane przez pytest, jak README; docs/19 podaje stan ze swojego dnia).
 
 Model szczegółowy zbudowany z modelu uproszczonego (`cad/model.py`) i rysunków płaskich (`cad/plaskie.py`): każda płyta ma otwory z rysunku DXF, każde połączenie ma śrubę o długości z typoszeregu ISO (dobraną do grubości pakietu i długości gwintu), podkładki i nakrętki, części kupne mają wymiary z ofert. Skrzynka elektroniki i przewody z trasami. **To model i symulacja – nie pomiar na maszynie.** Wymiary części kupnych do sprawdzenia suwmiarką po dostawie (docs/07 drewno, docs/06 beton).
 
 ## Wynik
 
-- detale: **274** (+ 12 przewodów), drobne złączne i kupne: **426 szt.**
+- detale: **275** (+ 12 przewodów), drobne złączne i kupne: **426 szt.**
 - kolizje montażowe (objętość wspólna > 1 mm³, także każda śruba): **0** w położeniu odniesienia (0.0, -78.0, 25.0) i **0** w 8 położeniach skrajnych (narożniki okna × Z dół / Z bazowania)
 - krańcówki: **4/4** – w położeniu bazowania nic nie dotyka rolki, po nadjeździe 3 mm rolka styka się z celem
 - przewód E6: potrzeba **22,93 m** do cięcia, w BOM 30,48 m = 2 × szpula 50 ft (wystarcza; jedna szpula 15,24 m – za mało)
@@ -193,7 +193,7 @@ Dwa łańcuchy 15 × 30 R38 (R13, wnętrze wysokość × szerokość; zewn. 19 �
 
 ## Części i materiały
 
-### rama (88)
+### rama (89)
 
 | detal | materiał | BOM | opis |
 |---|---|---|---|
@@ -244,6 +244,7 @@ Dwa łańcuchy 15 × 30 R38 (R13, wnętrze wysokość × szerokość; zewn. 19 �
 | podkladka_odniesienia | stal nierdzewna 304 (śruby trapezowe Tr8x8, wałki) | S6 | podkładka odniesienia: trzpień wzorcowy Ø6 czołem do góry, wierzch 8 mm nad posadzką |
 | podkladka_wspornik | aluminium 6061-T6, kątownik 1/8" | S6 | wspornik podkładki odniesienia do szyny Y |
 | wzorzec_poslizgu | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | S7 | wzorzec poślizgu na posadzce (kostka stalowa, przyklejona taśmą VHB – warstwa kleju poza modelem) |
+| wzorzec_poslizgu_2 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | S7 | wzorzec poślizgu na posadzce (kostka stalowa, przyklejona taśmą VHB – warstwa kleju poza modelem) |
 | sruby_plyta_narozna_-1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |
 | nakretki_plyta_narozna_-1-1 | stal 8.8 ocynkowana (pręty, nakrętki, podkładki) | R6 | złączne |
 | sruby_katowniki_narozne_-1-1 | stal 10.9 czerniona (śruby imbusowe) | R6 | złączne |

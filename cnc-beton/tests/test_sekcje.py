@@ -250,3 +250,77 @@ def test_sondowanie_schowana_sonda_konczy_alarmem_bez_ruchu_w_dol():
     wyn = wykonaj_sekcjami(n, m.wzorzec, program_rowki(n=2), 1)
     assert wyn["koniec"] == "brak_wzorca"
     assert m.stan == "Alarm" and m.mpos[2] == pytest.approx(12.0)
+
+
+# ------------------------------------------------------------------ drugi wzorzec S7b: obrót ramy (2026-12-13)
+def _pom(dx, dy):
+    """Pomiar wzorca po przesunięciu (dx, dy): skosy 45° zmieniają wysokość o −dx i −dy (przesuniecie_ramy)."""
+    return {"wierzch": 0.0, "skos X": -dx, "skos Y": -dy}
+
+
+def test_ruch_ramy_jeden_wzorzec_nie_widzi_obrotu_dwa_widza():
+    import math
+    import geometria as GE
+    from nadzor.scenariusze import WzorzecPosadzki, ruch_ramy
+    (x1, y1), (x2, y2) = GE.WZORCE_G54
+    w1, w2 = WzorzecPosadzki(x1, y1), WzorzecPosadzki(x2, y2)
+    th = math.radians(0.05)                     # obrót ramy wokół S7 (najgorszy przypadek dla jednego wzorca)
+    d2 = (-th * (y2 - y1), th * (x2 - x1))
+    pole = [(0.0, 0.0), (GE.P.POLE_X, 0.0), (0.0, GE.P.POLE_Y), (GE.P.POLE_X, GE.P.POLE_Y)]
+    zero = _pom(0.0, 0.0)
+    jeden = ruch_ramy(zero, _pom(0.0, 0.0), w1, pole)
+    assert jeden["max"] == pytest.approx(0.0, abs=1e-12)        # alarm by nie zadziałał
+    dwa = ruch_ramy([zero, zero], [_pom(0.0, 0.0), _pom(*d2)], [w1, w2], pole)
+    assert dwa["kat"] == pytest.approx(th, rel=1e-9)
+    assert dwa["rozciagniecie"] == pytest.approx(0.0, abs=1e-12)
+    # najdalszy narożnik pola (0, 600): przesunięcie X = −θ·(600 − 100), Y = θ·(0 − 461)
+    assert dwa["punkt"] == (0.0, GE.P.POLE_Y)
+    assert dwa["w_punkcie"][0] == pytest.approx(-th * (GE.P.POLE_Y - y1))
+    assert dwa["max"] > TOL_RAMY
+
+
+def test_ruch_ramy_czyste_przesuniecie_jak_dawniej_i_niespojnosc():
+    import geometria as GE
+    from nadzor.scenariusze import WzorzecPosadzki, ruch_ramy
+    w = [WzorzecPosadzki(*xy) for xy in GE.WZORCE_G54]
+    zero = _pom(0.0, 0.0)
+    r = ruch_ramy([zero, zero], [_pom(0.03, -0.02), _pom(0.03, -0.02)], w, [(0, 0), (400, 600)])
+    assert r["kat"] == pytest.approx(0.0, abs=1e-12) and r["max"] == pytest.approx(0.03)
+    # S7b „odjechał” wzdłuż odcinka S7–S7b (oś Y): bryła sztywna tak nie może – wzorzec odklejony / potrącony
+    r = ruch_ramy([zero, zero], [_pom(0.0, 0.0), _pom(0.0, 0.08)], w, [])
+    assert r["rozciagniecie"] == pytest.approx(0.08)
+    assert ruch_ramy([zero, zero], [zero, {"wierzch": None, "skos X": 0.0, "skos Y": 0.0}], w) is None
+
+
+def _obrot(wzorce):
+    """Rama obraca się o 0,05° wokół pierwszego wzorca po linii 40 – w 1. sekcji także przy dwóch wzorcach
+    (pomiar bazowy dwóch wzorców zajmuje więcej linii niż jednego)."""
+    w0 = wzorce[0]
+    m = WirtualnyGrblBeton(Material(d_narz=6.0, u=5.0), wzorzec=wzorce,
+                           usterki={"obrot_ramy": (40, 0.05, w0.x, w0.y)})
+    n = Nadzorca(m, None, ustawienia())
+    return wykonaj_sekcjami(n, wzorce if len(wzorce) > 1 else wzorce[0], program_rowki(n=6), 2,
+                            sonda=sonda_wirtualna(m))
+
+
+def test_obrot_wokol_wzorca_jeden_wzorzec_przepuszcza_dwa_zatrzymuja():
+    from nadzor.scenariusze import WzorzecPosadzki
+    s7, s7b = WzorzecPosadzki(150.0, 60.0), WzorzecPosadzki(150.0, -240.0)
+    jeden = _obrot([s7])
+    assert jeden["koniec"] == "zakonczone"                    # luka jednego wzorca – dlatego S7b
+    assert max(jeden["max_w_obszarze"]) <= TOL_RAMY
+    dwa = _obrot([s7, s7b])
+    assert dwa["koniec"] == "poslizg" and dwa["wykonane"] == 1
+    assert dwa["obroty_deg"][0] == pytest.approx(0.05, abs=0.005)
+    assert dwa["max_w_obszarze"][0] > TOL_RAMY
+    assert "obrót ramy" in dwa["zdarzenia"][-1]["opis"]
+
+
+def test_dwa_wzorce_bez_ruchu_i_przy_przesunieciu():
+    from nadzor.scenariusze import WzorzecPosadzki
+    wz = [WzorzecPosadzki(150.0, 60.0), WzorzecPosadzki(150.0, -240.0)]
+    for us, koniec in (({}, "zakonczone"), ({"poslizg_ramy": (40, 0.40, 0.0)}, "poslizg")):
+        m = WirtualnyGrblBeton(Material(d_narz=6.0, u=5.0), wzorzec=wz, usterki=us)
+        wyn = wykonaj_sekcjami(Nadzorca(m, None, ustawienia()), wz, program_rowki(n=4), 2, sonda=sonda_wirtualna(m))
+        assert wyn["koniec"] == koniec
+        assert all(abs(k) < 0.002 for k in wyn["obroty_deg"])

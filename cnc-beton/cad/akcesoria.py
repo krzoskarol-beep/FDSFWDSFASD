@@ -1,4 +1,4 @@
-"""Kontrola kolizji akcesoriów pomiarowych (czujnik długości frezu, podkładka odniesienia, wzorzec poślizgu).
+"""Kontrola kolizji akcesoriów pomiarowych (czujnik długości frezu, podkładka odniesienia, wzorce poślizgu S7 i S7b).
 
     python cad/akcesoria.py      -> cad/out/kolizje_akcesoria.md, kod 1 przy kolizji lub prześwicie < LUZ_MIN
 
@@ -38,6 +38,7 @@ def polozenia():
     xs, ys = G.CZUJNIK_DL_G54
     xp, yp = G.PODKLADKA_G54
     xw, yw = G.WZORZEC_G54
+    xw2, yw2 = G.WZORZEC2_G54
     pol, skos, h = G.WZORZEC_WYM
     zs = G.Z_FREZU_PRZY_DOTYKU_SONDY
     gx = G.OKNO_G54_X
@@ -56,6 +57,16 @@ def polozenia():
         ("grawer na krawędzi +X pola przy wzorcu", P.POLE_X, yw, -3.0, False),
         ("skraj okna +X nisko przy wzorcu", gx[1], yw, -3.0, False),
         ("skraj okna +X, schowana sonda nad wzorcem", gx[1], yw + pol, -3.0, False),
+    ] + [
+        # S7b (drugi wzorzec – obrót ramy): ten sam X, Y z geometria.WZORZEC2_G54
+        ("S7b: sonda na skosie X wzorca", xw2 + pol + skos / 2 - P.SONDA_DX, yw2, h - skos / 2 + zs, True,
+         ("sonda", "wzorzec_poslizgu_2")),
+        ("S7b: sonda na skosie Y wzorca", xw2 - P.SONDA_DX, yw2 + pol + skos / 2, h - skos / 2 + zs, True,
+         ("sonda", "wzorzec_poslizgu_2")),
+        ("S7b: sonda na wierzchu wzorca", xw2 - P.SONDA_DX, yw2, h + zs, True, ("sonda", "wzorzec_poslizgu_2")),
+        ("S7b: grawer na krawędzi +X pola przy wzorcu", P.POLE_X, yw2, -3.0, False),
+        ("S7b: skraj okna +X nisko przy wzorcu", gx[1], yw2, -3.0, False),
+        ("S7b: skraj okna +X i +Y, Z dół", gx[1], G.OKNO_G54_Y[1], -3.0, False),
     ]
 
 

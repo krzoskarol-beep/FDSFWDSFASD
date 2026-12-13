@@ -40,9 +40,11 @@ Masy są obliczone z katalogów i modelu. Zważyć przy montażu (protokół eta
    frezarkę (przód) i tor X (tył) przy skrajnym Y – wykryte modelem po dodaniu balastu do złożenia
    (`cad/model.py`, `geometria.balast_bilans`). Worek nie może dotykać toru Y, śruby Y ani przewodów,
    a jego ciężar ma wisieć na poprzeczce, nie leżeć w całości na posadzce obok maszyny.
-5. Wzorzec poślizgu S7: kostka przyklejona taśmą VHB do posadzki w pasie poza polem, w zasięgu sondy, a poza zasięgiem frezu i osłony
-   (G54 X 461 ±1, Y 100 ±1; `geometria.WZORZEC_G54`, zapasy w `cad/out/kolizje_akcesoria.md`). Przed klejeniem posadzkę odtłuścić. Docisk 30 s, klej wiąże
-   kilka minut. Kostka nie może dotykać ramy.
+5. Wzorce poślizgu S7 i S7b: dwie jednakowe kostki przyklejone taśmą VHB do posadzki w pasie poza polem, w zasięgu sondy,
+   a poza zasięgiem frezu i osłony: S7 w G54 X 461 ±1, Y 100 ±1, S7b w G54 X 461 ±1, Y 560 ±1
+   (`geometria.WZORCE_G54`, zapasy w `cad/out/kolizje_akcesoria.md`). Przed klejeniem posadzkę odtłuścić. Docisk 30 s,
+   klej wiąże kilka minut. Kostki nie mogą dotykać ramy. Dwa wzorce 460 mm od siebie widzą obrót ramy (rozdz. 5);
+   jeden nie widzi obrotu wokół punktu leżącego blisko niego.
 
 ## 3. Kiedy NIE wolno zaczynać pracy
 
@@ -55,7 +57,7 @@ Każdy punkt jest twardym warunkiem. Operator odhacza listę w ioSender, zanim u
 | brak balastu albo worek poza znacznikiem | oględziny |
 | **posadzka bez próby ciągnięcia na miejscu**, albo próba < 106 N | rozdz. 4b – na każdej nowej posadzce i po każdym przestawieniu na inny rodzaj nawierzchni |
 | nachylenie posadzki pod ramą > 2 % (20 mm/m) | poziomica; mapa sondy też to pokaże – skan przerwie się na zakresie Z |
-| wzorzec S7 nieprzyklejony albo pomiar bazowy wzorca nieudany | `wykonaj_sekcjami` nie zacznie (koniec „brak_wzorca”) |
+| wzorzec S7 lub S7b nieprzyklejony albo pomiar bazowy któregoś wzorca nieudany | `wykonaj_sekcjami` nie zacznie (koniec „brak_wzorca”) |
 | odciąg nie działa albo filtr nie był otrzepany | START nie załączy K1 bez prądu odciągu (docs/13); przepływ wg T-P1 |
 | nie ma drugiej osoby w zasięgu wzroku przy pracy u klienta | organizacja pracy |
 
@@ -98,9 +100,9 @@ Każdy punkt jest twardym warunkiem. Operator odhacza listę w ioSender, zanim u
 
 Po montażu (rozdz. 2) dynamometr na poprzeczce, ciągnięcie w +X i +Y do **106 N** i puszczenie, potem próba
 obrotowa z 4a (frez w narożniku pola) do **78 N** i puszczenie. Przesunięcie
-mierzy się sondą na wzorcu S7 (pomiar przed i po; funkcja `nadzor.scenariusze.pomiar_wzorca`). Przesunięcie
-> 0,05 mm w którąkolwiek stronę oznacza: **nie zaczynać** na tej posadzce bez zmian z rozdz. 4a. Wynik idzie
-do dziennika zadania.
+mierzy się sondą na wzorcach S7 i S7b (pomiar przed i po; funkcje `nadzor.scenariusze.pomiar_wzorca` i `ruch_ramy`).
+Przesunięcie > 0,05 mm w którąkolwiek stronę w którymkolwiek narożniku pola oznacza: **nie zaczynać** na tej
+posadzce bez zmian z rozdz. 4a. Wynik idzie do dziennika zadania.
 
 ## 5. Kontrola między sekcjami zadania (oprogramowanie, działa bez AI)
 
@@ -113,12 +115,18 @@ do dziennika zadania.
    Korekta autolevel wykonuje się **dla każdej sekcji osobno** (`przygotuj` w `wykonaj_sekcjami`), zanim ruszy
    pierwsza – błąd korekty którejkolwiek sekcji zatrzymuje wszystko przed pierwszym ruchem. Każda sekcja ma
    więc własny test „sonda schowana” (`G38.5`) i własne przejazdy na `z_max`.
-2. Przed pierwszą sekcją sonda mierzy wzorzec S7 (wierzch i dwa skosy 45°). Skos przelicza przesunięcie
+2. Przed pierwszą sekcją sonda mierzy wzorce S7 i S7b (na każdym wierzch i dwa skosy 45°, oba przy jednym
+   rozłożeniu sondy). Skos przelicza przesunięcie
    XY na różnicę Z, więc sonda Z mierzy też X i Y. Mierzy **stopka sondy bocznej**: oś Z jedzie w górę,
    operator rozkłada sondę (`SondaBoczna.rozloz`), nad punkty wzorca jedzie stopka (frez 60 mm obok), po
    pomiarze operator chowa sondę. Nadzór sprawdza wejście sondy w raporcie: po rozłożeniu brak `Pn:P`, po
    schowaniu `Pn:P`. Niezgodność = STOP (koniec „sonda”), bo frezarka nie może ruszyć z rozłożoną sondą.
-3. Po każdej sekcji pomiar wzorca się powtarza. Przesunięcie > **0,05 mm** w X lub Y oznacza STOP:
+3. Po każdej sekcji pomiar wzorców się powtarza. Z przesunięć obu wzorców `ruch_ramy` liczy ruch ramy jak
+   bryły sztywnej: przesunięcie i kąt obrotu (różnica przesunięć prostopadła do odcinka S7–S7b podzielona przez
+   jego długość 460 mm). Z nich liczy przesunięcie w narożnikach obszaru cięcia (prostokąt XY programu z CAM)
+   i w punktach wzorców. Przesunięcie > **0,05 mm** w X lub Y w którymkolwiek z tych punktów oznacza STOP.
+   STOP także wtedy, gdy odległość między wzorcami zmieniła się o > 0,05 mm (rama sztywna nie może jej zmienić,
+   więc któryś wzorzec się odkleił albo pomiar jest błędny – komunikat „pomiary wzorców niespójne”). Przy STOP:
    - kolejne sekcje nie są wysyłane;
    - mapa autolevel jest unieważniona (`Sesja.nowa_rama`);
    - komunikat dla operatora: sprawdzić balast i stopki, potem `$H`, nowe G54, nowy skan i pomiar
@@ -128,8 +136,15 @@ do dziennika zadania.
    po nowym skanie, uruchomiony ręcznie.
 
 Ograniczenie: poślizg w trakcie sekcji psuje tę sekcję. Długość sekcji jest kompromisem między czasem
-pomiaru wzorca (~40 s, 3 dotknięcia) a wielkością możliwej szkody. Test T-N3: rozrzut pomiaru wzorca bez
-ruchu ≤ 0,03 mm i przesunięcie ramy o 0,5 mm odczytane ±0,05 mm. **NIEZWERYFIKOWANE** na sprzęcie.
+pomiaru wzorców (~40 s na wzorzec, 3 dotknięcia; czas dla dwóch wzorców NIEZWERYFIKOWANE) a wielkością
+możliwej szkody. Test T-N3: rozrzut pomiaru wzorca bez ruchu ≤ 0,03 mm i przesunięcie ramy o 0,5 mm odczytane
+±0,05 mm. **NIEZWERYFIKOWANE** na sprzęcie.
+
+Dlaczego dwa wzorce: rama może obrócić się wokół stopki, nie przesuwając się (siła boczna frezu w narożniku pola,
+docs/09 rozdz. 4). Jeden wzorzec widzi wtedy tylko ruch własnego punktu. Przy obrocie wokół punktu 217 mm od S7
+w narożniku pola zostaje do 0,206 mm niewykrytego przesunięcia (obliczenie, przy kryterium 0,05 mm). W symulacji
+cyklu (docs/18 scenariusz C) obrót 0,05° wokół S7 przy samym S7 przechodzi wszystkie 3 sekcje, a przy S7 i S7b
+zatrzymuje się po 1. sekcji (obrót +0,0512°, w narożniku obszaru 0,267 mm).
 
 ## 6. Kotwienie (opcja – nie każde zlecenie)
 
@@ -165,14 +180,14 @@ otworu, więc mała odległość od krawędzi jest dopuszczalna, ale tylko wedł
    przy wiertle odkurzaczem klasy M, półmaska P100, prowadnice Y przykryte (docs/05). Otwór odessać (nie wydmuchiwać – pył krzemionkowy).
 4. Wkręt wkręcać wkrętarką **bez udaru**, dokręcić kluczem 13 do 20 N·m (karta producenta; bez dynamometru
    NIEZWERYFIKOWANE). Za mocno = zerwany gwint w betonie: wtedy nowy otwór ≥ 2 Ø obok, nie dokręcać dalej.
-5. Wzorzec S7 przykleić (rozdz. 2 pkt 5) i zmierzyć bazowo.
+5. Wzorce S7 i S7b przykleić (rozdz. 2 pkt 5) i zmierzyć bazowo.
 6. **Próba ciągnięcia zakotwionej ramy**: jak 4b, ale do **2 × 135 = 270 N** w +X, −X, +Y, −Y (T4: 500 N /
-   PL: 50 kg ≈ 490 N). Przesunięcie na wzorcu S7 po zdjęciu siły ≤ 0,05 mm w każdą stronę. Przy wyniku gorszym:
+   PL: 50 kg ≈ 490 N). Przesunięcie po zdjęciu siły (wzorce S7 i S7b, narożniki pola wg `ruch_ramy`) ≤ 0,05 mm w każdą stronę. Przy wyniku gorszym:
    dokręcić M5, sprawdzić wkręty – bez zaliczonej próby zakotwiona rama nie jest „zakotwiona”.
 7. Kontrola wzorca między sekcjami (rozdz. 5) **zostaje** – kotwienie zmniejsza ryzyko, ale go nie wyłącza.
 8. Temperatura: rama aluminiowa rośnie względem posadzki (tabela niżej). Kotwić, gdy maszyna jest w
    temperaturze hali (≥ 1 h po wniesieniu). Gdy hala zmieni się o > 10 K od zakotwienia: poluzować M5 o ¼ obrotu
-   i dokręcić (wkrętów nie ruszać), potem nowy pomiar bazowy S7.
+   i dokręcić (wkrętów nie ruszać), potem nowy pomiar bazowy S7 i S7b.
 9. Demontaż: wykręcić wkręty, zdjąć kątowniki. Otwory Ø6 wypełnić zaprawą naprawczą albo zostawić klientowi
    wg ustaleń z protokołu (zgoda z pkt „Kiedy kotwić”). Wkrętów do betonu nie używać ponownie.
 

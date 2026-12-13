@@ -294,8 +294,14 @@ PODKLADKA_G54 = (462.0, 300.0)                       # trzpień wzorcowy Ø6 (S6
 PODKLADKA_R = 3.0
 PODKLADKA_H = 8.0
 WZORZEC_G54 = (461.0, 100.0)                         # środek wierzchu wzorca poślizgu S7 (posadzka, taśma VHB)
+# Drugi wzorzec S7b (2026-12-13): jeden wzorzec nie widzi obrotu ramy wokół punktu blisko siebie (obrót wokół
+# stopki 217 mm od S7 przepuszcza do 0,21 mm w narożniku pola przy progu 0,05 mm). Dwa wzorce w odstępie 460 mm
+# dają przesunięcie i kąt (nadzor.scenariusze.ruch_ramy). Ten sam pas +X co S7 (sonda sięga, osłona nie omiata).
+WZORZEC2_G54 = (461.0, 560.0)
+WZORCE_G54 = (WZORZEC_G54, WZORZEC2_G54)
 WZORZEC_WYM = (2.0, 10.0, 10.0)                      # (pół wierzchu, szer. skosu 45°, wysokość) – nadzor.WzorzecPosadzki
 OKNO_G54_X = (X_OKNO[0] - (X_OKNO[0] + 70.0), X_OKNO[1] - (X_OKNO[0] + 70.0))   # zasięg frezu w G54: (−70, 410)
+OKNO_G54_Y = (Y_OKNO[0] - (Y_OKNO[0] + 10.0), Y_OKNO[1] - (Y_OKNO[0] + 10.0))   # (−10, 610)
 
 
 def czujnik_wspornik():
@@ -333,4 +339,8 @@ def akcesoria_bilans():
         "wzorzec_styk_na_skosie": (pol + skos / 2 - P.SONDA_STOPKA_D / 2 / math.sqrt(2)) - pol,
         "wzorzec_od_oslony_na_skraju": (xw - pol) - (OKNO_G54_X[1] + OSLONA_R),
         "wzorzec_wysokosc_pod_frezem": Z_FREZU_PRZY_DOTYKU_SONDY - hw,
+        # S7b: ten sam X co S7; sonda sięga punktu na skosie Y, a wzorce stoją z dala od podkładki S6
+        "wzorzec2_zasieg_sondy_Y": OKNO_G54_Y[1] - (WZORZEC2_G54[1] + pol + skos / 2),
+        "wzorzec2_od_podkladki": abs(WZORZEC2_G54[1] - PODKLADKA_G54[1]) - (pol + skos) - PODKLADKA_R,
+        "wzorzec_od_podkladki": abs(WZORZEC_G54[1] - PODKLADKA_G54[1]) - (pol + skos) - PODKLADKA_R,
     }

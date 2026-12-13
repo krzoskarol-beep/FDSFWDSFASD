@@ -3,7 +3,10 @@
 Ograniczenie limitu prądu / F_dop nie dowodzi, że rama nie ruszy (docs/15): poślizg ramy po posadzce nie zmienia
 MPos ani krańcówek, więc nadzór w trakcie pracy go nie widzi. Dlatego program dzielimy na sekcje (pełne kontury,
 frezarka wyłączona i Z w górze na końcu każdej sekcji). Po każdej sekcji sonda mierzy wzorzec przyklejony do
-posadzki poza polem (`WzorzecPosadzki`: wierzch + skosy 45°). Przesunięcie > tol -> STOP: kolejne sekcje nie są
+posadzki poza polem (`WzorzecPosadzki`: wierzch + skosy 45°). Z dwoma wzorcami (S7 i S7b, geometria.WZORCE_G54)
+liczy się przesunięcie i kąt obrotu ramy (`ruch_ramy`), a kryterium sprawdza się w narożnikach obszaru cięcia
+z programu – jeden wzorzec nie widzi obrotu wokół punktu blisko siebie (docs/15 rozdz. 5). Przesunięcie > tol
+w którymkolwiek z tych punktów albo niespójne pomiary wzorców -> STOP: kolejne sekcje nie są
 wysyłane, sesja autolevelu traci mapę (`Sesja.nowa_rama`), wymagane bazowanie $H, nowe G54, skan i pomiar
 podkładki. Szkoda ogranicza się do jednej sekcji – dlatego sekcje mają być krótkie (domyślnie 2 kontury).
 
@@ -16,10 +19,11 @@ Wznowienie po STOP robi wyłącznie operator (nowy plik po nowym skanie); ten mo
 """
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 
-from .scenariusze import BladSondy, pomiar_wzorca, przesuniecie_ramy
+from .scenariusze import BladSondy, pomiar_wzorca, ruch_ramy
 
 TOL_RAMY = 0.05            # mm – połowa tolerancji bocznej z docs/02 (0,1 mm), zapas na powtarzalność sondy
 
@@ -158,14 +162,30 @@ def podziel_na_sekcje(program, konturow_na_sekcje=2, z_bezp=None):
     return sekcje
 
 
-def _wynik(n, koniec, sekcji, wykonane, przes):
+def obrys_xy(program):
+    """Narożniki prostokąta obejmującego wszystkie X i Y z programu (współrzędne bezwzględne z CAM)."""
+    xs, ys = [], []
+    for ln in program:
+        for lit, v in _slowa(ln):
+            if lit == "X":
+                xs.append(v)
+            elif lit == "Y":
+                ys.append(v)
+    if not xs or not ys:
+        return []
+    return [(x, y) for x in (min(xs), max(xs)) for y in (min(ys), max(ys))]
+
+
+def _wynik(n, koniec, sekcji, wykonane, przes, ruchy=()):
     return {"koniec": koniec, "sekcji": sekcji, "wykonane": wykonane, "przesuniecia": przes,
+            "obroty_deg": [None if r is None else math.degrees(r["kat"]) for r in ruchy],
+            "max_w_obszarze": [None if r is None else r["max"] for r in ruchy],
             "zdarzenia": list(n.w.zdarzenia)}
 
 
 def wykonaj_sekcjami(n, wzorzec, program, konturow_na_sekcje=2, tol=TOL_RAMY, sesja=None, sonda=None,
                      przygotuj=None, wco=None):
-    """n: Nadzorca (sterownik), wzorzec: WzorzecPosadzki, program: G-code z CAM.
+    """n: Nadzorca (sterownik), wzorzec: WzorzecPosadzki albo lista dwóch (S7, S7b), program: G-code z CAM.
 
     sonda: `SondaBoczna` – wzorzec mierzy stopka sondy rozkładana na czas pomiaru (maszyna do betonu, docs/04);
     None – sonduje koniec frezu (maszyna z krążkiem). przygotuj: funkcja sekcja -> linie do wysłania (korekta
@@ -175,6 +195,9 @@ def wykonaj_sekcjami(n, wzorzec, program, konturow_na_sekcje=2, tol=TOL_RAMY, se
     Zwraca słownik z przebiegiem; nie wznawia po STOP. `koniec`: zakonczone | poslizg | brak_wzorca | sonda |
     wynik nadzoru sekcji (alarm, wstrzymane, blad…)."""
     sekcje = podziel_na_sekcje(program, konturow_na_sekcje)
+    wzorce = list(wzorzec) if isinstance(wzorzec, (list, tuple)) else [wzorzec]
+    punkty = obrys_xy(program)
+    ruchy = []
     if przygotuj is not None:
         sekcje = [list(przygotuj(s)) for s in sekcje]
     przes = []
@@ -184,7 +207,7 @@ def wykonaj_sekcjami(n, wzorzec, program, konturow_na_sekcje=2, tol=TOL_RAMY, se
 
     def pomiar(kiedy):
         try:
-            return pomiar_wzorca(n, wzorzec, sonda=sonda)
+            return pomiar_wzorca(n, wzorce, sonda=sonda)
         except BladSondy as e:
             n.zdarzenie("SONDA – STOP", f"{kiedy}: {e}; kolejne sekcje NIE wysłane")
             return None
@@ -192,7 +215,7 @@ def wykonaj_sekcjami(n, wzorzec, program, konturow_na_sekcje=2, tol=TOL_RAMY, se
     baza = pomiar("przed zadaniem")
     if baza is None:
         return _wynik(n, "sonda", len(sekcje), 0, przes)
-    if None in baza.values():
+    if any(None in b.values() for b in baza):
         n.zdarzenie("WZORZEC", "brak dotknięcia wzorca przed zadaniem – nie zaczynam")
         return _wynik(n, "brak_wzorca", len(sekcje), 0, przes)
     for i, sek in enumerate(sekcje, 1):
@@ -205,14 +228,27 @@ def wykonaj_sekcjami(n, wzorzec, program, konturow_na_sekcje=2, tol=TOL_RAMY, se
         po = pomiar(f"po sekcji {i}/{len(sekcje)}")
         if po is None:
             return _wynik(n, "sonda", len(sekcje), i, przes)
-        d = przesuniecie_ramy(baza, po)
-        przes.append(d)
-        if d is None or max(abs(d[0]), abs(d[1])) > tol:
-            opis = ("brak dotknięcia wzorca" if d is None else f"wzorzec przesunięty o X {d[0]:+.3f}, Y {d[1]:+.3f} mm")
-            n.zdarzenie("POŚLIZG RAMY – STOP", f"po sekcji {i}/{len(sekcje)}: {opis}; kolejne sekcje NIE wysłane. "
-                                              "Wymagane: kontrola balastu i stopek, $H, nowe G54, skan, pomiar "
-                                              "podkładki; sekcja do oceny")
-            if sesja is not None:
-                sesja.nowa_rama(f"poślizg po sekcji {i}")
-            return _wynik(n, "poslizg", len(sekcje), i, przes)
-    return _wynik(n, "zakonczone", len(sekcje), len(sekcje), przes)
+        r = ruch_ramy(baza, po, wzorce, punkty)
+        ruchy.append(r)
+        przes.append(None if r is None else r["d"][0])
+        if r is None:
+            opis = "brak dotknięcia wzorca"
+        elif abs(r["rozciagniecie"]) > tol:
+            opis = (f"pomiary wzorców niespójne (zmiana odległości S7–S7b {r['rozciagniecie']:+.3f} mm) – wzorzec "
+                    "odklejony albo potrącony")
+        elif r["max"] > tol:
+            d0 = r["d"][0]
+            px, py = r["punkt"]
+            opis = (f"wzorzec przesunięty o X {d0[0]:+.3f}, Y {d0[1]:+.3f} mm" +
+                    (f", obrót ramy {math.degrees(r['kat']):+.4f}°" if len(wzorce) > 1 else "") +
+                    f"; w punkcie X {px:g} Y {py:g} przesunięcie X {r['w_punkcie'][0]:+.3f}, "
+                    f"Y {r['w_punkcie'][1]:+.3f} mm")
+        else:
+            continue
+        n.zdarzenie("POŚLIZG RAMY – STOP", f"po sekcji {i}/{len(sekcje)}: {opis}; kolejne sekcje NIE wysłane. "
+                                          "Wymagane: kontrola balastu, stopek i wzorców, $H, nowe G54, skan, "
+                                          "pomiar podkładki; sekcja do oceny")
+        if sesja is not None:
+            sesja.nowa_rama(f"poślizg po sekcji {i}")
+        return _wynik(n, "poslizg", len(sekcje), i, przes, ruchy)
+    return _wynik(n, "zakonczone", len(sekcje), len(sekcje), przes, ruchy)

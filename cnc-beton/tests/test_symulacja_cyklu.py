@@ -43,6 +43,14 @@ def test_c_poslizg_zatrzymuje_i_uniewaznia_mape(wyn):
     assert ok["pods"]["sila_maks_N"] < ok["pods"]["F_dop_N"]
 
 
+def test_c_obrot_ramy_widzi_dopiero_drugi_wzorzec(wyn):
+    c = wyn["C"]
+    jeden = c["obrót ramy 0,05° wokół wzorca S7, tylko S7"]
+    dwa = c["obrót ramy 0,05° wokół wzorca S7, wzorce S7 i S7b"]
+    assert jeden["koniec"] == "zakonczone"                 # luka jednego wzorca
+    assert dwa["koniec"] == "poslizg" and dwa["wykonane"] == 1 and not dwa["wrzeciono"]
+
+
 def test_d_przerwa_czujnika_konczy_na_z_bezp(wyn):
     d = wyn["D"]
     assert d["kod"] == "PRZERWA" and d["z_koniec"] == d["z_bezp"]

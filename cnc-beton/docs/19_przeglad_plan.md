@@ -260,3 +260,22 @@ Otwarte (NIEZWERYFIKOWANE – do sprawdzenia po dostawie, przed wierceniem wspor
 - test ruchu 1:1 w Blenderze: OK w 1150 położeniach, prześwit < 1 mm: 0; nowa para UWAGA 1,5 mm – wspornik stały
   łańcucha Y × łby śrub kółek prawej płyty wózka Y (Y −168, Z dół); sprawdzić szczelinomierzem przy montażu (T-K1),
   w razie styku skrócić pion wspornika albo przesunąć go w Y (razem 11 par 1–2 mm, przed zmianą 10).
+
+## 14. Aktualizacja 2026-12-13: drugi wzorzec poślizgu S7b (obrót ramy)
+
+Powód: jeden wzorzec S7 mierzy ruch tylko własnego punktu. Rama obracająca się wokół stopki blisko S7 (siła
+boczna frezu w narożniku pola, docs/09 rozdz. 4) przesuwa narożnik pola bez wykrycia. Obrót wokół punktu
+217 mm od S7 zostawia w narożniku pola do 0,206 mm przy kryterium 0,05 mm (obliczenie). Rozstaw kółek 110 mm
+(analiza sztywności z 2026-12-13) **nie** jest wprowadzony – decyzja właściciela; oba warianty zostają przy 100 mm.
+
+| # | co | jak |
+|---|---|---|
+| P1 | położenie | S7b w G54 X 461 ±1, Y 560 ±1 (`geometria.WZORZEC2_G54`, `WZORCE_G54`); baza S7–S7b 460 mm; zasięg sondy w Y zapas 43 mm, odstęp od podkładki 245 mm |
+| P2 | oprogramowanie | `nadzor.scenariusze.ruch_ramy`: z przesunięć dwóch wzorców ruch bryły sztywnej (przesunięcie + kąt), przesunięcie w narożnikach obszaru cięcia (`sekcje.obrys_xy`) i w punktach wzorców; STOP przy > 0,05 mm albo przy zmianie odległości między wzorcami > 0,05 mm (pomiary niespójne – wzorzec odklejony); oba wzorce mierzone przy jednym rozłożeniu sondy |
+| P3 | symulacja | docs/18 C: obrót 0,05° wokół S7 – sam S7: 3/3 sekcje bez STOP; S7 + S7b: STOP po 1. sekcji, obrót +0,0512°, w narożniku obszaru 0,267 mm |
+| P4 | model | S7b w modelu uproszczonym, w 6 nowych położeniach kolizji akcesoriów (18 razem, wszystkie OK, najmniejszy zapas 4,0 mm do osłony na skraju okna), w modelu 1:1 (275 detali, kolizje montażowe 0 w położeniu odniesienia i w 8 skrajnych) i w scenie cyklu Blendera; testu ruchu 1:1 w Blenderze (~1 h) po dodaniu S7b nie powtórzono – S7b stoi poza zasięgiem frezu i osłony wg tabeli kolizji akcesoriów |
+| P5 | BOM | S7 × 2 (szacunek 20 USD za sztukę, warsztat – NIEZWERYFIKOWANE); maszyna 1612,55 USD (było 1592,55), stanowisko 2595–2620 USD; PL: maszyna 5 846,39 – 6 502,80 zł |
+
+Otwarte (NIEZWERYFIKOWANE): czas pomiaru dwóch wzorców między sekcjami (szac. 2 × ~40 s); rozrzut pomiaru
+kąta na sprzęcie – przy rozrzucie wzorca 0,03 mm (T-N3) i bazie 460 mm kąt ma rozrzut ok. 0,005°, co
+w narożniku pola daje ok. 0,05 mm – fałszywe STOP możliwe; T-N3 uzupełnić o obrót ramy o znany kąt.

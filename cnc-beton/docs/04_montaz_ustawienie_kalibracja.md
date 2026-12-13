@@ -160,14 +160,14 @@ G54 z chwili skanu.
 ## E. Zadanie – lista kontrolna operatora
 
 1. Warunki startu z docs/15 rozdz. 3 spełnione (posadzka, 6 stopek obciążonych, balast, próba ciągnięcia 106 N
-   na tej posadzce, wzorzec S7 przyklejony). Odciąg włączony i otrząśnięty, przepływ zmierzony (T-P1).
+   na tej posadzce, wzorce S7 i S7b przyklejone). Odciąg włączony i otrząśnięty, przepływ zmierzony (T-P1).
 2. START (K1), reset alarmu, bazowanie (`$H`).
 3. Skan: podnieś Z → rozłóż sondę → program sondy → `wczytaj-log` → **dotyk podkładki odniesienia (zp_pod)**
    → punkty wejścia frezu (`wejscia`, docs/16 rozdz. 6) → schowaj sondę.
 4. Przełącznik POMIAR → pomiar frezu (`zmierz_frez`) → przełącznik PRACA.
 5. Półmaska P100; strefa 2 m. Plik z CAM **bez** mapy wysokości w ioSender. Weryfikacja mapy nie starsza niż
    60 min (`max_wiek_weryfikacji_min`) – po przerwie powtórzyć `weryfikacja-program` / `weryfikacja-sprawdz`.
-6. Praca **sekcjami** z kontrolą wzorca na posadzce (`nadzor.sekcje`, docs/15 rozdz. 5): plik z CAM jest
+6. Praca **sekcjami** z kontrolą wzorców na posadzce (`nadzor.sekcje`, docs/15 rozdz. 5): plik z CAM jest
    dzielony na sekcje, każda sekcja korygowana (`koryguj`) osobno. Wzorzec mierzy stopka sondy: rozłóż sondę
    na polecenie programu (program czeka `WYBIEG_FREZARKI_S` po M5; mimo to sprawdź wzrokiem, że frez stoi),
    po pomiarze schowaj – w raporcie musi wrócić `Pn:P`. STOP po poślizgu:

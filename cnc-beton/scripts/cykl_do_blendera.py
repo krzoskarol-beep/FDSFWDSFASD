@@ -161,6 +161,7 @@ def eksport(sciezka: Path):
             "czujnik_dlugosci": {"xy": list(G.CZUJNIK_DL_G54), "r": G.CZUJNIK_DL_R, "h": G.CZUJNIK_DL_H},
             "podkladka_odniesienia": {"xy": list(G.PODKLADKA_G54), "r": G.PODKLADKA_R, "h": G.PODKLADKA_H},
             "wzorzec_poslizgu": {"xy": list(G.WZORZEC_G54), "wym": list(G.WZORZEC_WYM)},
+            "wzorzec_poslizgu_2": {"xy": list(G.WZORZEC2_G54), "wym": list(G.WZORZEC_WYM)},
         },
         "wyniki": {
             "mapa_pkt": m.nx * m.ny, "oz": round(a["oz"], 3), "zp_pod": round(a["zp_pod"], 3),
