@@ -29,6 +29,6 @@ Symulacja próbkowana obejmuje zadane trajektorie. Nie wszystkie siatki są zamk
 
 ## Powtarzalność
 
-W każdym z dwóch katalogów uruchomić osobno python -m pytest -q tests. Zmiana wyniku odniesienia bez korekty w docs/07 o 0,001 mm pochodzi z lokalnego generatora. Dla programu próby rowków użyto wirtualnego układu współrzędnych mapy z ujemnym Y. Granice produkcyjne XY pozostały bez zmian.
+W każdym z dwóch katalogów uruchomić osobno python -m pytest -q tests. Wynik odniesienia bez korekty w docs/07 to 3,4036 mm przed zaokrągleniem. Wersje numpy i matplotlib inne niż w CI mogą przesunąć ostatnią cyfrę o 0,001 mm (3,403 zamiast 3,404). Wzorcem jest wynik `make symulacja` w CI, który porównuje docs/07 z repozytorium. Dla programu próby rowków użyto wirtualnego układu współrzędnych mapy z ujemnym Y. Granice produkcyjne XY pozostały bez zmian.
 
 Analizę dodatkowego obciążenia można odtworzyć w cnc-beton poleceniem python calc/prowadniki.py. Wyniki zawiera docs/21_prowadniki.md.
