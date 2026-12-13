@@ -1,0 +1,99 @@
+# Strategia v10 — zdywersyfikowany trend wielohoryzontowy (Diversified Multi-Horizon Trend), profil agresywny,
+# tylko papier. Prośba Karola 13.12.2026 (PR #19, zadanie 5: „Zamroź specyfikację … i zarejestruj próbę przed
+# uruchomieniem backtestu”). Druga hipoteza tego dnia — wyjątek od zasady „jedna dziennie” na wyraźne polecenie Karola.
+# Specyfikacja przepisana z kodu Karola (market_monitor/diversified_trend.py z PR #19) PRZED uruchomieniem go na danych.
+# Parametry są Karola, żaden nie był strojony; uzupełnienia niżej zapisane przed jakimkolwiek wynikiem.
+# Źródła: Moskowitz, Ooi i Pedersen (2012) „Time Series Momentum”; Faber (2007) „A Quantitative Approach to Tactical
+# Asset Allocation”; Hurst, Ooi i Pedersen (2017) „A Century of Evidence on Trend-Following Investing”.
+# Uwaga zapisana z góry: GTAA (Faber, 5 klas aktywów, SMA 10 mies.) była już badana i odrzucona — to kolejna próba
+# z tej samej rodziny (trend na klasach aktywów), więc liczba prób w Deflated Sharpe rośnie, a oczekiwane jest
+# odrzucenie przez warunek „bije SPY”. Test sprawdza głównie, ile obsunięcia trend zdejmuje i za jaką cenę.
+#
+# Reguła (z kodu Karola):
+# - 6 aktywów po 1/6 portfela (SPY, EFA, EEM, IEF, GLD, VNQ); udział aktywa = 1/6 × (liczba horyzontów 63/126/252
+#   sesji, w których zamknięcie > zamknięcie sprzed tylu sesji) / 3; reszta w SHY (gotówka = obligacje 1–3 lata);
+# - sygnał z zamknięcia ostatniej sesji miesiąca, wykonanie na otwarciu pierwszej sesji następnego miesiąca;
+#   w środku miesiąca udziały dryfują z cenami (bez rebalansu);
+# - koszt 10 pb (0,10%) od wartości obrotu po każdej stronie, łącznie z nogą SHY; ułamkowe udziały; bez dźwigni.
+# Uzupełnienia (przed wynikiem):
+# - ceny skorygowane o dywidendy i splity (Yahoo, auto_adjust) dla otwarć i zamknięć — wynik to zwrot całkowity;
+# - okres bramki 2011-01-01 – dziś, jak we wszystkich hipotezach planu (plan-zawodowy.md, sekcja 4); okres pełny
+#   od 2005-12-01 (pierwszy miesiąc po 252 sesjach wspólnej historii; GLD od 18.11.2004) liczony informacyjnie,
+#   żeby objąć kryzys 2008 — nie wpływa na decyzję;
+# - kapitał 10 000 zł przeliczony na USD kursem z dnia startu (jak v8); wynik w PLN i w USD, bramka w obu walutach;
+# - „transakcja” do bramki = miesiąc trzymania jednego aktywa z udziałem > 0 (bez SHY); wynik = zmiana wartości tej
+#   części portfela od otwarcia po rebalansie do otwarcia następnego rebalansu minus koszt jej własnego obrotu;
+#   R = wartość części × 15% / √12 (jak v8);
+# - równa waga uniwersum = 6 aktywów po 1/6, rebalans miesięczny tym samym trybem i kosztem — strategia musi ją
+#   pobić (inaczej sygnał trendu nie dodaje wartości ponad samą dywersyfikację) — zaostrzenie bramki.
+
+schema_version: 1
+id: strategia-v10-trend-wieloaktywowy
+name: "Trend wieloaktywowy — 6 ETF po 1/6, głosowanie trendu 63/126/252 sesji, reszta w SHY, rebalans miesięczny"
+registered_at: "2026-12-13"
+content_hash: "sha256:9fa8180c0eff5d449a51f2599a8c70e40cdc0b33fe23c4b90f548e8a0438154b"
+
+market: US
+strategy_key: trend_wieloaktywowy
+universe:
+  symbols: [SPY, EFA, EEM, IEF, GLD, VNQ]
+  cash: SHY
+  benchmark: SPY
+
+signal:
+  lookbacks: [63, 126, 252]      # sesje; głos = zamknięcie > zamknięcie sprzed n sesji
+  rebalance: monthly_next_open
+
+portfolio:
+  capital_pln: 10000.0
+  leverage: 1.0
+
+costs:
+  cost_bps_per_side: 10.0        # parametr Karola (diversified_trend.simulate, domyślnie 10)
+
+period:
+  test_start: "2011-01-01"       # bramka
+  full_start: "2005-12-01"       # informacyjnie (kryzys 2008)
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+  also_in_usd: true              # te same warunki w USD; przejście wymaga obu walut
+
+benchmarks:                      # wszystkie z cen skorygowanych, te same daty, ten sam koszt rebalansu
+  - {id: spy, opis: "SPY kupiony i trzymany (zwrot całkowity)"}
+  - {id: "60_40", opis: "60% SPY / 40% IEF, rebalans na otwarciu pierwszej sesji miesiąca"}
+  - {id: rowna_waga, opis: "6 aktywów po 1/6 bez sygnału, rebalans miesięczny"}
+  - {id: podobne_ryzyko, opis: "stała mieszanka SPY/SHY o zmienności dziennej równej zmienności strategii w okresie bramki; udział SPY dobrany po fakcie — oznaczony jako porównanie ex post"}
+
+robustness:
+  variants:
+  - {lookbacks: [126, 252]}
+  - {lookbacks: [21, 63, 126, 252]}
+  - {lookbacks: [252]}
+  - {cost_bps_per_side: 20.0}
+  - {cost_bps_per_side: 30.0}
+  - {cost_bps_per_side: 50.0}
+  - {cash: IRX}                  # gotówka oprocentowana stopą bonów 13-tyg. (^IRX), naliczanie dzienne /252
+  - {cash: ZERO}                 # gotówka bez odsetek
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie bije SPY — wynik oznaczony jako kruchy."
+
+crises:                          # szczyt → dołek SPY (daty z literatury i kalendarza rynku, nie z naszych danych)
+  - {nazwa: "Kryzys finansowy 2008", od: "2007-10-09", do: "2009-03-09"}
+  - {nazwa: "Kryzys zadłużenia 2011", od: "2011-04-29", do: "2011-10-03"}
+  - {nazwa: "Chiny i ropa 2015–16", od: "2015-05-21", do: "2016-02-11"}
+  - {nazwa: "Stopy IV kw. 2018", od: "2018-09-20", do: "2018-12-24"}
+  - {nazwa: "Covid 2020", od: "2020-02-19", do: "2020-03-23"}
+  - {nazwa: "Inflacja i stopy 2022", od: "2022-01-03", do: "2022-10-12"}
+
+informational:
+  - "Wynik w USD i PLN, Sharpe, maks. obsunięcie strategii obok SPY, 60/40, równej wagi i mieszanki o podobnym ryzyku."
+  - "Średni udział aktywów ryzykownych i obrót roczny."
+  - "Zwrot i obsunięcie w każdym oknie kryzysu (strategia, SPY, 60/40), okres pełny od 2005-12."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."

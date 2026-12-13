@@ -94,9 +94,13 @@ def run_cycle(conn, now: datetime | None = None, send=alerts.send, cache=None, u
                         rep.data.append(f"{i.symbol}: {i.message}")
                 fxf = datastore.load(cache, ["PLN=X"], adjusted=False).get("PLN=X")
                 mode = modes.get_mode(conn, strategy, market)
-                br = paper.run(conn, strategy, market, info["params"] or STRATEGIES[strategy].grid[0], ok,
+                try:
+                    br = paper.run(conn, strategy, market, info["params"] or STRATEGIES[strategy].grid[0], ok,
                                None if fxf is None else fxf["close"], now, session_complete,
                                next_session_not_started, in_time, sectors=datastore.sector_lookup(cache), mode=mode)
+                except RuntimeError as exc:
+                    rep.data.append(f"{strategy} {market}: {exc}")
+                    continue
                 rep.books.append(br)
                 msg = modes.enforce_kill_switch(conn, strategy, market, now)
                 if msg:

@@ -7,6 +7,59 @@ na danych spoza próby (walk-forward, po kosztach).
 Strategia bez dopuszczenia przez bramkę nie generuje żadnego zlecenia. Dotyczy to ORB, swing, portfela
 prognoz i portfeli badanych strategii.
 
+## Szybki start monitora USA
+
+Monitor symuluje zamrożoną strategię na kolejnych zamkniętych sesjach USA. Wszystkie pozycje,
+wykonania i salda są papierowe. Program nie łączy się z brokerem.
+
+1. Na Windows zainstaluj Python 3.13 z programem uruchamiającym `py`. Rozpakuj cały pakiet
+   `Monitor-Windows` do własnego katalogu z prawem zapisu.
+2. Kliknij `Monitor.cmd`. Pierwsza instalacja i pobranie historii ponad 500 symboli wymagają
+   internetu i mogą potrwać kilkadziesiąt minut. Przy limicie Yahoo uruchom później ponownie
+   z tego samego katalogu. Program wykorzysta już pobrane notowania.
+3. Otworzy się [panel lokalny](http://127.0.0.1:8765/). Jedno uruchomienie przelicza jedną aktualizację.
+   Panel odczytuje stan co 30 sekund. Po zakończeniu aktualizacji zamknij serwer przez Ctrl+C.
+   Uruchamiaj ponownie po kolejnych sesjach. Przerwanie w trakcie pracy przez Ctrl+C zakłada blokadę STOP.
+4. Na telefon przenieś sam plik `paper-trading/forward/panel.html` i otwórz go w przeglądarce.
+   Pokazuje ostatni zapis, bez połączenia z komputerem. Raport zawiera historię symulacji.
+   Ranking badań jest dostępny po przeprowadzeniu badań w lokalnej bazie.
+
+Na innych systemach użyj środowiska Python 3.13 i poleceń z głównego katalogu projektu.
+
+```bash
+python -m pip install -r market_monitor/requirements.txt
+python -m market_monitor.monitor --serve
+```
+
+Do jednorazowego uruchomienia bez serwera służy `python -m market_monitor.monitor`.
+Opcja `--offline` używa lokalnej historii i wyłącza wysyłkę. Opcja `--scheduled` pomija dni
+bez nowej zamkniętej sesji. Opcja `--notify` włącza skonfigurowane alerty Telegram i e-mail.
+Domyślnie wysyłka jest wyłączona. Nie zapisuj kluczy ani haseł w repozytorium.
+
+### Kontrola i odzyskiwanie
+
+- Sprawdź datę sesji, pokrycie oraz zgodność archiwum. Monitor uwzględnia święta i skrócone
+  sesje XNYS oraz czeka 15 minut od zamknięcia. Każda sesja wymaga SPY, USD/PLN i danych
+  przynajmniej 90% symboli z aktualnej listy źródłowej. Przy pierwszym pobraniu odrzuca listy
+  poniżej 450 symboli. Data ostatniej zmiany składu nie gwarantuje aktualności źródła.
+- W razie błędu otwórz panel i sprawdź komunikat. Ostatni poprawny stan może być historyczny.
+  Opcjonalna zmienna `FORWARD_QUOTES_DIR` wskazuje katalog z pełnymi seriami zapasowymi,
+  np. `SPY.csv` z kolumnami `date,open,high,low,close,adj_close,volume,split` w kolejności dat.
+  Monitor sprawdza poprawność serii i zgodność cen z wcześniejszymi notowaniami.
+- `Stop-monitor.cmd` lub `python -m market_monitor.forward stop` blokuje lokalne aktualizacje.
+  STOP nie zamyka pozycji ani nie zatrzymuje osobnego zadania GitHub Actions. Nie ma automatycznego wznowienia.
+- Po zakończeniu pracy skopiuj katalog `paper-trading/forward` na osobny nośnik.
+  Po utracie baz przywróć `obserwacje.jsonl` z kopii i uruchom `python -m market_monitor.forward recover`.
+  Sprawdź wynik przez `python -m market_monitor.forward status`. Odtworzenie zachowuje blokady.
+- `python -m market_monitor.reconcile --export executions.csv` zapisuje wykonania.
+  `python -m market_monitor.reconcile --compare demo.csv` sprawdza niezależny plik o tym samym
+  układzie i identyfikatorach. Pusta historia nie potwierdza zgodności z rachunkiem demo.
+
+Dla osobnych portfeli strategii dziennych na tym samym rynku obowiązuje wspólny limit planowanego
+ryzyka 2,5% kapitału. Kolejne wejście blokuje też korelacja co najmniej 0,85 z 60 wcześniejszych
+stóp zwrotu lub brak danych do porównania. Zamrożony test forward zachowuje własne parametry
+opisane w [instrukcji próby](../paper-trading/forward-test.md).
+
 ## Stan na 7.12.2026
 
 Żadna strategia nie przeszła bramki, więc system nie składa zleceń. Szczegóły są w
@@ -207,3 +260,36 @@ python -m pytest -q market_monitor/tests      # bez sieci, na danych testowych
 
 Testy są jednostkowe i integracyjne, wszystkie bez sieci: źródła danych, Telegram i SMTP są podstawiane w testach.
 GitHub Actions uruchamia je przy każdym pushu (`.github/workflows/market-monitor.yml`).
+
+
+## Panel kontrolny i audyt operacyjny
+
+```bash
+python -m market_monitor.control_center                     # http://127.0.0.1:8765, tylko odczyt
+python -m market_monitor.audit_ledger paper-trading/forward/obserwacje.jsonl   # weryfikacja archiwum
+python -m pytest market_monitor/tests -q
+```
+
+Panel działa tylko lokalnie (127.0.0.1:8765). Pokazuje stan forward i integralność dziennika obserwacji. Nie jest
+terminalem brokerskim i nie ma żadnych akcji zapisu.
+
+Dziennik obserwacji ma dwie części:
+- roboczą bazę `paper-trading/forward/observations.sqlite`, poza repozytorium (`.gitignore`, razem z `-wal` i `-shm`);
+- niezależne archiwum `paper-trading/forward/obserwacje.jsonl`, w repozytorium, z łańcuchem skrótów SHA-256.
+
+Archiwum jest dopisywane przyrostowo przy każdym przebiegu forward. Gdy bazy brak, zostaje z niego odtworzona.
+Rozbieżność baza ↔ archiwum zatrzymuje przebieg. GitHub Actions używa osobnego strumienia
+(`FORWARD_AUDIT_STREAM=ci` → `observations-ci.sqlite`, `obserwacje-ci.jsonl`). Przed kolejnym przebiegiem
+pobiera stan i archiwum z ostatniego udanego uruchomienia na tej samej gałęzi. Jeśli artefakt wygasł, zadanie
+zatrzymuje się. Osobny cache przechowuje tylko notowania i można go odbudować. Dziennik zawiera obserwacje
+symulacji papierowej.
+
+Obie komendy uruchomienia respektują STOP w stanie i ostatniej obserwacji. Odmowa zwraca kod 2.
+Opcja `--bez-aktualizacji` korzysta wyłącznie z lokalnych danych. Po awarii Yahoo ponów zwykły przebieg
+po ustąpieniu ograniczenia. Program zachowuje pobrane partie i sprawdza obecność notowań co najmniej 90%
+obecnych członków indeksu na tej samej sesji. Starszy koniec okresu nie może zastąpić nowszego.
+Raport uwzględnia obsunięcie od kapitału początkowego, również w pierwszym dniu.
+
+Handel na żywo jest zablokowany w kodzie (`market_monitor/blokada_live.py`). `tryb … live`, `potwierdz` i `resume`
+odmawiają automatom (CI, GitHub Actions, sesje Claude Code), procesom bez terminala i wpisom bez dokładnej frazy.
+Szczegóły i bramki produkcyjne: [gotowość do handlu na żywo](../paper-trading/live-readiness.md).

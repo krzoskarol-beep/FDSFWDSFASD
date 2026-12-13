@@ -55,7 +55,11 @@ def render(rows, fxc: float, spy_usd: float, spy_pln: float, start: str, end: st
         su = pln_to_usd_cagr(s, fxc) if s is not None else spy_usd
         L.append(f"| {i} | {c:+.1f}% | {cu:+.1f}% | {su:+.1f}% | {cu - su:+.1f} pkt |")
     L += ["", "Uwaga: PEAD (v5) miał krótszy okres badania (historia zaskoczeń z Yahoo) — przeliczenie kursem z całego "
-          "okresu jest tam przybliżone.", "", "Źródło liczb strategii: `rejestr-prob.json` (wyniki netto po kosztach, w PLN). Przeliczenie: "
+          "okresu jest tam przybliżone.",
+          "Uwaga: kopiowanie Berkshire (v6) od 08.2013 — przeliczenie przybliżone; w raporcie: +5.3% w USD vs SPY "
+          "+13.1% i BRK-B +12.4%.",
+          "Uwaga: v8 i v10 liczą bramkę wprost w USD (raporty: v8 +11.3%, v10 +4.7% w USD vs SPY +13.3%); tu "
+          "przeliczenie kursem z całego okresu, stąd różnice o ok. 0,1 pkt.", "", "Źródło liczb strategii: `rejestr-prob.json` (wyniki netto po kosztach, w PLN). Przeliczenie: "
           "(1 + CAGR_PLN) / (1 + zmiana kursu) − 1."]
     return "\n".join(L) + "\n"
 

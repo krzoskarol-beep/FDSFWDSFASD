@@ -123,7 +123,7 @@ def yahoo_daily(symbols: list[str], start: str) -> dict[str, pd.DataFrame]:
     if not symbols:
         return {}
     raw = yf.download(symbols, start=start, interval="1d", auto_adjust=False, actions=True, progress=False,
-                      group_by="ticker", threads=True)
+                      group_by="ticker", threads=3)
     out = {}
     for sym in symbols:
         try:

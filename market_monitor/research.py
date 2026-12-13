@@ -138,6 +138,10 @@ class PortfolioResult:
     equity: pd.Series
     skipped: Counter = field(default_factory=Counter)
     open_positions: int = 0
+    daily_positions: dict = field(default_factory=dict)
+    daily_cash: dict = field(default_factory=dict)
+    positions: list[dict] = field(default_factory=list)
+    executions: list[dict] = field(default_factory=list)
 
 
 def _size(market, entry: float, stop: float, risk_pln: float, cash: float, fx: float,
@@ -176,7 +180,8 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
                        regime: pd.Series | None = None,
                        atr_mult: pd.Series | None = None,
                        policy_for_day=None,
-                       sectors: dict[str, str] | None = None) -> PortfolioResult:
+                       sectors: dict[str, str] | None = None,
+                       strict_quotes: bool = False) -> PortfolioResult:
     """Portfel na kandydatach z wejściem w [start, end). Pozycje otwarte na końcu: wycena, bez zamknięcia."""
     days = calendar[(calendar >= start) & (calendar < end)]
     fxd = (fx.reindex(fx.index.union(days)).ffill().reindex(days) if fx is not None else
@@ -197,6 +202,7 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
     trades: list[ClosedTrade] = []
     skipped: Counter = Counter()
     equity = {}
+    daily_positions, daily_cash, executions = {}, {}, []
     eq_hist: list[float] = []
     loss_streak = 0
     cooldown_left = 0
@@ -212,6 +218,9 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
         # Prowizja wyjścia ze stawką z dnia wejścia — zmiana wariantu w trakcie pozycji nie zmienia kosztów.
         proceeds = (px * p["qty"] - commission(m, max(px, 0.0) * p["qty"], p["gpw_rate"], p["gpw_minimum"])) * rate
         cash += proceeds
+        if strict_quotes:
+            executions.append(dict(side="sell", symbol=sym, signal=str(c.signal_day.date()), day=str(d.date()),
+                                   qty=p["qty"], price=px, amount=proceeds, reason=c.reason))
         pnl = proceeds - p["cost"]
         trades.append(ClosedTrade(c.strategy, sym, str(c.signal_day.date()), str(c.entry_day.date()), str(d.date()),
                                   p["qty"], p["fill"], px, p["risk"], pnl, pnl / p["risk"], c.reason))
@@ -296,6 +305,9 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
             risk_pln = loss_at_stop_pln(m, real_entry, real_stop, qty, rate, pol.gpw_rate, pol.gpw_minimum)
             cost = (fill * qty + commission(m, fill * qty, pol.gpw_rate, pol.gpw_minimum)) * rate
             cash -= cost
+            if strict_quotes:
+                executions.append(dict(side="buy", symbol=c.symbol, signal=str(c.signal_day.date()),
+                                       day=str(d.date()), qty=qty, price=fill, amount=-cost, reason="sygnał"))
             pos[c.symbol] = {"c": c, "qty": qty, "real_entry": real_entry, "fill": fill, "cost": cost,
                              "risk": risk_pln, "rel": 1.0, "sector": sec,
                              "gpw_rate": pol.gpw_rate, "gpw_minimum": pol.gpw_minimum}
@@ -305,16 +317,27 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
         value = 0.0
         for sym, p in pos.items():
             px = closes[sym].get(d) if sym in closes else None
+            if strict_quotes and (px is None or not np.isfinite(px) or px <= 0):
+                raise RuntimeError(f"Brak wyceny otwartej pozycji {sym} na {d.date()}")
             if px is not None and np.isfinite(px):
                 p["rel"] = float(px) / p["c"].entry
             rate = f if market_of(sym).currency == "USD" else 1.0
             value += p["qty"] * p["real_entry"] * p["rel"] * rate
         equity[d] = cash + value
+        daily_positions[d], daily_cash[d] = len(pos), cash
         eq_prev = equity[d]
         eq_hist.append(eq_prev)
         if cooldown_left > 0:
             cooldown_left -= 1
-    return PortfolioResult(trades, pd.Series(equity, dtype=float), skipped, len(pos))
+    positions = []
+    if strict_quotes:
+        for sym, p in pos.items():
+            c = p["c"]
+            value = p["qty"] * p["real_entry"] * p["rel"] * f
+            positions.append(dict(symbol=sym, qty=p["qty"], entry=p["fill"], day=str(c.entry_day.date()),
+                                  stop=c.stop*c.scale, risk=p["risk"], value=value, pnl=value-p["cost"]))
+    return PortfolioResult(trades, pd.Series(equity, dtype=float), skipped, len(pos), daily_positions,
+                           daily_cash, positions, executions)
 
 
 # ------------------------------------------------------------------ metryki
@@ -623,7 +646,7 @@ def ensure_sp500(conn, progress=print) -> pd.DataFrame:
     return universe.load_membership(conn, universe.SP500)
 
 
-def load_market(market: str, cache=None) -> dict:
+def load_market(market: str, cache=None, *, offline: bool = False) -> dict:
     """Dane dzienne rynku do badania + maska „wolno kupić” (skład indeksu) + kurs + notatki o pokryciu."""
     from . import datastore, universe
     from .scanner import DEFAULT_WATCHLIST
@@ -634,7 +657,9 @@ def load_market(market: str, cache=None) -> dict:
     have = {c["symbol"] for c in datastore.coverage(conn)}
     bench_sym = None
     if market == "US":
-        members = ensure_sp500(conn)
+        members = universe.load_membership(conn, universe.SP500) if offline else ensure_sp500(conn)
+        if members.empty:
+            raise RuntimeError("Brak składu S&P 500 w lokalnej bazie. Uruchom aktualizację danych.")
         have = {c["symbol"] for c in datastore.coverage(conn)}
         syms = [s for s in universe.members_since(members, config.RESEARCH_START) if s in have]
         cov = universe.coverage(members, have, config.RESEARCH_START)
@@ -643,7 +668,7 @@ def load_market(market: str, cache=None) -> dict:
                      f"wycofane — pozostałe skrzywienie przetrwania działa na korzyść wyników.")
         bench_sym = "SPY"
     else:
-        wig = universe.ensure_wig20(conn)
+        wig = universe.load_membership(conn, universe.WIG20) if offline else universe.ensure_wig20(conn)
         have = {c["symbol"] for c in datastore.coverage(conn)}
         wig_syms = [s for s in universe.members_since(wig, "2020-03-20") if s in have]
         extra = [s for s in DEFAULT_WATCHLIST["GPW"] if s in have and s not in wig_syms]

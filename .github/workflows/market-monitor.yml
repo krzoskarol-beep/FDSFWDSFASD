@@ -6,10 +6,16 @@ on:
   push:
     paths:
       - "market_monitor/**"
+      - "Monitor.cmd"
+      - "Stop-monitor.cmd"
+      - "paper-trading/frozen/strategia-v1.yaml"
       - ".github/workflows/market-monitor.yml"
   pull_request:
     paths:
       - "market_monitor/**"
+      - "Monitor.cmd"
+      - "Stop-monitor.cmd"
+      - "paper-trading/frozen/strategia-v1.yaml"
       - ".github/workflows/market-monitor.yml"
   workflow_dispatch:
 
@@ -35,3 +41,50 @@ jobs:
         run: pip install -r market_monitor/requirements.txt
       - name: Testy
         run: python -m pytest market_monitor/tests -q
+      - name: Pakiet bez baz, poświadczeń i lokalnych raportów
+        uses: actions/upload-artifact@v4
+        with:
+          name: Monitor-Windows
+          if-no-files-found: error
+          path: |
+            Monitor.cmd
+            Stop-monitor.cmd
+            market_monitor/*.py
+            market_monitor/dashboard.html
+            market_monitor/requirements.txt
+            market_monitor/README.md
+            market_monitor/THIRD_PARTY.md
+            market_monitor/data/wig20.csv
+            market_monitor/data/WIG20_LICENSE.txt
+            paper-trading/frozen/strategia-v1.yaml
+            paper-trading/forward-test.md
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          sparse-checkout: market_monitor/tests
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: Monitor-Windows
+          path: app
+      - name: Start paczki z testowymi notowaniami i odtworzenie wykonania
+        working-directory: app
+        shell: cmd
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python -m venv .venv || exit /b 1
+          .venv\Scripts\python.exe -m pip install -r market_monitor\requirements.txt || exit /b 1
+          .venv\Scripts\python.exe -c "import runpy; runpy.run_path('../source/market_monitor/tests/test_forward_pipeline.py')['seed']()" || exit /b 1
+          call Monitor.cmd --offline || exit /b 1
+          call Monitor.cmd --offline || exit /b 1
+          .venv\Scripts\python.exe -c "from market_monitor.control_center import status, FORWARD; s=status(); assert s['zgodne_dzienniki'] and len(s['executions']) == 1 and (FORWARD/'panel.html').exists()" || exit /b 1

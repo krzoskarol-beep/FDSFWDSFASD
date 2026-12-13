@@ -58,3 +58,14 @@ def state(conn) -> KillState:
     rows = conn.execute(q + " ORDER BY ts, id", args).fetchall()
     base = db.balance(conn) - sum(r[1] for r in rows)
     return evaluate([float(r[1]) for r in rows], base)
+
+
+def resume(conn, now_iso: str, straz: dict | None = None) -> KillState:
+    """Ręczne wznowienie: tylko człowiek przy terminalu (blokada_live.operator). Zwraca stan sprzed wznowienia."""
+    from . import blokada_live
+
+    before = state(conn)
+    blokada_live.operator("WZNOWIENIE", **(straz or {}))
+    db.set_setting(conn, RESUME_KEY, now_iso)
+    return before
+

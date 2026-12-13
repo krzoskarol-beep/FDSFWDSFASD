@@ -29,7 +29,7 @@ import pandas as pd
 
 from . import broker, costs, data, db, earnings, filters, killswitch, series
 from .backtest import clamp_intraday_days, run_backtest, window_for_days
-from .markets import market_of
+from .markets import commission, market_of
 from .report import parse_week, render_journal_section, render_weekly, upsert_marked_section
 from .rules import (
     ACTIVE_MARKETS,
@@ -353,18 +353,40 @@ def loss_today(conn) -> float:
 def insert_order(
     conn, symbol, qty, stop, t1, t2, trigger=None, entry=None, expires=None, close_at=None,
     fx=1.0, risk_pln=None, parent_id=None, note=None, created=None, partial=True, variant=None,
+    already_filled=False, volume_share=None, spread=0.0, delay_bars=0,
 ) -> int:
+    filled = int(bool(already_filled))
+    broker.fill_mode({"entry": entry, "trigger": trigger, "already_filled": filled})   # odrzuca błędne pola
     market = market_of(symbol)
-    day = session_day(symbol)
+    if (not math.isfinite(spread) or spread < 0 or delay_bars < 0
+            or (volume_share is not None and not 0 < volume_share <= 1)
+            or (filled and (delay_bars or volume_share is not None))):
+        raise ValueError("sprawdź spread, opóźnienie i udział w wolumenie dla nowego zlecenia")
+    price = entry if entry is not None else trigger
+    if qty <= 0 or not all(math.isfinite(x) and x > 0 for x in (price, stop, t1, t2, fx)):
+        raise ValueError("liczba akcji, ceny i kurs muszą być dodatnie i skończone")
+    if not stop < price < t1 <= t2:
+        raise ValueError("wymagane stop < wejście < pierwszy cel ≤ drugi cel")
+    if parent_id is not None:
+        if filled or not conn.execute("SELECT 1 FROM orders WHERE id=?", (parent_id,)).fetchone():
+            raise ValueError("zlecenie warunkowe wymaga istniejącego rodzica i nie może być już kupione")
+    created_ts = broker.utc(created if created is not None else now_utc())
+    if pd.isna(created_ts):
+        raise ValueError("nieprawidłowa data utworzenia")
+    day = created_ts.tz_convert(market.tz).date()
     start, end = market.session_bounds(day)
-    close_at = close_at or iso(end - timedelta(minutes=CLOSE_BEFORE_MIN[market.code]))
-    expires = expires or iso(start + timedelta(minutes=ORDER_TTL_MIN[market.code]))
+    close_ts = broker.utc(close_at or end - timedelta(minutes=CLOSE_BEFORE_MIN[market.code]))
+    expiry_ts = broker.utc(expires or start + timedelta(minutes=ORDER_TTL_MIN[market.code]))
+    if pd.isna(close_ts) or pd.isna(expiry_ts):
+        raise ValueError("nieprawidłowy termin zlecenia")
+    created, expires, close_at = iso(created_ts), iso(expiry_ts), iso(close_ts)
     cur = conn.execute(
         "INSERT INTO orders (created, symbol, qty, trigger, entry, stop, target1, target2, expires, close_at,"
-        " fx, risk_pln, parent_id, note, partial, variant) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " fx, risk_pln, parent_id, note, partial, variant, already_filled, volume_share, spread, delay_bars)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
-            created or iso(now_utc()), symbol, qty, trigger, entry, stop, t1, t2,
-            expires, close_at, fx, risk_pln, parent_id, note, int(bool(partial)), variant,
+            created, symbol, qty, trigger, entry, stop, t1, t2,
+            expires, close_at, fx, risk_pln, parent_id, note, int(bool(partial)), variant, filled, volume_share, spread, delay_bars,
         ),
     )
     conn.commit()
@@ -470,28 +492,43 @@ def cmd_order(conn, args):
     fx = args.fx if args.fx is not None else entry_fx(args.symbol)
     if fx is None:
         print("Zlecenie odrzucone: brak kursu USD/PLN (podaj --fx ręcznie albo spróbuj później).")
-        return
+        return 2
     raw = args.entry if args.entry is not None else args.trigger
+    market = market_of(args.symbol)
     risk = None
-    if raw is not None:
-        risk = round(costs.loss_at_stop_pln(market_of(args.symbol), raw, args.stop, args.qty, fx), 2)
-    oid = insert_order(
-        conn, args.symbol, args.qty, args.stop, args.t1, args.t2, trigger=args.trigger,
-        entry=args.entry, expires=args.expires, close_at=args.close_at, fx=fx, risk_pln=risk,
-        parent_id=args.parent, note=args.note, created=args.created,
-    )
-    print(f"Zlecenie #{oid} zapisane")
+    if getattr(args, "wypelnione", False) and args.entry is not None:
+        fee = commission(market, args.entry * args.qty)
+        risk = round(costs.initial_risk_pln(market, args.entry, fee, args.stop, args.qty, fx), 2)
+    elif raw is not None:
+        risk = round(costs.loss_at_stop_pln(market, raw, args.stop, args.qty, fx), 2)
+    try:
+        oid = insert_order(
+            conn, args.symbol, args.qty, args.stop, args.t1, args.t2, trigger=args.trigger,
+            entry=args.entry, expires=args.expires, close_at=args.close_at, fx=fx, risk_pln=risk,
+            parent_id=args.parent, note=args.note, created=args.created,
+            already_filled=getattr(args, "wypelnione", False),
+            spread=getattr(args, "spread", 0.0), delay_bars=getattr(args, "delay_bars", 0),
+            volume_share=getattr(args, "volume_share", None),
+        )
+    except ValueError as e:
+        print(f"Zlecenie odrzucone: {e}.")
+        return 2
+    mode = ("już kupione po " + str(args.entry)) if getattr(args, "wypelnione", False) else (
+        "po rynku na następnej świecy" if args.entry is not None else f"kupno stop {args.trigger}")
+    print(f"Zlecenie #{oid} zapisane ({mode})")
 
 
 def evaluate(conn, order, final_only: bool = False):
     row = dict(order)
     market = market_of(row["symbol"])
     active_from = None
-    if row["parent_id"]:
+    if row["parent_id"] is not None:
         parent = conn.execute("SELECT * FROM orders WHERE id=?", (row["parent_id"],)).fetchone()
+        if parent is None or parent["id"] >= row["id"] or parent["status"] in ("expired", "cancelled", "rejected"):
+            return broker.Result(status="cancelled")
         parent_result = evaluate(conn, parent, False)
         if parent_result is None or parent_result.stopped_at is None:
-            if parent_result is not None and parent_result.status == "closed":
+            if parent_result is not None and parent_result.status in ("closed", "expired", "cancelled", "rejected"):
                 return broker.Result(status="cancelled")
             return broker.Result(status="pending")
         if row["expires"] and parent_result.stopped_at >= broker.utc(row["expires"]):
@@ -527,12 +564,17 @@ def cmd_settle(conn, args):
     now = pd.Timestamp(now_utc())
     for row in rows:
         res = evaluate(conn, row, True)
-        done = res.status in ("closed", "expired", "cancelled") or (
+        done = res.status in ("closed", "expired", "cancelled", "rejected") or (
             res.status == "pending" and now >= broker.utc(row["close_at"])
         )
         if not done:
             continue
         status = "expired" if res.status == "pending" else res.status
+        # Tylko jeden proces może zaksięgować to zlecenie.
+        if not conn.execute("UPDATE orders SET status=? WHERE id=? AND status='open'",
+                            (status, row["id"])).rowcount:
+            conn.rollback()
+            continue
         for fill in res.fills:
             conn.execute(
                 "INSERT INTO fills (order_id, ts, side, qty, price, reason, fee) VALUES (?,?,?,?,?,?,?)",
@@ -545,11 +587,11 @@ def cmd_settle(conn, args):
         if res.fills:
             exit_fx = exit_fx_for(row["symbol"], row["fx"], res.fills[-1].ts)
             pnl = round(res.pnl_ccy() * exit_fx, 2)
-            if risk is None:
+            if risk is None or row["volume_share"] is not None or row["spread"]:
                 buy = next((fill for fill in res.fills if fill.side == "buy"), None)
                 if buy is not None:
                     computed = costs.initial_risk_pln(
-                        market_of(row["symbol"]), buy.price, buy.fee, row["stop"], row["qty"], row["fx"],
+                        market_of(row["symbol"]), buy.price, buy.fee, row["stop"] - row["spread"]/2, buy.qty, row["fx"],
                     )
                     risk = round(computed, 2) if computed > 0 else None
             if risk:
@@ -1108,9 +1150,14 @@ def cmd_panel(conn, args):
 
 
 def cmd_resume(conn, args):
-    ks = killswitch.state(conn)
-    print(f"Stan przed wznowieniem: {ks.message}")
-    db.set_setting(conn, killswitch.RESUME_KEY, iso(now_utc()))
+    from . import blokada_live
+
+    print(f"Stan przed wznowieniem: {killswitch.state(conn).message}")
+    try:
+        killswitch.resume(conn, iso(now_utc()), getattr(args, "straz", None))
+    except blokada_live.BlokadaLive as exc:
+        print(f"Odmowa wznowienia: {exc}")
+        return 2
     print("Wyłącznik zresetowany: liczy się tylko historia od teraz.")
 
 
@@ -1267,6 +1314,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "przechyl":
         from . import przechyl
         main, rob, cov = przechyl.run_study(args.spec)
+    elif spec.get("strategy_key") == "trend_wieloaktywowy":
+        from . import trend_wieloaktywowy
+        main, rob, cov = trend_wieloaktywowy.run_study(args.spec)
     else:
         main, rob = momentum.run_study(args.spec)
     if spec.get("strategy_key") == "pead":
@@ -1347,6 +1397,19 @@ def cmd_research_momentum(conn, args):
                  "pobicia także równej wagi uniwersum.",
                  "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "trend_wieloaktywowy":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: ceny skorygowane o dywidendy (Yahoo), wspólna historia od {cov['start_danych']} do "
+                 f"{cov['koniec']}; okres bramki od {spec['period']['test_start']}.",
+                 f"Średni udział aktywów ryzykownych {momentum._f(inf['sredni_udzial_ryzykowny'] * 100, '.0f')}%, "
+                 f"obrót {momentum._f(inf['obrot_roczny'], '.2f')}× kapitału rocznie (suma obu stron).",
+                 "Gotówka w wariancie głównym = SHY (obligacje skarbowe USA 1–3 lata, z odsetkami); warianty: bony "
+                 "13-tyg. (^IRX) i gotówka bez odsetek.",
+                 "„Transakcja” = miesiąc trzymania jednego aktywa z udziałem > 0 (bez SHY); R = wartość części × 15% / √12.",
+                 "Stały koszyk ETF — bez skrzywienia przetrwania spółek.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności, porównań i kryzysów są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "przelom_miesiaca":
         notes = ["Jeden instrument (SPY), więc bez skrzywienia przetrwania; równa waga uniwersum = SPY, "
                  "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
@@ -1364,6 +1427,9 @@ def cmd_research_momentum(conn, args):
                  "Spółka zostająca w czołówce jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     text = momentum.report_markdown(main, rob, spec, notes)
+    if spec.get("strategy_key") == "trend_wieloaktywowy":
+        from . import trend_wieloaktywowy
+        text += trend_wieloaktywowy.extra_markdown(main, rob, cov)
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -1475,7 +1541,7 @@ def cmd_training_settle(conn, args):
 def cmd_forward_run(conn, args):
     from . import forward
     cfg = forward.load_frozen(args.config)
-    forward.run_forward(cfg, refresh=not args.bez_aktualizacji)
+    return forward.run_command(cfg, refresh=not args.bez_aktualizacji)
 
 
 def cmd_forward_weekly(conn, args):
@@ -1547,11 +1613,13 @@ def cmd_book_status(conn, args):
 def cmd_confirm(conn, args):
     from . import modes
 
+    from . import blokada_live
+
     try:
-        path = modes.confirm(conn, args.id)
-    except ValueError as exc:
+        path = modes.confirm(conn, args.id, straz=getattr(args, "straz", None))
+    except (ValueError, blokada_live.BlokadaLive) as exc:
         print(f"Nie potwierdzono: {exc}")
-        return
+        return 2
     print(f"Zlecenie #{args.id} potwierdzone. Bilet do ręcznego wprowadzenia u brokera: {path}")
 
 
@@ -1570,8 +1638,15 @@ def cmd_mode(conn, args):
         print(f"Tryb {args.strategia} {args.rynek}: {modes.get_mode(conn, args.strategia, args.rynek)}. "
               f"Warunki live: " + "; ".join(el.reasons))
         return
-    el = modes.set_mode(conn, args.strategia, args.rynek, args.tryb)
+    from . import blokada_live
+
+    try:
+        el = modes.set_mode(conn, args.strategia, args.rynek, args.tryb, straz=getattr(args, "straz", None))
+    except blokada_live.BlokadaLive as exc:
+        print(f"Odmowa trybu live: {exc}")
+        return 2
     print(("Ustawiono: " if el.ok else "Odmowa trybu live: ") + "; ".join(el.reasons))
+    return 0 if el.ok else 2
 
 
 def cmd_book_journal(conn, args):
@@ -1588,7 +1663,7 @@ def cmd_book_journal(conn, args):
               f"{'—' if st['expectancy_r'] is None else f'{st['expectancy_r']:+.2f} R'}, wynik {st['pnl_pln']:+.2f} zł")
 
 
-def main(argv=None):
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="market_monitor", description="Monitor rynku i papierowy trading")
     ap.add_argument("--db", help="ścieżka do bazy SQLite")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1619,13 +1694,19 @@ def main(argv=None):
     parser.add_argument("symbol")
     parser.add_argument("--qty", type=int, required=True)
     parser.add_argument("--trigger", type=float)
-    parser.add_argument("--entry", type=float)
+    parser.add_argument("--entry", type=float,
+                        help="wejście po rynku (wypełnienie na otwarciu następnej świecy + poślizg)")
+    parser.add_argument("--wypelnione", action="store_true",
+                        help="pozycja już kupiona: --entry to rzeczywista cena wypełnienia (bez dodatkowego poślizgu)")
     parser.add_argument("--stop", type=float, required=True)
     parser.add_argument("--t1", type=float, required=True)
     parser.add_argument("--t2", type=float, required=True)
     parser.add_argument("--expires")
     parser.add_argument("--close-at")
     parser.add_argument("--fx", type=float)
+    parser.add_argument("--volume-share", type=float, help="maksymalny udział w poprzednim wolumenie, np. 0.01")
+    parser.add_argument("--spread", type=float, default=0.0, help="pełny spread w walucie notowania")
+    parser.add_argument("--delay-bars", type=int, default=0, help="opóźnienie wejścia w świecach 5m")
     parser.add_argument("--parent", type=int)
     parser.add_argument("--note")
     parser.add_argument("--created")
@@ -1736,14 +1817,18 @@ def main(argv=None):
     parser.add_argument("--blad")
     parser = sub.add_parser("ingest-json")
     parser.add_argument("files", nargs="+")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
     from . import modes
 
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     modes.load_env()
     modes.install_secret_filter()
     conn = db.connect(args.db)
-    {
+    rc = {
         "init": cmd_init,
         "watch": cmd_watch,
         "fetch": cmd_fetch,
@@ -1789,6 +1874,7 @@ def main(argv=None):
         "tryb": cmd_mode,
         "dziennik": cmd_book_journal,
     }[args.cmd](conn, args)
+    return rc if isinstance(rc, int) else 0     # odmowa (np. blokada live) = kod 2
 
 
 if __name__ == "__main__":

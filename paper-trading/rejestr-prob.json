@@ -78,5 +78,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 1.57, DD 25.7%, CAGR 7.4% vs SPY 15.3% (PLN)",
   "zrodlo": "paper-trading/raport-berkshire-13f.md"
+ },
+ {
+  "id": "strategia-v10-trend-wieloaktywowy",
+  "data": "2026-12-13",
+  "opis": "Trend wieloaktywowy — 6 ETF po 1/6, głosowanie trendu 63/126/252 sesji, reszta w SHY, rebalans miesięczny",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.45, DD 19.0%, CAGR 6.9% vs SPY 15.7% (PLN)",
+  "zrodlo": "paper-trading/raport-trend-wieloaktywowy.md"
  }
 ]

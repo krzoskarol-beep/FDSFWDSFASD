@@ -1,4 +1,5 @@
 """Etap 4–7: bramka w zleceniach, ryzyko, portfel papierowy, tryby, alerty, dziennik — bez sieci."""
+import io
 import argparse
 import logging
 from datetime import date, datetime, timezone
@@ -6,6 +7,8 @@ from datetime import date, datetime, timezone
 import numpy as np
 import pandas as pd
 import pytest
+
+from market_monitor.blokada_live import BlokadaLive
 
 from market_monitor import alerts, cli, config, db, modes, paper, research, risk, swing_live
 from market_monitor.strategies import STRATEGIES, Cand
@@ -215,6 +218,16 @@ def test_journal_and_rules_stats(conn, fake):
 
 # ---------------------------------------------------------------- tryby
 
+class TTY(io.StringIO):
+    def isatty(self):
+        return True
+
+
+def czlowiek(akcja):
+    """Człowiek przy terminalu, który wpisuje poprawną frazę (bez zmiennych automatu)."""
+    return {"env": {}, "stdin": TTY(), "ask": lambda _prompt: f"TAK {akcja}"}
+
+
 def test_live_refused_without_gate_and_paper_history(conn):
     el = modes.set_mode(conn, "trend", "US", "live")
     assert not el.ok and any("bramkę" in r for r in el.reasons) and any("dni handlu" in r for r in el.reasons)
@@ -234,7 +247,10 @@ def test_live_allowed_only_when_all_conditions_met(conn):
         conn.execute("INSERT INTO book_trades (strategy, market, symbol, signal_day, decided_at, entry_day, entry,"
                      " entry_ref, scale, qty, stop, risk_pln, cost_pln, fx_entry, exit_day, r) VALUES "
                      "('trend','US','A','d','d','d',1,1,1,1,1,1,1,1,'d',?)", (r,))
-    assert modes.set_mode(conn, "trend", "US", "live").ok
+    with pytest.raises(BlokadaLive):                        # warunki spełnione, ale automat nie włączy live
+        modes.set_mode(conn, "trend", "US", "live", straz={"env": {"CLAUDECODE": "1"}, "stdin": TTY()})
+    assert modes.get_mode(conn, "trend", "US") == "paper"
+    assert modes.set_mode(conn, "trend", "US", "live", straz=czlowiek("LIVE trend US")).ok
     assert modes.get_mode(conn, "trend", "US") == "live"
 
 
@@ -272,11 +288,15 @@ def test_confirm_only_live_orders_and_writes_ticket(conn, tmp_path):
     with pytest.raises(ValueError):                         # tryb pary nie jest live
         modes.confirm(conn, oid, tickets_dir=tmp_path)
     db.set_setting(conn, "mode:trend:US", "live")
-    path = modes.confirm(conn, oid, tickets_dir=tmp_path)
+    with pytest.raises(BlokadaLive):                        # bez człowieka przy terminalu — bez biletu
+        modes.confirm(conn, oid, tickets_dir=tmp_path, straz={"env": {}, "stdin": io.StringIO()})
+    assert not list(tmp_path.glob("zlecenie-*.txt"))
+    assert conn.execute("SELECT status FROM book_orders").fetchone()["status"] == "do potwierdzenia"
+    path = modes.confirm(conn, oid, tickets_dir=tmp_path, straz=czlowiek(f"POTWIERDZ {oid}"))
     assert path.exists() and "POTWIERDZONE" in path.read_text(encoding="utf-8")
     assert conn.execute("SELECT status FROM book_orders").fetchone()["status"] == "potwierdzone"
     with pytest.raises(ValueError):                         # drugi raz nie
-        modes.confirm(conn, oid, tickets_dir=tmp_path)
+        modes.confirm(conn, oid, tickets_dir=tmp_path, straz=czlowiek(f"POTWIERDZ {oid}"))
 
 
 def test_env_loaded_and_secrets_masked_in_logs(tmp_path, monkeypatch, caplog):
@@ -411,3 +431,28 @@ def test_sector_lookup_caches_and_survives_errors(tmp_path):
         raise OSError("sieć")
 
     assert datastore.sector_lookup(cache, fetch=boom)("BBB") is None
+
+
+def test_shared_book_limits_and_correlation(conn, fake):
+    run_book(conn, frame("2026-12-01"), datetime(2026, 12, 1, 22, tzinfo=UTC))
+    run_book(conn, frame("2026-12-02"), datetime(2026, 12, 2, 22, tzinfo=UTC))
+    df = frame("2026-12-03")
+    df["close"] += np.sin(np.arange(len(df)))
+    def check(symbol, budget):
+        return risk.check_books(conn, "US", symbol, {"AAA": df, "BBB": df}, pd.Timestamp("2026-12-03"),
+                                budget, lambda _: "Tech")
+    assert "innym portfelu" in check("AAA", 50).reason
+    assert "korelacja" in check("BBB", 50).reason
+    assert "limit ryzyka" in check("BBB", 240).reason
+
+
+def test_missing_open_price_preserves_cash_and_position(conn, fake):
+    run_book(conn, frame("2026-12-01"), datetime(2026, 12, 1, 22, tzinfo=UTC))
+    run_book(conn, frame("2026-12-02"), datetime(2026, 12, 2, 22, tzinfo=UTC))
+    before = paper.load_state(conn, "fake", "US")
+    with pytest.raises(RuntimeError, match="otwartej pozycji"):
+        paper.run(conn, "fake", "US", {}, {"BBB": frame("2026-12-03")},
+                  pd.Series([4], index=[pd.Timestamp("2026-12-03")]), datetime(2026,12,3,22,tzinfo=UTC),
+                  swing_live.session_complete, swing_live.next_session_not_started, in_time)
+    assert before == paper.load_state(conn, "fake", "US")
+    assert len(paper.open_trades(conn, "fake", "US")) == 1

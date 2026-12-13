@@ -66,3 +66,8 @@ MC_RUNS = 2000                   # Monte Carlo: losowania kolejności transakcji
 MODE_DEFAULT = "paper"           # paper | live; live tylko po spełnieniu warunków (patrz modes.py)
 LIVE_MIN_PAPER_DAYS = 30         # min. dni handlu papierowego przed trybem live
 LIVE_MAX_DEVIATION_R = 0.30      # maks. różnica średniego R papier vs sprawdzian (w R), żeby uznać zgodność
+
+# Wspólny limit dla aktywnych portfeli dziennych na tym samym rynku.
+BOOK_RISK_LIMIT = 0.025
+BOOK_CORRELATION_LIMIT = 0.85
+BOOK_CORRELATION_DAYS = 60
