@@ -143,4 +143,5 @@
     <string name="header_title">Moja pozycja</string>
     <string name="position_title">Twoja pozycja</string>
     <string name="btn_map">Mapa</string>
+    <string name="parking_failed_title">Nie zapisano parkingu</string>
 </resources>

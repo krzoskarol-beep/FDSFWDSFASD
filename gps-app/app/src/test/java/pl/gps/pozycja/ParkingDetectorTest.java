@@ -98,4 +98,48 @@ public class ParkingDetectorTest {
         assertNull(detector.parkingFix());
         assertFalse(detector.hasDriven());
     }
+
+    @Test public void barrierThenSlowDrive() {
+        for (float v : new float[]{2f, 3f, 4f}) {
+            detector.reset();
+            step(12);
+            step(0);
+            for (int i = 0; i < 40; ++i) step(v);
+            assertSame(step(0), detector.parkingFix());
+        }
+    }
+
+    @Test public void briskWalkWithStepsKeepsParking() {
+        step(12);
+        ParkingDetector.Fix parked = step(0);
+        for (int i = 0; i < 60; i++) {
+            detector.step(t);
+            step(2.2f);
+        }
+        assertSame(parked, detector.parkingFix());
+    }
+
+    @Test public void noisyJumpDoesNotResetStop() {
+        step(12);
+        ParkingDetector.Fix parked = step(0);
+        stepWith(150, 180, Float.NaN);
+        assertSame(parked, detector.parkingFix());
+        assertSame(parked, detector.lastFix());
+    }
+
+    @Test public void rejectsOutOfOrderAndInvalidSamples() {
+        step(12);
+        ParkingDetector.Fix parked = step(0);
+        detector.add(new ParkingDetector.Fix(52,21,5,14,t-1));
+        detector.add(new ParkingDetector.Fix(Double.NaN,21,5,14,t+1));
+        assertSame(parked, detector.lastFix());
+    }
+
+    @Test public void cacheHasBothBounds() {
+        assertFalse(DrivePolicy.nearExit(39999,100000));
+        assertTrue(DrivePolicy.nearExit(40000,100000));
+        assertTrue(DrivePolicy.nearExit(115000,100000));
+        assertFalse(DrivePolicy.nearExit(115001,100000));
+        assertFalse(DrivePolicy.nearExit(800000,100000));
+    }
 }

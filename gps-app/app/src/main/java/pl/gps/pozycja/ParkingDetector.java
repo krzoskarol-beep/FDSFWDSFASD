@@ -39,28 +39,65 @@ final class ParkingDetector {
     private Fix last;
     private Fix lastDriving;
     private Fix stopCandidate;
+    private Fix slowStart;
+    private long stepAt = -1;
+    private boolean carAudio;
+
+    void step(long elapsedMs) { stepAt = elapsedMs; }
+    void carAudio(boolean active) { carAudio = active; }
+
+    static boolean usable(Fix f) {
+        return f != null && f.timeMs >= 0 && Double.isFinite(f.latitude)
+                && Double.isFinite(f.longitude) && Math.abs(f.latitude) <= 90
+                && Math.abs(f.longitude) <= 180 && f.accuracy > 0 && f.accuracy <= MAX_ACCURACY_M;
+    }
 
     void reset() {
-        last = lastDriving = stopCandidate = null;
+        last = lastDriving = stopCandidate = slowStart = null;
+        stepAt = -1;
+        carAudio = false;
     }
 
     void add(Fix fix) {
-        float speed = Float.isNaN(fix.speed) ? speedFromPrevious(fix) : fix.speed;
+        if (!usable(fix) || (last != null && fix.timeMs <= last.timeMs)) return;
+        boolean inferred = Float.isNaN(fix.speed);
+        float speed = inferred ? speedFromPrevious(fix) : fix.speed;
+        if (!Float.isNaN(speed) && (!Float.isFinite(speed) || speed < 0 || speed > 90)) return;
+        if (last != null) {
+            double distance = Geo.distanceMeters(last.latitude, last.longitude, fix.latitude, fix.longitude);
+            double seconds = (fix.timeMs - last.timeMs) / 1000.0;
+            if (distance > (inferred ? 70 : speed + 15) * seconds + last.accuracy + fix.accuracy) return;
+            if (seconds > 10) slowStart = null;
+        }
         last = fix;
         if (Float.isNaN(speed)) return;
-
-        if (speed >= DRIVING_SPEED_MS) {
+        boolean walking = stepAt >= 0 && Math.abs(fix.timeMs - stepAt) <= 6000;
+        if (speed >= DRIVING_SPEED_MS && !(walking && speed < 7)) {
             lastDriving = fix;
-            stopCandidate = null; // znów jedziemy: poprzedni postój to tylko światła / korek
-        } else if (lastDriving != null && stopCandidate == null
-                && speed < STOPPED_SPEED_MS && fix.accuracy <= MAX_ACCURACY_M) {
-            stopCandidate = fix;
+            stopCandidate = slowStart = null;
+        } else if (lastDriving != null && !walking && !inferred
+                && speed >= (carAudio ? 1.65f : 1.95f) && fix.accuracy <= 25) {
+            // Nawrót ruchu po szlabanie musi potrwać i wyjść poza szum GPS.
+            if (slowStart == null) slowStart = fix;
+            double moved = Geo.distanceMeters(slowStart.latitude, slowStart.longitude,
+                    fix.latitude, fix.longitude);
+            if (fix.timeMs - slowStart.timeMs >= 6000
+                    && moved >= Math.max(12f, slowStart.accuracy + fix.accuracy)) {
+                lastDriving = fix;
+                stopCandidate = null;
+            }
+        } else {
+            slowStart = null;
+            if (lastDriving != null && stopCandidate == null && speed < STOPPED_SPEED_MS) {
+                stopCandidate = fix;
+            }
         }
     }
 
     private float speedFromPrevious(Fix fix) {
         if (last == null || fix.timeMs <= last.timeMs) return Float.NaN;
         double d = Geo.distanceMeters(last.latitude, last.longitude, fix.latitude, fix.longitude);
+        if (d <= Math.max(last.accuracy, fix.accuracy)) return d < 1 ? 0f : Float.NaN;
         return (float) (d / ((fix.timeMs - last.timeMs) / 1000.0));
     }
 
@@ -88,6 +125,8 @@ final class ParkingDetector {
         if (lastDriving != null) return "ostatni punkt jazdy";
         return last != null ? "ostatni pomiar" : "brak";
     }
+
+    boolean hasStop() { return stopCandidate != null; }
 
     Fix parkingFix() {
         if (stopCandidate != null) return stopCandidate;

@@ -73,6 +73,19 @@ final class Notifications {
                 .build();
     }
 
+    static void showFailure(Context c) {
+        if (!canPost(c)) return;
+        Notification n = builder(c, CHANNEL_PARKING)
+                .setSmallIcon(R.drawable.ic_stat_car)
+                .setContentTitle(c.getString(R.string.parking_failed_title))
+                .setContentText(c.getString(R.string.notif_parked_failed))
+                .setStyle(new Notification.BigTextStyle().bigText(c.getString(R.string.notif_parked_failed)))
+                .setAutoCancel(true)
+                .setContentIntent(openApp(c, MainActivity.ACTION_SAVE_PARKING, 22)).build();
+        c.getSystemService(NotificationManager.class).cancel(ID_PARKED);
+        c.getSystemService(NotificationManager.class).notify(1042, n);
+    }
+
     static void showParked(Context c, String text) {
         showParked(c, text, false);
     }
@@ -92,6 +105,7 @@ final class Notifications {
                         c.getString(R.string.parking_navigate),
                         openApp(c, MainActivity.ACTION_NAVIGATE_TO_CAR, 21)).build())
                 .build();
+        c.getSystemService(NotificationManager.class).cancel(1042);
         c.getSystemService(NotificationManager.class).notify(ID_PARKED, n);
     }
 
