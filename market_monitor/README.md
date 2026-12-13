@@ -207,3 +207,12 @@ python -m pytest -q market_monitor/tests      # bez sieci, na danych testowych
 
 Testy są jednostkowe i integracyjne, wszystkie bez sieci: źródła danych, Telegram i SMTP są podstawiane w testach.
 GitHub Actions uruchamia je przy każdym pushu (`.github/workflows/market-monitor.yml`).
+
+
+## Trading Control Center i audyt operacyjny
+
+```bash
+python -m market_monitor.control_center
+python -m pytest market_monitor/tests -q
+```
+Panel tylko lokalny (127.0.0.1:8765), odczyt stanu forward i integralności archiwum. Nie jest terminalem brokerskim. Archiwum observations.sqlite jest dziennikiem obserwacji rekonstrukcji, nie wykonanych zleceń. Cache GitHub Actions może zostać usunięty; przechowuj niezależne kopie. Tryb rzeczywisty pozostaje niedopuszczony do czasu spełnienia [bramek produkcyjnych](../paper-trading/live-readiness.md).
