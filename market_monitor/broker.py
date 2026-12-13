@@ -72,7 +72,12 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
     def add(ts, side, n, price, reason):
         res.fills.append(Fill(ts, side, n, round(price, 4), reason, round(commission(market, price * n), 4)))
 
-    if order.get("entry") is not None and not bars.empty:
+    if order.get("entry") is not None and order.get("already_filled", False):
+        entry_price = float(order["entry"])
+        add(created, "buy", qty, entry_price, "entry")
+        held = qty
+        res.status = "open"
+    elif order.get("entry") is not None and not bars.empty:
         ts = bars.index[0]
         if ts >= close_at or (expires is not None and ts >= expires):
             res.status = "expired"
