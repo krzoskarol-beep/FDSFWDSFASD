@@ -13,7 +13,7 @@ on:
 
 concurrency:
   group: forward-paper-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -33,17 +33,32 @@ jobs:
         run: pip install -r market_monitor/requirements.txt
       - name: Testy forward
         run: python -m pytest market_monitor/tests/test_forward.py -q
+      - name: Restore previous observation archive
+        uses: actions/cache/restore@v4
+        with:
+          path: paper-trading/forward/observations.sqlite*
+          key: forward-observations-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            forward-observations-${{ github.ref_name }}-
       - name: Forward run
         run: python -m market_monitor.forward run
       - name: Raport tygodniowy
         run: python -m market_monitor.forward weekly
       - name: Status
         run: python -m market_monitor.forward status
+      - name: Verify observation archive
+        run: python -c "from market_monitor.audit_ledger import AuditLedger; print(AuditLedger('paper-trading/forward/observations.sqlite').verify())"
+      - name: Save observation archive
+        uses: actions/cache/save@v4
+        with:
+          path: paper-trading/forward/observations.sqlite*
+          key: forward-observations-${{ github.ref_name }}-${{ github.run_id }}
       - name: Artefakty
         uses: actions/upload-artifact@v4
         with:
           name: forward-paper-${{ github.run_id }}
           path: |
+            paper-trading/forward/observations.sqlite*
             paper-trading/forward/state.json
             paper-trading/forward/journal.sqlite
             paper-trading/forward/tydzien-*.md
