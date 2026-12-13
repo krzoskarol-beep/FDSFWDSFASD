@@ -55,6 +55,8 @@ public class DrivingService extends Service {
     static volatile boolean driving;
 
     private final ParkingDetector detector = new ParkingDetector();
+    private final MotionHints motion = new MotionHints(detector);
+    private final TripLog trip = new TripLog();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private LocationManager locationManager;
     private boolean updatesRunning;
@@ -146,6 +148,7 @@ public class DrivingService extends Service {
                 loggedDriving = false;
             }
             driving = true;
+            motion.start(this);
             startGps();
             handler.removeCallbacks(watchdog);
             handler.postDelayed(watchdog, 60_000);
@@ -231,6 +234,7 @@ public class DrivingService extends Service {
     }
 
     private void stopGps() {
+        motion.stop();
         if (!updatesRunning) return;
         updatesRunning = false;
         locationManager.removeUpdates(gpsListener);
@@ -239,7 +243,10 @@ public class DrivingService extends Service {
     private final LocationListener gpsListener = new LocationListener() {
         @Override
         public void onLocationChanged(Location l) {
-            detector.add(toFix(l));
+            ParkingDetector.Fix sample = toFix(l);
+            motion.update(DrivingService.this, sample.timeMs);
+            detector.add(sample);
+            if (driving && detector.lastFix() == sample) trip.add(DrivingService.this, sample);
             if (!loggedDriving && detector.hasDriven()) {
                 loggedDriving = true;
                 EventLog.log(DrivingService.this, String.format(java.util.Locale.US,
@@ -286,6 +293,7 @@ public class DrivingService extends Service {
                 finishService();
                 return;
             }
+            if (AutoParking.isEnabled(this) && !AutoParking.skipping(this)) trip.finish(this, p);
             save(p, !detector.hasStop());
             return;
         }
@@ -410,19 +418,24 @@ public class DrivingService extends Service {
     }
 
     private void save(ParkingDetector.Fix fix, boolean approximate) {
-        saveParking(this, fix, approximate);
+        if (AutoParking.isEnabled(this)) saveParking(this, fix, approximate);
         finishService();
     }
 
     /** Zapisuje miejsce i pokazuje powiadomienie. Używane też przez odbiornik, gdy usługa nie mogła wystartować. */
     static void saveParking(Context c, ParkingDetector.Fix fix, boolean approximate) {
-        if (AutoParking.skipping(c) || !AutoParking.isEnabled(c) || !ParkingDetector.usable(fix)) return;
+        if (AutoParking.skipping(c) || !ParkingDetector.usable(fix)) return;
         // Fix.timeMs jest w czasie od uruchomienia telefonu; przeliczamy na zwykły zegar.
         long wallTime = System.currentTimeMillis() - (SystemClock.elapsedRealtime() - fix.timeMs);
         String note = c.getString(approximate ? R.string.auto_note_approx : R.string.auto_note);
         ParkingStore.Spot spot = new ParkingStore.Spot(fix.latitude, fix.longitude,
                 fix.accuracy, wallTime, note);
-        new ParkingStore(c).save(spot);
+        int id = Fleet.ride(c);
+        ParkingStore target = new ParkingStore(c, id);
+        ParkingStore.Spot current = target.load();
+        if (current != null && current.savedAt > wallTime) return;
+        target.save(spot);
+        Fleet.prefs(c).edit().putInt("notifiedVehicle", id).putLong("notified", wallTime).apply();
         EventLog.log(c, String.format(java.util.Locale.US, "ZAPISANO parking: %.6f, %.6f%s",
                 fix.latitude, fix.longitude, approximate ? " (przybliżony)" : ""));
         Notifications.showParked(c, c.getString(approximate

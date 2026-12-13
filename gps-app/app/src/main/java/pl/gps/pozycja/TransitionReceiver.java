@@ -37,7 +37,10 @@ public class TransitionReceiver extends BroadcastReceiver {
         long ageMs = SystemClock.elapsedRealtime() - eventTime;
         if (!AutoParking.isEnabled(context) || ageMs < 0) return;
         if (started && ageMs > MAX_ENTER_EVENT_AGE_MS) return;
-        if (started && !AutoParking.isInVehicle(context)) AutoParking.skipRide(context, false);
+        if (started && !AutoParking.isInVehicle(context)) {
+            AutoParking.skipRide(context, false);
+            Fleet.start(context);
+        }
         AutoParking.setInVehicle(context, started);
         if (AutoParking.skipping(context)) {
             EventLog.log(context, "Pomijam anulowaną jazdę");

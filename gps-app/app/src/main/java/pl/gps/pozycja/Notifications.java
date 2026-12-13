@@ -95,7 +95,7 @@ final class Notifications {
         if (!canPost(c)) return;
         Notification n = builder(c, CHANNEL_PARKING)
                 .setSmallIcon(R.drawable.ic_stat_car)
-                .setContentTitle(c.getString(R.string.notif_parked_title))
+                .setContentTitle(c.getString(R.string.notified, Fleet.NAMES[Fleet.prefs(c).getInt("notifiedVehicle",0)]))
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setAutoCancel(true)

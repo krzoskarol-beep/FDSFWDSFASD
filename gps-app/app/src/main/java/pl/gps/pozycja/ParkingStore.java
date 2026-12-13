@@ -64,9 +64,17 @@ final class ParkingStore {
             K_NOTE = "note", K_ADDR = "addr", K_HISTORY = "history";
 
     private final SharedPreferences prefs;
+    final int vehicle;
+    private final Context app;
 
     ParkingStore(Context context) {
-        prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        this(context, Fleet.current(context));
+    }
+
+    ParkingStore(Context context, int vehicle) {
+        this.vehicle = vehicle;
+        app = context.getApplicationContext();
+        prefs = app.getSharedPreferences(vehicle == 0 ? PREFS : PREFS + vehicle, Context.MODE_PRIVATE);
     }
 
     // ------------------------------------------------------------------ aktualne miejsce
@@ -88,17 +96,23 @@ final class ParkingStore {
         removeBySavedAt(history, spot.savedAt);
         history.add(0, spot);
         writeCurrent(prefs.edit(), spot).putString(K_HISTORY, toJson(history)).apply();
+        ParkingWidget.refresh(app);
+        ParkingPhoto.prune(app, this);
     }
 
     /** Przywraca miejsce z historii jako aktualne (bez dublowania wpisu w historii). */
     synchronized void restore(Spot spot) {
         writeCurrent(prefs.edit(), spot).apply();
+        ParkingWidget.refresh(app);
+        ParkingPhoto.prune(app, this);
     }
 
     /** Usuwa aktualne miejsce; historia zostaje. */
     synchronized void clear() {
         prefs.edit().remove(K_LAT).remove(K_LON).remove(K_ACC).remove(K_TIME)
                 .remove(K_NOTE).remove(K_ADDR).apply();
+        ParkingWidget.refresh(app);
+        ParkingPhoto.prune(app, this);
     }
 
     /**
@@ -115,6 +129,7 @@ final class ParkingStore {
             if (history.get(i).savedAt == savedAt) history.set(i, history.get(i).withAddress(address));
         }
         e.putString(K_HISTORY, toJson(history)).apply();
+        ParkingWidget.refresh(app);
     }
 
     private static SharedPreferences.Editor writeCurrent(SharedPreferences.Editor e, Spot spot) {
@@ -146,10 +161,12 @@ final class ParkingStore {
         List<Spot> history = history();
         removeBySavedAt(history, savedAt);
         prefs.edit().putString(K_HISTORY, toJson(history)).apply();
+        ParkingPhoto.prune(app, this);
     }
 
     synchronized void clearHistory() {
         prefs.edit().remove(K_HISTORY).apply();
+        ParkingPhoto.prune(app, this);
     }
 
     private static void removeBySavedAt(List<Spot> list, long savedAt) {

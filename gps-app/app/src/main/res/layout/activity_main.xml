@@ -48,6 +48,10 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <Button android:id="@+id/vehicle" style="@style/Btn.Tonal"
+                    android:layout_width="match_parent" android:layout_marginTop="8dp"
+                    android:text="@string/vehicle_choice" />
+
         <!-- Stan GPS -->
         <TextView
             android:id="@+id/status"
@@ -82,6 +86,7 @@
 
             <TextView
                 style="@style/Text.OnAsphalt.Soft"
+                android:id="@+id/vehicleCaption"
                 android:text="@string/parking_title"
                 android:textSize="15sp" />
 
@@ -179,6 +184,13 @@
                     style="@style/Text.OnAsphalt.Soft"
                     android:textSize="13sp" />
 
+                <Button android:id="@+id/map" style="@style/Btn.OnAsphalt"
+                    android:layout_width="match_parent" android:layout_marginTop="8dp"
+                    android:text="@string/map" />
+                <Button android:id="@+id/photo" style="@style/Btn.OnAsphalt"
+                    android:layout_width="match_parent" android:layout_marginTop="8dp"
+                    android:text="@string/photo" />
+
                 <Button
                     android:id="@+id/btnNavigate"
                     style="@style/Btn.Lane"
@@ -210,6 +222,10 @@
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
+
+        <Button android:id="@+id/routes" style="@style/Btn.Tonal"
+                    android:layout_width="match_parent" android:layout_marginTop="8dp"
+                    android:text="@string/routes" />
 
         <!-- Twoja pozycja -->
         <TextView
