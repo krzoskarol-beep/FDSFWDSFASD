@@ -60,7 +60,7 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
     expires = utc(order["expires"]) if order.get("expires") else None
     close_at = utc(order["close_at"])
     step = pd.Timedelta(minutes=interval_min)
-    bars = bars[bars.index + step > created]
+    bars = bars[bars.index >= created]
     slip = slippage(market)
     qty = int(order["qty"])
     res = Result(status="pending")
@@ -72,9 +72,13 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
     def add(ts, side, n, price, reason):
         res.fills.append(Fill(ts, side, n, round(price, 4), reason, round(commission(market, price * n), 4)))
 
-    if order.get("entry") is not None:
-        entry_price = float(order["entry"]) + slip
-        add(created, "buy", qty, entry_price, "entry")
+    if order.get("entry") is not None and not bars.empty:
+        ts = bars.index[0]
+        if ts >= close_at or (expires is not None and ts >= expires):
+            res.status = "expired"
+            return res
+        entry_price = float(bars.iloc[0]["open"]) + slip
+        add(ts, "buy", qty, entry_price, "entry")
         held = qty
         res.status = "open"
 
@@ -87,7 +91,7 @@ def simulate(order: dict, bars: pd.DataFrame, market: Market, interval_min: int 
             if ts >= close_at:
                 res.status = "expired"
                 return res
-            if bar["high"] >= order["trigger"]:
+            if order.get("trigger") is not None and bar["high"] >= order["trigger"]:
                 entry_price = max(float(order["trigger"]), float(bar["open"])) + slip
                 add(ts, "buy", qty, entry_price, "entry")
                 held = qty
