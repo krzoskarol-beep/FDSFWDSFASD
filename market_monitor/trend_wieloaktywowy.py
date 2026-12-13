@@ -249,12 +249,13 @@ def load_data(cache=None, progress=print):
     cache = cache or datastore.connect()
     try:
         d = datastore.load(cache, syms, adjusted=True)
-        need = [s for s in syms + ["PLN=X", "^IRX"] if s not in d]
-        if need or any(s not in d for s in syms):
-            progress(f"Pobieranie notowań: {', '.join(syms + ['PLN=X', '^IRX'])}…")
-            datastore.update_daily(cache, syms + ["PLN=X", "^IRX"], stooq=None)
-            d = datastore.load(cache, syms, adjusted=True)
         raw = datastore.load(cache, ["PLN=X", "^IRX"], adjusted=False)
+        need = [s for s in syms if s not in d] + [s for s in ("PLN=X", "^IRX") if s not in raw]
+        if need:
+            progress(f"Pobieranie brakujących notowań: {', '.join(need)}…")
+            datastore.update_daily(cache, need, stooq=None)
+            d = datastore.load(cache, syms, adjusted=True)
+            raw = datastore.load(cache, ["PLN=X", "^IRX"], adjusted=False)
     finally:
         if own:
             cache.close()
