@@ -154,7 +154,7 @@ def test_sized_stop_in_simulator_stays_within_risk():
         start="2026-12-07T14:50:00Z",
     )
     res = broker.simulate(
-        order(qty=plan.qty, entry=plan.trigger, stop=plan.stop, target1=plan.target1, target2=plan.target2),
+        dict(order(qty=plan.qty, entry=plan.trigger, stop=plan.stop, target1=plan.target1, target2=plan.target2), already_filled=True),
         df, US,
     )
     assert res.fills[-1].reason == "stop"
