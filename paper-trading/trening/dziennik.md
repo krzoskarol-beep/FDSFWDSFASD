@@ -50,3 +50,11 @@ zamkniętych transakcjach na portfel.
   Alexandria) od 14.12 — U12.
 - Tydzień: wystartował trening (7 portfeli po 10 000 $), domyślny rdzeń S&P 500 w odprawie, zamrożone hipotezy
   7 i 11. Żadna strategia nie przeszła bramki, więc satelita nie handluje. Rynek w trybie risk-off (SPY pod SMA200).
+
+### 2026-12-14 13:22 UTC
+
+- jakosc: zlecenie kupna CTSH na najbliższe otwarcie
+- analitycy: zlecenie kupna ORCL na najbliższe otwarcie
+- wieloryby: zlecenie kupna NVDA na najbliższe otwarcie
+- zbieg: zlecenie kupna NVDA na najbliższe otwarcie
+- insiderzy: zlecenie kupna COHR na najbliższe otwarcie

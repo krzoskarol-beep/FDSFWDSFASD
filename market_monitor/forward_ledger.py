@@ -63,21 +63,45 @@ def reconcile(snapshot):
         raise ValueError("Niezgodne saldo końcowe")
 
 
+# Yahoo domyka dzienną świecę USD/PLN o północy UTC, a przebieg jest o 22:00 UTC, więc kurs dnia
+# wykonania bywa jeszcze korygowany. Niezmienne jest samo wykonanie (strona, ilość, cena w USD);
+# kwota w PLN może się zmienić tylko o tyle, ile mieści się w zwykłej korekcie kursu.
+FX_REVISION = 0.01
+
+
+def _check_same(new, old):
+    """None, gdy wykonanie jest to samo; inaczej powód odrzucenia."""
+    if {k: v for k, v in new.items() if k != "amount"} != {k: v for k, v in old.items() if k != "amount"}:
+        return "Korekta zmienia historyczne wykonania. Sprawdź źródło przed nową próbą."
+    a, b = float(new["amount"]), float(old["amount"])
+    if (a < 0) != (b < 0) or abs(a - b) > max(.005, FX_REVISION * abs(b)):
+        return (f"Korekta kursu USD/PLN zmienia kwotę {old['id']} o więcej niż {FX_REVISION:.0%}. "
+                "Sprawdź źródło przed nową próbą.")
+    return None
+
+
 def record(conn, snapshot, previous):
     """Zaakceptowane wykonania pozostają niezmienne. Ponowny przebieg ma te same identyfikatory."""
     reconcile(snapshot)
     tx = snapshot["executions"]
     if previous and "executions" in previous:
         end = previous["state"]["period"]["end"]
-        if [f for f in tx if f["day"] <= end] != previous["executions"]:
+        now = [f for f in tx if f["day"] <= end]
+        if len(now) != len(previous["executions"]):
             raise RuntimeError("Korekta zmienia historyczne wykonania. Sprawdź źródło przed nową próbą.")
+        for f, g in zip(now, previous["executions"]):
+            why = _check_same(f, g)
+            if why:
+                raise RuntimeError(why)
     conn.execute("CREATE TABLE IF NOT EXISTS executions(id TEXT PRIMARY KEY, payload TEXT NOT NULL, first_seen TEXT NOT NULL)")
     for operation in ("UPDATE", "DELETE"):
         conn.execute(f"CREATE TRIGGER IF NOT EXISTS no_execution_{operation} BEFORE {operation} ON executions "
                      "BEGIN SELECT RAISE(ABORT, 'tylko dopisywanie'); END")
     old = dict(conn.execute("SELECT id,payload FROM executions"))
     new = {f["id"]: canonical(f) for f in tx}
-    if any(new.get(k) != v for k, v in old.items()):
-        raise RuntimeError("Niezgodność zapisanych wykonań z bieżącą symulacją")
+    current = {f["id"]: f for f in tx}
+    for k, v in old.items():
+        if k not in current or _check_same(current[k], json.loads(v)):
+            raise RuntimeError("Niezgodność zapisanych wykonań z bieżącą symulacją")
     conn.executemany("INSERT INTO executions VALUES (?,?,?)",
                      [(k, v, snapshot["state"]["updated_at"]) for k, v in new.items() if k not in old])
