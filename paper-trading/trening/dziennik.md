@@ -58,3 +58,7 @@ zamkniętych transakcjach na portfel.
 - wieloryby: zlecenie kupna NVDA na najbliższe otwarcie
 - zbieg: zlecenie kupna NVDA na najbliższe otwarcie
 - insiderzy: zlecenie kupna COHR na najbliższe otwarcie
+
+### 2026-12-14 13:48 UTC
+
+- brak nowych zleceń
