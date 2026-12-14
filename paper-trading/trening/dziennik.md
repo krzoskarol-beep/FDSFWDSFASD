@@ -62,3 +62,19 @@ zamkniętych transakcjach na portfel.
 ### 2026-12-14 13:48 UTC
 
 - brak nowych zleceń
+
+### 2026-12-14 21:25 UTC
+
+- analitycy: KUPNO ORCL na otwarciu 2026-12-14 po 99.57 $ (999 $)
+- wieloryby: KUPNO NVDA na otwarciu 2026-12-14 po 127.25 $ (1,000 $)
+- zbieg: KUPNO NVDA na otwarciu 2026-12-14 po 127.25 $ (1,004 $)
+
+### 2026-12-14 21:26 UTC
+
+- jakosc: KUPNO CTSH na otwarciu 2026-12-14 po 61.62 $ (999 $)
+- insiderzy: KUPNO COHR na otwarciu 2026-12-14 po 261.18 $ (1,001 $)
+- Wycena po zamknięciu 14.12 (ceny odświeżone ręcznie, zob. B1 w kolejce): SPY od startu −0,78%; wszystkie
+  portfele od −0,50% (insiderzy) do 0,00% (podwyżki, brak pozycji), czyli 0,3–0,8 pkt lepiej niż SPY. Wniosek:
+  przewaga wynika głównie z tego, że portfele mają w akcjach tylko 10–20% kapitału, a reszta w gotówce nie spadła
+  razem z rynkiem — to nie jest dowód trafności wyboru spółek.
+

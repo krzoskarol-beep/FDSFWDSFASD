@@ -18,6 +18,11 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
 
 ## Lista (otwarte)
 
+- [ ] B1. (błąd znaleziony 14.12 — pierwszeństwo dziś wieczorem) `trening-rozlicz` bierze ceny tylko z pamięci
+      `cache.db` i jej nie odświeża. Spółki spoza 66 śledzonych (np. CTSH, COHR) nie miały świecy z dnia, więc
+      zlecenie czekało dzień dłużej; świece SPY/ORCL/NVDA były zapisane w trakcie sesji, więc wycena nie była z
+      zamknięcia. Ręcznie: `datastore.update_daily` dla spółek z portfeli, potem rozliczenie. Do zrobienia: test bez
+      sieci i odświeżenie spółek z portfeli (i SPY, PLN=X) w `cmd_settle` przed rozliczeniem.
 - [ ] U1. Deflated Sharpe informacyjnie w raporcie badania głównego (`badanie-strategii.md`) — liczba prób z rejestru.
 - [ ] U2. Zapisywać w rejestrze dzienny Sharpe każdej nowej próby, żeby wariancję między próbami liczyć z danych,
       a nie z założenia 1/(T−1).
