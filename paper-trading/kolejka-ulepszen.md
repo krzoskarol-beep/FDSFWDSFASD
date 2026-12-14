@@ -18,7 +18,7 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
 
 ## Lista (otwarte)
 
-- [ ] B1. (błąd znaleziony 14.12 — pierwszeństwo dziś wieczorem) `trening-rozlicz` bierze ceny tylko z pamięci
+- [x] B1. (14.12, ba17dc3: `_load_prices` odświeża spółki z portfeli, SPY i PLN=X; 2 testy bez sieci) `trening-rozlicz` bierze ceny tylko z pamięci
       `cache.db` i jej nie odświeża. Spółki spoza 66 śledzonych (np. CTSH, COHR) nie miały świecy z dnia, więc
       zlecenie czekało dzień dłużej; świece SPY/ORCL/NVDA były zapisane w trakcie sesji, więc wycena nie była z
       zamknięcia. Ręcznie: `datastore.update_daily` dla spółek z portfeli, potem rozliczenie. Do zrobienia: test bez

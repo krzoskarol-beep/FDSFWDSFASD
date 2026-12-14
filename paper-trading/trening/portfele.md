@@ -2,7 +2,7 @@
 
 Start 2026-12-11, kapitał 10,000 $ na portfel; reguły w `ksiegi.yaml` (wersja 3). To pomiar na żywo, nie handel — portfele nie generują zleceń do brokera.
 
-SPY w USD od startu: -0.78%
+SPY w USD od startu: -0.77%
 
 | Portfel | Wartość $ | Wynik | vs SPY | Otwarte | Zamknięte | Trafność | Śr. wynik transakcji |
 |---|---:|---:|---:|---:|---:|---:|---:|

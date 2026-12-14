@@ -445,4 +445,10 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Wniosek: sygnały PEAD i podwyżek po kosztach przegrywają z samym SPY w tym samym okresie — przechył tylko rozcieńcza
   rdzeń. Zgodne z oczekiwaniem zapisanym z góry. Rejestr: 55 prób, nic nie przeszło. Niezbadane: 4, 5, 6 (+10 czeka
   na dane).
+- Wieczór 14.12: dane 66/66, 0 błędów; żadna strategia nie przechodzi bramki — brak zleceń, wyłącznik nieaktywny.
+- Forward v1: 0 zamkniętych transakcji, 2 otwarte pozycje (NDAQ, FOX), wynik −21,54 zł (≈ −5 $), DD 0,2% —
+  kontynuuj. Pierwsze wykonania w niezmiennym rejestrze od poprawki kursu USD/PLN (PR #22). Za mało danych do
+  porównania z badaniem (PF ≈ 1,38, EV ≈ +0,18 R, DD ≈ 11,4%).
+- Ulepszenie dnia: błąd B1 — `trening-rozlicz` nie odświeżał cen spółek z portfeli; test, poprawka (ba17dc3),
+  463 testy zielone. Badanie hipotezy dziś już było (nr 11), więc bez drugiego.
 
