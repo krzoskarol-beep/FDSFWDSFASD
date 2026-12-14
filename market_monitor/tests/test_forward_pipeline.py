@@ -5,7 +5,7 @@ import sqlite3
 import pandas as pd
 import pytest
 
-from market_monitor import cli, datastore, forward, universe
+from market_monitor import cli, datastore, forward, forward_ledger, universe
 from market_monitor.audit_ledger import verify_jsonl
 
 
@@ -207,6 +207,56 @@ def test_correction_cannot_rewrite_fills(setup, tmp_path):
     with pytest.raises(RuntimeError, match="historyczne wykonania"):
         forward.run_forward(setup, refresh=False)
     assert verify_jsonl(tmp_path / "obserwacje.jsonl")["events"] == 1
+
+
+def test_fx_revision_after_close_keeps_forward_running(setup, tmp_path):
+    """Yahoo domyka dzienną świecę USD/PLN o północy UTC, a przebieg CI jest o 22:00 UTC.
+    Korekta kursu o kilka pipsów zmienia tylko przeliczenie na PLN, nie samo wykonanie."""
+    seed()
+    first = forward.run_forward(setup, refresh=False)
+    assert first["trades"] == 0 and first["open_positions"] == 1
+    with datastore.connect() as db:
+        db.execute("UPDATE daily SET close=close*1.002, adj_close=adj_close*1.002 "
+                   "WHERE symbol='PLN=X' AND day>='2026-12-08'")
+    second = forward.run_forward(setup, refresh=False)
+    assert second["open_positions"] == 1
+    assert verify_jsonl(tmp_path / "obserwacje.jsonl")["events"] == 2
+    with sqlite3.connect(tmp_path / "journal.sqlite") as db:
+        assert db.execute("SELECT COUNT(*) FROM executions").fetchone()[0] == 1
+
+
+def test_fx_of_execution_day_does_not_move_the_fill(setup, tmp_path):
+    """Kurs z dnia wykonania (jeszcze otwarta świeca) zmienia tylko wycenę, nie wykonanie."""
+    seed()
+    first = forward.run_forward(setup, refresh=False)
+    snap = forward_ledger.latest(*forward.observation_paths(forward._paths(setup)))
+    fill = snap["executions"][0]
+    with datastore.connect() as db:
+        db.execute("UPDATE daily SET close=close*1.05, adj_close=adj_close*1.05 "
+                   "WHERE symbol='PLN=X' AND day>=?", (fill["day"],))
+    second = forward.run_forward(setup, refresh=False)
+    again = forward_ledger.latest(*forward.observation_paths(forward._paths(setup)))["executions"][0]
+    assert again == fill
+    assert second["equity_pln"] != pytest.approx(first["equity_pln"])
+
+
+def test_fx_jump_beyond_revision_is_still_rejected(setup, tmp_path):
+    seed()
+    forward.run_forward(setup, refresh=False)
+    with datastore.connect() as db:
+        db.execute("UPDATE daily SET close=close*1.05, adj_close=adj_close*1.05 "
+                   "WHERE symbol='PLN=X' AND day>='2026-12-01'")
+    with pytest.raises(RuntimeError, match="Korekta"):
+        forward.run_forward(setup, refresh=False)
+    assert verify_jsonl(tmp_path / "obserwacje.jsonl")["events"] == 1
+
+
+def test_ledger_allows_only_small_pln_revision():
+    base = {"id": "v1:AAA:2026-12-08:buy", "side": "buy", "qty": 10, "price": 100.0, "amount": -4000.0}
+    assert forward_ledger._check_same(dict(base, amount=-4008.0), base) is None
+    assert "kursu" in forward_ledger._check_same(dict(base, amount=-4100.0), base)
+    assert "historyczne" in forward_ledger._check_same(dict(base, qty=11), base)
+    assert forward_ledger._check_same(dict(base, amount=1.0), base)
 
 
 def test_manual_stop_and_status(setup, tmp_path, monkeypatch):

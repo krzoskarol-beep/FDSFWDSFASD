@@ -186,6 +186,13 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
     days = calendar[(calendar >= start) & (calendar < end)]
     fxd = (fx.reindex(fx.index.union(days)).ffill().reindex(days) if fx is not None else
            pd.Series(config.FX_FALLBACK, index=days)).fillna(config.FX_FALLBACK)
+    fxe = fxd
+    if strict_quotes and fx is not None:
+        # Forward: wykonanie w dniu d przelicza się po ostatnim kursie sprzed d. Kurs z dnia d nie jest
+        # znany przy otwarciu, a dzienna świeca USD/PLN w Yahoo zamyka się dopiero o północy UTC.
+        known = fx.dropna().sort_index()
+        at = known.index.searchsorted(days, side="left") - 1
+        fxe = pd.Series([float(known.iloc[i]) if i >= 0 else np.nan for i in at], index=days).fillna(fxd)
     by_entry: dict[pd.Timestamp, list[Cand]] = defaultdict(list)
     for c in cands:
         if start <= c.entry_day < end:
@@ -234,12 +241,13 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
 
     for d in days:
         f = float(fxd.loc[d])
+        fe = float(fxe.loc[d])
         if policy_for_day is not None:
             pol = policy_for_day(d) or PortfolioPolicy(name="poza oknem", max_positions=0)
             pos_cap_default = max_positions if pol.max_positions is None else pol.max_positions
             base_risk = risk_pct if risk_pct is not None else pol.risk_pct
         for sym in [s for s, p in pos.items() if p["c"].exit_day == d and p["c"].exit_at_open]:
-            close(sym, d, f)
+            close(sym, d, fe)
         need_regime = pol.block_below_sma or pol.weak_max_positions is not None
         above = bool(_asof_value(regime, d, False if need_regime else True))
         if need_regime and regime is None:
@@ -280,7 +288,7 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
                     skipped["limit sektora"] += 1
                     continue
             m = market_of(c.symbol)
-            rate = f if m.currency == "USD" else 1.0
+            rate = fe if m.currency == "USD" else 1.0
             real_entry, real_stop = c.entry * c.scale, c.stop * c.scale
             rp = base_risk if base_risk is not None else config.RISK_PCT_BY_MARKET[m.code]
             if pol.atr_scale:
@@ -313,7 +321,7 @@ def simulate_portfolio(cands: list[Cand], closes: dict[str, pd.Series], calendar
                              "gpw_rate": pol.gpw_rate, "gpw_minimum": pol.gpw_minimum}
             open_heat = sum(p["risk"] for p in pos.values()) / eq_prev if eq_prev > 0 else 0.0
         for sym in [s for s, p in pos.items() if p["c"].exit_day == d and not p["c"].exit_at_open]:
-            close(sym, d, f)
+            close(sym, d, fe)
         value = 0.0
         for sym, p in pos.items():
             px = closes[sym].get(d) if sym in closes else None
