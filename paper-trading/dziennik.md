@@ -434,3 +434,15 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   0,82 — v8). Nr 12 (trend wieloaktywowy, prośba Karola w PR #19) odrzucona, DSR 0,46 — wpis w rejestrze na gałęzi
   PR #19 (próba nr 54). Rejestr po scaleniu PR #19: 54 próby, nic nie przeszło. Niezbadane: 4, 5, 6, 11 (+10 czeka
   na dane) — nowych hipotez nie dopisuję. Następna: nr 11 jutro.
+
+## 2026-12-14 (poniedziałek) — hipoteza 11 (przechył)
+
+- Badanie hipotezy 11 według specyfikacji v9 z 11.12 (bez zmian), na prośbę Karola w ciągu dnia zamiast o 22:37;
+  jedyne badanie hipotezy dziś. Raport `raport-przechyl.md`, próba nr 55 w rejestrze.
+- Wynik: **odrzucona**. SPY + do 10 spółek po 2% (PEAD i podwyżki): 1847 transakcji, PF 0,86, EV −0,036 R względem
+  SPY, trafność 44%. CAGR +13,0% w USD vs SPY +13,8% (w PLN +15,4% vs +16,3%), Sharpe 0,82 vs 0,86, DD 33,3% w USD
+  (SPY 33,7%). Deflated Sharpe 0,79 < 0,95. Odporność: 0/4 wariantów bije SPY (1%, 3%, tylko PEAD, tylko podwyżki).
+- Wniosek: sygnały PEAD i podwyżek po kosztach przegrywają z samym SPY w tym samym okresie — przechył tylko rozcieńcza
+  rdzeń. Zgodne z oczekiwaniem zapisanym z góry. Rejestr: 55 prób, nic nie przeszło. Niezbadane: 4, 5, 6 (+10 czeka
+  na dane).
+

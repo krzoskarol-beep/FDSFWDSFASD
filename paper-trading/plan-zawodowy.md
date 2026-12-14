@@ -130,8 +130,9 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Yahoo daje tylko ok. 2 lata transakcji, więc na razie wyłącznie portfel treningowy „insiderzy” (pomiar na żywo);
    badanie z bramką dopiero z pełną historią Form 4 (U6, Firecrawl Alexandria).
 
-11. **[SPECYFIKACJA 11.12 — `frozen/strategia-v9-przechyl.yaml`, zapisana przed kodem i wynikiem; badanie 14.12
-   (12.12 hipoteza 7, 13.12 hipoteza 8)] Przechył: SPY jako rdzeń + satelita z sygnałów, zawsze w pełni
+11. **[ZBADANA 14.12 — odrzucona, `raport-przechyl.md`: netto +15,4% rocznie w PLN (+13,0% w USD) vs SPY +16,3%
+   (+13,8% w USD), PF 0,86, EV −0,036 R, DD 29,7% (33,3% w USD), DSR 0,79 (próba nr 55); odporność 0/4 bije SPY;
+   specyfikacja `frozen/strategia-v9-przechyl.yaml` z 11.12] Przechył: SPY jako rdzeń + satelita z sygnałów, zawsze w pełni
    zainwestowany** (Karol 11.12: „rób 1, 4, 3 i 2” — punkt 2). Portfel = SPY + najwyżej 10 spółek po 2% wartości
    portfela (5 miejsc dla sygnałów PEAD z v5, 5 dla podwyżek z v7; parametry sygnałów, wyjść i stopów skopiowane bez
    zmian z zamrożonych specyfikacji); pieniądze na pozycję pochodzą ze sprzedaży SPY i do SPY wracają. Wynik
