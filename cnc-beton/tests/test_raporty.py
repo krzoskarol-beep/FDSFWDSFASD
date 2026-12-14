@@ -94,5 +94,5 @@ def test_liczba_testow_w_readme_zgodna_z_pytest():
                        cwd=ROOT, capture_output=True, text=True, timeout=300)
     n = int(re.search(r"(\d+) tests collected", w.stdout).group(1))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert f"beton **{n} passed**" in readme
+    assert f"beton **{n} zebranych**" in readme
     assert f"{n} testów pytest" in readme

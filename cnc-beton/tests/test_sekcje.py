@@ -324,3 +324,51 @@ def test_dwa_wzorce_bez_ruchu_i_przy_przesunieciu():
         wyn = wykonaj_sekcjami(Nadzorca(m, None, ustawienia()), wz, program_rowki(n=4), 2, sonda=sonda_wirtualna(m))
         assert wyn["koniec"] == koniec
         assert all(abs(k) < 0.002 for k in wyn["obroty_deg"])
+
+
+@pytest.mark.parametrize(("ruchy", "granice"), [
+    (["G0 X50 Y440", "G2 X350 I150 J0"], (50, 350, 440, 590)),
+    (["G0 X50 Y440", "G3 X350 R150"], (50, 350, 290, 440)),
+    (["G0 X1 Y0", "G3 X0 Y1 R-1"], (0, 2, 0, 2)),
+    (["G0 X100 Y100", "G2 X100 Y100 I20", "X100 Y100 I-10"], (80, 140, 80, 120)),
+])
+def test_obrys_xy_obejmuje_ekstrema_lukow(ruchy, granice):
+    from nadzor.sekcje import obrys_xy
+    xmin, xmax, ymin, ymax = granice
+    assert set(obrys_xy(["G21 G90 G17", *ruchy])) == {
+        (x, y) for x in (xmin, xmax) for y in (ymin, ymax)
+    }
+
+
+def test_obrot_ramy_zatrzymuje_prace_gdy_tylko_luk_przekracza_limit(monkeypatch):
+    from types import SimpleNamespace
+    import nadzor.sekcje as sekcje
+
+    wzorce = [SimpleNamespace(x=461, y=y) for y in (100, 560)]
+    monkeypatch.setattr(sekcje, "pomiar_wzorca", lambda *args, **kw: next(pomiary))
+    d = iter([(0.046, 0.040), (-0.046, 0.040)] * 2)
+    monkeypatch.setattr("nadzor.scenariusze.przesuniecie_ramy", lambda *a: next(d))
+    wykonane = []
+    zdarzenia = []
+    n = SimpleNamespace(
+        w=SimpleNamespace(zdarzenia=zdarzenia),
+        wykonaj=lambda sek: (wykonane.append(sek), SimpleNamespace(koniec="zakonczone"))[1],
+        zdarzenie=lambda typ, opis: zdarzenia.append({"typ": typ, "opis": opis}),
+    )
+    prog = ["G21 G90 G17", "G0 Z5", "M3 S25000",
+            "G0 X50 Y440", "G1 Z-0.5 F100", "G2 X350 I150 J0 F600", "G0 Z5",
+            "G0 X50 Y440", "G1 Z-0.5 F100", "G1 X350", "G0 Z5", "M5"]
+    # Jeśli kontrola przepuści pierwszą sekcję, pomiar po drugiej ma być dostępny.
+    pomiary = iter([[{"z": z}, {"z": z}] for z in (0, 1, 2)])
+    wynik = wykonaj_sekcjami(n, wzorce, iter(prog), 1)
+    assert wynik["koniec"] == "poslizg"
+    assert wynik["sekcji"] == 2
+    assert wynik["wykonane"] == len(wykonane) == 1
+    assert wynik["max_w_obszarze"] == pytest.approx([0.052])
+
+@pytest.mark.parametrize("luk", ["G2 X350 R50", "G2 X350 I150 R150", "G18 G2 X350 I150"])
+def test_bledny_luk_jest_odrzucony_przed_pierwszym_pomiarem(luk):
+    prog = ["G21 G90 G17", "G0 Z5", "M3 S25000", "G0 X50 Y440",
+            "G1 Z-0.5 F100", luk, "G0 Z5", "M5"]
+    with pytest.raises(ValueError, match="linia 6"):
+        wykonaj_sekcjami(None, [], prog, wco=(0, 0, 0))

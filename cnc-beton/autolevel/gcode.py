@@ -40,11 +40,7 @@ def fmt(v: float) -> str:
     return "0" if s in ("-0", "") else s
 
 
-def punkty_luku(x0, y0, x1, y1, i=None, j=None, r=None, cw=True, tol=0.01):
-    """Punkty pośrednie łuku G2/G3 w płaszczyźnie XY (bez punktu startu, z końcem).
-
-    Zwraca listę (x, y, t) gdzie t in (0, 1] – udział drogi (do interpolacji Z).
-    """
+def _geometria_luku(x0, y0, x1, y1, i, j, r, cw):
     if r is not None:
         dx, dy = x1 - x0, y1 - y0
         d = math.hypot(dx, dy)
@@ -79,6 +75,24 @@ def punkty_luku(x0, y0, x1, y1, i=None, j=None, r=None, cw=True, tol=0.01):
         da = a1 - a0
         if da <= 1e-12:
             da += 2 * math.pi
+    return cx, cy, r0, a0, da
+
+
+def ekstrema_luku_xy(x0, y0, x1, y1, i=None, j=None, r=None, cw=True):
+    """Końce i osiągnięte ekstrema XY łuku, bez przybliżania go odcinkami."""
+    cx, cy, promien, a0, da = _geometria_luku(x0, y0, x1, y1, i, j, r, cw)
+    punkty = [(x0, y0), (x1, y1)]
+    for k, (dx, dy) in enumerate(((1, 0), (0, 1), (-1, 0), (0, -1))):
+        kat = k * math.pi / 2
+        droga = ((a0 - kat) if cw else (kat - a0)) % math.tau
+        if droga <= abs(da) + 1e-12:
+            punkty.append((cx + promien * dx, cy + promien * dy))
+    return punkty
+
+
+def punkty_luku(x0, y0, x1, y1, i=None, j=None, r=None, cw=True, tol=0.01):
+    """Punkty (x, y, udział drogi) łuku XY, bez startu, z końcem."""
+    cx, cy, r0, a0, da = _geometria_luku(x0, y0, x1, y1, i, j, r, cw)
     krok = 2 * math.acos(max(-1.0, 1 - tol / r0)) if tol < r0 else math.pi / 4
     n = max(2, int(math.ceil(abs(da) / krok)))
     pts = []

@@ -5,7 +5,7 @@ MPos ani krańcówek, więc nadzór w trakcie pracy go nie widzi. Dlatego progra
 frezarka wyłączona i Z w górze na końcu każdej sekcji). Po każdej sekcji sonda mierzy wzorzec przyklejony do
 posadzki poza polem (`WzorzecPosadzki`: wierzch + skosy 45°). Z dwoma wzorcami (S7 i S7b, geometria.WZORCE_G54)
 liczy się przesunięcie i kąt obrotu ramy (`ruch_ramy`), a kryterium sprawdza się w narożnikach obszaru cięcia
-z programu – jeden wzorzec nie widzi obrotu wokół punktu blisko siebie (docs/15 rozdz. 5). Przesunięcie > tol
+z programu (z uwzględnieniem ekstremów G2/G3) – jeden wzorzec nie widzi obrotu wokół punktu blisko siebie (docs/15 rozdz. 5). Przesunięcie > tol
 w którymkolwiek z tych punktów albo niespójne pomiary wzorców -> STOP: kolejne sekcje nie są
 wysyłane, sesja autolevelu traci mapę (`Sesja.nowa_rama`), wymagane bazowanie $H, nowe G54, skan i pomiar
 podkładki. Szkoda ogranicza się do jednej sekcji – dlatego sekcje mają być krótkie (domyślnie 2 kontury).
@@ -22,6 +22,8 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
+
+from autolevel.gcode import BladGcode, ekstrema_luku_xy
 
 from .scenariusze import BladSondy, pomiar_wzorca, ruch_ramy
 
@@ -163,16 +165,52 @@ def podziel_na_sekcje(program, konturow_na_sekcje=2, z_bezp=None):
 
 
 def obrys_xy(program):
-    """Narożniki prostokąta obejmującego wszystkie X i Y z programu (współrzędne bezwzględne z CAM)."""
+    """Narożniki obwiedni CAM w mm, wraz z ekstremami łuków G2/G3 w G17."""
     xs, ys = [], []
-    for ln in program:
-        for lit, v in _slowa(ln):
-            if lit == "X":
-                xs.append(v)
-            elif lit == "Y":
-                ys.append(v)
+    x = y = None
+    tryb = 0
+    for nr, ln in enumerate(program, 1):
+        slowa = _slowa(ln)
+        g = [v for lit, v in slowa if lit == "G"]
+        if set(g) & {18, 19, 20, 90.1, 91}:
+            raise ValueError(f"linia {nr}: obrys wymaga XY (G17), mm i G90 z względnym I/J")
+        ruch = [v for v in g if v in (0, 1, 2, 3)]
+        if len(ruch) > 1 or (ruch and 80 in g):
+            raise ValueError(f"linia {nr}: sprzeczne kody ruchu")
+        if ruch:
+            tryb = ruch[0]
+        elif 80 in g:
+            tryb = None
+        pola = [(lit, v) for lit, v in slowa if lit in "XYZIJKR"]
+        if not pola:
+            continue
+        osie = dict(pola)
+        if len(osie) != len(pola) or not all(math.isfinite(v) for v in osie.values()):
+            raise ValueError(f"linia {nr}: powtórzona lub niepoprawna współrzędna")
+        nx, ny = osie.get("X", x), osie.get("Y", y)
+        luk = set(osie) & set("IJKR")
+        if tryb in (2, 3):
+            if (None in (x, y, nx, ny) or not luk or "K" in luk
+                    or ("R" in luk and luk & {"I", "J"}) or not set(osie) & set("XYZ")):
+                raise ValueError(f"linia {nr}: niejednoznaczny łuk XY")
+            try:
+                for px, py in ekstrema_luku_xy(x, y, nx, ny, osie.get("I"), osie.get("J"), osie.get("R"),
+                                               cw=(tryb == 2)):
+                    xs.append(px)
+                    ys.append(py)
+            except BladGcode as e:
+                raise ValueError(f"linia {nr}: {e}") from e
+        elif luk or tryb is None:
+            raise ValueError(f"linia {nr}: współrzędne bez prawidłowego trybu ruchu")
+        else:
+            if "X" in osie:
+                xs.append(nx)
+            if "Y" in osie:
+                ys.append(ny)
+        x, y = nx, ny
     if not xs or not ys:
         return []
+    # Składowe przesunięcia z ruch_ramy są afiniczne w XY; obwiednia wystarczy do konserwatywnej kontroli.
     return [(x, y) for x in (min(xs), max(xs)) for y in (min(ys), max(ys))]
 
 
@@ -194,6 +232,7 @@ def wykonaj_sekcjami(n, wzorzec, program, konturow_na_sekcje=2, tol=TOL_RAMY, se
     sekcji. Oba pomiary wzorca są wtedy w tym samym układzie.
     Zwraca słownik z przebiegiem; nie wznawia po STOP. `koniec`: zakonczone | poslizg | brak_wzorca | sonda |
     wynik nadzoru sekcji (alarm, wstrzymane, blad…)."""
+    program = list(program)
     sekcje = podziel_na_sekcje(program, konturow_na_sekcje)
     wzorce = list(wzorzec) if isinstance(wzorzec, (list, tuple)) else [wzorzec]
     punkty = obrys_xy(program)
