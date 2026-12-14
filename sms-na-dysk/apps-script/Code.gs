@@ -14,7 +14,11 @@
  *    nie tworzy nowego,
  *  - nazwy plików się nie powtarzają (dopisek _2, _3 …),
  *  - czas przyjmowany jako liczba ms, liczba sekund, tekst z cyframi albo data ISO,
- *  - znaki nowej linii w nadawcy nie mogą dopisać fałszywych linii nagłówka pliku.
+ *  - znaki nowej linii w nadawcy nie mogą dopisać fałszywych linii nagłówka pliku,
+ *  - błędy chwilowe (zajęta blokada, błąd Dysku) nie gubią SMS-a: aplikacja traktuje
+ *    każdą odpowiedź {ok:false} jako błąd trwały i porzuca SMS-a, więc przy takich błędach
+ *    skrypt odpowiada zwykłym tekstem (nie JSON-em) – aplikacja uznaje to za błąd sieci
+ *    i ponawia wysyłkę później.
  *
  * Format zapytania i odpowiedzi jest taki sam jak w wersji 1, więc aplikacji nie trzeba zmieniać.
  * Po wklejeniu: Wdróż → Zarządzaj wdrożeniami → ołówek → Wersja: Nowa wersja → Wdróż
@@ -54,10 +58,20 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  return json_(obsluzSms_(e));
+  var wynik = obsluzSms_(e);
+  if (wynik.ponow) {
+    // Celowo NIE JSON: aplikacja ponawia tylko wtedy, gdy odpowiedź nie jest JSON-em.
+    return ContentService.createTextOutput('PONOW: ' + wynik.error)
+      .setMimeType(ContentService.MimeType.TEXT);
+  }
+  return json_(wynik);
 }
 
-/** Cała logika zapisu; zwraca zwykły obiekt (doPost zamienia go na JSON). */
+/**
+ * Cała logika zapisu; zwraca zwykły obiekt (doPost zamienia go na odpowiedź).
+ * {ok:false, error} = błąd trwały (aplikacja nie ponawia),
+ * {ok:false, ponow:true, error} = błąd chwilowy (aplikacja ponowi wysyłkę).
+ */
 function obsluzSms_(e) {
   var dane;
   try {
@@ -81,7 +95,7 @@ function obsluzSms_(e) {
   // Od tego miejsca nadawca jest uwierzytelniony.
   var blokada = LockService.getScriptLock();
   if (!blokada.tryLock(CZEKAJ_NA_BLOKADE_MS)) {
-    return { ok: false, error: 'Serwer zajęty, spróbuj ponownie.' };
+    return { ok: false, ponow: true, error: 'Serwer zajęty, spróbuj ponownie.' };
   }
   try {
     var id = dane.id != null && String(dane.id) !== '' ? String(dane.id).substring(0, MAX_ID) : null;
@@ -121,7 +135,8 @@ function obsluzSms_(e) {
     wyczyscStareId_(wlasciwosci, false);
     return { ok: true, fileId: plik.getId() };
   } catch (err) {
-    return { ok: false, error: String(err && err.message ? err.message : err) };
+    // Np. chwilowy błąd Dysku – niech aplikacja spróbuje ponownie.
+    return { ok: false, ponow: true, error: String(err && err.message ? err.message : err) };
   } finally {
     blokada.releaseLock();
   }
