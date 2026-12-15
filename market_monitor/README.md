@@ -293,3 +293,24 @@ Raport uwzględnia obsunięcie od kapitału początkowego, również w pierwszym
 Handel na żywo jest zablokowany w kodzie (`market_monitor/blokada_live.py`). `tryb … live`, `potwierdz` i `resume`
 odmawiają automatom (CI, GitHub Actions, sesje Claude Code), procesom bez terminala i wpisom bez dokładnej frazy.
 Szczegóły i bramki produkcyjne: [gotowość do handlu na żywo](../paper-trading/live-readiness.md).
+
+## Uczenie równoległe: kandydat bez wpływu na SEPA
+
+Po udanej, świeżej sesji workflow **Forward paper** uruchamia niezależny eksperyment USA.
+Po zamknięciu, ale przed następnym otwarciem, trenuje model na danych dostępnych wtedy
+i zapisuje po pięć wyborów modelu oraz prostego momentum ze wspólnego uniwersum.
+Wybór nie jest edytowany ani odtwarzany wstecz. Obie listy podlegają tej samej
+symulacji: zakup na następnym otwarciu, sprzedaż na zamknięciu 20. sesji,
+równe budżety łącznie 10 000 USD, pełne akcje, koszt 0,1% + 0,02 USD za akcję
+na każdą stronę. Porównanie dotyczy rankingu, nie wyniku zamrożonego SEPA.
+Brak pełnych cen choćby jednej wybranej spółki nie jest ignorowany ani zastępowany
+inną spółką: obie metody czekają na rozliczenie. W dniu rozliczenia można
+wybrać kolejny koszyk; okresy nie nakładają się.
+
+W artefakcie są `shadow-state.json` i `shadow-report.json` (tylko po poprawnym przebiegu).
+Po 12 rozliczonych okresach model może najwyżej trafić **do ręcznej recenzji**,
+jeśli jego wynik netto jest dodatni i wyższy niż momentum, wygrywa większość
+okresów, a obsunięcie nie przekracza wyniku momentum ani 15%. To próg recenzji,
+nie gwarancja przewagi. Wynik jest raportowany w USD i nie uwzględnia podatków,
+płynności ani kosztów przewalutowania. Awaria eksperymentu nie zmienia SEPA ani
+nie otwiera zleceń. Żaden wynik nie przełącza metody, trybu czy rachunku.
