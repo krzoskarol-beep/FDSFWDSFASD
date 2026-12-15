@@ -232,3 +232,31 @@ def test_controls_markdown_marks_gpw_as_informational():
     assert "Progi (informacyjnie)" in text
     assert "nie włącza handlu" in text
     assert "12,000 zł" in text
+
+
+def _wf_for_report():
+    days = pd.bdate_range("2008-01-01", "2012-12-31")
+    cs = [cand(f"A{i}", d, days[i + 2], exit_=120.0 if i % 3 else 95.0)
+          for i, d in enumerate(days[:-3]) if not i % 4]
+    return research.apply_gate(research.walk_forward(
+        "trend", "US", {json.dumps({"p": 1}): cs}, [{"p": 1}], {}, days, pd.Series(4.0, index=days),
+        pd.Timestamp("2008-01-01"), 36, 12,
+    ))
+
+
+def test_report_shows_deflated_sharpe_with_trial_count_but_gate_unchanged():
+    wf = _wf_for_report()
+    status = wf.status
+    text = research.report_markdown([wf], n_trials=56)
+    assert "Deflated Sharpe" in text and "56 prób" in text
+    assert "informacyjnie" in text.split("Deflated Sharpe")[1][:200]
+    assert wf.status == status          # tylko opis: bramka badania głównego bez zmian
+
+
+def test_report_deflated_sharpe_falls_with_more_trials():
+    import re
+    wf = _wf_for_report()
+    def dsr(n):
+        text = research.report_markdown([wf], n_trials=n)
+        return float(re.search(r"Deflated Sharpe ([0-9.]+)", text).group(1))
+    assert dsr(1) >= dsr(56)
