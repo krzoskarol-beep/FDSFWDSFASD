@@ -1,0 +1,26 @@
+{
+  "only_paper": true,
+  "period": [
+    "2015-01-01",
+    "2026-12-11"
+  ],
+  "archive_events": 3851,
+  "training_rows_total": 1647,
+  "train": 1247,
+  "test_nonoverlap": 105,
+  "split": "2024-01-01",
+  "status": "wy\u0142\u0105cznie badanie historyczne",
+  "baseline_brier": 0.2043833217440572,
+  "vix_only": {
+    "brier": 0.1988290773534486,
+    "auc": 0.661070780399274
+  },
+  "vix_and_events": {
+    "brier": 0.1996964624109194,
+    "auc": 0.6352087114337568
+  },
+  "test_event_rate": 0.2761904761904762,
+  "first_test_session": "2024-01-03",
+  "last_test_outcome": "2026-12-04",
+  "outcome": "VIX close up at least 10% from entry close over five sessions; not an equity return"
+}
