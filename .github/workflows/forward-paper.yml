@@ -31,7 +31,7 @@ jobs:
       - name: Zależności
         run: pip install -r market_monitor/requirements.txt
       - name: Testy forward
-        run: python -m pytest market_monitor/tests/test_forward*.py market_monitor/tests/test_audit*.py market_monitor/tests/test_shadow_learning.py market_monitor/tests/test_signal_lab.py -q
+        run: python -m pytest market_monitor/tests/test_forward*.py market_monitor/tests/test_audit*.py market_monitor/tests/test_shadow_learning.py market_monitor/tests/test_signal_lab.py market_monitor/tests/test_paper_advice.py -q
       - name: Kalendarz sesji XNYS
         id: calendar
         run: |
@@ -147,6 +147,11 @@ jobs:
           python -m market_monitor.signal_lab
           --state paper-trading/forward/signal-state.json
           --baseline-state paper-trading/forward/state.json
+      - name: Lista obserwacji z dowodami (tylko papier)
+        if: steps.calendar.outputs.run == '1'
+        run: |
+          python -m market_monitor.paper_advice --folder paper-trading/forward
+          cat paper-trading/forward/paper-advice.md >> "$GITHUB_STEP_SUMMARY"
       - name: Artefakty
         if: steps.calendar.outputs.run == '1'
         uses: actions/upload-artifact@v4
@@ -160,6 +165,8 @@ jobs:
             paper-trading/forward/shadow-report.json
             paper-trading/forward/signal-state.json
             paper-trading/forward/signal-report.json
+            paper-trading/forward/paper-advice.json
+            paper-trading/forward/paper-advice.md
             paper-trading/forward/panel.html
             paper-trading/forward/journal.sqlite
             paper-trading/forward/tydzien-*.md
