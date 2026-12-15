@@ -78,3 +78,11 @@ zamkniętych transakcjach na portfel.
   przewaga wynika głównie z tego, że portfele mają w akcjach tylko 10–20% kapitału, a reszta w gotówce nie spadła
   razem z rynkiem — to nie jest dowód trafności wyboru spółek.
 
+
+### 2026-12-15 13:47 UTC
+
+- jakosc: zlecenie kupna COP na najbliższe otwarcie
+- analitycy: zlecenie kupna LRCX na najbliższe otwarcie
+- wieloryby: zlecenie kupna META na najbliższe otwarcie
+- zbieg: zlecenie kupna STX na najbliższe otwarcie
+- insiderzy: zlecenie kupna HOOD na najbliższe otwarcie

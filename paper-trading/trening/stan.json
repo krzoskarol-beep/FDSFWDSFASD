@@ -31,7 +31,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "COP",
+     "decyzja": "2026-12-15T13:47:45.007806+00:00"
+    }
+   ],
    "wartosc": 9965.044925046346,
    "wycena_dnia": "2026-12-14"
   },
@@ -64,7 +69,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "LRCX",
+     "decyzja": "2026-12-15T13:47:45.007806+00:00"
+    }
+   ],
    "wartosc": 9983.35347982746,
    "wycena_dnia": "2026-12-14"
   },
@@ -118,7 +128,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "META",
+     "decyzja": "2026-12-15T13:47:45.007806+00:00"
+    }
+   ],
    "wartosc": 9978.368428016567,
    "wycena_dnia": "2026-12-14"
   },
@@ -151,7 +166,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "STX",
+     "decyzja": "2026-12-15T13:47:45.007806+00:00"
+    }
+   ],
    "wartosc": 9985.42716922894,
    "wycena_dnia": "2026-12-14"
   },
@@ -192,7 +212,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "HOOD",
+     "decyzja": "2026-12-15T13:47:45.007806+00:00"
+    }
+   ],
    "wartosc": 9949.695803417184,
    "wycena_dnia": "2026-12-14"
   }
