@@ -340,3 +340,17 @@ dalszych prób, nigdy sygnał kupna. To obserwacja, nie dowód przyczynowości.
   prywatnych kont ani wpisów z X/Truth Social. Awaria kanału jest jawna w raporcie.
 
 Niezależna obserwacja; nie zmienia SEPA, rankingu produkcyjnego, trybu live ani zleceń.
+
+### Co obserwować: raport z powodem i próbą
+
+Po świeżej sesji `paper-advice.md` (podsumowanie GitHub Actions) i JSON
+w artefakcie pokazują listę **OBSERWUJ SIŁĘ / OBSERWUJ RYZYKO SPADKU / ODPUŚĆ**.
+Kandydat musi dotyczyć następnej sesji oraz mieć porównywalne obserwacje
+rozliczone wcześniej: co najmniej 20 nienakładających się okien 5-sesyjnych,
+mediana dodatniej przewagi po kosztach co najmniej 0,5 pkt proc. i ostrożne
+minimum wiarygodności udziału dodatnich okien (dolna granica Wilsona > 50%).
+Ostatnie osiem okien też musi mieć dodatnią medianę. Okna nie pokrywają się,
+ale ich wyniki nie są gwarantowanie niezależne. Próg jest filtrem roboczym,
+nie dowodem trwałej przewagi ani gwarantowanym zwrotem akcji. Dane niepełne,
+kandydat po otwarciu oraz sprzeczne sygnały oznaczają „odpuść”.
+Raport jest oddzielny od strategii SEPA i portfeli. Nigdy nie generuje zlecenia.
