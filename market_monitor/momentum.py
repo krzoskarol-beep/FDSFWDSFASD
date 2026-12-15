@@ -43,6 +43,15 @@ def score_at(c: np.ndarray, t: int, p: dict) -> float:
     """Siła trendu na zamknięciu świecy t (tylko dane do t włącznie).
     ret_12_1: zwrot z `lookback_days` z pominięciem ostatnich `skip_days`;
     mean_3_6_12: średnia zwrotów z 63, 126 i 252 sesji."""
+    if p.get("score") == "low_vol":
+        # Niska zmienność (hipoteza 4): minus odchylenie standardowe `lookback_days` zwrotów dziennych do t włącznie.
+        lb = p["lookback_days"]
+        if t < lb:
+            return math.nan
+        w = c[t - lb:t + 1]
+        if not np.all(w > 0):
+            return math.nan
+        return -float(np.std(w[1:] / w[:-1] - 1, ddof=1))
     if p.get("score", "ret_12_1") == "mean_3_6_12":
         if t < 252:
             return math.nan
@@ -229,7 +238,41 @@ def simulate(u: dict, p: dict, spec: dict, cache=None) -> MomentumRun:
         run.ew_cagr = to_pln_cagr(equal_weight_benchmark(u, m["start"], m["end"]), u["fx"])
     run.dsr = proby.dsr_from_equity(res.equity, proby.n_dla(spec.get("id", "")))
     run.status, run.reasons = apply_aggressive_gate(m, spec["gate"], run.spy_cagr, run.ew_cagr, run.dsr)
+    if spec["gate"].get("also_in_usd") and m.get("start"):
+        _usd_gate(run, res, u, spec)
     return run
+
+
+def to_usd(equity_pln: pd.Series, fx: pd.Series) -> pd.Series:
+    """Krzywa kapitału w PLN przeliczona na USD po kursie z każdego dnia (ostatni znany kurs)."""
+    f = fx.sort_index().reindex(fx.index.union(equity_pln.index)).ffill().reindex(equity_pln.index).bfill()
+    return equity_pln / f
+
+
+def _usd_gate(run: "MomentumRun", res, u: dict, spec: dict) -> None:
+    """Ta sama bramka w USD (inwestor w USA): CAGR, obsunięcie i Deflated Sharpe z krzywej w USD, porównanie
+    z SPY i równą wagą uniwersum w USD. PF i expectancy w R nie zależą od waluty. Przejście wymaga obu walut.
+    Uwaga: symulator trzyma gotówkę w PLN — przy pełnym zaangażowaniu różnica jest mała."""
+    from .spy_zmiennosc import buy_hold
+
+    m = run.metrics
+    fx, bench = u.get("fx"), u.get("bench")
+    if fx is None or not len(fx) or bench is None or not len(bench):
+        run.reasons.append("[USD] brak kursu USD/PLN albo notowań SPY — bramki w USD nie da się policzyć")
+        run.status = "odrzucona"
+        return
+    eq = to_usd(res.equity, fx)
+    s = buy_hold(eq, m["start"], m["end"]) or {}
+    b = buy_hold(bench, m["start"], m["end"]) or {}
+    ew = equal_weight_benchmark(u, m["start"], m["end"])
+    m_usd = dict(m, cagr_pct=s.get("cagr_pct"), max_dd_pct=s.get("max_dd_pct", m["max_dd_pct"]))
+    dsr = proby.dsr_from_equity(eq, proby.n_dla(spec.get("id", "")))
+    _, r_u = apply_aggressive_gate(m_usd, spec["gate"], b.get("cagr_pct"), ew["cagr_pct"] if ew else None, dsr)
+    run.reasons += [f"[USD] {x}".replace("w PLN", "w USD") for x in r_u]
+    run.status = "przechodzi bramkę profilu agresywnego" if not run.reasons else "odrzucona"
+    run.usd = {"cagr_pct": s.get("cagr_pct"), "max_dd_pct": s.get("max_dd_pct"), "sharpe": s.get("sharpe"),
+               "spy_cagr_pct": b.get("cagr_pct"), "spy_dd_pct": b.get("max_dd_pct"), "spy_sharpe": b.get("sharpe"),
+               "ew_cagr_pct": ew["cagr_pct"] if ew else None, "dsr": dsr["dsr"] if dsr else None}
 
 
 def run_study(spec_path: Path | str = SPEC, progress=print, cache=None) -> tuple[MomentumRun, list[MomentumRun]]:
