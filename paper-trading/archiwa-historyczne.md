@@ -3,7 +3,7 @@
 `python -m market_monitor.history_lab --out paper-history` odbudowuje bazę
 `research.sqlite` z roczników FOMC, dokumentów prezydenckich Federal Register i
 historycznego VIX Cboe. Można ustawić `--start` i `--end` (od 2015 r.).
-Workflow **Archiwa i trening papierowy** odświeża bazę i raport co sobotę;
+Workflow **Archiwa i trening papierowy** sprawdza dane co godzinę (również w weekend);
 uruchomienie PR sprawdza parsery i barierę między treningiem a testem bez sieci.
 Źródła i skróty pobranych treści są w bazie. Surowe ceny VIX nie są publikowane
 w repozytorium ani w artefakcie.
@@ -27,3 +27,12 @@ notowań) znajduje się w `paper-trading/archives/research-seed.sqlite.gz`.
 CI przed pobieraniem jakichkolwiek danych odtwarza osobno trening z tego pliku
 i publikuje wynik w artefakcie `paper-seed-training`. W pliku obok jest SHA-256
 oraz pierwotny wynik. Cotygodniowy odświeżany artefakt nie zmienia tej próbki.
+
+
+Co godzinę runner odtwarza ostatni poprawny stan. Bez nowej zamkniętej sesji
+nie pobiera archiwów i nie powtarza treningu. Jeśli świeży VIX jeszcze nie
+dotarł, nadchodząca kontrola może spróbować ponownie, bez tworzenia prognozy ze
+starej ceny. Przy nowej sesji model badawczy uczy się tylko wtedy, gdy doszły
+nowe rozliczone etykiety; cofnięta lub niepełna historia odrzuca aktualizację.
+Model w JSON może raportować prawdopodobieństwo zmiany VIX wyłącznie na papierze.
+Nie jest kwalifikacją strategii ani sygnałem zakupu akcji.

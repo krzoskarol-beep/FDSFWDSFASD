@@ -1,7 +1,7 @@
 name: Archiwa i trening papierowy
 on:
   schedule:
-    - cron: '23 15 * * 6'
+    - cron: '17 * * * *'
   workflow_dispatch:
   pull_request:
     paths:
@@ -10,6 +10,7 @@ on:
       - .github/workflows/paper-history.yml
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: paper-history-${{ github.ref }}
 jobs:
@@ -44,12 +45,48 @@ jobs:
           name: paper-seed-training-${{ github.run_id }}
           path: paper-history/retraining-report.json
           if-no-files-found: error
-      - name: Rekonstrukcja historii i sprawdzian
+      - name: Znajdź ostatni poprawny stan uczenia
+        if: github.event_name != 'pull_request'
+        id: previous
+        uses: actions/github-script@v7
+        with:
+          result-encoding: string
+          script: |
+            const {data} = await github.rest.actions.listWorkflowRuns({
+              ...context.repo, workflow_id: "paper-history.yml", branch: process.env.GITHUB_REF_NAME,
+              status: "success", per_page: 20
+            });
+            const candidate = data.workflow_runs.find(r => r.id !== context.runId &&
+              r.head_repository?.full_name === process.env.GITHUB_REPOSITORY &&
+              ["schedule", "workflow_dispatch"].includes(r.event));
+            if (!candidate) return "";
+            const {data: assets} = await github.rest.actions.listWorkflowRunArtifacts({
+              ...context.repo, run_id: candidate.id
+            });
+            if (!assets.artifacts.some(a => a.name === "paper-history-" + candidate.id && !a.expired)) {
+              throw Error("Poprzedni poprawny przebieg nie ma archiwum do wznowienia");
+            }
+            return String(candidate.id);
+      - name: Przywróć ostatni stan uczenia
+        if: github.event_name != 'pull_request' && steps.previous.outputs.result != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.result }}
+          name: paper-history-${{ steps.previous.outputs.result }}
+          path: paper-history
+      - name: Sprawdź nową sesję i trenuj tylko po rozliczeniu danych
         if: github.event_name != 'pull_request'
         env:
           OMP_NUM_THREADS: '2'
           OPENBLAS_NUM_THREADS: '2'
-        run: python -m market_monitor.history_lab --out paper-history
+        run: |
+          set -eu
+          flags=(--out paper-history --continuous)
+          if test -f paper-history/paper-risk-model.json; then
+            flags+=(--previous-model paper-history/paper-risk-model.json)
+          fi
+          python -m market_monitor.history_lab "${flags[@]}"
       - name: Zapis bazy badań (bez surowych notowań dostawcy)
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
@@ -58,4 +95,5 @@ jobs:
           path: |
             paper-history/research.sqlite
             paper-history/research-report.json
+            paper-history/paper-risk-model.json
           if-no-files-found: error

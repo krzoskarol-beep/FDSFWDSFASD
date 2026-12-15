@@ -44,3 +44,21 @@ def test_holdout_does_not_train_on_crossing_labels_and_skips_overlap():
     assert r["test_nonoverlap"] < sum(rows["entry"] >= split) / 4
     assert r["status"] == "wyłącznie badanie historyczne"
     assert set(r["vix_only"]) == set(r["vix_and_events"]) == {"brier", "auc"}
+
+
+def test_continuous_only_retrains_when_label_matures():
+    from market_monitor.history_lab import continuous_train
+    d = pd.bdate_range("2025-01-02", periods=94)
+    rows = pd.DataFrame(
+        dict(entry=t, outcome_day=d[i+5], vix_band=3+i%2, change_5=.01*i,
+             stdev_20=.02, target=int(i%5==0)) for i,t in enumerate(d[:-5]))
+    m, s = continuous_train(rows, None, d[-2])
+    assert m["dataset_rows"] == len(rows) - 1 and s.startswith("wytrenowano")
+    same, reason = continuous_train(rows, m, d[-2])
+    assert same is m and reason.startswith("bez nowych")
+    new, reason = continuous_train(rows, m, d[-1])
+    assert new["dataset_rows"] == len(rows) and new["new_rows"] == 1 and reason.startswith("wytrenowano")
+    with pytest.raises(ValueError):
+        continuous_train(rows.iloc[1:], new, d[-1])
+    with pytest.raises(ValueError):
+        continuous_train(rows, new, d[-2])

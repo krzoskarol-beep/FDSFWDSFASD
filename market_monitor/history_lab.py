@@ -161,6 +161,64 @@ def train_and_test(rows, split=HOLDOUT):
     return report
 
 
+
+CONTINUOUS_FEATURES = ["vix_band", "change_5", "stdev_20"]
+
+
+def continuous_train(rows, previous, through):
+    """Only mature labels; immutable snapshot; no live promotion or recommendations."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+
+    through = pd.Timestamp(through)
+    if previous and previous["trained_through"] > str(through.date()):
+        raise ValueError("Odtworzenie cofnęłoby datę treningu")
+    if rows.empty:
+        return previous, "za mało danych"
+    tr = rows.loc[rows["outcome_day"] <= through].sort_values(["outcome_day", "entry"])
+    if len(tr) < 75 or tr["target"].nunique() < 2:
+        return previous, "za mało rozliczonych wyników"
+    if tr["entry"].duplicated().any():
+        raise ValueError("Zduplikowana sesja treningowa")
+    labels = {str(r.entry.date()): str(r.outcome_day.date()) for r in tr.itertuples()}
+    old = previous["mature_sessions"] if previous else {}
+    if old and not old.keys() <= labels.keys():
+        raise ValueError("Brak części wcześniej rozliczonych przykładów")
+    if previous and old != {k: labels[k] for k in old}:
+        raise ValueError("Zmieniła się data rozliczenia zapisanej sesji")
+    features = tr[CONTINUOUS_FEATURES]
+    digest = hashlib.sha256(tr[["entry", "outcome_day", *CONTINUOUS_FEATURES, "target"]]
+                            .to_csv(index=False, float_format="%.12g").encode()).hexdigest()
+    if previous and not labels.keys() - old.keys():
+        return previous, ("bez nowych danych; wykryto rewizję" if previous["input_sha256"] != digest
+                          else "bez nowych rozliczonych danych")
+    scale = StandardScaler().fit(features)
+    model = LogisticRegression(C=1, max_iter=1000).fit(scale.transform(features), tr["target"])
+    return {"version": 1, "only_paper": True, "trained_through": str(through.date()),
+            "mature_sessions": labels, "input_sha256": digest, "features": CONTINUOUS_FEATURES,
+            "dataset_rows": len(tr), "new_rows": len(labels.keys() - old.keys()),
+            "mean": scale.mean_.tolist(), "scale": scale.scale_.tolist(),
+            "weights": model.coef_[0].tolist(), "intercept": float(model.intercept_[0])}, "wytrenowano nową wersję"
+
+
+def research_risk(model, quotes, calendar, end):
+    """Paper risk probability only; false freshness must not create a result."""
+    import numpy as np
+
+    if not model:
+        return None
+    tail = quotes.reindex(calendar[calendar <= end][-21:])
+    if len(tail) != 21 or tail.index[-1] != end or tail.isna().any():
+        return None
+    feats = [min(8, int(tail.iloc[-1] // 5)), float(tail.iloc[-1] / tail.iloc[-6] - 1),
+             float(np.log(tail).diff().iloc[1:].std())]
+    logit = model["intercept"] + sum(
+        w * (x - m) / s for w, x, m, s in zip(model["weights"], feats, model["mean"], model["scale"], strict=True))
+    return {"asof": str(end.date()), "probability": 1 / (1 + math.exp(-max(-700, min(700, logit)))),
+            "target": "wzrost VIX o min. 10% w 5 sesji; prognoza badawcza",
+            "only_paper": True, "strategy_change": False}
+
+
 def atom_json(path, out):
     from .shadow_learning import _atomic
     _atomic(path, out)
@@ -248,6 +306,8 @@ def main(argv=None):
     p.add_argument("--fit-db", type=Path, help="powtórz dokładnie sprawdzian z zapisanych cech, bez sieci")
     p.add_argument("--start", type=date.fromisoformat, default=date(START, 1, 1))
     p.add_argument("--end", type=date.fromisoformat)
+    p.add_argument("--continuous", action="store_true", help="trening tylko gdy pojawiły się nowe rozliczone sesje")
+    p.add_argument("--previous-model", type=Path)
     a = p.parse_args(argv)
     if a.fit_db:
         from contextlib import closing
@@ -258,16 +318,32 @@ def main(argv=None):
         print(json.dumps(out, ensure_ascii=False))
         return
     asof = pd.Timestamp.now(tz="UTC")
-    end = a.end or (asof.date() - timedelta(days=1))
-    if not date(START,1,1) <= a.start <= end < asof.date():
+    closed = sessions.last_closed(asof).date()
+    end = a.end or (closed if a.continuous else asof.date() - timedelta(days=1))
+    if not date(START,1,1) <= a.start <= end <= (closed if a.continuous else asof.date() - timedelta(days=1)):
         p.error("Zakres od 2015 r., tylko zakończone dni")
     cal = sessions.nyse() if a.start.year >= sessions.nyse().first_session.year else None
     if cal is None or pd.Timestamp(a.start) < cal.first_session:
         import exchange_calendars as xc
         cal = xc.get_calendar("XNYS", start=date(a.start.year-1,1,1), end=end + timedelta(days=45))
-    records, vix, provenance = collect(a.start, end)
+    if a.continuous:
+        old_report = a.out / "research-report.json"
+        if old_report.exists():
+            saved = json.loads(old_report.read_text())
+            if saved.get("period") == [str(a.start), str(end)] and saved.get("continuous"):
+                print(json.dumps({"only_paper": True, "session": str(end),
+                                  "status": "brak nowej zamkniętej sesji; zachowano poprzedni model"}))
+                return
+        raw = download(VIX)
+        live = vix_series(raw).loc[:str(end)]
+        if live.empty or live.index[-1] != pd.Timestamp(end):
+            raise ValueError(f"VIX dla sesji {end} jeszcze niedostępny; bez treningu")
+        records, vix, provenance = collect(a.start, end, lambda u: raw if u == VIX else download(u))
+    else:
+        records, vix, provenance = collect(a.start, end)
     vix = vix.loc[:str(end)]
-    if vix.empty or vix.index[-1] < pd.Timestamp(end) - pd.Timedelta(days=7):
+    limit = pd.Timestamp(end) if a.continuous else pd.Timestamp(end) - pd.Timedelta(days=7)
+    if vix.empty or vix.index[-1] < limit:
         raise ValueError("Brak świeżej serii historycznej VIX")
     days = cal.sessions_in_range(max(cal.first_session, pd.Timestamp(a.start) - pd.Timedelta(days=50)), end)
     rows = take_events(records, vix, days)
@@ -277,6 +353,16 @@ def main(argv=None):
               "archive_events": pd.Series([r["source"] for r in records]).value_counts().to_dict(),
               "vix_data_through": str(vix.index[-1].date()), "training_rows_total": len(rows),
               **train_and_test(rows)}
+    if a.continuous:
+        previous = json.loads(a.previous_model.read_text()) if a.previous_model else None
+        if previous and (previous.get("version") != 1 or previous.get("only_paper") is not True
+                         or previous.get("features") != CONTINUOUS_FEATURES):
+            raise ValueError("Niezgodny zapis poprzedniego modelu")
+        model, reason = continuous_train(rows, previous, days[-1])
+        if model:
+            atom_json(a.out / "paper-risk-model.json", model)
+        report.update(continuous={"status": reason, "model_rows": model["dataset_rows"] if model else 0,
+                                  "risk": research_risk(model, vix, days, days[-1])})
     atom_json(a.out / "research-report.json", report)
     print(json.dumps(report, ensure_ascii=False))
 
