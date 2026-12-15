@@ -21,3 +21,9 @@ Baza przechowuje przedział VIX, wcześniejszą zmianę, zmienność i dzień, w
 wynik stał się znany. Ponowny trening bez internetu:
 
     python -m market_monitor.history_lab --fit-db paper-history/research.sqlite --out paper-history
+
+Zamrożony publiczny pakiet początkowy (zdarzenia i wyliczone cechy, bez surowych
+notowań) znajduje się w `paper-trading/archives/research-seed.sqlite.gz`.
+CI przed pobieraniem jakichkolwiek danych odtwarza osobno trening z tego pliku
+i publikuje wynik w artefakcie `paper-seed-training`. W pliku obok jest SHA-256
+oraz pierwotny wynik. Cotygodniowy odświeżany artefakt nie zmienia tej próbki.

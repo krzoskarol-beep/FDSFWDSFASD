@@ -26,6 +26,24 @@ jobs:
       - run: pip install -r market_monitor/requirements.txt
       - name: Testy archiwum i separacji treningu
         run: python -m pytest market_monitor/tests/test_history_lab.py -q
+      - name: Trening z dołączonej bazy, bez internetu
+        env:
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          set -eu
+          cd paper-trading/archives
+          sha256sum --check research-seed.sha256
+          gzip -dc research-seed.sqlite.gz > "${RUNNER_TEMP}/research-seed.sqlite"
+          cd "${GITHUB_WORKSPACE}"
+          python -m market_monitor.history_lab --fit-db "${RUNNER_TEMP}/research-seed.sqlite" --out paper-history
+          python -c 'import json; d=json.load(open("paper-history/retraining-report.json")); assert d["train"] >= 1247 and d["test_nonoverlap"] >= 105 and d["only_paper"]'
+      - name: Dowód treningu z bazy
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-seed-training-${{ github.run_id }}
+          path: paper-history/retraining-report.json
+          if-no-files-found: error
       - name: Rekonstrukcja historii i sprawdzian
         if: github.event_name != 'pull_request'
         env:
