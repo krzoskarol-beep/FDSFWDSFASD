@@ -478,5 +478,5 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   już ponad limit. Zamiast tego nowe źródło wiedzy **U13**: historia sprawozdań z SEC (XBRL companyfacts przez
   Alexandria) z datą złożenia — otwiera niebadaną rodzinę „jakość / fundamenty”.
 - Forward v1 (sesja 15.12 zweryfikowana, pokrycie 477/503): 0 zamkniętych transakcji, 2 otwarte (NDAQ −23 zł,
-  FOX −5 zł), wynik −28,69 zł (≈ −6,9 $, −0,29%), DD 0,3% — kontynuuj. SPY w tym czasie −2,4%; 3 sygnały pominięte
+  FOX −5 zł), wynik −28,69 zł (≈ −6,9 $, −0,29%), DD 0,3% — kontynuuj. SPY w tym czasie −4,5% (od zamknięcia 7.12: 721,14 → 688,57 $); 3 sygnały pominięte
   (za mało kapitału na 1 akcję). Nadal za mało danych do porównania z badaniem (PF ≈ 1,38, EV ≈ +0,18 R, DD ≈ 11,4%).
