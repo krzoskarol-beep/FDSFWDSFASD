@@ -31,7 +31,7 @@ jobs:
       - name: Zależności
         run: pip install -r market_monitor/requirements.txt
       - name: Testy forward
-        run: python -m pytest market_monitor/tests/test_forward*.py market_monitor/tests/test_audit*.py market_monitor/tests/test_shadow_learning.py -q
+        run: python -m pytest market_monitor/tests/test_forward*.py market_monitor/tests/test_audit*.py market_monitor/tests/test_shadow_learning.py market_monitor/tests/test_signal_lab.py -q
       - name: Kalendarz sesji XNYS
         id: calendar
         run: |
@@ -88,6 +88,9 @@ jobs:
           if test -f "$src/shadow-state.json"; then
             cp "$src/shadow-state.json" "$dest/shadow-state.json"
           fi
+          if test -f "$src/signal-state.json"; then
+            cp "$src/signal-state.json" "$dest/signal-state.json"
+          fi
           if test -s "$src/obserwacje-ci.jsonl"; then
             cp "$src/obserwacje-ci.jsonl" "$dest/obserwacje-ci.jsonl"
             python -m market_monitor.audit_ledger "$dest/obserwacje-ci.jsonl"
@@ -136,6 +139,14 @@ jobs:
           python -m market_monitor.shadow_learning
           --state paper-trading/forward/shadow-state.json
           --baseline-state paper-trading/forward/state.json
+      - name: Laboratorium sygnałów (tylko papier)
+        if: steps.calendar.outputs.run == '1'
+        continue-on-error: true
+        timeout-minutes: 6
+        run: >-
+          python -m market_monitor.signal_lab
+          --state paper-trading/forward/signal-state.json
+          --baseline-state paper-trading/forward/state.json
       - name: Artefakty
         if: steps.calendar.outputs.run == '1'
         uses: actions/upload-artifact@v4
@@ -147,6 +158,8 @@ jobs:
             paper-trading/forward/state.json
             paper-trading/forward/shadow-state.json
             paper-trading/forward/shadow-report.json
+            paper-trading/forward/signal-state.json
+            paper-trading/forward/signal-report.json
             paper-trading/forward/panel.html
             paper-trading/forward/journal.sqlite
             paper-trading/forward/tydzien-*.md
