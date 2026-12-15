@@ -158,8 +158,9 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    otwarcia pierwszej sesji listopada do otwarcia pierwszej sesji maja; od maja do października kapitał w SHY
    (obligacje skarbowe USA 1–3 lata, z odsetkami). Bez stopów, bez filtra reżimu. Rodzina: sezonowość z pełną
    ekspozycją przez pół roku, 2 transakcje rocznie (niski koszt). Dopisana 15.12 (Karol: „codziennie twórz nowe
-   hipotezy, różne rozwiązania”). Uwaga z góry: tylko ok. 30 transakcji w okresie — bramka ≥ 100 transakcji z góry
-   nie do spełnienia; „transakcja” = miesiąc trzymania SPY (jak w v8), zapisane przed badaniem.
+   hipotezy, różne rozwiązania”). Uwaga z góry: nawet licząc „transakcję” jako miesiąc trzymania SPY (jak w v8) wychodzi
+   ok. 90 transakcji w 2011–2026, więc warunek ≥ 100 transakcji jest z góry niespełniony — bramki NIE luzujemy;
+   badanie jest informacyjne (czy sezonowość bije SPY w USD i na jednostkę ryzyka).
 14. **Premia za ogłoszenie wyników, S&P 500** — Frazzini i Lamont (2007); Barber, De George, Lehavy i Trueman (2013).
    Data ogłoszenia **przewidywana** jak w publikacji: data z tego samego kwartału rok wcześniej + 364 dni (bez
    zaglądania w przyszłość). Kupno na otwarciu 5 sesji przed przewidywaną datą, sprzedaż na zamknięciu sesji po
