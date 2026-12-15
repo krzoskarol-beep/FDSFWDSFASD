@@ -86,7 +86,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Ograniczenie danych: Yahoo daje historię zaskoczeń tylko z kilku lat — wynik będzie miał krótszy okres i to zostanie
    napisane wprost.
 
-4. **Niska zmienność, S&P 500.** Co miesiąc 20 spółek (skład historyczny) o najniższym odchyleniu standardowym
+4. **[SPECYFIKACJA 15.12 — `frozen/strategia-v11-niska-zmiennosc.yaml`, zapisana przed kodem i wynikiem] Niska zmienność, S&P 500.** Co miesiąc 20 spółek (skład historyczny) o najniższym odchyleniu standardowym
    dziennych zwrotów z 252 sesji; po równo, wejście na otwarciu po ostatniej sesji miesiąca, wyjście przy rebalansie,
    stop awaryjny 20%, bez filtra reżimu. Źródło: Ang, Hodrick, Xing i Zhang (2006); Baker, Bradley i Wurgler (2011).
 5. **Bliskość szczytu 52 tygodni, S&P 500.** Co miesiąc 10 spółek z najwyższym stosunkiem zamknięcia do maksimum
