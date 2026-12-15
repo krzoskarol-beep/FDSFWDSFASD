@@ -31,13 +31,13 @@
 
     <!-- Gdzie zaparkowałem? -->
     <string name="parking_title">Twoje auto</string>
-    <string name="parking_empty">Nie masz zapisanego miejsca. Po zaparkowaniu naciśnij przycisk poniżej, a aplikacja zaprowadzi Cię z powrotem do auta.</string>
+    <string name="parking_empty">Nie masz zapisanego miejsca. Po zaparkowaniu naciśnij przycisk poniżej, aby móc wrócić do tego miejsca.</string>
     <string name="parking_save">Zapisz miejsce parkowania</string>
     <string name="parking_navigate">Prowadź</string>
     <string name="parking_save_here">Zapisz tutaj</string>
     <string name="parking_delete">Usuń</string>
     <string name="parking_direction">na %1$s (%2$d°)</string>
-    <string name="parking_arrived">Jesteś przy aucie</string>
+    <string name="parking_arrived">Jesteś przy celu</string>
     <string name="parking_waiting_position">Czekam na Twoją pozycję…</string>
     <string name="parking_saved_at">Zaparkowano %1$s (%2$s temu)</string>
     <string name="parking_saved_accuracy">Dokładność zapisu: ± %1$d m</string>
@@ -46,7 +46,7 @@
     <string name="parking_hint_calibrate">Kompas jest niedokładny: porusz telefonem kilka razy w kształcie ósemki.</string>
 
     <string name="parking_dialog_title">Zapisać miejsce parkowania?</string>
-    <string name="parking_dialog_note_hint">Notatka, np. poziom -2, sektor B</string>
+    <string name="parking_dialog_note_hint">Dodatkowa notatka</string>
     <string name="parking_dialog_replace">Poprzednie miejsce zostanie zastąpione.</string>
     <string name="parking_dialog_low_accuracy">Uwaga: pozycja jest niedokładna (± %1$d m). Jeśli możesz, poczekaj chwilę, aż GPS złapie lepszy sygnał.</string>
     <string name="parking_dialog_stale">Uwaga: to pozycja sprzed %1$s, a nie z tej chwili.</string>
@@ -63,7 +63,7 @@
     <!-- Automatyczne zapisywanie parkowania -->
     <string name="auto_title">Automatyczne zapisywanie</string>
     <string name="auto_switch">Zapisuj parking automatycznie</string>
-    <string name="auto_desc">Aplikacja sama rozpoznaje jazdę samochodem (usługi Google) i po jej zakończeniu zapisuje, gdzie stoi auto. GPS działa tylko w trakcie jazdy, więc bateria prawie nie jest zużywana.</string>
+    <string name="auto_desc">Aplikacja sama rozpoznaje jazdę samochodem (usługi Google) i po jej zakończeniu zapisuje, gdzie stoi auto. W tle GPS działa podczas jazdy i potwierdzania postoju.</string>
     <string name="auto_status_driving">Wykryto jazdę: śledzę trasę i zapiszę, gdzie zaparkujesz.</string>
     <string name="auto_status_missing_permissions">Brakuje uprawnień, więc automatyczne zapisywanie nie działa. Wyłącz i włącz je ponownie.</string>
     <string name="auto_status_no_notifications">Powiadomienia są wyłączone, więc nie zobaczysz informacji o zapisie (miejsce i tak się zapisze).</string>
@@ -89,7 +89,6 @@
     <string name="notif_driving_text">Zapamiętam, gdzie zaparkujesz. Jeśli jedziesz autobusem, pociągiem albo jako pasażer, naciśnij „Nie zapisuj”.</string>
     <string name="notif_saving_text">Zapisuję miejsce parkowania…</string>
     <string name="notif_driving_cancel">Nie zapisuj</string>
-    <string name="notif_parked_title">Zapisano miejsce parkowania</string>
     <string name="notif_parked_text">Dotknij, żeby zobaczyć, jak wrócić do auta.</string>
     <string name="notif_parked_text_approx">Pozycja może być przybliżona. Dotknij, żeby zobaczyć, jak wrócić do auta.</string>
     <string name="notif_parked_failed">Wykryto koniec jazdy, ale nie udało się ustalić pozycji (brak sygnału GPS). Zapisz miejsce ręcznie.</string>
@@ -118,7 +117,7 @@
 
     <!-- Niezawodność w tle -->
     <string name="auto_battery_title">Działanie w tle</string>
-    <string name="auto_battery_message">Android może nie pozwolić aplikacji włączyć GPS w tle po wykryciu jazdy. Na następnym ekranie zezwól aplikacji działać bez optymalizacji baterii.\n\nAplikacja używa GPS tylko w trakcie jazdy, więc bateria nie ucierpi.</string>
+    <string name="auto_battery_message">Android może nie pozwolić aplikacji włączyć GPS w tle po wykryciu jazdy. Na następnym ekranie zezwól aplikacji działać bez optymalizacji baterii.\n\nŚledzenie jazdy korzysta z GPS i może zwiększyć zużycie baterii.</string>
     <string name="auto_battery_skip">Pomiń</string>
     <string name="notif_blocked_title">Nie mogę śledzić jazdy</string>
     <string name="notif_blocked_text">Android zablokował śledzenie jazdy w tle, więc parking może się nie zapisać. Dotknij i wyłącz optymalizację baterii dla aplikacji.</string>
@@ -143,4 +142,49 @@
     <string name="header_title">Moja pozycja</string>
     <string name="position_title">Twoja pozycja</string>
     <string name="btn_map">Mapa</string>
+    <string name="parking_failed_title">Nie zapisano parkingu</string>
+    <string name="widget_title">Gdzie jest pojazd?</string>
+    <string name="widget_empty">Dotknij, aby zapisać parking</string>
+    <string name="vehicle_choice">Wybierz pojazd</string>
+    <string name="auto_vehicle">Automatyczny zapis • %1$s</string>
+    <string name="manual_trailer">Naczepa • tylko zapis ręczny</string>
+    <string name="photo">Zdjęcie miejsca</string>
+    <string name="delete_photo">Usuń zdjęcie</string>
+    <string name="new_photo">Zmień zdjęcie</string>
+    <string name="photo_saved">Zapisano zdjęcie</string>
+    <string name="photo_failed">Nie udało się zapisać zdjęcia z aparatu</string>
+    <string name="map">Mapa i trasa piesza</string>
+    <string name="open_map">Otwórz mapę</string>
+    <string name="map_wait">Wyznaczam trasę pieszą…</string>
+    <string name="destination">Parking</string>
+    <string name="start">Start</string>
+    <string name="route_consent">Mapa pobierze kafelki z OpenStreetMap. Aby wyznaczyć trasę pieszą, wyśle bieżącą pozycję i punkt docelowy do routing.openstreetmap.de (FOSSGIS).</string>
+    <string name="tiles_consent">Mapa pobierze kafelki z OpenStreetMap dla oglądanego obszaru. Bez aktualnej pozycji pokaże tylko cel.</string>
+    <string name="attribution">© OpenStreetMap contributors  ·  OSRM / FOSSGIS</string>
+    <string name="no_route">Parking na mapie • brak trasy pieszej</string>
+    <string name="no_routes">Brak zapisanych tras</string>
+    <string name="walk">Pieszo • %1$s</string>
+    <string name="track">Ślad GPS • około %1$s</string>
+    <string name="routes">Trasy i ustawienia</string>
+    <string name="bt_hint">Wykorzystaj dźwięk Bluetooth przy wolnej jeździe (także słuchawki)</string>
+    <string name="vibe">Wibracja po dojściu do celu</string>
+    <string name="record">Zapisuj lokalnie ostatnie 10 tras na pojazd</string>
+    <string name="tracks_list">Zobacz trasy</string>
+    <string name="wipe">Usuń trasy</string>
+    <string name="wipe_confirm">Usunąć trasy tego pojazdu?</string>
+    <string name="floor">Piętro</string>
+    <string name="sector">Sektor</string>
+    <string name="bay">Numer miejsca</string>
+    <string name="nearby">Jesteś w pobliżu celu</string>
+    <string name="refresh_position">Czekam na świeży pomiar GPS</string>
+    <string name="info_title">Powrót do pojazdu</string>
+    <string name="view_track_consent">Ślad pozostanie na telefonie. OpenStreetMap dostanie zapytania o kafelki dla oglądanego obszaru.</string>
+    <string name="profile_hint">Wybrany pojazd będzie używany od następnej jazdy. Naczepa ma niezależny zapis ręczny.</string>
+    <string name="route_settings">Ustawienia i trasy GPS</string>
+    <string name="notified">Zapisano parking • %1$s</string>
+    <string name="badge" translatable="false">P</string>
+    <string name="unknown" translatable="false">—</string>
+    <string name="profile_button">%1$s  ▾</string>
+    <string name="measurement_age">%1$s  (%2$s temu)</string>
+    <string name="status_detail">%1$s%2$s</string>
 </resources>

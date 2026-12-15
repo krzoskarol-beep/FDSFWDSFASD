@@ -35,17 +35,23 @@ public class TransitionReceiver extends BroadcastReceiver {
         boolean started = latest.getTransitionType() == ActivityTransition.ACTIVITY_TRANSITION_ENTER;
         long eventTime = latest.getElapsedRealTimeNanos() / 1_000_000L;
         long ageMs = SystemClock.elapsedRealtime() - eventTime;
-        // Stan zapisujemy zawsze: usługa jazdy pyta o niego co minutę (DrivePolicy).
+        if (!AutoParking.isEnabled(context) || ageMs < 0) return;
+        if (started && ageMs > MAX_ENTER_EVENT_AGE_MS) return;
+        if (started && !AutoParking.isInVehicle(context)) {
+            AutoParking.skipRide(context, false);
+            if (!DrivingService.driving) Fleet.start(context);
+        }
         AutoParking.setInVehicle(context, started);
-        if (!AutoParking.isEnabled(context)) return;
+        if (AutoParking.skipping(context)) {
+            EventLog.log(context, "Pomijam anulowaną jazdę");
+            return;
+        }
 
         EventLog.log(context, "Usługi Google: " + (started ? "W POJEŹDZIE" : "POZA POJAZDEM")
                 + " (zdarzenie sprzed " + ageMs / 1000 + " s)");
 
         if (started) {
-            if (ageMs > MAX_ENTER_EVENT_AGE_MS) {
-                EventLog.log(context, "Pominięto zbyt stare zdarzenie początku jazdy");
-            } else if (!DrivingService.start(context, DrivingService.ACTION_DRIVING_STARTED,
+            if (!DrivingService.start(context, DrivingService.ACTION_DRIVING_STARTED,
                     DrivingService.SOURCE_ACTIVITY, eventTime)) {
                 EventLog.log(context, "BŁĄD: system nie pozwolił uruchomić usługi jazdy");
                 Notifications.showTrackingBlocked(context);

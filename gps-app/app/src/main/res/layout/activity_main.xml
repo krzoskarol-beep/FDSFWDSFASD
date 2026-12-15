@@ -33,7 +33,7 @@
                 android:background="@drawable/p_badge"
                 android:gravity="center"
                 android:importantForAccessibility="no"
-                android:text="P"
+                android:text="@string/badge"
                 android:textColor="#FFFFFF"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -47,6 +47,10 @@
                 android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <Button android:id="@+id/vehicle" style="@style/Btn.Tonal"
+                    android:layout_width="match_parent" android:layout_marginTop="8dp"
+                    android:text="@string/vehicle_choice" />
 
         <!-- Stan GPS -->
         <TextView
@@ -82,6 +86,7 @@
 
             <TextView
                 style="@style/Text.OnAsphalt.Soft"
+                android:id="@+id/vehicleCaption"
                 android:text="@string/parking_title"
                 android:textSize="15sp" />
 
@@ -128,7 +133,7 @@
                     android:layout_marginTop="14dp"
                     android:fontFeatureSettings="tnum"
                     android:gravity="center"
-                    android:text="—"
+                    android:text="@string/unknown"
                     android:textSize="46sp"
                     android:textStyle="bold" />
 
@@ -179,6 +184,13 @@
                     style="@style/Text.OnAsphalt.Soft"
                     android:textSize="13sp" />
 
+                <Button android:id="@+id/map" style="@style/Btn.OnAsphalt"
+                    android:layout_width="match_parent" android:layout_marginTop="8dp"
+                    android:text="@string/map" />
+                <Button android:id="@+id/photo" style="@style/Btn.OnAsphalt"
+                    android:layout_width="match_parent" android:layout_marginTop="8dp"
+                    android:text="@string/photo" />
+
                 <Button
                     android:id="@+id/btnNavigate"
                     style="@style/Btn.Lane"
@@ -211,6 +223,10 @@
             </LinearLayout>
         </LinearLayout>
 
+        <Button android:id="@+id/routes" style="@style/Btn.Tonal"
+                    android:layout_width="match_parent" android:layout_marginTop="8dp"
+                    android:text="@string/routes" />
+
         <!-- Twoja pozycja -->
         <TextView
             style="@style/Text.Title"
@@ -225,7 +241,7 @@
             <TextView
                 android:id="@+id/latitude"
                 style="@style/Text.Coordinate"
-                android:text="—" />
+                android:text="@string/unknown" />
 
             <TextView
                 android:id="@+id/latitudeDms"
@@ -239,7 +255,7 @@
             <TextView
                 android:id="@+id/longitude"
                 style="@style/Text.Coordinate"
-                android:text="—" />
+                android:text="@string/unknown" />
 
             <TextView
                 android:id="@+id/longitudeDms"
@@ -298,7 +314,7 @@
                     android:paddingBottom="12dp">
 
                     <TextView style="@style/Text.Label" android:text="@string/accuracy" />
-                    <TextView android:id="@+id/accuracy" style="@style/Text.Value" android:text="—" />
+                    <TextView android:id="@+id/accuracy" style="@style/Text.Value" android:text="@string/unknown" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -310,7 +326,7 @@
                     android:paddingBottom="12dp">
 
                     <TextView style="@style/Text.Label" android:text="@string/altitude" />
-                    <TextView android:id="@+id/altitude" style="@style/Text.Value" android:text="—" />
+                    <TextView android:id="@+id/altitude" style="@style/Text.Value" android:text="@string/unknown" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -331,7 +347,7 @@
                     android:paddingBottom="12dp">
 
                     <TextView style="@style/Text.Label" android:text="@string/speed" />
-                    <TextView android:id="@+id/speed" style="@style/Text.Value" android:text="—" />
+                    <TextView android:id="@+id/speed" style="@style/Text.Value" android:text="@string/unknown" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -343,7 +359,7 @@
                     android:paddingBottom="12dp">
 
                     <TextView style="@style/Text.Label" android:text="@string/bearing" />
-                    <TextView android:id="@+id/bearing" style="@style/Text.Value" android:text="—" />
+                    <TextView android:id="@+id/bearing" style="@style/Text.Value" android:text="@string/unknown" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -364,7 +380,7 @@
                     android:paddingBottom="12dp">
 
                     <TextView style="@style/Text.Label" android:text="@string/satellites" />
-                    <TextView android:id="@+id/satellites" style="@style/Text.Value" android:text="—" />
+                    <TextView android:id="@+id/satellites" style="@style/Text.Value" android:text="@string/unknown" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -376,7 +392,7 @@
                     android:paddingBottom="12dp">
 
                     <TextView style="@style/Text.Label" android:text="@string/source" />
-                    <TextView android:id="@+id/provider" style="@style/Text.Value" android:text="—" />
+                    <TextView android:id="@+id/provider" style="@style/Text.Value" android:text="@string/unknown" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -390,7 +406,7 @@
                 android:paddingBottom="12dp">
 
                 <TextView style="@style/Text.Label" android:text="@string/fix_time" />
-                <TextView android:id="@+id/fixTime" style="@style/Text.Value" android:text="—" />
+                <TextView android:id="@+id/fixTime" style="@style/Text.Value" android:text="@string/unknown" />
             </LinearLayout>
         </LinearLayout>
 
