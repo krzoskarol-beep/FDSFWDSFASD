@@ -314,3 +314,29 @@ okresów, a obsunięcie nie przekracza wyniku momentum ani 15%. To próg recenzj
 nie gwarancja przewagi. Wynik jest raportowany w USD i nie uwzględnia podatków,
 płynności ani kosztów przewalutowania. Awaria eksperymentu nie zmienia SEPA ani
 nie otwiera zleceń. Żaden wynik nie przełącza metody, trybu czy rachunku.
+
+## Laboratorium sygnałów (papier)
+
+Raport `signal-report.json` w artefakcie Forward paper pozwala sprawdzić hipotezy
+po 1, 5 i 20 sesjach. Dziennik `signal-state.json` zapisuje źródło, datę informacji
+i pierwszego zaobserwowania. Symulowana cena wejścia to otwarcie **po** pierwszej
+obserwacji. Brak cen nie jest zerowym zwrotem. Raz rozliczony wynik nie jest
+nadpisywany przy rewizji cen. Oprócz reakcji cen zapisujemy różnicę wobec SPY
+dla hipotez kierunkowych, pomniejszoną o założenie kosztowe 0,30% obrotu w obie
+strony łącznie. Obniżka rekomendacji sprawdza kierunek różnicy, nie symuluje shorta.
+Raport grupuje publikacje tej samej rodziny z jednego wejścia; nie zlicza dwa razy
+nakładających się okien w danej grupie. Po 20 oknach może oznaczyć kandydata do
+dalszych prób, nigdy sygnał kupna. To obserwacja, nie dowód przyczynowości.
+
+- Trend: pięć największych wybić z maksimum poprzednich 20 sesji spośród członków S&P 500 z danymi.
+- Rekomendacje i insiderzy: istniejące dane Yahoo, odświeżanie rotacyjne po najwyżej sześć spółek
+  na sesję, nie cały rynek codziennie. Data transakcji insidera nie jest datą publikacji.
+- Wieloryby: wyłącznie już dostępne migawki SEC 13F. Zmiana liczby akcji jest kontekstem,
+  nie wykrytym zakupem; może to być split. Do prób trafiają ujawnione duże pozycje
+  z pewnym mapowaniem CUSIP. Starsze migawki nie są przedstawiane jako dzisiejsze ruchy.
+  Ten etap nie odświeża SEC automatycznie.
+- Polityka i makro: oficjalne RSS Białego Domu i Fed. Raport mierzy późniejszą reakcję SPY,
+  bez automatycznego przypisywania kierunku lub spółki na podstawie nagłówka. Nie pobiera
+  prywatnych kont ani wpisów z X/Truth Social. Awaria kanału jest jawna w raporcie.
+
+Niezależna obserwacja; nie zmienia SEPA, rankingu produkcyjnego, trybu live ani zleceń.
