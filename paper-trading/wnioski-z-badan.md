@@ -39,3 +39,8 @@ jak w badaniu głównym, wynik w PLN i w USD.
 - 15.12 — nr 4, niska zmienność (v11): mniejsze obsunięcie, ale zysk o połowę niższy od SPY i niższy Sharpe;
   anomalia niskiej zmienności nie zadziałała w hossie spółek wzrostowych. Następne: inne rodziny (sezonowość,
   premia za ogłoszenie wyników, zwrot nocny).
+- 15.12 wieczór — trening i forward: w dniu spadku SPY o 1,3% portfele treningowe straciły mniej tylko dlatego, że
+  ~70% kapitału leży w gotówce; część w akcjach (wybór „jakość” i „wieloryby”) spadła tyle co rynek lub więcej, a
+  najmocniej spółka o wysokiej zmienności (HOOD). To potwierdza wniosek ogólny: porównywać trzeba przy pełnej
+  ekspozycji. Dla wyboru rodzin: po sezonowości i zdarzeniach kalendarzowych (13–15) warto sprawdzić rodzinę
+  „jakość / fundamenty”, do której jest już darmowe źródło z datą publikacji (U13).

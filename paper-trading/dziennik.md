@@ -465,3 +465,15 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Rejestr: 56 prób, nic nie przeszło. Niezbadane: 5 (bliskość szczytu 52 tyg.), 6 (odwrócenie tygodniowe),
   10 (czeka na dane).
 
+
+### 2026-12-15 wieczór (rutyna 22:37)
+
+- Dane 66/66, 0 błędów; żadna strategia nie przechodzi bramki — brak zleceń, wyłącznik nieaktywny.
+- Trening: wykonane kupna COP, LRCX, META, STX, HOOD po otwarciu 15.12; SPY od startu −2,03% (dziś −1,3%),
+  portfele od −0,90% do +0,08% — przewaga nad SPY to nadal głównie gotówka (szczegóły w dzienniku treningu).
+- Ulepszenie dnia: badanie hipotezy już dziś było (nr 4), więc pozycja z kolejki — **U1**: raport badania głównego
+  (`badanie-strategii.md`) pokazuje informacyjnie Deflated Sharpe z liczbą prób z rejestru; 2 testy bez sieci
+  (najpierw czerwone), 471 testów zielonych. Badania głównego nie przeliczałem (pojawi się przy następnym przebiegu).
+- Nowa hipoteza: dziś nie dopisuję — zasada planu to najwyżej jedna dziennie, a rano dopisałem trzy (13–15), czyli
+  już ponad limit. Zamiast tego nowe źródło wiedzy **U13**: historia sprawozdań z SEC (XBRL companyfacts przez
+  Alexandria) z datą złożenia — otwiera niebadaną rodzinę „jakość / fundamenty”.

@@ -86,3 +86,16 @@ zamkniętych transakcjach na portfel.
 - wieloryby: zlecenie kupna META na najbliższe otwarcie
 - zbieg: zlecenie kupna STX na najbliższe otwarcie
 - insiderzy: zlecenie kupna HOOD na najbliższe otwarcie
+
+### 2026-12-15 21:38 UTC
+
+- jakosc: KUPNO COP na otwarciu 2026-12-15 po 123.75 $ (997 $)
+- analitycy: KUPNO LRCX na otwarciu 2026-12-15 po 175.93 $ (998 $)
+- wieloryby: KUPNO META na otwarciu 2026-12-15 po 673.60 $ (998 $)
+- zbieg: KUPNO STX na otwarciu 2026-12-15 po 525.71 $ (999 $)
+- insiderzy: KUPNO HOOD na otwarciu 2026-12-15 po 66.81 $ (995 $)
+- Wycena po zamknięciu 15.12: SPY od startu −2,03% (dziś −1,3%); portfele od −0,90% (wieloryby) do +0,08% (analitycy),
+  czyli 1,1–2,1 pkt lepiej niż SPY. Licząc tylko część w akcjach (ok. 3 000 $ na portfel), jakosc i wieloryby tracą
+  ok. 3%, a więc tyle co rynek albo więcej; tylko analitycy (ORCL +9%) są na plusie. Wniosek: przewaga nad SPY to nadal
+  efekt gotówki, a dziś najmocniej spadły spółki o wysokiej zmienności (HOOD −4,3% od wejścia) — przy 1–3 dniach i
+  3 pozycjach na portfel to szum, nie umiejętność.

@@ -23,7 +23,7 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
       zlecenie czekało dzień dłużej; świece SPY/ORCL/NVDA były zapisane w trakcie sesji, więc wycena nie była z
       zamknięcia. Ręcznie: `datastore.update_daily` dla spółek z portfeli, potem rozliczenie. Do zrobienia: test bez
       sieci i odświeżenie spółek z portfeli (i SPY, PLN=X) w `cmd_settle` przed rozliczeniem.
-- [ ] U1. Deflated Sharpe informacyjnie w raporcie badania głównego (`badanie-strategii.md`) — liczba prób z rejestru.
+- [x] U1. (15.12: `research.report_markdown` dopisuje Deflated Sharpe z liczbą prób z rejestru, informacyjnie; 2 testy bez sieci; pojawi się przy następnym przeliczeniu `badanie-strategii.md` — nie przeliczałem badania głównego, żeby nie dokładać prób) Deflated Sharpe informacyjnie w raporcie badania głównego (`badanie-strategii.md`) — liczba prób z rejestru.
 - [ ] U2. Zapisywać w rejestrze dzienny Sharpe każdej nowej próby, żeby wariancję między próbami liczyć z danych,
       a nie z założenia 1/(T−1).
 - [ ] U3. Test forward: czy bieżący wynik mieści się w rozkładzie z badania (np. bootstrap PF i EV dla tej samej liczby
@@ -60,6 +60,13 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
   liczyć wejście bez zaglądania w przyszłość. Plan: od 14.12 (po pobraniu 13F) raz w tygodniu jedno wywołanie
   (~30 kredytów), zapis do tabeli `rekomendacje` z oznaczeniem źródła; parser z testami bez sieci napisać na
   podstawie pierwszej prawdziwej odpowiedzi (przykładu w katalogu Alexandria brak — nie zgadujemy formatu).
+- [ ] U13. (15.12, nowe źródło wiedzy) Historia sprawozdań finansowych spółek USA: Alexandria `sec-gov` /
+  `filings/concept` (jedna pozycja XBRL, np. `GrossProfit`, `Revenues`, `Assets`, dla spółki) i `filings/facts_list`
+  (wszystkie pozycje, stronami). Dane z SEC companyfacts od ok. 2009 r., każda wartość z datą złożenia raportu
+  (`filed`), więc można liczyć wskaźniki tylko z raportów już opublikowanych w dniu decyzji (bez zaglądania w
+  przyszłość). Otwiera rodzinę „jakość / fundamenty” (np. rentowność brutto do aktywów), której dotąd nie badaliśmy.
+  Koszt: kredyty Firecrawl za wywołanie (sprawdzić cennik przed pobraniem ~500 spółek); zapis do `cache.db` z
+  oznaczeniem źródła, parser z testami bez sieci na podstawie pierwszej prawdziwej odpowiedzi.
 - [x] U11. (10.12: `market_monitor/waluta.py`, `paper-trading/wyniki-usd.md`, plan sekcja 1 w USD; nowe badania podają USD w raporcie — w rutynie) Wynik każdego badania także w USD (informacyjnie: CAGR, DD, vs SPY w USD) obok PLN — Karol mieszka w USA.
   Bramka bez zmian. Przy okazji przeliczyć „Uczciwą matematykę” w planie na USD.
 - [—] U4. (wstrzymane 10.12 — tylko USA) Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.
