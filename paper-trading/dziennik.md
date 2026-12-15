@@ -452,3 +452,16 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Ulepszenie dnia: błąd B1 — `trening-rozlicz` nie odświeżał cen spółek z portfeli; test, poprawka (ba17dc3),
   463 testy zielone. Badanie hipotezy dziś już było (nr 11), więc bez drugiego.
 
+## 2026-12-15 (wtorek) — hipoteza 4 (niska zmienność)
+
+- Na prośbę Karola („testuj nowe strategie, zostawiaj tylko te, które działają”) badanie hipotezy 4 w ciągu dnia —
+  jedyne badanie hipotezy dziś. Specyfikacja v11 zapisana i wypchnięta przed kodem (a4ea326), kod z testami
+  (51574e6; test braku zaglądania w przyszłość sprawdzony celowym zepsuciem), raport `raport-niska-zmiennosc.md`.
+- Wynik: **odrzucona**. 20 spółek S&P 500 o najniższej zmienności z 252 sesji: 3712 transakcji, PF 1,37, EV +0,043 R,
+  ale CAGR +5,8% w USD vs SPY +13,2% (w PLN +8,0% vs +15,6%), też poniżej równej wagi uniwersum. Mniejsze obsunięcie
+  (27,5% vs 33,7% w USD), ale Sharpe niższy niż SPY (0,57 vs 0,81). Deflated Sharpe 0,48. Odporność 0/4.
+- Zgodnie z uwagą zapisaną z góry: niska zmienność nie dała zysku wyższego niż rynek w latach 2011–2026 (silna hossa
+  spółek wzrostowych). Zaangażowanie 81% (mały kapitał, całe akcje) — po przeskalowaniu nadal wyraźnie pod SPY.
+- Rejestr: 56 prób, nic nie przeszło. Niezbadane: 5 (bliskość szczytu 52 tyg.), 6 (odwrócenie tygodniowe),
+  10 (czeka na dane).
+
