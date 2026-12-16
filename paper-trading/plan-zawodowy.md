@@ -170,6 +170,16 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    na zamknięciu, sprzedaż na otwarciu następnej sesji, codziennie; koszty jak w badaniu głównym za każdą stronę.
    Rodzina: mikrostruktura / pora dnia. Uwaga z góry: ok. 250 transakcji rocznie — oczekiwane odrzucenie przez
    koszty; badanie ma zmierzyć, ile z premii nocnej zostaje po kosztach. Dopisana 15.12.
+16. **Premia za rentowność brutto (gross profitability), S&P 500** — Novy-Marx (2013), „The Other Side of Value:
+   The Gross Profitability Premium”, Journal of Financial Economics 108(1). Miara: (przychody − koszt sprzedanych
+   towarów) / aktywa ogółem (GP/A) z ostatniego rocznego sprawozdania (10-K), którego **data złożenia** jest przed
+   dniem decyzji. Raz w roku, na ostatniej sesji czerwca (jak w publikacji: dane za rok obrotowy zakończony w
+   poprzednim roku kalendarzowym), kupno najwyższego kwintyla GP/A spośród spółek S&P 500 bez finansowych (jak w
+   publikacji), po równo, trzymanie 12 miesięcy; bez stopów i bez filtra reżimu. Rodzina: jakość / fundamenty
+   (dotąd niebadana). Zgodna z wnioskami: pełna ekspozycja, obrót raz w roku. Dane: SEC XBRL companyfacts przez
+   Alexandria (U13) — dostępne od ok. 2009 r., kredyty Firecrawl do sprawdzenia przed pobraniem. Uwaga z góry:
+   kwintyl to ok. 80–90 spółek, więc przy małym kapitale i całych akcjach część kapitału zostanie w gotówce —
+   zaangażowanie podamy w raporcie. Dopisana 16.12, parametry z publikacji, bez oglądania wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
