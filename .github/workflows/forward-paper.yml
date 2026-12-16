@@ -5,9 +5,15 @@ name: Forward paper (strategia v1)
 
 on:
   schedule:
-    # 22:00 UTC ≈ po sesji USA, dni robocze
-    - cron: "0 22 * * 1-5"
+    # Po sesji USA oraz ponowienie po północy UTC.
+    - cron: "11 22 * * 1-5"
+    - cron: "43 0 * * 2-6"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/forward-paper.yml
+      - market_monitor/sessions.py
+      - market_monitor/tests/test_paper_window.py
 
 concurrency:
   group: forward-paper-${{ github.ref }}
@@ -31,15 +37,15 @@ jobs:
       - name: Zależności
         run: pip install -r market_monitor/requirements.txt
       - name: Testy forward
-        run: python -m pytest market_monitor/tests/test_forward*.py market_monitor/tests/test_audit*.py market_monitor/tests/test_shadow_learning.py market_monitor/tests/test_signal_lab.py market_monitor/tests/test_paper_advice.py -q
+        run: python -m pytest market_monitor/tests/test_forward*.py market_monitor/tests/test_audit*.py market_monitor/tests/test_shadow_learning.py market_monitor/tests/test_signal_lab.py market_monitor/tests/test_paper_advice.py market_monitor/tests/test_paper_window.py -q
       - name: Kalendarz sesji XNYS
         id: calendar
         run: |
           python - <<'PYTHON'
           import os
-          from datetime import datetime, timezone
-          from market_monitor.sessions import last_closed
-          run = os.environ["GITHUB_EVENT_NAME"] != "schedule" or last_closed().date() == datetime.now(timezone.utc).date()
+          from market_monitor.sessions import paper_run_window
+          event = os.environ["GITHUB_EVENT_NAME"]
+          run = event == "workflow_dispatch" or (event == "schedule" and paper_run_window())
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               print(f"run={int(run)}", file=f)
           PYTHON
