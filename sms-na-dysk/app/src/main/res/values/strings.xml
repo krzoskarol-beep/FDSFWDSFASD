@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SMS na Dysk</string>
+    <string name="battery_already">Aplikacja ma już wyłączoną optymalizację baterii.</string>
+    <string name="btn_app_details">Ustawienia aplikacji</string>
+    <string name="btn_battery">Optymalizacja baterii – Bez ograniczeń</string>
+    <string name="btn_grant">Przyznaj uprawnienia SMS</string>
+    <string name="btn_save">Zapisz</string>
+    <string name="btn_test">Wyślij test</string>
+    <string name="err_config">Nie można odczytać zaszyfrowanych ustawień. Uruchom aplikację ponownie.</string>
+    <string name="err_fill">Uzupełnij URL skryptu i token.</string>
+    <string name="err_url">URL musi zaczynać się od https://script.google.com/</string>
+    <string name="hint_keywords">Słowa kluczowe pomijanych SMS-ów (po przecinku)</string>
+    <string name="hint_sender_filter">Nadawcy (puste = wszyscy; numery po przecinku)</string>
+    <string name="hint_token">Token</string>
+    <string name="hint_type">Typ wiadomości</string>
+    <string name="hint_url">URL skryptu (https://script.google.com/.../exec)</string>
+    <string name="notif_channel">Problemy z zapisem</string>
+    <string name="notif_title">SMS na Dysk: problem</string>
+    <string name="perm_missing">Uprawnienia SMS: BRAK (aplikacja nie zobaczy SMS-ów)</string>
+    <string name="perm_ok">Uprawnienia SMS: przyznane</string>
+    <string name="saved">Zapisano.</string>
+    <string name="section_battery">Bateria</string>
+    <string name="section_filter">Filtr</string>
+    <string name="section_mail">Dysk Google (skrypt)</string>
+    <string name="section_perms">Uprawnienia</string>
+    <string name="section_status">Ostatni status</string>
+    <string name="status_none">Brak wysyłek.</string>
+    <string name="sw_enabled">Zapisywanie na Dysku włączone</string>
+    <string name="sw_skip_otp">Pomijaj kody OTP / bezpieczeństwa</string>
+    <string name="test_queued">Test dodany do kolejki. Sprawdź status poniżej i folder SMS-y na Dysku.</string>
+    <string name="token_saved_hint">Token zapisany (zostaw puste, aby nie zmieniać)</string>
+    <string name="type_sms">SMS (na razie tylko SMS)</string>
+</resources>
