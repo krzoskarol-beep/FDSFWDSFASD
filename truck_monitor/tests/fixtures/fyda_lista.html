@@ -1,0 +1,2280 @@
+<html lang="en" data-platformversion="6"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.isHdCertified { background-color: rgb(255, 255, 255); padding: 10px; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.consent_preferences_container { position: fixed; top: 0px; left: 0px; height: 100vh; width: 100vw; background-color: rgba(0, 0, 0, 0.5); z-index: 2147483647; }
+
+.privacy_prompt { position: absolute; width: 600px; height: max-content; top: 10%; left: 50%; margin-left: -300px; text-align: left; border: 1px solid rgb(204, 204, 204); border-radius: 4px; background-color: rgb(255, 255, 255); color: rgb(68, 68, 68); font-size: 14px; z-index: 1000; max-height: 80vh; overflow-y: auto; word-break: break-word; font-family: "Nunito Sans", Helvetica, Arial, sans-serif; text-size-adjust: 100%; }
+
+.privacy_prompt_content { padding: 20px; font-size: 0.9em; }
+
+.privacy_prompt a { text-decoration: none; color: rgb(0, 119, 191); }
+
+.privacy_prompt h2 { font-size: 1.3em; color: rgb(68, 68, 68); }
+
+.privacy_prompt .option { margin: 10px 0px; color: rgb(68, 68, 68); }
+
+.privacy_prompt_footer { padding: 0px 20px 20px; overflow: auto; display: grid; justify-content: center; }
+
+.privacy_prompt_footer a { font-size: 0.9em; }
+
+.privacy_prompt_footer .button { font-size: 1em; border: 1px solid rgb(204, 204, 204); padding: 4px 0px; width: 186px; text-align: center; border-radius: 4px; background: rgb(96, 203, 113); color: white; cursor: pointer; }
+
+.privacy_prompt .button.right { float: right; }
+
+.privacy_prompt table { padding: 0px; border-collapse: collapse; margin: 0px auto; }
+
+.privacy_prompt table td { vertical-align: top; padding: 10px 8px 5px; }
+
+.privacy_prompt table tr td:first-child { min-width: 120px; font-weight: 600; color: rgb(102, 102, 102); }
+
+.privacy_prompt table tr td:last-child { text-align: center; min-width: 100px; }
+
+.privacy_prompt input[type="checkbox"].toggle { opacity: 0; position: absolute; left: -99999px; }
+
+.privacy_prompt input[type="checkbox"].toggle + label { height: 24px; line-height: 24px; padding: 0px 16px; border-radius: 16px; display: inline-block; position: relative; cursor: pointer; background: rgb(217, 217, 217); color: rgb(68, 68, 68); transition: 0.25s ease-in; box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 2px inset; }
+
+.privacy_prompt input[type="checkbox"].toggle + label::before, .privacy_prompt input[type="checkbox"].toggle + label:hover::before, .privacy_prompt input[type="checkbox"].toggle-necessary + label::before { content: ""; position: absolute; top: 2px; left: 2px; width: 26px; height: 20px; background: rgb(255, 255, 255); z-index: 2; transition: 0.25s ease-in; border-radius: 14px; }
+
+.privacy_prompt input[type="checkbox"].toggle + label .off, .privacy_prompt input[type="checkbox"].toggle + label .on { color: rgb(255, 255, 255); }
+
+.privacy_prompt input[type="checkbox"].toggle + label .off { margin-left: 20px; display: inline-block; }
+
+.privacy_prompt input[type="checkbox"].toggle + label .on { display: none; }
+
+.privacy_prompt input[type="checkbox"].toggle:checked + label .off { display: none; }
+
+.privacy_prompt input[type="checkbox"].toggle:checked + label .on, .privacy_prompt input[type="checkbox"].toggle-necessary:checked + label .on { margin-right: 20px; display: inline-block; }
+
+.privacy_prompt input[type="checkbox"].toggle:checked + label, .privacy_prompt input[type="checkbox"].toggle:focus:checked + label { background: rgb(96, 203, 113); color: white; }
+
+.privacy_prompt input[type="checkbox"].toggle:checked + label::before, .privacy_prompt input[type="checkbox"].toggle:checked + label:hover::before, .privacy_prompt input[type="checkbox"].toggle:focus:checked + label::before, .privacy_prompt input[type="checkbox"].toggle:focus:checked + label:hover::before, .privacy_prompt input[type="checkbox"].toggle-necessary:checked + label::before { background-position: 0px 0px; top: 2px; left: 100%; margin-left: -28px; }
+
+.privacy_prompt input[type="checkbox"].toggle + label { overflow: hidden; text-overflow: ellipsis; max-height: 24px; height: 24px; }
+
+.privacy_prompt input[type="checkbox"].toggle-necessary:checked + label { background: rgb(217, 217, 217) !important; }
+
+.toggle-necessary { appearance: none; position: absolute; opacity: 0; }
+
+.toggle-necessary + label { height: 24px; line-height: 24px; padding: 0px 16px; border-radius: 16px; display: inline-block; position: relative; cursor: not-allowed; background: rgb(217, 217, 217); color: white; box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 2px inset; }
+
+#__tealiumGDPRcpPrefs .privacy_prompt_content tbody tr { border-bottom: 1px solid rgb(211, 211, 211); }
+
+#__tealiumGDPRcpPrefs .privacy_prompt_content tbody tr:first-child { border-top: 1px solid rgb(211, 211, 211); padding-top: 1rem; }
+
+#__tealiumGDPRcpPrefs .privacy_prompt_content tbody tr td:nth-child(2) { padding-bottom: 10px; }
+
+#__tealiumGDPRcpPrefs .privacy_prompt_content tbody .necessary-category td:nth-child(3) { margin-top: 1rem; }
+
+@media (max-width: 780px) {
+  #__tealiumGDPRcpPrefs .privacy_prompt { width: 90%; margin: 0px auto; left: 5%; }
+  #__tealiumGDPRcpPrefs .privacy_prompt_content .prefmessage { float: none; width: 100%; }
+  #__tealiumGDPRcpPrefs .privacy_prompt_content h2 { text-align: center; }
+  #__tealiumGDPRcpPrefs .privacy_prompt_content img { float: none; margin: 0px auto 10px; }
+  #__tealiumGDPRcpPrefs .privacy_prompt_content table, #__tealiumGDPRcpPrefs .privacy_prompt_content thead, #__tealiumGDPRcpPrefs .privacy_prompt_content tbody, #__tealiumGDPRcpPrefs .privacy_prompt_content td, #__tealiumGDPRcpPrefs .privacy_prompt_content tr { position: relative; height: 100%; }
+  #__tealiumGDPRcpPrefs .privacy_prompt_content table tbody tr { display: block; }
+  #__tealiumGDPRcpPrefs .privacy_prompt_content tbody tr { margin: 0px 0px 1rem; }
+  #__tealiumGDPRcpPrefs .privacy_prompt_content tbody tr td:first-child { display: inline-block; }
+  #__tealiumGDPRcpPrefs .privacy_prompt_content tbody tr td:nth-child(2) { width: 100%; display: block; }
+  #__tealiumGDPRcpPrefs .privacy_prompt_content tbody tr td:nth-child(3) { position: absolute; right: 0px; top: -2%; padding-right: 0px; min-width: 0px !important; }
+}
+
+#__tealiumGDPRcpPrefs .privacy_prompt_content .privacy_policy { display: block; border-bottom: 1px solid rgb(211, 211, 211); padding: 8px 8px 10px; }
+
+#__tealiumGDPRcpPrefs .consent_preferences_container { height: 100lvh; }
+
+@media (max-width: 780px) {
+  #__tealiumGDPRcpPrefs .privacy_prompt { max-height: 90svh; top: 5svh; }
+}</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.cke_editable .highlight { border-style: dashed; border-width: 1px; margin: 6px; }
+
+.row--custom { display: flex !important; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+body.xFacebookInventoryList header, body.xFacebookInventoryList footer { display: none; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+@media only screen and (max-width: 763px) {
+  .showSubMenu { display: block !important; }
+  .dropdown-menu li { text-align: left !important; }
+  #subnav li a { padding-left: 50px; }
+}
+
+@media (min-width: 763px) {
+  .mobile-link { display: none; }
+}</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+button#InvReset { display: inline !important; }</style>
+
+
+
+
+
+	
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>Used Freightliner® Trucks in KY, OH, &amp; PA | Fyda Freightliner Columbus - Page 6</title>
+	
+<meta name="description" content="Find top-quality used Freightliner® trucks at Fyda Freightliner Columbus in Kentucky, Ohio, &amp; Pennsylvania.">
+<meta name="keywords" content="Fyda Freightliner, Walton, Kentucky, KY, Cincinnati, Columbus, Zanesville, Youngstown, Ohio, OH, Pittsburgh, Barkeyville, Pennsylvania, PA, Trucks, Freightliner, Western Star Trucks, Sprinter, Detroit, Mercedes-Benz, Cummins, Eaton, Meritor, Allison, Cat, service, parts, body shop, financing">
+<meta name="copyright" content="Fyda Freightliner West Jefferson, Ohio.  All Rights Reserved">
+<meta name="author" content="Dealer Spike, https://www.dealerspike.com">
+<meta name="city" content="West Jefferson">
+<meta name="country" content="US">
+<meta name="distribution" content="Global">
+<meta name="rating" content="General">
+<meta name="robots" content="INDEX,FOLLOW">
+<!-- Harley-Davidson Fonts -->
+<!-- Check if hours-editor page, then check for editing mode or if config var is False and redirect to admin -->
+
+   <script async="" src="https://www.gstatic.com/wcm/loader.js"></script><script type="text/javascript" async="" charset="utf-8" id="utag_1354" src="https://www.googletagmanager.com/gtag/js?id=G-L2G0SYZD5F"></script><script src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.js" type="text/javascript" async=""></script><script async="" src="https://www.google-analytics.com/analytics.js"></script><script src="https://www.fydafreightliner.com/src/js/dsPsmLeadCallback.js"></script>
+
+
+	<!-- Fixes missing image tag on the homepage when sharing on social  -->
+	
+	
+	<!-- Cookie Consent by TermsFeed https://www.TermsFeed.com -->
+	<script type="text/javascript" src="https://www.termsfeed.com/public/cookie-consent/4.2.0/cookie-consent.js" charset="UTF-8"></script>
+	<script type="text/javascript" charset="UTF-8">
+	document.addEventListener('DOMContentLoaded', function () {
+	cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palette":"dark","language":"en","page_load_consent_levels":["strictly-necessary"],"notice_banner_reject_button_hide":false,"preferences_center_close_button_hide":false,"page_refresh_confirmation_buttons":false,"website_name":"Fyda 	Freightliner","website_privacy_policy_url":"https://www.fydafreightliner.com/read-our-privacy-statement--privacy"});
+	});
+	</script>
+
+	<noscript>Free cookie consent management tool by <a href="https://www.termsfeed.com/">TermsFeed Generator</a></noscript>
+	<!-- End Cookie Consent by TermsFeed https://www.TermsFeed.com -->
+	<!-- Below is the link that users can use to open Preferences Center to change their preferences. Do not modify the ID parameter. Place it where appropriate, style it as needed. -->
+	<script async="" src="https://static.hotjar.com/c/hotjar-1665374.js?sv=6"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_1244" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.1244.js?utv=ut4.51.202608122123"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_1345" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.1345.js?utv=ut4.51.202606221758"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_609" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.609.js?utv=ut4.51.202606221758"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_979" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.979.js?utv=ut4.51.202601150351"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_1209" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.1209.js?utv=ut4.51.202606221758"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_1348" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.1348.js?utv=ut4.51.202606151959"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_1354" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.1354.js?utv=ut4.51.202611032314"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_1407" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.1407.js?utv=ut4.51.202611052257"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_1409" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.1409.js?utv=ut4.51.202610210101"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_1416" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.1416.js?utv=ut4.51.202612151908"></script><script type="text/javascript" async="" charset="utf-8" id="utag_dtms.dealerspike-marketing_1418" src="https://tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.1418.js?utv=ut4.51.202610121846"></script><script src="https://cdn.customerconnections.io/Script/5cc8a6668cc3482da7ae6b45925cfe06" defer="" id="tealium_firestorm_script" version="1"></script><link rel="stylesheet" type="text/css" href="https://psm.blob.core.windows.net/static/css/psmPriceDrop.css?v=13"><script type="text/javascript" async="" charset="utf-8" id="tiqapp" src="https://tags.tiqcdn.com/utag/tiqapp/utag.v.js?a=dtms/dealerspike-marketing/202612151908&amp;cb=1797394836194"></script><script id="AlertWidgetScript" src="https://cdn.customerconnections.io/Script/5cc8a6668cc3482da7ae6b45925cfe06"></script></head><body class="InventoryList xpreownedinventory DS1PowersportsLayout DS-INV-FAMILIES-DISABLED DS-INV-BRANDS-DISABLED DS-INV-FLOORPLANS-DISABLED DS-INV-HULLMATERIALS-DISABLED" style=""><div id="cboxOverlay" style="display: none;"></div><div id="colorbox" class="" style="padding-bottom: 0px; padding-right: 0px; display: none;"><div id="cboxWrapper" style=""><div id="false" style=""><div id="cboxTopLeft" style="float: left;"></div><div id="cboxTopCenter" style="float: left;"></div><div id="cboxTopRight" style="float: left;"></div></div><div id="false" style="clear: left;"><div id="cboxMiddleLeft" style="float: left;"></div><div id="cboxContent" style="float: left;"><div id="cboxLoadedContent" class="" style="width: 0px; height: 0px; overflow: hidden;"></div><div id="cboxLoadingOverlay" class="" style=""></div><div id="cboxLoadingGraphic" class="" style=""></div><div id="cboxTitle" class="" style=""></div><div id="cboxCurrent" class="" style=""></div><div id="cboxNext" class="" style=""></div><div id="cboxPrevious" class="" style=""></div><div id="cboxSlideshow" class="" style=""></div><div id="cboxClose" class="" style=""></div></div><div id="cboxMiddleRight" style="float: left;"></div></div><div id="false" style="clear: left;"><div id="cboxBottomLeft" style="float: left;"></div><div id="cboxBottomCenter" style="float: left;"></div><div id="cboxBottomRight" style="float: left;"></div></div></div><div id="false" style="position: absolute; width: 9999px; visibility: hidden; display: none;"></div></div><a href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#" id="open_preferences_center">Update cookies preferences</a>
+	<!-- Below is the link that users can use to open Preferences Center to change their preferences. Do not modify the ID parameter. Place it where appropriate, style it as needed. -->
+	<a href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#" id="open_preferences_center">Update cookies preferences</a>
+	
+	<link rel="publisher" href="https://plus.google.com/113306550395113494904/about">
+	<link rel="shortcut icon" href="https://www.fydafreightliner.com/favicon.ico">
+	<link rel="icon" type="image/png" href="https://www.fydafreightliner.com/favicon-32x32.png">
+	<link rel="apple-touch-icon" type="image/png" href="https://www.fydafreightliner.com/favicon-114x114.png">
+	<link rel="apple-touch-icon" sizes="114x114" href="https://www.fydafreightliner.com/images/apple-icon-114x114.png">
+
+	<!-- Hotjar Tracking Code for https://www.fydafreightliner.com/ added by SEO 1/29/2020 -->
+
+	<!-- Google tag (gtag.js) --> 
+	<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-RE39FZZ961"></script>
+	 
+	<script>
+		window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);}
+		 gtag('js', new Date()); gtag('config', 'G-RE39FZZ961'); 
+	</script>
+
+	<script>
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:1665374,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+	</script>
+
+
+	<!-- Site CSS & Fonts -->
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
+	<link href="https://fonts.googleapis.com/css?family=PT+Sans:400,700" rel="stylesheet" type="text/css">
+	<link id="responsiveStyles" rel="stylesheet" type="text/css" href="https://www.fydafreightliner.com/styles/styles.css?v=1.405">
+
+	<!-- SEO CSS Import File - Jhordan Alarcon - 05/02/2019 -->
+	<link id="seoStyles" rel="stylesheet" type="text/css" href="https://www.fydafreightliner.com/imglib/seo/css/seo-css-v6.css">
+
+	<!-- Site Scripts -->
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js" type="text/javascript"></script>
+	<script src="https://cdn.dealerspike.com/imglib/jquery/migrate/1.2.1/jquery-migrate.min.js" type="text/javascript"></script>
+    <script src="https://netdna.bootstrapcdn.com/bootstrap/3.1.1/js/bootstrap.min.js" type="text/javascript"></script>
+
+	<script type="text/javascript" src="https://www.fydafreightliner.com/src/js/stdlib.js?v=4"></script>
+
+	<script>
+		//$(function() {
+			//$('a:not(.noPop)').live('click',LeadPopFunctionality);
+			// future versions of jQuery may require "live" be changed to "on"
+		//});
+
+		$(document).ready(function(){
+		///	if( isBreakpoint('xs') || isBreakpoint('xl') ) {
+			//	$("[data-toggle='dropdown']").on("click", function(e){
+			//		if((e.which == "1") && $(this).is(":hover") && !$(this).parents(".dropdown").hasClass("open")){
+			//			e.stopImmediatePropagation();
+			//			if ($(this).attr('target') !== "_blank" ) {
+			//				document.location=$(this).attr("href");
+			//			}
+			//		}
+			//	}); 
+			//}
+			function isBreakpoint( alias ) {
+				return $('.device-' + alias).is(':visible');
+			}
+
+			// makes href="tel:#"s valid for browsers
+			$('a[href^="tel"]').each( function(){
+				$(this).attr('href', 'tel:' + $(this).attr('href').replace(/\D+/g,""));
+			});
+
+			$("div.contact_expediters input[name=REQMAILTO]").val("expediters");
+			$("div.contact_legacy_sleeper input[name=REQMAILTO]").val("legacy");
+			$("div.contact_walk_in_vans input[name=REQMAILTO]").val("walk");
+			$("div.xcareers input[name=REQMAILTO]").val("careers");
+			$("div.contact_government input[name=REQMAILTO]").val("gov");
+
+			// prevents footer collapse animation on viewports when the
+			// collapse element is already forced open
+			$('footer [data-toggle="collapse"]').on('click', function(e){
+				if ($('footer .collapse:not(.in)').is(':visible')) {
+				e.preventDefault();
+				e.stopPropagation();
+				} else {
+				return true;
+				}
+			});
+		});
+	</script>
+
+	<!-- Google Verification | Jan 30 2017 | DO NOT REMOVE -->
+	<meta name="google-site-verification" content="KfvKZsyNG22M46diclNQ9900VF6AqD6njWWjO_der9s">
+
+	<!--  IE8/9 stylesheet to fix max selector issue -->
+	<!--[if lt IE 10]>
+		<link rel="stylesheet" type="text/css" href="/styles/styles-ie-old.css" />
+	<![endif]-->
+	<!-- HTML5 shim and Respond.js - IE8 support of HTML5 elements and media queries -->
+	<!--[if lt IE 9]>
+		<script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js" type="text/javascript"></script>
+		<script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js" type="text/javascript"></script>
+	<![endif]-->
+
+	<script type="text/javascript" src="https://www.fydafreightliner.com/src/V6/js/DS-Carousel.js"></script>
+	<script type="text/javascript">
+		$(document).ready(function(){
+			if( $('.carousel-promo').length ) {
+				$('.carousel-promo').DSCarousel();
+			}
+		});
+	</script>
+
+	
+
+	
+<script language="javascript" src="https://www.fydafreightliner.com/src/js/UnitFuelTypeMap.js"></script>
+<script src="https://cdn.dealerspike.com/jq/BBQ/jquery.ba-bbq.min.js" type="text/javascript"></script>	
+<script src="https://cdn.dealerspike.com/js/numbers.js" type="text/javascript"></script>
+<script src="https://www.fydafreightliner.com/src/js/ScheduleRideWhitelist.js?v=2026121520" type="text/javascript"></script>
+<script src="https://www.fydafreightliner.com/src/V6/js/InventoryListDS1Rendering.js?v=2026121520" type="text/javascript"></script>
+
+
+<script type="text/javascript">
+//this function will remove a script given a specified id and readd it to the head of the page.
+    function reloadConfigAlertWidgetJS(id) {
+        $('#' + id).remove();
+        console.log($('#' + id).attr('src'))
+        $('<scr' + 'ipt/>').attr({ 'id': id, 'src': 'https://cdn.customerconnections.io/Script/5cc8a6668cc3482da7ae6b45925cfe06' }).appendTo('head');
+        console.log($('#' + id).attr('src'))
+    }
+</script>
+
+
+
+<script src="https://www.fydafreightliner.com/src/V6/js/InventoryListV18.js?v=2026121520" type="text/javascript"></script>	
+<script src="https://www.fydafreightliner.com/src/js/dsCustomFilter.plugin.js?v=2026121520" type="text/javascript"></script>
+<script type="text/javascript" src="https://www.fydafreightliner.com/src/js/UnitCategoryToVerticalMap.js"></script>
+<link media="screen" rel="stylesheet" href="https://www.fydafreightliner.com/src/js/colorbox/colorbox.css">
+
+		
+<script type="text/javascript" src="https://www.fydafreightliner.com/src/js/colorbox/jquery.colorbox-min.js"></script>
+<script type="text/javascript">
+	var strPage="xpreownedinventory";
+	function syncHashPageToQuery(){
+		var hash = window.location.hash || "";
+		var hashPage = "";
+		var hashComponent = hash;
+		if(hash.length > 1){
+			var hashParts = hash.substring(1).split("&");
+			var cleanHashParts = [];
+			var currentPageHashPart = "";
+			for(var i = 0; i < hashParts.length; i++){
+				var part = String(hashParts[i] || "");
+				if(!part) continue;
+				var eqIndex = part.indexOf("=");
+				var key = eqIndex > -1 ? part.substring(0, eqIndex) : part;
+				var val = eqIndex > -1 ? part.substring(eqIndex + 1) : "";
+				if(key === "p"){
+					var parsedHashPage = parseInt(decodeURIComponent(val || ""), 10);
+					if(!isNaN(parsedHashPage) && parsedHashPage > 1){
+						hashPage = String(parsedHashPage);
+						cleanHashParts.push("p=" + encodeURIComponent(String(parsedHashPage)));
+					}
+					continue;
+				}
+				if(key === "page" && decodeURIComponent(val || "") === strPage){
+					currentPageHashPart = part;
+					continue;
+				}
+				cleanHashParts.push(part);
+			}
+			if(hashPage && currentPageHashPart){
+				cleanHashParts.unshift(currentPageHashPart);
+			}
+			hashComponent = cleanHashParts.length ? "#" + cleanHashParts.join("&") : "";
+		}
+		var query = new URLSearchParams(window.location.search || "");
+		var queryPageBefore = query.get("p") || "";
+		if(hashPage){
+			query.set("p", hashPage);
+		} else {
+			query.delete("p");
+		}
+		query.delete("sq");
+		var queryPageAfter = query.get("p") || "";
+		if(queryPageBefore !== queryPageAfter || hashPage || hashComponent !== hash){
+			var nextSearch = query.toString();
+			window.history.replaceState(null, "", window.location.pathname + (nextSearch ? "?" + nextSearch : "") + hashComponent);
+		}
+	}
+	function getInventoryPageFromParams(params){
+		// Try to get page number from params array (hash or query)
+		var pageNum = 1;
+		if(params && params.length){
+			for(var i = 0; i < params.length; i++){
+				var keyvalue = String(params[i] || "").split("=");
+				if(keyvalue[0] === "p"){
+					var parsedPage = parseInt(keyvalue[1], 10);
+					if(!isNaN(parsedPage) && parsedPage > 0){
+						pageNum = parsedPage;
+					}
+					break;
+				}
+			}
+		}
+		// If not found, try to get from hash directly
+		if(pageNum === 1 && window.location.hash){
+			var hash = window.location.hash.substring(1); // remove '#'
+			var hashParams = hash.split('&');
+			for(var j=0;j<hashParams.length;j++){
+				var kv = hashParams[j].split('=');
+				if(kv[0] === 'p'){
+					var parsedHashPage = parseInt(kv[1], 10);
+					if(!isNaN(parsedHashPage) && parsedHashPage > 0){
+						pageNum = parsedHashPage;
+					}
+					break;
+				}
+			}
+		}
+		// Fallback to global page variable if set
+		if(pageNum === 1 && typeof page === "number" && page >= 0){
+			pageNum = page + 1;
+		}
+		return pageNum;
+	}
+	function applyInventoryPageTitle(titleText, params){
+		var normalizedTitle = String(titleText || "").replace(/\s-\sPage\s\d+(?=\s\||$)/i, "");
+		var pageNum = getInventoryPageFromParams(params);
+		if(pageNum > 1){
+			normalizedTitle = normalizedTitle + " - Page " + pageNum;
+		}
+		document.title = normalizedTitle;
+	}
+	function getHashParams(){
+		if(!window.location.hash){
+			return [];
+		}
+		return window.location.hash.substring(1).split("&");
+	}
+	// FilterClick/pagination already call RefreshData before BuildHashKey. Skip the
+	// hashchange re-filter for those writes so cost does not grow with each active filter.
+	// Covers both location.hash and bbq.pushState (each can fire hashchange).
+	var skipHashChangeFilterApplyUntil = 0;
+	function markSkipHashChangeFilterApply(){
+		skipHashChangeFilterApplyUntil = new Date().getTime() + 100;
+	}
+	function shouldSkipHashChangeFilterApply(){
+		return new Date().getTime() < skipHashChangeFilterApplyUntil;
+	}
+	function BuildHashKey(event){
+		var aHashUrl=["page="+strPage];
+		if(page > 0){
+			aHashUrl.push("p="+(page+1));
+		}
+		$(".hashKey").each(function(){
+			var val = $(this).val();
+			if(val && aHashUrl.indexOf($(this).attr("rel")+"="+encodeURIComponent(val)) == -1){
+				aHashUrl.push($(this).attr("rel")+"="+encodeURIComponent(val))
+			}
+		});
+		if( aHashUrl.length < 2 ){
+			if( !event || ( $(event.srcElement).length && $(event.srcElement).attr('id') != "iSearch" ) ){
+				markSkipHashChangeFilterApply();
+				window.location.hash="";
+				jQuery.bbq.removeState({});
+			}
+			return;
+		}
+		markSkipHashChangeFilterApply();
+		window.location.hash=aHashUrl.join("&");
+		jQuery.bbq.pushState("#"+window.location.hash);
+	}
+	var parameterOrder=['iSearch','NewUsed','InvVehType','InvVehGroup','InvCategories','InvYears','InvMakes','InvFamilys','InvBrands','InvModels','InvStreetDirt','locations','InvPriceRange','InvHullMaterial','InvPropulsion','InvDisplacement','InvFuelType','InvWeight','hiddenFilter', 'fAmtRange','InvFloorPlan'];
+	$(window).bind( 'hashchange', function(e) {
+		syncHashPageToQuery();
+		   var aParams=[], hash = location.hash;
+		   if( hash != "" ){
+			   aParams = hash.substr(1).split("&");
+			   // Do not skip the first param; process all
+		   }
+		   // Normalize params for title / InvParameterChange (always)
+		   aParams = aParams.map(function(value){
+			   var keyvalue = value.split("=");
+			   if(keyvalue.length < 2){
+				   return value;
+			   }
+			   return keyvalue[0]+"="+decodeURIComponent(keyvalue[1]);
+		   });
+		   // UI already refreshed (FilterClick / pagination); only sync title.
+		   if( shouldSkipHashChangeFilterApply() ){
+			   applyInventoryPageTitle(document.title, aParams);
+			   return;
+		   }
+		   var isFilterChange = false;
+		   var pageValue = null;
+		   var pendingFilters = [];
+		   aParams.map(function(value){
+			   var keyvalue = value.split("=");
+			   var $element=$(".paramName[rel='"+keyvalue[0]+"']");
+			   if( !$element.length){
+				   if(keyvalue[0] == "p"){
+					   pageValue = parseInt(keyvalue[1])-1;
+					   page = pageValue;
+				   }
+			   }
+			   else if( $element.is("input") || $element.is("select") ){
+				   // Defer apply: avoid RefreshData(true) per active filter (O(n) full scans).
+				   pendingFilters.push({ $element: $element, value: keyvalue[1] });
+				   $element.data("isActiveParameter",true);
+			   }
+		   });
+		   parameterOrder.map(function(id,index){
+			   $element = $("#"+id);
+			   if( $element.data("isActiveParameter") ){
+				   $element.removeData("isActiveParameter")
+				   isFilterChange = true;
+			   }
+			   else if( $element.val() ){
+				   isFilterChange = true;
+				   $element.val( "" );
+			   }
+		   });
+		   if( pageValue === null ){
+			   page = 0;
+		   }
+		   // Two-pass apply keeps dependent selects (e.g. make → model) working while
+		   // capping work at two filter scans regardless of how many hash params are set.
+		   pendingFilters.forEach(function(filter){
+			   filter.$element.val(filter.value);
+		   });
+		   if( pendingFilters.length ){
+			   RefreshData(true);
+			   pendingFilters.forEach(function(filter){
+				   filter.$element.val(filter.value);
+			   });
+		   }
+		   RefreshData();
+		   // Always update the title on hash change
+		   applyInventoryPageTitle(document.title, aParams);
+		   if( isFilterChange ){
+			   $(window).triggerHandler("InvParameterChange",[aParams]);
+		   }
+	   });
+	$(function(){
+		applyInventoryPageTitle(document.title, getHashParams());
+
+		$(window).bind("LoadSubPageData",function(event,data,params){
+			$("#bannerTop").html('');
+			$("h1.pageH1").html(DSP.pageH1);
+			$('[data-snippetid]').not('[data-snippetid="pagefooter"],[data-snippetid="disclaimer"]').html('');
+			$('[data-snippetid="featuredbanneraboveh1"]').html(DSP.FeaturedBannerAboveH1);
+			$('[data-snippetid="featuredbannerbelowh1"]').html(DSP.FeaturedBannerBelowH1);
+			if(data){
+				applyInventoryPageTitle(data.title || document.title, params);
+				if(data.banner){
+					$("#bannerTop").html(data.banner);
+				}
+				if(data.elements){
+					$.each(data.elements,function(key,value){
+						if( $("[data-snippetid="+escape(key)+"]").length ){
+							$("[data-snippetid="+escape(key)+"]").html(value);
+						}
+						else if( $(key).length ){
+							var rx = new RegExp(rxAllowSnippetElements, "i");
+							var whitelisted = rx.test(key);
+							if( whitelisted ){
+								$(key).html(value);
+							}
+							else{
+								console.log( key + " : immutable ");
+							}
+						}
+					});
+				}
+			}
+		});
+
+		$(".hashKey").change(BuildHashKey);
+
+		$(".paramName").change(function(){
+			var aParams = [];
+			$(".paramName").each(function(){
+				var rel = $(this).attr("rel")||"";
+				var val = $(this).val();
+				if(rel && val){
+					aParams.push($(this).attr("rel")+"="+val);
+				}
+			});
+			$(window).triggerHandler("InvParameterChange",[aParams]);
+		});
+
+	})
+	DSP_InventoryImage.prototype.isAsset = true
+</script>
+<!-- 
+<style> 
+ /*  .img-overlay-container{}     .img-overlay-container   .image_overlay{}     .img-overlay-container   .overlay_txt{}     .img-overlay-container   .image_overlay.sold{}     .img-overlay-container   .overlay_txt.sold{}     .img-overlay-container   .image_overlay.reducedprice{}     .img-overlay-container   .overlay_txt.reducedprice{}     .img-overlay-container   .image_overlay.salepending{}     .img-overlay-container   .overlay_txt.salepending{}     .img-overlay-container   .image_overlay.stocklimited{}     .img-overlay-container   .overlay_txt.stocklimited{}    */  
+</style>   
+-->
+
+<script type="text/javascript">
+	window.backgroundSelector = "";
+	window.backgroundHex = "";
+	window.ModalFormsSelector=".invGetQuote,.invMakeOffer,.invValueTrade,.invScheduleRide,.invContactUs,.invRentalAvailability,.dvPriceGroup,.invLowestPrice,.InvPrice,.LiInvGetQuote,.LiInvdiscountprice,.invGetFinancing";
+	window.textButtonsCSSFile = "darknav";
+	DSP.dealerid = 2975;
+	DSP.V6PriceBoxMode = "legacy";
+	DSP.V6StandardPriceBoxEnabled = false;
+	DSP.V6NewUnitSettingJson = "";
+	DSP.V6UsedUnitSettingJson = "";
+	DSP.pageH1 = 'Used Freightliner® Trucks For Sale in Kentucky, Ohio, & Pennsylvania';
+	DSP.FeaturedBannerAboveH1 = '';
+	DSP.FeaturedBannerBelowH1 = '<p>At Fyda Freightliner, we specialize in providing a diverse selection of used Freightliner® trucks that cater to various needs. Our inventory is packed with reliable options perfect for your business operations. Located in Kentucky, Ohio, &amp; Pennsylvania, we proudly serve customers throughout these regions. Whether you\'re looking for durability or efficiency, our used Freightliner® trucks deliver exceptional performance. Visit us today to explore our offerings and find the perfect truck to enhance your fleet.</p>';
+	DSP.enableDestinationCharge = false;
+	DSP.destinationChargeDisclaimers = {
+		"honda" : "*MSRP does not include ${{Vehicle.HUBDestinationCharge}} in destination charges."
+	};
+	DSP.enableFreightCharges = false;
+	DSP.FreightChargesDisclaimer = "*MSRP does not include ${{Vehicle.HUBFreightCharges}} in freight charges.";
+	DSP.DealerHasCertifiedInventory = false;
+	DSP.DealerHasCertifiedHarleyInventory = false;
+</script>
+
+	<script type="text/javascript">
+        
+          $(window).load(function(){
+			$('#modalBox').on('shown.bs.modal', function () {
+				if(!($(this).data("bs.modal").options.remote)){
+					var $h1 = $("h1",this).detach();
+					if($(this).data("bs.modal").keepModalMessage !== true){$('.modal-message',this).html("")};
+					$(".modal-title",this).html($h1.html()).show();
+					$(".label.placeholder", this).each(SetModalPlaceholders);
+				}
+			});
+			$('#modalBox').on('loaded.bs.modal', function () {
+				var $h1 = $("h1",this).detach();
+				if($(this).data("bs.modal").keepModalMessage !== true){$('.modal-message',this).html("")};
+				$(".modal-title",this).html($h1.html()).show();
+				$(".label.placeholder", this).each(SetModalPlaceholders);
+			});
+			$('#modalBox').on("hidden.bs.modal", function (e) {
+				$(e.target).removeData("bs.modal");
+				$(e.target).find(".modal-message").html("");
+				$(e.target).find(".modal-content").html("");
+				$(e.target).find(".modal-title").html("");
+			});
+			$("#VehBody").bind("renderingComplete",function(){
+				//initModal();
+				// trigger page view for inventory list re-render
+				if (window.tealiumDataLayer) {
+					if (window.shouldTriggerListPageView) {
+						window.tealiumDataLayer.TriggerPageView();
+						window.shouldTriggerListPageView = false;
+					}
+				}
+				$(".textbutton", this).addClass("nonmodal");
+				var $modalButtons=$(ModalFormsSelector);
+
+				$modalButtons.each(function(){
+					var link = $("a",this).attr("href");
+					if( $(this).is('.invGetFinancing') ){
+						$(this).removeClass("nonmodal");
+					}
+					if(!link || link.toLowerCase().indexOf("page=x") < 0 || link.toLowerCase().indexOf("//") >= 0 ){
+						/* Must be an "x" page or we don't handle it */
+						return;
+					}
+
+					$(this).removeClass("nonmodal");
+					if( link.indexOf("page=x" ) > -1){
+						link = link.replace(/\/default.asp\?page\=x/,"/--x").replace(/\&/,"?");
+					}
+
+					if( link.indexOf("/--x" ) > -1){
+						link = link.replace(/\/--x/,"/--xt-x");
+						$("a",this).attr("href",link).attr("data-toggle","modal").attr("data-target","#modalBox");
+						$("a",this).attr("data-toggle","modal").attr("data-target","#modalBox").click(function(){
+							$("#modalBox").data("$textbutton",$(this).parents("li"));
+						}).on("mouseup",modalMiddleClickHandler);
+					}
+				});
+				
+				$(".ModalFormButtons li").bind("getDomain",function(){
+					var domain="";
+					var id = $(this).parents(".vehicle_row").attr("rel");
+					$(Vehicles).each(function(idx,objVehicle){ 
+						if(objVehicle.id==id){
+							domain = objVehicle.domain;
+							return false;
+						} 
+					});				
+					return domain;
+				});	
+                if(DSP.ConfigAlertWidgetGuid !== ''){
+					reloadConfigAlertWidgetJS('AlertWidgetScript');
+				}
+			});
+			window.shouldTriggerListPageView = true;
+			$("#VehBody").trigger("renderingComplete");
+			$(".vehicle_row .InventoryPicBottom a.viewvideo").live("click",function(){
+				if (!$(this).data("videolink")){
+					$(this).data("videolink",$(this).attr("href"));
+				}
+				$(this).removeAttr("href");
+				$.colorbox({
+					href:$(this).data("videolink")
+					,iframe:true
+					,innerWidth:420
+					,innerHeight:315
+				});
+			});
+
+		});
+	</script>
+	<script type="text/javascript" src="https://www.fydafreightliner.com/src/js/jquery.validate.js"></script>
+	<script type="text/javascript" src="https://www.fydafreightliner.com/src/js/invDetailModals.js"></script>
+	<script type="text/javascript" src="https://www.fydafreightliner.com/src/js/datepicker.js"></script>
+
+
+<script type="text/javascript">
+		var Years = new Array(); 	// populated from Vehicles, will also stay static
+		var Makes = new Array(); 	// was dynamic based on year, made it static
+		var Models = new Array(); 	// dynamically repopulated based upon make selection
+		var Familys=new Array();	// dynamically repopulated based upon family selection
+		var Brands=new Array();		// dynamically repopulated based upon brand selection
+		var Locations = new Array();
+		var bikes_per_page = 15;
+		var reqmake = decodeParameter("freightliner");
+		var reqBrand = decodeParameter("");
+		var reqFamily = decodeParameter("");
+		var fmake = decodeParameter("");
+		var reqcat = decodeParameter("");
+		var reqFuelType = decodeParameter("");
+		var reqStockNo = decodeParameter("");
+		var reqcatname = null;
+		var VehType = decodeParameter("");
+		var mouse_x, mouse_y;
+		var page = 0; // which "page" you're on
+		var FullBikeURL = "";
+		var FilterType = '';
+		var SortBy = '(Sort By)';
+		var SortDir = 'D';
+		var SortMult = 1;
+		var FilterRange='20-50';
+		var CustomInventoryIcon = '';
+		var DescriptionWidth = 50;
+		var CDNURL = "https://cdn.dealerspike.com/imglib";
+		var NadaURL = "https://cdn.dealerspike.com/imglib/v1/800x400";
+		var NadaTHURL = "https://cdn.dealerspike.com/imglib/v1/140x70";
+		var TrimsDBURL = "https://cdn.dealerspike.com/imglib/v1/800x600";
+		var TrimsDBTHURL = "https://cdn.dealerspike.com/imglib/v1/120x90";
+		DSP_InventoryImage.prototype.FullBikeURL = FullBikeURL;
+		DSP_InventoryImage.prototype.CDN = CDNURL;
+		var rxAllowSnippetElements = "title|h1" || "title|h1";
+		
+		var VehUsedNew = decodeParameter("u");
+		switch(VehUsedNew){
+			case "n":
+				VehUsedNew = "new";
+			break;
+			case "u":
+				VehUsedNew = "preowned";
+			break;
+			case "r":
+				VehUsedNew = "rental";
+			break;
+		}
+		var enableComments = true;
+		var enableMSRP = false;
+		var enableDIFF = false;		
+		var DetailPageName = decodeParameter("xPreOwnedInventoryDetail");
+		var DealerLocation = decodeParameter("");
+		var form;
+		var reqAmtRange = decodeParameter("");
+		var reqYearRange = "";
+		var PriceAppend = "";
+		var sq = ""; //
+		
+		var reqSQ = decodeParameter("")
+		var reqVType = decodeParameter("");
+
+		var reqYear  = decodeParameter("");
+		var reqLength  = decodeParameter("");
+		var reqWeight  = decodeParameter("");
+		var reqDisplacement  = decodeParameter("");
+		var reqSleeps = decodeParameter("");
+
+		var reqVehicleCategory = decodeParameter("");
+		var reqVGroup = decodeParameter("");
+		var reqModel = decodeParameter("");
+		var reqLocation = decodeParameter("");
+		var reqFloorPlan = decodeParameter("");
+		var PriceRanges = { '0-10':'$0-$10k','10-20':'$10k-$20k','20-50':'$20k-$50k','50-100':'$50k-$100k','100-':'$100k +' };
+		var reqAvailableCategories = decodeParameter("");
+		var reqAvailableTypes = decodeParameter("");
+		var reqAvailableFloorplan = decodeParameter("");
+		var reqAvailableMakes = decodeParameter("");
+		var reqAvailableModels = decodeParameter("");
+		var reqAvailableYears = decodeParameter("");
+
+
+		var DealerType = 1;
+
+		var MultisiteId	= null;
+		var MultisiteIcons = false;
+		var lat=0.0;
+		var lng=0.0;
+		var miles=99999;
+		var MileageLabel = "Mileage";
+		if(lat && lng)
+		{
+			SortBy="Distance";
+			SortDir='';
+		}
+
+function ArrayToHash(){
+	var hash = {};
+	for(var i=0;i<this.length;i++){hash[String(this[i]).toLowerCase()]=this[i];}
+	return hash;
+}
+function ScrollTo(selector){
+	if($("#main-nav .navbar-collapse:hidden").length){
+		$('html, body').animate({
+			scrollTop: $(selector).offset().top
+		}, window.ScrollToSpeed || 300);
+	}
+}
+$(document).ready(function()
+{
+
+	DSP.version = 6;
+	DSP.locale = 'en-us';
+	DSP.languagelocale = 'en-us';
+	DSP.enableMetrics = false;
+	DSP.UOM = 'lb';
+	if(DSP.enableMetrics){
+		DSP.UOM = 'kg';
+	}
+	DSP.EnableDiscountPrice = false;
+	DSP.oFinanceAppLinks = {"2975":"https://secure-financing.dealerspike.com/financeapp/finance_app.php?dealership=fydafreightliner&did=2975&locale=en-us"};
+	DSP.normalMultiSiteRedirect = true;
+	DSP.ShowCustomInventory = false;
+	DSP.referrer="";
+	DSP.IncludeYear=false;
+	DSP.IncludeModel=false;
+	DSP.IncludeMake=false;
+	DSP.IncludeBrand=false;	
+	DSP.bVerboseError=false;
+	DSP.bGroupVehicles=false;
+	DSP.bGroupVehiclesAlphabetical=false;
+	DSP.excludeMakes="";
+	DSP.GetQuoteButton='<li class="invGetQuote textbutton"><a href="/default.asp?page=xInquiry&amp;oid=" ><span class=\'textbuttonIcon fa fa-comment-o\'></span><span class="buttontext textbuttonContent">Get A Quote</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+    DSP.DigitalRetailingButton = '<li class="invDigitalRetailing textbutton"><a class = \'digitalRetailing-list rider-widget\' href=\'#\' {{dataAttributes}}></a></li>';
+	DSP.RentalButton='<li class="invRentalAvailability textbutton"><a href="/default.asp?page=xRentalAvailability&amp;oid=" ><span class=\'textbuttonIcon fa fa-calendar-check-o\'></span><span class="buttontext textbuttonContent">Check Availability</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+
+	
+	DSP.HostName="www.fydafreightliner.com";
+	DSP.ViewDetailsButton='<li class="invViewDetails textbutton">{{LINK}}<span class=\'textbuttonIcon fa fa-cogs\'></span><span class="buttontext textbuttonContent">View Details</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+	DSP.MoreImagesButton='<li class="invMoreImages textbutton">{{LINK}}<span class=\'textbuttonIcon fa fa-camera\'></span><span class="buttontext textbuttonContent">More Images</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';	
+	DSP.TradeValueButton='<li class="invValueTrade textbutton"><a href="/default.asp?page=xtrade_value&amp;oid=" ><span class=\'textbuttonIcon fa fa-exchange\'></span><span class="buttontext textbuttonContent">Value Your Trade</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+	DSP.FinanceAppButton='<li class="invGetFinancing textbutton "><a href="{{FinanceAppLink}}&amp;oid=" target="_blank" ><span class=\'textbuttonIcon fa fa-dollar\'></span><span class="buttontext textbuttonContent">Get Financing</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+	DSP.EnableHDCreditApp='false';
+	DSP.HDDealerID='';
+	DSP.ConstHDCreditAppURL='https://creditapplication.harley-davidson.com';
+	DSP.FinanceAppShield='';
+	DSP.ScheduleRideButton='<li class="invScheduleRide textbutton"><a href="/default.asp?page=xsched_ride&amp;oid=" ><span class=\'textbuttonIcon fa fa-calendar\'></span><span class="buttontext textbuttonContent">Take A Test Ride</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+	DSP.ContactUsButton='<li class="invContactUs textbutton"><a href="/default.asp?page=xContact&amp;fr=xpreownedinventory&amp;oid=" ><span class=\'textbuttonIcon fa fa-envelope-o\'></span><span class="buttontext textbuttonContent">Contact Us</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+	DSP.SpecsButton='<li class="invBikeSpecs iconSpecs textbutton"><a title="Specifications" href="#" onclick="MM_openBrWindow(\'/default.asp?page=xspecs&amp;trimid=\',\'\',\'width=450,height=900,scrollbars=yes\')"><span class=\'textbuttonIcon fa fa-cogs\'></span><span class="buttontext textbuttonContent">Specifications</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+	DSP.PrintButton='<li class="invPrintVehicle textbutton"><a href="/PrintInventory" target="_blank"><span class=\'textbuttonIcon fa fa-print\'></span><span class="buttontext textbuttonContent">Print</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+	DSP.ShowGetMoreInfo=false;
+	DSP.GetMoreInfoText="";
+	DSP.EnableHideSalesPrice="false";
+	DSP.ShowIfNoPriceDiff=false;	
+	DSP.SEOCityState='West Jefferson Ohio';	
+	DSP.DealerState='oh';
+	DSP.UnauthorizedHarleyDealer=false;
+	DSP.ReserveUnitButton='<li class="invRAU textbutton"><a href="#" {{DATA}} class="btn-rau"><span class=\'textbuttonIcon fa fa-check-circle\'></span><span class="buttontext textbuttonContent">Reserve Unit</span><span class=\'textbuttonArrow fa fa-caret-right\'></span></a></li>';
+
+	if(""){
+		DSP.oCategories = ArrayToHash.call("".split("|"));
+	}
+	if(reqAvailableTypes){
+		DSP.oVehicleTypes = ArrayToHash.call(reqAvailableTypes.split("|"));
+	}
+	if(reqAvailableFloorplan){
+		DSP.oVehicleFloorplan = ArrayToHash.call(reqAvailableFloorplan.split("|"));
+	}
+	if(reqAvailableMakes){
+		DSP.oVehicleMakes = ArrayToHash.call(reqAvailableMakes.split("|"));
+	}
+	if(reqAvailableModels){
+		DSP.oVehicleModels = ArrayToHash.call(reqAvailableModels.split("|"));
+	}
+	if(reqAvailableYears){
+		DSP.oVehicleYears = ArrayToHash.call(reqAvailableYears.split("|"));
+	}
+DSP.PriceLabel="Our Price";
+DSP.MSRPPriceLabel="MSRP";
+DSP.OurPriceLabel="Our Price";
+DSP.DiscountSalePriceLabel="Sale Price";
+DSP.DifferencePriceLabel="Savings";
+
+	DSP.DS1InventoryList=true;
+
+	DSP.Layout="DS1PowersportsLayout";
+
+	DSP.isSecuredSite = true
+
+	// adding alert widget guid to javascript object
+	DSP.ConfigAlertWidgetGuid = '5cc8a6668cc3482da7ae6b45925cfe06';
+	DSP.StockSortBy = 'alpha';
+	
+	DSP.DREnabled = false;
+	DSP.DRDealerid = '';
+    DSP.DRAgricultureTenantId = '';
+    DSP.DRHeavyEquipTenantId = '';
+    DSP.DRHeavyTruckTenantId = '';
+    DSP.DRMarineTenantId = '';
+    DSP.DROutdoorPowerEquipTenantId = '';    
+    DSP.DRPowersportsTenantId = '';
+    DSP.DRPreownedAutoTenantId = '';
+    DSP.DRRvTenantId = '';
+    DSP.DRTrailerTenantId = '';    
+    DSP.RAUEnabled = false;
+
+	DSP.HTMLMonthlyPaymentDisclaimer = "<p>The values presented on this site are for estimation purposes only. Your actual payment may vary based on several factors such as down payment, credit history, final price, available promotional programs and incentives. Applicable tag, title, destination charges, taxes and other fees and incentives are not included in this estimate.</p><p class=\"v6modal__content-dsDisclaimer\">Dealer Spike is not responsible for any payment data presented on this site. Please verify all monthly payment data with the dealership’s sales representative.</p>";
+	DSP.init();
+page=5;
+
+	DSP.setup();
+
+	// Initialize search from query string or hash
+	var searchVal = $("#sq").val() || "";
+	if(!searchVal && window.location.hash){
+		var hashSq = new URLSearchParams(window.location.hash.substring(1)).get("sq");
+		if(hashSq !== null && hashSq !== "") searchVal = hashSq;
+	}
+	$("#iSearch").val(searchVal);
+	$("#iSearch").bind("GO",function(ev){
+		window.shouldTriggerListPageView = true;
+		fOnKeyUpiSearch(this);
+		$(this).blur();
+		ScrollTo("#main-nav");
+	}).bind("keypress",function(ev){
+		if(ev.which==13){ // enter
+			window.shouldTriggerListPageView = true;
+			fOnKeyUpiSearch(this);
+			$(this).blur();
+			return false;
+		}
+	}).bind("keyup",function(ev){
+		if(ev.which==27){ // enter
+			window.shouldTriggerListPageView = true;
+			fOnKeyUpiSearch(this);
+			return false;
+		}
+	});
+	$("#iGoSearch").click(function(){
+		$("#iSearch").trigger("GO");
+	});
+
+	if($("#iSearch").val()!= ""){
+		$("#iSearch").triggerHandler("GO");
+		var tries = 5;
+		var originalSQ = sq;
+		while($(".vehicle_row").length < 2 &&  sq != "" && (tries--) > 0){
+			var m=sq.match(/($| ?)2013|new|19\d+\d+|20\d+\d+|used( ?|^)/ig);
+			if(m && m.length > 0){
+				var re = new RegExp(m[0],"i");
+				$("#iSearch").val(sq = sq.replace(re,"").replace(/ {2,}/g," "));
+				if(sq){
+					$("#iSearch").triggerHandler("GO");
+				}
+			}
+		}
+		$("#iSearch").val(sq = originalSQ);
+	}
+		
+	$(".Layout").change(function(){
+		DSP.Layout=$(":selected",this).val()||"V11";
+		switch(DSP.Layout){
+			case "PriceColumns":
+			case "DS1InventoryList":
+				DSP.PriceFormat="";
+			break;
+			case "TwoImageStacked":
+			case "StackedPrice":
+				DSP.PriceFormat="BLOCK";
+			break;
+			case "V11":
+				DSP.PriceFormat="";
+			break;
+		}
+		$(".main").removeClass("DS1InventoryList V11 StackedPrice TwoImageStacked PriceColumns").addClass(DSP.Layout); 
+
+		$(this).val(DSP.Layout);
+		RefreshData();
+	});
+	$("#InvMoreOptions").click(function(){
+		$("body").toggleClass("ALLOPTIONS");
+	});
+});
+</script>
+
+<script id="jsCachedFile" src="https://www.fydafreightliner.com/imglib/Inventory/cache/2975/UVehInv.js?v=8692044" type="text/javascript"></script><link rel="canonical" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6"><script>
+
+(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+
+(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+
+m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+
+})(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+ga('create', 'UA-77307431-1', 'auto');
+
+ga('send', 'pageview');
+
+</script>
+
+
+
+<!-- END GOOGLE ANALYTICS UA SCRIPT -->
+
+<!-- APM -->
+
+<script src="https://cdn.jsdelivr.net/npm/@elastic/apm-rum@5.9.1/dist/bundles/elastic-apm-rum.umd.min.js"></script>
+
+
+<!-- MICROAPP STYLES -->
+
+
+
+
+<script type="text/javascript" src="https://secure.main5poem.com/js/217244.js"></script>
+<noscript><img alt="" src="https://secure.main5poem.com/217244.png" style="display:none;" /></noscript>
+
+
+
+
+	
+<div class="device-xs visible-xs"></div>
+<div class="device-sm visible-sm"></div>
+<div class="device-md visible-md"></div>
+<div class="device-lg visible-lg"></div>
+
+			<script type="text/javascript" src="https://www.fydafreightliner.com/src/lib/DataLayer/PageTypes.js"></script>
+			<script type="text/javascript" src="https://www.fydafreightliner.com/src/lib/DataLayer/TealiumDataLayer.js"></script>
+			<script type="text/javascript">
+				window.platformVersion = 6;
+				window.tealiumDataLayer = TealiumDataLayer();
+				window.dspPageType = 3;
+				window.utag_data = {"page_title":"Pre-Owned Inventory | Fyda Freightliner - Page 6","page_title_count":"48","product_list_brand_ids":[],"product_list_brands":[],"product_list_categories":[],"product_list_category_ids":[],"product_list_footer_h2_char_counts":[],"product_list_footer_h2_strings":[],"product_list_footer_h3_char_counts":[],"product_list_footer_h3_strings":[],"product_list_footer_p_char_counts":[],"product_list_header_buttons_uris":[],"product_list_header_p_char_counts":[],"product_list_ids":[],"product_list_industries":[],"product_list_make_ids":[],"product_list_makes":[],"product_list_names":[],"product_list_on_sale":[],"product_list_prices":[],"product_list_msrp":[],"product_list_types":[],"product_list_years":[],"product_list_vins":[],"product_list_external_colors":[],"product_list_did_active":[],"search_filters":[],"search_result_count":"0","site_company_name":"Fyda Freightliner","site_company_city":"West Jefferson","site_company_state":"Ohio","site_company_zip_code":"43162","site_language":"en-us","site_country":"US","site_id":"2975","site_internal_id":"2975","site_phone_main":"-","site_platform":"Dealer Spike","site_section":"xpreownedinventory","tealium_event":"product_list_view","podium_chatbox_active":false,"digital_retailing_active":false,"reserve_a_unit_active":false,"did_active":false,"ga4_id":"G-L2G0SYZD5F"};
+				window.utag_data.lv_cm_enabled = true;
+				if (window.dspPageType === PageTypes.InventoryDetail) {
+					window.tealiumDataLayer.MergeScrapedData(window.dspPageType);
+				}
+			</script>
+			
+			<script type="text/javascript">
+				(function(a,b,c,d){
+				a='//tags.tiqcdn.com/utag/dtms/dealerspike-marketing/prod/utag.js';
+				b=document;c='script';d=b.createElement(c);d.src=a;d.type='text/java'+c;d.async=true;
+				a=b.getElementsByTagName(c)[0];a.parentNode.insertBefore(d,a);
+				})();
+			</script>
+			
+			<script>
+				window.addEventListener('load', function() {
+					// setup modal form datalayer events
+					$('#modalBox').on('shown.bs.modal', function(event, el) {
+						var form = $('form', event.target).first();
+						if (form && form.length) {
+							window.tealiumDataLayer.TriggerFormLoad(form);
+							window.utag_event_data = {};
+							form.find(":input:not([type=submit])").on("input.datalayerFormInteraction",function(){
+								window.utag_event_data["tealium_event"] = "form_interaction";
+								window.tealiumDataLayer.TriggerUserActionEvent();
+								form.find(":input:not([type=submit])").off("input.datalayerFormInteraction");
+							});
+						}
+					});
+
+					
+				});
+				
+			</script>
+		<!-- <script src="//junipertrimsdbshowroom.clients.dealerspike.net/js/qaCheck.js" type="text/javascript"></script> -->
+<header dst-header="1" class="dst-header-container-none navbar-on-bottom">
+<!--     
+<div class="covid">
+	<h2>COVID-19 ADVISORY | <a class="letter" href="/--homepage-announcement">CLICK HERE FOR UPDATES</a> </h2>
+</div> 
+ -->
+
+	<nav class="navbar" id="main-nav" role="navigation">
+		<div>
+			<div class="header-brand">
+				<a href="https://www.fydafreightliner.com/">
+					<img src="https://www.fydafreightliner.com/images/fydafreightliner-logo.png" alt="Fyda Freightliner is located in West Jefferson, OH, and proudly serves Timberbrook Woods, Sweetwater, Lincoln Village and Hillard Green areas">
+				</a>
+			</div>
+		</div>
+		<div class="navbar-header">
+			<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target=".navbar-collapse">
+				<span class="sr-only">Toggle navigation</span>
+				<span class="icon-bar">&nbsp;</span>
+				<span class="icon-bar">&nbsp;</span>
+				<span class="icon-bar">&nbsp;</span>
+			</button>
+		</div>
+		<div class="navbar-collapse collapse">
+			<ul class="nav navbar-nav">
+				<li><a href="https://www.fydafreightliner.com/">Home</a></li>
+				<li class="dropdown">
+					<a aria-expanded="false" class="dropdown-toggle" data-toggle="dropdown" href="https://www.fydafreightliner.com/learn-about-us--info" role="button">About</a>
+					<ul class="dropdown-menu" role="menu">
+						<li><a href="https://www.fydafreightliner.com/learn-about-us--info">About Us</a></li>
+						<!-- <li><a href="/blog">Blog</a></li> -->
+						<li><a href="https://www.fydafreightliner.com/learn-more-about--elite-support-certified">Elite Support</a></li>
+						<li><a href="https://www.fydafreightliner.com/learn-more-about-us--history">History</a></li>
+						<li><a href="https://www.fydafreightliner.com/learn-more-about--unifying-principles">Unifying Principles</a></li>
+						<li><a href="https://www.fydafreightliner.com/learn-more-about--community-involvement">Community Involvement</a></li>
+						<li><a href="https://www.fydafreightliner.com/--xNewsletter">Newsletter Signup</a></li>
+						<li><a href="https://www.fydafreightliner.com/read-current-company-news--blog">In the News</a></li>
+						<li><a href="https://www.fydafreightliner.com/check-out-our-featured-videos--xInvVideoMap">Videos</a></li>
+						<li><a href="https://www.fydafreightliner.com/check-out-info-and-learn-more--downloads">Downloads</a></li>
+					</ul>
+				</li>
+				<li class="dropdown">
+					<a aria-expanded="false" class="dropdown-toggle" data-toggle="dropdown" href="https://www.fydafreightliner.com/meet-our-locations--dealership-locations" role="button">Locations</a>
+					<ul class="dropdown-menu" role="menu">
+						<li><a href="https://www.fydafreightliner.com/meet-our-locations--dealership-locations">Location Listing &amp; Map</a></li>
+						<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-walton">Walton, KY</a></li>
+						<li class="dropdown sub-menu">
+							<a class="sub-dropdown-toggle" href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-cincinnati">Cincinnati, OH</a>
+							<ul class="dropdown-menu sub-locations-drop-down" id="subnav" role="menu">
+								<li class="mobile-link">
+									<a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-cincinnati">Cincinnati, OH</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-yard-trucks">Yard Trucks</a>
+								</li>
+							</ul>
+						</li>
+						<li class="dropdown sub-menu">
+							<a class="sub-dropdown-toggle" href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-columbus">Columbus, OH</a>
+							<ul class="dropdown-menu sub-locations-drop-down" id="subnav" role="menu">
+								<li class="mobile-link">
+									<a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-columbus" title="Columbus, OHmaps and hours">Columbus, OH</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/--columbus-uptime-mobile-repair-service">Mobile Repair Service</a>
+								</li>
+							</ul>
+						</li>
+						<!--li><a href="/map-and-hours-for-our-dealership--hours-columbus">Columbus, OH</a></li-->
+						<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-zanesville">Zanesville, OH</a></li>
+						<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-youngstown">Youngstown, OH</a></li>
+						<li class="dropdown sub-menu">
+							<a class="sub-dropdown-toggle" href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-pittsburgh">Pittsburgh, PA</a>
+							<ul class="dropdown-menu sub-locations-drop-down" id="subnav" role="menu">
+								<li class="mobile-link">
+									<a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-pittsburgh" title="Pittsburgh, PA maps and hours">Pittsburgh, PA</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/--pittsburgh-mobile-repair-service">Mobile Repair Service</a>
+								</li>
+							</ul>
+						</li>
+						<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-barkeyville">Barkeyville, PA</a></li>
+						<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-cranberry">Cranberry, PA</a></li>
+					</ul>
+				</li>
+				<li class="dropdown">
+					<a aria-expanded="false" class="dropdown-toggle" data-toggle="dropdown" href="https://www.fydafreightliner.com/default.asp?page=showroom" role="button">Truck Sales</a>
+					<ul class="dropdown-menu" role="menu">
+						<li><a href="https://www.fydafreightliner.com/default.asp?page=showroom">Showroom</a></li>
+					<!--	<li><a href="/--FifthGenerationCascadia" target="_blank">Build Your Fifth Generation Casacadian</a></li>-->
+						<!--<li><a href="/--new-cascadia" target="_blank">Build Your New Cascadia</a></li>-->
+					<!--	<li><a href="/--m2-106-medium-duty-truck" target="_blank">Build Your M2 106 Medium Duty-->
+								Truck
+						<li><a href="https://www.fydafreightliner.com/--payment-calculator">Payment Calculator Tool</a></li>
+						<li><a href="https://www.fydafreightliner.com/default.asp?page=xFeaturedInventory">Featured Inventory</a></li>
+						<li class="dropdown sub-menu">
+							<a tabindex="-1" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#" class="sub-dropdown-toggle">New Inventory</a>
+							<ul class="dropdown-menu" id="subnav" role="menu">
+								<li><a href="https://www.fydafreightliner.com/commercial-trucks-vans-for-sale-ky-oh-pa--xNewInventory">New Inventory</a></li>
+								<li>
+									<a href="https://www.fydafreightliner.com/default.asp?page=xAllInventory&amp;vc=expeditor%20trucks%20/%20hot%20shot%20trucks">
+										Expediters</a></li>
+								<li>
+									<a href="https://www.fydafreightliner.com/isuzu-landscape-trucks-for-sale--xNewInventory?vc=landscape%20trucks&amp;make=isuzu%20trucks">
+										Landscape Trucks</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/--xAllInventory?vc=dump%20trucks">Dump Trucks</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/default.asp?page=xNewInventory&amp;sq=garbage">Roll-Off Trucks</a>
+								</li>
+								<!-- <li>
+									<a href="/default.asp?page=xNewInventory&sq=sprinter "> Sprinter Vans</a>
+								</li> -->
+								<li>
+									<a href="https://www.fydafreightliner.com/default.asp?page=xNewInventory&amp;sq=walk%20in%20van%20%2F%20step%20van">
+										Walk-in/Step Vans</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/default.asp?page=xNewInventory&amp;sq=m2%20box%20truck">
+										Box Trucks</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/cab-and-chassis-trucks-for-sale-ky-oh-pa--xNewInventory?vc=cab%20%26%20chassis%20trucks">
+										Cab &amp; Chassis</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/yard-trucks--xallinventory?vc=yard%20spotter%20trucks">
+										Yard Trucks</a>
+								</li>
+
+							</ul>
+						</li>
+						<li class="dropdown sub-menu">
+							
+							<a tabindex="-1" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#" class="sub-dropdown-toggle">Pre-Owned Inventory</a>
+							<ul class="dropdown-menu" id="subnav" role="menu">
+								<li><a href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory">Pre-Owned Inventory</a></li>
+								<li>
+									<a href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner">
+										Freightliner®</a></li>
+								<li><a href="https://www.fydafreightliner.com/--xpreownedinventory?make=Western%20Star"> Western Star</a></li>
+								<li>
+									<a href="https://www.fydafreightliner.com/--xpreownedinventory?make=Isuzu"> Isuzu</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/pre-owned-peterbilt-trucks-for-sale--xPreOwnedInventory?make=peterbilt">Peterbilt</a>
+								</li>
+								<li>
+									<a href="https://www.fydafreightliner.com/pre-owned-kenworth-trucks-for-sale--xPreOwnedInventory?make=kenworth">
+										Kenworth</a>
+								</li>
+								<li><a href="https://www.fydafreightliner.com/pre-owned-international-trucks-for-sale--xPreOwnedInventory?make=international">International®</a>
+								</li>
+								<li><a href="https://www.fydafreightliner.com/pre-owned-volvo-trucks-for-sale--xPreOwnedInventory?make=volvo">Volvo</a>
+								</li>
+								<li><a href="https://www.fydafreightliner.com/pre-owned-mack-trucks-for-sale--xPreOwnedInventory?make=mack%20trucks">Mack</a>
+								</li>
+								<li><a href="https://www.fydafreightliner.com/pre-owned-mack-trucks-for-sale--xPreOwnedInventory?make=ottawa">Kalmar Ottawa</a>
+								</li>
+
+							</ul>
+						</li>
+						<!-- <li><a href="/get-a-quote-pricing--xget_quote">Get A Quote</a></li> -->
+						<li><a href="https://www.fydafreightliner.com/buy-your-truck-cab-dump-medium-sleeper-van-with-credit--financing">Vehicle
+								Financing</a></li>
+						<!-- <li><a href="/trade-in-your-truck-cab-dump-medium-sleeper-van--xtrade_value">Value Your Trade</a></li> -->
+						<!-- <li><a href="/test-drive-a-vehicle--xsched_ride">Schedule a Test Ride</a></li> -->
+						<!-- <li><a href="/check-out-info-and-learn-more--downloads">Downloads</a></li> -->
+					</ul>
+				</li>
+			<li><a class="yard truck" href="https://www.fydafreightliner.com/--yard-truck">Yard Trucks</a></li>
+				<!--li><a class='noPop' href="/default.asp?page=yard-truck">Yard Truck Rental</a></li-->
+				<li class="dropdown">
+					<a aria-expanded="false" class="dropdown-toggle" data-toggle="dropdown" href="https://www.fydafreightliner.com/we-offer-a-great-variety-of--parts" role="button">Parts</a>
+					<ul class="dropdown-menu" role="menu">
+						<li><a href="https://www.fydafreightliner.com/we-offer-a-great-variety-of--parts">Parts Department</a></li>
+						<li><a href="https://www.fydafreightliner.com/check-out-our--government-parts">Government Parts Sales</a></li>
+						<!--	<li><a href="/default.asp?page=xcomingsoon">Pinnacle Parts Sales</a></li>-->
+						<li><a href="https://www.fydafreightliner.com/check-out-our-parts-service--specials">Parts Specials</a></li>
+						<li><a href="https://www.fydafreightliner.com/buy-parts-and-accessories--xparts_request">Parts Request</a></li>
+						<li><a href="https://www.fydafreightliner.com/exceleratoruptimeturbochargedpartsaccountrequest">Request Excelerator Parts Account</a></li>
+					</ul>
+		 		</li>
+				<li class="dropdown">
+					<a aria-expanded="false" class="dropdown-toggle" data-toggle="dropdown" href="https://www.fydafreightliner.com/we-repair-your-truck-cab-dump-medium-sleeper-van--service" role="button">Service</a>
+					<ul class="dropdown-menu" role="menu">
+						<li><a href="https://www.fydafreightliner.com/we-repair-your-truck-cab-dump-medium-sleeper-van--service">Service Department</a>
+						</li>
+						<li><a href="https://www.fydafreightliner.com/check-out-our-parts-service--specials">Service Specials</a></li>
+						<li><a href="https://www.fydafreightliner.com/schedule-an-appointment--xservice_request">Service Appointment Request</a></li>
+					</ul>
+				</li>
+				<li class="dropdown">
+					<a aria-expanded="false" class="dropdown-toggle" data-toggle="dropdown" href="https://www.fydafreightliner.com/check-out-our-service--body-and-detail" role="button">Body &amp; Detail</a>
+					<ul class="dropdown-menu" role="menu">
+						<li><a href="https://www.fydafreightliner.com/check-out-our-service--body-and-detail">Visit Body Shop</a></li>
+						<li><a href="https://www.fydafreightliner.com/--detail-shop">Visit Detail Shop</a></li>
+						<!--li><a href="/send-us-an-email--body_shop">Contact Body Shop</a></li-->
+						<!--li><a href="/send-us-an-email--detail_shop">Contact Detail Shop</a></li-->
+					</ul>
+				</li>
+				<li><a class="noPop" href="https://www.fydafreightliner.com/come-and-join-our-team--employment">Careers</a></li>
+				<!-- <li class="dropdown">
+					<a aria-expanded="false" class="dropdown-toggle" data-toggle="dropdown" href="/come-and-join-our-team--employment" role="button">Careers</a>
+					<ul class="dropdown-menu dropdown-menu-right" role="menu">
+						<li><a href="/come-and-join-our-team--employment">Work at Fyda Freightliner</a></li>
+						<li><a href="/apply-online-and-join-our-team--xcareers">Apply Online</a></li>
+					</ul>
+				</li> -->
+
+				<li class="dropdown">
+					<a aria-expanded="false" class="dropdown-toggle" data-toggle="dropdown" href="https://www.fydafreightliner.com/" role="button">Contact Us</a>
+					<ul class="dropdown-menu dropdown-menu-right" role="menu">
+						<li><a href="https://www.fydafreightliner.com/send-us-an-email--xcontact">Send Us An Email</a></li>
+						<li><a href="https://www.fydafreightliner.com/--xNewsletter">Newsletter Signup</a></li>
+						<li><a href="https://www.fydaftl.com/secure-files/customer_login.aspx">Customer Login</a></li>
+					</ul>
+				</li>
+
+				<!--<li><a href="/send-us-an-email--xcontact">Contact Us</a></li>-->
+			</ul>
+		</div>
+	</nav>
+	<div class="vcard">
+		<div class="fn org">Fyda Freightliner</div>
+		<div class="adr">
+			<div class="street-address">2700 NE Plain City Georgesville Rd</div>
+			<div> <span class="locality">West Jefferson</span>, <span class="region"><abbr class="region" title="Ohio">OH</abbr></span> <span class="postal-code">43162</span></div>
+			<div class="country-name">US</div>
+		</div>
+		<div>Phone: <span class="tel">-</span></div>
+		<div>Email: <span class="email">sales@fydafreightliner.com</span></div>
+		<div>
+			<span class="tel"><span class="type">Fax</span>:
+				<span class="value"></span></span>
+		</div>
+	</div><!-- !.vcard -->
+</header>
+<script type="text/javascript">
+
+    $(function () {
+
+        function is_touch_device() {
+            return !!('ontouchstart' in window);
+        }
+
+        if (is_touch_device()) {
+            $('#main-nav .dropdown-toggle').attr('href', 'javascript:;');
+
+            $('#main-nav .sub-dropdown-toggle').on('touchstart', function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                $(this).siblings('#subnav').toggleClass('showSubMenu');
+            });
+        }
+
+    });
+
+</script>
+
+  <div id="main" role="main" class="xinvlist lightNav MULTILOCATION">
+    <div id="content" class="xcontent xinventory xpreownedinventory">
+		<div data-snippetid="featuredbanneraboveh1"></div>
+		<div class="content-header"><h1 class="pageH1">Used Freightliner® Trucks For Sale in Kentucky, Ohio, &amp; Pennsylvania</h1></div>
+		<div data-snippetid="featuredbannerbelowh1"><p>At Fyda Freightliner, we specialize in providing a diverse selection of used Freightliner® trucks that cater to various needs. Our inventory is packed with reliable options perfect for your business operations. Located in Kentucky, Ohio, &amp; Pennsylvania, we proudly serve customers throughout these regions. Whether you're looking for durability or efficiency, our used Freightliner® trucks deliver exceptional performance. Visit us today to explore our offerings and find the perfect truck to enhance your fleet.</p>
+</div><div class="container"><ul class="nav nav-tabs" id="location-tabs"><li class="active" id="allInventory"><a data-val="" href="https://www.fydafreightliner.com/--xAllInventory">All Inventory</a></li><li id="walton"><a data-val="walton ky" href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory#page=xPreOwnedInventory&amp;location=walton%20ky">Walton, KY</a></li><li id="cincinnati"><a data-val="cincinnati oh" href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory#page=xPreOwnedInventory&amp;location=cincinnati%20oh">Cincinnati, OH</a></li><li id="columbus"><a data-val="columbus oh" href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory#page=xPreOwnedInventory&amp;location=columbus%20oh">Columbus, OH</a></li><li id="zanesville"><a data-val="zanesville oh" href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory#page=xPreOwnedInventory&amp;location=zanesville%20oh">Zanesville, OH</a></li><li id="youngstown"><a data-val="youngstown oh" href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory#page=xPreOwnedInventory&amp;location=youngstown%20oh">Youngstown, OH</a></li><li id="pittsburgh"><a data-val="pittsburgh pa" href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory#page=xPreOwnedInventory&amp;location=pittsburgh%20pa">Pittsburgh, PA</a></li><li id="barkeyville"><a data-val="barkeyville pa" href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory#page=xPreOwnedInventory&amp;location=barkeyville%20pa">Barkeyville, PA</a></li></ul></div>
+		
+
+		<div data-snippetid="featuredbanner"><a class="inventory-button" href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory">Used Trucks</a></div>
+
+	  <form name="main">
+		
+		
+		
+		
+		
+		
+		<div id="filtering">
+			<div id="InvSearchContainer">
+				<div id="dvSearch">
+					
+					<input type="search" id="iSearch" class="hashKey paramName" rel="sq" value="" placeholder="Search" title="Type in values to search on..." aria-label="Enter Search Query">
+					<!--button type="button" id="iSearchButton" ><span class="SearchText">Find</span><span class="fa fa-search"></span></button-->
+					<button type="button" id="iGoSearch" aria-label="Submit Search"><span class="GoText"></span><span class="fa fa-search"></span></button>
+					<div id="dvSearchErr"></div>
+				</div>
+				<div id="dvFilters">
+					<div>
+						<div id="dvSortBy">
+							<select id="sortoptions" name="sortoptions" rel="s" aria-label="Sort Inventory Results"><option value="(Sort By)">(Sort By)</option><option value="Brand">Brand</option><option value="Date Added">Date Added</option><option value="Date Modified">Date Modified</option><option value="Fuel Type">Fuel Type</option><option value="Horsepower">Horsepower</option><option value="Hours">Hours</option><option value="Length">Length</option><option value="Make">Make</option><option value="Mileage">Mileage</option><option value="Model">Model</option><option value="Price">Price</option><option value="Stock">Stock</option><option value="Weight">Weight</option><option value="Year">Year</option></select>
+							<span id="sortdirWrapper">
+								<button type="button" id="sortdir" name="sortdir" class="hashKey" rel="d">
+									<span class="descendingOrder"><span class="buttontext">Sort Descending</span><span class="fa fa-sort-amount-desc"></span></span>
+									<span class="ascendingOrder"><span class="buttontext">Sort Ascending</span><span class="fa fa-sort-amount-asc"></span></span>
+								</button>
+							</span>
+						</div>
+						<div id="paginationWrapperTop" class="paginationWrapper">
+							<div class="nav">
+								<a id="prev" class="pageButton prev" aria-label="Previous Page" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=5" aria-disabled="false" tabindex="0">
+									<span class="fa fa-caret-left"></span>
+									<span class="PrevText">Prev</span>
+								</a>
+								<span class="pagenumbering">
+									<span id="pagination"><span class="pageText">Page:</span><span id="PageNumTop">6 of 6</span><span class="Units">(80 units)</span></span>
+								</span>
+								<a id="next" class="pageButton next" aria-label="Next Page" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#" aria-disabled="true" tabindex="-1">
+									<span class="NextText">Next</span>
+									<span class="fa fa-caret-right"></span>
+								</a>
+							</div>
+						</div>
+						<div id="InvFilterControls">
+							<button id="InvMoreOptions" type="button" aria-label="More Filter Options"><span class="MoreOptionsText moretext">More</span><span class="MoreOptionsText lesstext">Less</span><span class="MoreOptionsArrow fa fa-caret-down"></span><span class="MoreOptionsArrow fa fa-caret-up"></span></button>
+							<button id="InvReset" type="button" aria-label="Reset Filters"><span class="ResetText">Reset</span><span class="fa fa-undo"></span></button>
+						<button id="listPagePrint" style="">Print</button></div>
+					</div>
+				</div>
+			</div>
+			<div id="InvToolbar" class="filteroptions">
+				<ul><li id="INV-NEWUSED" class="hidden"><select id="NewUsed" name="newused" class="" rel="t" aria-label="Filter by Condition"><option value="">(New &amp; Used)</option><option value="preowned" selected="selected">PreOwned</option></select></li><li id="INV-VEHTYPES"><select id="InvVehType" name="invvehtype" class="hashKey paramName" rel="vt" aria-label="Filter by Vehicle Type"><option value="">(All Vehicle Types)</option><option value="heavy duty truck">Heavy Duty Truck</option><option value="medium duty truck">Medium Duty Truck</option><option value="truck">Truck</option></select></li><li id="INV-CATEGORIES"><select id="InvCategories" name="categories" class="hashKey paramName" rel="vc" aria-label="Filter by Category"><option value="">(All Categories)</option><option value="box truck">Box Truck</option><option value="box trucks">Box Trucks</option><option value="box trucks - reefer / refrigerated">Box Trucks - Reefer / Refrigerated</option><option value="box trucks - straight trucks">Box Trucks - Straight Trucks</option><option value="cab &amp; chassis">Cab &amp; Chassis</option><option value="cab &amp; chassis trucks">Cab &amp; Chassis Trucks</option><option value="conventional day cab trucks">Conventional Day Cab Trucks</option><option value="conventional with sleeper">Conventional with Sleeper</option><option value="conventional without sleeper">Conventional without Sleeper</option><option value="day cab">Day Cab</option><option value="day cab tractors">Day Cab Tractors</option><option value="dump truck">Dump Truck</option><option value="dump trucks">Dump Trucks</option><option value="expeditor trucks / hot shot truck">Expeditor Trucks / Hot Shot Truck</option><option value="flatbed trucks">Flatbed Trucks</option><option value="on highway">On Highway</option><option value="other">Other</option><option value="reefer truck">Reefer Truck</option><option value="sleeper">Sleeper</option><option value="sleeper tractors">Sleeper Tractors</option><option value="stake trucks">Stake Trucks</option><option value="van trucks / box trucks (moving)">Van Trucks / Box Trucks (Moving)</option></select></li><li id="INV-MAKES"><select id="InvMakes" name="makes" class="hashKey paramName" rel="make" aria-label="Filter by Make"><option value="">(All Makes)</option><option value="ford">Ford</option><option value="freightliner" selected="selected">Freightliner</option><option value="isuzu">ISUZU</option><option value="international">International</option><option value="kalmar">Kalmar</option><option value="kenworth">Kenworth</option><option value="mercedes-benz">Mercedes-Benz</option><option value="reitnouer">Reitnouer</option><option value="western star">Western Star</option></select></li>
+
+					
+					<li id="INV-YEARS"><select id="InvYears" name="years" class="hashKey paramName" rel="year" aria-label="Filter by Year"><option value="">(All Years)</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2012">2012</option></select></li>
+					
+					<li id="INV-LOCATIONS"><select id="locations" name="locations" class="hashKey paramName" rel="location" aria-label="Filter by Location"><option value="">(All Locations)</option><option value="barkeyville pa">Barkeyville PA</option><option value="cincinnati oh">Cincinnati OH</option><option value="columbus oh">Columbus OH</option><option value="pittsburgh pa">Pittsburgh PA</option><option value="walton ky">Walton KY</option><option value="youngstown oh">Youngstown OH</option><option value="zanesville oh">Zanesville OH</option></select></li>
+					<li id="INV-MODELS" class=""><select id="InvModels" name="models" class="hashKey paramName" rel="model" aria-label="Filter by Model"><option value="">(All Models)</option><option value="business class m2 106">BUSINESS CLASS M2 106</option><option value="business class m2 112">BUSINESS CLASS M2 112</option><option value="cascadia 116">CASCADIA 116</option><option value="cascadia 126">CASCADIA 126</option><option value="cascadia®">Cascadia®</option><option value="cascadia® fifth generation sleeper cab mid-roof xt 116&quot; / 126&quot; bbc 72&quot;">Cascadia® Fifth Generation Sleeper Cab Mid-Roof XT 116" / 126" BBC 72"</option><option value="cascadia® sleeper cab 126&quot; bbc 72&quot; rr">Cascadia® Sleeper Cab 126" BBC 72" RR</option><option value="cascadia® sleeper cab 126&quot; bbc 72&quot; xt">Cascadia® Sleeper Cab 126" BBC 72" XT</option><option value="m2 106">M2 106</option><option value="m2 106 plus day cab">M2 106 Plus Day Cab</option><option value="new cascadia®">New Cascadia®</option></select></li>
+					
+					<li id="INV-VEHGROUPS" class="hidden"><select id="InvVehGroup" name="invvehgroup" class="hashKey paramName" rel="vg" aria-label="Filter by Group"><option value="">(All Categories)</option><option value="other">Other</option></select></li>
+					<li id="INV-FAMILIES" class="hidden DS-DISABLED"><select id="InvFamilys" name="familys" class="hashKey paramName" rel="family" aria-label="Filter by Family" disabled="disabled"><option value="">(Select A Family)</option></select></li>
+					<li id="INV-BRANDS" class="hidden DS-DISABLED"><select id="InvBrands" name="brands" class="hashKey paramName" rel="brand" aria-label="Filter by Brand" disabled="disabled"><option value="">(Select A Brand)</option></select></li>
+					
+					<li id="INV-PRICES"><select id="InvPriceRange" name="pricerange" class="hashKey paramName" rel="fAmtRange" aria-label="Filter by Price Range"><option value="">(Price Range)</option><option value="0-10">$0-$10k</option><option value="10-20">$10k-$20k</option><option value="20-50">$20k-$50k</option><option value="50-100">$50k-$100k</option><option value="100-">$100k +</option></select></li>
+					<li id="INV-FLOORPLANS" class="hidden DS-DISABLED"><select id="InvFloorPlan" class="hashKey paramName rv" name="invfloorplan" rel="floorplan" aria-label="Filter by Floorplan" disabled="disabled"><option value="">(All Floorplans)</option></select></li>
+					<li id="INV-LENGTHS"><select id="InvLength" class="hashKey rv marine" name="InvLength" rel="length" aria-label="Filter by Length"><option value="">(Select Length)</option><option value="0-24">Up to 24 ft.</option><option value="25-29">25 ft. - 29 ft.</option><option value="30-34">30 ft. - 34 ft.</option><option value="35-">35 ft. and Above</option></select></li>
+					<li id="INV-WEIGHTS"><select id="InvWeight" class="hashKey paramName rv marine " name="InvWeight" rel="weight" aria-label="Filter by Weight"><option value="">(Select Weight)</option><option value="0-4000">0-4000 lb</option><option value="4001-7500">4001-7500 lb</option><option value="7501-">7501 lb +</option></select></li>
+					<li id="INV-HULLMATERIALS" class="hidden DS-DISABLED"><select id="InvHullMaterial" class="hashKey marine paramName empty" name="Hull Material" data-name="Hull Materials" rel="hullmaterial" aria-label="Filter by Hull Material" disabled="disabled"><option value="">(Hull Materials)</option></select></li>
+					<li id="INV-PROPULSIONS" class="hidden"><select id="InvPropulsion" class="hashKey marine paramName" name="Propulsion" data-name="Propulsion Types" rel="propulsion" aria-label="Filter by Propulsion Type"><option value="">(Propulsion Types)</option><option value="4x2">4x2</option><option value="6x4">6x4</option></select></li>
+					<li id="INV-SLEEPS" class="hidden"><select id="InvSleeps" class="hashKey rv" name="InvSleeps" rel="sleeps" aria-label="Filter by Sleep Capacity"><option value="">(Sleeps)</option><option value="1">Sleeps 1</option><option value="2">Sleeps 2</option></select></li>
+					<li id="INV-FUELTYPES"><select id="InvFuelType" name="InvFuelType" class="hashKey paramName" rel="ft" aria-label="Filter by Fuel Type"><option value="">(All Fuel Types)</option><option value="d">Diesel</option></select></li>
+					
+				</ul>
+			</div>
+		</div><div id="compareVeh"><ul><li></li></ul><div class="compareOptions"><a href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#" class="lead-button btn btn-primary" data-target="#compareModal" data-toggle="modal" type="button" id="compareButton">Compare</a><a href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#" id="clearCompare" class="lead-button"> Clear </a></div></div>
+        <div class="main DS1InventoryList">
+		  <div id="MessageBox"></div>
+          <div id="VehBody"><div class="vehicle_row dspYear-2012 dspCondition-PREOWNED dspBodyType-HEAVY-DUTY-TRUCK dspSubType-CAB-CHASSIS dspMake-FREIGHTLINER- dspModel-BUSINESS-CLASS-M2-112 images-1" rel="17518516"><div class="unitImage"><div class="imageRow"><div class="unitImgCol img-overlay-container img-thumb"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518516&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><img class="unitImg thumbImage" src="https://cdn.dealerspike.com/imglib/v1/300x225/imglib/Assets/Inventory/9C/3E/9C3E54B0-09B7-46D8-B975-310536B94C53.jpg" title="2012 Freightliner® BUSINESS CLASS M2 112 Walton KY" alt="2012 Freightliner® BUSINESS CLASS M2 112 Walton KY"></a><div class="image_overlay  "><p class="overlay_txt "></p></div></div></div><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518516&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="fa fa-camera"></span><span class="buttontext">More Images</span></a></div><div class="unitDataBlock"><div class="InvListTop invUnitHeader"><div class="unitTitle"><h2><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518516&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory">2012 Freightliner® BUSINESS CLASS M2 112</a></h2></div><div class="unitPrice dvPriceGroupContainer"><div class="InvPrice InvRentalPrice"><h3><a href="https://www.fydafreightliner.com/--xt-xInquiry?fr=xpreownedinventory&amp;oid=17518516" data-toggle="modal" data-target="#modalBox"><span>$49,900.00</span></a></h3></div><div class="psm-pricedrop-srp-widget psm-PD-ButtonType-New" data-psm-unitid="17518516" data-psm-uniturl="https://www.fydafreightliner.com/--xInventoryDetail?id=17518516" data-psm-unitimageurl="https://cdn.dealerspike.com/imglib/v1/300x225/imglib/Assets/Inventory/9C/3E/9C3E54B0-09B7-46D8-B975-310536B94C53.jpg" data-psm-unitname="2012 Freightliner® BUSINESS CLASS M2 112" data-psm-unitprice="49900" style="color: rgb(255, 255, 255); background-color: rgb(222, 20, 26); display: block;"><span class="psm-pd-widget-content" style="display:inline-flex;align-items:center;gap:6px;"><span class="psm-pd-bell" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="100%" height="100%"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span><span class="psm-pd-widget-text">Price Drop Alert</span></span></div></div><div class="VehicleComment unitComment"><div class="InventoryComment">Fyda Freightliner Western Star of Northern Kentucky, Fyda Isuzu Trucks. 2012 Freightliner M2 112 Heavy Duty Tandem Axle Cab and Chassis, Detroit DD13 450HP, Allison 4500 RDS Transmission, 111,871 miles, 20K front axle, 46K rear axle. Low miles, perfect for Dump truck, Roll off, Hook lift, etc.  *Doc Fee Included</div></div></div><div class="invUnitInfo unitDesc"><div class="VehicleDetail" style="width: 68%;"><ul class="unitSpecs"><li class="VehicleLocation"><span class="unitLabel" style="text-transform: capitalize;">Location</span><span class="InvDistance unitValue">Walton KY</span></li><li class="stockno"><span class="unitLabel" style="text-transform: capitalize;">Stock</span><span class="unitValue">401530</span></li><li class="InvCondition"><span class="conditionLabel unitLabel" style="text-transform: capitalize;">Condition</span><span class="conditionValue unitValue">PreOwned</span></li><li class="InvMileage"><span class="unitLabel" style="text-transform: capitalize;">Mileage</span><span class="unitValue">111,871</span></li><li class="InvEngine"><span class="engineLabel unitLabel" style="text-transform: capitalize;">Engine</span><span class="engineValue unitValue">DETROIT</span></li><li class="InvHorsePower"><span class="horsepowerLabel unitLabel" style="text-transform: capitalize;">Horsepower</span><span class="horsepowerValue unitValue">450</span></li><li class="FuelType"><span class="FuelTypeLabel unitLabel" style="text-transform: capitalize;">Fuel Type </span><span class="unitValue">Diesel</span></li><li class="InvTransmission"><span class="transmissionLabel unitLabel" style="text-transform: capitalize;">Transmission</span><span class="transmissionValue unitValue">Automatic</span></li><li class="HeavyTruck-Specs InvHeavyTruck-ratio"><span class="unitLabel" style="text-transform: capitalize;">Ratio</span><span class="unitValue">4.89</span></li><li class="Propulsion"><span class="PropulsionLabel unitLabel" style="text-transform: capitalize;">Drive</span><span class="unitValue">6x4</span></li><li class="HeavyTruck-Specs InvHeavyTruck-suspension-type"><span class="unitLabel" style="text-transform: capitalize;">Suspension type</span><span class="unitValue">Spring</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheels"><span class="unitLabel" style="text-transform: capitalize;">Wheels</span><span class="unitValue">All Steel</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheelbase"><span class="unitLabel" style="text-transform: capitalize;">Wheelbase</span><span class="unitValue">226</span></li><li class="HeavyTruck-Specs InvHeavyTruck-front-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Front axle weight</span><span class="unitValue">20000</span></li><li class="HeavyTruck-Specs InvHeavyTruck-rear-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Rear axle weight</span><span class="unitValue">46000</span></li><li class="HeavyTruck-Specs InvHeavyTruck-cabconfig"><span class="unitLabel" style="text-transform: capitalize;">Cab type</span><span class="unitValue">Standard Cab</span></li><li class="color"><span class="colorLabel unitLabel" style="text-transform: capitalize;">Color</span><span class="colorValue unitValue">White</span></li><li class="InvWeight"><span class="unitLabel" style="text-transform: capitalize;">Weight </span><span class="unitValue">66000lbs.</span></li><li class="HeavyTruck-Specs InvHeavyTruck-axle"><span class="unitLabel" style="text-transform: capitalize;">Rear axles</span><span class="unitValue">Tandem</span></li></ul></div><div class="unitBrand" style="height: 40px; float: right; margin-right: 15px; margin-bottom: 10px;"><img src="https://cdn.dealerspike.com/imglib/inv/icons/icon_Freightliner.png" alt="" style="display: block; width: auto; height: auto; max-width: 100%;"></div></div><div class="textbuttons ptsansnarrow InvListBottom"><ul><li class="invViewDetails textbutton nonmodal"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518516&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-cogs"></span><span class="buttontext textbuttonContent">View Details</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invMoreImages"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518516&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-camera"></span><span class="buttontext textbuttonContent">More Images</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetQuote textbutton"><a href="https://www.fydafreightliner.com/--xt-xInquiry?oid=17518516" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-comment-o"></span><span class="buttontext textbuttonContent">Get A Quote</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invValueTrade textbutton"><a href="https://www.fydafreightliner.com/--xt-xtrade_value?oid=17518516" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-exchange"></span><span class="buttontext textbuttonContent">Value Your Trade</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetFinancing textbutton"><a href="https://www.highwaycommercial.com/applynowfyda" target="_blank"><span class="textbuttonIcon fa fa-dollar"></span><span class="buttontext textbuttonContent">Get Financing</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invScheduleRide textbutton"><a href="https://www.fydafreightliner.com/--xt-xsched_ride?oid=17518516" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-calendar"></span><span class="buttontext textbuttonContent">Take A Test Ride</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invContactUs textbutton"><a href="https://www.fydafreightliner.com/--xt-xContact?fr=xpreownedinventory&amp;oid=17518516" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-envelope-o"></span><span class="buttontext textbuttonContent">Contact Us</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invPrintVehicle textbutton nonmodal"><a href="https://www.fydafreightliner.com/PrintInventory-Freightliner-Heavy-Duty-Truck-BUSINESS-CLASS-M2-112-Walton-KY-id-17518516" target="_blank"><span class="textbuttonIcon fa fa-print"></span><span class="buttontext textbuttonContent">Print</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li></ul></div></div><!-- Added:1752713003 Modified:1793233356 --></div><div class="vehicle_row dspYear-2012 dspCondition-PREOWNED dspBodyType-HEAVY-DUTY-TRUCK dspSubType-CAB-CHASSIS dspMake-FREIGHTLINER- dspModel-BUSINESS-CLASS-M2-112 images-1" rel="17518517"><div class="unitImage"><div class="imageRow"><div class="unitImgCol img-overlay-container img-thumb"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518517&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><img class="unitImg thumbImage" src="https://cdn.dealerspike.com/imglib/v1/300x225/imglib/Assets/Inventory/E6/24/E624D7C8-3417-4EC0-A437-74DB9BDD5545.jpg" title="2012 Freightliner® BUSINESS CLASS M2 112 Cincinnati OH" alt="2012 Freightliner® BUSINESS CLASS M2 112 Cincinnati OH"></a><div class="image_overlay  "><p class="overlay_txt "></p></div></div></div><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518517&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="fa fa-camera"></span><span class="buttontext">More Images</span></a></div><div class="unitDataBlock"><div class="InvListTop invUnitHeader"><div class="unitTitle"><h2><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518517&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory">2012 Freightliner® BUSINESS CLASS M2 112</a></h2></div><div class="unitPrice dvPriceGroupContainer"><div class="InvPrice InvRentalPrice"><h3><a href="https://www.fydafreightliner.com/--xt-xInquiry?fr=xpreownedinventory&amp;oid=17518517" data-toggle="modal" data-target="#modalBox"><span>$49,900.00</span></a></h3></div><div class="psm-pricedrop-srp-widget psm-PD-ButtonType-New" data-psm-unitid="17518517" data-psm-uniturl="https://www.fydafreightliner.com/--xInventoryDetail?id=17518517" data-psm-unitimageurl="https://cdn.dealerspike.com/imglib/v1/300x225/imglib/Assets/Inventory/E6/24/E624D7C8-3417-4EC0-A437-74DB9BDD5545.jpg" data-psm-unitname="2012 Freightliner® BUSINESS CLASS M2 112" data-psm-unitprice="49900" style="color: rgb(255, 255, 255); background-color: rgb(222, 20, 26); display: block;"><span class="psm-pd-widget-content" style="display:inline-flex;align-items:center;gap:6px;"><span class="psm-pd-bell" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="100%" height="100%"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span><span class="psm-pd-widget-text">Price Drop Alert</span></span></div></div><div class="VehicleComment unitComment"><div class="InventoryComment">Fyda Freightliner Cincinnati, Inc. 2012 Freightliner M2 112 Heavy Duty Tandem Axle Cab and Chassis, Detroit DD13 450HP, Allison 4500 RDS Transmission, 111,871 miles, 20K front axle, 46K rear axle. Low miles, perfect for Dump truck, Roll off, Hook lift, etc.  *Doc Fee Included</div></div></div><div class="invUnitInfo unitDesc"><div class="VehicleDetail" style="width: 68%;"><ul class="unitSpecs"><li class="VehicleLocation"><span class="unitLabel" style="text-transform: capitalize;">Location</span><span class="InvDistance unitValue">Cincinnati OH</span></li><li class="stockno"><span class="unitLabel" style="text-transform: capitalize;">Stock</span><span class="unitValue">401530</span></li><li class="InvCondition"><span class="conditionLabel unitLabel" style="text-transform: capitalize;">Condition</span><span class="conditionValue unitValue">PreOwned</span></li><li class="InvMileage"><span class="unitLabel" style="text-transform: capitalize;">Mileage</span><span class="unitValue">111,871</span></li><li class="InvEngine"><span class="engineLabel unitLabel" style="text-transform: capitalize;">Engine</span><span class="engineValue unitValue">DETROIT</span></li><li class="InvHorsePower"><span class="horsepowerLabel unitLabel" style="text-transform: capitalize;">Horsepower</span><span class="horsepowerValue unitValue">450</span></li><li class="FuelType"><span class="FuelTypeLabel unitLabel" style="text-transform: capitalize;">Fuel Type </span><span class="unitValue">Diesel</span></li><li class="InvTransmission"><span class="transmissionLabel unitLabel" style="text-transform: capitalize;">Transmission</span><span class="transmissionValue unitValue">Automatic</span></li><li class="HeavyTruck-Specs InvHeavyTruck-ratio"><span class="unitLabel" style="text-transform: capitalize;">Ratio</span><span class="unitValue">4.89</span></li><li class="Propulsion"><span class="PropulsionLabel unitLabel" style="text-transform: capitalize;">Drive</span><span class="unitValue">6x4</span></li><li class="HeavyTruck-Specs InvHeavyTruck-suspension-type"><span class="unitLabel" style="text-transform: capitalize;">Suspension type</span><span class="unitValue">Spring</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheels"><span class="unitLabel" style="text-transform: capitalize;">Wheels</span><span class="unitValue">All Steel</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheelbase"><span class="unitLabel" style="text-transform: capitalize;">Wheelbase</span><span class="unitValue">226</span></li><li class="HeavyTruck-Specs InvHeavyTruck-front-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Front axle weight</span><span class="unitValue">20000</span></li><li class="HeavyTruck-Specs InvHeavyTruck-rear-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Rear axle weight</span><span class="unitValue">46000</span></li><li class="HeavyTruck-Specs InvHeavyTruck-cabconfig"><span class="unitLabel" style="text-transform: capitalize;">Cab type</span><span class="unitValue">Standard Cab</span></li><li class="color"><span class="colorLabel unitLabel" style="text-transform: capitalize;">Color</span><span class="colorValue unitValue">White</span></li><li class="InvWeight"><span class="unitLabel" style="text-transform: capitalize;">Weight </span><span class="unitValue">66000lbs.</span></li><li class="HeavyTruck-Specs InvHeavyTruck-axle"><span class="unitLabel" style="text-transform: capitalize;">Rear axles</span><span class="unitValue">Tandem</span></li></ul></div><div class="unitBrand" style="height: 40px; float: right; margin-right: 15px; margin-bottom: 10px;"><img src="https://cdn.dealerspike.com/imglib/inv/icons/icon_Freightliner.png" alt="" style="display: block; width: auto; height: auto; max-width: 100%;"></div></div><div class="textbuttons ptsansnarrow InvListBottom"><ul><li class="invViewDetails textbutton nonmodal"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518517&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-cogs"></span><span class="buttontext textbuttonContent">View Details</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invMoreImages"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=17518517&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-camera"></span><span class="buttontext textbuttonContent">More Images</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetQuote textbutton"><a href="https://www.fydafreightliner.com/--xt-xInquiry?oid=17518517" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-comment-o"></span><span class="buttontext textbuttonContent">Get A Quote</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invValueTrade textbutton"><a href="https://www.fydafreightliner.com/--xt-xtrade_value?oid=17518517" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-exchange"></span><span class="buttontext textbuttonContent">Value Your Trade</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetFinancing textbutton"><a href="https://www.highwaycommercial.com/applynowfyda" target="_blank"><span class="textbuttonIcon fa fa-dollar"></span><span class="buttontext textbuttonContent">Get Financing</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invScheduleRide textbutton"><a href="https://www.fydafreightliner.com/--xt-xsched_ride?oid=17518517" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-calendar"></span><span class="buttontext textbuttonContent">Take A Test Ride</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invContactUs textbutton"><a href="https://www.fydafreightliner.com/--xt-xContact?fr=xpreownedinventory&amp;oid=17518517" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-envelope-o"></span><span class="buttontext textbuttonContent">Contact Us</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invPrintVehicle textbutton nonmodal"><a href="https://www.fydafreightliner.com/PrintInventory-Freightliner-Heavy-Duty-Truck-BUSINESS-CLASS-M2-112-Cincinnati-OH-id-17518517" target="_blank"><span class="textbuttonIcon fa fa-print"></span><span class="buttontext textbuttonContent">Print</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li></ul></div></div><!-- Added:1752713003 Modified:1793233356 --></div><div class="vehicle_row dspYear-2026 dspCondition-PREOWNED dspBodyType-HEAVY-DUTY-TRUCK dspSubType-SLEEPER dspMake-FREIGHTLINER- dspModel-CASCADIA-126 images-0" rel="19503711"><div class="unitImage"><div class="imageRow"><div class="unitImgCol img-overlay-container img-thumb"><span class="thumbImage"><img src="https://cdn.dealerspike.com/imglib/nimg/400x300/no-image-generic.jpg" title="No Image Available" alt="No Image Available"></span><div class="image_overlay  "><p class="overlay_txt "></p></div></div></div><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19503711&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="fa fa-info-circle"></span><span class="buttontext">More Info</span></a></div><div class="unitDataBlock"><div class="InvListTop invUnitHeader"><div class="unitTitle"><h2><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19503711&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory">2026 Freightliner® CASCADIA 126</a></h2></div><div class="unitPrice dvPriceGroupContainer"><div class="InvPrice InvRentalPrice"><h3><a href="https://www.fydafreightliner.com/--xt-xInquiry?fr=xpreownedinventory&amp;oid=19503711" data-toggle="modal" data-target="#modalBox"><span>$174,900.00</span></a></h3></div><div class="psm-pricedrop-srp-widget psm-PD-ButtonType-New" data-psm-unitid="19503711" data-psm-uniturl="https://www.fydafreightliner.com/--xInventoryDetail?id=19503711" data-psm-unitimageurl="" data-psm-unitname="2026 Freightliner® CASCADIA 126" data-psm-unitprice="174900" style="color: rgb(255, 255, 255); background-color: rgb(222, 20, 26); display: block;"><span class="psm-pd-widget-content" style="display:inline-flex;align-items:center;gap:6px;"><span class="psm-pd-bell" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="100%" height="100%"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span><span class="psm-pd-widget-text">Price Drop Alert</span></span></div></div><div class="VehicleComment unitComment"><div class="InventoryComment">2026 Freightliner CA126   DD15 455HP  Detroit DT12 Automated Transmission  Double Bunk Raised Roof Sleeper    Experience efficiency and comfort with this white 2026 Freightliner Cascadia 126. This powerhouse is driven by a 14.8L Detroit DD15 in-line diesel engine delivering 455 HP, paired seamlessly with a 12-speed Detroit DT12 automated transmission and a 2.16 ratio. Designed for long hauls, it features a 6x4 drive configuration with tandem rear axles, air ride suspension, and a 227-inch wheelbase. The chassis is equipped with aluminum wheels, disc brakes, and a sliding 5th wheel for maximum versatility. Inside, the 72-inch raised roof sleeper offers a premium retreat with two beds, cloth upholstery, and excellent A/C. With 196,000 miles, a 52,350 lb GVW, and a substantial 240-gallon fuel capacity, this Class 8 truck is ready to hit the road. VIN 3AKJHHDR0TSWM4120, Stock 428061.</div></div></div><div class="invUnitInfo unitDesc"><div class="VehicleDetail" style="width: 68%;"><ul class="unitSpecs"><li class="VehicleLocation"><span class="unitLabel" style="text-transform: capitalize;">Location</span><span class="InvDistance unitValue">Columbus OH</span></li><li class="stockno"><span class="unitLabel" style="text-transform: capitalize;">Stock</span><span class="unitValue">428061</span></li><li class="InvCondition"><span class="conditionLabel unitLabel" style="text-transform: capitalize;">Condition</span><span class="conditionValue unitValue">PreOwned</span></li><li class="InvMileage"><span class="unitLabel" style="text-transform: capitalize;">Mileage</span><span class="unitValue">196,000</span></li><li class="HeavyTruck-Specs InvHeavyTruck-sleepersize"><span class="unitLabel" style="text-transform: capitalize;">Sleepersize</span><span class="unitValue">72</span></li><li class="HeavyTruck-Specs InvHeavyTruck-sleeper"><span class="unitLabel" style="text-transform: capitalize;">Sleeper</span><span class="unitValue">Raised Roof Sleeper</span></li><li class="HeavyTruck-Specs InvHeavyTruck-sleeps"><span class="unitLabel" style="text-transform: capitalize;">Beds</span><span class="unitValue">2</span></li><li class="InvEngine"><span class="engineLabel unitLabel" style="text-transform: capitalize;">Engine</span><span class="engineValue unitValue">DETROIT</span></li><li class="HeavyTruck-Specs InvHeavyTruck-engconfigurationid"><span class="unitLabel" style="text-transform: capitalize;">Engine model</span><span class="unitValue">DD15</span></li><li class="InvHorsePower"><span class="horsepowerLabel unitLabel" style="text-transform: capitalize;">Horsepower</span><span class="horsepowerValue unitValue">455</span></li><li class="FuelType"><span class="FuelTypeLabel unitLabel" style="text-transform: capitalize;">Fuel Type </span><span class="unitValue">Diesel</span></li><li class="InvTransmission"><span class="transmissionLabel unitLabel" style="text-transform: capitalize;">Transmission</span><span class="transmissionValue unitValue">AMT</span></li><li class="HeavyTruck-Specs InvHeavyTruck-ratio"><span class="unitLabel" style="text-transform: capitalize;">Ratio</span><span class="unitValue">2.16</span></li><li class="HeavyTruck-Specs InvHeavyTruck-suspension-type"><span class="unitLabel" style="text-transform: capitalize;">Suspension type</span><span class="unitValue">Air Ride</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheels"><span class="unitLabel" style="text-transform: capitalize;">Wheels</span><span class="unitValue">Aluminum</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheelbase"><span class="unitLabel" style="text-transform: capitalize;">Wheelbase</span><span class="unitValue">227</span></li><li class="HeavyTruck-Specs InvHeavyTruck-front-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Front axle weight</span><span class="unitValue">12350</span></li><li class="HeavyTruck-Specs InvHeavyTruck-rear-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Rear axle weight</span><span class="unitValue">40000</span></li><li class="color"><span class="colorLabel unitLabel" style="text-transform: capitalize;">Color</span><span class="colorValue unitValue">White</span></li><li class="InvWeight"><span class="unitLabel" style="text-transform: capitalize;">Weight </span><span class="unitValue">52350lbs.</span></li><li class="InvFuelCapacity"><span class="FuelCapacityLabel unitLabel" style="text-transform: capitalize;">Overhaul</span><span class="FuelCapacityValue unitValue">240</span></li><li class="HeavyTruck-Specs InvHeavyTruck-axle"><span class="unitLabel" style="text-transform: capitalize;">Rear axles</span><span class="unitValue">Tandem</span></li></ul></div><div class="unitBrand" style="height: 40px; float: right; margin-right: 15px; margin-bottom: 10px;"><img src="https://cdn.dealerspike.com/imglib/inv/icons/icon_Freightliner.png" alt="" style="display: block; width: auto; height: auto; max-width: 100%;"></div></div><div class="textbuttons ptsansnarrow InvListBottom"><ul><li class="invViewDetails textbutton nonmodal"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19503711&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-cogs"></span><span class="buttontext textbuttonContent">View Details</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invMoreImages"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19503711&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-camera"></span><span class="buttontext textbuttonContent">More Images</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetQuote textbutton"><a href="https://www.fydafreightliner.com/--xt-xInquiry?oid=19503711" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-comment-o"></span><span class="buttontext textbuttonContent">Get A Quote</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invValueTrade textbutton"><a href="https://www.fydafreightliner.com/--xt-xtrade_value?oid=19503711" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-exchange"></span><span class="buttontext textbuttonContent">Value Your Trade</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetFinancing textbutton"><a href="https://www.highwaycommercial.com/applynowfyda" target="_blank"><span class="textbuttonIcon fa fa-dollar"></span><span class="buttontext textbuttonContent">Get Financing</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invScheduleRide textbutton"><a href="https://www.fydafreightliner.com/--xt-xsched_ride?oid=19503711" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-calendar"></span><span class="buttontext textbuttonContent">Take A Test Ride</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invContactUs textbutton"><a href="https://www.fydafreightliner.com/--xt-xContact?fr=xpreownedinventory&amp;oid=19503711" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-envelope-o"></span><span class="buttontext textbuttonContent">Contact Us</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invPrintVehicle textbutton nonmodal"><a href="https://www.fydafreightliner.com/PrintInventory-Freightliner-Heavy-Duty-Truck-CASCADIA-126-Columbus-OH-id-19503711" target="_blank"><span class="textbuttonIcon fa fa-print"></span><span class="buttontext textbuttonContent">Print</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li></ul></div></div><!-- Added:1797293756 Modified:1797317806 --></div><div class="vehicle_row dspYear-2024 dspCondition-PREOWNED dspSubType-OTHER dspMake-FREIGHTLINER- dspModel-CASCADIA-126 images-0" rel="19375444"><div class="unitImage"><div class="imageRow"><div class="unitImgCol img-overlay-container img-thumb"><span class="thumbImage"><img src="https://cdn.dealerspike.com/imglib/nimg/400x300/no-image-generic.jpg" title="No Image Available" alt="No Image Available"></span><div class="image_overlay  "><p class="overlay_txt "></p></div></div></div><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19375444&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="fa fa-info-circle"></span><span class="buttontext">More Info</span></a></div><div class="unitDataBlock"><div class="InvListTop invUnitHeader"><div class="unitTitle"><h2><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19375444&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory">2024 Freightliner® CASCADIA 126</a></h2></div><div class="unitPrice dvPriceGroupContainer"><div class="InvPrice InvRentalPrice"><h3><a href="https://www.fydafreightliner.com/--xt-xInquiry?fr=xpreownedinventory&amp;oid=19375444" data-toggle="modal" data-target="#modalBox"><span>$114,900.00</span></a></h3></div><div class="psm-pricedrop-srp-widget psm-PD-ButtonType-New" data-psm-unitid="19375444" data-psm-uniturl="https://www.fydafreightliner.com/--xInventoryDetail?id=19375444" data-psm-unitimageurl="" data-psm-unitname="2024 Freightliner® CASCADIA 126" data-psm-unitprice="114900" style="color: rgb(255, 255, 255); background-color: rgb(222, 20, 26); display: block;"><span class="psm-pd-widget-content" style="display:inline-flex;align-items:center;gap:6px;"><span class="psm-pd-bell" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="100%" height="100%"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span><span class="psm-pd-widget-text">Price Drop Alert</span></span></div></div><div class="VehicleComment unitComment"><div class="InventoryComment">Fyda Freightliner Youngstown Used QTY 7    Upgrade your fleet with this powerful and efficient 2024 Freightliner Cascadia 126. This blue Class 8 truck is powered by a Detroit DD15 engine delivering 505 HP, paired seamlessly with a 12-speed Detroit DT12 automated transmission. Designed for long-haul comfort, it features a 72-inch raised roof sleeper with two beds, vinyl/cloth upholstery, and an electric APU for optimal climate control.     Built for performance, this 6x4 configuration includes a 235-inch wheelbase, air ride suspension, and a sliding 5th wheel. The chassis is equipped with disc brakes, all aluminum wheels, and 22.5LP tires. With a 240-gallon fuel capacity and a set-back axle design, this vehicle balances durability with efficiency. This truck has a remaining 5yr/500k Detroit EW-4 Engine and aftertreatment warranty along with wiring and clutch warranty for 5yr/500k miles. These will not last long. Call today. Not all have deer guards. Picture is representative of all 7 trucks but may not be actual picture. Doc fees included in price.</div></div></div><div class="invUnitInfo unitDesc"><div class="VehicleDetail" style="width: 68%;"><ul class="unitSpecs"><li class="VehicleLocation"><span class="unitLabel" style="text-transform: capitalize;">Location</span><span class="InvDistance unitValue">Youngstown OH</span></li><li class="stockno"><span class="unitLabel" style="text-transform: capitalize;">Stock</span><span class="unitValue">367969</span></li><li class="InvCondition"><span class="conditionLabel unitLabel" style="text-transform: capitalize;">Condition</span><span class="conditionValue unitValue">PreOwned</span></li><li class="InvMileage"><span class="unitLabel" style="text-transform: capitalize;">Mileage</span><span class="unitValue">391,148</span></li><li class="HeavyTruck-Specs InvHeavyTruck-sleepersize"><span class="unitLabel" style="text-transform: capitalize;">Sleepersize</span><span class="unitValue">72</span></li><li class="HeavyTruck-Specs InvHeavyTruck-sleeper"><span class="unitLabel" style="text-transform: capitalize;">Sleeper</span><span class="unitValue">Raised Roof Sleeper</span></li><li class="HeavyTruck-Specs InvHeavyTruck-sleeps"><span class="unitLabel" style="text-transform: capitalize;">Beds</span><span class="unitValue">2</span></li><li class="InvEngine"><span class="engineLabel unitLabel" style="text-transform: capitalize;">Engine</span><span class="engineValue unitValue">DETROIT</span></li><li class="HeavyTruck-Specs InvHeavyTruck-engconfigurationid"><span class="unitLabel" style="text-transform: capitalize;">Engine model</span><span class="unitValue">DD15</span></li><li class="InvHorsePower"><span class="horsepowerLabel unitLabel" style="text-transform: capitalize;">Horsepower</span><span class="horsepowerValue unitValue">505</span></li><li class="InvTransmission"><span class="transmissionLabel unitLabel" style="text-transform: capitalize;">Transmission</span><span class="transmissionValue unitValue">AMT</span></li><li class="HeavyTruck-Specs InvHeavyTruck-ratio"><span class="unitLabel" style="text-transform: capitalize;">Ratio</span><span class="unitValue">2.85</span></li><li class="Propulsion"><span class="PropulsionLabel unitLabel" style="text-transform: capitalize;">Drive</span><span class="unitValue">6x4</span></li><li class="HeavyTruck-Specs InvHeavyTruck-suspension-type"><span class="unitLabel" style="text-transform: capitalize;">Suspension type</span><span class="unitValue">Air Ride</span></li><li class="HeavyTruck-Specs InvHeavyTruck-tires"><span class="unitLabel" style="text-transform: capitalize;">Tires</span><span class="unitValue">22.5LP</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheels"><span class="unitLabel" style="text-transform: capitalize;">Wheels</span><span class="unitValue">All Aluminum</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheelbase"><span class="unitLabel" style="text-transform: capitalize;">Wheelbase</span><span class="unitValue">235</span></li><li class="HeavyTruck-Specs InvHeavyTruck-front-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Front axle weight</span><span class="unitValue">0</span></li><li class="HeavyTruck-Specs InvHeavyTruck-rear-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Rear axle weight</span><span class="unitValue">40000</span></li><li class="color"><span class="colorLabel unitLabel" style="text-transform: capitalize;">Color</span><span class="colorValue unitValue">BLUE</span></li><li class="InvSleeps"><span class="unitLabel" style="text-transform: capitalize;">Sleeps</span><span class="unitValue">2</span></li><li class="InvFuelCapacity"><span class="FuelCapacityLabel unitLabel" style="text-transform: capitalize;">Overhaul</span><span class="FuelCapacityValue unitValue">240</span></li><li class="HeavyTruck-Specs InvHeavyTruck-axle"><span class="unitLabel" style="text-transform: capitalize;">Rear axles</span><span class="unitValue">Tandem</span></li></ul></div><div class="unitBrand" style="height: 40px; float: right; margin-right: 15px; margin-bottom: 10px;"><img src="https://cdn.dealerspike.com/imglib/inv/icons/icon_Freightliner.png" alt="" style="display: block; width: auto; height: auto; max-width: 100%;"></div></div><div class="textbuttons ptsansnarrow InvListBottom"><ul><li class="invViewDetails textbutton nonmodal"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19375444&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-cogs"></span><span class="buttontext textbuttonContent">View Details</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invMoreImages"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19375444&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-camera"></span><span class="buttontext textbuttonContent">More Images</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetQuote textbutton"><a href="https://www.fydafreightliner.com/--xt-xInquiry?oid=19375444" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-comment-o"></span><span class="buttontext textbuttonContent">Get A Quote</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invValueTrade textbutton"><a href="https://www.fydafreightliner.com/--xt-xtrade_value?oid=19375444" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-exchange"></span><span class="buttontext textbuttonContent">Value Your Trade</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetFinancing textbutton"><a href="https://www.highwaycommercial.com/applynowfyda" target="_blank"><span class="textbuttonIcon fa fa-dollar"></span><span class="buttontext textbuttonContent">Get Financing</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invContactUs textbutton"><a href="https://www.fydafreightliner.com/--xt-xContact?fr=xpreownedinventory&amp;oid=19375444" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-envelope-o"></span><span class="buttontext textbuttonContent">Contact Us</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invPrintVehicle textbutton nonmodal"><a href="https://www.fydafreightliner.com/PrintInventory-Freightliner-CASCADIA-126-Youngstown-OH-id-19375444" target="_blank"><span class="textbuttonIcon fa fa-print"></span><span class="buttontext textbuttonContent">Print</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li></ul></div></div><!-- Added:1793924178 Modified:1794442784 --></div><div id="div-psm-inventoryupdate-widget" class="psm-inventoryupdate-widget">get inventory updates</div><div class="vehicle_row dspYear-2024 dspCondition-PREOWNED dspSubType-OTHER dspMake-FREIGHTLINER- dspModel-CASCADIA-126 images-0" rel="19454252"><div class="unitImage"><div class="imageRow"><div class="unitImgCol img-overlay-container img-thumb"><span class="thumbImage"><img src="https://cdn.dealerspike.com/imglib/nimg/400x300/no-image-generic.jpg" title="No Image Available" alt="No Image Available"></span><div class="image_overlay  "><p class="overlay_txt "></p></div></div></div><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19454252&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="fa fa-info-circle"></span><span class="buttontext">More Info</span></a></div><div class="unitDataBlock"><div class="InvListTop invUnitHeader"><div class="unitTitle"><h2><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19454252&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory">2024 Freightliner® CASCADIA 126</a></h2></div><div class="unitPrice dvPriceGroupContainer"><div class="InvPrice InvRentalPrice"><h3><a href="https://www.fydafreightliner.com/--xt-xInquiry?fr=xpreownedinventory&amp;oid=19454252" data-toggle="modal" data-target="#modalBox"><span>$119,900.00</span></a></h3></div><div class="psm-pricedrop-srp-widget psm-PD-ButtonType-New" data-psm-unitid="19454252" data-psm-uniturl="https://www.fydafreightliner.com/--xInventoryDetail?id=19454252" data-psm-unitimageurl="" data-psm-unitname="2024 Freightliner® CASCADIA 126" data-psm-unitprice="119900" style="color: rgb(255, 255, 255); background-color: rgb(222, 20, 26); display: block;"><span class="psm-pd-widget-content" style="display:inline-flex;align-items:center;gap:6px;"><span class="psm-pd-bell" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="100%" height="100%"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span><span class="psm-pd-widget-text">Price Drop Alert</span></span></div></div><div class="VehicleComment unitComment"><div class="InventoryComment">Fyda Freightliner Youngstown inc. Used 2024 Freightliner Cascadia 72" Raised roof double bunk sleeper. Detroit DD15, Detroit DT-12 transmission, Park Smart Battery APU, This is a consignment unit. Remaining EW-1 Factory engine warranty remaining. This price includes a   These are being sold as/is and very aggressively priced! Call for details! The pictures are representative of the unit but may not be actual picture.  *Doc Fee Included</div></div></div><div class="invUnitInfo unitDesc"><div class="VehicleDetail" style="width: 68%;"><ul class="unitSpecs"><li class="VehicleLocation"><span class="unitLabel" style="text-transform: capitalize;">Location</span><span class="InvDistance unitValue">Youngstown OH</span></li><li class="stockno"><span class="unitLabel" style="text-transform: capitalize;">Stock</span><span class="unitValue">370820</span></li><li class="InvCondition"><span class="conditionLabel unitLabel" style="text-transform: capitalize;">Condition</span><span class="conditionValue unitValue">PreOwned</span></li><li class="InvMileage"><span class="unitLabel" style="text-transform: capitalize;">Mileage</span><span class="unitValue">347,737</span></li><li class="HeavyTruck-Specs InvHeavyTruck-sleepersize"><span class="unitLabel" style="text-transform: capitalize;">Sleepersize</span><span class="unitValue">72</span></li><li class="HeavyTruck-Specs InvHeavyTruck-sleeper"><span class="unitLabel" style="text-transform: capitalize;">Sleeper</span><span class="unitValue">Raised Roof Sleeper</span></li><li class="HeavyTruck-Specs InvHeavyTruck-sleeps"><span class="unitLabel" style="text-transform: capitalize;">Beds</span><span class="unitValue">2</span></li><li class="InvEngine"><span class="engineLabel unitLabel" style="text-transform: capitalize;">Engine</span><span class="engineValue unitValue">DETROIT</span></li><li class="HeavyTruck-Specs InvHeavyTruck-engconfigurationid"><span class="unitLabel" style="text-transform: capitalize;">Engine model</span><span class="unitValue">DD15</span></li><li class="InvHorsePower"><span class="horsepowerLabel unitLabel" style="text-transform: capitalize;">Horsepower</span><span class="horsepowerValue unitValue">455</span></li><li class="FuelType"><span class="FuelTypeLabel unitLabel" style="text-transform: capitalize;">Fuel Type </span><span class="unitValue">Diesel</span></li><li class="HeavyTruck-Specs InvHeavyTruck-enginebrake"><span class="unitLabel" style="text-transform: capitalize;">Engine brake</span><span class="unitValue">Yes</span></li><li class="InvTransmission"><span class="transmissionLabel unitLabel" style="text-transform: capitalize;">Transmission</span><span class="transmissionValue unitValue">AMT</span></li><li class="HeavyTruck-Specs InvHeavyTruck-overdrive"><span class="unitLabel" style="text-transform: capitalize;">Overdrive</span><span class="unitValue">Yes</span></li><li class="HeavyTruck-Specs InvHeavyTruck-ratio"><span class="unitLabel" style="text-transform: capitalize;">Ratio</span><span class="unitValue">2.28</span></li><li class="HeavyTruck-Specs InvHeavyTruck-suspension-type"><span class="unitLabel" style="text-transform: capitalize;">Suspension type</span><span class="unitValue">Air Ride</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheels"><span class="unitLabel" style="text-transform: capitalize;">Wheels</span><span class="unitValue">Aluminum/Steel</span></li><li class="HeavyTruck-Specs InvHeavyTruck-wheelbase"><span class="unitLabel" style="text-transform: capitalize;">Wheelbase</span><span class="unitValue">227</span></li><li class="HeavyTruck-Specs InvHeavyTruck-front-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Front axle weight</span><span class="unitValue">0</span></li><li class="HeavyTruck-Specs InvHeavyTruck-rear-axle-weight"><span class="unitLabel" style="text-transform: capitalize;">Rear axle weight</span><span class="unitValue">40000</span></li><li class="color"><span class="colorLabel unitLabel" style="text-transform: capitalize;">Color</span><span class="colorValue unitValue">RED WHITE</span></li><li class="InvSleeps"><span class="unitLabel" style="text-transform: capitalize;">Sleeps</span><span class="unitValue">2</span></li><li class="InvFuelCapacity"><span class="FuelCapacityLabel unitLabel" style="text-transform: capitalize;">Overhaul</span><span class="FuelCapacityValue unitValue">300</span></li><li class="HeavyTruck-Specs InvHeavyTruck-axle"><span class="unitLabel" style="text-transform: capitalize;">Rear axles</span><span class="unitValue">Tandem</span></li></ul></div><div class="unitBrand" style="height: 40px; float: right; margin-right: 15px; margin-bottom: 10px;"><img src="https://cdn.dealerspike.com/imglib/inv/icons/icon_Freightliner.png" alt="" style="display: block; width: auto; height: auto; max-width: 100%;"></div></div><div class="textbuttons ptsansnarrow InvListBottom"><ul><li class="invViewDetails textbutton nonmodal"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19454252&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-cogs"></span><span class="buttontext textbuttonContent">View Details</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invMoreImages"><a href="https://www.fydafreightliner.com/default.asp?page=xPreOwnedInventoryDetail&amp;id=19454252&amp;p=6&amp;make=freightliner&amp;s=(Sort%20By)&amp;d=D&amp;t=preowned&amp;fr=xpreownedinventory"><span class="textbuttonIcon fa fa-camera"></span><span class="buttontext textbuttonContent">More Images</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetQuote textbutton"><a href="https://www.fydafreightliner.com/--xt-xInquiry?oid=19454252" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-comment-o"></span><span class="buttontext textbuttonContent">Get A Quote</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invValueTrade textbutton"><a href="https://www.fydafreightliner.com/--xt-xtrade_value?oid=19454252" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-exchange"></span><span class="buttontext textbuttonContent">Value Your Trade</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invGetFinancing textbutton"><a href="https://www.highwaycommercial.com/applynowfyda" target="_blank"><span class="textbuttonIcon fa fa-dollar"></span><span class="buttontext textbuttonContent">Get Financing</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invContactUs textbutton"><a href="https://www.fydafreightliner.com/--xt-xContact?fr=xpreownedinventory&amp;oid=19454252" data-toggle="modal" data-target="#modalBox"><span class="textbuttonIcon fa fa-envelope-o"></span><span class="buttontext textbuttonContent">Contact Us</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li><li class="invPrintVehicle textbutton nonmodal"><a href="https://www.fydafreightliner.com/PrintInventory-Freightliner-CASCADIA-126-Youngstown-OH-id-19454252" target="_blank"><span class="textbuttonIcon fa fa-print"></span><span class="buttontext textbuttonContent">Print</span><span class="textbuttonArrow fa fa-caret-right"></span></a></li></ul></div></div><!-- Added:1796084096 Modified:1796084348 --></div></div>
+        </div>
+
+		<div id="paginationWrapperBottom" class="paginationWrapper">
+			<div class="nav">
+				<a id="prev2" class="pageButton prev" aria-label="Previous Page" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=5" aria-disabled="false" tabindex="0">
+					<span class="fa fa-chevron-left"></span>
+					<span class="PrevText">Prev</span>
+				</a>
+				<span class="pagenumbering">
+					<span id="pagination2"><span class="pageText">Page:</span><span id="PageNumBottom">6 of 6</span><span class="Units">(80 units)</span></span>
+				</span>
+				<a id="next2" class="pageButton next" aria-label="Next Page" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#" aria-disabled="true" tabindex="-1">
+					<span class="NextText">Next</span>
+					<span class="fa fa-chevron-right"></span>
+				</a>
+			</div>
+		</div>
+      </form>
+	<div data-snippetid="pagefooter" class="pageFooter footerText"><h2 style="text-align: center;"><b>Exploring the Features of Used Freightliner® Trucks</b></h2>
+
+<p>Welcome to an engaging discussion about used Freightliner trucks, designed to help you make an informed decision and love your drive. The impressive features and immense benefits of these high-performing vehicles are vital considerations you cannot afford to overlook.</p>
+&nbsp;
+
+<h3><b>Quality Meets Affordability</b></h3>
+
+<p>Why opt for a used Freightliner truck? You'll be gaining access to a vehicle boasting exceptional durability and performance at a possibly lower cost. Freightliner also stands for quality, so even models from previous years still maintain high standards.</p>
+&nbsp;
+
+<h3><b>Exceptional Fuel Efficiency</b></h3>
+
+<p>Freightliner trucks rank high in fuel efficiency—the perfect ally for long-distance hauls. These trucks' design focus on delivering maximum power with minimum fuel proves the brand’s commitment to sustainability and cost-effectiveness.</p>
+&nbsp;
+
+<h3><b>Advanced Technology &amp; Safety Features</b></h3>
+
+<p>From cutting-edge telematics to advanced safety systems, used Freightliner trucks provide seamless integration of technology that promotes driver safety, vehicle efficiency, and intelligent management insights.</p>
+&nbsp;
+
+<p>Our fleet at Fyda Freightliner, located in Kentucky, Ohio, and Pennsylvania, is ready and awaiting your inspection. We've taken care to ensure our used Freightliners deliver all these outstanding features flawlessly. We invite you over to experience firsthand the blend of quality, efficiency, and advanced technology that our used Freightliner trucks offer.</p>
+&nbsp;
+
+<p>To get on board with this excellent range of vehicles known for their undeniable reliability, robustness, and intelligent design, we encourage you to visit or call us today. Each truck promises unflinching performance that stands the test of time coupled with impeccable service from our parts and service departments.</p>
+</div>
+
+	<div id="UsedInvDisclaimer" data-snippetid="disclaimer" class="Disclaimer"></div>
+   </div>
+  </div>
+
+<script type="text/javascript">
+$(function(){
+	$(window).bind("BBQSetup",function(){
+		var url = $.param.fragment();
+		if( document.location.search.indexOf("cat=") > -1 ){
+			$("#InvCategories").attr("rel","cat");
+		}
+		if( url == "" && document.location.search ){
+			url = document.location.search.substr(1);
+			if(url.indexOf("page=") < 0){
+				url = "page=" +strPage + "&" + url;
+			}
+		}
+		if(url){
+			var $lastSnippetElement=null;
+			var hashPage,blnRefresh=false;
+			var oParams = $.deparam.querystring(url);
+			var aParams = [];
+			// The 'fr' param is generally only defined when coming back from the details page
+			// so we'll look for this param to know if bbq needs to do a pushState on load
+			if(oParams['fr']){
+				jQuery.bbq.pushState("#"+url);
+			}
+			
+			for(var key in oParams){
+				if(key=="p"){
+					hashPage=oParams[key];
+					blnRefresh = true;
+				}
+				else if($(".paramName[rel='"+key+"']").length){
+					$lastSnippetElement=$(".paramName[rel='"+key+"']");
+					if($lastSnippetElement.is("input")){
+						$lastSnippetElement.val(oParams[key]);
+					}
+					else{
+						RefreshData(1);
+						$("option[value='"+oParams[key]+"']",$lastSnippetElement).attr("selected","selected");
+					}
+					blnRefresh = true;
+					aParams.push(key+"="+oParams[key]);
+				};
+			}
+			if(hashPage != null){
+				page=parseFloat(hashPage)-1;
+			}
+			if(blnRefresh){
+				RefreshData();
+				$(window).triggerHandler("InvParameterChange",[aParams]);
+			}
+		}
+		//manually trigger the hashchange event if the hash is the same after processing to properly apply the filters on initial load
+		var initialHash = window.location.hash;
+		$(".hashKey:first").triggerHandler("change");
+		if(initialHash === window.location.hash) {
+			$(window).trigger("hashchange");
+		}
+	});
+	$(window).bind("InvParameterChange",function(event,aParams){
+		CKEditSubPage = decodeURIComponent(aParams.join(",") + '').replace(/\s+/g,'-');
+		console.log("CKEditSubPage:" + CKEditSubPage) 
+		$(".cke_editable_inline").each(function(){
+			$(this).triggerHandler("subpagechange");
+		});
+		var aScrubParams = aParams;
+		//Remove UTF-8 characters from param values
+		$.each(aScrubParams,function(k,v){
+			aScrubParams[k] = aScrubParams[k].replace(/(?![\x00-\x7F]|[\xC0-\xDF][\x80-\xBF]|[\xE0-\xEF][\x80-\xBF]{2}|[\xF0-\xF7][\x80-\xBF]{3})./g,'-');
+		});
+		getPageSnippets(strPage,aScrubParams,aScrubParams,aScrubParams.length);
+	});
+	function getPageSnippets(strPage,originalParams,currentParams,currentCount){
+		currentCount--;
+		var totalParams = originalParams.length;
+		var aEncodedParameters = currentParams.map(function(val,index){	
+			var keyValue = val.split("=");
+			if (keyValue[0] != "page") {
+				return keyValue[0] + "=" + encodeURIComponent(keyValue[1]);
+			}
+		});
+		$.ajax({
+			url:"/default.asp?page=xjsGetPageSnippets&sPage=" + encodeURIComponent(strPage) + (aEncodedParameters.length==0?"":"&" + aEncodedParameters.join("&"))
+			,dataType:"json"
+			,success:function(data){
+				$(window).triggerHandler("LoadSubPageData",[data,currentParams]);
+				var hasData = false;
+				for(var prop in data.elements) {
+					if (data.elements[prop]) {
+						hasData = true;
+					}
+				}
+				hasData = ((data.title || data.banner || hasData) ? true : false);
+				if(totalParams > 1 && hasData === false && originalParams[currentCount]){
+					getPageSnippets(strPage,originalParams,[originalParams[currentCount]],currentCount);
+				}
+			}
+			,error:function(data){
+				//alert("Error");
+			}
+		});
+	}
+	$(window).trigger("BBQSetup");
+});
+function fnPaymentsDisclaimer(){
+	$('#modalBox .modal-title').html("Monthly Payments Disclaimer");
+	$('#modalBox .modal-message').html(DSP.HTMLMonthlyPaymentDisclaimer);
+	$('#modalBox').data("bs.modal").keepModalMessage = true;
+}
+
+</script>
+<script type="text/javascript" src="https://s7.addthis.com/js/250/addthis_widget.js#pubid=ra-510058cc38e77c14"></script>
+
+
+<!-- all scripts required to run digital retailling for V6 pages - must be imported prior to InventoryListDS1Rendering.js -->
+<!-- IMPORTANT: dsDigitalRetailingCategoryVerticalMap and DigitalRetailing MUST be included regardless if digital retailing is enabled or not - InventoryListDS1Rendering is dependent on helper functions-->
+<script src="https://www.fydafreightliner.com/src/js/dsDigitalRetailingLeadCallback.js" type="text/javascript"></script>
+<script src="https://www.fydafreightliner.com/src/js/dsDigitalRetailingCategoryVerticalMap.js?v=2026121520" type="text/javascript"></script>
+<script src="https://www.fydafreightliner.com/src/V6/js/DigitalRetailing.js?v=2026121520" type="text/javascript"></script>
+<link media="screen" rel="stylesheet" href="https://www.fydafreightliner.com/src/V6/css/DigitalRetailing.css?v=2026121520">
+<div aria-hidden="true" aria-labelledby="myModalBoxLabel" class="modal fade" data-dsp-on="loaded.bs.modal=modalLoaded" id="modalBox" role="dialog" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-header"><button aria-label="Close" aria-hidden="true" class="close" data-dismiss="modal" type="button">×</button>
+<h2 class="modal-title" id="myModalBoxLabel">&nbsp;</h2>
+
+<div class="modal-message">&nbsp;</div>
+</div>
+
+<div class="modal-body">
+<div class="modal-content">&nbsp;</div>
+</div>
+<!-- /.modal-content --></div>
+<!-- /.modal-dialog --></div>
+
+<div aria-hidden="true" aria-labelledby="myModalGalleryLabel" class="modal fade" data-dsp-on="loaded.bs.modal=modalLoaded" id="modalGallery" role="dialog" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-header"><button aria-label="Close" aria-hidden="true" class="close" data-dismiss="modal" type="button">×</button>
+
+<h2 class="modal-title" id="myModalGalleryLabel">&nbsp;</h2>
+
+<div class="modal-message">&nbsp;</div>
+</div>
+
+<div class="modal-body" id="gallerySlider">
+<div class="modal-content">&nbsp;</div>
+</div>
+<!-- /.modal-content --></div>
+<!-- /.modal-dialog --></div>
+
+<div aria-hidden="true" aria-labelledby="myModalVideoLabel" class="modal fade" data-dsp-on="loaded.bs.modal=modalLoaded" id="modalVideo" role="dialog" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-header"><button aria-label="Close" aria-hidden="true" class="close" data-dismiss="modal" type="button">×</button>
+
+<h2 class="modal-title" id="myModalVideoLabel">&nbsp;</h2>
+
+<div class="modal-message">&nbsp;</div>
+</div>
+
+<div class="modal-body">
+<div class="modal-content">&nbsp;</div>
+</div>
+<!-- /.modal-content --></div>
+<!-- /.modal-dialog --></div>
+<!-- /.modal --><!-- /.modal -->
+
+<div aria-hidden="true" class="modal fade" data-dsp-on="loaded.bs.modal=modalLoaded" id="modalStaff" role="dialog" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-header"><button aria-label="Close" aria-hidden="true" class="close" data-dismiss="modal" type="button">×</button>
+
+<div class="modal-message">&nbsp;</div>
+</div>
+
+<div class="modal-body">
+<div class="modal-content">&nbsp;</div>
+</div>
+<!-- /.modal-content --></div>
+<!-- /.modal-dialog --></div>
+<footer dst-footer="col4-w-bottom">
+	<div class="footer-column-container">
+		<div id="footerAccordion" role="tablist" aria-multiselectable="true">
+			<div class="footer-column footer-column-hours panel">
+				<div class="footer-column-heading" role="tab" id="ftrColHours">
+					<h4 class="collapse-title">
+						<a role="button" data-toggle="collapse" data-parent="#footerAccordion" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#ftrColHoursCollapse" aria-expanded="true" aria-controls="ftrColHoursCollapse" class="collapsed">Our Locations</a>
+					</h4>
+				</div>
+				<div id="ftrColHoursCollapse" class="collapse" role="tabpanel" aria-labelledby="ftrColHours">
+					<div class="collapse-body">
+						<ul>
+							<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-walton">Walton, KY</a></li>
+							<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-cincinnati">Cincinnati, OH</a></li>
+							<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-columbus">Columbus, OH</a></li>
+							<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-zanesville">Zanesville, OH</a></li>
+						</ul>
+						<ul>
+							<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-youngstown">Youngstown, OH</a></li>
+							<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-pittsburgh">Pittsburgh, PA</a></li>
+							<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-barkeyville">Barkeyville, PA</a></li>
+							<li><a href="https://www.fydafreightliner.com/map-and-hours-for-our-dealership--hours-yard-trucks">Fyda Yard Trucks</a></li>
+						</ul>
+					</div>
+				</div>
+				<ul class="footer-social-extra">
+					<li>
+						<a href="https://www.nada.org/" target="_blank" class="social-nada">
+							<img src="https://www.fydafreightliner.com/images/fydafreightliner-nada-icon.png" alt="NADA: National Automobile Dealers Association at Fyda Freightliner">
+						</a>
+					</li>
+					<li id="footerSocialUTA">
+						<a href="https://www.uta.org/" target="_blank" class="social-uta">
+							<img src="https://www.fydafreightliner.com/images/fydafreightliner-uta-icon.png" alt="UTA: Used Truck Association at Fyda Freightliner">
+						</a>
+					</li>
+					<li>
+						<a href="https://www.ohiotrucking.org/" target="_blank" class="social-uta">
+							<img src="https://www.fydafreightliner.com/images/ota_logo_Black-100w.png" alt="Ohio Trucking Association at Fyda Freightliner">
+						</a>
+					</li>
+				</ul>
+				<ul class="footer-social-mobile">
+					<li>
+						<a href="https://www.fydafreightliner.com/--xnewsletter" target="_blank" class="social-newsletter">
+						<!-- <a href="https://visitor.r20.constantcontact.com/d.jsp?llr=gcf5p6eab&p=oi&m=1104796390470&sit=8polw99fb&f=7e76e630-bc80-4b96-996c-dfa44c4949ca" target="_blank" class="social-newsletter"> -->
+							<i class="fa fa-envelope-o"></i>
+							<span>Newsletter <span>Sign-up</span></span>
+							<span class="sr-only">Suscribe Fyda Freightliner's mailing list!</span>
+						</a>
+					</li>
+					<li>
+						<a href="https://twitter.com/fydatrucks" target="_blank" class="social-twitter">
+							<i class="fa fa-twitter"></i>
+							<span class="sr-only">Follow Fyda Freightliner on Twitter!</span>
+						</a>
+					</li>
+					<li>
+						<a href="https://www.youtube.com/channel/UC1OFJCvyR5MNKPYFViOYCgA" target="_blank" class="social-youtube">
+							<i class="fa fa-youtube"></i>
+							<span class="sr-only">Check out the Fyda Freightliner Youtube page!</span>
+						</a>
+					</li>
+					<!--<li>
+						<a href="/default.asp?page=xcomingsoon" target="_blank" class="social-linkedin">
+							<i class="fa fa-linkedin"></i>
+							<span class="sr-only">Check Out The Fyda Freightliner Linkedin Page!</span>
+						</a>
+					</li>-->
+				</ul>
+			</div><!-- .footer-column - hours -->
+			<div class="footer-column footer-column-links panel">
+				<div class="footer-column-heading" role="tab" id="ftrColLinks">
+					<h4 class="collapse-title">
+						<a role="button" data-toggle="collapse" data-parent="#footerAccordion" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#ftrColLinksCollapse" aria-expanded="true" aria-controls="ftrColLinksCollapse" class="collapsed">Quick Links</a>
+					</h4>
+				</div>
+				<div id="ftrColLinksCollapse" class="collapse" role="tabpanel" aria-labelledby="ftrColLinks">
+					<div class="collapse-body">
+						<ul>
+							<li><a href="https://www.fydafreightliner.com/learn-about-us--info">About Us</a></li>
+							<li><a href="https://www.fydafreightliner.com/commercial-trucks-vans-for-sale-ky-oh-pa--xNewInventory">New Trucks</a></li>
+							<li><a href="https://www.fydafreightliner.com/pre-owned-trucks-for-sale-ky-oh-pa--xPreOwnedInventory">Used Trucks</a></li>
+							<li><a href="https://www.fydafreightliner.com/default.asp?page=showroom">Showroom</a></li>
+						</ul>
+						<ul>
+							<li><a href="https://www.fydafreightliner.com/we-offer-a-great-variety-of--parts">Parts</a></li>
+							<li><a href="https://www.fydafreightliner.com/we-repair-your-truck-cab-dump-medium-sleeper-van--service">service</a></li>
+							<li><a href="https://www.fydafreightliner.com/check-out-our-service--body-and-detail">Body &amp; Detail Shop</a></li>
+							<li id="quickLinksLastLi"><a href="https://www.fydafreightliner.com/check-out-info-and-learn-more--downloads">Downloads</a></li>
+						</ul>
+					</div>
+				</div>
+			</div><!-- .footer-column - links -->
+			<div class="footer-column footer-column-financing panel">
+				<div class="footer-column-heading" role="tab" id="ftrColFinancing">
+					<h4 class="collapse-title">
+						<a role="button" data-toggle="collapse" data-parent="#footerAccordion" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#ftrColFinancingCollapse" aria-expanded="true" aria-controls="ftrColFinancingCollapse" class="collapsed">Vehicle Financing</a>
+					</h4>
+				</div>
+				<div id="ftrColFinancingCollapse" class="collapse" role="tabpanel" aria-labelledby="ftrColFinancing">
+					<div class="collapse-body">
+						<ul>
+							<li><a href="https://www.fydafreightliner.com/buy-your-truck-cab-dump-medium-sleeper-van-with-credit--financing">Highway Commercial</a></li>
+							<li><p>Highway Commercial Services, Inc. operates under the very principles it was founded on: Honesty, Integrity, and Customer Satisfaction.</p></li>
+						</ul>
+					</div>
+				</div>
+			</div><!-- .footer-column - contact -->
+			<div class="footer-column footer-column-extras panel">
+
+				<div class="footer-column-heading" role="tab" id="ftrColCustomerLogin">
+					<h4 class="collapse-title">
+						<a role="button" data-toggle="collapse" data-parent="#footerAccordion" href="https://www.fydafreightliner.com/used-freightliner-trucks--xpreownedinventory?make=freightliner&amp;p=6#ftrColExtrasCollapse" aria-expanded="true" aria-controls="ftrColFinancingCollapse" class="collapsed">Customer Login</a>
+					</h4>
+				</div>
+				<div id="ftrColExtrasCollapse" class="collapse" role="tabpanel" aria-labelledby="ftrColCustomerLogin">
+					<div class="collapse-body">
+						<ul id="UlCustomerLogin">
+							<li><a href="https://www.fydaftl.com/secure-files/customer_login.aspx">FYDA Freightliner<br>Secure Customer<br>Portal</a></li>
+						</ul>
+					</div>
+				</div>
+				<ul class="footer-social-extra-mobile">
+					<li>
+						<a href="https://www.nada.org/" target="_blank" class="social-nada">
+							<img src="https://www.fydafreightliner.com/images/fydafreightliner-nada-icon.png" alt="NADA: National Automobile Dealers Association at Fyda Freightliner">
+						</a>
+					</li>
+					<li id="footerSocialUTA">
+						<a href="https://www.uta.org/" target="_blank" class="social-uta">
+							<img src="https://www.fydafreightliner.com/images/fydafreightliner-uta-icon.png" alt="UTA: Used Truck Association at Fyda Freightliner">
+						</a>
+					</li>
+					<li>
+						<a href="https://www.ohiotrucking.org/" target="_blank" class="social-uta">
+							<img src="https://www.fydafreightliner.com/images/ota_logo_Black-100w.png" alt="Ohio Trucking Association at Fyda Freightliner">
+						</a>
+					</li>
+				</ul>
+				<ul class="footer-social">
+					<li>
+						<a href="https://www.fydafreightliner.com/--xNewsletter" target="_blank" class="social-newsletter">
+						<!-- <a href="https://visitor.r20.constantcontact.com/d.jsp?llr=gcf5p6eab&p=oi&m=1104796390470&sit=8polw99fb&f=7e76e630-bc80-4b96-996c-dfa44c4949ca" target="_blank" class="social-newsletter"> -->
+							<i class="fa fa-envelope-o"></i>
+							<span>Newsletter <span>Sign-up</span></span>
+							<span class="sr-only">Suscribe Fyda Freightliner's mailing list!</span>
+						</a>
+					</li>
+					<li>
+						<a href="https://twitter.com/fydatrucks" target="_blank" class="social-twitter">
+							<i class="fa fa-twitter"></i>
+							<span class="sr-only">Follow Fyda Freightliner on Twitter!</span>
+						</a>
+					</li>
+					<li>
+						<a href="https://www.youtube.com/channel/UC1OFJCvyR5MNKPYFViOYCgA" target="_blank" class="social-youtube">
+							<i class="fa fa-youtube"></i>
+							<span class="sr-only">Check out the Fyda Freightliner Youtube page!</span>
+						</a>
+					</li>
+					<!--<li>
+						<a href="/default.asp?page=xcomingsoon" target="_blank" class="social-linkedin">
+							<i class="fa fa-linkedin"></i>
+							<span class="sr-only">Check Out The Fyda Freightliner Linkedin Page!</span>
+						</a>
+					</li>-->
+				</ul>
+			</div><!-- .footer-column - extras -->
+		</div>
+	</div>
+	<div class="footer-bottom-row footer-legal-info">
+		<div>
+			<p class="footer-legal">
+				<a href="https://www.fydafreightliner.com/read-our-policy-statement--xpolicy">Policy</a> |
+				<a href="https://www.fydafreightliner.com/read-our-privacy-statement--privacy">Privacy</a> |
+				<a href="https://www.fydafreightliner.com/read-our-terms-and-conditions--terms">Terms</a> |
+				<a href="https://www.fydafreightliner.com/default.asp?page=xInventoryMap">Site Map</a> |
+				
+<span id="bt_your_privacy_choices"><a id="lv_cm_btn" style="cursor:pointer;"><img src="https://consent.trustarc.com/get?name=privacy_choices_icon.png" style="width:28px; height:14px;"> Your Privacy Choices</a></span>
+
+			</p>
+			<a class="footer-DS" href="https://www.dealerspiketruck.com/" target="_blank">
+				<img src="https://cdn.dealerspike.com/imglib/template/v5/ds-logo-truck-dark.png" width="169" height="43" alt="Dealer Spike Truck">
+			</a>
+			<p class="footer-copyright"><span>Copyright© 2026 Dealer Spike </span><span>All Rights Reserved</span></p>
+		</div>
+	</div>
+</footer>
+
+<script>
+	
+    $(window).on('load', function () {
+
+		
+    function scrollToHash() {
+        var hash = window.location.hash;
+
+        if (hash && $(hash).length) {
+
+            setTimeout(function () {
+                $('html, body').animate({
+                    scrollTop: $(hash).offset().top - 100
+                }, 600);
+				console.log(hash);
+            }, 500);
+				$("ul.nav.nav-tabs a[href="+hash+"]").click();
+        }
+    }
+window.addEventListener("hashchange", function() {
+        var hash = window.location.hash;
+
+	  if (hash && $(hash).length) {
+
+            setTimeout(function () {
+                $('html, body').animate({
+                    scrollTop: $(hash).offset().top - 100
+                }, 600);
+				console.log(hash);
+            }, 500);
+				$("ul.nav.nav-tabs a[href="+hash+"]").click();
+        }
+	});
+    scrollToHash();
+
+});
+</script>
+
+
+
+
+<script type="text/javascript">
+	function DataLayerGA4ID(){
+		if(window.utag_data) window.utag_data['ga4_id'] = 'G-L2G0SYZD5F';
+	}
+	DataLayerGA4ID();
+	$(window).on("load",function(){
+		DataLayerGA4ID();
+	});
+</script>
+
+	<script type="text/javascript">
+		(function() {
+			const date = new Date();
+			const year = date.getFullYear();
+			const janOffset = new Date(year, 0, 1).getTimezoneOffset();
+			const julOffset = new Date(year, 6, 1).getTimezoneOffset();
+			const offsetMinutes = Math.max(janOffset, julOffset);
+			const offsetHours = Math.floor(Math.abs(offsetMinutes) / 60);
+			const offsetMins = Math.abs(offsetMinutes) % 60;
+			const sign = offsetMinutes <= 0 ? "+" : "-";
+			const formattedHours = (offsetHours < 10 ? "0" : "") + offsetHours;
+			const formattedOffset = sign + formattedHours + ":" + (offsetMins < 10 ? "0" : "") + offsetMins;
+			document.cookie = "tzOffset=" + encodeURIComponent(formattedOffset) + "; path=/; max-age=7776000; SameSite=Lax";
+
+			const month = String(date.getMonth() + 1).padStart(2, '0');
+			const day = String(date.getDate()).padStart(2, '0');
+			const hours24 = date.getHours();
+			const hours12 = hours24 % 12 || 12;
+			const hours = String(hours12).padStart(2, '0');
+			const minutes = String(date.getMinutes()).padStart(2, '0');
+			const seconds = String(date.getSeconds()).padStart(2, '0');
+			const currentTime = year + "-" + month + "-" + day + "T" + hours + ":" + minutes + ":" + seconds;
+			document.cookie = "currentTime=" + encodeURIComponent(currentTime) + "; path=/; max-age=7776000; SameSite=Lax";
+		})();
+	</script>
+
+<script type="text/javascript">
+!function(){var t=function(){var t=document.createElement("script");t.src="https://ws.audioeye.com/ae.js",t.type="text/javascript",t.setAttribute("async",""),document.getElementsByTagName("body")[0].appendChild(t)};"complete"!==document.readyState?window.addEventListener?window.addEventListener("load",t):window.attachEvent&&window.attachEvent("onload",t):t()}()
+</script>
+
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=AW-744875870"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-744875870');
+</script>
+<script>
+  gtag('config', 'AW-744875870/jBsDCLvEr50BEN7Ol-MC', {
+    'phone_conversion_number': '(814) 786-8009'
+  });
+</script>
+<script>
+  gtag('config', 'AW-744875870/5Qh5CJyHsJ0BEN7Ol-MC', {
+    'phone_conversion_number': '(513) 772-7171'
+  });
+</script>
+<script>
+  gtag('config', 'AW-744875870/dVnhCIqgu50BEN7Ol-MC', {
+    'phone_conversion_number': '(614) 851-0002'
+  });
+</script>
+<script>
+  gtag('config', 'AW-744875870/hTYjCOiuuJ0BEN7Ol-MC', {
+    'phone_conversion_number': '(724) 514-2055'
+  });
+</script>
+<script>
+  gtag('config', 'AW-744875870/NCH4CM2FsJ0BEN7Ol-MC', {
+    'phone_conversion_number': '(859) 379-7330'
+  });
+</script>
+<script>
+  gtag('config', 'AW-744875870/3h9_CJ6lu50BEN7Ol-MC', {
+    'phone_conversion_number': '(330) 797-0224'
+  });
+</script>
+<script>
+  gtag('config', 'AW-744875870/-2mZCKGiu50BEN7Ol-MC', {
+    'phone_conversion_number': '(740) 487-1730'
+  });
+</script>
+
+  <!-- BEGIN GOOGLE ANALYTICS UA SCRIPT -->
+
+
+
+
+
+<script type="text/javascript">
+		$(document).ready(function(){
+			if(window.location.href == "https://www.fydafreightliner.com/inventory/v1/Current/Sprinter"){
+			window.location.href = "https://www.fydafreightliner.com/";
+			}
+		});
+
+	</script>
+
+
+
+
+<!-- =====================EMAIL MAPPING MODAL Detail pages===========================-->
+
+<script type="text/javascript" src="https://www.fydafreightliner.com/js/email-mapping-modal.js" id="zl"></script>
+<script> console.log('things')</script>
+
+<!-- ========================Email Mapping Modal List pages===================================== -->
+
+<script id="zeLe">
+(function(){
+  var _refreshData = RefreshData;
+  RefreshData = function(DoNotRedraw) {
+    _refreshData(DoNotRedraw);
+    if (!DoNotRedraw) {
+			[].forEach.call(document.querySelectorAll(".vehicle_row"), function(vehRow){
+				function onClickSetVehicleObject(){
+					var id = vehRow.getAttribute('rel');
+					window.vehicle = Vehicles.filter(function(x){return x.id == id})[0];
+				}
+			  [].forEach.call(vehRow.querySelectorAll('.textbutton.invGetQuote a, .textbutton.invValueTrade a'), function(btn){
+					btn.addEventListener('click', onClickSetVehicleObject);
+				})
+			});
+
+         $('#loction-tabs li').click(function(){
+		console.log($('a',this).attr('data-val'));
+		});
+
+			$( '#VehBody .vehicle_row' ).each( function( index ){
+				//changing financing URL
+				$('.InvListBottom ul .invGetFinancing a').attr('href', 'https://www.highwaycommercial.com/applynowfyda');
+			});
+
+
+				var newOptions = {"(All Locations)":"",
+					"Cincinnati OH": "cincinnati oh",
+					"Columbus OH": "columbus oh",
+					"Walton KY": "walton ky",
+					"Youngstown OH": "youngstown oh",
+					"Pittsburgh PA": "pittsburgh pa",
+					"Barkeyville PA": "barkeyville pa",
+					"Zanesville oh": "zanesville oh",
+					"Fyda Yard Trucks": "fyda yard trucks"
+				};
+
+				/*var $el = $("select#locations");
+					$el.html(''); // remove old options
+					$.each(newOptions, function(key,value) {
+						$el.append($("<option>(All Locations)</option>")
+						.attr("value", value).text(key));
+					});*/
+					$( "select#locations" ).change(function() {
+						$('div#MessageBox .check').remove();
+						var url = window.location.pathname;
+						if($('#VehBody .vehicle_row').length<=0){
+							$('div#MessageBox').html('<div class="check"><h5>Please Check Our Other Locations</h5><div class="cta-inventor"><a class="lead-button" href="'+url+'">View All Locations</a></div></div>');
+						}
+					});
+
+		}
+  }
+  RefreshData();
+})();
+</script>
+
+  <!--<script type="text/javascript" src="/js/list-view.js?v=1.10"></script>-->
+
+
+<!-- trade_value / get_quote / schedule test ride leads update -->
+
+
+
+<!--============================= MISCELLANEOUS JS ========================-->
+<script type="text/javascript" src="https://www.fydafreightliner.com/js/misc.js"></script>
+
+<!-- =======================Change career's email value======================= -->
+
+<script>
+//javascript to make css changes....
+$(document).ready(function(){
+	$('option[value="Sleeps"], option[value="Family"]').remove();
+	$('li#INV-LOCATIONS').insertBefore('li#INV-MAKES');
+	$('li#INV-CATEGORIES').insertBefore('li#INV-MODELS');
+
+	$('#dvSortBy').on('hover',function(){
+		$('option[value="Sleeps"], option[value="Family"]').remove();
+	});
+});
+
+
+</script>
+
+
+<!-- ================scripts for showroom details page (showroom-details.js)================-->
+
+
+<!-- =================scripts for employment page (employment.js)==========================-->
+
+
+<!-- =================scripts for INVENTORY DETAILS page (page-details.js)====================-->
+
+
+
+
+
+<!--INVENTORY LIST with REFRESH DATA (list-view-compare.js) includes Compare Unit, Print Button=======-->
+
+	<script>
+		$(".INV-VEHTYPES").css("display", "none");
+		$(".INV-YEARS").css("display", "none");
+		$(".INV-MODELS").css("display", "none");
+
+	</script>
+
+	<script src="https://cdn.jsdelivr.net/bluebird/3.5.0/bluebird.min.js"></script>
+
+	<script>
+		var pageH1 = $(".pageH1").text();
+	</script>
+
+  <!--actual compare script: (contains RefreshData())-->
+<script type="text/javascript" src="https://www.fydafreightliner.com/js/list-view.js?v=1.21"></script>
+  <!-- style for printpage and modal (placed here for ease, can create seperate less file and link appropriately) -->
+
+
+
+	<script>
+	(function(){
+		$('#content > div[data-snippetid="featuredbannerbelowh1"]').after(template);
+		var currentPage = "xpreownedinventory"
+	})()
+	$(document).ready(function(){
+		$('.InvFuelCapacity .FuelCapacityLabel.unitLabel').text("Overhaul");
+	});
+  </script>
+
+  <script>
+	var price;
+		$(document).ready(function(){
+			setTimeout( function() {$('.invPaymentCalc a').on('click', function() {
+				var paymentCalcLink = $(this).attr('href');
+				price = getParameterByName('?',paymentCalcLink);
+			});
+		},1000);
+	});
+</script>
+
+<!-- hides inventory location tabs based on location -->
+<!---->
+
+
+
+
+
+<script>
+	$(document).ready(function(){
+		console.log('success');
+		// setTimeout(function(){
+		// 	$(".compareUnit").on("change", function() {
+		// 		//only allow 5 units to be added to compare view (update number below to change compare view amount restriction)
+		// 		if ($(this).prop('checked') == true && Object.keys(vehObj).length < 5) {
+		// 			$('#compareVeh').slideDown();
+		// 			var vehIndex = Number($(this).attr('data-index'));
+		// 			vehObj[WorkingVehicles[vehIndex + page * bikes_per_page].id] = WorkingVehicles[vehIndex + page * bikes_per_page];
+		// 			createCompareListing(vehObj);
+		// 		} else if ($(this).prop('checked') == false) {
+		// 			//remove item from object and the compare view under list-page filters
+		// 			var vehIndex = Number($(this).attr('data-index'));
+		// 			delete vehObj[WorkingVehicles[vehIndex + page * bikes_per_page].id];
+		// 			if(Object.keys(vehObj).length < 1){
+		// 				//console.log('0 keys');
+		// 				$('#compareVeh').slideUp(100);
+		// 			}
+		// 			createCompareListing(vehObj);
+		// 			//console.log(vehObj);
+		// 		} else if (Object.keys(vehObj).length >= 5){
+		// 			//update number ^ here also to change limit, match to first if statement number
+		// 			//let customer know that they have added the max amount of units, then scroll page to the top
+		// 			alert("You currently already have 5 units selected, please remove some to make room");
+		// 			$("html, body").animate({ scrollTop: "100px" });
+		// 			$(this).prop('checked',false);
+		// 		}
+		// 	});
+		// }, 1000)
+
+			//$('#INV-NEWUSED').removeClass('hidden').css("display", "block");
+
+	});
+</script>
+
+<script>
+  if(window.elasticApm){
+    var apm = window.elasticApm.init({
+      serviceName: 'ds-platform-client-side',
+      serverUrl: 'https://pdxelk.dealerspike.com:8201',
+      environment: 'Production',
+      transactionSampleRate: 0.2,
+    });
+    apm.addLabels( { site: window.location.host } );
+  }
+</script>
+<div><link href="https://modal-widget.services.dealerspike.net/static/css/2.5e5e66c8.chunk.css" rel="stylesheet"><link href="https://modal-widget.services.dealerspike.net/static/css/main.f46b45b2.chunk.css" rel="stylesheet"></div><link rel="manifest" href="https://modal-widget.services.dealerspike.net/manifest.json"><div id="ds-modal-widget"><div data-testid="test" class="d-none"></div></div><script>!function(e){function t(t){for(var n,i,a=t[0],c=t[1],l=t[2],f=0,p=[];f<a.length;f++)i=a[f],Object.prototype.hasOwnProperty.call(o,i)&&o[i]&&p.push(o[i][0]),o[i]=0;for(n in c)Object.prototype.hasOwnProperty.call(c,n)&&(e[n]=c[n]);for(s&&s(t);p.length;)p.shift()();return u.push.apply(u,l||[]),r()}function r(){for(var e,t=0;t<u.length;t++){for(var r=u[t],n=!0,a=1;a<r.length;a++){var c=r[a];0!==o[c]&&(n=!1)}n&&(u.splice(t--,1),e=i(i.s=r[0]))}return e}var n={},o={1:0},u=[];function i(t){if(n[t])return n[t].exports;var r=n[t]={i:t,l:!1,exports:{}};return e[t].call(r.exports,r,r.exports,i),r.l=!0,r.exports}i.e=function(e){var t=[],r=o[e];if(0!==r)if(r)t.push(r[2]);else{var n=new Promise((function(t,n){r=o[e]=[t,n]}));t.push(r[2]=n);var u,a=document.createElement("script");a.charset="utf-8",a.timeout=120,i.nc&&a.setAttribute("nonce",i.nc),a.src=function(e){return i.p+"static/js/"+({}[e]||e)+"."+{3:"678d6aec"}[e]+".chunk.js"}(e);var c=new Error;u=function(t){a.onerror=a.onload=null,clearTimeout(l);var r=o[e];if(0!==r){if(r){var n=t&&("load"===t.type?"missing":t.type),u=t&&t.target&&t.target.src;c.message="Loading chunk "+e+" failed.\n("+n+": "+u+")",c.name="ChunkLoadError",c.type=n,c.request=u,r[1](c)}o[e]=void 0}};var l=setTimeout((function(){u({type:"timeout",target:a})}),12e4);a.onerror=a.onload=u,document.head.appendChild(a)}return Promise.all(t)},i.m=e,i.c=n,i.d=function(e,t,r){i.o(e,t)||Object.defineProperty(e,t,{enumerable:!0,get:r})},i.r=function(e){"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},i.t=function(e,t){if(1&t&&(e=i(e)),8&t)return e;if(4&t&&"object"==typeof e&&e&&e.__esModule)return e;var r=Object.create(null);if(i.r(r),Object.defineProperty(r,"default",{enumerable:!0,value:e}),2&t&&"string"!=typeof e)for(var n in e)i.d(r,n,function(t){return e[t]}.bind(null,n));return r},i.n=function(e){var t=e&&e.__esModule?function(){return e.default}:function(){return e};return i.d(t,"a",t),t},i.o=function(e,t){return Object.prototype.hasOwnProperty.call(e,t)},i.p="https://modal-widget.services.dealerspike.net/",i.oe=function(e){throw console.error(e),e};var a=this["webpackJsonpmodal-widget"]=this["webpackJsonpmodal-widget"]||[],c=a.push.bind(a);a.push=t,a=a.slice();for(var l=0;l<a.length;l++)t(a[l]);var s=c;r()}([])</script><script src="https://modal-widget.services.dealerspike.net/static/js/2.462aa9fa.chunk.js"></script><div id="__GDPRcpPrefs"><div id="__tealiumGDPRcpPrefs" style="display: none;"><div class="consent_preferences_container"><div class="privacy_prompt consent_preferences"><div class="privacy_prompt_content"><span style="font-size: 20px;">Privacy Settings</span><table><tbody><tr class="necessary-category"><td>Essential</td><td>These are scripts and tags needed to enable core functionality such as accessibility, security, and form functionality. These scripts and tags are an important part of the way the website functions.  </td><td><input type="checkbox" class="toggle-necessary" checked="" disabled=""><label for="necessary_cat"><span class="on">Yes</span></label></td></tr><tr class="necessary-category"><td>Functional</td><td>These scripts are used to provide a better customer experience. They allow us to store your preferences and help us deliver more personalized content They also enable us to collect information about who visits our site and how visitors interact with our site. We then use that information to improve our performance. For example, understanding how long pages take to load, enabling personalization so you can quickly find vehicles again or tracking the performance of ad campaigns. </td><td><input type="checkbox" class="toggle-necessary" checked="" disabled=""><label for="necessary_cat"><span class="on">Yes</span></label></td></tr><!--CATEGORIES--><tr class="necessary-category"><td>Advertising</td><td>These scripts are used to display ads that are more relevant to you, as well as to measure advertising performance. We may share this information with advertisers or use it to better understand your interests. These scripts may also be used to provide ads based on preferences that have been collected across various sites and online applications.</td><td><input id="lvcmAdvertising" type="checkbox" class="cats toggle" value="lvcmAdvertising" checked=""><label for="lvcmAdvertising"><span class="on">Yes</span><span class="off">No</span></label></td></tr></tbody></table><div class="privacy_policy consent_preferences" style="border-bottom: 1px solid #d3d3d3; padding: 10px 8px; display: block;">   <text style="display: block;">For more information about these scripts, the processing of your personal data, and ways you may manage the collection and use of your personal data, check our <a href="https://www.fydafreightliner.com/read-our-privacy-statement--privacy">Privacy Policy</a>.</text></div></div><div class="privacy_prompt_footer"><div id="preferences_prompt_submit" class="button right">CONFIRM</div></div></div></div></div></div><script src="https://modal-widget.services.dealerspike.net/static/js/main.29d99a7a.chunk.js"></script>
+
+
+
+<!-- Below Script causes xleadpop to open. There were issues with this form, so it was removed -->
+<!--
+<script>
+	$(function() {
+    $('a:not(.noPop)').live('click',LeadPopFunctionality);
+// future versions of jQuery may require "live" be changed to "on"
+});
+</script> -->
+
+<!-- Added by Jake Habel - 01/13/26 -->
+<script type="text/javascript" src="https://cdn.customerconnections.io/Script/5cc8a6668cc3482da7ae6b45925cfe06" defer=""></script>
+
+<script>
+	var pageName = window.location.href;
+	if(pageName == "https://www.fydafreightliner.com/inventory/v1/Current/Kalmar-Ottawa"){
+		kalmarCTA = '<li class="kalmar-ottaewa"><a target="_blank" href="https://www.kalmarottawa.com/"><img class="make-image" src="/fckimages/showroom/kalmar-ottawaCTA-logo-v3.jpg" alt="Kalmar Ottawa Website"></a></li>';
+		$(kalmarCTA).insertAfter('.makes .item-6x4-DOTEPA-Yard-Truck');
+	}
+	if(pageName == "https://www.fydafreightliner.com/inventory/v1/Current/"){
+		$("li.item-Kalmar-Ottawa img.make-logo").attr("src","/fckimages/showroom/Kalmar-Ottawa-logo-v5.png");
+		$("li.item-Battle-Motors img.make-logo").attr("src","/fckimages/showroom/Battle-Motors-logo-v2.png");
+	}
+</script>
+
+<script>
+	$('.noPop').click(function(){
+		window.location.href = "/come-and-join-our-team--employment";
+	});
+
+	$("#modalBox").on("shown.bs.modal", function () {
+		if ($("form#leadPop-form").length) {
+			//console.log("Lead pop Form");
+            document.getElementsByClassName('close')[0].style.cssText = "font-size:45px;float:inherit;margin:0px 16px 0px auto";
+		}
+	});
+</script>
+
+
+<script>
+(function() {
+
+  function updatePrivacyLink() {
+    var links = document.querySelectorAll('.privacy_policy a');
+
+    links.forEach(function(link) {
+      if (link.getAttribute("href") === "/privacypolicy") {
+        link.setAttribute("href", "https://www.fydafreightliner.com/read-our-privacy-statement--privacy");
+      }
+    });
+  }
+
+  // Run immediately
+  updatePrivacyLink();
+
+  // Watch for dynamically added content
+  var observer = new MutationObserver(function() {
+    updatePrivacyLink();
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+
+})();
+</script>
+
+<!--Test Here-->
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6aae57558f786f5',t:'MTc5NzM5NDgzNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6aae57558f786f5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><div height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;" data-original-tag="iframe"></div>
+
+			<div aria-labelledby="compareModalLabel" class="modal fade" id="compareModal" role="dialog" tabindex="-1"><div class="modal-dialog" role="document"><div class="modal-content"><div class="modal-header"><button aria-label="Close" class="close" data-dismiss="modal" type="button"><span aria-hidden="true">×</span></button><h4 class="modal-title" id="compareModalLabel">Compare Vehicles</h4></div><div class="modal-body" id="compareModalTarget"><div id="compareModalPrintHeader"><img src="https://www.fydafreightliner.com/images/fydafreightliner-logo-blk.png"><div id="compareModalHeaderTitle"><h1>Used Freightliner® Trucks For Sale in Kentucky, Ohio, &amp; Pennsylvania</h1><h2>Product Comparison</h2></div></div><ul></ul></div><div class="modal-footer"><button class="btn btn-default" data-dismiss="modal" type="button">Close</button> <button class="btn btn-primary" type="button">Print Page</button></div></div></div></div><div>
+    <!-- The Price Drop Modal -->
+    <div id="modal-psm-pricedrop" class="psm-pricedrop" style="display: none">
+        <!-- Price Drop Modal content -->
+        <div class="psm-pricedrop-content">
+            <span id="btnPSMPriceDropClose" class="psm-pricedrop-close">×</span>
+            <div class="psm-pricedrop-header">
+                GET PRICE DROP ALERTS
+            </div>
+            <div class="psm-pricedrop-text" id="div-psm-pricedrop-text">
+                Provide your details to receive an email and/or text alert when the price drops on this unit.
+            </div>
+            <div id="divdiv-pricedrop-form" class="form-for-colorbox">
+            <div id="div-pricedrop-form" class="div-pricedrop-form">
+            <div class="PD-row">
+                <div class="PD-input-group">
+                    <input type="text" id="PSM-PD-FirstName" class="PD-form-input" placeholder="First Name*" required="">
+                    <span id="pd-error-firstname" class="PD-error-msg"></span>
+                </div>
+                <div class="PD-input-group">
+                    <input type="text" id="PSM-PD-LastName" class="PD-form-input" placeholder="Last Name*" required="">
+                    <span id="pd-error-lastname" class="PD-error-msg"></span>
+                </div>
+            </div>
+            <div class="PD-row">
+                <div class="PD-input-group">
+                    <input type="text" id="PSM-PD-Email" class="PD-form-input" placeholder="Email*" required="">
+                    <span id="pd-error-email" class="PD-error-msg"></span>
+                </div>
+                <div class="PD-input-group">
+                    <input type="text" id="PSM-PD-Phone" class="PD-form-input" placeholder="Phone*" maxlength="10">
+                    <span id="pd-error-phone" class="PD-error-msg"></span>
+                </div>
+            </div>
+                <div class="psm-pricedrop-alert">
+                    <label for="PSM-PD-Type">Alert Preference<span class="required">*</span></label>
+                    <div>
+                        <div>
+                            <label for="PSM-PD-EmailType" style="font-weight: normal !Important;">Email</label>
+                            <input type="checkbox" checked="" id="PSM-PD-EmailType" value="Email">
+                        </div>
+                        <div>
+                            <label for="PSM-PD-PhoneType" style="font-weight: normal !Important;">Text</label>
+                            <input type="checkbox" checked="" id="PSM-PD-TextType" value="Text">
+                        </div>
+                    </div>
+                    <p class="legalize"><i>I agree to receive text messages at the number provided. Message and data rates apply.</i><br>
+                    <i>Use of your information is governed by our <a href="https://www.fydafreightliner.com/read-our-privacy-statement--privacy">Privacy Policy</a>.</i>
+                    </p>
+                    <div id="PSM-PD-RecaptchaHost" class="psm-pd-recaptcha-host"></div>
+                    <button id="psm-PD-FormSubmit" class="PD-FormSubmit" style="background: rgb(222, 20, 26); color: rgb(255, 255, 255); padding: 10px; border-radius: 10px;">Sign Up</button>
+                    <div id="PD-validation" class="PD-validation"></div>
+                </div>
+            </div>
+            </div>
+            <div id="div-pd-success-message" class="div-pd-success-message" style="display: none">
+                Sending....<div class="lds-ellipsis"><div></div><div></div><div></div><div></div></div>
+            </div>
+        </div>
+    </div></div><script src="https://ws.audioeye.com/ae.js" type="text/javascript" async=""></script><script src="https://www.googletagmanager.com/gtag/js?id=AW-744875870" async=""></script></body></html>
