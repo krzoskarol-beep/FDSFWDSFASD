@@ -19,10 +19,12 @@ jak w badaniu głównym, wynik w PLN i w USD.
 3. **Sygnały wyboru spółek mają przewagę brutto, którą zjadają koszty i gotówka.** PEAD (+1,1% na sygnał), podwyżki
    rekomendacji (+1,5%), Berkshire 13F (+2,3% na kwartał) — po kosztach, przy ograniczonej liczbie pozycji i
    gotówce między sygnałami przegrywają z SPY. Liczone względem SPY w tym samym czasie (v9) — wynik ujemny.
+   Rodzina „trend/momentum na spółkach” jest wyczerpana: momentum 12-1 (v2) i bliskość szczytu 52 tyg. (v12, brutto
+   ok. 6% rocznie w PLN) przegrywają z SPY nawet przed kosztami — tu nie ma przewagi do zjedzenia.
 4. **Mały kapitał i całe akcje to ukryty koszt.** Przy 10 000 zł (ok. 2 400 $) i 20 spółkach średnio tylko 81%
    kapitału było w akcjach (v11). Strategie wielu spółek są z góry upośledzone; u brokera z akcjami ułamkowymi
    problem znika, ale wtedy trzeba to zapisać w specyfikacji przed badaniem.
-5. **Wielokrotne testowanie podnosi poprzeczkę.** Najlepszy Sharpe spodziewany z czystego przypadku przy 56 próbach
+5. **Wielokrotne testowanie podnosi poprzeczkę.** Najlepszy Sharpe spodziewany z czystego przypadku przy 57 próbach
    to ok. 0,58 rocznie; sam SPY miałby Deflated Sharpe ok. 0,85, czyli też poniżej 0,95. Bramka jest celowo surowa:
    strategia musi być wyraźnie lepsza, nie „trochę”.
 
@@ -44,3 +46,8 @@ jak w badaniu głównym, wynik w PLN i w USD.
   najmocniej spółka o wysokiej zmienności (HOOD). To potwierdza wniosek ogólny: porównywać trzeba przy pełnej
   ekspozycji. Dla wyboru rodzin: po sezonowości i zdarzeniach kalendarzowych (13–15) warto sprawdzić rodzinę
   „jakość / fundamenty”, do której jest już darmowe źródło z datą publikacji (U13).
+- 16.12 — nr 5, bliskość szczytu 52 tyg. (v12): 1501 transakcji, PF 1,25, w USD +2,4% rocznie vs SPY +13,2%,
+  Deflated Sharpe 0,09; przegrywa z SPY nawet przed kosztami i przy przeskalowaniu do pełnej ekspozycji, odporność 0/4.
+  Wniosek: koniec z wariantami momentum na spółkach (v2, v12) — kolejne hipotezy z innych rodzin (sezonowość 13,
+  zdarzenia 14, pora dnia 15, fundamenty 16). Trening: portfele „analitycy” i „zbieg” prowadzą dzięki jednej branży
+  (półprzewodniki/pamięci) — przy ocenie portfeli trzeba patrzeć na koncentrację sektorową, nie tylko na wynik.

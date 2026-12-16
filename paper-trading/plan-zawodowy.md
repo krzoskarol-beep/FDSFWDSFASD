@@ -91,7 +91,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    0/4 bije SPY; zaangażowanie 81%] Niska zmienność, S&P 500.** Co miesiąc 20 spółek (skład historyczny) o najniższym odchyleniu standardowym
    dziennych zwrotów z 252 sesji; po równo, wejście na otwarciu po ostatniej sesji miesiąca, wyjście przy rebalansie,
    stop awaryjny 20%, bez filtra reżimu. Źródło: Ang, Hodrick, Xing i Zhang (2006); Baker, Bradley i Wurgler (2011).
-5. **Bliskość szczytu 52 tygodni, S&P 500.** Co miesiąc 10 spółek z najwyższym stosunkiem zamknięcia do maksimum
+5. **[ZBADANA 16.12 — odrzucona, `raport-szczyt-52.md`: w USD CAGR +2,4% vs SPY +13,2% (w PLN +4,6% vs +15,7%), PF 1,25, DD 22,0%, Sharpe 0,25 vs 0,81, Deflated Sharpe 0,09 (PLN 0,24); 1501 transakcji, zaangażowanie 66,5%, brutto ok. 6,0% w PLN; odporność 0/4 bije SPY; specyfikacja `frozen/strategia-v12-szczyt-52.yaml`] Bliskość szczytu 52 tygodni, S&P 500.** Co miesiąc 10 spółek z najwyższym stosunkiem zamknięcia do maksimum
    z 252 sesji; tylko gdy SPY > SMA200; stop 20%; po równo. Źródło: George i Hwang (2004).
 6. **Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
    z 5 sesji, tylko nad SMA200; wejście na otwarciu następnej sesji, wyjście na otwarciu po 5 sesjach, stop 10%;
@@ -185,7 +185,7 @@ Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje s
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 

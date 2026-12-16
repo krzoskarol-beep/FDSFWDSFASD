@@ -102,5 +102,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 1.37, DD 26.0%, CAGR 8.0% vs SPY 15.6% (PLN)",
   "zrodlo": "paper-trading/raport-niska-zmiennosc.md"
+ },
+ {
+  "id": "strategia-v12-szczyt-52",
+  "data": "2026-12-16",
+  "opis": "Bliskość szczytu 52 tyg. S&P 500 — 10 spółek najbliżej maksimum z 252 sesji, SPY > SMA200, rebalans miesięczny",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.25, DD 22.0%, CAGR 4.6% vs SPY 15.7% (PLN)",
+  "zrodlo": "paper-trading/raport-szczyt-52.md"
  }
 ]

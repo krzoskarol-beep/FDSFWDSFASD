@@ -108,3 +108,17 @@ zamkniętych transakcjach na portfel.
 - zbieg: zlecenie kupna WDC na najbliższe otwarcie
 - podwyzki: zlecenie kupna WAT na najbliższe otwarcie
 - insiderzy: zlecenie kupna BG na najbliższe otwarcie
+
+### 2026-12-16 21:38 UTC
+
+- jakosc: KUPNO WDAY na otwarciu 2026-12-16 po 159.40 $ (992 $)
+- analitycy: KUPNO NVDA na otwarciu 2026-12-16 po 121.53 $ (1,001 $)
+- wieloryby: KUPNO BAC na otwarciu 2026-12-16 po 44.17 $ (991 $)
+- zbieg: KUPNO WDC na otwarciu 2026-12-16 po 331.00 $ (993 $)
+- podwyzki: KUPNO WAT na otwarciu 2026-12-16 po 465.10 $ (1,000 $)
+- insiderzy: KUPNO BG na otwarciu 2026-12-16 po 85.87 $ (991 $)
+- Wycena po zamknięciu 16.12: SPY od startu −0,95% (dziś ok. +1,1%); portfele od −1,10% (jakosc, jedyny pod SPY)
+  do +2,52% (analitycy) i +1,96% (zbieg). Prowadzenie tych dwóch to jeden sektor: pamięci i półprzewodniki
+  (MU, STX, WDC, SNDK, LRCX, NVDA) odbiły dziś mocniej niż rynek. Wniosek: portfele „analitycy” i „zbieg” są
+  skoncentrowane w tej samej branży, więc ich wynik to zakład na sektor, a nie trafność wyboru spółek; „jakosc”
+  (energia: EOG, COP) traci, bo ropa i energia są słabe. Po 4 dniach to nadal szum.

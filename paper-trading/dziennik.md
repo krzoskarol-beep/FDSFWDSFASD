@@ -480,3 +480,18 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 15.12 zweryfikowana, pokrycie 477/503): 0 zamkniętych transakcji, 2 otwarte (NDAQ −23 zł,
   FOX −5 zł), wynik −28,69 zł (≈ −6,9 $, −0,29%), DD 0,3% — kontynuuj. SPY w tym czasie −4,5% (od zamknięcia 7.12: 721,14 → 688,57 $); 3 sygnały pominięte
   (za mało kapitału na 1 akcję). Nadal za mało danych do porównania z badaniem (PF ≈ 1,38, EV ≈ +0,18 R, DD ≈ 11,4%).
+
+## 2026-12-16 (środa) — hipoteza 5 (bliskość szczytu 52 tyg.)
+
+- Dane 66/66, 0 błędów; żadna strategia nie przechodzi bramki — brak zleceń, wyłącznik nieaktywny.
+- Trening: kupna WDAY, NVDA, BAC, WDC, WAT (pierwsza pozycja „podwyzki” — rekomendacje Yahoo znów aktualne), BG;
+  SPY od startu −0,95%, portfele od −1,10% (jakosc) do +2,52% (analitycy) — prowadzenie to jedna branża
+  (półprzewodniki/pamięci), szczegóły w dzienniku treningu.
+- Ulepszenie dnia: badanie hipotezy 5. Specyfikacja v12 wypchnięta przed kodem (6c7f29d), kod `score: high52`
+  z testami (6e980ae; test braku zaglądania w przyszłość sprawdzony celowym przesunięciem okna — 2 testy czerwone;
+  dane testowe poprawione, bo pierwsza wersja nie odróżniała nowej miary od momentum 12-1), 475 testów zielonych.
+- Wynik: **odrzucona**. 1501 transakcji, PF 1,25, EV +0,030 R, DD 22,0%; CAGR w USD +2,4% vs SPY +13,2% (w PLN
+  +4,6% vs +15,7%), poniżej równej wagi uniwersum; Sharpe 0,25 vs 0,81, Deflated Sharpe 0,09. Zaangażowanie 66,5%,
+  brutto ok. 6,0% w PLN — przegrywa także przed kosztami. Odporność 0/4. Rejestr: 57 prób, nic nie przeszło.
+- Nowa hipoteza **16**: premia za rentowność brutto (Novy-Marx 2013), rodzina jakość/fundamenty, dane z SEC przez
+  Alexandria (U13). Kolejka niezbadanych: 6, 13, 14, 15, 16 (10 czeka na dane).

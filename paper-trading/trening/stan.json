@@ -3,7 +3,7 @@
  "start": "2026-12-11",
  "ksiegi": {
   "jakosc": {
-   "gotowka": 7004.134913704556,
+   "gotowka": 6012.598371010407,
    "pozycje": [
     {
      "symbol": "EOG",
@@ -15,7 +15,7 @@
      "wplata": 1000.0,
      "netto": 998.8578939944622,
      "stop": 119.62900466918946,
-     "wartosc_biezaca": 962.5912729290388
+     "wartosc_biezaca": 952.7971226011485
     },
     {
      "symbol": "CTSH",
@@ -27,7 +27,7 @@
      "wplata": 999.3605937908087,
      "netto": 998.0368707786104,
      "stop": 52.37699909210205,
-     "wartosc_biezaca": 959.0029735377664
+     "wartosc_biezaca": 934.5460760073097
     },
     {
      "symbol": "COP",
@@ -39,21 +39,28 @@
      "wplata": 996.5044925046346,
      "netto": 995.3469367810181,
      "stop": 105.1875,
-     "wartosc_biezaca": 989.6362667701318
+     "wartosc_biezaca": 993.6578705551057
+    },
+    {
+     "symbol": "WDAY",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00",
+     "wejscie": "2026-12-16",
+     "cena_wejscia": 159.39999389648438,
+     "cena_wejscia_usd": 159.39999389648438,
+     "fx_wejscia": 1.0,
+     "wplata": 991.5365426941493,
+     "netto": 990.4205975466044,
+     "stop": 135.4899948120117,
+     "wartosc_biezaca": 996.0748409926944
     }
    ],
    "zamkniete": [],
-   "zlecenia": [
-    {
-     "symbol": "WDAY",
-     "decyzja": "2026-12-16T13:55:10.431225+00:00"
-    }
-   ],
-   "wartosc": 9915.365426941493,
-   "wycena_dnia": "2026-12-15"
+   "zlecenia": [],
+   "wartosc": 9889.674281166666,
+   "wycena_dnia": "2026-12-16"
   },
   "analitycy": {
-   "gotowka": 7002.941195578316,
+   "gotowka": 6002.173997926525,
    "pozycje": [
     {
      "symbol": "SNDK",
@@ -65,7 +72,7 @@
      "wplata": 1000.0,
      "netto": 998.7690264367034,
      "stop": 73.60149688720703,
-     "wartosc_biezaca": 948.7095033918099
+     "wartosc_biezaca": 1061.2858776138917
     },
     {
      "symbol": "ORCL",
@@ -77,7 +84,7 @@
      "wplata": 998.7234564389386,
      "netto": 997.5241256791954,
      "stop": 84.63449974060059,
-     "wartosc_biezaca": 1085.1844262360376
+     "wartosc_biezaca": 1126.2595232102144
     },
     {
      "symbol": "LRCX",
@@ -89,18 +96,25 @@
      "wplata": 998.3353479827459,
      "netto": 997.223517073511,
      "stop": 149.53625259399413,
-     "wartosc_biezaca": 970.836851311751
+     "wartosc_biezaca": 1047.9278302350579
+    },
+    {
+     "symbol": "NVDA",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00",
+     "wejscie": "2026-12-16",
+     "cena_wejscia": 121.52999877929688,
+     "cena_wejscia_usd": 121.52999877929688,
+     "fx_wejscia": 1.0,
+     "wplata": 1000.7671976517915,
+     "netto": 999.6017357766602,
+     "stop": 103.30049896240234,
+     "wartosc_biezaca": 1013.99573771182
     }
    ],
    "zamkniete": [],
-   "zlecenia": [
-    {
-     "symbol": "NVDA",
-     "decyzja": "2026-12-16T13:55:10.431225+00:00"
-    }
-   ],
-   "wartosc": 10007.671976517915,
-   "wycena_dnia": "2026-12-15"
+   "zlecenia": [],
+   "wartosc": 10251.64296669751,
+   "wycena_dnia": "2026-12-16"
   },
   "liderzy": {
    "gotowka": 9000.0,
@@ -115,16 +129,16 @@
      "wplata": 1000.0,
      "netto": 998.954458512084,
      "stop": 373.28600311279297,
-     "wartosc_biezaca": 1000.0463364402393
+     "wartosc_biezaca": 1035.5997394104097
     }
    ],
    "zamkniete": [],
    "zlecenia": [],
-   "wartosc": 10000.046336440239,
-   "wycena_dnia": "2026-12-15"
+   "wartosc": 10035.599739410409,
+   "wycena_dnia": "2026-12-16"
   },
   "wieloryby": {
-   "gotowka": 7001.717938619326,
+   "gotowka": 6010.74836116332,
    "pozycje": [
     {
      "symbol": "AMZN",
@@ -136,7 +150,7 @@
      "wplata": 1000.0,
      "netto": 998.9203187250996,
      "stop": 213.35,
-     "wartosc_biezaca": 998.4029302032874
+     "wartosc_biezaca": 996.0946608250472
     },
     {
      "symbol": "NVDA",
@@ -148,7 +162,7 @@
      "wplata": 1000.445218579018,
      "netto": 999.2875262863718,
      "stop": 108.15825233459472,
-     "wartosc_biezaca": 936.2651383721611
+     "wartosc_biezaca": 968.1493368041882
     },
     {
      "symbol": "META",
@@ -160,21 +174,28 @@
      "wplata": 997.8368428016568,
      "netto": 996.8093789731375,
      "stop": 572.5599792480468,
-     "wartosc_biezaca": 973.3097673652877
+     "wartosc_biezaca": 1003.187416600025
+    },
+    {
+     "symbol": "BAC",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00",
+     "wejscie": "2026-12-16",
+     "cena_wejscia": 44.16999816894531,
+     "cena_wejscia_usd": 44.16999816894531,
+     "fx_wejscia": 1.0,
+     "wplata": 990.9695774560063,
+     "netto": 989.5299007838994,
+     "stop": 37.544498443603516,
+     "wartosc_biezaca": 1003.1955985077377
     }
    ],
    "zamkniete": [],
-   "zlecenia": [
-    {
-     "symbol": "BAC",
-     "decyzja": "2026-12-16T13:55:10.431225+00:00"
-    }
-   ],
-   "wartosc": 9909.695774560063,
-   "wycena_dnia": "2026-12-15"
+   "zlecenia": [],
+   "wartosc": 9981.375373900319,
+   "wycena_dnia": "2026-12-16"
   },
   "zbieg": {
-   "gotowka": 6997.594937106753,
+   "gotowka": 6004.977613491292,
    "pozycje": [
     {
      "symbol": "MU",
@@ -186,7 +207,7 @@
      "wplata": 1000.0,
      "netto": 998.9725221877799,
      "stop": 618.680987548828,
-     "wartosc_biezaca": 1020.1087318163923
+     "wartosc_biezaca": 1100.439882305093
     },
     {
      "symbol": "NVDA",
@@ -198,7 +219,7 @@
      "wplata": 1003.8623459703533,
      "netto": 1002.7006994561559,
      "stop": 108.15825233459472,
-     "wartosc_biezaca": 939.4630518515497
+     "wartosc_biezaca": 971.4561541653583
     },
     {
      "symbol": "STX",
@@ -210,34 +231,49 @@
      "wplata": 998.542716922894,
      "netto": 997.5061858597275,
      "stop": 446.8535186767578,
-     "wartosc_biezaca": 969.0065153799147
-    }
-   ],
-   "zamkniete": [],
-   "zlecenia": [
+     "wartosc_biezaca": 1076.914239311717
+    },
     {
      "symbol": "WDC",
-     "decyzja": "2026-12-16T13:55:10.431225+00:00"
+     "decyzja": "2026-12-16T13:55:10.431225+00:00",
+     "wejscie": "2026-12-16",
+     "cena_wejscia": 331.0,
+     "cena_wejscia_usd": 331.0,
+     "fx_wejscia": 1.0,
+     "wplata": 992.6173236154609,
+     "netto": 991.5647294142856,
+     "stop": 281.34999999999997,
+     "wartosc_biezaca": 1041.89184527561
     }
    ],
-   "wartosc": 9926.17323615461,
-   "wycena_dnia": "2026-12-15"
+   "zamkniete": [],
+   "zlecenia": [],
+   "wartosc": 10195.67973454907,
+   "wycena_dnia": "2026-12-16"
   },
   "podwyzki": {
-   "gotowka": 10000.0,
-   "pozycje": [],
-   "zamkniete": [],
-   "zlecenia": [
+   "gotowka": 9000.0,
+   "pozycje": [
     {
      "symbol": "WAT",
-     "decyzja": "2026-12-16T13:55:10.431225+00:00"
+     "decyzja": "2026-12-16T13:55:10.431225+00:00",
+     "wejscie": "2026-12-16",
+     "cena_wejscia": 465.1000061035156,
+     "cena_wejscia_usd": 465.1000061035156,
+     "fx_wejscia": 1.0,
+     "wplata": 1000.0,
+     "netto": 998.9569984955117,
+     "stop": 395.33500518798826,
+     "wartosc_biezaca": 1031.6470147006453
     }
    ],
-   "wartosc": 10000.0,
-   "wycena_dnia": null
+   "zamkniete": [],
+   "zlecenia": [],
+   "wartosc": 10031.647014700646,
+   "wycena_dnia": "2026-12-16"
   },
   "insiderzy": {
-   "gotowka": 7004.276012489034,
+   "gotowka": 6012.915360898582,
    "pozycje": [
     {
      "symbol": "PLTR",
@@ -249,7 +285,7 @@
      "wplata": 1000.0,
      "netto": 998.8878200656859,
      "stop": 151.54225311279296,
-     "wartosc_biezaca": 997.0669406507639
+     "wartosc_biezaca": 1025.0807331612882
     },
     {
      "symbol": "COHR",
@@ -261,7 +297,7 @@
      "wplata": 1000.754407169248,
      "netto": 999.677020917484,
      "stop": 222.0072479248047,
-     "wartosc_biezaca": 961.4215045737734
+     "wartosc_biezaca": 991.2375070543991
     },
     {
      "symbol": "HOOD",
@@ -273,18 +309,25 @@
      "wplata": 994.9695803417184,
      "netto": 993.6767602549553,
      "stop": 56.78849792480469,
-     "wartosc_biezaca": 950.8420581909462
+     "wartosc_biezaca": 960.8070579547981
+    },
+    {
+     "symbol": "BG",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00",
+     "wejscie": "2026-12-16",
+     "cena_wejscia": 85.87000274658203,
+     "cena_wejscia_usd": 85.87000274658203,
+     "fx_wejscia": 1.0,
+     "wplata": 991.3606515904518,
+     "netto": 990.138392925613,
+     "stop": 72.98950233459472,
+     "wartosc_biezaca": 995.6730637428398
     }
    ],
    "zamkniete": [],
-   "zlecenia": [
-    {
-     "symbol": "BG",
-     "decyzja": "2026-12-16T13:55:10.431225+00:00"
-    }
-   ],
-   "wartosc": 9913.606515904517,
-   "wycena_dnia": "2026-12-15"
+   "zlecenia": [],
+   "wartosc": 9985.713722811906,
+   "wycena_dnia": "2026-12-16"
   }
  },
  "spy_start": null
