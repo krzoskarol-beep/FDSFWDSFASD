@@ -2,11 +2,11 @@
   "strategy_id": "strategia-v1",
   "content_hash": "5e5b7ab5c58ce3bf0a2f20d783acbfca0ec2f9c274fb2ad6b4ec2c90cf4b466b",
   "freeze_date": "2026-12-07",
-  "updated_at": "2026-12-15T21:55:11Z",
+  "updated_at": "2026-12-16T21:55:22Z",
   "trades": 0,
   "open_positions": 2,
   "capital_pln": 10000.0,
-  "equity_pln": 9971.314643704734,
+  "equity_pln": 9979.968549521554,
   "cash_pln": 9264.801582152397,
   "positions": [
     {
@@ -16,8 +16,8 @@
       "day": "2026-12-09",
       "stop": 106.97410982414513,
       "risk": 38.62218666438965,
-      "value": 450.0547416354675,
-      "pnl": -23.454594785411473
+      "value": 457.37032417904993,
+      "pnl": -16.13901224182905
     },
     {
       "symbol": "FOX",
@@ -26,49 +26,40 @@
       "day": "2026-12-09",
       "stop": 57.206206089250124,
       "risk": 29.163690748125816,
-      "value": 256.4583199168701,
-      "pnl": -5.230761509855199
+      "value": 257.7966431901077,
+      "pnl": -3.892438236617579
     }
   ],
   "execution_ledger": 1,
   "quality": {
-    "expected": "2026-12-15",
-    "session": "2026-12-15",
+    "expected": "2026-12-16",
+    "session": "2026-12-16",
     "current": true,
     "online": true,
     "members": 503,
     "missing": [
       "ACN",
       "AES",
-      "AMT",
-      "AOS",
-      "BR",
+      "AON",
+      "CPAY",
       "DE",
-      "DGX",
-      "DHR",
-      "EFX",
-      "FDS",
+      "ETR",
       "FDXF",
-      "FICO",
-      "GWW",
-      "HD",
+      "HAL",
       "HONA",
-      "HPE",
-      "JBL",
       "KVUE",
-      "LDOS",
+      "NI",
       "PSKY",
-      "STE",
       "TECH",
-      "USB",
-      "VST",
+      "TJX",
+      "UHS",
       "WBD",
-      "YUM"
+      "WSM"
     ],
-    "covered": 477,
-    "minimum": 477,
-    "spy": 688.5700073242188,
-    "usd_pln": 4.14109992980957,
+    "covered": 486,
+    "minimum": 486,
+    "spy": 696.1500244140625,
+    "usd_pln": 4.185689926147461,
     "last_membership_change": "2026-08-18",
     "backup": []
   },
@@ -77,13 +68,13 @@
   },
   "profit_factor": null,
   "expectancy_r": null,
-  "max_dd_pct": 0.2981580648107274,
-  "net_pln": -28.685356295265592,
+  "max_dd_pct": 0.27627084419584724,
+  "net_pln": -20.03145047844555,
   "cagr_pct": null,
   "stopped": false,
   "stop_reason": "kontynuuj",
   "period": {
     "start": "2026-12-08",
-    "end": "2026-12-15"
+    "end": "2026-12-16"
   }
 }

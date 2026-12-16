@@ -495,3 +495,6 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   brutto ok. 6,0% w PLN — przegrywa także przed kosztami. Odporność 0/4. Rejestr: 57 prób, nic nie przeszło.
 - Nowa hipoteza **16**: premia za rentowność brutto (Novy-Marx 2013), rodzina jakość/fundamenty, dane z SEC przez
   Alexandria (U13). Kolejka niezbadanych: 6, 13, 14, 15, 16 (10 czeka na dane).
+- Forward v1 (sesja 16.12 zweryfikowana, pokrycie 486/503): 0 zamkniętych transakcji, 2 otwarte (NDAQ −16 zł,
+  FOX −4 zł), wynik −20,03 zł (≈ −4,8 $, −0,20%), DD 0,3% — kontynuuj. SPY od zamknięcia 7.12: −3,5%
+  (721,14 → 696,15 $). Nadal za mało danych do porównania z badaniem (PF ≈ 1,38, EV ≈ +0,18 R, DD ≈ 11,4%).
