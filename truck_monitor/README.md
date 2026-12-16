@@ -1,7 +1,7 @@
 # Monitor ofert Freightliner Cascadia
 
 Dwa razy dziennie (ok. 12:23 i 0:23 czasu polskiego zimą) GitHub sam przegląda strony dealerów, wybiera
-używane Cascadie ze sleeperem do $60 000 z dobrym przełożeniem i zapisuje wynik w tym repozytorium.
+używane Cascadie ze sleeperem do $70 000 z dobrym przełożeniem i zapisuje wynik w tym repozytorium.
 
 ## Gdzie patrzeć
 
@@ -43,7 +43,7 @@ zmienne środowiskowe:
 
 | Zmienna | Domyślnie | Znaczenie |
 |---------|-----------|-----------|
-| `MAX_CENA` | 60000 | górna cena w $ |
+| `MAX_CENA` | 70000 | górna cena w $ |
 | `MAX_PRZELOZENIE` | 2.41 | najwyższe akceptowane przełożenie mostu |
 | `NIEZNANE_PRZELOZENIE_OK` | 1 | `0` = odrzucaj oferty bez podanego przełożenia |
 

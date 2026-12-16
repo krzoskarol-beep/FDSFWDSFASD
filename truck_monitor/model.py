@@ -40,7 +40,7 @@ class Oferta:
 
 @dataclass(frozen=True)
 class Filtr:
-    max_cena: int = 60000
+    max_cena: int = 70000
     max_przelozenie: float = 2.41
     nieznane_przelozenie_ok: bool = True
 
@@ -127,7 +127,7 @@ def ocena(o: Oferta) -> int:
     if o.rok:
         punkty += max(0, min(20, (o.rok - 2016) * 3))
     if o.cena:
-        punkty += max(0, min(15, (65000 - o.cena) / 2000))
+        punkty += max(0, min(15, (75000 - o.cena) / 2000))
     if o.przebieg:
         punkty += max(0, min(10, (900000 - o.przebieg) / 40000))
     return int(round(punkty))

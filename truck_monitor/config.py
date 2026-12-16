@@ -22,7 +22,7 @@ def pauza() -> tuple[float, float]:
 
 def filtr_z_env() -> Filtr:
     return Filtr(
-        max_cena=int(_float("MAX_CENA", 60000)),
+        max_cena=int(_float("MAX_CENA", 70000)),
         max_przelozenie=_float("MAX_PRZELOZENIE", 2.41),
         nieznane_przelozenie_ok=os.environ.get("NIEZNANE_PRZELOZENIE_OK", "1") != "0",
     )

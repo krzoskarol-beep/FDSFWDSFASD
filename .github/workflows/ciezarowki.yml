@@ -41,7 +41,7 @@ jobs:
       - run: pip install -r truck_monitor/requirements.txt
       - name: Skan dealerów
         env:
-          MAX_CENA: ${{ vars.MAX_CENA || '60000' }}
+          MAX_CENA: ${{ vars.MAX_CENA || '70000' }}
           MAX_PRZELOZENIE: ${{ vars.MAX_PRZELOZENIE || '2.41' }}
           NIEZNANE_PRZELOZENIE_OK: ${{ vars.NIEZNANE_PRZELOZENIE_OK || '1' }}
         run: python -m truck_monitor --wymagaj premier

@@ -83,4 +83,4 @@ def test_filtr_z_env(monkeypatch):
     monkeypatch.setenv("NIEZNANE_PRZELOZENIE_OK", "0")
     assert filtr_z_env() == Filtr(55000, 2.28, False)
     monkeypatch.delenv("MAX_CENA")
-    assert filtr_z_env().max_cena == 60000
+    assert filtr_z_env().max_cena == 70000
