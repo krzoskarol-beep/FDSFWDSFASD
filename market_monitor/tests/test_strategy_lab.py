@@ -87,14 +87,16 @@ def test_cli_persists_report_and_does_not_reset_on_provider_failure(tmp_path, mo
 
     class Clock:
         def now(self, tz):
-            return at_close(cal, "2026-12-14")
+            return at_close(cal, self.day)
 
         def __call__(self, *a, **kw):
             return real_timestamp(*a, **kw)
 
     # Leave pandas and the exchange calendar intact; only replace the CLI clock.
     from types import SimpleNamespace
-    monkeypatch.setattr(lab, "pd", SimpleNamespace(Timestamp=Clock()))
+    clock = Clock()
+    clock.day = "2026-12-14"
+    monkeypatch.setattr(lab, "pd", SimpleNamespace(Timestamp=clock))
     monkeypatch.setattr(sys, "argv", ["strategy_lab", "--state", str(state)])
     monkeypatch.setattr(lab.datastore, "yahoo_daily", lambda symbols, first: prices)
     lab.main()
@@ -107,6 +109,9 @@ def test_cli_persists_report_and_does_not_reset_on_provider_failure(tmp_path, mo
         raise RuntimeError("provider unavailable")
 
     monkeypatch.setattr(lab.datastore, "yahoo_daily", unavailable)
+    lab.main()  # Same session: retries must not need fresh data.
+    assert state.read_bytes() == saved
+    clock.day = "2026-12-15"
     with pytest.raises(RuntimeError, match="provider unavailable"):
         lab.main()
     assert state.read_bytes() == saved

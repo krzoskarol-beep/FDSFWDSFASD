@@ -24,6 +24,17 @@ def last_closed(now=None):
     return cal.sessions[i]
 
 
+def paper_run_window(now=None):
+    """Fresh closed session, including UTC midnight, but never after the next open."""
+    now = pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now).tz_convert("UTC")
+    cal = nyse()
+    day = last_closed(now)
+    if day >= cal.last_session:
+        return False
+    return bool(now - cal.session_close(day) <= pd.Timedelta(hours=12)
+                and now < cal.session_open(cal.next_session(day)))
+
+
 def _prices(series, days, name):
     if series is None or not series.index.is_unique:
         raise RuntimeError(f"Brak jednoznacznej serii {name}")

@@ -168,6 +168,12 @@ def main():
     args = p.parse_args()
     now = pd.Timestamp.now(tz="UTC")
     state = json.loads(args.state.read_text()) if args.state.exists() else empty()
+    if not sessions.paper_run_window(now):
+        publish(args.state, state, "poza oknem świeżej sesji")
+        return
+    if state["last_created"] == str(sessions.last_closed(now).date()):
+        publish(args.state, state, "próba tej sesji już zapisana")
+        return
     # Ordinary collection uses the project's existing price provider; no broker access.
     cal = sessions.nyse()
     day = sessions.last_closed(now)
@@ -176,10 +182,17 @@ def main():
         first = min(first, pd.Timestamp(state["pending"]["target"]))
     quotes = datastore.yahoo_daily(list(SYMBOLS), str(first.date()))
     now = pd.Timestamp.now(tz="UTC")  # Use the actual time after downloading.
+    if not sessions.paper_run_window(now):
+        publish(args.state, state, "okno zamknęło się podczas pobierania")
+        return
     state = advance(state, quotes, now)
-    out = report(state)
-    _atomic(args.state, state)
-    _atomic(args.state.with_name("strategy-report.json"), out)
+    publish(args.state, state, "zapisano próbę")
+
+
+def publish(path, state, status):
+    out = {**report(state), "run_status": status}
+    _atomic(path, state)
+    _atomic(path.with_name("strategy-report.json"), out)
     print("Wyłącznie papier:", json.dumps(out["counts"], ensure_ascii=False))
 
 
