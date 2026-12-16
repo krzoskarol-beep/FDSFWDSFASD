@@ -6,12 +6,13 @@ from copy import deepcopy
 from itertools import product
 import json
 import math
+import os
 from pathlib import Path
 from statistics import median
 
 import pandas as pd
 
-from . import datastore, sessions
+from . import datastore, paper_quotes, sessions
 from .shadow_learning import _atomic
 
 SYMBOLS = ("SPY", "XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY")
@@ -102,7 +103,7 @@ def score(quotes, symbol, day, cost):
     return return_at(price(quotes, symbol, day, "open"), price(quotes, symbol, day, "close"), cost)
 
 
-def advance(state, quotes, now):
+def advance(state, quotes, now, *, source=None):
     """Settle only sealed forecasts and make at most one new rule on the latest session."""
     if state.get("version") != 1:
         raise ValueError("Niezgodna wersja stanu strategii")
@@ -125,7 +126,7 @@ def advance(state, quotes, now):
             rule["scores"].append(dict(day=pending["target"], trade=sym is not None,
                                        pick=sym, net=score(quotes, sym, target, COST),
                                        stress=score(quotes, sym, target, 2*COST),
-                                       spy=spy, momentum=mom))
+                                       spy=spy, momentum=mom, quote_source=source))
             rule["status"] = verdict(rule["status"], rule["scores"])
         result["pending"] = None
     if result["last_created"] == asof or result["pending"] is not None:
@@ -142,7 +143,7 @@ def advance(state, quotes, now):
     picks = {r["id"]: _pick(r["spec"], features) for r in result["rules"] if r["status"] != "retired"}
     momentum = max(SYMBOLS[1:], key=features[20].__getitem__)
     result["pending"] = dict(target=str(target.date()), recorded=now.isoformat(),
-                             picks=picks, momentum=momentum)
+                             picks=picks, momentum=momentum, quote_source=source)
     result["last_created"] = asof
     return result
 
@@ -177,20 +178,34 @@ def main():
     # Ordinary collection uses the project's existing price provider; no broker access.
     cal = sessions.nyse()
     day = sessions.last_closed(now)
-    first = cal.sessions[cal.sessions.get_loc(day)-max(LOOKBACKS)]
-    if state["pending"]:
-        first = min(first, pd.Timestamp(state["pending"]["target"]))
-    quotes = datastore.yahoo_daily(list(SYMBOLS), str(first.date()))
+    ix = cal.sessions.get_loc(day)
+    required = {day, *(cal.sessions[ix - k] for k in LOOKBACKS)}
+    if state["pending"] and state["pending"]["target"] <= str(day.date()):
+        required.add(pd.Timestamp(state["pending"]["target"]))
+    key = os.environ.get("MASSIVE_API_KEY", "").strip()
+    backup = (lambda symbols, days: paper_quotes.massive_daily(symbols, days, key)) if key else None
+    try:
+        quotes, source = paper_quotes.choose(SYMBOLS, required, datastore.yahoo_daily, backup)
+    except paper_quotes.Unavailable as exc:
+        failure = {"only_paper": True, "run_status": "brak danych",
+                   "expected_session": str(day.date()), "quote_source": None,
+                   "new_trial": False, "reason": str(exc)}
+        _atomic(args.state.with_name("strategy-report.json"), failure)
+        raise SystemExit(f"Brak danych: {exc}") from None
     now = pd.Timestamp.now(tz="UTC")  # Use the actual time after downloading.
     if not sessions.paper_run_window(now):
         publish(args.state, state, "okno zamknęło się podczas pobierania")
         return
-    state = advance(state, quotes, now)
+    if day != sessions.last_closed(now):
+        publish(args.state, state, "sesja zmieniła się podczas pobierania")
+        return
+    state = advance(state, quotes, now, source=source)
+    state["last_quote_source"] = source
     publish(args.state, state, "zapisano próbę")
 
 
 def publish(path, state, status):
-    out = {**report(state), "run_status": status}
+    out = {**report(state), "run_status": status, "quote_source": state.get("last_quote_source")}
     _atomic(path, state)
     _atomic(path.with_name("strategy-report.json"), out)
     print("Wyłącznie papier:", json.dumps(out["counts"], ensure_ascii=False))

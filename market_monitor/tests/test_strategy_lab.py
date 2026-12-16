@@ -13,6 +13,8 @@ def fixture(day):
     prices = {sym: pd.DataFrame({
         "open": [100 + j/10 for j in range(len(ds))],
         "close": [100 + j/10 + (i+1)/10 for j in range(len(ds))],
+        "high": [102 + j/10 for j in range(len(ds))],
+        "low": [98 + j/10 for j in range(len(ds))],
     }, index=ds) for i, sym in enumerate(lab.SYMBOLS)}
     return cal, prices
 
@@ -99,6 +101,7 @@ def test_cli_persists_report_and_does_not_reset_on_provider_failure(tmp_path, mo
     monkeypatch.setattr(lab, "pd", SimpleNamespace(Timestamp=clock))
     monkeypatch.setattr(sys, "argv", ["strategy_lab", "--state", str(state)])
     monkeypatch.setattr(lab.datastore, "yahoo_daily", lambda symbols, first: prices)
+    monkeypatch.delenv("MASSIVE_API_KEY", raising=False)
     lab.main()
     saved = state.read_bytes()
     assert json.loads(state.with_name("strategy-report.json").read_text())["counts"] == {
@@ -112,6 +115,9 @@ def test_cli_persists_report_and_does_not_reset_on_provider_failure(tmp_path, mo
     lab.main()  # Same session: retries must not need fresh data.
     assert state.read_bytes() == saved
     clock.day = "2026-12-15"
-    with pytest.raises(RuntimeError, match="provider unavailable"):
+    with pytest.raises(SystemExit, match="Yahoo: RuntimeError; Massive: brak klucza"):
         lab.main()
     assert state.read_bytes() == saved
+    failure = json.loads(state.with_name("strategy-report.json").read_text())
+    assert failure["run_status"] == "brak danych" and not failure["new_trial"]
+    assert "counts" not in failure and failure["expected_session"] == "2026-12-15"

@@ -27,3 +27,24 @@ Brak ceny to błąd, nie zerowy wynik. Po przerwie rozliczana jest tylko wcześn
 zapisana prognoza. Brak poprzedniego archiwum przy istniejącym przebiegu blokuje
 wznowienie zamiast wymazywać historię. Raport i stan są w artefaktach GitHub
 Actions. Laboratorium nie zmienia SEPA, brokera, strategii aktywnej ani zleceń.
+
+## Zapasowe notowania Massive
+
+Laboratorium prób strategii najpierw pyta Yahoo. Brak którejkolwiek wymaganej
+sesji lub świecy ETF-u, niepoprawne OHLC oraz błąd dostawcy (np. 429)
+przełączają **cały** zestaw na Massive. Nie łączy świec dwóch dostawców
+w jednej ocenie. Źródło jest zapisane przy typie i rozliczeniu; brak obu źródeł
+pozostawia poprzedni stan zamiast dopisywać fikcyjne wyniki.
+
+Jednorazowo dodaj swój klucz Stocks Basic jako sekret Actions `MASSIVE_API_KEY`
+(Settings → Secrets and variables → Actions → New repository secret). Kod
+nie zakłada konta, nie wymaga brokera, nie wypisuje klucza i nie wysyła go przez
+przekierowania. Nie wklejaj klucza do rozmowy, issue, pliku ani commita.
+
+Plan Basic ma dzienny zapis po 20:15 ET i limit pięciu zapytań na minutę.
+Laboratorium pobiera hurtowe świece dla jednej daty naraz, najpierw najnowszą,
+z odstępem co najmniej 13 sekund. Dodatkowa próba 01:37 UTC uwzględnia godzinę
+dostępności opóźnionych danych. Przed pierwszym użyciem trzeba zweryfikować
+pełny zestaw rzeczywistych świec z aktywnym kluczem. To zapas danych dla
+laboratorium strategii ETF; osobny monitor szerokiego rynku i VIX nadal działają
+na dotychczasowych źródłach. Źródło dostawcy: https://massive.com/docs/rest/stocks/aggregates/daily-market-summary

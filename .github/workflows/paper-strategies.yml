@@ -3,10 +3,13 @@ on:
   schedule:
     - cron: '37 22 * * 1-5'
     - cron: '23 0 * * 2-6'
+    - cron: '37 1 * * 2-6'
   pull_request:
     paths:
       - '.github/workflows/paper-strategies.yml'
       - 'market_monitor/strategy_lab.py'
+      - 'market_monitor/paper_quotes.py'
+      - 'market_monitor/tests/test_paper_quotes.py'
       - 'market_monitor/sessions.py'
       - 'market_monitor/tests/test_paper_window.py'
       - 'market_monitor/tests/test_strategy_lab.py'
@@ -29,7 +32,7 @@ jobs:
           cache-dependency-path: market_monitor/requirements.txt
       - run: pip install -r market_monitor/requirements.txt
       - name: Testy selekcji bez internetu
-        run: python -m pytest market_monitor/tests/test_strategy_lab.py market_monitor/tests/test_paper_window.py -q
+        run: python -m pytest market_monitor/tests/test_strategy_lab.py market_monitor/tests/test_paper_window.py market_monitor/tests/test_paper_quotes.py -q
       - name: Ostatni trwały stan papierowy
         if: github.event_name == 'schedule'
         id: previous
@@ -61,6 +64,8 @@ jobs:
           path: ${{ runner.temp }}/paper-strategies
       - name: Oceń wcześniejsze prognozy i przetestuj nową strategię
         if: github.event_name == 'schedule'
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
         run: |
           set -eu
           state="$RUNNER_TEMP/paper-strategies/strategy-state.json"
@@ -71,7 +76,7 @@ jobs:
             python -c 'import sys,json; x=json.load(open(sys.argv[1])); print(x["counts"])' "${state%/*}/strategy-report.json"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Zapis decyzji i wyników
-        if: github.event_name == 'schedule'
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
         uses: actions/upload-artifact@v4
         with:
           name: paper-strategies-${{ github.run_id }}
