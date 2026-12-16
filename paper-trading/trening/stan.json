@@ -43,7 +43,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "WDAY",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00"
+    }
+   ],
    "wartosc": 9915.365426941493,
    "wycena_dnia": "2026-12-15"
   },
@@ -88,7 +93,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "NVDA",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00"
+    }
+   ],
    "wartosc": 10007.671976517915,
    "wycena_dnia": "2026-12-15"
   },
@@ -154,7 +164,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "BAC",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00"
+    }
+   ],
    "wartosc": 9909.695774560063,
    "wycena_dnia": "2026-12-15"
   },
@@ -199,7 +214,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "WDC",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00"
+    }
+   ],
    "wartosc": 9926.17323615461,
    "wycena_dnia": "2026-12-15"
   },
@@ -207,7 +227,12 @@
    "gotowka": 10000.0,
    "pozycje": [],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "WAT",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00"
+    }
+   ],
    "wartosc": 10000.0,
    "wycena_dnia": null
   },
@@ -252,7 +277,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "BG",
+     "decyzja": "2026-12-16T13:55:10.431225+00:00"
+    }
+   ],
    "wartosc": 9913.606515904517,
    "wycena_dnia": "2026-12-15"
   }

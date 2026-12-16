@@ -99,3 +99,12 @@ zamkniętych transakcjach na portfel.
   ok. 3%, a więc tyle co rynek albo więcej; tylko analitycy (ORCL +9%) są na plusie. Wniosek: przewaga nad SPY to nadal
   efekt gotówki, a dziś najmocniej spadły spółki o wysokiej zmienności (HOOD −4,3% od wejścia) — przy 1–3 dniach i
   3 pozycjach na portfel to szum, nie umiejętność.
+
+### 2026-12-16 13:55 UTC
+
+- jakosc: zlecenie kupna WDAY na najbliższe otwarcie
+- analitycy: zlecenie kupna NVDA na najbliższe otwarcie
+- wieloryby: zlecenie kupna BAC na najbliższe otwarcie
+- zbieg: zlecenie kupna WDC na najbliższe otwarcie
+- podwyzki: zlecenie kupna WAT na najbliższe otwarcie
+- insiderzy: zlecenie kupna BG na najbliższe otwarcie

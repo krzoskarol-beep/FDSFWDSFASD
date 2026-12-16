@@ -60,6 +60,8 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
   liczyć wejście bez zaglądania w przyszłość. Plan: od 14.12 (po pobraniu 13F) raz w tygodniu jedno wywołanie
   (~30 kredytów), zapis do tabeli `rekomendacje` z oznaczeniem źródła; parser z testami bez sieci napisać na
   podstawie pierwszej prawdziwej odpowiedzi (przykładu w katalogu Alexandria brak — nie zgadujemy formatu).
+  16.12: Yahoo `upgrades_downgrades` znów aktualne (najnowszy wpis 2026-12-16; 12 podwyżek w 7 dni), portfel
+  „podwyzki” dostał pierwszego kandydata (WAT). Luka w historii ok. 13.11–9.12 zostaje; sprawdzać dalej co tydzień.
 - [ ] U13. (15.12, nowe źródło wiedzy) Historia sprawozdań finansowych spółek USA: Alexandria `sec-gov` /
   `filings/concept` (jedna pozycja XBRL, np. `GrossProfit`, `Revenues`, `Assets`, dla spółki) i `filings/facts_list`
   (wszystkie pozycje, stronami). Dane z SEC companyfacts od ok. 2009 r., każda wartość z datą złożenia raportu
