@@ -52,6 +52,14 @@ def score_at(c: np.ndarray, t: int, p: dict) -> float:
         if not np.all(w > 0):
             return math.nan
         return -float(np.std(w[1:] / w[:-1] - 1, ddof=1))
+    if p.get("score") == "high52":
+        # Bliskość szczytu (hipoteza 5, George i Hwang 2004): zamknięcie / maksimum zamknięć z `lookback_days`
+        # sesji do t włącznie (1 = nowy szczyt).
+        lb = p["lookback_days"]
+        if t < lb - 1:
+            return math.nan
+        hi = float(np.max(c[t - lb + 1:t + 1]))
+        return float(c[t] / hi) if hi > 0 and c[t] > 0 else math.nan
     if p.get("score", "ret_12_1") == "mean_3_6_12":
         if t < 252:
             return math.nan
