@@ -131,3 +131,18 @@ zamkniętych transakcjach na portfel.
 - zbieg: zlecenie kupna AMAT na najbliższe otwarcie
 - podwyzki: zlecenie kupna ZBH na najbliższe otwarcie
 - insiderzy: zlecenie kupna WMB na najbliższe otwarcie
+
+### 2026-12-17 21:38 UTC
+
+- jakosc: KUPNO MU na otwarciu 2026-12-17 po 816.65 $ (989 $)
+- analitycy: KUPNO NOW na otwarciu 2026-12-17 po 77.00 $ (1,025 $)
+- wieloryby: KUPNO CRH na otwarciu 2026-12-17 po 84.29 $ (998 $)
+- zbieg: KUPNO AMAT na otwarciu 2026-12-17 po 320.01 $ (1,020 $)
+- podwyzki: KUPNO ZBH na otwarciu 2026-12-17 po 103.34 $ (1,003 $)
+- insiderzy: KUPNO WMB na otwarciu 2026-12-17 po 69.80 $ (999 $)
+
+**Wniosek 17.12 (własny):** SPY odbił dziś mocno (od startu z −0,95% do +2,32%), a najwięcej zyskały portfele
+skoncentrowane w półprzewodnikach i pamięciach — „zbieg” +6,3% i „analitycy” +6,1%, czyli ok. +3,9 pkt nad SPY.
+To ten sam zakład sektorowy co wczoraj, tylko w drugą stronę: przy 6 dniach i zero zamkniętych transakcji to wciąż
+pomiar zmienności sektora, nie dowód umiejętności wyboru spółek. Portfele defensywne (jakosc, podwyzki) zostały
+z tyłu w dniu wzrostów — zgodnie z ich niższą betą.
