@@ -509,3 +509,15 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   rejestr liczy teraz 462 próby. Deflated Sharpe kolejnych hipotez będzie przez to surowszy — to celowe,
   bo laboratorium też przeszukuje wiele reguł. Raport laboratorium mówi wprost, że „kept” to kandydat do
   bramki, nie strategia do handlu. Testy bez sieci.
+
+### 2026-12-17 wieczór (rutyna 22:37) — hipoteza 6 (odwrócenie krótkoterminowe) i hipoteza 17
+
+- **Hipoteza 6 zbadana — odrzucona** (`raport-odwrocenie-5.md`, specyfikacja `frozen/strategia-v13-odwrocenie-5.yaml`
+  zapisana i wysłana przed kodem). 6368 transakcji, PF 1,04, EV +0,009 R, DD 32,0%; w USD CAGR −0,1% vs SPY +13,4%
+  (w PLN +2,0% vs +15,8%), Sharpe 0,08 vs 0,82, Deflated Sharpe 0,00 przy 463 próbach. Odporność 0/4.
+  Zaangażowanie 65,7%, koszty ok. 17 150 zł (≈ 5,3 pkt rocznie), brutto ok. 7,3% w PLN — też za SPY.
+  Kod: `momentum.py` (rebalans tygodniowy, filtr SMA200 spółki, stały czas trzymania), testy bez sieci
+  z dwiema mutacjami zaglądania w przyszłość (obie wykryte). Starsze specyfikacje bez zmian.
+- **Nowa hipoteza 17:** parzyste tygodnie cyklu FOMC (Cieslak, Morse i Vissing-Jorgensen 2019), rodzina makro /
+  polityka pieniężna; SPY w tygodniach 0, 2, 4, 6 cyklu, BIL w pozostałych. Dane: daty FOMC (U14), SPY i BIL z Yahoo.
+- Kolejka niezbadanych hipotez: 13, 14, 15, 16, 17 (10 czeka na dane).

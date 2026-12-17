@@ -118,5 +118,13 @@
   "konfiguracje": 405,
   "wynik": "w toku (papier w GitHub Actions); „kept” to tylko kandydat do pełnej bramki, żadna reguła nie jest dopuszczona",
   "zrodlo": "market_monitor/strategy_lab.py; paper-trading/laboratorium-strategii.md"
+ },
+ {
+  "id": "strategia-v13-odwrocenie-5",
+  "data": "2026-12-17",
+  "opis": "Odwrócenie krótkoterminowe S&P 500 — 10 najgorszych spółek z 5 sesji nad własną SMA200, co tydzień, trzymanie 5 sesji",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.04, DD 32.0%, CAGR 2.0% vs SPY 15.8% (PLN)",
+  "zrodlo": "paper-trading/raport-odwrocenie-5.md"
  }
 ]

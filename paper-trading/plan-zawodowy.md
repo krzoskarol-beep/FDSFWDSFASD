@@ -93,7 +93,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    stop awaryjny 20%, bez filtra reżimu. Źródło: Ang, Hodrick, Xing i Zhang (2006); Baker, Bradley i Wurgler (2011).
 5. **[ZBADANA 16.12 — odrzucona, `raport-szczyt-52.md`: w USD CAGR +2,4% vs SPY +13,2% (w PLN +4,6% vs +15,7%), PF 1,25, DD 22,0%, Sharpe 0,25 vs 0,81, Deflated Sharpe 0,09 (PLN 0,24); 1501 transakcji, zaangażowanie 66,5%, brutto ok. 6,0% w PLN; odporność 0/4 bije SPY; specyfikacja `frozen/strategia-v12-szczyt-52.yaml`] Bliskość szczytu 52 tygodni, S&P 500.** Co miesiąc 10 spółek z najwyższym stosunkiem zamknięcia do maksimum
    z 252 sesji; tylko gdy SPY > SMA200; stop 20%; po równo. Źródło: George i Hwang (2004).
-6. **Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
+6. **[ZBADANA 17.12 — odrzucona, `raport-odwrocenie-5.md`: w USD CAGR −0,1% vs SPY +13,4% (w PLN +2,0% vs +15,8%), PF 1,04, DD 32,0% (USD 40,5%), Sharpe 0,08 vs 0,82, Deflated Sharpe 0,00 przy 463 próbach; 6368 transakcji, koszty ok. 5,3 pkt rocznie, brutto ok. 7,3% w PLN — też za SPY; odporność 0/4; specyfikacja `frozen/strategia-v13-odwrocenie-5.yaml`] Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
    z 5 sesji, tylko nad SMA200; wejście na otwarciu następnej sesji, wyjście na otwarciu po 5 sesjach, stop 10%;
    po równo. Źródło: Jegadeesh (1990); Lehmann (1990). Duża rotacja — koszty liczone jak w badaniu głównym.
 7. **[ZBADANA 12.12 — odrzucona, `raport-spy-zmiennosc.md`: w USD CAGR +11,3% vs SPY +13,3%, maks. obsunięcie 25,4% vs 33,7%, Sharpe 0,84 vs 0,82, Deflated Sharpe 0,85 (w PLN +13,6% vs +15,7%, DSR 0,82); odporność 0/3 bije SPY. Mniejsze obsunięcie kosztuje ok. 2 pkt rocznie, a Sharpe praktycznie ten sam — nie warto; specyfikacja `frozen/strategia-v8-spy-zmiennosc.yaml`] SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
@@ -200,7 +200,7 @@ Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje s
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 
