@@ -7,6 +7,61 @@ na danych spoza próby (walk-forward, po kosztach).
 Strategia bez dopuszczenia przez bramkę nie generuje żadnego zlecenia. Dotyczy to ORB, swing, portfela
 prognoz i portfeli badanych strategii.
 
+## Kopiowanie portfeli BTC, ETH i SOL w symulacji
+
+Z katalogu głównego uruchom na Windows `Monitor.cmd --crypto` lub użyj Pythona 3.12–3.13.
+To odrębne badanie. Nie wymaga konta, klucza, podłączania portfela ani instalowania zależności.
+
+```bash
+python -m market_monitor.crypto_copy
+python -m market_monitor.crypto_copy --watch
+python -m market_monitor.crypto_copy --offline
+```
+
+Pierwsze polecenie pobiera ranking, odtwarza 30 dni historii i zapisuje pierwszy pomiar.
+Drugie kontynuuje obserwację co 15 minut, dopóki działa proces. Ctrl+C kończy pracę.
+Trzecie odtwarza raport z lokalnej bazy bez połączeń z siecią. Otwórz w przeglądarce
+`paper-trading/crypto-copy/start/panel.html` i odśwież po kolejnych pomiarach.
+Obok są `report.json` i `research.sqlite`. Ten katalog jest pomijany przez Git.
+Przy aktywnym STOP monitora działa tylko odczyt offline.
+
+Każde badanie ma stały skład i historię. Do nowej próby użyj np.
+`python -m market_monitor.crypto_copy --study proba2 --days 14 --limit 20`.
+Zakres to 1–45 dni i 1–40 adresów, domyślnie 30 dni i 32 adresy. Parametry te działają przy tworzeniu badania.
+Opcjonalnie zamiast rankingu podaj do 10 razy `--wallet` z publicznym adresem 0x i 40 cyframi hex.
+Adresy są przekazywane do publicznego interfejsu odczytu. Nigdy nie wpisuj klucza prywatnego.
+Przy wznowieniu podaj tę samą nazwę badania. Jeśli brak kandydatów, sprawdź wykluczenia w raporcie.
+
+### Jak czytać wyniki
+
+- [Ranking Hyperliquid](https://stats-data.hyperliquid.xyz/Mainnet/leaderboard) służy do wstępnego wyboru.
+  Próg to 10 tys. USD wartości konta, dodatni zysk tygodniowy, miesięczny i od początku,
+  dodatni obrót w tygodniu oraz miesięczny obrót do 30-krotności wartości konta.
+  Zwroty za tydzień i miesiąc muszą należeć do (0%, 100%]. Sortowanie malejąco po mniejszej
+  z dwóch wartości, czterokrotności zwrotu tygodniowego i zwrotu miesięcznego.
+  Ranking to bieżący, nieudokumentowany plik. Historyczny dobór zwycięzców zawyża ocenę strategii.
+- [Publiczne /info](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint)
+  wymaga HTTP POST także dla odczytu. Moduł dopuszcza wyłącznie historię wykonań, świece,
+  bieżące pozycje i ceny środkowe. Wyklucza odpowiedzi z limitem 2000 wykonań
+  i wykryte luki pozycji. Źródło udostępnia do 10 tys. ostatnich wykonań, więc nie można
+  zagwarantować pełnej historii. Brak świec zatrzymuje badanie.
+- Każdy portfel ma osobne 100 USD. Symulacja bierze pierwsze przejście do pozycji długiej
+  i sprzedaje po jej zamknięciu lub zmianie kierunku. Ignoruje dokładanie, częściowe wyjścia
+  i krótkie pozycje. Używa cen kontraktów jako przybliżenia, bez dźwigni, finansowania
+  i podatków. Maksymalnie po 20 USD na instrument przy wejściu. Model zakłada 0,1% prowizji
+  i 0,1% poślizgu w każdą stronę oraz 10% od zysku na każdej zyskownej transakcji.
+  To scenariusz kosztów przyjęty do badania, nie cennik giełdy.
+- W historii cena pochodzi z pierwszego otwarcia świecy 15 min co najmniej minutę po sygnale.
+  Zmiany przypadające na jedno otwarcie są łączone. Wyłącznie zamknięte świece.
+  Otwarte pozycje są wyceniane bez przyszłych kosztów zamknięcia.
+- Do obserwacji przechodzi do pięciu aktywnych portfeli według liczby zamknięć, potem wyniku.
+  Dla własnej listy przechodzą wszystkie adresy bez błędu historii. Pierwsza próbka ustala stan.
+  Kolejne porównują pozycje z poprzednim pomiarem i pobierają cenę środkową po odczycie pozycji.
+  Pomijają zmiany między pomiarami. Po przerwie ponad 30 minut nie ma nowych wejść w pierwszej
+  próbce, ale program może odnotować zamknięcie. Brak odczytu nie oznacza sprzedaży.
+  Obsunięcie mierzone na próbkach może pomijać głębsze spadki. Wynik obserwacji jest
+  osobny od historii. Żaden wynik nie dopuszcza strategii do handlu ani nie zmienia portfeli USA.
+
 ## Szybki start monitora USA
 
 Monitor symuluje zamrożoną strategię na kolejnych zamkniętych sesjach USA. Wszystkie pozycje,
