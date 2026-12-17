@@ -2,7 +2,7 @@ import json
 import pytest
 
 from market_monitor import crypto_data as data, crypto_study as study
-from market_monitor.crypto_perps import (HOUR, FEE, INITIAL, MODES, Book, compare,
+from market_monitor.crypto_perps import (HOUR, FEE, INITIAL, MODES, compare,
                                         evaluate, rates, simulate, vote)
 from market_monitor.crypto_replay import BAR, COINS, signals
 from market_monitor.crypto_stream import Stream, subscriptions
@@ -138,7 +138,6 @@ def test_pagination_and_offline(tmp_path, monkeypatch):
         cache.read("absent", lambda: pytest.fail("sieć"))
     def page(cache, key, user, a, b):
         return [fill(t) for t in range(a, min(a+2000, b))]
-    monkeypatch.setattr(study, "fills", page)
     # Tylko pierwsze 1001 wykonania na każdą z dwóch stron.
     def split(cache, key, user, a, b):
         return page(cache, key, user, a, min(b, a+(2000 if key.startswith("agtest") else 1001)))
@@ -151,3 +150,33 @@ def test_stop_blocks_network(tmp_path, monkeypatch):
     monkeypatch.setattr(study, "stopped", lambda: True)
     with pytest.raises(ValueError, match="STOP"):
         study.Cache(tmp_path, False).read("x", lambda: pytest.fail("sieć"))
+
+def test_regrouping_keeps_the_selected_address(monkeypatch):
+    seen = []
+    def data_for(cache, user, start, end, prefix=""):
+        seen.append((user, start, end, prefix))
+        return [fill(), fill(2, 1 if prefix else 0, -1)]
+    monkeypatch.setattr(study, "holdout", data_for)
+    assert study.validated(None, U, 0, 3*BAR)[1]["startPosition"] == "1"
+    assert seen == [(U, 0, 3*BAR, ""), (U, 0, 3*BAR, "raw-")]
+
+
+def test_full_replay_from_disk_keeps_selection(tmp_path, monkeypatch):
+    from market_monitor.crypto_data import DAY
+    end = 30*DAY
+    split = 20*DAY
+    study.save(tmp_path / "manifest.json", dict(total=1, pool=1, users=[U], end=end))
+    study.save(tmp_path / "selection.json", [U])
+    study.save(tmp_path / f"{U}.json", [fill(), fill(BAR+1, 1, -1), fill(2*BAR+1)])
+    study.save(tmp_path / f"agtest-{U}.json", [fill(split+1, 0, -1)])
+    values = [10, 10, 20, 10] + [22]*(end//BAR-4)
+    monkeypatch.setattr(study, "market", lambda *a: market(values))
+    monkeypatch.setattr(data, "info", lambda *a, **k: pytest.fail("sieć"))
+    report = study.study(tmp_path, offline=True)
+    assert report["results"][0]["count"] == 1 and report["results"][0]["pnl"] < 0
+    assert report["ranking"][0]["pnl"] > 0
+    assert report["results"][2]["count"] == 0
+    assert "Wkład każdego" in (tmp_path / "panel.html").read_text(encoding="utf8")
+    study.save(tmp_path / "selection.json", [])
+    with pytest.raises(ValueError, match="Zmiana"):
+        study.study(tmp_path, offline=True)

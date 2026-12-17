@@ -11,6 +11,7 @@ from . import crypto_data as data
 from .crypto_copy import HOME, ERRORS, clock, stopped
 from .crypto_data import BAR, COINS, DAY, address, number, price
 from .crypto_perps import compare, evaluate, rank, rates
+from .crypto_replay import signals
 
 
 def sample(rows):
@@ -96,7 +97,7 @@ def market(cache, start, end):
 
 def fills(cache, key, user, start, end):
     rows = cache.read(key, lambda: data.info("userFillsByTime", user=user, start=start,
-                                             end=end, aggregate=True))
+                                             end=end, aggregate=not key.startswith("raw-")))
     if not isinstance(rows, list) or any(not start <= r["time"] < end for r in rows):
         raise ValueError("Nieprawidłowy zakres wykonań")
     return rows
@@ -126,13 +127,13 @@ def select(cache, users, bars, funding, start, split):
     return rank(results), dict(counts)
 
 
-def holdout(cache, user, start, end):
-    rows = fills(cache, "agtest-"+user, user, start, end)
+def holdout(cache, user, start, end, prefix=""):
+    rows = fills(cache, prefix+"agtest-"+user, user, start, end)
     if len(rows) < 2000:
         return rows
     # Granica przedziałów jest wyłączna. Nie dziel wykonań o tym samym czasie.
     def part(a, b):
-        p = fills(cache, f"part-{user}-{a}-{b}", user, a, b)
+        p = fills(cache, prefix+f"part-{user}-{a}-{b}", user, a, b)
         if len(p) < 2000:
             return p
         if b - a <= BAR:
@@ -144,6 +145,17 @@ def holdout(cache, user, start, end):
     if not 2000 <= len(combined) < 10000:
         raise ValueError("Niepełna historia testowa")
     return combined
+
+
+def validated(cache, user, start, end):
+    rows = holdout(cache, user, start, end)
+    try:
+        signals(rows, start, end, signed=True, paged=True)
+    except ValueError:
+        # Grupowanie częściowych wykonań może zakłócić kolejność. Ten sam adres i okres.
+        rows = holdout(cache, user, start, end, "raw-")
+        signals(rows, start, end, signed=True, paged=True)
+    return rows
 
 
 def study(folder, limit=300, offline=False):
@@ -163,7 +175,7 @@ def study(folder, limit=300, offline=False):
                   end=end, counts=counts, ranking=ranking, leaders=leaders, results=[], stress=[],
                   live_ready=False)
     if leaders:
-        raw = {u: holdout(cache, u, split, end) for u in leaders}
+        raw = {u: validated(cache, u, split, end) for u in leaders}
         base = compare(raw, bars, funding, split, end)
         harder = compare(raw, bars, funding, split, end, delay=BAR+60_000, slip=0.001)
         report["results"] = [dict(b.summary(), trades=b.trades, curve=b.curve) for b in base]

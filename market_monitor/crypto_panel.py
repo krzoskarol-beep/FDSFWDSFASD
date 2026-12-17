@@ -99,6 +99,22 @@ def trades(r):
             "<small>* Zamknięcie na koniec testu. Ceny uwzględniają poślizg.</small></details>")
 
 
+def contribution(report):
+    rows = []
+    trades_list = report["results"][1]["trades"]
+    for i, user in enumerate(report["leaders"], 1):
+        subset = [x for x in trades_list if x["user"] == user]
+        long = sum(t["side"] > 0 for t in subset)
+        wins = sum(t["net"] > 0 for t in subset)
+        pnl = sum(t["net"] for t in subset)
+        rows.append([f"{i}. {short(user)}", long, len(subset)-long, f"{wins}/{len(subset)}" if subset else "—",
+                     val(pnl), pct(pnl/1000)])
+    return ("<h2>Wkład każdego adresu do Top 10</h2><section>" +
+            table(["Adres", "LONG", "SHORT", "Wygrane", "Netto w USD", "Zwrot z części"], rows)
+            + '<p class="sub">Na każdy adres przypada 1 000 USD z kapitału. Kolejność wynika z rankingu '
+            'sprzed testu. Pełne adresy można rozwinąć poniżej.</p></section>')
+
+
 def render(r):
     n = len(r["leaders"])
     counts = r["counts"]
@@ -116,6 +132,7 @@ def render(r):
              for a, b in zip(r["results"], r["stress"])]) + '''
             <p class="sub">Kwoty w USD. Trudniejszy wariant dodaje kwadrans opóźnienia
             i podwaja poślizg do 0,10% na stronę. Funding może zwiększyć albo obniżyć wynik.</p></section>'''
+        body += contribution(r)
         body += "".join(trades(x) for x in r["results"])
     body += f'''<h2>Jak wybrano portfele</h2><section>
     <p>Od {stamp(r["start"])} do {stamp(r["split"])} UTC · 20 dni</p>
