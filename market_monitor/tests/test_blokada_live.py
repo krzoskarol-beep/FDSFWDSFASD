@@ -95,11 +95,19 @@ def test_no_broker_api_host_in_code():
     assert hits == []
 
 
-def test_only_alerts_send_data_over_network():
-    """Jedyne wysyłanie danych (POST) to alerty (Telegram/e-mail). Pobieranie notowań to GET."""
+def test_only_alerts_and_fixed_read_queries_use_post():
+    """Poza alertami tylko odczyt /info. Format i lista zapytań sprawdzane w test_crypto_copy."""
     pat = re.compile(r"requests\.(post|put|delete|patch)|Request\([^)]*data=|urlopen\([^)]*data=")
-    hits = sorted(p.name for p in _sources() if pat.search(p.read_text(encoding="utf-8")))
-    assert hits in ([], ["alerts.py"])
+    for p in _sources():
+        if p == PKG / "alerts.py":
+            continue
+        src = p.read_text(encoding="utf-8")
+        if p == PKG / "crypto_data.py":
+            allowed = 'Request("https://api.hyperliquid.xyz/info", data=json.dumps(query).encode(),'
+            assert src.count(allowed) == 1
+            assert "/exchange" not in src
+            src = src.replace(allowed, "")
+        assert not pat.search(src), p
 
 
 def test_control_center_is_read_only_and_local():
