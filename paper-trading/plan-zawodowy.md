@@ -180,6 +180,21 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Alexandria (U13) — dostępne od ok. 2009 r., kredyty Firecrawl do sprawdzenia przed pobraniem. Uwaga z góry:
    kwintyl to ok. 80–90 spółek, więc przy małym kapitale i całych akcjach część kapitału zostanie w gotówce —
    zaangażowanie podamy w raporcie. Dopisana 16.12, parametry z publikacji, bez oglądania wyników na naszych danych.
+17. **Parzyste tygodnie cyklu FOMC, SPY / bony skarbowe** — Cieslak, Morse i Vissing-Jorgensen (2019), „Stock Returns
+   over the FOMC Cycle”, Journal of Finance 74(5). Czas liczony w dniach roboczych (pon.–pt., bez weekendów) od dnia
+   **planowanego** ogłoszenia FOMC (dzień 0; przy posiedzeniu dwudniowym drugi dzień), jak w publikacji: tydzień 0 =
+   dni −1…3, tydzień 2 = dni 9…13, tydzień 4 = dni 19…23, tydzień 6 = dni 29…33 (tydzień 7 pomijany, jak u autorów).
+   W dniach tygodni parzystych kapitał w SPY (kupno na zamknięciu dnia poprzedzającego pierwszy dzień tygodnia
+   parzystego, sprzedaż na zamknięciu jego ostatniego dnia), w pozostałych dniach w BIL (bony skarbowe 1–3 mies.).
+   Tylko posiedzenia planowane; daty z kalendarza FOMC znane z góry (Fed publikuje harmonogram na rok naprzód).
+   Bez stopów i filtra reżimu. Rodzina: makro / polityka pieniężna (dotąd niebadana). Zgodna z wnioskami: ETF,
+   jedna pozycja, ok. 25 zmian rocznie. Uwagi z góry: (1) publikacja obejmuje 1994–2016, więc tylko 2017–2026 to
+   prawdziwy sprawdzian poza próbą autorów — raport poda oba okresy osobno; (2) SPY tylko przez ok. połowę dni,
+   więc pobicie CAGR SPY wymaga, by efekt nadal był bardzo silny; (3) koszty jak w badaniu głównym za każdą zmianę.
+   Dane: daty posiedzeń FOMC — Alexandria `federalreserve-gov` / `central-bank-communications/fomc_meetings` albo
+   kalendarz federalreserve.gov (parser już jest w `history_lab.py`, U14); notowania SPY i BIL z Yahoo (BIL od 2007 r.).
+   Dopisana 17.12, parametry z publikacji (definicja tygodni sprawdzona w tekście pracy), bez oglądania wyników na
+   naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
