@@ -1430,6 +1430,16 @@ def cmd_research_momentum(conn, args):
                  "Krzywa w USD = krzywa w PLN przez dzienny kurs (gotówka symulatora w PLN — przy pełnym "
                  "zaangażowaniu różnica mała).",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "odwrocenie_5":
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 "Uniwersum: historyczny skład S&P 500; tylko spółki wciąż notowane w Yahoo — skrzywienie przetrwania "
+                 "zawyża wynik (szczególnie dla kupowania spadających spółek), dlatego wymóg pobicia równej wagi.",
+                 "Ranking: minus zwrot z 5 sesji do zamknięcia ostatniej sesji tygodnia; tylko spółki z zamknięciem "
+                 "nad własną SMA200 tego dnia; bez filtra reżimu SPY. Wejście na otwarciu następnej sesji, wyjście "
+                 "na otwarciu 5 sesji po wejściu albo na stopie 10%.",
+                 "Duża rotacja: każda pozycja ma własne koszty wejścia i wyjścia (jak w badaniu głównym).",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "szczyt_52":
         notes = [_usd_note(r) for r in [main] + rob] + [
                  "Uniwersum: historyczny skład S&P 500; tylko spółki wciąż notowane w Yahoo — skrzywienie przetrwania "
