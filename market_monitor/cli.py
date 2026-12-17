@@ -1420,6 +1420,25 @@ def cmd_research_momentum(conn, args):
                  "(XLC od 2018, XLRE od 2015) wchodzą do rankingu po roku notowań.",
                  "ETF zostający w czołówce jest sprzedawany i kupowany ponownie przy rebalansie — koszty liczone podwójnie.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "niska_zmiennosc":
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 "Uniwersum: historyczny skład S&P 500; tylko spółki wciąż notowane w Yahoo — skrzywienie przetrwania "
+                 "zawyża wynik, dlatego wymóg pobicia równej wagi tego samego uniwersum.",
+                 "Ranking: odchylenie standardowe zwrotów dziennych z okna do dnia sygnału włącznie (najniższe = najlepsze).",
+                 "Spółka zostająca w koszyku jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu. "
+                 "Krzywa w USD = krzywa w PLN przez dzienny kurs (gotówka symulatora w PLN — przy pełnym "
+                 "zaangażowaniu różnica mała).",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "szczyt_52":
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 "Uniwersum: historyczny skład S&P 500; tylko spółki wciąż notowane w Yahoo — skrzywienie przetrwania "
+                 "zawyża wynik, dlatego wymóg pobicia równej wagi tego samego uniwersum.",
+                 "Ranking: zamknięcie w dniu sygnału / maksimum zamknięć z okna do dnia sygnału włącznie "
+                 "(1 = nowy szczyt); nowe koszyki tylko gdy SPY > SMA200 na zamknięciu dnia sygnału.",
+                 "Spółka zostająca w koszyku jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     else:
         notes = ["Uniwersum: historyczny skład S&P 500, 665/900 spółek z notowaniami w Yahoo — brakujące to głównie "
                  "spółki przejęte lub wycofane, więc skrzywienie przetrwania zawyża wynik; dlatego wymóg pobicia "

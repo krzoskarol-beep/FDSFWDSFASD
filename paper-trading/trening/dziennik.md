@@ -58,3 +58,76 @@ zamkniętych transakcjach na portfel.
 - wieloryby: zlecenie kupna NVDA na najbliższe otwarcie
 - zbieg: zlecenie kupna NVDA na najbliższe otwarcie
 - insiderzy: zlecenie kupna COHR na najbliższe otwarcie
+
+### 2026-12-14 13:48 UTC
+
+- brak nowych zleceń
+
+### 2026-12-14 21:25 UTC
+
+- analitycy: KUPNO ORCL na otwarciu 2026-12-14 po 99.57 $ (999 $)
+- wieloryby: KUPNO NVDA na otwarciu 2026-12-14 po 127.25 $ (1,000 $)
+- zbieg: KUPNO NVDA na otwarciu 2026-12-14 po 127.25 $ (1,004 $)
+
+### 2026-12-14 21:26 UTC
+
+- jakosc: KUPNO CTSH na otwarciu 2026-12-14 po 61.62 $ (999 $)
+- insiderzy: KUPNO COHR na otwarciu 2026-12-14 po 261.18 $ (1,001 $)
+- Wycena po zamknięciu 14.12 (ceny odświeżone ręcznie, zob. B1 w kolejce): SPY od startu −0,78%; wszystkie
+  portfele od −0,50% (insiderzy) do 0,00% (podwyżki, brak pozycji), czyli 0,3–0,8 pkt lepiej niż SPY. Wniosek:
+  przewaga wynika głównie z tego, że portfele mają w akcjach tylko 10–20% kapitału, a reszta w gotówce nie spadła
+  razem z rynkiem — to nie jest dowód trafności wyboru spółek.
+
+
+### 2026-12-15 13:47 UTC
+
+- jakosc: zlecenie kupna COP na najbliższe otwarcie
+- analitycy: zlecenie kupna LRCX na najbliższe otwarcie
+- wieloryby: zlecenie kupna META na najbliższe otwarcie
+- zbieg: zlecenie kupna STX na najbliższe otwarcie
+- insiderzy: zlecenie kupna HOOD na najbliższe otwarcie
+
+### 2026-12-15 21:38 UTC
+
+- jakosc: KUPNO COP na otwarciu 2026-12-15 po 123.75 $ (997 $)
+- analitycy: KUPNO LRCX na otwarciu 2026-12-15 po 175.93 $ (998 $)
+- wieloryby: KUPNO META na otwarciu 2026-12-15 po 673.60 $ (998 $)
+- zbieg: KUPNO STX na otwarciu 2026-12-15 po 525.71 $ (999 $)
+- insiderzy: KUPNO HOOD na otwarciu 2026-12-15 po 66.81 $ (995 $)
+- Wycena po zamknięciu 15.12: SPY od startu −2,03% (dziś −1,3%); portfele od −0,90% (wieloryby) do +0,08% (analitycy),
+  czyli 1,1–2,1 pkt lepiej niż SPY. Licząc tylko część w akcjach (ok. 3 000 $ na portfel), jakosc i wieloryby tracą
+  ok. 3%, a więc tyle co rynek albo więcej; tylko analitycy (ORCL +9%) są na plusie. Wniosek: przewaga nad SPY to nadal
+  efekt gotówki, a dziś najmocniej spadły spółki o wysokiej zmienności (HOOD −4,3% od wejścia) — przy 1–3 dniach i
+  3 pozycjach na portfel to szum, nie umiejętność.
+
+### 2026-12-16 13:55 UTC
+
+- jakosc: zlecenie kupna WDAY na najbliższe otwarcie
+- analitycy: zlecenie kupna NVDA na najbliższe otwarcie
+- wieloryby: zlecenie kupna BAC na najbliższe otwarcie
+- zbieg: zlecenie kupna WDC na najbliższe otwarcie
+- podwyzki: zlecenie kupna WAT na najbliższe otwarcie
+- insiderzy: zlecenie kupna BG na najbliższe otwarcie
+
+### 2026-12-16 21:38 UTC
+
+- jakosc: KUPNO WDAY na otwarciu 2026-12-16 po 159.40 $ (992 $)
+- analitycy: KUPNO NVDA na otwarciu 2026-12-16 po 121.53 $ (1,001 $)
+- wieloryby: KUPNO BAC na otwarciu 2026-12-16 po 44.17 $ (991 $)
+- zbieg: KUPNO WDC na otwarciu 2026-12-16 po 331.00 $ (993 $)
+- podwyzki: KUPNO WAT na otwarciu 2026-12-16 po 465.10 $ (1,000 $)
+- insiderzy: KUPNO BG na otwarciu 2026-12-16 po 85.87 $ (991 $)
+- Wycena po zamknięciu 16.12: SPY od startu −0,95% (dziś ok. +1,1%); portfele od −1,10% (jakosc, jedyny pod SPY)
+  do +2,52% (analitycy) i +1,96% (zbieg). Prowadzenie tych dwóch to jeden sektor: pamięci i półprzewodniki
+  (MU, STX, WDC, SNDK, LRCX, NVDA) odbiły dziś mocniej niż rynek. Wniosek: portfele „analitycy” i „zbieg” są
+  skoncentrowane w tej samej branży, więc ich wynik to zakład na sektor, a nie trafność wyboru spółek; „jakosc”
+  (energia: EOG, COP) traci, bo ropa i energia są słabe. Po 4 dniach to nadal szum.
+
+### 2026-12-17 13:39 UTC
+
+- jakosc: zlecenie kupna MU na najbliższe otwarcie
+- analitycy: zlecenie kupna NOW na najbliższe otwarcie
+- wieloryby: zlecenie kupna CRH na najbliższe otwarcie
+- zbieg: zlecenie kupna AMAT na najbliższe otwarcie
+- podwyzki: zlecenie kupna ZBH na najbliższe otwarcie
+- insiderzy: zlecenie kupna WMB na najbliższe otwarcie

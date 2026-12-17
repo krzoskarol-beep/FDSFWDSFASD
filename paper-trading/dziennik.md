@@ -434,3 +434,67 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   0,82 — v8). Nr 12 (trend wieloaktywowy, prośba Karola w PR #19) odrzucona, DSR 0,46 — wpis w rejestrze na gałęzi
   PR #19 (próba nr 54). Rejestr po scaleniu PR #19: 54 próby, nic nie przeszło. Niezbadane: 4, 5, 6, 11 (+10 czeka
   na dane) — nowych hipotez nie dopisuję. Następna: nr 11 jutro.
+
+## 2026-12-14 (poniedziałek) — hipoteza 11 (przechył)
+
+- Badanie hipotezy 11 według specyfikacji v9 z 11.12 (bez zmian), na prośbę Karola w ciągu dnia zamiast o 22:37;
+  jedyne badanie hipotezy dziś. Raport `raport-przechyl.md`, próba nr 55 w rejestrze.
+- Wynik: **odrzucona**. SPY + do 10 spółek po 2% (PEAD i podwyżki): 1847 transakcji, PF 0,86, EV −0,036 R względem
+  SPY, trafność 44%. CAGR +13,0% w USD vs SPY +13,8% (w PLN +15,4% vs +16,3%), Sharpe 0,82 vs 0,86, DD 33,3% w USD
+  (SPY 33,7%). Deflated Sharpe 0,79 < 0,95. Odporność: 0/4 wariantów bije SPY (1%, 3%, tylko PEAD, tylko podwyżki).
+- Wniosek: sygnały PEAD i podwyżek po kosztach przegrywają z samym SPY w tym samym okresie — przechył tylko rozcieńcza
+  rdzeń. Zgodne z oczekiwaniem zapisanym z góry. Rejestr: 55 prób, nic nie przeszło. Niezbadane: 4, 5, 6 (+10 czeka
+  na dane).
+- Wieczór 14.12: dane 66/66, 0 błędów; żadna strategia nie przechodzi bramki — brak zleceń, wyłącznik nieaktywny.
+- Forward v1: 0 zamkniętych transakcji, 2 otwarte pozycje (NDAQ, FOX), wynik −21,54 zł (≈ −5 $), DD 0,2% —
+  kontynuuj. Pierwsze wykonania w niezmiennym rejestrze od poprawki kursu USD/PLN (PR #22). Za mało danych do
+  porównania z badaniem (PF ≈ 1,38, EV ≈ +0,18 R, DD ≈ 11,4%).
+- Ulepszenie dnia: błąd B1 — `trening-rozlicz` nie odświeżał cen spółek z portfeli; test, poprawka (ba17dc3),
+  463 testy zielone. Badanie hipotezy dziś już było (nr 11), więc bez drugiego.
+
+## 2026-12-15 (wtorek) — hipoteza 4 (niska zmienność)
+
+- Na prośbę Karola („testuj nowe strategie, zostawiaj tylko te, które działają”) badanie hipotezy 4 w ciągu dnia —
+  jedyne badanie hipotezy dziś. Specyfikacja v11 zapisana i wypchnięta przed kodem (a4ea326), kod z testami
+  (51574e6; test braku zaglądania w przyszłość sprawdzony celowym zepsuciem), raport `raport-niska-zmiennosc.md`.
+- Wynik: **odrzucona**. 20 spółek S&P 500 o najniższej zmienności z 252 sesji: 3712 transakcji, PF 1,37, EV +0,043 R,
+  ale CAGR +5,8% w USD vs SPY +13,2% (w PLN +8,0% vs +15,6%), też poniżej równej wagi uniwersum. Mniejsze obsunięcie
+  (27,5% vs 33,7% w USD), ale Sharpe niższy niż SPY (0,57 vs 0,81). Deflated Sharpe 0,48. Odporność 0/4.
+- Zgodnie z uwagą zapisaną z góry: niska zmienność nie dała zysku wyższego niż rynek w latach 2011–2026 (silna hossa
+  spółek wzrostowych). Zaangażowanie 81% (mały kapitał, całe akcje) — po przeskalowaniu nadal wyraźnie pod SPY.
+- Rejestr: 56 prób, nic nie przeszło. Niezbadane: 5 (bliskość szczytu 52 tyg.), 6 (odwrócenie tygodniowe),
+  10 (czeka na dane).
+
+
+### 2026-12-15 wieczór (rutyna 22:37)
+
+- Dane 66/66, 0 błędów; żadna strategia nie przechodzi bramki — brak zleceń, wyłącznik nieaktywny.
+- Trening: wykonane kupna COP, LRCX, META, STX, HOOD po otwarciu 15.12; SPY od startu −2,03% (dziś −1,3%),
+  portfele od −0,90% do +0,08% — przewaga nad SPY to nadal głównie gotówka (szczegóły w dzienniku treningu).
+- Ulepszenie dnia: badanie hipotezy już dziś było (nr 4), więc pozycja z kolejki — **U1**: raport badania głównego
+  (`badanie-strategii.md`) pokazuje informacyjnie Deflated Sharpe z liczbą prób z rejestru; 2 testy bez sieci
+  (najpierw czerwone), 471 testów zielonych. Badania głównego nie przeliczałem (pojawi się przy następnym przebiegu).
+- Nowa hipoteza: dziś nie dopisuję — zasada planu to najwyżej jedna dziennie, a rano dopisałem trzy (13–15), czyli
+  już ponad limit. Zamiast tego nowe źródło wiedzy **U13**: historia sprawozdań z SEC (XBRL companyfacts przez
+  Alexandria) z datą złożenia — otwiera niebadaną rodzinę „jakość / fundamenty”.
+- Forward v1 (sesja 15.12 zweryfikowana, pokrycie 477/503): 0 zamkniętych transakcji, 2 otwarte (NDAQ −23 zł,
+  FOX −5 zł), wynik −28,69 zł (≈ −6,9 $, −0,29%), DD 0,3% — kontynuuj. SPY w tym czasie −4,5% (od zamknięcia 7.12: 721,14 → 688,57 $); 3 sygnały pominięte
+  (za mało kapitału na 1 akcję). Nadal za mało danych do porównania z badaniem (PF ≈ 1,38, EV ≈ +0,18 R, DD ≈ 11,4%).
+
+## 2026-12-16 (środa) — hipoteza 5 (bliskość szczytu 52 tyg.)
+
+- Dane 66/66, 0 błędów; żadna strategia nie przechodzi bramki — brak zleceń, wyłącznik nieaktywny.
+- Trening: kupna WDAY, NVDA, BAC, WDC, WAT (pierwsza pozycja „podwyzki” — rekomendacje Yahoo znów aktualne), BG;
+  SPY od startu −0,95%, portfele od −1,10% (jakosc) do +2,52% (analitycy) — prowadzenie to jedna branża
+  (półprzewodniki/pamięci), szczegóły w dzienniku treningu.
+- Ulepszenie dnia: badanie hipotezy 5. Specyfikacja v12 wypchnięta przed kodem (6c7f29d), kod `score: high52`
+  z testami (6e980ae; test braku zaglądania w przyszłość sprawdzony celowym przesunięciem okna — 2 testy czerwone;
+  dane testowe poprawione, bo pierwsza wersja nie odróżniała nowej miary od momentum 12-1), 475 testów zielonych.
+- Wynik: **odrzucona**. 1501 transakcji, PF 1,25, EV +0,030 R, DD 22,0%; CAGR w USD +2,4% vs SPY +13,2% (w PLN
+  +4,6% vs +15,7%), poniżej równej wagi uniwersum; Sharpe 0,25 vs 0,81, Deflated Sharpe 0,09. Zaangażowanie 66,5%,
+  brutto ok. 6,0% w PLN — przegrywa także przed kosztami. Odporność 0/4. Rejestr: 57 prób, nic nie przeszło.
+- Nowa hipoteza **16**: premia za rentowność brutto (Novy-Marx 2013), rodzina jakość/fundamenty, dane z SEC przez
+  Alexandria (U13). Kolejka niezbadanych: 6, 13, 14, 15, 16 (10 czeka na dane).
+- Forward v1 (sesja 16.12 zweryfikowana, pokrycie 486/503): 0 zamkniętych transakcji, 2 otwarte (NDAQ −16 zł,
+  FOX −4 zł), wynik −20,03 zł (≈ −4,8 $, −0,20%), DD 0,3% — kontynuuj. SPY od zamknięcia 7.12: −3,5%
+  (721,14 → 696,15 $). Nadal za mało danych do porównania z badaniem (PF ≈ 1,38, EV ≈ +0,18 R, DD ≈ 11,4%).

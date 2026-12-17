@@ -243,10 +243,14 @@ def report(st: dict, cfg: dict, spy_ret: float | None) -> str:
     return "\n".join(L) + "\n"
 
 
-def _load_prices(symbols: list[str]):
+def _load_prices(symbols: list[str], refresh: bool = True):
+    """Ceny do rozliczenia. Najpierw dociąga świece spółek z portfeli, SPY i USD/PLN: spółki spoza listy śledzonej
+    nie mają inaczej świecy z dnia, a świeca zapisana w trakcie sesji nie jest ceną zamknięcia."""
     from . import datastore
 
     with datastore.connect() as cache:
+        if refresh:
+            datastore.update_daily(cache, sorted(set(symbols) | {"SPY", "PLN=X"}))
         start = "2026-11-01"
         adj = datastore.load(cache, symbols + ["SPY"], adjusted=True, start=start)
         raw = datastore.load(cache, symbols + ["SPY"], adjusted=False, start=start)
@@ -284,11 +288,11 @@ def cmd_decide(progress=print) -> list[tuple[str, str]]:
     return made
 
 
-def cmd_settle() -> tuple[list[str], Path]:
+def cmd_settle(refresh: bool = True) -> tuple[list[str], Path]:
     cfg = load_config()
     st = load_state(cfg)
     syms = sorted({p["symbol"] for b in st["ksiegi"].values() for p in b["pozycje"] + b["zlecenia"]})
-    prices, fx = _load_prices(syms)
+    prices, fx = _load_prices(syms, refresh)
     if cfg.get("waluta", "PLN") == "USD":
         fx = None                                                     # portfele w dolarach: bez przeliczenia
     ev = settle(st, cfg, prices, fx)

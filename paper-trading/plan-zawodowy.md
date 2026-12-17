@@ -86,10 +86,12 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Ograniczenie danych: Yahoo daje historię zaskoczeń tylko z kilku lat — wynik będzie miał krótszy okres i to zostanie
    napisane wprost.
 
-4. **Niska zmienność, S&P 500.** Co miesiąc 20 spółek (skład historyczny) o najniższym odchyleniu standardowym
+4. **[ZBADANA 15.12 — odrzucona, `raport-niska-zmiennosc.md`: w USD +5,8% rocznie vs SPY +13,2% (w PLN +8,0% vs
+   +15,6%), PF 1,37, DD 26,0% (27,5% w USD vs SPY 33,7%), Sharpe 0,57 vs 0,81, DSR 0,48 (próba nr 56); odporność
+   0/4 bije SPY; zaangażowanie 81%] Niska zmienność, S&P 500.** Co miesiąc 20 spółek (skład historyczny) o najniższym odchyleniu standardowym
    dziennych zwrotów z 252 sesji; po równo, wejście na otwarciu po ostatniej sesji miesiąca, wyjście przy rebalansie,
    stop awaryjny 20%, bez filtra reżimu. Źródło: Ang, Hodrick, Xing i Zhang (2006); Baker, Bradley i Wurgler (2011).
-5. **Bliskość szczytu 52 tygodni, S&P 500.** Co miesiąc 10 spółek z najwyższym stosunkiem zamknięcia do maksimum
+5. **[ZBADANA 16.12 — odrzucona, `raport-szczyt-52.md`: w USD CAGR +2,4% vs SPY +13,2% (w PLN +4,6% vs +15,7%), PF 1,25, DD 22,0%, Sharpe 0,25 vs 0,81, Deflated Sharpe 0,09 (PLN 0,24); 1501 transakcji, zaangażowanie 66,5%, brutto ok. 6,0% w PLN; odporność 0/4 bije SPY; specyfikacja `frozen/strategia-v12-szczyt-52.yaml`] Bliskość szczytu 52 tygodni, S&P 500.** Co miesiąc 10 spółek z najwyższym stosunkiem zamknięcia do maksimum
    z 252 sesji; tylko gdy SPY > SMA200; stop 20%; po równo. Źródło: George i Hwang (2004).
 6. **Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
    z 5 sesji, tylko nad SMA200; wejście na otwarciu następnej sesji, wyjście na otwarciu po 5 sesjach, stop 10%;
@@ -130,8 +132,9 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Yahoo daje tylko ok. 2 lata transakcji, więc na razie wyłącznie portfel treningowy „insiderzy” (pomiar na żywo);
    badanie z bramką dopiero z pełną historią Form 4 (U6, Firecrawl Alexandria).
 
-11. **[SPECYFIKACJA 11.12 — `frozen/strategia-v9-przechyl.yaml`, zapisana przed kodem i wynikiem; badanie 14.12
-   (12.12 hipoteza 7, 13.12 hipoteza 8)] Przechył: SPY jako rdzeń + satelita z sygnałów, zawsze w pełni
+11. **[ZBADANA 14.12 — odrzucona, `raport-przechyl.md`: netto +15,4% rocznie w PLN (+13,0% w USD) vs SPY +16,3%
+   (+13,8% w USD), PF 0,86, EV −0,036 R, DD 29,7% (33,3% w USD), DSR 0,79 (próba nr 55); odporność 0/4 bije SPY;
+   specyfikacja `frozen/strategia-v9-przechyl.yaml` z 11.12] Przechył: SPY jako rdzeń + satelita z sygnałów, zawsze w pełni
    zainwestowany** (Karol 11.12: „rób 1, 4, 3 i 2” — punkt 2). Portfel = SPY + najwyżej 10 spółek po 2% wartości
    portfela (5 miejsc dla sygnałów PEAD z v5, 5 dla podwyżek z v7; parametry sygnałów, wyjść i stopów skopiowane bez
    zmian z zamrożonych specyfikacji); pieniądze na pozycję pochodzą ze sprzedaży SPY i do SPY wracają. Wynik
@@ -151,11 +154,38 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    = 1/6 × odsetek horyzontów 63/126/252 sesji z dodatnim trendem, reszta SHY; rebalans na otwarciu pierwszej sesji
    miesiąca. Źródła: Moskowitz, Ooi i Pedersen (2012); Faber (2007); Hurst, Ooi i Pedersen (2017).
 
+13. **Efekt Halloween („sprzedaj w maju”), SPY** — Bouman i Jacobsen (2002); Jacobsen i Zhang (2014). SPY od
+   otwarcia pierwszej sesji listopada do otwarcia pierwszej sesji maja; od maja do października kapitał w SHY
+   (obligacje skarbowe USA 1–3 lata, z odsetkami). Bez stopów, bez filtra reżimu. Rodzina: sezonowość z pełną
+   ekspozycją przez pół roku, 2 transakcje rocznie (niski koszt). Dopisana 15.12 (Karol: „codziennie twórz nowe
+   hipotezy, różne rozwiązania”). Uwaga z góry: nawet licząc „transakcję” jako miesiąc trzymania SPY (jak w v8) wychodzi
+   ok. 90 transakcji w 2011–2026, więc warunek ≥ 100 transakcji jest z góry niespełniony — bramki NIE luzujemy;
+   badanie jest informacyjne (czy sezonowość bije SPY w USD i na jednostkę ryzyka).
+14. **Premia za ogłoszenie wyników, S&P 500** — Frazzini i Lamont (2007); Barber, De George, Lehavy i Trueman (2013).
+   Data ogłoszenia **przewidywana** jak w publikacji: data z tego samego kwartału rok wcześniej + 364 dni (bez
+   zaglądania w przyszłość). Kupno na otwarciu 5 sesji przed przewidywaną datą, sprzedaż na zamknięciu sesji po
+   niej; najwyżej 10 pozycji po 10%, kolejność wg największej kapitalizacji z dnia sygnału; stop 10%. Rodzina:
+   zdarzenia kalendarzowe (inna niż PEAD — kupno PRZED wynikiem, bez znajomości wyniku). Dopisana 15.12.
+15. **Zwrot nocny, SPY** — Cooper, Cliff i Gulen (2008); Kelly i Clark (2011); Lou, Polk i Skouras (2019). Kupno SPY
+   na zamknięciu, sprzedaż na otwarciu następnej sesji, codziennie; koszty jak w badaniu głównym za każdą stronę.
+   Rodzina: mikrostruktura / pora dnia. Uwaga z góry: ok. 250 transakcji rocznie — oczekiwane odrzucenie przez
+   koszty; badanie ma zmierzyć, ile z premii nocnej zostaje po kosztach. Dopisana 15.12.
+16. **Premia za rentowność brutto (gross profitability), S&P 500** — Novy-Marx (2013), „The Other Side of Value:
+   The Gross Profitability Premium”, Journal of Financial Economics 108(1). Miara: (przychody − koszt sprzedanych
+   towarów) / aktywa ogółem (GP/A) z ostatniego rocznego sprawozdania (10-K), którego **data złożenia** jest przed
+   dniem decyzji. Raz w roku, na ostatniej sesji czerwca (jak w publikacji: dane za rok obrotowy zakończony w
+   poprzednim roku kalendarzowym), kupno najwyższego kwintyla GP/A spośród spółek S&P 500 bez finansowych (jak w
+   publikacji), po równo, trzymanie 12 miesięcy; bez stopów i bez filtra reżimu. Rodzina: jakość / fundamenty
+   (dotąd niebadana). Zgodna z wnioskami: pełna ekspozycja, obrót raz w roku. Dane: SEC XBRL companyfacts przez
+   Alexandria (U13) — dostępne od ok. 2009 r., kredyty Firecrawl do sprawdzenia przed pobraniem. Uwaga z góry:
+   kwintyl to ok. 80–90 spółek, więc przy małym kapitale i całych akcjach część kapitału zostanie w gotówce —
+   zaangażowanie podamy w raporcie. Dopisana 16.12, parametry z publikacji, bez oglądania wyników na naszych danych.
+
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 

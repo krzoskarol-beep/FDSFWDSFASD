@@ -842,8 +842,12 @@ def _f(v, fmt, dash="—"):
     return format(v, fmt)
 
 
-def report_markdown(results: list[WalkForwardResult], now: datetime | None = None) -> str:
+def report_markdown(results: list[WalkForwardResult], now: datetime | None = None,
+                    n_trials: int | None = None) -> str:
+    from . import proby
+
     ts = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%d %H:%M UTC")
+    n_trials = max(1, proby.liczba_prob() if n_trials is None else int(n_trials))
     lines = [
         "# Badanie strategii — walk-forward z bramką",
         "",
@@ -893,6 +897,12 @@ def report_markdown(results: list[WalkForwardResult], now: datetime | None = Non
                          f"to samo skrzywienie przetrwania co w strategii.")
         lines.append(f"- Okres sprawdzianu: {m['start']} → {m['end']}, CAGR {_f(m['cagr_pct'], '+.1f')}%, "
                      f"wynik zamkniętych transakcji {m['closed_net_pln']:+,.0f} zł.")
+        d = proby.dsr_from_equity(r.oos.equity, n_trials) if r.oos is not None else None
+        if d:
+            lines.append(f"- Deflated Sharpe {d['dsr']:.2f} przy {n_trials} prób z rejestru (`rejestr-prob.json`; "
+                         f"Sharpe roczny {d['sr_annual']:.2f}, próg przypadku {d['sr0_annual']:.2f}) — informacyjnie, "
+                         f"nie zmienia bramki badania głównego; ≥ 0,95 znaczyłoby, że wynik raczej nie jest "
+                         f"przypadkiem po tylu próbach.")
         if m["skipped"]:
             lines.append("- Pominięte sygnały: " + ", ".join(f"{k}: {v}" for k, v in
                                                              sorted(m["skipped"].items(), key=lambda kv: -kv[1])))

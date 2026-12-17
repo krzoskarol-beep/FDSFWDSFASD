@@ -97,3 +97,32 @@ def test_nowa_wersja_regul_dopisuje_portfel_z_kapitalem_poczatkowym(tmp_path):
     cfg3 = dict(CFG, wersja=3, ksiegi={"a": "x", "b": "x", "c": "nowy"})
     st3 = t.load_state(cfg3, path)
     assert st3["ksiegi"]["a"]["gotowka"] == 123.0 and st3["ksiegi"]["c"]["gotowka"] == CFG["kapital"]
+
+
+def test_rozliczenie_najpierw_odswieza_ceny_spolek_z_portfeli(tmp_path, monkeypatch):
+    """Błąd B1 (14.12): rozliczenie brało ceny tylko z pamięci, bez świecy z dnia dla spółek spoza śledzonych."""
+    from market_monitor import datastore
+    monkeypatch.setattr(datastore, "CACHE_DB", tmp_path / "cache.db")
+    seen = []
+
+    def fake_update(conn, symbols, **kw):
+        seen.extend(symbols)
+        for sym in symbols:
+            px = 4.0 if sym == "PLN=X" else 100.0
+            conn.execute("INSERT INTO daily VALUES (?,?,?,?,?,?,?,?,'test',0)",
+                         (sym, "2026-12-14", px, px, px, px, px, 1000))
+        conn.commit()
+
+    monkeypatch.setattr(datastore, "update_daily", fake_update)
+    prices, fx = t._load_prices(["CTSH"])
+    assert {"CTSH", "SPY", "PLN=X"} <= set(seen)
+    assert str(prices["CTSH"].index[-1].date()) == "2026-12-14"
+    assert fx is not None and fx.iloc[-1] == 4.0
+
+
+def test_rozliczenie_offline_nie_siega_do_sieci(tmp_path, monkeypatch):
+    from market_monitor import datastore
+    monkeypatch.setattr(datastore, "CACHE_DB", tmp_path / "cache.db")
+    monkeypatch.setattr(datastore, "update_daily", lambda *a, **k: (_ for _ in ()).throw(AssertionError("sieć")))
+    prices, fx = t._load_prices(["CTSH"], refresh=False)
+    assert prices == {} and fx is None
