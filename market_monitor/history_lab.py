@@ -337,7 +337,12 @@ def main(argv=None):
         raw = download(VIX)
         live = vix_series(raw).loc[:str(end)]
         if live.empty or live.index[-1] != pd.Timestamp(end):
-            raise ValueError(f"VIX dla sesji {end} jeszcze niedostępny; bez treningu")
+            # Cboe publikuje VIX z opóźnieniem po sesji: to nie błąd, tylko „jeszcze nie”.
+            # Kończymy bez treningu i bez zmian w zapisanym modelu; następny przebieg spróbuje ponownie.
+            print(json.dumps({"only_paper": True, "session": str(end),
+                              "status": f"VIX dla sesji {end} jeszcze niedostępny; bez treningu"},
+                             ensure_ascii=False))
+            return
         records, vix, provenance = collect(a.start, end, lambda u: raw if u == VIX else download(u))
     else:
         records, vix, provenance = collect(a.start, end)
