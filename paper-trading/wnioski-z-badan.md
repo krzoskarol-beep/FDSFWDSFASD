@@ -26,7 +26,8 @@ jak w badaniu głównym, wynik w PLN i w USD.
    problem znika, ale wtedy trzeba to zapisać w specyfikacji przed badaniem.
 5. **Wielokrotne testowanie podnosi poprzeczkę.** Najlepszy Sharpe spodziewany z czystego przypadku przy 57 próbach
    to ok. 0,58 rocznie; sam SPY miałby Deflated Sharpe ok. 0,85, czyli też poniżej 0,95. Bramka jest celowo surowa:
-   strategia musi być wyraźnie lepsza, nie „trochę”.
+   strategia musi być wyraźnie lepsza, nie „trochę”. Od 17.12 rejestr liczy też 405 reguł laboratorium strategii
+   (razem 462 próby): próg przypadku na tym samym okresie rośnie z ok. 0,58 do ok. 0,76 Sharpe'a rocznie.
 
 ## Co z tego wynika dla nowych hipotez
 

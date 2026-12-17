@@ -498,3 +498,14 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 16.12 zweryfikowana, pokrycie 486/503): 0 zamkniętych transakcji, 2 otwarte (NDAQ −16 zł,
   FOX −4 zł), wynik −20,03 zł (≈ −4,8 $, −0,20%), DD 0,3% — kontynuuj. SPY od zamknięcia 7.12: −3,5%
   (721,14 → 696,15 $). Nadal za mało danych do porównania z badaniem (PF ≈ 1,38, EV ≈ +0,18 R, DD ≈ 11,4%).
+
+## 2026-12-17 (czwartek) — scalenie PR #34 i dwie poprawki (na prośbę Karola)
+
+- PR #34 scalony do gałęzi bazowej (testy zielone na Linux i Windows).
+- **paper-history bez VIX:** gdy Cboe nie opublikowało jeszcze VIX dla zamkniętej sesji, przebieg kończy się
+  bez błędu i bez treningu (status w JSON), zapisany model zostaje bez zmian; następny przebieg co godzinę
+  spróbuje ponownie. Wcześniej takie przebiegi kończyły się czerwonym błędem. Test bez sieci.
+- **laboratorium strategii w rejestrze prób:** 405 reguł wpisane jako jedna pozycja (405 konfiguracji);
+  rejestr liczy teraz 462 próby. Deflated Sharpe kolejnych hipotez będzie przez to surowszy — to celowe,
+  bo laboratorium też przeszukuje wiele reguł. Raport laboratorium mówi wprost, że „kept” to kandydat do
+  bramki, nie strategia do handlu. Testy bez sieci.
