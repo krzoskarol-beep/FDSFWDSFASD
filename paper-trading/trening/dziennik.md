@@ -122,3 +122,12 @@ zamkniętych transakcjach na portfel.
   (MU, STX, WDC, SNDK, LRCX, NVDA) odbiły dziś mocniej niż rynek. Wniosek: portfele „analitycy” i „zbieg” są
   skoncentrowane w tej samej branży, więc ich wynik to zakład na sektor, a nie trafność wyboru spółek; „jakosc”
   (energia: EOG, COP) traci, bo ropa i energia są słabe. Po 4 dniach to nadal szum.
+
+### 2026-12-17 13:39 UTC
+
+- jakosc: zlecenie kupna MU na najbliższe otwarcie
+- analitycy: zlecenie kupna NOW na najbliższe otwarcie
+- wieloryby: zlecenie kupna CRH na najbliższe otwarcie
+- zbieg: zlecenie kupna AMAT na najbliższe otwarcie
+- podwyzki: zlecenie kupna ZBH na najbliższe otwarcie
+- insiderzy: zlecenie kupna WMB na najbliższe otwarcie
