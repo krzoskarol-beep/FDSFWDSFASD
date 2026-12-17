@@ -521,3 +521,6 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - **Nowa hipoteza 17:** parzyste tygodnie cyklu FOMC (Cieslak, Morse i Vissing-Jorgensen 2019), rodzina makro /
   polityka pieniężna; SPY w tygodniach 0, 2, 4, 6 cyklu, BIL w pozostałych. Dane: daty FOMC (U14), SPY i BIL z Yahoo.
 - Kolejka niezbadanych hipotez: 13, 14, 15, 16, 17 (10 czeka na dane).
+- Forward v1 (sesja 17.12 zweryfikowana, pokrycie 463/503 — dokładnie minimum; 40 spółek bez świeżych notowań z
+  Yahoo): 0 zamkniętych transakcji, 2 otwarte (NDAQ −15,5 zł, FOX −9,0 zł), wynik −24,46 zł (≈ −5,9 $, −0,24%),
+  DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: −0,3% (721,14 → 719,14 $). Za mało danych do porównania z badaniem.
