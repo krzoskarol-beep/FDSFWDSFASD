@@ -70,6 +70,58 @@ Pozostawia bez zmian istniejące badanie v6 Berkshire z innymi założeniami.
   nigdy według wcześniejszego dnia transakcji. Dobór po fakcie i wielokrotne porównania oznaczają,
   że sam ranking nie potwierdza przyszłej przewagi.
 
+## Krypto LONG i SHORT na wirtualnych 10 000 USD
+
+Na Windows polecenie `Monitor.cmd --perps` tworzy badanie oraz otwiera raport. Pierwszy skan
+może potrwać kilkadziesiąt minut. Wznowienie korzysta z zapisanych odpowiedzi. Polecenie
+`Monitor.cmd --perps-stream` dodatkowo śledzi wybrane adresy, dopóki działa proces.
+W katalogu `paper-trading/crypto-copy/perps/perps-v1/` otwórz `panel.html` dla historii
+lub `stream.html` dla bieżącej sesji. Ctrl+C kończy pracę. Każde uruchomienie obserwacji
+zaczyna nową sesję i zapisuje oddzielny plik JSON. Program nie wymaga konta ani kluczy.
+
+Po zainstalowaniu zależności z `market_monitor/requirements.txt` możesz też użyć Pythona.
+
+```bash
+python -m market_monitor.crypto_study --study proba1 --limit 300
+python -m market_monitor.crypto_study --study proba1 --offline
+python -m market_monitor.crypto_study --study proba1 --stream
+```
+
+- Nowa nazwa tworzy nową próbę. Istniejąca zachowuje daty, próbkę i wybór liderów.
+  Parametr limit określa liczbę badanych adresów od 10 do 1000 przy tworzeniu próby.
+  Pliki w tym katalogu są lokalne. Aktywny STOP blokuje pobieranie i obserwację.
+- Z bieżącej listy Hyperliquid wybieramy obrót miesięczny co najmniej 50 tys. USD,
+  równy 20–100 razy wartości konta (przyjmujemy minimum 1000 USD w mianowniku).
+  Porządek próby wyznacza SHA-256 adresu. Bieżący skład listy i filtr aktywności wprowadzają
+  obciążenie doboru po fakcie. To badanie historyczne z wydzielonym okresem oceny.
+- Pierwsze 20 dni służy do rankingu na podstawie wyników symulowanych kopii.
+  Kwalifikacja wymaga co najmniej dwóch zyskownych transakcji i zysku netto bez najlepszej.
+  Wynik punktowy to zwrot po odjęciu najlepszej transakcji razy udział wygranych,
+  podzielony przez sumę maksymalnego obsunięcia i 1 punktu procentowego.
+  Raport zawiera do 100 adresów, w tym wyraźnie oznaczone zakwalifikowane.
+  Grupa do 10 adresów jest zapisywana przed pobraniem osobnego okna testowego.
+- Kolejne 10 dni rozpoczynamy z gotówką, bez wcześniejszych pozycji. Śledzimy wyłącznie
+  zmianę kierunku na BTC, ETH, SOL. Lider i wariant zgodności co najmniej 5 adresów
+  angażują po 2000 USD na instrument. Remis lub zanik wymaganej większości zamyka pozycję.
+  Top 10 ma 200 USD na adres i instrument. Wolne miejsca oznaczają gotówkę.
+  Warianty mają osobne salda, bez dopłat i kopiowania dźwigni.
+- Dane z publicznego /info wykorzystują agregację częściowych wykonań. Odrzucamy
+  nieciągłe historie i odpowiedzi z limitem 2000 w rankingu. W teście dzielimy
+  przepełnione okna na krótsze przedziały. Starszych wykonań może brakować mimo tych kontroli.
+- Cena wejścia lub wyjścia to otwarcie pierwszej świecy 15-minutowej po minimum minucie.
+  Zmiany w obrębie jednego przedziału są łączone. Pozycje końcowe są rozliczane po ostatnim
+  zamknięciu. Prowizja wynosi 0,045%, poślizg 0,05% na stronę. W trudniejszym wariancie
+  dodajemy 15 minut i podwajamy poślizg. Finansowanie liczymy co godzinę przed nowymi
+  wejściami z wykorzystaniem historycznej stawki i ceny z otwarcia zamiast ceny wyroczni.
+  Bez podatków, likwidacji i podziału zysków. 1 USDC odpowiada 1 USD.
+- WebSocket subskrybuje wyłącznie stan pozycji i najlepsze ceny kupna i sprzedaży.
+  Pierwszy odczyt to punkt odniesienia. Symulacja czeka co najmniej 2 sekundy od odebrania
+  zmiany i na kolejną świeżą cenę środkową. To minimalne opóźnienie, nie gwarancja.
+  Po przerwie program wycofuje oczekujące zdarzenia, zamyka kopie po powrocie pełnego zestawu
+  cen i odbudowuje punkt odniesienia. Godzinny funding szacujemy przy użyciu cen środkowych.
+  Przy braku stawki sesja zostaje przerwana. Poprzednie sesje pozostają w dziennikach JSON.
+  Po zatrzymaniu panel pokazuje ostatnią wycenę. Odczyt co kilka sekund może pominąć krótkie pozycje.
+
 ## Kopiowanie portfeli BTC, ETH i SOL w symulacji
 
 Z katalogu głównego uruchom na Windows `Monitor.cmd --crypto` lub użyj Pythona 3.12–3.13.
@@ -104,7 +156,7 @@ Przy wznowieniu podaj tę samą nazwę badania. Jeśli brak kandydatów, sprawd�
   z dwóch wartości, czterokrotności zwrotu tygodniowego i zwrotu miesięcznego.
   Ranking to bieżący, nieudokumentowany plik. Historyczny dobór zwycięzców zawyża ocenę strategii.
 - [Publiczne /info](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint)
-  wymaga HTTP POST także dla odczytu. Moduł dopuszcza wyłącznie historię wykonań, świece,
+  wymaga HTTP POST także dla odczytu. Moduł dopuszcza historię wykonań, świece, stawki finansowania,
   bieżące pozycje i ceny środkowe. Wyklucza odpowiedzi z limitem 2000 wykonań
   i wykryte luki pozycji. Źródło udostępnia do 10 tys. ostatnich wykonań, więc nie można
   zagwarantować pełnej historii. Brak świec zatrzymuje badanie.

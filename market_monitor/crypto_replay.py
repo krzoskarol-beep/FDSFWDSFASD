@@ -50,10 +50,16 @@ class Book:
                     open=self.positions, trades=self.trades)
 
 
-def signals(rows, start, end):
+def signals(rows, start, end, *, signed=False, delay=DELAY, paged=False):
     """Zachowaj kolejność API przy równoczesnych wykonaniach i sprawdź ciągłość."""
-    if not isinstance(rows, list) or len(rows) >= 2000:
-        raise ValueError("Niepełna historia lub limit 2000 wykonań")
+    if not isinstance(rows, list) or len(rows) >= (10000 if paged else 2000):
+        raise ValueError("Niepełna historia lub limit wykonań")
+
+    def direction(size):
+        if signed:
+            return int(size > 0) - int(size < 0)
+        return size > 0
+
     current, seen, buckets = {}, {}, {}
     for row in sorted(rows, key=lambda r: r["time"]):
         coin, t = row["coin"], row["time"]
@@ -80,9 +86,9 @@ def signals(rows, start, end):
         after = before + (qty if row["side"] == "B" else -qty)
         current[coin] = after
         # Zmiana wielkości otwartej pozycji nie powoduje kolejnych zakupów.
-        at = ((t + DELAY + BAR - 1) // BAR) * BAR
-        first = buckets.get((at, coin), (before > 0, None))[0]
-        buckets[at, coin] = first, after > 0
+        at = ((t + delay + BAR - 1) // BAR) * BAR
+        first = buckets.get((at, coin), (direction(before), None))[0]
+        buckets[at, coin] = first, direction(after)
     return {(at, c): new for (at, c), (old, new) in buckets.items() if old != new and at < end}
 
 

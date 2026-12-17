@@ -76,16 +76,20 @@ def discover(limit):
     return candidates(_read(BOARD)["leaderboardRows"], limit)
 
 
-def info(kind, *, user=None, coin=None, start=None, end=None):
+def info(kind, *, user=None, coin=None, start=None, end=None, aggregate=False):
     # Protokół /info wymaga POST również dla zapytań wyłącznie do odczytu.
-    if kind in ("userFillsByTime", "candleSnapshot"):
+    if kind in ("userFillsByTime", "candleSnapshot", "fundingHistory"):
         if not (type(start) is int and type(end) is int and 0 <= start < end):
             raise ValueError("Nieprawidłowy zakres")
         window = {"startTime": start, "endTime": end - 1}
     if kind == "userFillsByTime":
         query = {"type": kind, "user": address(user), **window}
+        if aggregate is True:
+            query["aggregateByTime"] = True
     elif kind == "candleSnapshot" and coin in COINS:
         query = {"type": kind, "req": {"coin": coin, "interval": "15m", **window}}
+    elif kind == "fundingHistory" and coin in COINS:
+        query = {"type": kind, "coin": coin, **window}
     elif kind == "clearinghouseState":
         query = {"type": kind, "user": address(user)}
     elif kind == "allMids":
