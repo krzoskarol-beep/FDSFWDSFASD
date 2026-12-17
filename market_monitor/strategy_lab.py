@@ -25,6 +25,11 @@ COST = .003
 BLOCK = 40
 MIN_TRADES = 20
 MAX_DRAWDOWN = .10
+# Cała zamrożona przestrzeń (405 reguł) jest wpisana do paper-trading/rejestr-prob.json jako jedna pozycja
+# z liczbą konfiguracji = len(SPACE): każda reguła to próba, którą Deflated Sharpe musi uwzględnić.
+REGISTRY_ID = "laboratorium-strategii-405"
+KEPT_MEANS = ("„kept” = kandydat do pełnego badania z bramką (walk-forward, koszty, SPY, Deflated Sharpe), "
+              "nie strategia dopuszczona do handlu")
 
 
 def empty():
@@ -151,6 +156,8 @@ def report(state):
     return {"only_paper": True, "last_selection_after": state["last_created"],
             "next_paper_session": (state["pending"] or {}).get("target"),
             "families": ["momentum", "reversal", "relative"],
+            "registry": {"id": REGISTRY_ID, "trials": len(SPACE)},
+            "kept_means": KEPT_MEANS,
             "counts": {key: sum(r["status"] == key for r in state["rules"])
                        for key in ("kept", "trial", "retired")},
             "rules": [dict(id=r["id"], born=r["born"], rule=r["spec"], status=r["status"],

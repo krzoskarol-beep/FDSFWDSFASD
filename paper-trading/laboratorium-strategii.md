@@ -27,3 +27,11 @@ Brak ceny to błąd, nie zerowy wynik. Po przerwie rozliczana jest tylko wcześn
 zapisana prognoza. Brak poprzedniego archiwum przy istniejącym przebiegu blokuje
 wznowienie zamiast wymazywać historię. Raport i stan są w artefaktach GitHub
 Actions. Laboratorium nie zmienia SEPA, brokera, strategii aktywnej ani zleceń.
+
+## Rejestr prób (od 17.12.2026)
+
+Cała zamrożona przestrzeń 405 reguł jest wpisana do `paper-trading/rejestr-prob.json` jako jedna pozycja
+(`laboratorium-strategii-405`, 405 konfiguracji). Każda reguła to osobna próba, więc Deflated Sharpe kolejnych
+badań liczy się od pełnej liczby prób (462 zamiast 57). Test pilnuje, że wpis odpowiada rozmiarowi przestrzeni.
+Status „kept” oznacza wyłącznie kandydata do pełnego badania z bramką (walk-forward, koszty, SPY,
+Deflated Sharpe) — nie strategię dopuszczoną do handlu. Raport `strategy-report.json` zawiera to wprost.
