@@ -55,6 +55,7 @@ jobs:
             market_monitor/README.md
             market_monitor/THIRD_PARTY.md
             market_monitor/data/wig20.csv
+            market_monitor/data/copy_*.csv
             market_monitor/data/WIG20_LICENSE.txt
             paper-trading/frozen/strategia-v1.yaml
             paper-trading/forward-test.md

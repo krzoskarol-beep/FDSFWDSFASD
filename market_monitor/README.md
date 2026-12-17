@@ -7,6 +7,69 @@ na danych spoza próby (walk-forward, po kosztach).
 Strategia bez dopuszczenia przez bramkę nie generuje żadnego zlecenia. Dotyczy to ORB, swing, portfela
 prognoz i portfeli badanych strategii.
 
+## Kopiowanie publicznych raportów o akcjach USA
+
+`Monitor.cmd --stocks` lub `python -m market_monitor.stock_copy` z katalogu głównego po instalacji
+`market_monitor/requirements.txt`. Pierwsze uruchomienie pobiera skorygowane notowania dzienne Yahoo Finance
+dla SPY i 153 pozostałych symboli. Może potrwać kilka minut. Ponowienie wykorzystuje pobrane już serie.
+`python -m market_monitor.stock_copy --offline` przelicza badanie z zapisanych cen.
+Otwórz `paper-trading/stock-copy/panel.html`. Rozwinięcie wiersza pokazuje m.in. dokument zgłoszenia,
+dzień wejścia, wyjście i wynik. Szczegóły i dzienne wyceny są w `report.json` w tym samym folderze.
+Lokalna pamięć cen, dziennik transakcji i raport pozostają poza Git.
+
+To zamknięte badanie historyczne, według stanu na 30 września 2026 r. To ostatni wspólny
+koniec kwartału w pobranych zestawach, w tym Form 4. Wynik nie przechodzi do strategii produkcyjnych.
+Program nie kupuje instrumentów, nie pobiera pozycji brokera i nie prowadzi ciągłego monitoringu.
+Pozostawia bez zmian istniejące badanie v6 Berkshire z innymi założeniami.
+
+### Interpretacja i odtworzenie
+
+- Dwa zachodzące na siebie okresy, 5 i 10 lat. Osobne 10 000 USD, udziały ułamkowe, gotówka
+  bez oprocentowania, bez podatku i dźwigni. Wykonanie na zamknięciu kolejnej sesji po dacie
+  dostępności. Koszt 0,15% na każdą stronę łącznie z umownym poślizgiem. Drugi scenariusz
+  przesuwa sygnały o 5 sesji i podwaja koszt. Punkt odniesienia to SPY kupiony i sprzedany
+  raz w bazowych kosztach. Ostatnia sesja zamyka wszystkie pozycje. Uwzględniamy przeliczenia
+  splitów i dywidend przez dostawcę. Korekty historii przez źródło mogą zmienić wynik.
+- [SEC 13F](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets) od III kw. 2016.
+  W `SUBMISSION.tsv` pierwotne 13F-HR do 30.09.2026, połączone po numerze zgłoszenia z INFOTABLE.
+  CIK 1067983, 1649339, 1040273, 1061768, 1536411, 1656456 i 1336528.
+  W sierpniu 2026 dla Pershing Square użyto 2026053 zgodnie z 13F-NT 0001172661-26-003777.
+  Agregacja VALUE w obrębie zgłoszenia po CUSIP dla SH bez PUT/CALL. Trzy największe pozycje
+  według wartości (w tym ETF i ADR), remis rozstrzyga CUSIP. Równe części po 1/3, pozostałość
+  w gotówce. Na początku okresu kupujemy skład znany przed startem. Co raport pełna sprzedaż
+  i odkup, także dla pokrywających się pozycji. Po ponad 120 dniach bez aktualizacji wyjście.
+  13F nie ujawnia całej strategii. Dokumenty mogą pomijać pozycje objęte poufnością.
+- [SEC Form 4](https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets)
+  od III kw. 2016 do III kw. 2026. Pierwotne formularze 4. NONDERIV_TRANS z kodem P, nabycie A,
+  opis zawiera Common, Ordinary lub Class A/B, cena razy ilość co najmniej 10 tys. USD na wiersz.
+  Grupa CEO to tytuł CEO lub Chief Executive w REPORTINGOWNER. Pozostałe zgłoszenia z członkiem
+  rady w polu relacji trafiają do grupy Dyrektorzy. Mogą obejmować transakcje prywatne.
+  Jedno zdarzenie na formularz, najpóźniejsza data zakupu jako data źródłowa.
+- [Izba Reprezentantów](https://disclosures-clerk.house.gov/FinancialDisclosure) według rocznych
+  indeksów 2016–2026, FilingType P, dla Pelosi, Gottheimera i Greene. Uwzględniono jednoznacznie
+  odczytane pozycje P z symbolem i kodem ST, w tym małżonka i wykonania opcji. Bez samych opcji.
+  Dziesięć starszych skanów Gottheimera z 2017–2018 pominięto. Do dnia złożenia dodano 30 dni
+  kalendarzowych, ponieważ indeks nie zawiera dnia publikacji pliku. Jest to bufor modelu.
+  Brakujące transakcje i lata sprzed mandatu obniżają czas ekspozycji.
+- Wspólna lista 57 symboli dla zakupów z Form 4 i Izby, wybrana z perspektywy końca okresu,
+  obciążona błędem przeżywalności (FB oznaczono jako META).
+  AAPL ABT ADBE AMD AMZN AVGO AXP BA BABA BAC C CAT CMCSA COST CRM CSCO CVX DIS GE GOOG GOOGL
+  GS HD IBM INTC JNJ JPM KO LLY MA MCD META MMM MRK MSFT MU NFLX NKE NVDA ORCL PANW PEP PFE PG
+  PYPL QCOM RTX SBUX T TRV TSLA UNH V VZ WFC WMT XOM.
+  Maks. pięć pozycji po 20% kapitału w dniu wejścia, jedna na symbol, najwyżej do dostępnej gotówki.
+  Wyjście po 63 sesjach. Powtórki tego samego dnia łączymy. Przy remisie kolejność alfabetyczna.
+  Nie śledzimy zgłoszonych sprzedaży ani rzeczywistej wielkości pozycji osoby.
+- Wejściowe tabele `market_monitor/data/copy_*.csv` zawierają 276 raportów 13F, 482 obserwacje Form 4
+  i 525 zakupów z PTR po odfiltrowaniu i deduplikacji. Są to zestawienia wybranych faktów z dokumentów,
+  bez adresów domowych i skanów. W 13F znak zapytania przed CUSIP oznacza brak wiarygodnego mapowania
+  lub ceny, także dla wycofanych spółek. Udział pozostaje w gotówce, co może zawyżać lub zaniżać wynik.
+  Brak wyceny już rozpoznanej pozycji przerywa obliczenia. Nie zastępujemy brakujących akcji kolejnymi.
+- Własny zestaw w tym samym formacie można podać przez `--data KATALOG --end RRRR-MM-DD`.
+  Uwzględnij w nim historię dziesięciu lat i ostatni znany skład przed początkiem badania.
+  Zakres raportów nie aktualizuje się sam. Dane rozliczane są według dnia złożenia lub buforu,
+  nigdy według wcześniejszego dnia transakcji. Dobór po fakcie i wielokrotne porównania oznaczają,
+  że sam ranking nie potwierdza przyszłej przewagi.
+
 ## Kopiowanie portfeli BTC, ETH i SOL w symulacji
 
 Z katalogu głównego uruchom na Windows `Monitor.cmd --crypto` lub użyj Pythona 3.12–3.13.
