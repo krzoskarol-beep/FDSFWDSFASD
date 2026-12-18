@@ -145,6 +145,10 @@ def render(r):
              for x in r["results"]]) + '</section>'
         body += contribution(r)
         body += "".join(trades(x) for x in r["results"])
+    evidence = r.get("selection_evidence", {})
+    body += '<section class="note"><b>Dobór retrospektywny (nie point-in-time).</b> ' + (
+        "Archiwum surowego rankingu zweryfikowane SHA-256." if evidence.get("raw_snapshot_verified")
+        else "Brak weryfikowalnego archiwum surowego rankingu dla tej próby.") + '</section>'
     body += f'''<h2>Jak wybrano portfele</h2><section>
     <p>Od {stamp(r["start"])} do {stamp(r["split"])} UTC · 20 dni</p>
     <p>{r["total"]} wpisów w rankingu → {r["pool"]} po filtrze aktywności → {r["sample"]} zbadanych historii
@@ -196,7 +200,22 @@ def render_stream(s):
     <h2>Wycena sesji od {stamp(s["start"])} UTC</h2>
     <p>Stan początkowy jest punktem odniesienia. Uwzględniamy tylko kolejne zmiany.
     Wejścia i wyjścia używają bid/ask z dodatkowym poślizgiem; głębokość nie jest modelowana. Wycena po zamknięciu odejmuje szacowane koszty wyjścia. Po przerwie wyniki nie są ciągłą próbą;
-    ponowne uruchomienie procesu rozpoczyna nową sesję.</p>'''
+    restart zachowuje księgę, a stare pozycje są zamykane przy pierwszej świeżej wycenie po rozliczeniu zaległego fundingu.</p>'''
+    if s.get("stale"):
+        last = s.get("last_good")
+        body += '<section class="note"><b>Nieaktualna wycena.</b> ' + (
+            "Ostatni pełny pomiar: " + stamp(last) + " UTC." if last is not None else "Brak pełnej wyceny.") + '</section>'
+    if "restarts" in s:
+        body += f'<section>Wznowienia: {s["restarts"]} · funding rozliczono do {stamp(s["funding_through"])} UTC. Cena fundingu: otwarcie świecy 15 min, nie oracle.</section>'
+    if "observed_ms" in s:
+        span = s.get("elapsed_ms", 0)
+        coverage = s["observed_ms"]/span if span else 0
+        body += f'<section>Potwierdzony czas ciągłych wycen (diagnostyczny): {val(s["observed_ms"]/3600000)} h · {pct(coverage)} czasu od startu. Brakujące przedziały bez interpolacji.</section>'
+    if s.get("gap_log"):
+        body += '<h2>Przerwy w danych</h2><section>' + table(
+            ["Początek (ostatnia wycena)", "Wykryto", "Koniec", "Powód"],
+            [[stamp(g["start"]), stamp(g["detected"]), stamp(g["end"]) if g["end"] is not None else "trwa",
+              escape(g["reason"])] for g in s["gap_log"]]) + '</section>'
     body += cards(s["books"])
     body += '<h2>Koszty poniesione (w tym otwarte pozycje)</h2><section>' + table(
         ["Portfel", "Prowizje", "Spread + poślizg", "Funding ±", "Szac. koszt wyjścia"],
