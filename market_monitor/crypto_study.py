@@ -10,7 +10,7 @@ import time
 from . import crypto_data as data
 from .crypto_copy import HOME, ERRORS, clock, stopped
 from .crypto_data import BAR, COINS, DAY, address, number, price
-from .crypto_perps import compare, evaluate, rank, rates
+from .crypto_perps import RESEARCH_MODES, benchmark, compare, evaluate, rank, rates
 from .crypto_replay import signals
 
 
@@ -69,7 +69,9 @@ def discover(limit):
     pool = sample(rows)
     if len(pool) < 10:
         raise ValueError("Za mało adresów")
-    return dict(total=len(rows), pool=len(pool), users=pool[:limit], end=clock()//BAR*BAR)
+    observed = clock()
+    return dict(total=len(rows), pool=len(pool), users=pool[:limit],
+                end=observed//BAR*BAR, leaderboard_observed_at=observed)
 
 
 def market(cache, start, end):
@@ -173,14 +175,29 @@ def study(folder, limit=300, offline=False):
         raise ValueError("Zmiana składu grupy. Użyj nowej nazwy badania.")
     report = dict(total=meta["total"], pool=meta["pool"], sample=len(users), start=start, split=split,
                   end=end, counts=counts, ranking=ranking, leaders=leaders, results=[], stress=[],
-                  live_ready=False)
+                  live_ready=False, schema_version=2, benchmarks=[],
+                  selection_evidence=dict(leaderboard_observed_at=meta.get("leaderboard_observed_at"),
+                                          point_in_time=False, retrospective=True,
+                                          holdout_days=10))
     if leaders:
         raw = {u: validated(cache, u, split, end) for u in leaders}
-        base = compare(raw, bars, funding, split, end)
-        harder = compare(raw, bars, funding, split, end, delay=BAR+60_000, slip=0.001)
+        base = compare(raw, bars, funding, split, end, modes=RESEARCH_MODES)
+        harder = compare(raw, bars, funding, split, end, delay=BAR+60_000, slip=0.001,
+                         modes=RESEARCH_MODES)
         report["results"] = [dict(b.summary(), trades=b.trades, curve=b.curve) for b in base]
         report["stress"] = [b.summary() for b in harder]
+        report["benchmarks"] = [dict(mode="Gotówka USD", pnl=0., roi=0., equity=10_000.,
+                                     dd=0., fees=0., slip=0., funding=0.),
+                                benchmark(bars, funding, split, end)]
     from .crypto_panel import render
+    # Zachowaj raport v1, jeżeli aktualizacja odbywa się na starej pamięci.
+    previous = folder / "results.json"
+    if previous.exists() and json.loads(previous.read_text(encoding="utf8")).get("schema_version", 1) == 1:
+        for filename in ("results.json", "panel.html"):
+            source = folder / filename
+            archived = folder / ("v1-" + filename)
+            if source.exists() and not archived.exists():
+                write(archived, source.read_text(encoding="utf8"))
     save(folder / "results.json", report)
     write(folder / "panel.html", render(report))
     print(f"PAPER | {len(leaders)} adresów | {folder / 'panel.html'}", flush=True)
@@ -218,3 +235,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
