@@ -524,3 +524,46 @@ ale ich wyniki nie są gwarantowanie niezależne. Próg jest filtrem roboczym,
 nie dowodem trwałej przewagi ani gwarantowanym zwrotem akcji. Dane niepełne,
 kandydat po otwarciu oraz sprzeczne sygnały oznaczają „odpuść”.
 Raport jest oddzielny od strategii SEPA i portfeli. Nigdy nie generuje zlecenia.
+
+
+### Kontrakty PAPER — badanie v2
+
+`Monitor.cmd --perps` oraz `Monitor.cmd --perps-stream` porównują sześć
+wariantów na niezależnych rachunkach po 10 000 USD. Pierwsze trzy zachowują
+dotychczasową kolejność. Dodatkowe Top 3 i Top 5 dzielą nominalny budżet
+2 000 USD na instrument przez odpowiednio 3 i 5, Zgodność 3+ wymaga co
+najmniej trzech zgodnych adresów i przewagi nad przeciwnym kierunkiem.
+Niewypełnione udziały pozostają w gotówce. Każdy wariant ma maksymalny
+planowany nominał 6 000 USD. Nowe wejście ma konserwatywny limit 1x
+kapitału z rezerwą na koszty wyjścia; odrzucony sygnał nie jest ponawiany
+do zmiany kierunku. Limit nie wymusza późniejszego delewarowania ani
+nie symuluje giełdowego margin call.
+
+Raport v2 zawiera benchmark 100% gotówki i 60% pasywnych LONG
+BTC/ETH/SOL (po 2 000 USD, reszta gotówka), rozliczone w tych samych
+okresach z tym samym fundingiem i kosztami. Zawiera też obrót,
+szczyt ekspozycji mierzony w punktach wyceny, profit factor, prowizje,
+poślizg/spread i funding również dla otwartych pozycji, wynik zamknięty,
+wynik otwarty i szacowaną wartość po zamknięciu. W WebSocket używa cen
+bid/ask z dodatkowym modelowanym poślizgiem; historyczny replay nadal
+używa otwarcia/konca świecy 15 min jako przybliżenia. Prowizja pozostaje
+założeniem 0,045% na stronę, nie potwierdzonym kosztem użytkownika.
+
+Replay offline można przeprowadzić bez ponownego pobierania danych:
+`python -m market_monitor.crypto_study --study perps-v1 --offline`.
+Przy pierwszej aktualizacji ze starej wersji raporty są zachowywane jako
+`v1-results.json` i `v1-panel.html`. Nowy JSON zawiera wersję schematu
+i jawnie oznacza selekcję historyczną jako retrospektywną, nie point-in-time.
+Nowe manifesty zapisują chwilę odczytu leaderboardu; stare jej nie mają.
+Nie traktuj dodatkowych wariantów w tym samym 10-dniowym holdoucie jako
+niezależnego dowodu strategii.
+
+WebSocket to badanie przyszłych sygnałów na uprzednio wybranej grupie.
+Każde uruchomienie ma osobny plik sesji; po przerwach oznaczamy luki,
+a po restarcie procesu wciąż zaczynamy nową sesję. Brak jeszcze trwałego
+wznawiania otwartych pozycji, pełnej historii point-in-time, modelu
+głębokości i częściowych wykonań, ceny oracle dla fundingu oraz pełnej
+walidacji przez co najmniej 30–90 dni przyszłego okresu. Nie uruchamiaj
+handlu rzeczywistego na podstawie tego raportu.
+
+Testy offline v2: `python -m unittest market_monitor.tests.test_crypto_research_v2 -v`.
