@@ -1317,6 +1317,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "trend_wieloaktywowy":
         from . import trend_wieloaktywowy
         main, rob, cov = trend_wieloaktywowy.run_study(args.spec)
+    elif spec.get("strategy_key") == "halloween":
+        from . import halloween
+        main, rob, cov = halloween.run_study(args.spec)
     else:
         main, rob = momentum.run_study(args.spec)
     if spec.get("strategy_key") == "pead":
@@ -1449,6 +1452,20 @@ def cmd_research_momentum(conn, args):
                  "Spółka zostająca w koszyku jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.",
                  "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "halloween":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: ceny SPY i SHY skorygowane o dywidendy (Yahoo), wspólna historia od {cov['start_danych']} do "
+                 f"{cov['koniec']}; okres bramki od {spec['period']['test_start']}.",
+                 f"Średni udział SPY {momentum._f(inf['sredni_udzial_ryzykowny'] * 100, '.0f')}%, obrót "
+                 f"{momentum._f(inf['obrot_roczny'], '.2f')}× kapitału rocznie (suma obu stron).",
+                 "„Transakcja” = miesiąc trzymania SPY; R = wartość części × 15% / √12. Z założenia (plan) ok. 6 "
+                 "transakcji rocznie, czyli mniej niż 100 w okresie bramki — warunek liczby transakcji jest z góry "
+                 "niespełniony; bramki nie luzujemy, wynik jest informacyjny.",
+                 "Równa waga uniwersum = 50% SPY / 50% SHY z rebalansem miesięcznym.",
+                 "Stały koszyk ETF — bez skrzywienia przetrwania spółek.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności, porównań i kryzysów są informacyjne: nie służą do wyboru wariantu."]
     else:
         notes = ["Uniwersum: historyczny skład S&P 500, 665/900 spółek z notowaniami w Yahoo — brakujące to głównie "
                  "spółki przejęte lub wycofane, więc skrzywienie przetrwania zawyża wynik; dlatego wymóg pobicia "
@@ -1459,6 +1476,9 @@ def cmd_research_momentum(conn, args):
     if spec.get("strategy_key") == "trend_wieloaktywowy":
         from . import trend_wieloaktywowy
         text += trend_wieloaktywowy.extra_markdown(main, rob, cov)
+    if spec.get("strategy_key") == "halloween":
+        from . import halloween
+        text += halloween.extra_markdown(main, rob, cov)
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
