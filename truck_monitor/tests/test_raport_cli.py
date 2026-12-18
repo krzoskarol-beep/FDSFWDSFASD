@@ -21,7 +21,7 @@ def test_raport_sekcje_i_obnizka():
     stan, _ = magazyn.aktualizuj({}, [o("A", 59900), o("B", 45000)], {"premier"}, T1)
     stan, zdarzenia = magazyn.aktualizuj(stan, [o("A", 55900), o("B", 45000), o("C", 52000)], {"premier"}, T2)
     tekst = raport.zbuduj(stan, zdarzenia, {"fyda": "HTTPError: 503"}, T2)
-    for naglowek in ("Nowe oferty", "Obniżki cen", "Top 15 aktywnych", "Błędy źródeł"):
+    for naglowek in ("Status źródeł", "Nowe oferty", "Obniżki cen", "Potwierdzone", "Wymagają weryfikacji"):
         assert naglowek in tekst
     assert "$59,900 → $55,900" in tekst
     assert "2022 Cascadia C" in tekst.split("Nowe oferty")[1].split("Obniżki cen")[0]
@@ -39,7 +39,7 @@ def test_raport_podwyzka_nie_jest_obnizka():
     stan, _ = magazyn.aktualizuj({}, [o("A", 50000)], {"premier"}, T1)
     stan, zdarzenia = magazyn.aktualizuj(stan, [o("A", 52000)], {"premier"}, T2)
     tekst = raport.zbuduj(stan, zdarzenia, {}, T2)
-    sekcja = tekst.split("Obniżki cen")[1].split("Top 15")[0]
+    sekcja = tekst.split("Obniżki cen")[1].split("Potwierdzone")[0]
     assert "$52,000" not in sekcja
 
 

@@ -12,7 +12,7 @@ import logging
 import re
 from urllib.parse import urlencode
 
-from truck_monitor.model import Filtr, Oferta, liczba, rodzaj_apu, wyciagnij_przelozenie
+from truck_monitor.model import Filtr, Oferta, Skan, liczba, rodzaj_apu, wyciagnij_przelozenie
 from truck_monitor.zrodla import wspolne
 
 log = logging.getLogger(__name__)
@@ -65,6 +65,7 @@ def parsuj_szczegoly(md: str, url: str) -> Oferta | None:
 
     naglowek = re.search(r"VIN:\s*(\w+)\s*·\s*Stock:\s*(\w+)", md)
     vin = pojazd.get("vehicleIdentificationNumber") or (naglowek.group(1) if naglowek else "")
+    vin_ok = vin.upper() if wspolne.poprawny_vin(vin) else wspolne.vin(md)
     tytul_m = re.search(r"^# (.+)$", md, re.M)
     cena = oferta_json.get("price")
     if cena is None:
@@ -91,6 +92,7 @@ def parsuj_szczegoly(md: str, url: str) -> Oferta | None:
         lokalizacja=lokalizacja,
         telefon=sprzedawca.get("telephone", ""),
         link=url[:-3] if url.endswith(".md") else url,
+        vin=vin_ok,
         opis=" ".join(opis.split())[:600],
     )
 
@@ -100,20 +102,31 @@ def liczba_float(tekst: str | None) -> float | None:
     return float(m.group()) if m else None
 
 
-def pobierz(klient, filtr: Filtr) -> list[Oferta]:
-    oferty: list[Oferta] = []
+def pobierz(klient, filtr: Filtr) -> Skan:
+    """Błąd 1. strony listy = wyjątek (skan nieudany); każdy późniejszy błąd = skan częściowy."""
+    skan = Skan()
     url: str | None = url_listy(filtr)
-    for _ in range(MAX_STRON):
-        if not url:
+    strona = 0
+    while url:
+        if strona >= MAX_STRON:
+            skan.problemy.append(f"limit {MAX_STRON} stron listy — dalsze strony pominięte")
             break
-        sciezki, url = parsuj_liste(klient.tekst(url))
+        strona += 1
+        try:
+            sciezki, url = parsuj_liste(klient.tekst(url))
+        except Exception as e:
+            if strona == 1:
+                raise
+            skan.problemy.append(f"strona listy {strona}: {type(e).__name__}: {e}"[:200])
+            break
         for sciezka in sciezki:
             adres = BAZA + sciezka
             try:
                 o = parsuj_szczegoly(klient.tekst(adres), adres)
-            except Exception as e:  # pojedyncza zła strona nie przerywa skanu
+            except Exception as e:  # pojedyncza zła strona nie przerywa skanu, ale skan nie jest pełny
                 log.warning("premier: pomijam %s: %s", adres, e)
+                skan.problemy.append(f"{sciezka}: {type(e).__name__}: {e}"[:200])
                 continue
             if o:
-                oferty.append(o)
-    return oferty
+                skan.oferty.append(o)
+    return skan

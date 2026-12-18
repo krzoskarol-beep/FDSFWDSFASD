@@ -1,4 +1,8 @@
-"""Fyda Freightliner (KY, OH, PA) — lista HTML DealerSpike, ok. 6 stron."""
+"""Fyda Freightliner (KY, OH, PA) — lista HTML DealerSpike, ok. 6 stron.
+
+Domyślnie WYŁĄCZONE (patrz `zrodla.WYLACZONE`): strona nie odpowiada skanerowi.
+Parser zostaje, bo działa na zapisanej kopii strony i można go uruchomić ręcznie.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +10,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from truck_monitor.model import Filtr, Oferta, liczba, rodzaj_apu, wyciagnij_przelozenie
+from truck_monitor.model import Filtr, Oferta, Skan, liczba, rodzaj_apu, wyciagnij_przelozenie
 from truck_monitor.zrodla import wspolne
 
 BAZA = "https://www.fydafreightliner.com"
@@ -64,6 +68,7 @@ def parsuj_liste(html: str) -> tuple[list[Oferta], int]:
             lokalizacja=pola.get("Location", ""),
             telefon="",
             link=link_url,
+            vin=wspolne.vin(pola.get("VIN", "") + " " + opis),
             opis=opis[:600],
         ))
     m = re.search(r"Page:\s*\d+\s*of\s*(\d+)", soup.get_text(" ", strip=True))
@@ -75,8 +80,14 @@ def liczba_float(tekst: str | None) -> float | None:
     return float(m.group()) if m else None
 
 
-def pobierz(klient, filtr: Filtr) -> list[Oferta]:
+def pobierz(klient, filtr: Filtr) -> Skan:
     oferty, stron = parsuj_liste(klient.tekst(URL.format(strona=1)))
+    skan = Skan(oferty)
+    if stron > MAX_STRON:
+        skan.problemy.append(f"limit {MAX_STRON} z {stron} stron listy — dalsze strony pominięte")
     for strona in range(2, min(stron, MAX_STRON) + 1):
-        oferty.extend(parsuj_liste(klient.tekst(URL.format(strona=strona)))[0])
-    return oferty
+        try:
+            skan.oferty.extend(parsuj_liste(klient.tekst(URL.format(strona=strona)))[0])
+        except Exception as e:
+            skan.problemy.append(f"strona listy {strona}: {type(e).__name__}: {e}"[:200])
+    return skan

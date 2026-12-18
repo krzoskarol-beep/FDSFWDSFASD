@@ -65,8 +65,9 @@ def test_premier_pobierz_przechodzi_strony_i_pomija_bledy():
                 raise RuntimeError("404")
             return czytaj("premier_SMJ4500.md")
 
-    oferty = premier.pobierz(Klient(), Filtr())
-    assert len(oferty) == 24  # 24 szczegóły z 1. strony, zły link z 2. strony pominięty
+    skan = premier.pobierz(Klient(), Filtr())
+    assert len(skan.oferty) == 24  # 24 szczegóły z 1. strony, zły link z 2. strony pominięty
+    assert skan.problemy and "zly.md" in skan.problemy[0]  # pominięta oferta = skan częściowy
 
 
 # --- Syverson --------------------------------------------------------------

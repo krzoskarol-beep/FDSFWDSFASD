@@ -12,7 +12,7 @@
 
 ## Global Constraints
 - Zależności tylko `requests`, `beautifulsoup4` (+`pytest` w testach), wersje jak w głównym `requirements.txt`.
-- Filtry domyślne: `MAX_CENA=60000`, `MAX_PRZELOZENIE=2.41`, nieznane przełożenie dopuszczone, tylko sleeper, model Cascadia; nadpisywalne zmiennymi środowiskowymi.
+- Filtry domyślne: `MAX_CENA=70000` (pierwotnie 60000, podniesione 16.12; aktualny opis w README), `MAX_PRZELOZENIE=2.41`, nieznane przełożenie dopuszczone, tylko sleeper, model Cascadia; nadpisywalne zmiennymi środowiskowymi.
 - Pauza 1–3 s między żądaniami (`PAUZA_MIN`/`PAUZA_MAX`), jawny User-Agent.
 - Pliki wynikowe w `truck_monitor/dane/`: `stan.json`, `oferty.csv` (UTF-8 z BOM, separator `;` — Excel PL), `historia_cen.csv`, `RAPORT.md`.
 - Teksty dla użytkownika po polsku.

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from truck_monitor.model import Filtr, Oferta, liczba, rodzaj_apu, wyciagnij_przelozenie
+from truck_monitor.model import Filtr, Oferta, Skan, liczba, rodzaj_apu, wyciagnij_przelozenie
 from truck_monitor.zrodla import wspolne
 
 URL = "https://www.syversontruck.com/freightliner/used-trucks-for-sale.aspx"
@@ -20,7 +21,8 @@ def _jest_cascadia_sleeper(tytul: str) -> bool:
     return ("cascadia" in t or re.search(r"\bca1\d\d\b", t) is not None) and "sleeper" in t and "non-sleeper" not in t
 
 
-def parsuj_liste(html: str) -> list[Oferta]:
+def parsuj_liste(html: str, url: str = URL) -> list[Oferta]:
+    """`url` — adres tej strony; linki względne są zamieniane na pełne adresy (urljoin)."""
     soup = BeautifulSoup(html, "html.parser")
     oferty = []
     for naglowek in soup.select("div.boxOut"):
@@ -39,9 +41,10 @@ def parsuj_liste(html: str) -> list[Oferta]:
         telefon = blok.find("a", href=re.compile(r"^tel:"))
         stock = re.search(r"Stock #:\s*(\S+)", blok.get_text(" ", strip=True))
         przebieg = re.search(r"([\d,]{5,})\s*Miles", opis, re.I)
+        link = urljoin(url, a["href"])
         oferty.append(Oferta(
             zrodlo="syverson",
-            id=stock.group(1) if stock else a["href"],
+            id=stock.group(1) if stock else link,
             tytul=tytul.replace(" - Sleeper", ""),
             rok=wspolne.rok(tytul),
             cena=liczba(cena_el.get_text(" ", strip=True)) if cena_el else None,
@@ -54,28 +57,38 @@ def parsuj_liste(html: str) -> list[Oferta]:
             dealer=DEALER,
             lokalizacja=LOKALIZACJA,
             telefon=telefon.get_text(strip=True) if telefon else "",
-            link=a["href"],
+            link=link,
+            vin=wspolne.vin(blok.get_text(" ", strip=True)),
             opis=opis[:600],
         ))
     return oferty
 
 
-def _nastepna_strona(html: str) -> str | None:
+def _nastepna_strona(html: str, url: str = URL) -> str | None:
     soup = BeautifulSoup(html, "html.parser")
     a = soup.find("a", string=re.compile(r"^\s*NEXT\s*$", re.I), href=True)
-    if not a:
-        return None
-    href = a["href"]
-    return href if href.startswith("http") else URL + href[href.find("?"):]
+    return urljoin(url, a["href"]) if a else None
 
 
-def pobierz(klient, filtr: Filtr) -> list[Oferta]:
-    oferty: list[Oferta] = []
+def pobierz(klient, filtr: Filtr) -> Skan:
+    """Błąd 1. strony = wyjątek (skan nieudany); błąd dalszej strony lub limit stron = skan częściowy."""
+    skan = Skan()
     url: str | None = URL
-    for _ in range(MAX_STRON):
-        if not url:
+    odwiedzone: set[str] = set()
+    while url:
+        if len(odwiedzone) >= MAX_STRON:
+            skan.problemy.append(f"limit {MAX_STRON} stron listy — dalsze strony pominięte")
             break
-        html = klient.tekst(url)
-        oferty.extend(parsuj_liste(html))
-        url = _nastepna_strona(html)
-    return oferty
+        if url in odwiedzone:
+            break  # strona „NEXT” wskazuje na już odwiedzoną — koniec listy
+        odwiedzone.add(url)
+        try:
+            html = klient.tekst(url)
+        except Exception as e:
+            if len(odwiedzone) == 1:
+                raise
+            skan.problemy.append(f"strona listy {len(odwiedzone)}: {type(e).__name__}: {e}"[:200])
+            break
+        skan.oferty.extend(parsuj_liste(html, url))
+        url = _nastepna_strona(html, url)
+    return skan

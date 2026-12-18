@@ -1,26 +1,31 @@
 # Monitor ofert ciężarówek (Freightliner Cascadia) — projekt
 
 ## Po co
-Właściciel szuka używanej Cascadii (sleeper, do $60k, z APU, przełożenie 2.15–2.41) w USA.
-Dobre oferty znikają w kilka dni. Program ma sam, dwa razy dziennie, przeglądać dealerów,
+Właściciel szuka używanej Cascadii 126 (sleeper, DD15 + DT12, do $70 000, z APU, przełożenie 2.15–2.41) w USA.
+Dobre oferty znikają w kilka dni. Program ma sam, trzy razy dziennie, przeglądać dealerów,
 zapisywać oferty i pokazywać, co nowego i co potaniało — bez włączonego komputera.
 
 ## Cele
-- Skan 2× dziennie w GitHub Actions; wyniki commitowane do repo (`truck_monitor/dane/`).
+- Skan 3× dziennie w GitHub Actions; wyniki commitowane do repo (`truck_monitor/dane/`).
 - Ręczne uruchomienie na Windows dwuklikiem (`Ciezarowki.cmd`) i z linii poleceń.
 - Pliki: `oferty.csv` (aktywne oferty, otwieralne w Excelu), `historia_cen.csv`
   (nowa / zmiana ceny / zniknęła), `RAPORT.md` (nowości i obniżki, od najlepszej), `stan.json` (stan programu).
 - Ocena punktowa: APU na baterie > spalinowe > nieznane; przełożenie 2.15–2.28 najlepiej;
   niższa cena i przebieg, nowszy rocznik = więcej punktów.
-- Filtry w jednym miejscu (zmienne środowiskowe): cena max 60 000, przełożenie max 2.41 lub nieznane,
-  tylko sleeper, model Cascadia.
+- Filtry w jednym miejscu (zmienne środowiskowe): cena max 70 000 (podniesiona 16.12 z pierwotnego limitu),
+  przełożenie max 2.41, rocznik od 2021, Cascadia 126, DD15, DT12, moc od 400 HP, tylko sleeper.
+  Brak którejś z tych informacji w ogłoszeniu nie odrzuca oferty — trafia ona do kategorii „wymaga weryfikacji”.
+- Ten sam VIN u kilku dealerów = jedna oferta.
+- Fyda Freightliner jest niedostępna dla skanera — źródło wyłączone domyślnie (parser zostaje).
 
 ## Nie-cele
 - TruckPaper, AuctionTime, M&T, Facebook — blokują zwykłe skrypty; poza zakresem.
 - Brak powiadomień push/e-mail (raport w repo wystarczy na start).
 
 ## Anty-cele
-- Fałszywe „zniknięcia”: gdy źródło nie odpowie lub zwróci 0 ofert, jego oferty NIE są oznaczane jako zniknięte.
+- Fałszywe „zniknięcia”: oferta jest oznaczana jako zniknięta tylko po **pełnym** skanie wszystkich źródeł,
+  które ją pokazywały. Skan częściowy (padła podstrona listy lub karta oferty, limit stron) i nieudany
+  (błąd, 0 ofert) niczego nie dezaktywują.
 - Agresywne odpytywanie dealerów: pauza 1–3 s między żądaniami, jawny User-Agent.
 
 ## Podejścia
