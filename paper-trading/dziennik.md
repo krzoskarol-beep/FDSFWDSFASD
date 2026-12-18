@@ -536,3 +536,6 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   rodzina finanse przedsiębiorstw; raz w roku w czerwcu, dane SEC XBRL (U13).
 - Kolejka niezbadanych hipotez: 14, 15, 16, 17, 18 (10 czeka na dane).
 - Trening: tygodniowe podsumowanie 14–18.12 w `trening/dziennik.md`.
+- Forward v1 (sesja 18.12 zweryfikowana, pokrycie 489/503): 0 zamkniętych transakcji, 2 otwarte pozycje, wynik
+  −14,94 zł (≈ −3,6 $, −0,15%; dzień wcześniej −24,46 zł), DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +0,9%
+  (721,14 → 727,39 $). Nadal za mało danych do porównania z badaniem.
