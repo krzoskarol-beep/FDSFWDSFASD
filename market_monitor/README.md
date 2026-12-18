@@ -554,16 +554,46 @@ Replay offline można przeprowadzić bez ponownego pobierania danych:
 Przy pierwszej aktualizacji ze starej wersji raporty są zachowywane jako
 `v1-results.json` i `v1-panel.html`. Nowy JSON zawiera wersję schematu
 i jawnie oznacza selekcję historyczną jako retrospektywną, nie point-in-time.
-Nowe manifesty zapisują chwilę odczytu leaderboardu; stare jej nie mają.
+Nowe manifesty zapisują chwilę odczytu leaderboardu i skrót SHA-256
+surowej listy w `leaderboard.json.gz`. Przy ponownym replay sprawdzamy
+skrót, liczbę adresów i deterministyczny skład próbki. Starsze manifesty bez
+archiwum pozostają jawnie niezweryfikowane. Zapis dzisiejszej listy nie
+usuwa retrospektywnego doboru w historycznej próbie 20/10 dni.
 Nie traktuj dodatkowych wariantów w tym samym 10-dniowym holdoucie jako
 niezależnego dowodu strategii.
 
-WebSocket to badanie przyszłych sygnałów na uprzednio wybranej grupie.
-Każde uruchomienie ma osobny plik sesji; po przerwach oznaczamy luki,
-a po restarcie procesu wciąż zaczynamy nową sesję. Brak jeszcze trwałego
-wznawiania otwartych pozycji, pełnej historii point-in-time, modelu
-głębokości i częściowych wykonań, ceny oracle dla fundingu oraz pełnej
-walidacji przez co najmniej 30–90 dni przyszłego okresu. Nie uruchamiaj
-handlu rzeczywistego na podstawie tego raportu.
+### Trwała sesja forward PAPER (v3)
+
+WebSocket bada przyszłe sygnały na zamrożonej grupie. `--stream` przy
+istniejącym checkpointcie używa zapisanego selection.json bez ponownego
+historycznego rankingu. `session-state.sqlite` przechowuje wszystkie sześć
+ksiąg, otwarte pozycje, transakcje, blokady ryzyka, watermark fundingu i
+dziennik luk w jednej transakcji SQLite. Osobna blokada SQLite zapobiega
+dwóm równoczesnym zapisom. Plik sesji JSON jest widokiem, nie źródłem stanu.
+Przechowuj oba pliki SQLite oraz selection.json w katalogu badania.
+Nie uruchamiaj równocześnie ponownego historycznego replay na tym katalogu.
+
+Restart nie resetuje kapitału. Nie kopiujemy niezaobserwowanych transakcji
+ani pierwszego nowego stanu adresów. Otwarte pozycje symulacyjne są utrzymywane
+w checkpointcie do pierwszej świeżej wyceny, po rozliczeniu pełnych godzin
+fundingu. Następnie zamykamy je przy aktualnym bid/ask i ponownie ustalamy
+bazę sygnałów. Funding do 24 godzin odzyskujemy z publicznej historii stawek
+oraz otwarć świec 15 min na granicach godzin; to przybliżenie ceny oracle.
+Brak kompletu danych nie zmienia żadnej księgi; luka ponad 24h z otwartymi
+pozycjami zatrzymuje program bez zerowania checkpointu. Nie usuwaj go,
+by obejść blokadę. Stary raport v2 bez checkpointu nie wystarcza do wiarygodnej
+migracji i nie jest nadpisywany; oddzielne badanie wymaga jawnie nowej nazwy
+(`python -m market_monitor.crypto_study --study perps-v3 --stream`).
+
+Panel pokazuje czas ostatniej pełnej wyceny, wznowienia, luki i wskaźnik
+czasu ciągłych wycen. JSON zawiera obserwowaną krzywą co 15 minut i po
+odzyskaniu połączenia, bez wypełniania przerw. Dokładność obsunięcia podczas
+luki jest ograniczona. Sesja wciąż nie ma pełnej historii składu point-in-time,
+modelu głębokości i częściowych wykonań, ceny oracle dla fundingu ani niezależnej
+weryfikacji 30–90 dni. Transfer na żywy rachunek pozostaje poza zakresem.
+Checkpoint zapisuje całą historię na dysku przy każdej pełnej wycenie;
+przed długą pracą należy zweryfikować wydajność na dużych dziennikach.
 
 Testy offline v2: `python -m unittest market_monitor.tests.test_crypto_research_v2 -v`.
+
+Testy trwałości: `python -m unittest market_monitor.tests.test_crypto_session -v`.
