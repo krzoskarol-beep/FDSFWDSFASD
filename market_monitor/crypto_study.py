@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import hashlib
+import gzip
 import json
 import re
 import sys
@@ -64,14 +65,50 @@ class Cache:
         return value
 
 
-def discover(limit):
+def canonical_rows(rows):
+    return json.dumps(rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      allow_nan=False).encode("utf8")
+
+
+def discover(limit, archive=None):
     rows = data._read(data.BOARD)["leaderboardRows"]
+    observed = clock()
     pool = sample(rows)
     if len(pool) < 10:
         raise ValueError("Za mało adresów")
-    observed = clock()
-    return dict(total=len(rows), pool=len(pool), users=pool[:limit],
-                end=observed//BAR*BAR, leaderboard_observed_at=observed)
+    result = dict(total=len(rows), pool=len(pool), users=pool[:limit],
+                  end=observed//BAR*BAR, leaderboard_observed_at=observed)
+    if archive is not None:
+        raw = canonical_rows(rows)
+        tmp = archive.with_suffix(".tmp")
+        with gzip.open(tmp, "wb") as out:
+            out.write(raw)
+        tmp.replace(archive)
+        result.update(leaderboard_sha256=hashlib.sha256(raw).hexdigest(),
+                      leaderboard_source=data.BOARD)
+    return result
+
+
+def verify_leaderboard(folder, meta):
+    """A new manifest binds its exact raw candidate universe; old ones remain flagged."""
+    digest = meta.get("leaderboard_sha256")
+    if digest is None:
+        return False
+    archive = folder / "leaderboard.json.gz"
+    try:
+        with gzip.open(archive, "rb") as stream:
+            raw = stream.read()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("Zmiana skrótu")
+        rows = json.loads(raw)
+        pool = sample(rows)
+        if len(rows) != meta["total"] or len(pool) != meta["pool"] or pool[:len(meta["users"])] != meta["users"]:
+            raise ValueError("Zmiana składu grupy")
+        if meta["leaderboard_source"] != data.BOARD or meta["leaderboard_observed_at"] < meta["end"]:
+            raise ValueError("Niespójne źródło lub czas")
+    except (OSError, EOFError, KeyError, ValueError, TypeError) as exc:
+        raise ValueError("Nie można zweryfikować zamrożonego rankingu") from exc
+    return True
 
 
 def market(cache, start, end):
@@ -162,7 +199,8 @@ def validated(cache, user, start, end):
 
 def study(folder, limit=300, offline=False):
     cache = Cache(folder, offline)
-    meta = cache.read("manifest", lambda: discover(limit))
+    meta = cache.read("manifest", lambda: discover(limit, folder / "leaderboard.json.gz"))
+    verified_snapshot = verify_leaderboard(folder, meta)
     end = meta["end"]
     start, split = end-30*DAY, end-10*DAY
     users = list(map(address, meta["users"]))
@@ -178,6 +216,8 @@ def study(folder, limit=300, offline=False):
                   live_ready=False, schema_version=2, benchmarks=[],
                   selection_evidence=dict(leaderboard_observed_at=meta.get("leaderboard_observed_at"),
                                           point_in_time=False, retrospective=True,
+                                          raw_snapshot_verified=verified_snapshot,
+                                          leaderboard_sha256=meta.get("leaderboard_sha256"),
                                           holdout_days=10))
     if leaders:
         raw = {u: validated(cache, u, split, end) for u in leaders}
@@ -218,7 +258,15 @@ def main(argv=None):
     try:
         if not args.offline:
             guard()
-        report = study(folder, args.limit, args.offline)
+        # A persisted forward cohort needs no historical replay to resume.
+        # The stream verifies the frozen cohort again against its checkpoint.
+        if args.stream and (folder / "session-state.sqlite").exists():
+            selected = folder / "selection.json"
+            if not selected.exists():
+                raise ValueError("Brak zamrożonego składu sesji")
+            report = {"leaders": json.loads(selected.read_text(encoding="utf8"))}
+        else:
+            report = study(folder, args.limit, args.offline)
         if not report["leaders"]:
             print("Brak kwalifikujących się adresów")
             return 1
