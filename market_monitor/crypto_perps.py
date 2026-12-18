@@ -49,6 +49,10 @@ def targets(mode, users, active):
             for u in users[:GROUP_SIZE[mode]] for c in COINS}
 
 
+class BookInsolvent(ValueError):
+    """Paper capital exhausted; not an exchange liquidation model."""
+
+
 @dataclass
 class Book:
     mode: str
@@ -99,7 +103,7 @@ class Book:
         self.peak = max(self.peak, self.equity)
         self.dd = max(self.dd, 1 - self.equity / self.peak)
         if self.equity <= 0:
-            raise ValueError("Wyczerpany kapitał")
+            raise BookInsolvent("Wyczerpany kapitał")
 
     def fund(self, coin, rate, quote):
         for (_, c), p in self.positions.items():
@@ -109,6 +113,14 @@ class Book:
                 self.balance += cash
 
     def adjust(self, t, desired, quotes, final=False, bbo=None):
+        # Validate every incoming target and the relevant market prices before
+        # touching the ledger (including the closing leg of a reversal).
+        for key, side in desired.items():
+            if type(side) is not int or side not in (-1, 0, 1) or key[1] not in COINS:
+                raise ValueError("Nieprawidłowy sygnał")
+        for c in {key[1] for key in (*self.positions, *desired) if key in self.positions or desired.get(key)}:
+            self.execution(c, 1, quotes, bbo)
+            self.execution(c, -1, quotes, bbo)
         for key, p in list(self.positions.items()):
             if desired.get(key, 0) == p["side"]:
                 continue
@@ -126,8 +138,6 @@ class Book:
             if desired.get(key, 0) != side:
                 del self.blocked[key]
         for key, side in desired.items():
-            if side not in (-1, 0, 1):
-                raise ValueError("Nieprawidłowy kierunek")
             if not side or key in self.positions or key in self.blocked:
                 continue
             user, c = key
