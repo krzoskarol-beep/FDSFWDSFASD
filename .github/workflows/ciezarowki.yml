@@ -1,0 +1,90 @@
+name: Ciężarówki Cascadia — monitor ofert
+on:
+  schedule:
+    # 3× dziennie: 6:23, 14:23 i 22:23 czasu polskiego zimą (UTC+1); latem godzinę później.
+    - cron: '23 5,13,21 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - truck_monitor/**
+      - .github/workflows/ciezarowki.yml
+permissions:
+  contents: read
+concurrency:
+  group: ciezarowki-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: truck_monitor/requirements.txt
+      - run: pip install -r truck_monitor/requirements.txt
+      - run: python -m pytest truck_monitor/tests -q
+  skan:
+    needs: testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: truck_monitor/requirements.txt
+      - run: pip install -r truck_monitor/requirements.txt
+      - name: Skan dealerów
+        id: skan
+        # Błąd skanu nie może zablokować archiwum i zapisu częściowych wyników — job i tak
+        # zostanie oznaczony jako nieudany w ostatnim kroku.
+        continue-on-error: true
+        env:
+          MAX_CENA: ${{ vars.MAX_CENA || '70000' }}
+          MAX_PRZELOZENIE: ${{ vars.MAX_PRZELOZENIE || '2.41' }}
+          NIEZNANE_PRZELOZENIE_OK: ${{ vars.NIEZNANE_PRZELOZENIE_OK || '1' }}
+          MIN_ROK: ${{ vars.MIN_ROK || '2021' }}
+          MAX_ROK: ${{ vars.MAX_ROK || '0' }}
+          MODEL: ${{ vars.MODEL || '126' }}
+          SILNIK: ${{ vars.SILNIK || 'DD15' }}
+          SKRZYNIA: ${{ vars.SKRZYNIA || 'DT12' }}
+          MIN_KM: ${{ vars.MIN_KM || '400' }}
+          MAX_KM: ${{ vars.MAX_KM || '0' }}
+        # Częściowa awaria źródła = ostrzeżenie (::warning) i sekcja w raporcie; kod 2 = premier nieudany.
+        run: python -m truck_monitor --wymagaj premier
+      - name: Raport w podsumowaniu przebiegu
+        if: always()
+        run: test -f truck_monitor/dane/RAPORT.md && cat truck_monitor/dane/RAPORT.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Archiwum wyników
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciezarowki-dane-${{ github.run_id }}-${{ github.run_attempt }}
+          path: truck_monitor/dane/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Zapisz oferty w repozytorium
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add truck_monitor/dane
+          if git diff --cached --quiet; then echo "Bez zmian"; exit 0; fi
+          git commit -m "Oferty Cascadia: skan $(date -u +%Y-%m-%dT%H:%MZ) (${{ steps.skan.outcome }})"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
+      - name: Zgłoś błąd skanu
+        if: steps.skan.outcome == 'failure'
+        run: |
+          echo "::error title=Ciężarówki::Skan zakończył się błędem — wyniki zarchiwizowane, szczegóły w RAPORT.md (Status źródeł)."
+          exit 1
