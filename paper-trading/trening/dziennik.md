@@ -131,3 +131,52 @@ zamkniętych transakcjach na portfel.
 - zbieg: zlecenie kupna AMAT na najbliższe otwarcie
 - podwyzki: zlecenie kupna ZBH na najbliższe otwarcie
 - insiderzy: zlecenie kupna WMB na najbliższe otwarcie
+
+### 2026-12-17 21:38 UTC
+
+- jakosc: KUPNO MU na otwarciu 2026-12-17 po 816.65 $ (989 $)
+- analitycy: KUPNO NOW na otwarciu 2026-12-17 po 77.00 $ (1,025 $)
+- wieloryby: KUPNO CRH na otwarciu 2026-12-17 po 84.29 $ (998 $)
+- zbieg: KUPNO AMAT na otwarciu 2026-12-17 po 320.01 $ (1,020 $)
+- podwyzki: KUPNO ZBH na otwarciu 2026-12-17 po 103.34 $ (1,003 $)
+- insiderzy: KUPNO WMB na otwarciu 2026-12-17 po 69.80 $ (999 $)
+
+**Wniosek 17.12 (własny):** SPY odbił dziś mocno (od startu z −0,95% do +2,32%), a najwięcej zyskały portfele
+skoncentrowane w półprzewodnikach i pamięciach — „zbieg” +6,3% i „analitycy” +6,1%, czyli ok. +3,9 pkt nad SPY.
+To ten sam zakład sektorowy co wczoraj, tylko w drugą stronę: przy 6 dniach i zero zamkniętych transakcji to wciąż
+pomiar zmienności sektora, nie dowód umiejętności wyboru spółek. Portfele defensywne (jakosc, podwyzki) zostały
+z tyłu w dniu wzrostów — zgodnie z ich niższą betą.
+
+### 2026-12-18 13:38 UTC
+
+- jakosc: zlecenie kupna AVGO na najbliższe otwarcie
+- analitycy: zlecenie kupna AMAT na najbliższe otwarcie
+- liderzy: zlecenie kupna FTNT na najbliższe otwarcie
+- wieloryby: zlecenie kupna COF na najbliższe otwarcie
+- zbieg: zlecenie kupna LRCX na najbliższe otwarcie
+- podwyzki: zlecenie kupna DTE na najbliższe otwarcie
+- insiderzy: zlecenie kupna APA na najbliższe otwarcie
+
+### 2026-12-18 21:38 UTC
+
+- jakosc: KUPNO AVGO na otwarciu 2026-12-18 po 385.40 $ (1,002 $)
+- analitycy: KUPNO AMAT na otwarciu 2026-12-18 po 320.00 $ (1,061 $)
+- liderzy: KUPNO FTNT na otwarciu 2026-12-18 po 183.72 $ (1,006 $)
+- wieloryby: KUPNO COF na otwarciu 2026-12-18 po 169.73 $ (1,021 $)
+- zbieg: KUPNO LRCX na otwarciu 2026-12-18 po 195.29 $ (1,063 $)
+- podwyzki: KUPNO DTE na otwarciu 2026-12-18 po 133.92 $ (1,005 $)
+- insiderzy: KUPNO APA na otwarciu 2026-12-18 po 39.33 $ (1,030 $)
+
+**Wniosek 18.12 (własny):** SPY dołożył kolejny dzień wzrostu (od startu +3,5%); portfele z półprzewodnikami oddały
+część przewagi (zbieg z +6,3% na +5,2%), a „insiderzy” (+4,3%) wyszli na +0,8 pkt nad SPY. To zmiany o pojedyncze
+punkty przy zerze zamkniętych transakcji — szum, nie sygnał.
+
+**Podsumowanie tygodnia 14–18.12:**
+- Ranking vs SPY (+3,5% od 11.12): analitycy +2,6 pkt, zbieg +1,7, insiderzy +0,8, wieloryby −0,6, liderzy −2,1,
+  jakosc −3,0, podwyzki −3,0.
+- Trafność: brak — żadna pozycja nie została jeszcze zamknięta (stopy ani wyjścia czasowe się nie uruchomiły).
+- Czego się nauczyłem: (1) ranking wyznacza ekspozycja sektorowa — dwa najlepsze portfele to ten sam zakład na
+  półprzewodniki/pamięci, wygrany w dni odbicia; (2) portfele, które kupują po jednej spółce dziennie, przez pierwsze
+  tygodnie trzymają dużo gotówki, więc w tygodniu wzrostów z definicji zostają za SPY (jakosc, podwyzki); uczciwe
+  porównanie wymaga liczenia wyniku na zainwestowanym kapitale albo poczekania, aż portfele się zapełnią;
+  (3) żaden wynik nie uzasadnia propozycji hipotezy — za krótko i bez zamkniętych transakcji.

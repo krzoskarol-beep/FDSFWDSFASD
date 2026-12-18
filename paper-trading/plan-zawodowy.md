@@ -93,7 +93,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    stop awaryjny 20%, bez filtra reżimu. Źródło: Ang, Hodrick, Xing i Zhang (2006); Baker, Bradley i Wurgler (2011).
 5. **[ZBADANA 16.12 — odrzucona, `raport-szczyt-52.md`: w USD CAGR +2,4% vs SPY +13,2% (w PLN +4,6% vs +15,7%), PF 1,25, DD 22,0%, Sharpe 0,25 vs 0,81, Deflated Sharpe 0,09 (PLN 0,24); 1501 transakcji, zaangażowanie 66,5%, brutto ok. 6,0% w PLN; odporność 0/4 bije SPY; specyfikacja `frozen/strategia-v12-szczyt-52.yaml`] Bliskość szczytu 52 tygodni, S&P 500.** Co miesiąc 10 spółek z najwyższym stosunkiem zamknięcia do maksimum
    z 252 sesji; tylko gdy SPY > SMA200; stop 20%; po równo. Źródło: George i Hwang (2004).
-6. **Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
+6. **[ZBADANA 17.12 — odrzucona, `raport-odwrocenie-5.md`: w USD CAGR −0,1% vs SPY +13,4% (w PLN +2,0% vs +15,8%), PF 1,04, DD 32,0% (USD 40,5%), Sharpe 0,08 vs 0,82, Deflated Sharpe 0,00 przy 463 próbach; 6368 transakcji, koszty ok. 5,3 pkt rocznie, brutto ok. 7,3% w PLN — też za SPY; odporność 0/4; specyfikacja `frozen/strategia-v13-odwrocenie-5.yaml`] Odwrócenie krótkoterminowe, S&P 500.** Na zamknięciu ostatniej sesji tygodnia 10 spółek z najgorszym zwrotem
    z 5 sesji, tylko nad SMA200; wejście na otwarciu następnej sesji, wyjście na otwarciu po 5 sesjach, stop 10%;
    po równo. Źródło: Jegadeesh (1990); Lehmann (1990). Duża rotacja — koszty liczone jak w badaniu głównym.
 7. **[ZBADANA 12.12 — odrzucona, `raport-spy-zmiennosc.md`: w USD CAGR +11,3% vs SPY +13,3%, maks. obsunięcie 25,4% vs 33,7%, Sharpe 0,84 vs 0,82, Deflated Sharpe 0,85 (w PLN +13,6% vs +15,7%, DSR 0,82); odporność 0/3 bije SPY. Mniejsze obsunięcie kosztuje ok. 2 pkt rocznie, a Sharpe praktycznie ten sam — nie warto; specyfikacja `frozen/strategia-v8-spy-zmiennosc.yaml`] SPY z zarządzaniem zmiennością.** Na ostatniej sesji miesiąca udział SPY = min(1; 15% / zmienność zrealizowana
@@ -154,7 +154,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    = 1/6 × odsetek horyzontów 63/126/252 sesji z dodatnim trendem, reszta SHY; rebalans na otwarciu pierwszej sesji
    miesiąca. Źródła: Moskowitz, Ooi i Pedersen (2012); Faber (2007); Hurst, Ooi i Pedersen (2017).
 
-13. **Efekt Halloween („sprzedaj w maju”), SPY** — Bouman i Jacobsen (2002); Jacobsen i Zhang (2014). SPY od
+13. **[ZBADANA 18.12 — odrzucona, `raport-halloween.md`: w USD CAGR +7,0% vs SPY +13,3% i 50/50 SPY/SHY +7,4% (w PLN +9,3% vs +15,7%), DD 33,7% (= SPY, Covid wypadł w sezonie), Sharpe 0,58 vs 0,82, Deflated Sharpe 0,24 przy 464 próbach; 95 transakcji < 100; odporność 0/3; na naszych danych SPY listopad–kwiecień +1,30%/mies. vs maj–październik +1,07% — efekt słaby, a wyjście z rynku kosztuje ok. 6 pkt rocznie; specyfikacja `frozen/strategia-v14-halloween.yaml`] Efekt Halloween („sprzedaj w maju”), SPY** — Bouman i Jacobsen (2002); Jacobsen i Zhang (2014). SPY od
    otwarcia pierwszej sesji listopada do otwarcia pierwszej sesji maja; od maja do października kapitał w SHY
    (obligacje skarbowe USA 1–3 lata, z odsetkami). Bez stopów, bez filtra reżimu. Rodzina: sezonowość z pełną
    ekspozycją przez pół roku, 2 transakcje rocznie (niski koszt). Dopisana 15.12 (Karol: „codziennie twórz nowe
@@ -180,12 +180,41 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Alexandria (U13) — dostępne od ok. 2009 r., kredyty Firecrawl do sprawdzenia przed pobraniem. Uwaga z góry:
    kwintyl to ok. 80–90 spółek, więc przy małym kapitale i całych akcjach część kapitału zostanie w gotówce —
    zaangażowanie podamy w raporcie. Dopisana 16.12, parametry z publikacji, bez oglądania wyników na naszych danych.
+17. **Parzyste tygodnie cyklu FOMC, SPY / bony skarbowe** — Cieslak, Morse i Vissing-Jorgensen (2019), „Stock Returns
+   over the FOMC Cycle”, Journal of Finance 74(5). Czas liczony w dniach roboczych (pon.–pt., bez weekendów) od dnia
+   **planowanego** ogłoszenia FOMC (dzień 0; przy posiedzeniu dwudniowym drugi dzień), jak w publikacji: tydzień 0 =
+   dni −1…3, tydzień 2 = dni 9…13, tydzień 4 = dni 19…23, tydzień 6 = dni 29…33 (tydzień 7 pomijany, jak u autorów).
+   W dniach tygodni parzystych kapitał w SPY (kupno na zamknięciu dnia poprzedzającego pierwszy dzień tygodnia
+   parzystego, sprzedaż na zamknięciu jego ostatniego dnia), w pozostałych dniach w BIL (bony skarbowe 1–3 mies.).
+   Tylko posiedzenia planowane; daty z kalendarza FOMC znane z góry (Fed publikuje harmonogram na rok naprzód).
+   Bez stopów i filtra reżimu. Rodzina: makro / polityka pieniężna (dotąd niebadana). Zgodna z wnioskami: ETF,
+   jedna pozycja, ok. 25 zmian rocznie. Uwagi z góry: (1) publikacja obejmuje 1994–2016, więc tylko 2017–2026 to
+   prawdziwy sprawdzian poza próbą autorów — raport poda oba okresy osobno; (2) SPY tylko przez ok. połowę dni,
+   więc pobicie CAGR SPY wymaga, by efekt nadal był bardzo silny; (3) koszty jak w badaniu głównym za każdą zmianę.
+   Dane: daty posiedzeń FOMC — Alexandria `federalreserve-gov` / `central-bank-communications/fomc_meetings` albo
+   kalendarz federalreserve.gov (parser już jest w `history_lab.py`, U14); notowania SPY i BIL z Yahoo (BIL od 2007 r.).
+   Dopisana 17.12, parametry z publikacji (definicja tygodni sprawdzona w tekście pracy), bez oglądania wyników na
+   naszych danych.
+18. **Odkup akcji własnych (net share issues), S&P 500** — Fama i French (2008), „Dissecting Anomalies”, Journal of
+   Finance 63(4); Pontiff i Woodgate (2008), „Share Issuance and Cross-sectional Returns”, Journal of Finance 63(2).
+   Miara jak w publikacji: NS = ln(akcje w obrocie na koniec roku obrotowego t−1 / akcje na koniec roku obrotowego
+   t−2), liczby akcji skorygowane o splity. Liczby akcji z rocznych sprawozdań (10-K), których **data złożenia** jest
+   przed dniem decyzji; brak danych = spółka pominięta. Raz w roku, na ostatniej sesji czerwca (jak u autorów:
+   informacja z czerwca roku t prognozuje lipiec t – czerwiec t+1), kupno spółek S&P 500 z grupy „Negative Low”
+   (NS < 0 i poniżej mediany ujemnych NS — najsilniejszy odkup), po równo, trzymanie 12 miesięcy; bez stopów i bez
+   filtra reżimu. Rodzina: finanse przedsiębiorstw / decyzje zarządu o emisji i odkupie (dotąd niebadana; inna niż
+   rentowność nr 16 — mechanizm to wyczucie wyceny przez zarząd, nie jakość zysków). Zgodna z wnioskami: pełna
+   ekspozycja, obrót raz w roku. Dane: SEC XBRL companyfacts (U13, te same co dla nr 16) + splity z Yahoo. Uwagi z
+   góry: (1) grupa to ok. 120–170 spółek, więc przy małym kapitale i całych akcjach część kapitału zostanie w gotówce
+   — zaangażowanie w raporcie; (2) Fama i French podają, że efekt dotyczy też dużych spółek, ale Pontiff i Woodgate
+   nie znaleźli go przed 1963 r. — to ostrzeżenie, że może być zjawiskiem okresowym. Dopisana 18.12, parametry z
+   publikacji (definicja NS i termin sprawdzone w tekście pracy), bez oglądania wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 

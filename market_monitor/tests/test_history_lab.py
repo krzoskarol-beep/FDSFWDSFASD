@@ -62,3 +62,22 @@ def test_continuous_only_retrains_when_label_matures():
         continuous_train(rows.iloc[1:], new, d[-1])
     with pytest.raises(ValueError):
         continuous_train(rows, new, d[-2])
+
+
+def test_continuous_skips_cleanly_when_vix_not_published_yet(tmp_path, monkeypatch, capsys):
+    # VIX z Cboe pojawia się z opóźnieniem po sesji: wtedy przebieg kończy się bez błędu
+    # (exit 0), niczego nie trenuje i nie nadpisuje zapisanego modelu ani raportu.
+    from market_monitor import history_lab, sessions
+    end = pd.Timestamp("2026-12-16")
+    monkeypatch.setattr(sessions, "last_closed", lambda now=None: end)
+    raw = b"DATE,OPEN,HIGH,LOW,CLOSE\n12/14/2026,20,21,19,20\n12/15/2026,20,21,19,20.5\n"
+    calls = []
+    monkeypatch.setattr(history_lab, "download", lambda url: calls.append(url) or raw)
+    (tmp_path / "paper-risk-model.json").write_text('{"keep": 1}')
+    history_lab.main(["--out", str(tmp_path), "--continuous"])
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["only_paper"] is True and out["session"] == "2026-12-16"
+    assert "VIX" in out["status"] and "bez treningu" in out["status"]
+    assert calls == [history_lab.VIX]
+    assert (tmp_path / "paper-risk-model.json").read_text() == '{"keep": 1}'
+    assert not (tmp_path / "research-report.json").exists()

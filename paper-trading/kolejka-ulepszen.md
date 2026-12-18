@@ -69,6 +69,11 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
   przyszłość). Otwiera rodzinę „jakość / fundamenty” (np. rentowność brutto do aktywów), której dotąd nie badaliśmy.
   Koszt: kredyty Firecrawl za wywołanie (sprawdzić cennik przed pobraniem ~500 spółek); zapis do `cache.db` z
   oznaczeniem źródła, parser z testami bez sieci na podstawie pierwszej prawdziwej odpowiedzi.
+- [ ] U14. (17.12, nowe źródło wiedzy) Daty posiedzeń FOMC 2011–2026 (planowane, z oznaczeniem dwudniowych i
+  nadzwyczajnych) do `cache.db`: Alexandria `federalreserve-gov` / `central-bank-communications/fomc_meetings`
+  (kredyty Firecrawl) albo kalendarz federalreserve.gov przez parser `history_lab.fed_rows` (host poza listą
+  dozwolonych w kontenerze; działa w GitHub Actions). Potrzebne do hipotezy 17; przyda się też jako kontekst
+  dla odprawy (np. „dziś ogłoszenie FOMC”). Daty z harmonogramu znane z góry, więc bez zaglądania w przyszłość.
 - [x] U11. (10.12: `market_monitor/waluta.py`, `paper-trading/wyniki-usd.md`, plan sekcja 1 w USD; nowe badania podają USD w raporcie — w rutynie) Wynik każdego badania także w USD (informacyjnie: CAGR, DD, vs SPY w USD) obok PLN — Karol mieszka w USA.
   Bramka bez zmian. Przy okazji przeliczyć „Uczciwą matematykę” w planie na USD.
 - [—] U4. (wstrzymane 10.12 — tylko USA) Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.
