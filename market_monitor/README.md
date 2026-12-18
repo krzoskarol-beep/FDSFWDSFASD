@@ -524,3 +524,76 @@ ale ich wyniki nie są gwarantowanie niezależne. Próg jest filtrem roboczym,
 nie dowodem trwałej przewagi ani gwarantowanym zwrotem akcji. Dane niepełne,
 kandydat po otwarciu oraz sprzeczne sygnały oznaczają „odpuść”.
 Raport jest oddzielny od strategii SEPA i portfeli. Nigdy nie generuje zlecenia.
+
+
+### Kontrakty PAPER — badanie v2
+
+`Monitor.cmd --perps` oraz `Monitor.cmd --perps-stream` porównują sześć
+wariantów na niezależnych rachunkach po 10 000 USD. Pierwsze trzy zachowują
+dotychczasową kolejność. Dodatkowe Top 3 i Top 5 dzielą nominalny budżet
+2 000 USD na instrument przez odpowiednio 3 i 5, Zgodność 3+ wymaga co
+najmniej trzech zgodnych adresów i przewagi nad przeciwnym kierunkiem.
+Niewypełnione udziały pozostają w gotówce. Każdy wariant ma maksymalny
+planowany nominał 6 000 USD. Nowe wejście ma konserwatywny limit 1x
+kapitału z rezerwą na koszty wyjścia; odrzucony sygnał nie jest ponawiany
+do zmiany kierunku. Limit nie wymusza późniejszego delewarowania ani
+nie symuluje giełdowego margin call.
+
+Raport v2 zawiera benchmark 100% gotówki i 60% pasywnych LONG
+BTC/ETH/SOL (po 2 000 USD, reszta gotówka), rozliczone w tych samych
+okresach z tym samym fundingiem i kosztami. Zawiera też obrót,
+szczyt ekspozycji mierzony w punktach wyceny, profit factor, prowizje,
+poślizg/spread i funding również dla otwartych pozycji, wynik zamknięty,
+wynik otwarty i szacowaną wartość po zamknięciu. W WebSocket używa cen
+bid/ask z dodatkowym modelowanym poślizgiem; historyczny replay nadal
+używa otwarcia/konca świecy 15 min jako przybliżenia. Prowizja pozostaje
+założeniem 0,045% na stronę, nie potwierdzonym kosztem użytkownika.
+
+Replay offline można przeprowadzić bez ponownego pobierania danych:
+`python -m market_monitor.crypto_study --study perps-v1 --offline`.
+Przy pierwszej aktualizacji ze starej wersji raporty są zachowywane jako
+`v1-results.json` i `v1-panel.html`. Nowy JSON zawiera wersję schematu
+i jawnie oznacza selekcję historyczną jako retrospektywną, nie point-in-time.
+Nowe manifesty zapisują chwilę odczytu leaderboardu i skrót SHA-256
+surowej listy w `leaderboard.json.gz`. Przy ponownym replay sprawdzamy
+skrót, liczbę adresów i deterministyczny skład próbki. Starsze manifesty bez
+archiwum pozostają jawnie niezweryfikowane. Zapis dzisiejszej listy nie
+usuwa retrospektywnego doboru w historycznej próbie 20/10 dni.
+Nie traktuj dodatkowych wariantów w tym samym 10-dniowym holdoucie jako
+niezależnego dowodu strategii.
+
+### Trwała sesja forward PAPER (v3)
+
+WebSocket bada przyszłe sygnały na zamrożonej grupie. `--stream` przy
+istniejącym checkpointcie używa zapisanego selection.json bez ponownego
+historycznego rankingu. `session-state.sqlite` przechowuje wszystkie sześć
+ksiąg, otwarte pozycje, transakcje, blokady ryzyka, watermark fundingu i
+dziennik luk w jednej transakcji SQLite. Osobna blokada SQLite zapobiega
+dwóm równoczesnym zapisom. Plik sesji JSON jest widokiem, nie źródłem stanu.
+Przechowuj oba pliki SQLite oraz selection.json w katalogu badania.
+Nie uruchamiaj równocześnie ponownego historycznego replay na tym katalogu.
+
+Restart nie resetuje kapitału. Nie kopiujemy niezaobserwowanych transakcji
+ani pierwszego nowego stanu adresów. Otwarte pozycje symulacyjne są utrzymywane
+w checkpointcie do pierwszej świeżej wyceny, po rozliczeniu pełnych godzin
+fundingu. Następnie zamykamy je przy aktualnym bid/ask i ponownie ustalamy
+bazę sygnałów. Funding do 24 godzin odzyskujemy z publicznej historii stawek
+oraz otwarć świec 15 min na granicach godzin; to przybliżenie ceny oracle.
+Brak kompletu danych nie zmienia żadnej księgi; luka ponad 24h z otwartymi
+pozycjami zatrzymuje program bez zerowania checkpointu. Nie usuwaj go,
+by obejść blokadę. Stary raport v2 bez checkpointu nie wystarcza do wiarygodnej
+migracji i nie jest nadpisywany; oddzielne badanie wymaga jawnie nowej nazwy
+(`python -m market_monitor.crypto_study --study perps-v3 --stream`).
+
+Panel pokazuje czas ostatniej pełnej wyceny, wznowienia, luki i wskaźnik
+czasu ciągłych wycen. JSON zawiera obserwowaną krzywą co 15 minut i po
+odzyskaniu połączenia, bez wypełniania przerw. Dokładność obsunięcia podczas
+luki jest ograniczona. Sesja wciąż nie ma pełnej historii składu point-in-time,
+modelu głębokości i częściowych wykonań, ceny oracle dla fundingu ani niezależnej
+weryfikacji 30–90 dni. Transfer na żywy rachunek pozostaje poza zakresem.
+Checkpoint zapisuje całą historię na dysku przy każdej pełnej wycenie;
+przed długą pracą należy zweryfikować wydajność na dużych dziennikach.
+
+Testy offline v2: `python -m unittest market_monitor.tests.test_crypto_research_v2 -v`.
+
+Testy trwałości: `python -m unittest market_monitor.tests.test_crypto_session -v`.

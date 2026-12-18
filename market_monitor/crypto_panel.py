@@ -2,9 +2,8 @@
 from html import escape
 
 from .crypto_report import stamp
-from .crypto_perps import MODES
 
-COLORS = ("#1854cb", "#a54c12", "#087360")
+COLORS = ("#1854cb", "#a54c12", "#087360", "#773aa6", "#c43c59", "#4d6478")
 CSS = """
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182943;font:15px/1.52 system-ui,sans-serif;
 font-variant-numeric:tabular-nums}main{max-width:1040px;margin:auto;padding:30px 22px 80px}
@@ -61,7 +60,9 @@ def cards(results):
         <strong>{val(r["equity"])} USD</strong></div>
         <div class="{color}"><b>{val(r["pnl"])} USD · {pct(r["roi"])}</b></div>
         <div class="line">Maks. obsunięcie <b>{pct(r["dd"])}</b></div>
-        <div class="line">Zyskowne <b>{hit}</b></div></article>'''
+        <div class="line">Zyskowne <b>{hit}</b></div>
+        <div class="line">Po zamknięciu (szac.) <b>{val(r.get("closeout_equity", r["equity"]))} USD</b></div>
+        <div class="line">Odrzucone wejścia <b>{r.get("rejected", 0)}</b></div></article>'''
     return out + "</div>"
 
 
@@ -73,7 +74,7 @@ def chart(results):
         return 24 + 208 * (hi-v)/(hi-lo)
 
     html = '<section><div class="legend">' + "".join(
-        f'<span style="color:{c}">━ {s}</span>' for c, s in zip(COLORS, MODES)) + '</div>'
+        f'<span style="color:{c}">━ {s}</span>' for c, s in zip(COLORS, (escape(r["mode"]) for r in results))) + '</div>'
     html += '<svg viewBox="0 0 660 270" role="img" aria-label="Wartość portfeli w USD w teście">'
     for v in (hi, (lo+hi)/2, lo):
         html += (f'<path stroke="#dde5ef" d="M85 {y(v)}H650"/>'
@@ -132,8 +133,22 @@ def render(r):
              for a, b in zip(r["results"], r["stress"])]) + '''
             <p class="sub">Kwoty w USD. Trudniejszy wariant dodaje kwadrans opóźnienia
             i podwaja poślizg do 0,10% na stronę. Funding może zwiększyć albo obniżyć wynik.</p></section>'''
+        # W tabeli kosztów uwzględniono także nowe strategie.
+        body += '<h2>Porównanie z benchmarkami</h2><section>' + table(
+            ["Wariant", "Netto (USD)", "Zwrot", "Maks. obsunięcie"],
+            [[escape(x["mode"]), val(x["pnl"]), pct(x["roi"]), pct(x["dd"])]
+             for x in (*r["results"], *r.get("benchmarks", []))]) + '</section>'
+        body += '<h2>Ekspozycja i obrót</h2><section>' + table(
+            ["Wariant", "Obrót USD", "Szczyt ekspozycji USD", "Odrzucone wejścia", "Profit factor"],
+            [[escape(x["mode"]), val(x.get("turnover", 0)), val(x.get("peak_exposure", 0)),
+              x.get("rejected", 0), val(x["profit_factor"]) if x.get("profit_factor") is not None else "—"]
+             for x in r["results"]]) + '</section>'
         body += contribution(r)
         body += "".join(trades(x) for x in r["results"])
+    evidence = r.get("selection_evidence", {})
+    body += '<section class="note"><b>Dobór retrospektywny (nie point-in-time).</b> ' + (
+        "Archiwum surowego rankingu zweryfikowane SHA-256." if evidence.get("raw_snapshot_verified")
+        else "Brak weryfikowalnego archiwum surowego rankingu dla tej próby.") + '</section>'
     body += f'''<h2>Jak wybrano portfele</h2><section>
     <p>Od {stamp(r["start"])} do {stamp(r["split"])} UTC · 20 dni</p>
     <p>{r["total"]} wpisów w rankingu → {r["pool"]} po filtrze aktywności → {r["sample"]} zbadanych historii
@@ -164,7 +179,11 @@ def render(r):
     Obsunięcia między pomiarami mogą być większe.</p>
     <p>Lider i wariant 5+ mają po 2 000 USD na instrument. Top 10 ma po 200 USD na adres i instrument,
     bez kompensowania przeciwnych kierunków. Wariant 5+ wymaga co najmniej pięciu zgodnych pozycji
-    na tym samym rynku i przewagi nad przeciwną stroną. Po utracie przewagi zamyka pozycję.</p>
+    na tym samym rynku i przewagi nad przeciwną stroną. Po utracie przewagi zamyka pozycję.
+    Top 3 i Top 5 dzielą 2 000 USD na instrument odpowiednio przez 3 i 5, a Zgodność 3+
+    wymaga trzech zgodnych adresów oraz przewagi. Jeśli brakuje adresów, udziały pozostają w gotówce.
+    Nowe wejścia nie mogą przekraczać kapitału dostępnego po oszacowaniu kosztów wyjścia.
+    To limit wejścia, nie model giełdowej likwidacji; ekspozycja może później wzrosnąć.</p>
     <p>Prowizja 0,045% i poślizg 0,05% na stronę. Rozliczenie godzinowe według historycznych stawek
     i ceny otwarcia zamiast ceny wyroczni. Brak kopiowania dźwigni i wielkości oryginalnych pozycji,
     podatków, modelu likwidacji i udziału w zysku. Traktujemy 1 USDC jako 1 USD.</p>
@@ -180,8 +199,28 @@ def render_stream(s):
     <p>{stamp(s["time"])} UTC · {len(s["leaders"])} adresów · przerwy {s["gaps"]}</p></header>
     <h2>Wycena sesji od {stamp(s["start"])} UTC</h2>
     <p>Stan początkowy jest punktem odniesienia. Uwzględniamy tylko kolejne zmiany.
-    Salda obejmują otwarte pozycje bez kosztów ich przyszłego zamknięcia.</p>'''
+    Wejścia i wyjścia używają bid/ask z dodatkowym poślizgiem; głębokość nie jest modelowana. Wycena po zamknięciu odejmuje szacowane koszty wyjścia. Po przerwie wyniki nie są ciągłą próbą;
+    restart zachowuje księgę, a stare pozycje są zamykane przy pierwszej świeżej wycenie po rozliczeniu zaległego fundingu.</p>'''
+    if s.get("stale"):
+        last = s.get("last_good")
+        body += '<section class="note"><b>Nieaktualna wycena.</b> ' + (
+            "Ostatni pełny pomiar: " + stamp(last) + " UTC." if last is not None else "Brak pełnej wyceny.") + '</section>'
+    if "restarts" in s:
+        body += f'<section>Wznowienia: {s["restarts"]} · funding rozliczono do {stamp(s["funding_through"])} UTC. Cena fundingu: otwarcie świecy 15 min, nie oracle.</section>'
+    if "observed_ms" in s:
+        span = s.get("elapsed_ms", 0)
+        coverage = s["observed_ms"]/span if span else 0
+        body += f'<section>Potwierdzony czas ciągłych wycen (diagnostyczny): {val(s["observed_ms"]/3600000)} h · {pct(coverage)} czasu od startu. Brakujące przedziały bez interpolacji.</section>'
+    if s.get("gap_log"):
+        body += '<h2>Przerwy w danych</h2><section>' + table(
+            ["Początek (ostatnia wycena)", "Wykryto", "Koniec", "Powód"],
+            [[stamp(g["start"]), stamp(g["detected"]), stamp(g["end"]) if g["end"] is not None else "trwa",
+              escape(g["reason"])] for g in s["gap_log"]]) + '</section>'
     body += cards(s["books"])
+    body += '<h2>Koszty poniesione (w tym otwarte pozycje)</h2><section>' + table(
+        ["Portfel", "Prowizje", "Spread + poślizg", "Funding ±", "Szac. koszt wyjścia"],
+        [[escape(b["mode"]), val(b["fees"]), val(b["slip"]), val(b["funding"]),
+          val(b.get("estimated_exit_cost", 0))] for b in s["books"]]) + '</section>'
     for book in s["books"]:
         body += f'<h2>{book["mode"]} · otwarte pozycje</h2>'
         body += '<section>' + (table(["Rynek", "Kierunek", "Adres", "Cena", "Funding"],
@@ -189,3 +228,4 @@ def render_stream(s):
               val(p["funding"])] for p in book["open"]]) if book["open"] else "Brak") + '</section>'
         body += trades(book)
     return doc("Obserwacja krypto", body, s["status"] != "Zatrzymano")
+
