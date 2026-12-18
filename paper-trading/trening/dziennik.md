@@ -146,3 +146,13 @@ skoncentrowane w półprzewodnikach i pamięciach — „zbieg” +6,3% i „ana
 To ten sam zakład sektorowy co wczoraj, tylko w drugą stronę: przy 6 dniach i zero zamkniętych transakcji to wciąż
 pomiar zmienności sektora, nie dowód umiejętności wyboru spółek. Portfele defensywne (jakosc, podwyzki) zostały
 z tyłu w dniu wzrostów — zgodnie z ich niższą betą.
+
+### 2026-12-18 13:38 UTC
+
+- jakosc: zlecenie kupna AVGO na najbliższe otwarcie
+- analitycy: zlecenie kupna AMAT na najbliższe otwarcie
+- liderzy: zlecenie kupna FTNT na najbliższe otwarcie
+- wieloryby: zlecenie kupna COF na najbliższe otwarcie
+- zbieg: zlecenie kupna LRCX na najbliższe otwarcie
+- podwyzki: zlecenie kupna DTE na najbliższe otwarcie
+- insiderzy: zlecenie kupna APA na najbliższe otwarcie

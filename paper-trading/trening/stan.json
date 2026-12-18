@@ -67,7 +67,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "AVGO",
+     "decyzja": "2026-12-18T13:38:39.519505+00:00"
+    }
+   ],
    "wartosc": 10020.818009528364,
    "wycena_dnia": "2026-12-17"
   },
@@ -136,7 +141,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "AMAT",
+     "decyzja": "2026-12-18T13:38:39.519505+00:00"
+    }
+   ],
    "wartosc": 10610.174948013135,
    "wycena_dnia": "2026-12-17"
   },
@@ -157,7 +167,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "FTNT",
+     "decyzja": "2026-12-18T13:38:39.519505+00:00"
+    }
+   ],
    "wartosc": 10059.98445779409,
    "wycena_dnia": "2026-12-17"
   },
@@ -226,7 +241,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "COF",
+     "decyzja": "2026-12-18T13:38:39.519505+00:00"
+    }
+   ],
    "wartosc": 10209.889778292132,
    "wycena_dnia": "2026-12-17"
   },
@@ -295,7 +315,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "LRCX",
+     "decyzja": "2026-12-18T13:38:39.519505+00:00"
+    }
+   ],
    "wartosc": 10625.795219734582,
    "wycena_dnia": "2026-12-17"
   },
@@ -328,7 +353,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "DTE",
+     "decyzja": "2026-12-18T13:38:39.519505+00:00"
+    }
+   ],
    "wartosc": 10047.012525069416,
    "wycena_dnia": "2026-12-17"
   },
@@ -397,7 +427,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "APA",
+     "decyzja": "2026-12-18T13:38:39.519505+00:00"
+    }
+   ],
    "wartosc": 10301.555076390185,
    "wycena_dnia": "2026-12-17"
   }
