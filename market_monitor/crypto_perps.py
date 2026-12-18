@@ -10,7 +10,11 @@ TICKET = 2_000
 FEE = 0.00045
 SLIP = 0.0005
 HOUR = 3_600_000
+# Zachowaj kolejność i alokacje pierwotnego porównania.
 MODES = ("Lider", "Top 10", "Zgodność 5+")
+RESEARCH_MODES = MODES + ("Top 3", "Top 5", "Zgodność 3+")
+GROUP_SIZE = {"Lider": 1, "Top 10": 10, "Top 3": 3, "Top 5": 5}
+VOTE_MIN = {"Zgodność 5+": 5, "Zgodność 3+": 3}
 
 
 def rates(rows, coin, start, end):
@@ -26,21 +30,23 @@ def rates(rows, coin, start, end):
     return result
 
 
-def vote(sides):
+def vote(sides, minimum=5):
     counts = Counter(sides)
     for side in (1, -1):
-        if counts[side] >= 5 and counts[side] > counts[-side]:
+        if counts[side] >= minimum and counts[side] > counts[-side]:
             return side
     return 0
 
 
 def targets(mode, users, active):
-    if mode == MODES[2]:
-        return {("5+", c): vote(active.get((u, c), 0) for u in users) for c in COINS}
-    if mode not in MODES:
+    if mode in VOTE_MIN:
+        minimum = VOTE_MIN[mode]
+        return {(f"{minimum}+", c): vote(
+            (active.get((u, c), 0) for u in users), minimum) for c in COINS}
+    if mode not in GROUP_SIZE:
         raise ValueError("Nieznana strategia")
-    group = users[:1] if mode == MODES[0] else users
-    return {(u, c): active.get((u, c), 0) for u in group for c in COINS}
+    return {(u, c): active.get((u, c), 0)
+            for u in users[:GROUP_SIZE[mode]] for c in COINS}
 
 
 @dataclass
@@ -54,10 +60,42 @@ class Book:
     positions: dict = field(default_factory=dict)
     trades: list = field(default_factory=list)
     curve: list = field(default_factory=list)
+    rejected: int = 0
+    blocked: dict = field(default_factory=dict)
+    gross_exposure: float = 0.
+    peak_exposure: float = 0.
+    exit_cost: float = 0.
+    open_pnl: float = 0.
 
-    def mark(self, quotes):
-        self.equity = self.balance + sum(
-            p["qty"] * (price(quotes[c]) - p["entry"]) for (_, c), p in self.positions.items())
+    def __post_init__(self):
+        if self.mode not in RESEARCH_MODES or not 0 <= number(self.slip) < 1:
+            raise ValueError("Nieznana strategia lub poślizg")
+
+    def execution(self, coin, side, quotes, bbo=None):
+        """Historical mid/open proxy; streaming uses executable bid/ask plus impact."""
+        q = price(quotes[coin])
+        if bbo is not None:
+            bid, ask = (price(x) for x in bbo[coin])
+            if not bid <= q <= ask:
+                raise ValueError("Niespójny spread")
+            q = ask if side == 1 else bid
+        return q * (1 + side*self.slip)
+
+    def valuation(self, quotes, bbo=None):
+        gross = unrealized = exit_cost = 0.
+        for (_, c), p in self.positions.items():
+            q = price(quotes[c])
+            notional = abs(p["qty"]) * q
+            gross += notional
+            unrealized += p["qty"] * (q - p["entry"])
+            out = self.execution(c, -p["side"], quotes, bbo)
+            exit_cost += abs(p["qty"]) * (abs(q-out) + out*FEE)
+        return gross, unrealized, exit_cost
+
+    def mark(self, quotes, bbo=None):
+        self.gross_exposure, self.open_pnl, self.exit_cost = self.valuation(quotes, bbo)
+        self.peak_exposure = max(self.peak_exposure, self.gross_exposure)
+        self.equity = self.balance + self.open_pnl
         self.peak = max(self.peak, self.equity)
         self.dd = max(self.dd, 1 - self.equity / self.peak)
         if self.equity <= 0:
@@ -70,38 +108,73 @@ class Book:
                 p["funding"] += cash
                 self.balance += cash
 
-    def adjust(self, t, desired, quotes, final=False):
+    def adjust(self, t, desired, quotes, final=False, bbo=None):
         for key, p in list(self.positions.items()):
             if desired.get(key, 0) == p["side"]:
                 continue
             q = price(quotes[p["coin"]])
-            out = q * (1 - p["side"] * self.slip)
+            out = self.execution(p["coin"], -p["side"], quotes, bbo)
             fee = abs(p["qty"]) * out * FEE
             gain = p["qty"] * (out - p["entry"]) - fee
             self.balance += gain
             self.trades.append(dict(**p, exit=out, end=t, forced=final, fees=p["fee"] + fee,
-                                    slip=(p["ref"] + q)*abs(p["qty"])*self.slip,
+                                    slip=(abs(p["entry"]-p["ref"]) + abs(q-out))*abs(p["qty"]),
                                     net=gain - p["fee"] + p["funding"]))
             del self.positions[key]
+        # Nie ponawiaj odrzuconego sygnału po każdym ticku; wymagana zmiana kierunku.
+        for key, side in list(self.blocked.items()):
+            if desired.get(key, 0) != side:
+                del self.blocked[key]
         for key, side in desired.items():
-            if not side or key in self.positions:
+            if side not in (-1, 0, 1):
+                raise ValueError("Nieprawidłowy kierunek")
+            if not side or key in self.positions or key in self.blocked:
                 continue
             user, c = key
             q = price(quotes[c])
-            entry = q * (1 + side * self.slip)
-            size = TICKET / (10 if self.mode == MODES[1] else 1)
+            entry = self.execution(c, side, quotes, bbo)
+            size = TICKET / GROUP_SIZE.get(self.mode, 1)
+            qty = side * size / entry
+            # Konserwatywny limit nowych wejść: bez dźwigni, z rezerwą
+            # prowizji i modelowanego zamknięcia wszystkich pozycji.
+            gross, unrealized, exit_cost = self.valuation(quotes, bbo)
+            new_gross = abs(qty) * q
+            out = self.execution(c, -side, quotes, bbo)
+            new_close_cost = abs(qty) * (abs(q-out) + out*FEE)
+            available = (self.balance + unrealized - exit_cost - size*FEE
+                         + qty*(q-entry) - new_close_cost)
+            if gross + new_gross > available:
+                self.rejected += 1
+                self.blocked[key] = side
+                continue
             self.positions[key] = dict(user=user, coin=c, side=side, start=t, ref=q, entry=entry,
                                        fee=size*FEE, qty=side*size/entry, funding=0.)
             self.balance -= size*FEE
-        self.mark(quotes)
+        self.mark(quotes, bbo)
 
     def summary(self):
         n = len(self.trades)
         wins = sum(r["net"] > 0 for r in self.trades)
+        closed_pnl = sum(r["net"] for r in self.trades)
+        fees = sum(r["fees"] for r in self.trades) + sum(p["fee"] for p in self.positions.values())
+        slip = sum(r["slip"] for r in self.trades) + sum(
+            abs(p["qty"]) * abs(p["entry"] - p["ref"]) for p in self.positions.values())
+        funding = sum(r["funding"] for r in self.trades) + sum(
+            p["funding"] for p in self.positions.values())
+        wins_usd = sum(max(0., r["net"]) for r in self.trades)
+        losses_usd = -sum(min(0., r["net"]) for r in self.trades)
         return dict(mode=self.mode, pnl=self.equity-INITIAL, roi=self.equity/INITIAL-1,
                     equity=self.equity, dd=self.dd, wins=wins, count=n, hit=wins/n if n else 0,
-                    fees=sum(r["fees"] for r in self.trades), slip=sum(r["slip"] for r in self.trades),
-                    funding=sum(r["funding"] for r in self.trades))
+                    fees=fees, slip=slip, funding=funding,
+                    gross_pnl=self.equity-INITIAL + fees + slip - funding,
+                    closed_pnl=closed_pnl, open_net=self.open_pnl + sum(
+                        p["funding"] - p["fee"] for p in self.positions.values()),
+                    closeout_equity=self.equity-self.exit_cost,
+                    estimated_exit_cost=self.exit_cost, gross_exposure=self.gross_exposure,
+                    peak_exposure=self.peak_exposure, rejected=self.rejected,
+                    profit_factor=wins_usd/losses_usd if losses_usd else None,
+                    turnover=sum(abs(r["qty"])*(r["entry"]+r["exit"]) for r in self.trades)
+                    + sum(abs(p["qty"])*p["entry"] for p in self.positions.values()))
 
 
 def simulate(events, bars, funding, start, end, mode=MODES[0], slip=SLIP):
@@ -147,7 +220,16 @@ def rank(results):
                   reverse=True)[:100]
 
 
-def compare(raw, bars, funding, split, end, delay=60_000, slip=SLIP):
+def compare(raw, bars, funding, split, end, delay=60_000, slip=SLIP, modes=MODES):
     events = {u: signals(rows, split, end, signed=True, delay=delay, paged=True)
               for u, rows in raw.items()}
-    return [simulate(events, bars, funding, split, end, m, slip) for m in MODES]
+    return [simulate(events, bars, funding, split, end, m, slip) for m in modes]
+
+
+
+def benchmark(bars, funding, start, end, slip=SLIP):
+    """60% równo w LONG BTC/ETH/SOL, 40% gotówki; te same koszty."""
+    events = {"benchmark": {(start, c): 1 for c in COINS}}
+    result = simulate(events, bars, funding, start, end, MODES[0], slip)
+    return dict(result.summary(), mode="Kup i trzymaj 60%", curve=result.curve,
+                trades=result.trades)
