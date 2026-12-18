@@ -6,7 +6,7 @@ import time
 from . import crypto_data as data
 from .crypto_copy import clock, ERRORS
 from .crypto_data import COINS, address, number, price
-from .crypto_perps import Book, HOUR, MODES, rates, targets
+from .crypto_perps import Book, HOUR, RESEARCH_MODES, rates, targets
 from .crypto_study import guard, save, write
 
 LAG = 2000
@@ -34,9 +34,10 @@ def hour_rates(hour, coins):
 class Stream:
     def __init__(self, users, now):
         self.users = users
-        self.books = [Book(m) for m in MODES]
+        self.books = [Book(m) for m in RESEARCH_MODES]
         self.started = now
         self.last, self.sides, self.pending, self.active, self.quotes = {}, {}, {}, {}, {}
+        self.bbo = {}
         self.hour = now // HOUR * HOUR
         self.carry = None
         self.gaps = 0
@@ -45,6 +46,7 @@ class Stream:
         self.gaps += 1
         self.last.clear()
         self.quotes.clear()
+        self.bbo.clear()
         self.pending.clear()
         self.sides.clear()
         self.active.clear()
@@ -75,6 +77,7 @@ class Stream:
             if bid > ask:
                 raise ValueError("Błędny spread")
             self.quotes[key] = (bid+ask)/2
+            self.bbo[key] = (bid, ask)
         else:
             positions = {}
             for item in state["assetPositions"]:
@@ -125,12 +128,13 @@ class Stream:
                 self.active[pair] = side
                 del self.pending[pair]
         for b in self.books:
-            b.adjust(now, targets(b.mode, self.users, self.active), self.quotes)
+            b.adjust(now, targets(b.mode, self.users, self.active), self.quotes, bbo=self.bbo)
         return True
 
     def snapshot(self, now, status):
-        return dict(start=self.started, time=now, status=status, gaps=self.gaps,
-                    leaders=self.users, mids=self.quotes, live_ready=False,
+        return dict(schema_version=2, start=self.started, time=now, status=status, gaps=self.gaps,
+                    prospective=True, no_detected_gaps=self.gaps == 0,
+                    leaders=self.users, mids=self.quotes, bbo=self.bbo, live_ready=False,
                     books=[dict(**b.summary(), open=list(b.positions.values()), trades=b.trades)
                            for b in self.books])
 
@@ -191,3 +195,4 @@ def watch(users, folder, seconds=None):
         finally:
             publish("Zatrzymano")
     return sim
+
