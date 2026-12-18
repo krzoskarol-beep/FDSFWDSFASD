@@ -524,3 +524,15 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 17.12 zweryfikowana, pokrycie 463/503 — dokładnie minimum; 40 spółek bez świeżych notowań z
   Yahoo): 0 zamkniętych transakcji, 2 otwarte (NDAQ −15,5 zł, FOX −9,0 zł), wynik −24,46 zł (≈ −5,9 $, −0,24%),
   DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: −0,3% (721,14 → 719,14 $). Za mało danych do porównania z badaniem.
+
+### 2026-12-18 wieczór (rutyna 22:37, piątek) — hipoteza 13 (efekt Halloween) i hipoteza 18
+
+- **Hipoteza 13 zbadana — odrzucona** (`raport-halloween.md`, specyfikacja `frozen/strategia-v14-halloween.yaml`
+  zapisana i wysłana przed kodem). W USD CAGR +7,0% vs SPY +13,3% i 50/50 SPY/SHY +7,4% (w PLN +9,3% vs +15,7%),
+  DD 33,7%, Sharpe 0,58 vs 0,82, Deflated Sharpe 0,24 przy 464 próbach; 95 transakcji < 100; odporność 0/3.
+  Pełny okres od 2003 r.: +6,5% / DD 34,1% vs SPY +10,9% / 55,2% — mniejsze obsunięcie, ale za cenę połowy zysku.
+  Kod: `halloween.py`, testy bez sieci z mutacją zaglądania w przyszłość (wykryta).
+- **Nowa hipoteza 18:** odkup akcji własnych (net share issues, Fama i French 2008; Pontiff i Woodgate 2008),
+  rodzina finanse przedsiębiorstw; raz w roku w czerwcu, dane SEC XBRL (U13).
+- Kolejka niezbadanych hipotez: 14, 15, 16, 17, 18 (10 czeka na dane).
+- Trening: tygodniowe podsumowanie 14–18.12 w `trening/dziennik.md`.

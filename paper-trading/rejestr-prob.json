@@ -126,5 +126,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 1.04, DD 32.0%, CAGR 2.0% vs SPY 15.8% (PLN)",
   "zrodlo": "paper-trading/raport-odwrocenie-5.md"
+ },
+ {
+  "id": "strategia-v14-halloween",
+  "data": "2026-12-18",
+  "opis": "Efekt Halloween — SPY listopad–kwiecień, SHY maj–październik, zmiana na otwarciu pierwszej sesji miesiąca",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.70, DD 29.7%, CAGR 9.3% vs SPY 15.7% (PLN)",
+  "zrodlo": "paper-trading/raport-halloween.md"
  }
 ]

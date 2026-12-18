@@ -154,7 +154,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    = 1/6 × odsetek horyzontów 63/126/252 sesji z dodatnim trendem, reszta SHY; rebalans na otwarciu pierwszej sesji
    miesiąca. Źródła: Moskowitz, Ooi i Pedersen (2012); Faber (2007); Hurst, Ooi i Pedersen (2017).
 
-13. **Efekt Halloween („sprzedaj w maju”), SPY** — Bouman i Jacobsen (2002); Jacobsen i Zhang (2014). SPY od
+13. **[ZBADANA 18.12 — odrzucona, `raport-halloween.md`: w USD CAGR +7,0% vs SPY +13,3% i 50/50 SPY/SHY +7,4% (w PLN +9,3% vs +15,7%), DD 33,7% (= SPY, Covid wypadł w sezonie), Sharpe 0,58 vs 0,82, Deflated Sharpe 0,24 przy 464 próbach; 95 transakcji < 100; odporność 0/3; na naszych danych SPY listopad–kwiecień +1,30%/mies. vs maj–październik +1,07% — efekt słaby, a wyjście z rynku kosztuje ok. 6 pkt rocznie; specyfikacja `frozen/strategia-v14-halloween.yaml`] Efekt Halloween („sprzedaj w maju”), SPY** — Bouman i Jacobsen (2002); Jacobsen i Zhang (2014). SPY od
    otwarcia pierwszej sesji listopada do otwarcia pierwszej sesji maja; od maja do października kapitał w SHY
    (obligacje skarbowe USA 1–3 lata, z odsetkami). Bez stopów, bez filtra reżimu. Rodzina: sezonowość z pełną
    ekspozycją przez pół roku, 2 transakcje rocznie (niski koszt). Dopisana 15.12 (Karol: „codziennie twórz nowe
@@ -195,12 +195,26 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    kalendarz federalreserve.gov (parser już jest w `history_lab.py`, U14); notowania SPY i BIL z Yahoo (BIL od 2007 r.).
    Dopisana 17.12, parametry z publikacji (definicja tygodni sprawdzona w tekście pracy), bez oglądania wyników na
    naszych danych.
+18. **Odkup akcji własnych (net share issues), S&P 500** — Fama i French (2008), „Dissecting Anomalies”, Journal of
+   Finance 63(4); Pontiff i Woodgate (2008), „Share Issuance and Cross-sectional Returns”, Journal of Finance 63(2).
+   Miara jak w publikacji: NS = ln(akcje w obrocie na koniec roku obrotowego t−1 / akcje na koniec roku obrotowego
+   t−2), liczby akcji skorygowane o splity. Liczby akcji z rocznych sprawozdań (10-K), których **data złożenia** jest
+   przed dniem decyzji; brak danych = spółka pominięta. Raz w roku, na ostatniej sesji czerwca (jak u autorów:
+   informacja z czerwca roku t prognozuje lipiec t – czerwiec t+1), kupno spółek S&P 500 z grupy „Negative Low”
+   (NS < 0 i poniżej mediany ujemnych NS — najsilniejszy odkup), po równo, trzymanie 12 miesięcy; bez stopów i bez
+   filtra reżimu. Rodzina: finanse przedsiębiorstw / decyzje zarządu o emisji i odkupie (dotąd niebadana; inna niż
+   rentowność nr 16 — mechanizm to wyczucie wyceny przez zarząd, nie jakość zysków). Zgodna z wnioskami: pełna
+   ekspozycja, obrót raz w roku. Dane: SEC XBRL companyfacts (U13, te same co dla nr 16) + splity z Yahoo. Uwagi z
+   góry: (1) grupa to ok. 120–170 spółek, więc przy małym kapitale i całych akcjach część kapitału zostanie w gotówce
+   — zaangażowanie w raporcie; (2) Fama i French podają, że efekt dotyczy też dużych spółek, ale Pontiff i Woodgate
+   nie znaleźli go przed 1963 r. — to ostrzeżenie, że może być zjawiskiem okresowym. Dopisana 18.12, parametry z
+   publikacji (definicja NS i termin sprawdzone w tekście pracy), bez oglądania wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 

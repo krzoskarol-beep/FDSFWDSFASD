@@ -61,3 +61,10 @@ jak w badaniu głównym, wynik w PLN i w USD.
   pierwszeństwo mają pomysły z pełną ekspozycją i niskim obrotem — sezonowość (13), fundamenty (16), cykl FOMC (17,
   nowa, rodzina makro). Trening: dzień silnego odbicia SPY wygrały portfele skupione w półprzewodnikach — to beta
   sektora, nie dowód wyboru spółek. Forward v1 bez zamkniętych transakcji — za wcześnie na porównanie.
+- 18.12 — nr 13, efekt Halloween (v14): w USD +7,0% rocznie vs SPY +13,3% i mieszanka 50/50 SPY/SHY +7,4%,
+  DD 33,7% (tyle co SPY, bo krach Covid wypadł w „dobrym” półroczu), Deflated Sharpe 0,24 przy 464 próbach,
+  95 transakcji < 100. Na naszych danych SPY zarabiał też w „złym” półroczu (+1,07%/mies. vs +1,30%), więc
+  wyjście z rynku na pół roku kosztuje ok. 6 pkt rocznie. Wniosek: sezonowość, która wyłącza ekspozycję, ma ten
+  sam problem co filtry reżimu — w długiej hossie przegrywa przez czas w gotówce; a obsunięcia nie zmniejsza,
+  jeśli krach trafi w sezon. Rodziny sezonowe (przełom miesiąca nr 2, Halloween nr 13) zamknięte. Następne:
+  fundamenty (16, 18 — wspólne dane U13), cykl FOMC (17), zdarzenia (14).
