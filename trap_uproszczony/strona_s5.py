@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generuj as g
 import podglad3d as p3
 import stal
+import koszt_realny
 import stal_s5 as s5
 from strona import TEMPLATE, chart, pill, table
 
@@ -100,7 +101,9 @@ gdy sworznie Ø12 zostaną w kieszeni (wytężenie 21 %). Do wydruku: stal_S5/li
 <p class="note">s – od końca sekcji (A: przy przyczepie, B: przy zawiasie środkowym), x – od osi pasa koła (x &gt; 0 = lewa, chodnik), z – od spodu rury.
 Otwór przechodzący przez kilka części wierć razem albo przez płytę jako szablon. Model sprawdza, że każda śruba przechodzi przez otwory we wszystkich częściach, bez kolizji z materiałem.</p></div>
 <h2>Zakupy</h2><div class="card">%BUY%
-<p class="note">Orientacyjny koszt materiału z cynkowaniem: ok. %COST% zł netto (ceny-założenia w stal.py, sprawdź w swojej hurtowni).</p></div>
+<p class="note">Szacunek z cen-założeń w stal.py: ok. %COST% zł netto. Realny koszt z cen rynkowych – poniżej.</p></div>
+<h2>Realny koszt (ceny rynkowe)</h2><div class="card">%REAL%
+<p class="note">%REALNOTE%</p></div>
 <h2>Weryfikacja – co sprawdziłby specjalista</h2>
 <div class="card"><div class="tw"><table><thead><tr><th>Sprawdzenie</th><th>Wynik</th><th>Stan</th></tr></thead><tbody>
 <tr><td>Sprężyny od −20 do +50 °C, tolerancja ±5 %, awaria jednej</td><td>otwór sprężyny w K przesunięty 30 → 35 mm: 22,7 kg (było 24,0), w mrozie do 27,7 kg, jedna sprężyna padła: 36 kg</td><td><span class="pill ok">poprawione</span></td></tr>
@@ -138,6 +141,16 @@ def main():
     kinds = dict(M.bolt_axes)
     n_holes, n_join = len(M.hole_dia), len(M.bolt_axes)
     cost = round(sum(c[1] for c in stal.cost(s5.V, mA, mB, spr)))
+    kr_s, kr_g = koszt_realny.sumy()
+    kr_z = koszt_realny.w_starym_zakresie()
+    real_html = table(["Grupa", "min", "realnie", "max"],
+                      [[k, str(v[0]), str(v[1]), str(v[2])] for k, v in kr_g.items()] +
+                      [["RAZEM brutto", str(kr_s[0]), str(kr_s[1]), str(kr_s[2])],
+                       ["RAZEM netto (firma)"] + [str(round(x / koszt_realny.VAT)) for x in kr_s]])
+    real_note = (f"Ceny brutto z ofert widocznych {koszt_realny.DATA}, pozycja po pozycji w stal_S5/koszt_realny.csv. "
+                 f"W tym samym zakresie co szacunek z stal.py (bez świateł, narzędzi i transportu) realnie "
+                 f"{round(kr_z[1] / koszt_realny.VAT)} zł netto zamiast {cost} zł. Najdroższe: cynkowanie, rury S355 z atestem, siatka, "
+                 f"sprężyny. Bez robocizny; formalności po rejestracji ok. {koszt_realny.FORMALNOSCI[3]} zł osobno.")
     v_old = stal.VARIANTS["S5"]
     (oA, oAs, oAz), (oB, oBs, oBz) = stal.masses(v_old)
     o_spr, _ = stal.pick_springs(oA, (oAs, oAz), oB, (oBs, oBz))
@@ -158,7 +171,7 @@ def main():
           (f"{g.ALPHA:.1f}°".replace(".", ","), f"kąt przy podłodze {g.H_FLOOR / 10:.0f} cm"),
           (f"{worst['wytezenie'] * 100:.0f}%", "najbardziej obciążona część"),
           (f"{n_holes} / {n_join}", "otwory / złącza w modelu, 0 kolizji"),
-          (f"~{cost} zł", f"materiał z cynkowaniem; było {o_cost} zł")]
+          (f"~{kr_s[1]:,} zł".replace(",", "\u00a0"), f"realnie, brutto, z cynkiem, światłami i dostawą ({kr_s[0]}–{kr_s[2]} zł)")]
     kv_html = "".join(f"<div><b>{E(a)}</b><span>{E(b)}</span></div>" for a, b in kv)
     opt_rows = [["szerokość / chodnik", "740 mm / 450 mm", f"{s5.WID:.0f} mm / 340 mm (C1 x +{s5.XW:.0f}, C2 x +{s5.XE:.0f})"],
                 ["płyty zawiasów H i Z", "po 2 na rurę (12 szt.)", "po 1 na rurę, z zewnątrz (8 szt., w tym 2 na krawędzi chodnika)"],
@@ -203,7 +216,7 @@ def main():
                  "%BOLTS%": table(["Rozmiar", "Rodzaj / gdzie", "Szt."], bolt_rows, (2,)),
                  "%HOLES%": table(["Nr", "Ø", "Złącze", "Miejsce wiercenia w każdej części, przez którą przechodzi"], hole_rows, (0, 1)),
                  "%NHOLES%": str(n_holes), "%TOL%": table(["Co", "Tolerancja", "Jak to osiągnąć"], [[E(a), f"<b>{E(b)}</b>", E(c)] for a, b, c in s5.TOL]),
-                 "%CHK1%": "".join(f"<li>☐ {E(x)}</li>" for x in s5.CHECK_BEFORE_LOAD), "%CHK2%": "".join(f"<li>☐ {E(x)}</li>" for x in s5.CHECK_BEFORE_DRIVE), "%BUY%": table(["Pozycja", "Ilość", "Uwagi"], buy_rows), "%COST%": str(cost), **pcts, "%GLB%": glb}.items():
+                 "%CHK1%": "".join(f"<li>☐ {E(x)}</li>" for x in s5.CHECK_BEFORE_LOAD), "%CHK2%": "".join(f"<li>☐ {E(x)}</li>" for x in s5.CHECK_BEFORE_DRIVE), "%BUY%": table(["Pozycja", "Ilość", "Uwagi"], buy_rows), "%COST%": str(cost), "%REAL%": real_html, "%REALNOTE%": E(real_note), **pcts, "%GLB%": glb}.items():
         page = page.replace(k, v)
     out = os.path.join(s5.OUT, "trap_s5_strona.html")
     with open(out, "w", encoding="utf-8") as f:

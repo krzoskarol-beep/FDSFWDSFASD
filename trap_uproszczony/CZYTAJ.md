@@ -162,6 +162,7 @@ Katalog `stal_S5/` (generuje `python3 stal_s5.py`, strona: `python3 strona_s5.py
 | `trap_s5.glb`, `otwory_z_modelu.csv`, `podglad_*.png` | model 3D z otworami, śrubami i animacją składania; kontrola otworów |
 | `lista_kontrolna_S5.pdf` | jedna strona do zalaminowania: przed wjazdem i przed jazdą |
 | `trap_s5_strona.html` | strona z modelem 3D, obliczeniami i tabelami |
+| `koszt_realny.csv`, `koszt_realny.md` | realny koszt z cen rynkowych (grudzień 2026), min / realnie / max, ze źródłami; generuje `python3 koszt_realny.py` |
 
 - Masa trapu ok. **90 kg** (A 52,5 kg, B 37,9 kg) + 3 wsporniki K ok. 5,8 kg.
 - Sprężyny 2 × 2800 N (Ø40, oczka M16): podnoszenie ok. **20 kg** (bez sprężyn 50 kg).
