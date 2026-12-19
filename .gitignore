@@ -5,6 +5,9 @@ __pycache__/
 data/
 !market_monitor/data/
 !market_monitor/data/**
+# baza skilla ui-ux-pro-max (bez niej skill nic nie znajdzie)
+!.claude/skills/ui-ux-pro-max/data/
+!.claude/skills/ui-ux-pro-max/data/**
 logs/
 market_monitor/store/cache/
 market_monitor/store/cache.db
