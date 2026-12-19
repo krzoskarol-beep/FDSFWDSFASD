@@ -57,6 +57,7 @@ w przeglądarce Chrome. W sesji w chmurze nie zadziałają.
 | `tradingview-mcp` | > | himself65/finance-skills |
 | `tradingview-reader` | > | himself65/finance-skills |
 | `twitter-reader` | > | himself65/finance-skills |
+| `ui-ux-pro-max` | UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, re… | nextlevelbuilder/ui-ux-pro-max-skill |
 | `using-git-worktrees` | Use when starting feature work that needs isolation from current workspace or before executing implementation … | obra/superpowers |
 | `using-superpowers` | Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before… | obra/superpowers |
 | `verification-before-completion` | Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires runn… | obra/superpowers |

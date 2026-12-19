@@ -8,6 +8,7 @@ Zainstalowane poleceniem `npx skills add <źródło> [--skill <nazwa>] -a claude
 | https://github.com/anthropics/skills | Apache 2.0, `LICENSE.txt` w katalogu skilla | `canvas-design`, `doc-coauthoring`, `docx`, `frontend-design`, `internal-comms`, `pdf`, `pptx`, `skill-creator`, `theme-factory`, `xlsx` |
 | https://github.com/himself65/finance-skills | MIT, `LICENSE-himself65-finance-skills.txt` | `company-valuation`, `discord-reader`, `earnings-preview`, `earnings-recap`, `estimate-analysis`, `etf-premium`, `finance-sentiment`, `fintel-data`, `generative-ui`, `hormuz-strait`, `hyperliquid-reader`, `linkedin-reader`, `opencli-reader`, `options-payoff`, `saas-valuation-compression`, `sepa-strategy`, `startup-analysis`, `stock-correlation`, `stock-liquidity`, `telegram-reader`, `tradingview-mcp`, `tradingview-reader`, `twitter-reader`, `yc-reader`, `yfinance-data` |
 | https://github.com/mattpocock/skills | MIT, `LICENSE-mattpocock-skills.txt` | `grill-me` |
+| https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | MIT, `LICENSE-nextlevelbuilder-ui-ux-pro-max-skill.txt` | `ui-ux-pro-max` |
 | https://github.com/obra/superpowers | MIT, `LICENSE-superpowers.txt` | `brainstorming`, `diagnosing-superpowers`, `dispatching-parallel-agents`, `executing-plans`, `finishing-a-development-branch`, `receiving-code-review`, `requesting-code-review`, `subagent-driven-development`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees`, `using-superpowers`, `verification-before-completion`, `writing-plans`, `writing-skills` |
 | https://github.com/tradermonty/claude-trading-skills | MIT, `LICENSE-tradermonty-claude-trading-skills.txt` | `backtest-expert`, `data-quality-checker`, `position-sizer` |
 | https://github.com/tw93/Kami | MIT, `kami/LICENSE` | `kami` |
@@ -42,3 +43,14 @@ pozycji, ryzyko, a zwłaszcza `trader-broker` wysyłający zlecenia do Alpaca) c
 „przekazanie do /trader-budget” z instrukcji kończy się na analizie. Tylko akcje USA (zamienia „.” na „-” w symbolu,
 więc spółki GPW `.WA` nie zadziałają). Dane z nieoficjalnego API Yahoo, bez klucza. Wynik symulacji to nie sygnał:
 nie zastępuje bramki i nie włącza handlu. Sprawdzony na danych testowych autora (wynik zgodny z jego opisem).
+
+`ui-ux-pro-max` (dodany 19.12.2026 na prośbę Karola, z posta „14 Claude Skills”; jedyny z tej listy, który dokłada coś
+do tego repo): lokalna baza zasad UI/UX (style, palety, czcionki, 141 wskazówek UX, wykresy, dostępność) i skrypt
+`scripts/search.py`. Do `panel.html`, `dashboard.html` i ekranów `gps-app` / `eq-app`. Skrypty przejrzane: tylko
+biblioteka standardowa Pythona, bez sieci i bez uruchamiania poleceń; zapisują pliki tylko z `--persist` lub `--preview`
+(do `--output-dir`). W danych brak ukrytych poleceń. Kopia identyczna z commitem `0e3b53b` źródła. Uwagi:
+- Aplikacje Androida używają widoków XML, a baza ma tylko `jetpack-compose`; do nich służy `--domain web`
+  (zasady dla aplikacji natywnych, np. cele dotykowe 48 dp).
+- Podgląd `--preview` ładuje czcionki z Google Fonts; w panelach offline czcionki osadzaj lokalnie.
+- Pozostałe skille z tego źródła (`design`, `brand`, `slides`, `banner-design`, `ui-styling`, `design-system`)
+  celowo nie są zainstalowane: dublują `frontend-design` i `canvas-design`.
