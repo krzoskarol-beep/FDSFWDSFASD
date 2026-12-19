@@ -36,7 +36,11 @@ def params_from_spec(spec: dict) -> dict:
     return {"lookback_days": int(s["lookback_days"]), "skip_days": int(s["skip_days"]), "top_n": int(s["top_n"]),
             "regime_sma": int(s["regime_sma"]), "stop_pct": float(s["stop_pct"]),
             "absolute_momentum": bool(s.get("absolute_momentum", True)), "score": str(s.get("score", "ret_12_1")),
-            "key": str(spec.get("strategy_key", KEY))}
+            "key": str(spec.get("strategy_key", KEY)),
+            # Klucze dodane dla hipotezy 6 (v13) — tylko gdy specyfikacja je ma, więc starsze specyfikacje bez zmian.
+            **({"rebalance": str(s["rebalance"])} if s.get("rebalance", "monthly") != "monthly" else {}),
+            **({"stock_sma": int(s["stock_sma"])} if "stock_sma" in s else {}),
+            **({"hold_sessions": int(s["hold_sessions"])} if "hold_sessions" in s else {})}
 
 
 def score_at(c: np.ndarray, t: int, p: dict) -> float:
@@ -52,6 +56,13 @@ def score_at(c: np.ndarray, t: int, p: dict) -> float:
         if not np.all(w > 0):
             return math.nan
         return -float(np.std(w[1:] / w[:-1] - 1, ddof=1))
+    if p.get("score") == "rev_5":
+        # Odwrócenie krótkoterminowe (hipoteza 6, Jegadeesh 1990, Lehmann 1990): minus zwrot z `lookback_days`
+        # sesji do t włącznie — najgorsze spółki mają najwyższy wynik.
+        lb = p["lookback_days"]
+        if t < lb or not c[t - lb] > 0 or not c[t] > 0:
+            return math.nan
+        return -float(c[t] / c[t - lb] - 1)
     if p.get("score") == "high52":
         # Bliskość szczytu (hipoteza 5, George i Hwang 2004): zamknięcie / maksimum zamknięć z `lookback_days`
         # sesji do t włącznie (1 = nowy szczyt).
@@ -84,6 +95,21 @@ def month_end_sessions(calendar: pd.DatetimeIndex) -> pd.DatetimeIndex:
     return ends
 
 
+def week_end_sessions(calendar: pd.DatetimeIndex) -> pd.DatetimeIndex:
+    """Ostatnia sesja każdego tygodnia (ISO) w kalendarzu rynku. Bieżący tydzień jest pomijany, jeśli w danych
+    może jeszcze przybyć sesja (następny dzień roboczy w tym samym tygodniu)."""
+    if not len(calendar):
+        return pd.DatetimeIndex([])
+    iso = calendar.isocalendar()
+    key = iso["year"].astype(int) * 100 + iso["week"].astype(int)
+    ends = pd.DatetimeIndex(pd.Series(calendar, index=calendar).groupby(key.values).max().values).sort_values()
+    last = calendar[-1]
+    nxt = last + pd.offsets.BDay(1)
+    if nxt.isocalendar()[:2] == last.isocalendar()[:2]:      # tydzień jeszcze trwa
+        ends = ends[:-1]
+    return ends
+
+
 def regime_ok(bench: pd.Series | None, n: int) -> pd.Series | None:
     """SPY > SMA(n) na zamknięciu — znane na koniec dnia sygnału. n = 0: brak filtra."""
     if not n:
@@ -96,8 +122,10 @@ def regime_ok(bench: pd.Series | None, n: int) -> pd.Series | None:
 
 def candidates(u: dict, p: dict) -> list[Cand]:
     """Kandydaci (wejście/wyjście) dla momentum przekrojowego na danych z `research.load_market`."""
-    ends = month_end_sessions(u["calendar"])
+    ends = (week_end_sessions(u["calendar"]) if p.get("rebalance") == "weekly"
+            else month_end_sessions(u["calendar"]))
     reg = regime_ok(u.get("bench"), p["regime_sma"])
+    ssma, hold = int(p.get("stock_sma") or 0), p.get("hold_sessions")
     arrays = {s: _Arrays(df) for s, df in u["data"].items()}
     out: list[Cand] = []
     lb = p["lookback_days"]
@@ -113,6 +141,10 @@ def candidates(u: dict, p: dict) -> list[Cand]:
             t = a.idx.get_indexer([sig])[0]
             if t < lb or t + 1 >= a.n or not bool(u["allowed"][s][t]):
                 continue
+            if ssma:
+                # Filtr trendu spółki: zamknięcie nad własną SMA(n) w dniu sygnału (dane do t włącznie).
+                if t < ssma - 1 or not a.c[t] > float(np.mean(a.c[t - ssma + 1:t + 1])):
+                    continue
             m = score_at(a.c, t, p)
             if not np.isfinite(m) or (p["absolute_momentum"] and m <= 0):
                 continue
@@ -127,6 +159,11 @@ def candidates(u: dict, p: dict) -> list[Cand]:
             if not (entry > 0 and np.isfinite(entry)):
                 continue
             stop = _min_stop(entry, entry * (1 - p["stop_pct"]), s)
+            if hold:
+                # Stały czas trzymania: wyjście na otwarciu `hold` sesji po wejściu (albo na stopie).
+                res = _walk(a, i, stop, max_hold=int(hold))
+                out.append(_cand(key, s, a, t, i, entry, stop, res, float(m), p))
+                continue
             xi = int(a.idx.searchsorted(nxt, side="right"))   # pierwsza sesja po następnym sygnale
             if xi < a.n and xi > i:
                 res = _walk(a, i, stop, max_hold=xi - i)

@@ -498,3 +498,44 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 16.12 zweryfikowana, pokrycie 486/503): 0 zamkniętych transakcji, 2 otwarte (NDAQ −16 zł,
   FOX −4 zł), wynik −20,03 zł (≈ −4,8 $, −0,20%), DD 0,3% — kontynuuj. SPY od zamknięcia 7.12: −3,5%
   (721,14 → 696,15 $). Nadal za mało danych do porównania z badaniem (PF ≈ 1,38, EV ≈ +0,18 R, DD ≈ 11,4%).
+
+## 2026-12-17 (czwartek) — scalenie PR #34 i dwie poprawki (na prośbę Karola)
+
+- PR #34 scalony do gałęzi bazowej (testy zielone na Linux i Windows).
+- **paper-history bez VIX:** gdy Cboe nie opublikowało jeszcze VIX dla zamkniętej sesji, przebieg kończy się
+  bez błędu i bez treningu (status w JSON), zapisany model zostaje bez zmian; następny przebieg co godzinę
+  spróbuje ponownie. Wcześniej takie przebiegi kończyły się czerwonym błędem. Test bez sieci.
+- **laboratorium strategii w rejestrze prób:** 405 reguł wpisane jako jedna pozycja (405 konfiguracji);
+  rejestr liczy teraz 462 próby. Deflated Sharpe kolejnych hipotez będzie przez to surowszy — to celowe,
+  bo laboratorium też przeszukuje wiele reguł. Raport laboratorium mówi wprost, że „kept” to kandydat do
+  bramki, nie strategia do handlu. Testy bez sieci.
+
+### 2026-12-17 wieczór (rutyna 22:37) — hipoteza 6 (odwrócenie krótkoterminowe) i hipoteza 17
+
+- **Hipoteza 6 zbadana — odrzucona** (`raport-odwrocenie-5.md`, specyfikacja `frozen/strategia-v13-odwrocenie-5.yaml`
+  zapisana i wysłana przed kodem). 6368 transakcji, PF 1,04, EV +0,009 R, DD 32,0%; w USD CAGR −0,1% vs SPY +13,4%
+  (w PLN +2,0% vs +15,8%), Sharpe 0,08 vs 0,82, Deflated Sharpe 0,00 przy 463 próbach. Odporność 0/4.
+  Zaangażowanie 65,7%, koszty ok. 17 150 zł (≈ 5,3 pkt rocznie), brutto ok. 7,3% w PLN — też za SPY.
+  Kod: `momentum.py` (rebalans tygodniowy, filtr SMA200 spółki, stały czas trzymania), testy bez sieci
+  z dwiema mutacjami zaglądania w przyszłość (obie wykryte). Starsze specyfikacje bez zmian.
+- **Nowa hipoteza 17:** parzyste tygodnie cyklu FOMC (Cieslak, Morse i Vissing-Jorgensen 2019), rodzina makro /
+  polityka pieniężna; SPY w tygodniach 0, 2, 4, 6 cyklu, BIL w pozostałych. Dane: daty FOMC (U14), SPY i BIL z Yahoo.
+- Kolejka niezbadanych hipotez: 13, 14, 15, 16, 17 (10 czeka na dane).
+- Forward v1 (sesja 17.12 zweryfikowana, pokrycie 463/503 — dokładnie minimum; 40 spółek bez świeżych notowań z
+  Yahoo): 0 zamkniętych transakcji, 2 otwarte (NDAQ −15,5 zł, FOX −9,0 zł), wynik −24,46 zł (≈ −5,9 $, −0,24%),
+  DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: −0,3% (721,14 → 719,14 $). Za mało danych do porównania z badaniem.
+
+### 2026-12-18 wieczór (rutyna 22:37, piątek) — hipoteza 13 (efekt Halloween) i hipoteza 18
+
+- **Hipoteza 13 zbadana — odrzucona** (`raport-halloween.md`, specyfikacja `frozen/strategia-v14-halloween.yaml`
+  zapisana i wysłana przed kodem). W USD CAGR +7,0% vs SPY +13,3% i 50/50 SPY/SHY +7,4% (w PLN +9,3% vs +15,7%),
+  DD 33,7%, Sharpe 0,58 vs 0,82, Deflated Sharpe 0,24 przy 464 próbach; 95 transakcji < 100; odporność 0/3.
+  Pełny okres od 2003 r.: +6,5% / DD 34,1% vs SPY +10,9% / 55,2% — mniejsze obsunięcie, ale za cenę połowy zysku.
+  Kod: `halloween.py`, testy bez sieci z mutacją zaglądania w przyszłość (wykryta).
+- **Nowa hipoteza 18:** odkup akcji własnych (net share issues, Fama i French 2008; Pontiff i Woodgate 2008),
+  rodzina finanse przedsiębiorstw; raz w roku w czerwcu, dane SEC XBRL (U13).
+- Kolejka niezbadanych hipotez: 14, 15, 16, 17, 18 (10 czeka na dane).
+- Trening: tygodniowe podsumowanie 14–18.12 w `trening/dziennik.md`.
+- Forward v1 (sesja 18.12 zweryfikowana, pokrycie 489/503): 0 zamkniętych transakcji, 2 otwarte pozycje, wynik
+  −14,94 zł (≈ −3,6 $, −0,15%; dzień wcześniej −24,46 zł), DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +0,9%
+  (721,14 → 727,39 $). Nadal za mało danych do porównania z badaniem.

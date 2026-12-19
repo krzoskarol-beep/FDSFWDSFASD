@@ -1,0 +1,72 @@
+# Strategia v14 — efekt Halloween („sprzedaj w maju”), SPY / SHY, profil agresywny (tylko papier).
+# Hipoteza nr 13 z paper-trading/plan-zawodowy.md. Specyfikacja zapisana PRZED kodem i wynikiem (18.12.2026,
+# rutyna dzienna; Karol 15.12: „testuj nowe strategie, zostawiaj tylko te, które działają”).
+# Parametry przepisane z planu: SPY od otwarcia pierwszej sesji listopada do otwarcia pierwszej sesji maja; od maja
+# do października kapitał w SHY (obligacje skarbowe USA 1–3 lata, z odsetkami). Bez stopów, bez filtra reżimu.
+# Źródła: Bouman i Jacobsen (2002), „The Halloween Indicator, 'Sell in May and Go Away': Another Puzzle”, American
+# Economic Review 92(5); Jacobsen i Zhang (2014), „The Halloween Indicator: Everywhere and All the Time”.
+# Uzupełnienia (przed wynikiem, wzorem v10):
+# - wykonanie silnikiem v10 (`trend_wieloaktywowy.simulate`): sygnał z zamknięcia ostatniej sesji miesiąca, zmiana na
+#   otwarciu pierwszej sesji następnego miesiąca; udział SPY = 1, gdy NASTĘPNY miesiąc należy do listopad–kwiecień;
+# - ceny skorygowane o dywidendy (Yahoo), koszt 10 pb od obrotu po każdej stronie (jak v10), ułamkowe udziały;
+# - „transakcja” do bramki = miesiąc trzymania SPY; R = wartość części × 15% / √12 (jak v8 i v10);
+# - równa waga uniwersum = 50% SPY / 50% SHY z rebalansem miesięcznym — strategia musi ją pobić;
+# - okres pełny od 2003-01 (SHY od 07.2002) liczony informacyjnie, żeby objąć 2008 — nie wpływa na decyzję.
+# Uwaga zapisana z góry (z planu): ok. 6 „transakcji” rocznie × 16 lat ≈ 96 < 100, więc warunek liczby transakcji
+# jest z góry niespełniony — bramki NIE luzujemy; badanie jest informacyjne (czy sezonowość bije SPY w USD i na
+# jednostkę ryzyka). Po zapisaniu parametry nie są strojone.
+
+schema_version: 1
+id: strategia-v14-halloween
+name: "Efekt Halloween — SPY listopad–kwiecień, SHY maj–październik, zmiana na otwarciu pierwszej sesji miesiąca"
+registered_at: "2026-12-18"
+content_hash: "sha256:d7b8643cf6c1b3098fee4d2fb6fa60ba12a48fda4c4510a039f2a7ad2deb5767"
+
+market: US
+strategy_key: halloween
+universe:
+  symbols: [SPY]
+  cash: SHY
+  benchmark: SPY
+
+signal:
+  spy_months: [11, 12, 1, 2, 3, 4]   # miesiące trzymania SPY (wejście na otwarciu 1. sesji listopada, wyjście 1. sesji maja)
+  rebalance: monthly_next_open
+
+portfolio:
+  capital_pln: 10000.0
+  leverage: 1.0
+
+costs:
+  cost_bps_per_side: 10.0
+
+period:
+  test_start: "2011-01-01"         # bramka
+  full_start: "2003-01-01"         # informacyjnie (kryzys 2008)
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+  also_in_usd: true                # te same warunki w USD; przejście wymaga obu walut
+
+robustness:                        # sprawdzenia informacyjne, NIE do wyboru wariantu
+  variants:
+  - {cost_bps_per_side: 30.0}
+  - {cash: IRX}                    # poza sezonem bony 13-tyg. (^IRX) zamiast SHY
+  - {cash: ZERO}                   # poza sezonem gotówka bez odsetek
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie bije SPY — wynik oznaczony jako kruchy."
+
+crises:                            # szczyt → dołek SPY (daty z literatury i kalendarza rynku, nie z naszych danych)
+  - {nazwa: "Kryzys finansowy 2008", od: "2007-10-09", do: "2009-03-09"}
+  - {nazwa: "Kryzys zadłużenia 2011", od: "2011-04-29", do: "2011-10-03"}
+  - {nazwa: "Chiny i ropa 2015–16", od: "2015-05-21", do: "2016-02-11"}
+  - {nazwa: "Stopy IV kw. 2018", od: "2018-09-20", do: "2018-12-24"}
+  - {nazwa: "Covid 2020", od: "2020-02-19", do: "2020-03-23"}
+  - {nazwa: "Inflacja i stopy 2022", od: "2022-01-03", do: "2022-10-12"}
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."

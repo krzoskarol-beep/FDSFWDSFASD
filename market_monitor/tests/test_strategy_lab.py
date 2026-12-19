@@ -115,3 +115,18 @@ def test_cli_persists_report_and_does_not_reset_on_provider_failure(tmp_path, mo
     with pytest.raises(RuntimeError, match="provider unavailable"):
         lab.main()
     assert state.read_bytes() == saved
+
+
+def test_every_rule_in_frozen_space_is_counted_in_trial_registry():
+    # Każda z reguł laboratorium to osobna próba na danych spoza próby. Bez wpisu w rejestrze
+    # Deflated Sharpe kolejnych badań liczyłby się od zbyt małej liczby prób (zwycięzca z przypadku).
+    from market_monitor import proby
+    entry = [e for e in proby.load() if e["id"] == lab.REGISTRY_ID]
+    assert len(entry) == 1 and entry[0]["konfiguracje"] == len(lab.SPACE) == 405
+    assert proby.liczba_prob() >= len(lab.SPACE)
+
+
+def test_report_marks_kept_rules_as_candidates_not_admitted_strategies():
+    out = lab.report(lab.empty())
+    assert out["registry"] == {"id": lab.REGISTRY_ID, "trials": len(lab.SPACE)}
+    assert "kandydat" in out["kept_means"] and "bramk" in out["kept_means"]
