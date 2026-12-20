@@ -2,11 +2,11 @@
   "strategy_id": "strategia-v1",
   "content_hash": "5e5b7ab5c58ce3bf0a2f20d783acbfca0ec2f9c274fb2ad6b4ec2c90cf4b466b",
   "freeze_date": "2026-12-07",
-  "updated_at": "2026-12-18T21:54:39Z",
+  "updated_at": "2026-12-20T17:50:20Z",
   "trades": 0,
   "open_positions": 2,
   "capital_pln": 10000.0,
-  "equity_pln": 9985.060046254608,
+  "equity_pln": 9983.27389556591,
   "cash_pln": 9264.801582152397,
   "positions": [
     {
@@ -16,8 +16,8 @@
       "day": "2026-12-09",
       "stop": 106.97410982414513,
       "risk": 38.62218666438965,
-      "value": 466.27192786582964,
-      "pnl": -7.237408555049342
+      "value": 465.1156319434813,
+      "pnl": -8.393704477397705
     },
     {
       "symbol": "FOX",
@@ -26,8 +26,8 @@
       "day": "2026-12-09",
       "stop": 57.206206089250124,
       "risk": 29.163690748125816,
-      "value": 253.98653623638165,
-      "pnl": -7.702545190343642
+      "value": 253.35668147003162,
+      "pnl": -8.332399956693678
     }
   ],
   "execution_ledger": 1,
@@ -38,7 +38,6 @@
     "online": true,
     "members": 503,
     "missing": [
-      "AES",
       "AIZ",
       "AME",
       "AXP",
@@ -48,16 +47,13 @@
       "FDXF",
       "HONA",
       "IEX",
-      "KVUE",
-      "PSKY",
-      "TECH",
-      "WBD"
+      "VYLR"
     ],
-    "covered": 489,
-    "minimum": 489,
+    "covered": 493,
+    "minimum": 493,
     "spy": 727.3900146484375,
-    "usd_pln": 4.153500080108643,
-    "last_membership_change": "2026-08-18",
+    "usd_pln": 4.143199920654297,
+    "last_membership_change": "2026-12-04",
     "backup": []
   },
   "skipped": {
@@ -66,7 +62,7 @@
   "profit_factor": null,
   "expectancy_r": null,
   "max_dd_pct": 0.2856364680824286,
-  "net_pln": -14.939953745391904,
+  "net_pln": -16.726104434090303,
   "cagr_pct": null,
   "stopped": false,
   "stop_reason": "kontynuuj",

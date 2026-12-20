@@ -539,3 +539,19 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 18.12 zweryfikowana, pokrycie 489/503): 0 zamkniętych transakcji, 2 otwarte pozycje, wynik
   −14,94 zł (≈ −3,6 $, −0,15%; dzień wcześniej −24,46 zł), DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +0,9%
   (721,14 → 727,39 $). Nadal za mało danych do porównania z badaniem.
+
+## 2026-12-20 (niedziela) — przegląd tygodnia 14–20.12
+
+- Bramka (ponowny walk-forward z nowymi danymi): bez zmian statusu — żadna strategia nie weszła ani nie wypadła;
+  nadal żadna nie jest dopuszczona, system nie generuje zleceń. Trend SEPA US osłabł: 524 → 565 transakcji OOS,
+  PF 1,40 → 1,31, EV +0,238 → +0,201 R (DD 26,6%). GPW-trend „dopuszczona” tylko w wariancie wrażliwości 30 000 zł
+  (informacyjnie, nie do handlu).
+- Papier tygodnia: 0 zamkniętych transakcji, 0 zł, zasady tak/nie 0/0. Dane: 66/66 spółek GPW do handlu, 0 błędów,
+  141 ostrzeżeń (starsze luki poza oknem kontroli).
+- Forward v1 (sesja 18.12, pokrycie 493/503): 0 transakcji, 2 otwarte, −16,73 zł (−0,17%), DD 0,3% vs SPY +2,55% w PLN
+  — kontynuuj; stop nie zadziałał. Pierwszy przebieg przerwany blokadą bazy (równolegle z badaniem), drugi poprawny.
+- Hipotezy zbadane w tygodniu: 4 (nr 5 v12, 6 v13, 13 v14; nr 4 v11 z 15.12) — wszystkie odrzucone, żadna nie bije SPY
+  w PLN, Deflated Sharpe 0,00–0,24. Rejestr: 464 próby (17 wpisów, w tym 405 reguł laboratorium); przeszło 0.
+- Niezbadane w sekcji 4: 14, 15, 16, 17, 18 (+10 czeka na dane) — ≥ 3, więc bez nowych hipotez w tym przeglądzie.
+- Odprawa 18.12: risk-off, SPY −0,6% od SMA200, 53% spółek nad SMA200, zmienność 96. percentyl; najsilniejsze
+  sektory: dobra podstawowe, użyteczność publiczna, ochrona zdrowia.
