@@ -74,6 +74,12 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
   (kredyty Firecrawl) albo kalendarz federalreserve.gov przez parser `history_lab.fed_rows` (host poza listą
   dozwolonych w kontenerze; działa w GitHub Actions). Potrzebne do hipotezy 17; przyda się też jako kontekst
   dla odprawy (np. „dziś ogłoszenie FOMC”). Daty z harmonogramu znane z góry, więc bez zaglądania w przyszłość.
+- [ ] U15. (21.12, zmiana źródła) Skład S&P 500 z fja05680/sp500 ma od 21.12 nowy plik (`S&P 500 Ticker Intervals.csv`)
+  i przepisaną historię sprzed 2019 r.: ticker z dnia notowania (np. HWP do 2002, potem HPQ), przywrócone brakujące
+  spółki, poprawione daty. Kod już czyta nowy plik. Do zrobienia: (a) zmierzyć wpływ na pokrycie notowań Yahoo w
+  latach 2011–2018 (stare tickery mogą nie mieć notowań pod tą nazwą) — liczba spółek bez danych przed i po zmianie;
+  (b) jeśli pokrycie spadło, mapa starych tickerów na obecne nazwy Yahoo (tylko dla notowań, skład bez zmian);
+  (c) zapisać w raportach nowych badań wersję źródła (commit fja05680). Wcześniejszych badań NIE przeliczamy pod wynik.
 - [x] U11. (10.12: `market_monitor/waluta.py`, `paper-trading/wyniki-usd.md`, plan sekcja 1 w USD; nowe badania podają USD w raporcie — w rutynie) Wynik każdego badania także w USD (informacyjnie: CAGR, DD, vs SPY w USD) obok PLN — Karol mieszka w USA.
   Bramka bez zmian. Przy okazji przeliczyć „Uczciwą matematykę” w planie na USD.
 - [—] U4. (wstrzymane 10.12 — tylko USA) Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.

@@ -1,7 +1,9 @@
 """Uniwersum spółek do badań bez survivorship bias (na ile pozwalają dane).
 
-USA: historyczny skład S&P 500 (plik `sp500_ticker_start_end.csv` z publicznego repozytorium
-fja05680/sp500, zbudowany ze zmian w indeksie od 1996 r.). Spółka może być kupiona w backteście
+USA: historyczny skład S&P 500 (plik `S&P 500 Ticker Intervals.csv` z publicznego repozytorium
+fja05680/sp500, zbudowany ze zmian w indeksie od 1996 r.; do 21.12.2026 plik nazywał się
+`sp500_ticker_start_end.csv`). Od grudnia 2026 źródło podaje także przed 2019 r. ticker notowany
+w danym dniu (np. HWP do 2002-05-06, potem HPQ), a nie późniejszy. Spółka może być kupiona w backteście
 tylko w dniach, w których należała do indeksu — także te, które potem wypadły albo zbankrutowały.
 Ograniczenie: Yahoo nie ma notowań wielu spółek wycofanych z obrotu; brakujące są raportowane
 jako luka pokrycia, nie ukrywane.
@@ -19,7 +21,7 @@ import pandas as pd
 
 log = logging.getLogger(__name__)
 
-SP500_URL = "https://raw.githubusercontent.com/fja05680/sp500/master/sp500_ticker_start_end.csv"
+SP500_URL = "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Ticker%20Intervals.csv"
 SP500 = "SP500"
 WIG20 = "WIG20"
 WIG20_CSV = Path(__file__).resolve().parent / "data" / "wig20.csv"

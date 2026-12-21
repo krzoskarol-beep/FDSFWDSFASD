@@ -312,3 +312,11 @@ def test_save_and_approval(tmp_path):
     assert research.is_approved(conn, "trend", "US") and not research.is_approved(conn, "orb", "US")
     assert appr["trend"]["US"]["params"] == {"x": 1}
     assert conn.execute("SELECT COUNT(*) FROM research_results").fetchone()[0] == 2
+
+
+def test_sp500_url_points_to_renamed_file():
+    # 21.12.2026 źródło przemianowało sp500_ticker_start_end.csv; stary adres zwraca 404
+    assert universe.SP500_URL.endswith("/S%26P%20500%20Ticker%20Intervals.csv")
+    seen = []
+    m = universe.fetch_sp500(lambda url: seen.append(url) or "ticker,company,start_date,end_date\nAAA,x,2020-01-01,\n")
+    assert seen == [universe.SP500_URL] and list(m["symbol"]) == ["AAA"]
