@@ -211,3 +211,27 @@ Prawdziwe dane (kopia laboratorium, 2026-12-21 10:21 UTC): budowa pulpitu 0,15 s
 w poziomie), 0 błędów strony. Tożsamość P&L na 112 prawdziwych portfelach: maks. |różnica| 1,47·10⁻⁶ USD.
 
 `python -m pytest -q -p no:cacheprovider quant_lab/tests`: **222 passed**, 19 ostrzeżeń, 398 s.
+
+## 2026-12-21 — etap 10: testy końcowe
+
+`python -m pytest -q -p no:cacheprovider quant_lab/tests/test_stage10_scenarios.py`:
+- pierwsze uruchomienie: **1 failed, 20 passed** — `test_stale_price_blocks_buys_…`, ostatnia asercja (zakup po
+  powrocie danych). Analiza: błąd projektu testu, nie kodu — sygnał kupna ETH trwał tylko w trakcie luki, więc po
+  powrocie danych nie było czego kupować. Sprawdzone przebiegiem z sygnałem przedłużonym o 5 h: statusy
+  3×COMPLETE → 6×STALE → 4×INCOMPLETE → COMPLETE, zakup ETH dokładnie na pierwszym otwarciu po pierwszej pełnej
+  wycenie, żadnego zakupu wcześniej. Test poprawiony tak, by sprawdzał to wprost (dokładna chwila wznowienia);
+  pozostałe oczekiwania bez zmian.
+- po poprawce: **21 passed** (5,5 s); scenariusz 14 (100 000 wykonań) 5,1 s.
+
+`python -m pytest -q -p no:cacheprovider quant_lab/tests/test_stage10_cli.py`: **7 passed** (8,1 s) — polecenia
+init (idempotentne), forward, audit, portfolios (672 000), status, dashboard, evidence (liczby z zapytań na bazie,
+„BRAK zapisów.” na pustej bazie), backup → restore (ten sam dziennik, łańcuch nienaruszony), soak, readiness,
+healthcheck (kod 1 bez usługi).
+
+Pokrycie (przed nowymi testami CLI): 243 passed, kod produkcyjny 88,13%; evidence.py 0%, cli.py 42%.
+Po: `python -m pytest quant_lab/tests -q -p no:cacheprovider --cov --cov-config=quant_lab/.coveragerc
+--cov-report=term --cov-fail-under=85` → **250 passed**, 120 ostrzeżeń, 536 s, **89,41%**, „Required test coverage
+of 85% reached”, kod wyjścia 0.
+
+Weryfikacja, że CI nie ukrywa błędów testów mimo `| tee`: zadanie 156622095531 (B12) — krok „Testy (bez sieci)”
+zakończony `failure`, więc niezaliczony test przerywa CI.

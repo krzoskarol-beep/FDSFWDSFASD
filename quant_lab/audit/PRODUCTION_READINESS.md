@@ -1,6 +1,6 @@
 # Gotowość produkcyjna (paper trading)
 
-Stan na 2026-12-21 (etap 9). **System nie jest uznany za gotowy do pracy 24/7**, dopóki test 72 h nie zakończy się
+Stan na 2026-12-21 (etap 10). **System nie jest uznany za gotowy do pracy 24/7**, dopóki test 72 h nie zakończy się
 rzeczywiście (start 2026-12-21 10:05:41 UTC; najwcześniejszy możliwy koniec 2026-12-24 10:05 UTC). Wszystkie operacje są wyłącznie papierowe; w kodzie nie ma ścieżki składania prawdziwych zleceń (moduł L2
 używa wyłącznie publicznych ksiąg zleceń i kont `paper_*`).
 
@@ -17,7 +17,7 @@ używa wyłącznie publicznych ksiąg zleceń i kont `paper_*`).
 | Backup i odtworzenie | gotowe | codzienna kopia z weryfikacją (B18); przy starcie: `PRAGMA integrity_check`, przy uszkodzeniu odtworzenie z najnowszej poprawnej kopii (uszkodzony plik zachowany) — scenariusz 16 |
 | Test ciągłości 72 h | **W TOKU — niezaliczony** | start 2026-12-21 10:05:41 UTC (Docker, kopia prawdziwego laboratorium); raport: `python -m quant_lab soak`. Środowisko tej sesji jest tymczasowe — jeśli kontener sesji zostanie zwolniony przed upływem 72 h, test trzeba uruchomić na trwałym hoście |
 | Pulpit (telefon + komputer) | gotowe | etap 9: 14 sekcji, tylko odczyt; serwer udostępnia wyłącznie stronę i `/health` (B17) |
-| Pokrycie testami ≥ 85% | niezmierzone | etap 10 |
+| Pokrycie testami ≥ 85% | gotowe | 89,41% kodu produkcyjnego, 250 testów; próg sprawdzany w CI (`--cov-fail-under=85`) |
 
 Nierozwiązane problemy: patrz `BUG_REPORT.md` (U1–U3) i `AUDIT_PROGRESS.md`.
 

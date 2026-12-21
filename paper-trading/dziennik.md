@@ -599,3 +599,7 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   wartość wszystkich 112 portfeli, wynik zrealizowany i niezrealizowany, wykresy, pełny ranking ze wskaźnikami
   (Sharpe, Sortino, Calmar, PF, obsunięcie), pozycje, koszty, decyzje AI z uzasadnieniem, stan modeli, źródła
   danych, błędy i audyt. Wskaźniki pokazują „—”, dopóki historia jest za krótka, żeby coś znaczyły.
+- Etap 10: 250 testów automatycznych, wszystkie zaliczone; testy obejmują 89% kodu (wymagane 85%), a próg jest
+  teraz pilnowany przy każdej zmianie. Każdy z 17 obowiązkowych scenariuszy awarii ma swój test — m.in. 100 000
+  symulowanych transakcji bez ani jednego centa rozbieżności salda i zachowanie przy nieaktualnej cenie (zakupy
+  wstrzymane, kapitał nie liczony ze starej ceny).

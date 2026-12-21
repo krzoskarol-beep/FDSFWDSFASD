@@ -45,9 +45,11 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: quant_lab/requirements.txt
-      - run: pip install -r quant_lab/requirements.txt pytest
-      - name: Testy (bez sieci)
-        run: python -m pytest quant_lab/tests -q -p no:cacheprovider 2>&1 | tee pytest.txt
+      - run: pip install -r quant_lab/requirements.txt pytest==8.4.2 pytest-cov==7.1.0
+      - name: Testy (bez sieci) i pokrycie kodu ≥ 85% (etap 10)
+        run: >-
+          python -m pytest quant_lab/tests -q -p no:cacheprovider --cov --cov-config=quant_lab/.coveragerc
+          --cov-report=term --cov-fail-under=85 2>&1 | tee pytest.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

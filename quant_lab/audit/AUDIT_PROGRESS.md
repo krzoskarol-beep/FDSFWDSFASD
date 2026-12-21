@@ -13,8 +13,8 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 | 6 | Źródła informacji | CZĘŚCIOWO (SEC wymaga kontaktu w User-Agent; ETF kreacje i on-chain niedostępne) | `c6ceb9a` | `sources.py`, `tests/test_stage6_sources.py`, `dowody/etap6-zrodla-prawdziwe-dane.md`, `REQUIREMENTS_MATRIX.md` |
 | 7 | Architektura 112 portfeli × 6000 USD | ZROBIONE | `4edcacc` | `portfolios.py`, `tests/test_stage7_portfolios.py`, B15/B16 w `BUG_REPORT.md` |
 | 8 | Praca 24/7 | ZROBIONE poza testem 72 h (W TOKU od 2026-12-21 10:05 UTC) | `c50d681` | `service.py`, `deploy/`, `tests/test_stage8_service.py`, `PRODUCTION_READINESS.md` |
-| 9 | Dashboard | ZROBIONE | (ten commit) | `dashboard.py`, `tests/test_stage9_dashboard.py`, zrzuty Galaxy S24 / komputer (opis poniżej) |
-| 10 | Testy końcowe (≥200, pokrycie ≥85%) | nie rozpoczęty | — | — |
+| 9 | Dashboard | ZROBIONE | `cf9b6dd` | `dashboard.py`, `tests/test_stage9_dashboard.py`, zrzuty Galaxy S24 / komputer (opis poniżej) |
+| 10 | Testy końcowe (≥200, pokrycie ≥85%) | ZROBIONE: 250 testów, pokrycie 89,41%, 17/17 scenariuszy | (ten commit) | `tests/test_stage10_scenarios.py`, `tests/test_stage10_cli.py`, `.coveragerc`, próg w CI, `TEST_RESULTS.md` |
 
 ## Dziennik
 
@@ -171,3 +171,17 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 - Tożsamość księgowa na prawdziwych danych: zrealizowany + niezrealizowany − (kapitał − 6000) — maks. |różnica|
   1,5·10⁻⁶ USD dla 112 portfeli.
 - Nowe testy: `tests/test_stage9_dashboard.py` — 11 passed.
+
+### 2026-12-21 — etap 10
+
+- Polecenie (identyczne jak w CI): `python -m pytest quant_lab/tests -q -p no:cacheprovider --cov
+  --cov-config=quant_lab/.coveragerc --cov-report=term --cov-fail-under=85` → **250 passed**, pokrycie kodu
+  produkcyjnego **89,41%** (6561 instrukcji, 695 niepokrytych; testy wyłączone z pomiaru), 536 s, kod wyjścia 0.
+- Księgowość i ryzyko: execution 95%, simulator 98%, protection 99%, auditor 91%, db 99%, lab 97%, portfolios 97%.
+- Najsłabiej: macro 58%, market_data 67%, pipeline 68%, cli 71% — niepokryte są głównie parsery odpowiedzi HTTP
+  dostawców i ścieżki sieciowe cyklu; działają w zadaniu CI „cykl na prawdziwych danych”, ale testy bez sieci ich
+  nie obejmują.
+- Nowe scenariusze: 5 (nieaktualna cena — test w symulatorze), 14 (100 000 wykonań przez `execute_market`
+  i dziennik z łańcuchem skrótów, 4 portfele, uzgodnienie z `auditor.replay`, 5 s). Mapa 17 scenariuszy → nazwane
+  testy sprawdzana testem (`test_every_mandatory_scenario_has_a_test[1..17]`).
+- Próg pokrycia 85% dopisany do CI — spadek poniżej przerywa zadanie testów.
