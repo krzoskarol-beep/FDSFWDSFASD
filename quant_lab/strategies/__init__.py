@@ -184,8 +184,9 @@ def sig_ml(ctx: Ctx, p: dict) -> pd.DataFrame:
     from .. import ml as mlmod
     key = ("ml", p["model"], p["horizon"])
     if key not in ctx.cache:
-        ctx.cache[key] = mlmod.walk_forward(ctx.close, ctx.volume, ctx.taker_buy, kind=p["model"],
-                                            horizon=p["horizon"]).proba
+        res = mlmod.walk_forward(ctx.close, ctx.volume, ctx.taker_buy, kind=p["model"], horizon=p["horizon"])
+        ctx.cache[key] = res.proba
+        ctx.cache[("ml_wf", p["model"], p["horizon"])] = res   # do rejestru modeli (lab.run_backtest)
     prob = ctx.cache[key]
     score = prob.where(prob > p["threshold"])
     return ind.sample_and_hold(_topk(score, p["top_k"]), max(1, p["horizon"] // 4))

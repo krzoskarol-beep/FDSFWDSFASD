@@ -242,6 +242,11 @@ def test_walk_forward_no_future_training(ctx, tmp_path):
     ml.register(conn, "t", v + 1, {"status": "active"})
     assert ml.rollback(conn, "t") == f"t-v{v}"
     assert conn.execute("SELECT kind FROM incidents").fetchone()[0] == "model_rollback"
+    # pełna historia wersji do rejestru, ostatnia aktywna zapisana na dysk
+    n = ml.register_history(conn, "h", res, tmp_path / "models")
+    rows = conn.execute("SELECT version, status, path FROM models WHERE name='h' ORDER BY version").fetchall()
+    assert n == len(res.models) == len(rows) and any(r["path"] for r in rows)
+    assert (tmp_path / "models" / f"h-v{max(m.get('version', 0) for m in res.models)}.pkl").exists()
 
 
 # ------------------------------------------------------------------ zabezpieczenia

@@ -71,6 +71,7 @@ class Book:
     trade_returns: list[float] = field(default_factory=list)
     n_fills: int = 0
     halted: bool = False
+    halted_ts: int | None = None                                 # pierwsza świeca po przekroczeniu limitu DD
 
     def __post_init__(self):
         self.peak_equity = self.peak_equity or self.initial

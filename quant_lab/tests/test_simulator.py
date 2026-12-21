@@ -107,3 +107,27 @@ def test_protection_exit_can_execute_below_threshold_on_gap():
     assert e["shortfall"] > 0 and e["exec_equity"] < e["threshold"]
     act = [h for h in r.protection_events if h["event"] == "activated"][0]
     assert act["equity"] >= 6000 * 1.03
+
+
+def test_drawdown_halt_records_time_and_blocks_buys(ctx):
+    """Po przekroczeniu limitu obsunięcia strategia nie kupuje; moment zatrzymania jest zapisany, żeby
+    płaski kapitał po zatrzymaniu nie był liczony jako wynik poza próbą."""
+    from quant_lab.simulator import Recorder
+
+    class Fills(Recorder):
+        def __init__(self):
+            self.f = []
+
+        def fill(self, sid, f, decision_id, stress):
+            if not stress:
+                self.f.append(f)
+
+    W = const_w(ctx, w=1.0)
+    rec = Fills()
+    r = simulate("x", W, ctx, CostModel(10, 2, 0.1), Risk(dd_halt=0.0001), start=300, recorder=rec)
+    b = r.state.book
+    assert b.halted and b.halted_ts is not None and ctx.index[300] <= b.halted_ts <= ctx.index[-1]
+    assert any(f.side == "buy" for f in rec.f)
+    assert not [f for f in rec.f if f.side == "buy" and f.ts > b.halted_ts + 3600]  # bez nowych zakupów
+    st = SimState.from_json(r.state.to_json())
+    assert st.book.halted_ts == b.halted_ts

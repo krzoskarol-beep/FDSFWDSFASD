@@ -189,6 +189,8 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
         st.book.peak_equity = max(st.book.peak_equity, eq)
         st.stress.equity = seq
         if st.book.peak_equity > 0 and 1 - eq / st.book.peak_equity > risk.dd_halt:
+            if not st.book.halted:
+                st.book.halted_ts = int(ts)
             st.book.halted = True  # strategia przekroczyła limit obsunięcia: bez nowych zakupów
         exposure = st.book.exposure(prices)
         rec.equity(sid, ts, eq, st.book.cash, exposure, seq)

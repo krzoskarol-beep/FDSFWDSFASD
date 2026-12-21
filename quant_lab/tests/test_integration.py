@@ -48,6 +48,8 @@ def test_backtest_all_112(world):
     assert not errs
     n = world["conn"].execute("SELECT COUNT(DISTINCT strategy_id) FROM metrics").fetchone()[0]
     assert n == 112
+    # modele rodziny ML trafiają do rejestru wersji (rozdz. 35/39: trenowanie modeli)
+    assert world["conn"].execute("SELECT COUNT(*) FROM models WHERE name LIKE 'ml-%'").fetchone()[0] > 0
     m = next(iter(bts.values()))
     for k in ("net_return", "max_drawdown", "sortino", "profit_factor", "stability", "stress_net_return", "dsr",
               "oos_return", "n_trades"):

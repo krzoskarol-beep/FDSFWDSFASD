@@ -7,6 +7,7 @@ nowa wersja gorsza na walidacji od poprzedniej albo z błędem jest wycofywana (
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import pickle
 from dataclasses import dataclass
 
@@ -51,6 +52,7 @@ def stack(feats: dict[str, pd.DataFrame], cols: list[str]) -> pd.DataFrame:
 class WFResult:
     proba: pd.DataFrame
     models: list[dict]
+    final_model: object = None
 
 
 def make_model(kind: str):
@@ -110,7 +112,30 @@ def walk_forward(close: pd.DataFrame, volume: pd.DataFrame, taker_buy: pd.DataFr
             proba.loc[s.index, s.columns] = s.values
     if conn is not None and name and prev is not None:
         register(conn, name, prev["version"], models[-1] if models else {}, prev["model"])
-    return WFResult(proba, models)
+    return WFResult(proba, models, prev["model"] if prev else None)
+
+
+def register_history(conn, name: str, res: WFResult, model_dir=None) -> int:
+    """Zapisuje do rejestru każdą wersję z walk-forward (aktywne, wycofane, błędne) — historia nie jest
+    nadpisywana, wycofanie ma własny wpis. Ostatnia aktywna wersja zapisywana na dysk, jeśli podano katalog."""
+    n, last_ver = 0, max((m.get("version", 0) for m in res.models), default=0)
+    for i, m in enumerate(res.models):
+        meta = dict(m)
+        if m.get("status") == "rolled_back":
+            mid = f"{name}-rb{i}"
+            conn.execute("INSERT OR REPLACE INTO models VALUES(?,?,?,?,?,?,?,?)",
+                         (mid, name, m.get("kept_version"), db.now_iso(), m.get("t"), json.dumps(meta, default=str),
+                          "rolled_back", None))
+            n += 1
+            continue
+        path = None
+        if model_dir is not None and m.get("version") == last_ver and res.final_model is not None:
+            Path(model_dir).mkdir(parents=True, exist_ok=True)
+            path = Path(model_dir) / f"{name}-v{last_ver}.pkl"
+        register(conn, name, m["version"], meta, res.final_model if path else None, path)
+        n += 1
+    conn.commit()
+    return n
 
 
 def register(conn, name: str, version: int, metrics: dict, model=None, path=None) -> str:

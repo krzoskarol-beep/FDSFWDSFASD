@@ -20,7 +20,7 @@ from . import agents, db, guard, metrics
 from . import live_signals
 from . import news as newsmod
 from . import strategies as S
-from .config import BY_SYMBOL, MACRO, PKG, STABLE, TRADABLE, load_research_config
+from .config import BY_SYMBOL, MACRO, PKG, STABLE, TRADABLE, home, load_research_config
 from .context import Ctx, build
 from .execution import CostModel
 from .market_data import MarketDataEngine
@@ -143,6 +143,13 @@ def run_backtest(conn, ctx: Ctx, specs: list[S.Spec], warmup: int = 300, holdout
         m["is_return"] = float(r.equity[h] / cap - 1) if h > 0 else float("nan")
         h_ts = int(r.index[h]) if 0 <= h < len(r.index) else 0
         m["oos_trades"] = sum(1 for t in r.state.book.realized_ts if t >= h_ts)
+        m["halted_ts"] = r.state.book.halted_ts
+        if r.state.book.halted_ts is not None and r.state.book.halted_ts <= h_ts:
+            # zatrzymana limitem obsunięcia przed okresem poza próbą: płaski kapitał to nie wynik OOS
+            m["oos_return"] = float("nan")
+            m["oos_note"] = "zatrzymana limitem obsunięcia przed okresem poza próbą"
+        elif r.state.book.halted_ts is not None:
+            m["oos_note"] = "zatrzymana limitem obsunięcia w okresie poza próbą"
         m["wf_segments"] = segment_returns(r.equity)
         m["exposure_avg"] = float(np.mean(r.exposure)) if len(r.exposure) else 0.0
         m["partial_fills"] = r.partial_fills
@@ -168,6 +175,10 @@ def run_backtest(conn, ctx: Ctx, specs: list[S.Spec], warmup: int = 300, holdout
             conn.execute("INSERT OR REPLACE INTO metrics VALUES(?,?,?,?)",
                          (sp.strategy_id, asof, phase, json.dumps(metrics.clean(m), default=str)))
     if store:
+        from . import ml as mlmod
+        for key, res in list(ctx.cache.items()):
+            if isinstance(key, tuple) and key[0] == "ml_wf":
+                mlmod.register_history(conn, f"ml-{key[1]}-h{key[2]}", res, home() / "models")
         conn.commit()
     return results
 

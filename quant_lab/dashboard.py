@@ -19,13 +19,13 @@ CSS = """
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
 background:var(--bg);color:var(--ink)}header{padding:14px 16px;border-bottom:1px solid #26313d;position:sticky;top:0;
 background:var(--bg);z-index:2}h1{font-size:18px;margin:0}small,.mute{color:var(--mute)}
-main{display:grid;gap:12px;padding:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-.card{background:var(--card);border-radius:10px;padding:12px 14px;overflow-x:auto}.card h2{font-size:15px;margin:0 0 8px}
+main{display:grid;gap:12px;padding:12px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+.card{background:var(--card);border-radius:10px;padding:12px 14px;overflow-x:auto;min-width:0}td small{white-space:normal}.card h2{font-size:15px;margin:0 0 8px}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid #26313d;
 text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}.pos{color:var(--pos)}
 .neg{color:var(--neg)}.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#26313d}
 .big{font-size:26px;font-weight:600}.wide{grid-column:1/-1}svg{width:100%;height:auto}
-@media (max-width:480px){main{padding:8px;grid-template-columns:1fr}.big{font-size:22px}td,th{padding:3px 4px}}
+@media (max-width:480px){main{padding:8px;grid-template-columns:1fr}.big{font-size:22px}td,th{padding:3px 4px}.spark{display:none}table{font-size:12px}}
 """
 
 
@@ -85,10 +85,10 @@ Handel papierowy: {'<b class="neg">WSTRZYMANY</b>' if halt else 'aktywny'}</p></
                               params=[r.strategy_id])["equity"].tolist()
         ret = r.equity / r.initial - 1
         rows.append(f"<tr><td>{r.strategy_id}<br><small>{html.escape(r.origin or '')}</small></td>"
-                    f"<td>{r.equity:,.0f}</td><td class='{_cls(ret)}'>{_p(ret)}</td><td style='width:90px'>"
+                    f"<td>{r.equity:,.0f}</td><td class='{_cls(ret)}'>{_p(ret)}</td><td class='spark' style='width:90px'>"
                     f"{spark(e[-500:], 90, 24, '#3fb950' if ret >= 0 else '#f85149')}</td></tr>")
     parts.append("<section class='card wide'><h2>12 głównych portfeli</h2><table><tr><th>Portfel</th><th>Wartość $</th>"
-                 "<th>Wynik</th><th>Kapitał</th></tr>" + "".join(rows) + "</table></section>")
+                 "<th>Wynik</th><th class='spark'>Kapitał</th></tr>" + "".join(rows) + "</table></section>")
     # laboratorium
     lab = acc[(acc["kind"] == "lab") & (acc["status"] == "active")].copy()
     if len(lab):
