@@ -63,6 +63,10 @@ SCHEMA_SQL = [
          fill_id TEXT PRIMARY KEY, strategy_id TEXT, symbol TEXT, side TEXT, qty REAL, fill_ts INTEGER, venue TEXT,
          snapshot_id INTEGER, gap_s REAL, model_price REAL, model_slip_bps REAL, model_fee_bps REAL,
          l2_vwap REAL, l2_mid REAL, l2_slip_bps REAL, l2_fee_bps REAL, l2_unfilled REAL, created_at TEXT)""",
+    # AUDIT V2 P0-5: płynność migawki zużyta przez zlecenia z tej samej puli (konkurujące o jedną księgę)
+    """CREATE TABLE IF NOT EXISTS l2_consumed(
+         pool TEXT, snapshot_id INTEGER, side TEXT, price REAL, qty REAL,
+         PRIMARY KEY(pool, snapshot_id, side, price))""",
 ]
 PAPER_APPEND_ONLY = ["paper_orders", "paper_fills", "l2_crosscheck"]
 
@@ -70,6 +74,9 @@ PAPER_APPEND_ONLY = ["paper_orders", "paper_fills", "l2_crosscheck"]
 def ensure_schema(conn) -> None:
     for q in SCHEMA_SQL:
         conn.execute(q)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(paper_accounts)")}
+    if "pool" not in cols:                                   # migracja istniejących baz (P0-5)
+        conn.execute("ALTER TABLE paper_accounts ADD COLUMN pool TEXT DEFAULT 'shared'")
     for t in PAPER_APPEND_ONLY:
         conn.execute(f"CREATE TRIGGER IF NOT EXISTS {t}_no_update BEFORE UPDATE ON {t} "
                      f"BEGIN SELECT RAISE(ABORT, 'dziennik {t} jest tylko do dopisywania'); END;")
@@ -281,9 +288,11 @@ class PaperExchange:
         ensure_schema(conn)
 
     # --- konta
-    def open_account(self, account: str, capital: float) -> None:
-        self.conn.execute("INSERT OR IGNORE INTO paper_accounts(account,cash,initial,fees,updated_at) "
-                          "VALUES(?,?,?,0,?)", (account, capital, capital, db.now_iso()))
+    def open_account(self, account: str, capital: float, pool: str = "shared") -> None:
+        """`pool` = pula płynności. Konta z tej samej puli konkurują o tę samą płynność każdej migawki L2
+        (jedno zużycie poziomu); niezależne eksperymenty portfelowe dostają osobne pule (AUDIT V2 P0-5)."""
+        self.conn.execute("INSERT OR IGNORE INTO paper_accounts(account,cash,initial,fees,updated_at,pool) "
+                          "VALUES(?,?,?,0,?,?)", (account, capital, capital, db.now_iso(), pool))
         self.conn.commit()
 
     def account(self, account: str) -> dict:
@@ -334,6 +343,12 @@ class PaperExchange:
     def _execute(self, account, venue, symbol, side, qty, key, decision_ms, latency_ms, fail_after_fills):
         conn = self.conn
         oid = db.new_id("PO")
+        # AUDIT V2 P0-4: wyłącznik awaryjny sprawdzany wewnątrz transakcji wykonania (BEGIN IMMEDIATE), więc
+        # nie ma okna między sprawdzeniem a zaksięgowaniem; nieczytelny stan blokuje wykonanie
+        halted, why = db.trading_halt(conn)
+        if halted:
+            r = self._reject(oid, key, account, venue, symbol, side, qty, "emergency_halt", decision_ms, latency_ms)
+            return r | {"halt_reason": why}
         acct = conn.execute("SELECT * FROM paper_accounts WHERE account=?", (account,)).fetchone()
         if acct is None:
             return self._reject(oid, key, account, venue, symbol, side, qty, "unknown_account", decision_ms, latency_ms)
@@ -342,6 +357,19 @@ class PaperExchange:
             return self._reject(oid, key, account, venue, symbol, side, qty, "no_book_after_latency", decision_ms,
                                 latency_ms)
         bids, asks = json.loads(snap["bids"]), json.loads(snap["asks"])
+        pool = acct["pool"] or "shared"
+        used = {r["price"]: r["qty"] for r in conn.execute(
+            "SELECT price, qty FROM l2_consumed WHERE pool=? AND snapshot_id=? AND side=?", (pool, snap["id"], side))}
+        if used:                                             # odejmij płynność zużytą wcześniej z tej migawki
+            lv = asks if side == "buy" else bids
+            lv = [[p, a - used.get(p, 0.0)] for p, a in lv if a - used.get(p, 0.0) > 1e-15]
+            if not lv:
+                return self._reject(oid, key, account, venue, symbol, side, qty, "liquidity_consumed", decision_ms,
+                                    latency_ms, snap["id"], snap["quality"])
+            if side == "buy":
+                asks = lv
+            else:
+                bids = lv
         spec = load_spec(conn, venue, symbol)
         lot, min_qty, min_notional = (spec.lot, spec.min_qty, spec.min_notional) if spec else (1e-8, 0.0, 1.0)
         pos = conn.execute("SELECT * FROM paper_positions WHERE account=? AND symbol=?", (account, symbol)).fetchone()
@@ -386,6 +414,8 @@ class PaperExchange:
             if fail_after_fills is not None and n >= fail_after_fills:
                 raise RuntimeError("symulowana awaria w trakcie księgowania")
             conn.execute("INSERT INTO paper_fills VALUES(?,?,?,?,?,?,?,?)", f)
+            conn.execute("INSERT INTO l2_consumed VALUES(?,?,?,?,?) ON CONFLICT(pool, snapshot_id, side, price) "
+                         "DO UPDATE SET qty=qty+excluded.qty", (pool, snap["id"], side, f[3], f[4]))
         if side == "buy":
             new_qty = held + total
             avg = ((pos["avg"] * held if pos else 0.0) + notional) / new_qty

@@ -356,6 +356,32 @@ def liquidity_ok(liq_units: float | None) -> bool:
     return liq_units is not None and math.isfinite(liq_units) and liq_units > 0
 
 
+def exposure_cap(book: Book, sym: str, o: float, px: float, costs: CostModel, risk: Risk) -> float:
+    """AUDIT V2 P0-1: największa ilość zakupu, przy której PO wykonaniu (cena otwarcia `o`, cena z poślizgiem `px`,
+    prowizja) pozycja nie przekracza `max_position`, a ekspozycja brutto `max_gross` kapitału. Liczone przy cenie
+    wykonania, nie decyzji. Pozostałe pozycje wyceniane ostatnią znaną ceną; brak takiej ceny → 0 (bez zakupu).
+
+    Kapitał po zakupie q: E − q·(px − o) − q·px·f; warunek (qty + q)·o ≤ L·(kapitał po zakupie) daje
+    q ≤ (L·E − qty·o) / (o + L·((px − o) + px·f))."""
+    f = costs.fee_bps * costs.multiplier / 1e4
+    others = 0.0
+    for s, p in book.positions.items():
+        if s == sym or p.qty <= 0:
+            continue
+        m = book.marks.get(s)
+        if not m or not (m[0] > 0 and math.isfinite(m[0])):
+            return 0.0                                              # nieznana wartość portfela: bez zakupu
+        others += p.qty * m[0]
+    held = book.qty(sym)
+    eq = book.cash + others + held * o
+    if not (eq > 0 and math.isfinite(eq)):
+        return 0.0
+    denom = lambda lim: o + lim * ((px - o) + px * f)                # noqa: E731
+    q_pos = (risk.max_position * eq - held * o) / denom(risk.max_position)
+    q_gross = (risk.max_gross * eq - others - held * o) / denom(risk.max_gross)
+    return max(0.0, min(q_pos, q_gross))
+
+
 def execute_market(book: Book, sym: str, qty_signed: float, o: float, liq_units: float, range_frac: float,
                    costs: CostModel, risk: Risk, ts: int, reason: str) -> FillEvent | None:
     """Zlecenie rynkowe po otwarciu świecy. `liq_units` i `range_frac` pochodzą wyłącznie z zamkniętych
@@ -376,8 +402,8 @@ def execute_market(book: Book, sym: str, qty_signed: float, o: float, liq_units:
     px = o * (1 + slip) if side == "buy" else o * (1 - slip)
     if side == "buy":
         max_q = book.cash / (px * (1 + costs.fee_bps * costs.multiplier / 1e4))   # gotówka z prowizją
-        q = min(q, max(0.0, max_q))
-        if q * px < risk.min_notional:
+        q = min(q, max(0.0, max_q), exposure_cap(book, sym, o, px, costs, risk))
+        if q <= 0 or q * px < risk.min_notional:          # limit wyczerpany: brak zakupu (także gdy min_notional=0)
             return None
     notional = q * px
     fee = costs.fee(notional)

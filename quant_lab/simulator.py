@@ -356,6 +356,22 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                                         force_reduce=st.book.defensive_since == ts)   # jednorazowo przy wejściu
             for s, q in tp.items():
                 orders[s] = min(orders[s], q) if orders.get(s, 0) < 0 else q
+            # AUDIT V2 P0-2: oczekujące zlecenie, którego najnowsza decyzja już nie popiera (brak zlecenia albo
+            # zlecenie w przeciwnym kierunku), jest anulowane przed następnym otwarciem. Wyjścia ochronne
+            # (stop, trailing stop, wyjście ochronne) zachowują priorytet i nie są anulowane decyzją strategii.
+            for s in sorted(book.pending):
+                pq = book.pending[s]
+                if book.pending_reason.get(s) in urgent:
+                    continue
+                nq = orders.get(s)
+                if nq is None or math.copysign(1, nq) != math.copysign(1, pq):
+                    for d in (book.pending, book.pending_age, book.pending_reason):
+                        d.pop(s, None)
+                    if pq > 0:
+                        book.cancelled_buys += 1
+                    if book is st.book:
+                        rec.protection(sid, ts, "pending_cancelled", {"symbol": s, "qty": float(pq),
+                                                                      "reason": "decyzja nieaktualna"})
             for s, q in orders.items():
                 if book.pending.get(s, 0) < 0 and book.pending_reason.get(s) in ("stop", "trailing_stop"):
                     continue                                         # nie nadpisujemy oczekującego stopu

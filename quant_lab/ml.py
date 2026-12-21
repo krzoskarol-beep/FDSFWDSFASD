@@ -23,11 +23,23 @@ from sklearn.preprocessing import StandardScaler
 from . import db
 from . import indicators as ind
 
+from .timegrid import forward_returns, grid  # noqa: E402  (AUDIT V2 P0-3)
+
 FEATURES = ["r1", "r6", "r24", "r72", "vol24", "volz", "rsi14", "dsma50", "dsma200", "imb", "mkt24", "xrank24"]
 
 
 def features(close: pd.DataFrame, volume: pd.DataFrame, taker_buy: pd.DataFrame | None = None,
              market: str = "BTC") -> dict[str, pd.DataFrame]:
+    """Cechy liczone na regularnej siatce czasowej (AUDIT V2 P0-3): „r24” to zawsze 24 h wstecz, a okno kroczące
+    obejmujące lukę daje NaN zamiast łączyć odległe w czasie świece. Wynik na indeksie wejścia."""
+    base = close.index
+    close, volume = grid(close), grid(volume)
+    taker_buy = grid(taker_buy) if taker_buy is not None else None
+    f = _features(close, volume, taker_buy, market)
+    return {k: v.reindex(base) for k, v in f.items()}
+
+
+def _features(close, volume, taker_buy, market):
     f = {
         "r1": ind.returns(close, 1), "r6": ind.returns(close, 6), "r24": ind.returns(close, 24),
         "r72": ind.returns(close, 72), "vol24": ind.vol(close, 24),
@@ -136,7 +148,7 @@ def walk_forward(close: pd.DataFrame, volume: pd.DataFrame, taker_buy: pd.DataFr
     feats = features(close, volume, taker_buy)
     cols = list(close.columns)
     X = stack(feats, cols)
-    fwd = (close.shift(-horizon) / close - 1)
+    fwd = forward_returns(close, horizon)                    # czas rzeczywisty, nie wiersze (P0-3)
     y = (fwd.stack(future_stack=True) > threshold).astype(float).where(fwd.stack(future_stack=True).notna())
     idx = close.index
     proba = pd.DataFrame(np.nan, index=idx, columns=cols)
@@ -144,7 +156,7 @@ def walk_forward(close: pd.DataFrame, volume: pd.DataFrame, taker_buy: pd.DataFr
     pos = list(range(min_train // max(1, len(cols)) + horizon, len(idx), retrain_every))
     for k in pos:
         t_k = idx[k]
-        train_end = idx[max(0, k - horizon)]          # etykiety znane do t_k
+        train_end = int(idx[k]) - horizon * 3600       # etykiety (koniec t + horyzont) znane do t_k — czas, nie wiersze
         tr = X.loc[X.index.get_level_values(0) < train_end]
         yt = y.loc[tr.index]
         ok = tr.notna().all(axis=1) & yt.notna()

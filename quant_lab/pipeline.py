@@ -17,6 +17,7 @@ from . import (validation, auditor, counterfactual, dashboard, db, detectors, ev
 from . import l2, live_signals, ml_ops, sources
 from . import news as newsmod
 from .config import BY_SYMBOL, CRYPTO, MACRO, OUT_DIR, STABLE, TRADABLE, Paths
+from .timegrid import forward_min
 
 log = logging.getLogger("quant_lab")
 DAY = 86400
@@ -218,7 +219,7 @@ def crash_policy_test(ctx, threshold: float = 61) -> list[dict]:
     s = ctx.crash.shift(1).to_numpy()            # decyzja na podstawie odczytu z poprzedniej świecy
     alarm = np.nan_to_num(s) >= threshold
     idx = np.exp(np.cumsum(np.log1p(r)))
-    fut = pd.Series(idx)[::-1].rolling(72, min_periods=1).min()[::-1].shift(-1).to_numpy()
+    fut = forward_min(pd.Series(idx, index=ctx.close.index), 72).to_numpy()   # czas rzeczywisty (P0-3)
     crash_ahead = (fut / idx - 1) <= -0.10
     policies = {"brak reakcji": np.ones_like(r), "blokada zakupów": None, "zmniejszenie ekspozycji 50%":
                 np.where(alarm, 0.5, 1.0), "zwiększenie gotówki do 75%": np.where(alarm, 0.25, 1.0),

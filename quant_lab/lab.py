@@ -248,6 +248,9 @@ class DBRecorder(Recorder):
     def fill(self, sid, f, decision_id, stress):
         if stress:
             return  # portfel z podwojonymi kosztami jest księgą cienia, nie dziennikiem wykonań
+        halted, why = db.trading_halt(self.conn)             # AUDIT V2 P0-4: w tej samej transakcji co zapis
+        if halted:
+            raise db.TradingHalted(why)
         self.seq += 1
         fid = db.new_id("F")
         fields = {"fill_id": fid, "seq": self.seq, "order_id": decision_id, "strategy_id": sid, "ts": f.ts,
@@ -295,8 +298,9 @@ def forward_step(conn, ctx: Ctx | None = None, kinds=("lab", "main"), protection
                  with_votes: bool = True) -> dict:
     """Przetwarza świece nowsze niż ostatnio przetworzone, dla każdej strategii osobno. Gdy audyt
     wstrzymał handel (control.halt=1), nie składa nowych zleceń — zwraca stan wstrzymania."""
-    if db.get_control(conn, "halt", "0") == "1":
-        return {"halted": True, "reason": db.get_control(conn, "halt_reason")}
+    halted, why = db.trading_halt(conn)                      # wspólny wyłącznik, „fail closed” (AUDIT V2 P0-4)
+    if halted:
+        return {"halted": True, "reason": why}
     cfg = load_research_config()
     limits = guard.load_limits()
     costs = costs_for(cfg)
@@ -313,7 +317,23 @@ def forward_step(conn, ctx: Ctx | None = None, kinds=("lab", "main"), protection
     leaders, summary = {}, {"strategies": 0, "decisions": 0, "fills": 0, "bars": 0}
     ordered = [s for s in specs.values() if s.family != "copy"] + [s for s in specs.values() if s.family == "copy"]
     start_pos = int(np.searchsorted(ctx.index.to_numpy(), start_ts, side="left"))
+    try:
+        _forward_strategies(conn, ctx, ordered, rec, leaders, summary, start_ts, start_pos, cfg, limits, costs,
+                            protection_main)
+    except db.TradingHalted as e:                          # wyłącznik włączony w trakcie: bez częściowych zapisów
+        conn.rollback()
+        return summary | {"halted": True, "reason": str(e), "decisions": rec.n_decisions, "fills": rec.n_fills}
+    summary["decisions"], summary["fills"] = rec.n_decisions, rec.n_fills
+    summary["last_ts"] = int(ctx.index[-1])
+    return summary
+
+
+def _forward_strategies(conn, ctx, ordered, rec, leaders, summary, start_ts, start_pos, cfg, limits, costs,
+                        protection_main):
     for sp in ordered:
+        halted, why = db.trading_halt(conn)
+        if halted:
+            raise db.TradingHalted(why)
         cap, created = conn.execute("SELECT capital, created_at FROM strategies WHERE strategy_id=?",
                                     (sp.strategy_id,)).fetchone()
         W = S.weights(sp, ctx, limits, leaders=leaders if sp.family == "copy" else None)
@@ -342,9 +362,6 @@ def forward_step(conn, ctx: Ctx | None = None, kinds=("lab", "main"), protection
         summary["strategies"] += 1
         summary["bars"] = max(summary["bars"], len(r.equity))
         conn.commit()
-    summary["decisions"], summary["fills"] = rec.n_decisions, rec.n_fills
-    summary["last_ts"] = int(ctx.index[-1])
-    return summary
 
 
 def protection_experiment(conn, ctx: Ctx, specs: list[S.Spec], warmup: int = 300) -> pd.DataFrame:

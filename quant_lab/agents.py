@@ -17,6 +17,7 @@ import pandas as pd
 
 from . import indicators as ind
 from .context import Ctx
+from .timegrid import grid
 
 AGENTS = ["01_technical", "02_fundamental", "03_whale", "04_news", "05_macro", "06_risk_manager",
           "07_liquidity", "08_manipulation", "09_ml", "10_portfolio_manager", "11_contrarian", "12_auditor"]
@@ -156,18 +157,21 @@ def all_scores(ctx: Ctx, halted: bool = False) -> dict[str, pd.DataFrame]:
 
 def oos_weights(scores: dict[str, pd.DataFrame], close: pd.DataFrame, horizon: int = 24,
                 prior: float = 20.0, min_abs: float = 0.1) -> dict[str, pd.Series]:
-    """Waga agenta w czasie = (trafność a posteriori − 0,5) × 2, licząc tylko wyniki znane przed t."""
+    """Waga agenta w czasie = (trafność a posteriori − 0,5) × 2, licząc tylko wyniki znane przed t.
+    Liczone na regularnej siatce czasowej (AUDIT V2 P0-3): wynik z t znany dokładnie w t + horyzont."""
+    base = close.index
+    close = grid(close)
     fwd = (close.shift(-horizon) / close - 1)
     out = {}
     for a in DIRECTIONAL:
-        s = scores[a]
+        s = grid(scores[a])
         active = s.abs() > min_abs
         hit = ((np.sign(s) == np.sign(fwd)) & active & fwd.notna()).sum(axis=1)
         cnt = (active & fwd.notna()).sum(axis=1)
         hit_known = hit.shift(horizon).fillna(0).cumsum()      # wynik z t znany dopiero w t+horizon
         cnt_known = cnt.shift(horizon).fillna(0).cumsum()
         post = (hit_known + prior) / (cnt_known + 2 * prior)
-        out[a] = ((post - 0.5) * 2).clip(lower=0)
+        out[a] = ((post - 0.5) * 2).clip(lower=0).reindex(base)
     return out
 
 

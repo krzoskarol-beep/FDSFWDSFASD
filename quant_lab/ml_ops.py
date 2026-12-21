@@ -363,7 +363,7 @@ def build_xy(ctx, horizon: int = 24, cost: float = 0.0024):
     feats = ml.features(ctx.close, ctx.volume, ctx.taker_buy)
     cols = list(ctx.close.columns)
     X = ml.stack(feats, cols)
-    fwd = (ctx.close.shift(-horizon) / ctx.close - 1).stack(future_stack=True).reindex(X.index)
+    fwd = ml.forward_returns(ctx.close, horizon).stack(future_stack=True).reindex(X.index)   # P0-3: czas, nie wiersze
     y = (fwd > cost).astype(float).where(fwd.notna())
     X.index = X.index.set_levels(X.index.levels[0].astype(np.int64), level=0)
     fwd.index, y.index = X.index, X.index

@@ -188,6 +188,26 @@ def get_control(conn, key: str, default: str | None = None) -> str | None:
     return r[0] if r else default
 
 
+class TradingHalted(RuntimeError):
+    """Wyłącznik awaryjny włączony w trakcie przetwarzania — transakcja musi zostać wycofana."""
+
+
+def trading_halt(conn) -> tuple[bool, str | None]:
+    """Centralny wyłącznik awaryjny (AUDIT V2 P0-4), sprawdzany przez KAŻDĄ ścieżkę wykonania — także wewnątrz
+    jej transakcji. Stan trwały w tabeli `control`, więc przeżywa restart. Zasada „fail closed”: wartość inna niż
+    „0”/„1” albo błąd odczytu (uszkodzona/brakująca tabela) = handel wstrzymany. Brak wpisu = nowa baza, bez blokady."""
+    try:
+        r = conn.execute("SELECT value FROM control WHERE key='halt'").fetchone()
+        reason = conn.execute("SELECT value FROM control WHERE key='halt_reason'").fetchone()
+    except Exception as e:  # noqa: BLE001
+        return True, f"stan bezpieczeństwa nieczytelny: {e}"
+    if r is None or r[0] == "0":
+        return False, None
+    if r[0] == "1":
+        return True, reason[0] if reason else "halt=1"
+    return True, f"stan bezpieczeństwa nieczytelny: halt={r[0]!r}"
+
+
 def fill_hash(prev_hash: str, fields: dict) -> str:
     body = json.dumps(fields, sort_keys=True, default=str)
     return hashlib.sha256((prev_hash + body).encode()).hexdigest()

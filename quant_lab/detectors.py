@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from . import indicators as ind
+from .timegrid import forward_min, forward_returns
 
 
 def _sig(x: pd.DataFrame | pd.Series, scale: float = 1.0):
@@ -126,7 +127,7 @@ def calibrate(score: pd.DataFrame, close: pd.DataFrame, horizon: int = 24, thres
               bins=(0, 50, 60, 70, 80, 90, 101), end: int | None = None) -> pd.DataFrame:
     """Historyczna trafność w przedziałach wyniku: odsetek przypadków ze zwrotem > threshold w horyzoncie.
     `end` ogranicza kalibrację do danych znanych w danym momencie (bez przyszłości)."""
-    fwd = close.shift(-horizon) / close - 1
+    fwd = forward_returns(close, horizon)                    # AUDIT V2 P0-3: koniec etykiety w czasie rzeczywistym
     s, f = score.stack(), fwd.stack()
     df = pd.DataFrame({"s": s, "f": f}).dropna()
     if end is not None:
@@ -297,7 +298,7 @@ def validate_crash_thresholds(score: pd.Series, close: pd.DataFrame, horizon: in
     """Historyczna weryfikacja progów: czy przekroczenie progu poprzedzało spadek indeksu krypto ≥ crash_dd
     w ciągu `horizon` świec. Raportuje precyzję, czułość, odsetek fałszywych alarmów."""
     idx = np.exp(np.log(close).diff().mean(axis=1).cumsum())
-    fut_min = idx[::-1].rolling(horizon, min_periods=1).min()[::-1].shift(-1)
+    fut_min = forward_min(idx, horizon)                      # okno w czasie rzeczywistym (P0-3)
     crash = (fut_min / idx - 1) <= -crash_dd
     valid = fut_min.notna() & score.notna()
     rows = []
