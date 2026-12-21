@@ -180,3 +180,13 @@ punkty przy zerze zamkniętych transakcji — szum, nie sygnał.
   tygodnie trzymają dużo gotówki, więc w tygodniu wzrostów z definicji zostają za SPY (jakosc, podwyzki); uczciwe
   porównanie wymaga liczenia wyniku na zainwestowanym kapitale albo poczekania, aż portfele się zapełnią;
   (3) żaden wynik nie uzasadnia propozycji hipotezy — za krótko i bez zamkniętych transakcji.
+
+### 2026-12-21 13:49 UTC
+
+- jakosc: zlecenie kupna FOX na najbliższe otwarcie
+- analitycy: zlecenie kupna MU na najbliższe otwarcie
+- liderzy: zlecenie kupna OKTA na najbliższe otwarcie
+- wieloryby: zlecenie kupna MU na najbliższe otwarcie
+- zbieg: zlecenie kupna ORCL na najbliższe otwarcie
+- podwyzki: zlecenie kupna GM na najbliższe otwarcie
+- insiderzy: zlecenie kupna SKYD na najbliższe otwarcie

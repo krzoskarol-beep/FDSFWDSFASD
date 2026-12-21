@@ -555,3 +555,10 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Niezbadane w sekcji 4: 14, 15, 16, 17, 18 (+10 czeka na dane) — ≥ 3, więc bez nowych hipotez w tym przeglądzie.
 - Odprawa 18.12: risk-off, SPY −0,6% od SMA200, 53% spółek nad SMA200, zmienność 96. percentyl; najsilniejsze
   sektory: dobra podstawowe, użyteczność publiczna, ochrona zdrowia.
+
+## 2026-12-21 (poniedziałek) — rutyna 14:37: poprawka składu S&P 500
+
+- **Błąd danych:** plik składu S&P 500 (fja05680/sp500) dostał nową kolumnę `company`; parser sprawdzał nagłówek
+  po kolejności kolumn, więc odprawa (i forward) kończyły się błędem „nieoczekiwany format”. Poprawka: nagłówek
+  sprawdzany po nazwach kolumn; test bez sieci dla nowego formatu; 525 testów przechodzi. Skład: 503 bieżące spółki.
+- Odprawa, raport brokerski, nowe źródła, trening (7 zleceń papierowych na otwarcie), cykl — bez handlu.
