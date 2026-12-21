@@ -14,7 +14,7 @@ import pandas as pd
 
 from . import (auditor, counterfactual, dashboard, db, detectors, evolution, health, lab, macro, market_data,
                readiness, report)
-from . import live_signals
+from . import l2, live_signals
 from . import news as newsmod
 from .config import BY_SYMBOL, CRYPTO, MACRO, OUT_DIR, STABLE, TRADABLE, Paths
 
@@ -287,6 +287,11 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
             _t = time.time()
             log.info("etap %s: start", "extras")
             summary["extras"] = live_extras(conn)
+            syms = [a.symbol for a in CRYPTO[:5]]
+            summary["extras"]["l2"] = {k: v.get("error", "ok") for k, v in l2.collect_books(conn, syms).items()}
+            oldest = conn.execute("SELECT MIN(fetched_at) FROM instrument_specs").fetchone()[0]
+            if not oldest or oldest[:10] < db.now_iso()[:10]:              # parametry instrumentów: raz na dobę
+                summary["extras"]["specs"] = l2.refresh_specs(conn, syms)
             log.info("etap %s: koniec (%.1f s) %s", "extras", time.time() - _t, str(summary["extras"])[:300])
         if news_fetch:
             import requests
@@ -317,6 +322,7 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
         log.info("etap %s: start", "forward")
         summary["forward"] = lab.forward_step(conn, ctx)
         log.info("etap %s: koniec (%.1f s) %s", "forward", time.time() - _t, str(summary["forward"])[:300])
+        summary["l2_crosscheck"] = l2.crosscheck_fills(conn)
         eng = market_data.MarketDataEngine(conn, providers=[])
 
         def price_at(sym, t):

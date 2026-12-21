@@ -560,3 +560,13 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
      zawsze — teraz porównanie z trafnością poprzednika w okresie, w którym był faktycznie używany.
 - CI (GitHub Actions): cykl na prawdziwych danych, test restartu po zabiciu procesu, kopia i odtworzenie —
   wszystko zielone. Cykl godzinowy i raport 19:00 ruszą automatycznie po scaleniu PR #41.
+
+### 2026-12-21 (rano) — AI Quant Lab: poprawki po audycie, etapy 1–2
+
+- Etap 1: pięć krytycznych błędów potwierdzonych testami (7 czerwonych na `1a26ecc`) i poprawionych
+  (`760e39e`, CI zielone): brak handlu bez płynności (też stop-loss), brak zaglądania w HIGH/LOW/wolumen świecy
+  wykonania, brak wyceny po cenie zakupu przy braku ceny (statusy COMPLETE/STALE/INCOMPLETE), prowizja wejścia
+  w zrealizowanym wyniku, zakaz zakupów pod aktywną blokadą ryzyka (sprawdzenie tuż przed każdym wykonaniem).
+- Etap 2: realizacja PAPER na prawdziwych księgach L2 Kraken/Coinbase/Binance (VWAP, opóźnienie, prowizje,
+  minimalne zlecenia, idempotencja, atomowe księgowanie, uzgadnianie z dziennikiem). Wykonania modelu na
+  świecach oznaczone `MODEL_HIST`, realizacje na księdze `L2_REAL`. 120 testów zaliczonych.

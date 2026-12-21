@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import (auditor, counterfactual, dashboard, db, evolution, health, lab, market_data, memory, pipeline,
+from . import (auditor, counterfactual, dashboard, db, evolution, health, l2, lab, market_data, memory, pipeline,
                readiness, report)
 from .config import CRYPTO, Paths
 
@@ -62,10 +62,32 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="stan laboratorium")
     ev = sub.add_parser("evidence", help="dowody działania: zapytania SQL na bazie i ich wyniki")
     ev.add_argument("--out", default=None)
+    lb = sub.add_parser("l2", help="księgi L2 i parametry instrumentów (Kraken, Coinbase, Binance); test PAPER")
+    lb.add_argument("--paper-test", type=float, default=0.0, metavar="BTC",
+                    help="kup tyle BTC na każdej giełdzie na koncie PAPER L2-CHECK (6000 USD) i uzgodnij saldo")
+    lb.add_argument("--crosscheck", action="store_true", help="porównaj wykonania modelu z księgami L2")
     a = ap.parse_args(argv)
     paths = Paths(Path(a.home)) if a.home else Paths()
     paths.ensure()
     conn = db.connect(paths.db)
+    if a.cmd == "l2":
+        import time
+        syms = [x.symbol for x in CRYPTO[:5]]
+        t0 = int(time.time() * 1000)                       # chwila decyzji: przed pobraniem ksiąg
+        res = {"specs": l2.refresh_specs(conn, syms), "books": {k: v.get("error", "ok") for k, v in
+                                                               l2.collect_books(conn, syms).items()}}
+        if a.paper_test > 0:
+            ex_ = l2.PaperExchange(conn)
+            if ex_.account("L2-CHECK") is None:
+                ex_.open_account("L2-CHECK", 6000.0)
+            res["paper"] = {v: ex_.submit_market("L2-CHECK", v, "BTC", "buy", a.paper_test, f"cli-{v}-{t0}",
+                                                 decision_ms=t0, latency_ms=250)
+                            for v in ("kraken", "coinbase", "binance")}
+            res["reconcile"] = ex_.reconcile("L2-CHECK")
+        if a.crosscheck:
+            res["crosscheck"] = l2.crosscheck_fills(conn)
+        _out(res)
+        return 0
     if a.cmd == "init":
         _out({"added": lab.init_population(conn), "db": str(paths.db)})
     elif a.cmd == "data":

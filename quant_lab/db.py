@@ -126,6 +126,8 @@ def new_id(prefix: str) -> str:
 MIGRATIONS: list[tuple[int, str, list[str]]] = [
     (1, "status wyceny w historii kapitału (COMPLETE/STALE/INCOMPLETE)",
      ["ALTER TABLE equity ADD COLUMN valuation_status TEXT DEFAULT 'COMPLETE'"]),
+    (2, "jakość danych wykonania: MODEL_HIST (model na świecach) vs L2_REAL (prawdziwa księga, tabela paper_fills)",
+     ["ALTER TABLE fills ADD COLUMN quality TEXT DEFAULT 'MODEL_HIST'"]),
 ]
 
 

@@ -43,3 +43,23 @@ przyczynowości wskaźników i serii pochodnych → 107 testów.
 
 Testy z `test_execution.py` zmieniono tylko w wywołaniach (nowa sygnatura `execute_market` i `check_stop`:
 płynność i zakres z zamkniętych świec zamiast HIGH/LOW/wolumenu bieżącej świecy); oczekiwane wartości bez zmian.
+
+## 2026-12-21 — etap 2: realizacja na księdze L2
+
+Polecenie: `python -m pytest quant_lab/tests/test_l2.py -q` → **13 passed**. Testy obejmują: format ksiąg i
+parametrów trzech giełd (kształt jak w odpowiedziach API sprawdzonych tego dnia), VWAP po poziomach i wykonanie
+częściowe, wybór księgi po opóźnieniu, minimalną wartość zlecenia, ograniczenie gotówką i krok ilości, sprzedaż
+ponad stan, **100 równoległych wątków z tym samym kluczem idempotencji → 1 zlecenie i jedno obciążenie**,
+awarię w trakcie księgowania (brak częściowego zapisu, ponowienie działa), wykrycie zmiany salda poza dziennikiem,
+blokadę UPDATE/DELETE dziennika, oznaczenie źródła niedostępnego, migrację i porównanie modelu z księgą.
+
+Pierwsze uruchomienie: 1 test nie przeszedł z powodu błędnego założenia w samym teście (1000 USD wystarczało na
+7 BTC w tej księdze) — poprawiono dane testu (konto 300 USD), nie oczekiwany wynik. Następnie test wykazał, że
+pętla dopasowania do gotówki zostawiała 4,24 USD z 300 USD niewykorzystane (zaniżona ilość) — zastąpiona
+dokładnym liczeniem po poziomach (`affordable_qty`).
+
+Pełny zestaw: `python -m pytest quant_lab/tests -q` → **120 passed** w 221,7 s.
+
+Na żywo (bez zleceń na giełdę): `python -m quant_lab.cli --home <katalog> l2 --paper-test 0.01 --crosscheck` →
+13/13 ksiąg, 13/13 specyfikacji, 3/3 zakupy PAPER `filled` (`L2_REAL`), uzgodnienie salda `ok`.
+Zapis: `paper-trading/quant-lab/dowody/etap2-l2-na-zywo.md`.

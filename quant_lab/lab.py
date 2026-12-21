@@ -254,10 +254,12 @@ class DBRecorder(Recorder):
                   "symbol": f.symbol, "side": f.side, "qty": round(f.qty, 12), "price": round(f.price, 10),
                   "fee": round(f.fee, 10)}
         h = db.fill_hash(self.prev, fields)
-        self.conn.execute("INSERT INTO fills VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        self.conn.execute("INSERT INTO fills(fill_id, seq, order_id, decision_id, strategy_id, ts, symbol, side, qty, "
+                          "price, ref_price, fee, slippage_cost, partial, reason, prev_hash, hash, created_at, quality) "
+                          "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                           (fid, self.seq, decision_id, decision_id, sid, f.ts, f.symbol, f.side, fields["qty"],
                            fields["price"], f.ref_price, fields["fee"], f.slippage_cost, int(f.partial), f.reason,
-                           self.prev, h, db.now_iso()))
+                           self.prev, h, db.now_iso(), "MODEL_HIST"))
         self.prev = h
         self.n_fills += 1
 
