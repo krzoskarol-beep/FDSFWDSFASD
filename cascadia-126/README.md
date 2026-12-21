@@ -2,7 +2,7 @@
 
 Zestawienie publicznych ogłoszeń sprzedaży. Data przy ofercie oznacza ostatni odczyt ogłoszenia. Dostępność na placu wymaga potwierdzenia u sprzedawcy.
 
-**Stan na 21 grudnia 2026 r.** · 82 aktywne oferty · 74 z VIN · 8 bez VIN · 1 w archiwum
+**Stan na 21 grudnia 2026 r.** · 84 aktywne oferty · 76 z VIN · 8 bez VIN · 1 w archiwum
 
 ## Elektryczne APU
 
@@ -26,6 +26,7 @@ Zestawienie publicznych ogłoszeń sprzedaży. Data przy ofercie oznacza ostatni
 | [SelecTrucks Cleveland 5374](https://www.selectruckscleveland.com/inventory/?%2Flisting%2Ffor-sale%2F261361461%2F2022-freightliner-cascadia-126-sleeper-trucks%3Flocationid=350000041782&settingscrmid=369691) · [TruckPaper](https://www.truckpaper.com/listing/for-sale/261361461/2022-freightliner-cascadia-126-sleeper-trucks) | $74,900 | 531,555 | 2022 | 455 | 2.28 | ParkSmart elektryczne | Brunswick OH | (866) 818-0441 | 3AKJHHDR6NSNA6872 | DD15, DT12, 72″ Raised Roof, 2 łóżka, lodówka i przetwornica. Opcjonalne gwarancje Freightliner. Brak daty i limitu mil. | 2026-12-21 |
 | [Premier SNG2260](https://www.marketbook.uy/listado/para-la-venta/262658073/2022-freightliner-cascadia-126-camiones-con-litera) · [TrailerRadar](https://trailerradar.ai/listing/2022-freightliner-cascadia-detroit-dd15-ridemotive-4834230) | $72,900 | 546,536 | 2022 | 455 | 2.15 | EPU bateryjne | Dallas TX | (972) 848-2066 | 1FUJHHDR8NLNG2260 | DD15, DT12, 72″ Raised Roof, 2 łóżka. Nowe opony napędowe bez bieżnikowania. Brak daty i limitu gwarancji. | 2026-12-21 |
 | [NCL Truck Sales D10021](https://ncltrucks.com/trucks/2022-freightliner-cascadia-116-3/) · [TruckPaper](https://www.truckpaper.com/listing/for-sale/263418473/2022-freightliner-cascadia-126-sleeper-trucks) | $63,500 | 527,621 | 2022 | 455 | 2.15 | Elektryczne (TruckPaper) | Claremont NC | (732) 523-4141 | brak | DD15, DT12, 72″ Raised Roof, 2 łóżka, rozstaw osi 229″, zbiorniki 220 gal. TruckPaper podaje model 126, Charlotte NC i 530 000 mi. Dealer podaje Claremont i 527 621 mi. Brak daty i limitu gwarancji. | 2026-12-21 |
+| [Georgia Motor Trucks G4471](https://www.truckpaper.com/listing/for-sale/263237853/2021-freightliner-cascadia-126-sleeper-trucks) | $64,500 | 592,933 | 2021 | 455 | 2.41 | Elektryczne | Jackson GA | (888) 734-2425 | 3AKJHHDR0MSMK3750 | DD15, DT12-1750 OH1-HD, 72″ Raised Roof, 2 łóżka, tarcze, 15 697 h. ECM 592 922 mi. W cenie wymiana oleju i inspekcja DOT. Deklarowana gwarancja silnika na rok lub 100 000 mi, brak dat rozpoczęcia i wygaśnięcia. | 2026-12-21 |
 
 ## Diesel i TriPac
 
@@ -100,6 +101,7 @@ Zestawienie publicznych ogłoszeń sprzedaży. Data przy ofercie oznacza ostatni
 | [Truck Center TCJ680](https://truckcentercompanies.com/browse-makes-and-models/view/2022-freightliner-cascadia-126-cascadia-126-sntcj680) | $56,900 | 519,112 | 2022 | brak | brak w ogłoszeniu – zapytać | Bateryjne | brak w ogłoszeniu – zapytać | (712) 366-6440 | 3AKJHHDR4NSMY8599 | DD15, Detroit 12 biegów, Raised Roof, 2 łóżka, lodówka i przetwornica. Opcja gwarancji bez daty i limitu. | 2026-12-21 |
 | [Truck Center CL094](https://truckcentercompanies.com/inventory/view/2021-freightliner-cascadia-126-pt126slp-sncl094) | $49,900 | 534,348 | 2021 | brak | brak w ogłoszeniu – zapytać | ParkSmart bateryjne | brak w ogłoszeniu – zapytać | (641) 232-7446 | 3AKJHHDR1MSMG6876 | DD15, DT12, Mid-Roof, długość niepodana, 2 łóżka, lodówka, przetwornica i zasilanie zewnętrzne. Opcja przedłużenia gwarancji bez daty i limitu. | 2026-12-21 |
 | [NCL Truck Sales D10022](https://ncltrucks.com/trucks/2023-freightliner-cascadia-12/) · [TruckPaper](https://www.truckpaper.com/listing/for-sale/263418993/2023-freightliner-cascadia-126-sleeper-trucks) | $54,995 | 623,000 | 2023 | brak | brak w ogłoszeniu – zapytać | EPU elektryczne | Franklin TN (TruckPaper) | (732) 523-4141 | brak | DD15, DT12, Raised Roof, 2 łóżka, lodówka, przesuwne siodło. Dealer podaje TN i 623 000 mi, TruckPaper 625 000 mi. Brak daty i limitu gwarancji. | 2026-12-21 |
+| [Fleet Advantage WMTMY4966 PA AT](https://commercialtrucksales.com/vehicle/388033) · [TractorHouse](https://www.tractorhouse.com/listing/for-sale/259894097/2022-freightliner-cascadia-126-sleeper-trucks) · [MarketBook](https://www.marketbook.qc.ca/referencement/en-vente/259894097/2022-freightliner-cascadia-126-camion-couchette-camions) | $68,900 | 505,000 | 2022 | 400 | brak w ogłoszeniu – zapytać | Thermo King diesel | Linden NJ / Clarks Summit PA | (888) 883-2902 | 3AKJHHDR7NSMY4966 | DD15, DT12, 72″ Raised Roof, 2 łóżka. Commercial Truck Sales podaje Linden NJ i $68,900. Starsze karty TractorHouse i MarketBook podają Clarks Summit PA i $67,900. EW4 na 5 lat lub 600 000 mi, brak daty końcowej i potwierdzenia ważności. | 2026-12-21 |
 
 ## Archiwum
 
