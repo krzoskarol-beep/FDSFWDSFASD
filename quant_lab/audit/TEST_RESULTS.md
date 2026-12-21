@@ -196,3 +196,18 @@ kod 0; `audit` ok; `portfolios` 12 + 100 / 672 000 ok; `docker compose stop` →
 Kroki nowego zadania CI `docker` wykonane lokalnie: init → 112, `portfolios` ok, `healthcheck` na pustej bazie → kod 1.
 
 Test 72 h: start 2026-12-21 10:05:41 UTC (projekt `quant-lab-soak`) — **W TOKU, niezaliczony**.
+
+## 2026-12-21 — etap 9: pulpit
+
+`python -m pytest -q -p no:cacheprovider quant_lab/tests/test_stage9_dashboard.py`: **11 passed** (7,7 s) —
+14 wymaganych sekcji po polsku z odnośnikami w menu, ranking dokładnie 112 wierszy (pozycje 1–112), kwoty nagłówka
+równe `portfolios.summary`, tożsamość zrealizowany + niezrealizowany = kapitał − 6000 dla każdego z 112 portfeli
+(tolerancja 1e-4 USD), P&L zamkniętej pozycji z prowizją wejścia i wyjścia (przykład ręczny), Calmar, „—” dla
+Sharpe/Sortino/Calmar przy historii < 168 / 720 świec, escapowanie treści decyzji (`<script>`, `<img onerror>`),
+brak skryptów i zasobów zewnętrznych, reguły układu telefonu, pusta baza, budowa z połączenia tylko do odczytu.
+
+Prawdziwe dane (kopia laboratorium, 2026-12-21 10:21 UTC): budowa pulpitu 0,15 s; Playwright, profil Galaxy S24
+(360 px) i komputer 1440 px: 14 sekcji, 112 wierszy rankingu, `scrollWidth` = szerokość okna (brak przewijania
+w poziomie), 0 błędów strony. Tożsamość P&L na 112 prawdziwych portfelach: maks. |różnica| 1,47·10⁻⁶ USD.
+
+`python -m pytest -q -p no:cacheprovider quant_lab/tests`: **222 passed**, 19 ostrzeżeń, 398 s.

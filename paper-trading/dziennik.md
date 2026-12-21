@@ -595,3 +595,7 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Etap 8: laboratorium działa jako usługa 24/7 w Dockerze (sprawdzone: samo wstaje po awarii, także w trakcie
   cyklu; kopia zapasowa codziennie i sprawdzana). Naprawiony poważny błąd: serwer pulpitu pozwalał pobrać całą bazę.
   Test 72 h ruszył 21.12 o 10:05 UTC — wynik dopiero po jego końcu.
+- Etap 9: nowy pulpit po polsku, dopasowany do telefonu (sprawdzony na profilu Galaxy S24) i komputera:
+  wartość wszystkich 112 portfeli, wynik zrealizowany i niezrealizowany, wykresy, pełny ranking ze wskaźnikami
+  (Sharpe, Sortino, Calmar, PF, obsunięcie), pozycje, koszty, decyzje AI z uzasadnieniem, stan modeli, źródła
+  danych, błędy i audyt. Wskaźniki pokazują „—”, dopóki historia jest za krótka, żeby coś znaczyły.

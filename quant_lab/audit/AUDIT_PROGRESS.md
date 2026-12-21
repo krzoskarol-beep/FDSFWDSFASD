@@ -12,8 +12,8 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 | 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | ZROBIONE (0 z 15 strategii zalicza bramkę — wynik rzetelny) | `19988b6` | `validation.py`, `tests/test_stage5_validation.py`, `tests/test_reproducibility.py`, `PERFORMANCE_REPORT.md`, `dowody/etap5-walidacja-prawdziwe-dane.md` |
 | 6 | Źródła informacji | CZĘŚCIOWO (SEC wymaga kontaktu w User-Agent; ETF kreacje i on-chain niedostępne) | `c6ceb9a` | `sources.py`, `tests/test_stage6_sources.py`, `dowody/etap6-zrodla-prawdziwe-dane.md`, `REQUIREMENTS_MATRIX.md` |
 | 7 | Architektura 112 portfeli × 6000 USD | ZROBIONE | `4edcacc` | `portfolios.py`, `tests/test_stage7_portfolios.py`, B15/B16 w `BUG_REPORT.md` |
-| 8 | Praca 24/7 | ZROBIONE poza testem 72 h (W TOKU od 2026-12-21 10:05 UTC) | (commit etapu 8) | `service.py`, `deploy/`, `tests/test_stage8_service.py`, `PRODUCTION_READINESS.md` |
-| 9 | Dashboard | nie rozpoczęty | — | — |
+| 8 | Praca 24/7 | ZROBIONE poza testem 72 h (W TOKU od 2026-12-21 10:05 UTC) | `c50d681` | `service.py`, `deploy/`, `tests/test_stage8_service.py`, `PRODUCTION_READINESS.md` |
+| 9 | Dashboard | ZROBIONE | (ten commit) | `dashboard.py`, `tests/test_stage9_dashboard.py`, zrzuty Galaxy S24 / komputer (opis poniżej) |
 | 10 | Testy końcowe (≥200, pokrycie ≥85%) | nie rozpoczęty | — | — |
 
 ## Dziennik
@@ -154,3 +154,20 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
   incydent `restart_recovery`, kolejny cykl ok, audyt ok, 672 000 USD ok; `docker compose stop` → puls „stop”.
 - Błędy: B17 (serwer pulpitu udostępniał bazę i kopie), B18 (kopia bez weryfikacji, puls zawsze „error”).
 - Test 72 h: uruchomiony 10:05:41 UTC — W TOKU, niezaliczony.
+
+### 2026-12-21 — etap 9
+
+- `dashboard.py` przebudowany: 14 sekcji po polsku z menu w przyklejonym nagłówku — podsumowanie (kapitał 112
+  portfeli, wynik netto, puls usługi, stan testu 72 h), wykresy (łączny kapitał, portfele główne), portfele główne
+  (wynik zrealizowany i niezrealizowany), ranking 112 portfeli (wynik, wartość, maks. DD, Sharpe, Sortino, Calmar,
+  PF, wyniki backtestu z DSR), pozycje otwarte i zamknięte (P&L z prowizją wejścia i wyjścia), koszty (prowizje,
+  spread/poślizg), historia decyzji AI z uzasadnieniem i głosami agentów, status trenowania modeli
+  (champion/challenger), historia ulepszania strategii, status źródeł danych i opóźnień, błędy i incydenty,
+  ostatni audyt, rynek.
+- Wskaźniki nie są pokazywane na zbyt krótkiej historii (Sharpe/Sortino < 168 świec, Calmar < 720 świec → „—”).
+- Strona samowystarczalna: bez skryptów i zasobów zewnętrznych, treści z bazy escapowane (test XSS).
+- Prawdziwe laboratorium (kopia, 10:21 UTC): budowa 0,15 s; Galaxy S24 (360 px) i komputer 1440 px — 14 sekcji,
+  112 wierszy rankingu, brak przewijania strony w poziomie, 0 błędów strony (Playwright).
+- Tożsamość księgowa na prawdziwych danych: zrealizowany + niezrealizowany − (kapitał − 6000) — maks. |różnica|
+  1,5·10⁻⁶ USD dla 112 portfeli.
+- Nowe testy: `tests/test_stage9_dashboard.py` — 11 passed.
