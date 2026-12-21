@@ -208,3 +208,7 @@ Test 72 h o 11:15 UTC: 1,2 z 72 h, pokrycie czasu 100%, 0 s przestoju, 0 restart
 - B19: raport mimo to pokazywał „W TOKU”. Test czerwony → poprawka → status „NIEZALICZONY przed końcem”.
 - Wniosek: środowisko tej sesji jest restartowane przez platformę i nie zapewnia ciągłości 72 h. Test trzeba
   przeprowadzić na trwałym hoście (Docker Compose lub systemd, `PRODUCTION_READINESS.md`).
+- 13:10 UTC: kolejny restart maszyny sesji (`uptime` 0 min, Docker zatrzymany) — łączny przestój 5680 s, 3 starty
+  usługi. Obraz przebudowany z bieżącym kodem (`254a705`), usługa wznowiona; `soak` w kontenerze: „NIEZALICZONY
+  przed końcem: przestój 5680 s > dopuszczalne 2592 s”. Potwierdza: platforma restartuje maszynę sesji po każdym
+  okresie bezczynności, więc ta sesja nie może hostować testu 72 h.
