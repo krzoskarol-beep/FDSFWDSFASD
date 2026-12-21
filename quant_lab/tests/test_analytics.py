@@ -246,7 +246,9 @@ def test_walk_forward_no_future_training(ctx, tmp_path):
     n = ml.register_history(conn, "h", res, tmp_path / "models")
     rows = conn.execute("SELECT version, status, path FROM models WHERE name='h' ORDER BY version").fetchall()
     assert n == len(res.models) == len(rows) and any(r["path"] for r in rows)
-    assert (tmp_path / "models" / f"h-v{max(m.get('version', 0) for m in res.models)}.pkl").exists()
+    assert len(list((tmp_path / "models").glob("h-v*.pkl"))) == 1
+    ml.register_history(conn, "h", res)  # ponowny przebieg dopisuje, nie nadpisuje
+    assert conn.execute("SELECT COUNT(*) FROM models WHERE name='h'").fetchone()[0] == 2 * len(rows)
 
 
 # ------------------------------------------------------------------ zabezpieczenia
@@ -329,3 +331,28 @@ def test_live_components_aligned_to_known_time(tmp_path):
     opp2, _ = live_signals.components(conn, idx, ["BTC", "ETH"])
     a, b = opp["funding_rate"]["BTC"].loc[:t0 + 19 * 3600], opp2["funding_rate"]["BTC"].loc[:t0 + 19 * 3600]
     assert np.allclose(a.fillna(-1), b.fillna(-1))
+
+
+def test_model_replaced_when_live_accuracy_collapses():
+    """Zmiana reżimu w połowie danych: obecny model jest oceniany na okresie, w którym był używany, więc
+    po załamaniu jego trafności zostaje zastąpiony — jednorazowy dobry wynik nie utrwala modelu."""
+    rng = np.random.default_rng(1)
+    n, syms = 24 * 400, ["A", "B", "C", "D"]
+    idx = pd.Index(1_600_000_000 + 3600 * np.arange(n))
+    close = {}
+    for s in syms:
+        d = np.empty(n // 24)
+        d[0] = 1
+        for k in range(1, len(d)):
+            keep = rng.random() < 0.85
+            same = (k < len(d) // 2) == keep
+            d[k] = d[k - 1] if same else -d[k - 1]
+        close[s] = 100 * np.exp(np.cumsum(np.repeat(d, 24) * 0.002 + rng.normal(0, 0.002, n)))
+    close = pd.DataFrame(close, index=idx)
+    vol = pd.DataFrame(rng.lognormal(7, 0.3, (n, len(syms))), index=idx, columns=syms)
+    res = ml.walk_forward(close, vol, None, kind="logistic", horizon=24, retrain_every=480, min_train=4000)
+    flip_t = idx[n // 2]
+    replaced = [m for m in res.models if m["status"] == "active" and m.get("replaced_live_auc") is not None
+                and m["replaced_live_auc"] < 0.5]
+    assert replaced and replaced[0]["t"] > flip_t
+    assert max(m.get("version", 0) for m in res.models if m["t"] > flip_t) > replaced[0]["version"] - 1

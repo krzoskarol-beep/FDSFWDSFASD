@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import pickle
+import uuid
 from dataclasses import dataclass
 
 import numpy as np
@@ -94,14 +95,29 @@ def walk_forward(close: pd.DataFrame, volume: pd.DataFrame, taker_buy: pd.DataFr
             model.fit(tr, yt)
         except Exception as e:  # noqa: BLE001
             status = f"error: {e}"
-        if prev is not None and (status != "active" or (auc is not None and auc < prev["auc"] - 0.03)):
-            meta = {"t": int(t_k), "auc": auc, "status": "rolled_back", "kept_version": prev["version"]}
+        # Porównanie uczciwe: kandydat (AUC na odłożonej części) kontra obecny model oceniony na okresie, w którym
+        # był faktycznie używany (poza jego próbą uczącą, etykiety już znane). Nie porównujemy ze starym,
+        # jednorazowym AUC z chwili wdrożenia — to utrwalałoby szczęśliwy wynik.
+        live_auc = None
+        if prev is not None:
+            seg = tr[tr.index.get_level_values(0) >= prev["since"]]
+            ys = yt.loc[seg.index]
+            if len(seg) >= 100 and ys.nunique() > 1:
+                try:
+                    live_auc = float(roc_auc_score(ys, prev["model"].predict_proba(seg)[:, 1]))
+                except Exception:  # noqa: BLE001
+                    live_auc = None
+        bench = live_auc if live_auc is not None else (prev["auc"] if prev is not None else None)
+        if prev is not None and (status != "active" or (auc is not None and auc < bench - 0.03)):
+            meta = {"t": int(t_k), "auc": auc, "status": "rolled_back", "kept_version": prev["version"],
+                    "kept_live_auc": live_auc}
             models.append(meta)
             model_use = prev["model"]
         else:
             ver = (prev["version"] + 1) if prev else 1
-            prev = {"model": model, "auc": auc if auc is not None else 0.5, "version": ver}
-            models.append({"t": int(t_k), "auc": auc, "status": status, "version": ver, "n_train": len(tr)})
+            prev = {"model": model, "auc": auc if auc is not None else 0.5, "version": ver, "since": t_k}
+            models.append({"t": int(t_k), "auc": auc, "status": status, "version": ver, "n_train": len(tr),
+                           "replaced_live_auc": live_auc})
             model_use = model
         end = idx[pos[pos.index(k) + 1]] if pos.index(k) + 1 < len(pos) else idx[-1] + 1
         te = X.loc[(X.index.get_level_values(0) >= t_k) & (X.index.get_level_values(0) < end)]
@@ -116,30 +132,32 @@ def walk_forward(close: pd.DataFrame, volume: pd.DataFrame, taker_buy: pd.DataFr
 
 
 def register_history(conn, name: str, res: WFResult, model_dir=None) -> int:
-    """Zapisuje do rejestru każdą wersję z walk-forward (aktywne, wycofane, błędne) — historia nie jest
-    nadpisywana, wycofanie ma własny wpis. Ostatnia aktywna wersja zapisywana na dysk, jeśli podano katalog."""
+    """Zapisuje do rejestru każdą wersję z walk-forward (aktywne, wycofane, błędne). Identyfikator zawiera
+    znacznik przebiegu, więc ponowny backtest dopisuje nowe wiersze zamiast nadpisywać historię.
+    Ostatnia aktywna wersja zapisywana na dysk, jeśli podano katalog."""
+    run = db.now_iso().replace(":", "").replace("-", "")[:15] + uuid.uuid4().hex[:4]
     n, last_ver = 0, max((m.get("version", 0) for m in res.models), default=0)
     for i, m in enumerate(res.models):
-        meta = dict(m)
+        meta = dict(m, run=run)
         if m.get("status") == "rolled_back":
-            mid = f"{name}-rb{i}"
-            conn.execute("INSERT OR REPLACE INTO models VALUES(?,?,?,?,?,?,?,?)",
-                         (mid, name, m.get("kept_version"), db.now_iso(), m.get("t"), json.dumps(meta, default=str),
-                          "rolled_back", None))
+            conn.execute("INSERT INTO models VALUES(?,?,?,?,?,?,?,?)",
+                         (f"{name}-r{run}-{i}", name, m.get("kept_version"), db.now_iso(), m.get("t"),
+                          json.dumps(meta, default=str), "rolled_back", None))
             n += 1
             continue
         path = None
         if model_dir is not None and m.get("version") == last_ver and res.final_model is not None:
             Path(model_dir).mkdir(parents=True, exist_ok=True)
-            path = Path(model_dir) / f"{name}-v{last_ver}.pkl"
-        register(conn, name, m["version"], meta, res.final_model if path else None, path)
+            path = Path(model_dir) / f"{name}-v{last_ver}-{run}.pkl"
+        register(conn, name, m["version"], meta, res.final_model if path else None, path,
+                 model_id=f"{name}-v{m['version']}-{run}-{i}")
         n += 1
     conn.commit()
     return n
 
 
-def register(conn, name: str, version: int, metrics: dict, model=None, path=None) -> str:
-    mid = f"{name}-v{version}"
+def register(conn, name: str, version: int, metrics: dict, model=None, path=None, model_id: str | None = None) -> str:
+    mid = model_id or f"{name}-v{version}"
     blob_path = None
     if model is not None and path is not None:
         blob_path = str(path)
