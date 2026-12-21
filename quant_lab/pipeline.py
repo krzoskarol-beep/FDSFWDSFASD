@@ -260,12 +260,17 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
         db.incident(conn, "restart_recovery", "medium", {"stale_lock": info},
                     cause="poprzedni przebieg nie zakończył się (restart, awaria)",
                     resolution="wznowienie od zapisanego stanu strategii (bez ponownego liczenia historii)")
+        _t = time.time()
+        log.info("etap %s: start", "recovered_from")
         summary["recovered_from"] = info
     lock.write_text(json.dumps({"pid": os.getpid(), "started": summary["started"]}))
     try:
         lab.init_population(conn)
         if sync:
+            _t = time.time()
+            log.info("etap %s: start", "sync")
             summary["sync"] = sync_data(conn)
+            log.info("etap %s: koniec (%.1f s) %s", "sync", time.time() - _t, str(summary["sync"])[:300])
         if ws_seconds:
             summary["ws"] = []
             for prov in ("coinbase", "binance", "kraken"):
@@ -277,15 +282,39 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
                 except Exception as e:  # noqa: BLE001
                     summary["ws"].append({"provider": prov, "error": str(e)[:200]})
         if extras:
+            _t = time.time()
+            log.info("etap %s: start", "extras")
             summary["extras"] = live_extras(conn)
+            log.info("etap %s: koniec (%.1f s) %s", "extras", time.time() - _t, str(summary["extras"])[:300])
         if news_fetch:
             import requests
             get = lambda u: requests.get(u, headers=market_data.UA, timeout=15).content  # noqa: E731
+            _t = time.time()
+            log.info("etap %s: start", "news")
             summary["news"] = newsmod.fetch_all(conn, get)
+            log.info("etap %s: koniec (%.1f s) %s", "news", time.time() - _t, str(summary["news"])[:300])
         last = conn.execute("SELECT MAX(ts) FROM bars WHERE interval='1h'").fetchone()[0]
+        if last is None:
+            db.incident(conn, "no_market_data", "high", {"sync": bool(sync)}, cause="brak świec w bazie "
+                        "(pierwsze uruchomienie bez synchronizacji albo awaria wszystkich źródeł)",
+                        resolution="cykl pominięty; nic nie zostało zasymulowane")
+            _t = time.time()
+            log.info("etap %s: start", "error")
+            summary["error"] = "brak świec 1h w bazie — pominięto forward, audyt portfeli i raport"
+            _t = time.time()
+            log.info("etap %s: start", "dashboard")
+            summary["dashboard"] = str(dashboard.build(conn, paths.base / "dashboard.html"))
+            log.info("etap %s: koniec (%.1f s) %s", "dashboard", time.time() - _t, str(summary["dashboard"])[:300])
+            return summary
         ctx = lab.load_context(conn, start=int(last) - lab.LOOKBACK_BARS * 3600)
+        _t = time.time()
+        log.info("etap %s: start", "detectors")
         summary["detectors"] = persist_detectors(conn, ctx)
+        log.info("etap %s: koniec (%.1f s) %s", "detectors", time.time() - _t, str(summary["detectors"])[:300])
+        _t = time.time()
+        log.info("etap %s: start", "forward")
         summary["forward"] = lab.forward_step(conn, ctx)
+        log.info("etap %s: koniec (%.1f s) %s", "forward", time.time() - _t, str(summary["forward"])[:300])
         eng = market_data.MarketDataEngine(conn, providers=[])
 
         def price_at(sym, t):
@@ -295,34 +324,61 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
                 if r:
                     return float(r[0])
             return None
+        _t = time.time()
+        log.info("etap %s: start", "news_impact")
         summary["news_impact"] = newsmod.measure_impact(conn, price_at)
+        log.info("etap %s: koniec (%.1f s) %s", "news_impact", time.time() - _t, str(summary["news_impact"])[:300])
+        _t = time.time()
+        log.info("etap %s: start", "counterfactual")
         summary["counterfactual"] = counterfactual.run(paths.db, paths.experiments)
+        log.info("etap %s: koniec (%.1f s) %s", "counterfactual", time.time() - _t, str(summary["counterfactual"])[:300])
+        _t = time.time()
+        log.info("etap %s: start", "audit")
         summary["audit"] = {k: v for k, v in auditor.run(conn).items() if k in ("ok", "problems", "resumed")}
+        _t = time.time()
+        log.info("etap %s: start", "resources")
         summary["resources"] = health.check_resources(conn, paths.base)
+        log.info("etap %s: koniec (%.1f s) %s", "resources", time.time() - _t, str(summary["resources"])[:300])
         day_key = datetime.now(timezone.utc).date().isoformat()
         if db.get_meta(conn, "research_day") != day_key:
             full = lab.load_context(conn)
+            _t = time.time()
+            log.info("etap %s: start", "research")
             summary["research"] = {k: v for k, v in research_tasks(conn, paths, full).items() if k != "crash_validation"}
             db.set_meta(conn, "research_day", day_key)
             conn.commit()
             do_backup = True
         week = datetime.now(timezone.utc).strftime("%G-W%V")
         if evolve and db.get_meta(conn, "evolution_week") != week:
+            _t = time.time()
+            log.info("etap %s: start", "weekly")
             summary["weekly"] = weekly(conn, paths, week)
+            log.info("etap %s: koniec (%.1f s) %s", "weekly", time.time() - _t, str(summary["weekly"])[:300])
         if do_backup:
             man = health.backup(paths.db, paths.backups)
             ver = health.verify_backup(paths.backups / man["file"])
             health.prune_backups(paths.backups)
             db.health(conn, "backup", "ok" if ver["ok"] else "error", {"file": man["file"], **ver})
+            _t = time.time()
+            log.info("etap %s: start", "backup")
             summary["backup"] = ver
         lessons(conn, paths)
         due = report.due(conn)
         if due or force_report:
+            _t = time.time()
+            log.info("etap %s: start", "report")
             summary["report"] = report.build(conn, due, paths.experiments, base=paths.base / "raporty")
+            log.info("etap %s: koniec (%.1f s) %s", "report", time.time() - _t, str(summary["report"])[:300])
+        _t = time.time()
+        log.info("etap %s: start", "dashboard")
         summary["dashboard"] = str(dashboard.build(conn, paths.base / "dashboard.html"))
+        log.info("etap %s: koniec (%.1f s) %s", "dashboard", time.time() - _t, str(summary["dashboard"])[:300])
     finally:
         lock.unlink(missing_ok=True)
+        _t = time.time()
+        log.info("etap %s: start", "finished")
         summary["finished"] = db.now_iso()
+        log.info("etap %s: koniec (%.1f s) %s", "finished", time.time() - _t, str(summary["finished"])[:300])
         db.set_meta(conn, "last_run", summary)
         conn.commit()
     return summary

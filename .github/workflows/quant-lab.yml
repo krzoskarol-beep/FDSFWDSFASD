@@ -30,6 +30,10 @@ permissions:
 env:
   QUANT_LAB_HOME: ${{ github.workspace }}/lab-home
 
+defaults:
+  run:
+    shell: bash  # -eo pipefail: błąd przed `| tee` przerywa krok
+
 jobs:
   tests:
     runs-on: ubuntu-latest

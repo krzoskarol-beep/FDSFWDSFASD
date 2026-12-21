@@ -40,3 +40,15 @@ def test_sync_data_watchdog_thread_uses_own_connection(tmp_path):
                              providers=[p])
     assert out["BTC:1h"]["provider"] == "fake" and out["_fetch_count"] == {"BTC:1h": 1}
     assert conn.execute("SELECT COUNT(*) FROM bars").fetchone()[0] == 48
+
+
+def test_empty_database_is_reported_not_simulated(tmp_path):
+    from quant_lab import report
+    paths = Paths(tmp_path).ensure()
+    s = pipeline.hourly(paths, sync=False)
+    assert "error" in s and s["dashboard"]
+    conn = db.connect(paths.db)
+    assert conn.execute("SELECT COUNT(*) FROM incidents WHERE kind='no_market_data'").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM fills").fetchone()[0] == 0
+    txt = open(report.build(conn, base=tmp_path, record=False), encoding="utf-8").read()
+    assert txt.count("\n## ") == 20 and "Brak danych forward" in txt

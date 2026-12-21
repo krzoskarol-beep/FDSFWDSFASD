@@ -58,7 +58,8 @@ def closed_trades(conn, since_ts: int | None = None) -> pd.DataFrame:
                          "entry": a, "exit": x.price, "pnl": pnl, "ret": x.price / a - 1 if a else None,
                          "reason": x.reason, "fill_id": x.fill_id})
             pos[key] = (q - x.qty, a)
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame(rows, columns=["strategy_id", "symbol", "ts", "qty", "entry", "exit", "pnl", "ret", "reason",
+                                     "fill_id"])
     if since_ts is not None and len(df):
         df = df[df["ts"] >= since_ts]
     return df
@@ -116,7 +117,8 @@ def build(conn, day: str | None = None, exp_db: Path | None = None, base: Path |
                      "week": (a.equity / e - 1) if (e := equity_at(conn, a.strategy_id, t_week)) else None,
                      "month": (a.equity / e - 1) if (e := equity_at(conn, a.strategy_id, t_month)) else None,
                      "total": a.equity / a.initial - 1})
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame(rows, columns=["id", "kind", "family", "status", "equity", "initial", "fees", "slippage", "day",
+                                     "week", "month", "total"])
     main = df[df["kind"] == "main"].sort_values("id") if len(df) else df
     lab = df[(df["kind"] == "lab")] if len(df) else df
     active_lab = lab[lab["status"] == "active"] if len(lab) else lab
