@@ -58,7 +58,10 @@ class Ctx:
 
 
 def build(panel: dict[str, pd.DataFrame], macro_daily: dict[str, pd.Series] | None = None,
-          stable: dict[str, pd.Series] | None = None, news: pd.DataFrame | None = None) -> Ctx:
+          stable: dict[str, pd.Series] | None = None, news: pd.DataFrame | None = None,
+          live: tuple[dict, dict] | None = None) -> Ctx:
+    """`live` = (składniki Opportunity, składniki Crash Risk) z live_signals.components, już wyrównane
+    do siatki godzinowej według chwili, w której informacja była znana."""
     o, h, l, c, v = (panel[k] for k in ("open", "high", "low", "close", "volume"))
     tb = panel.get("taker_buy")
     if tb is None:
@@ -75,11 +78,13 @@ def build(panel: dict[str, pd.DataFrame], macro_daily: dict[str, pd.Series] | No
         return known.reindex(c.index, method="ffill")
     macro_h = {k: to_h(s) for k, s in (macro_daily or {}).items() if len(s)}
     stable_h = {k: to_h(s) for k, s in (stable or {}).items() if len(s)}
-    cc = det.crash_components(c, h, l, v, macro=macro_h or None, stable=stable_h or None)
+    live_opp, live_crash = live or ({}, {})
+    cc = det.crash_components(c, h, l, v, macro=macro_h or None, stable=stable_h or None, extra=live_crash or None)
     crash, missing = det.crash_score(cc)
     flags = det.manipulation_flags(o, h, l, c, v)
     manip = det.manipulation_score(flags)
-    comp = det.opportunity_components(c, v, tb, SECTOR)
+    comp = det.opportunity_components(c, v, tb, SECTOR, extra={k: x.reindex(index=c.index, columns=c.columns)
+                                                                for k, x in live_opp.items()} or None)
     opp, weights, opp_missing = det.opportunity_score(comp)
     # reżim: krypto momentum + makro (jeżeli dostępne), dostępne godzinowo przez ffill danych dziennych
     mom = np.log(c).diff(24 * 7).mean(axis=1)
@@ -100,19 +105,20 @@ def build(panel: dict[str, pd.DataFrame], macro_daily: dict[str, pd.Series] | No
     ctx = Ctx(o, h, l, c, v, tb, panel.get("present", c.notna()), crash, cc, missing, manip, flags, opp, comp,
                weights, opp_missing, reg_num.fillna(0.0), reg_label, nws.reindex(c.index).fillna(0.0),
                pd.DataFrame(macro_h) if macro_h else None)
-    ctx.cache["inputs"] = (panel, macro_daily, stable, news)
+    ctx.cache["inputs"] = (panel, macro_daily, stable, news, live)
     return ctx
 
 
 def rebuild_truncated(ctx: Ctx, k: int) -> Ctx:
     """Kontekst policzony od nowa wyłącznie z danych do pozycji k (pełny test braku wycieku)."""
-    panel, macro_daily, stable, news = ctx.cache["inputs"]
+    panel, macro_daily, stable, news, live = ctx.cache["inputs"]
     end = ctx.index[k - 1]
     p2 = {f: v.loc[:end] for f, v in panel.items()}
     m2 = {s: v[v.index <= end] for s, v in (macro_daily or {}).items()}
     s2 = {s: v[v.index <= end] for s, v in (stable or {}).items()}
     n2 = news.loc[:end] if news is not None else None
-    return build(p2, m2, s2, n2)
+    l2 = None if live is None else tuple({kk: x.loc[:end] for kk, x in part.items()} for part in live)
+    return build(p2, m2, s2, n2, l2)
 
 
 def vol_scaled(ctx: Ctx, n: int = 72) -> pd.DataFrame:

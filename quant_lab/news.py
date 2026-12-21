@@ -26,7 +26,9 @@ FEEDS = {
     "federal_reserve": ("https://www.federalreserve.gov/feeds/press_all.xml", 1.0),
     "sec": ("https://www.sec.gov/news/pressreleases.rss", 1.0),
     "cftc": ("https://www.cftc.gov/RSS/RSSGP/rssgp.xml", 1.0),
-    "treasury": ("https://home.treasury.gov/news/press-releases/feed", 1.0),
+    # Treasury nie publikuje już RSS komunikatów (stary adres /feed → 404); oficjalny indeks JSON strony
+    # z komunikatami dzielony jest na roczne pliki — {year} podstawiany przy pobieraniu.
+    "treasury": ("https://home.treasury.gov/news-data/press-releases/search/{year}.json", 1.0),
     "white_house": ("https://www.whitehouse.gov/news/feed/", 1.0),
     "ecb": ("https://www.ecb.europa.eu/rss/press.html", 1.0),
 }
@@ -64,7 +66,28 @@ NEG = {"charge", "charges", "charged", "fraud", "ban", "lawsuit", "penalty", "de
 HORIZONS = {"1m": 60, "5m": 300, "15m": 900, "1h": 3600, "4h": 14400, "24h": 86400, "7d": 604800}
 
 
+def parse_json_index(raw: bytes, source: str, base: str = "https://home.treasury.gov") -> list[dict]:
+    """Indeks komunikatów w JSON (format strony Treasury): items[].title/datetime/url."""
+    data = json.loads(raw)
+    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        raise ValueError(f"{source}: nieznany format indeksu JSON")
+    items = []
+    for it in data["items"]:
+        title, when = (it.get("title") or "").strip(), it.get("datetime") or it.get("date")
+        if not title or not when:
+            continue
+        dt = datetime.fromisoformat(str(when).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        url = it.get("url") or ""
+        items.append({"source": source, "title": title, "url": base + url if url.startswith("/") else url,
+                      "published_at": dt.astimezone(timezone.utc)})
+    return items
+
+
 def parse_feed(raw: bytes, source: str) -> list[dict]:
+    if raw.lstrip()[:1] == b"{":
+        return parse_json_index(raw, source)
     root = ET.fromstring(raw)
     items = []
     for it in root.iter():
@@ -152,9 +175,10 @@ def ingest(conn, items: list[dict], credibility: float, detected_at: datetime | 
 def fetch_all(conn, get_bytes, price_lookup=None) -> dict:
     """Pobiera wszystkie kanały; awaria kanału jest jawna w wyniku i w tabeli health."""
     out = {}
+    year = datetime.now(timezone.utc).year
     for src, (url, cred) in FEEDS.items():
         try:
-            items = parse_feed(get_bytes(url), src)
+            items = parse_feed(get_bytes(url.format(year=year)), src)
             out[src] = {"items": len(items), "new": ingest(conn, items, cred, price_lookup=price_lookup)}
             db.health(conn, f"news:{src}", "ok", out[src])
         except Exception as e:  # noqa: BLE001

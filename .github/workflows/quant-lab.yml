@@ -90,6 +90,8 @@ jobs:
           name: quant-lab-state-${{ steps.previous.outputs.result }}
           path: lab-home
       - name: Cykl godzinowy (dane, WebSocket, księga, wiadomości, forward, audyt, raport)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # tylko odczyt publicznych statystyk repozytoriów projektów
         run: |
           mkdir -p lab-home
           python -m quant_lab init

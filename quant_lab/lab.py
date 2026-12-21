@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from . import agents, db, guard, metrics
+from . import live_signals
 from . import news as newsmod
 from . import strategies as S
 from .config import BY_SYMBOL, MACRO, PKG, STABLE, TRADABLE, load_research_config
@@ -100,7 +101,8 @@ def load_context(conn, start: int | None = None, end: int | None = None, interva
         if len(f) > 100:
             stable[a.symbol] = f.set_index("ts")["close"]
     nws = newsmod.sentiment_panel(conn, panel["close"].index, syms) if with_news else None
-    return build(panel, macro_d, stable, nws)
+    live = live_signals.components(conn, panel["close"].index, syms)
+    return build(panel, macro_d, stable, nws, live)
 
 
 # ----------------------------------------------------------------------------------------- backtest

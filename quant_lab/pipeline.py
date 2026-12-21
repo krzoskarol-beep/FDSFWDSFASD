@@ -14,6 +14,7 @@ import pandas as pd
 
 from . import (auditor, counterfactual, dashboard, db, detectors, evolution, health, lab, macro, market_data,
                readiness, report)
+from . import live_signals
 from . import news as newsmod
 from .config import BY_SYMBOL, CRYPTO, MACRO, OUT_DIR, STABLE, TRADABLE, Paths
 
@@ -203,6 +204,7 @@ def research_tasks(conn, paths: Paths, ctx) -> dict:
         ll = macro.lead_lag(d[cols], pairs=pairs)
         db.set_meta(conn, "lead_lag", ll.to_dict("records"))
         out["lead_lag_confirmed"] = int(ll["confirmed"].sum()) if len(ll) else 0
+    out["dev_activity"] = live_signals.fetch_dev_activity(conn)
     out["crash_policies"] = crash_policy_test(ctx)
     db.set_meta(conn, "crash_policies", out["crash_policies"])
     conn.commit()

@@ -47,10 +47,10 @@ OPP_COMPONENTS = {
     "liquidations": (0.0, "BRAK darmowego legalnego źródła historii likwidacji"),
     "whale_accumulation": (0.0, "BRAK darmowego źródła on-chain bez klucza; proxy w taker_imbalance"),
     "active_addresses": (0.0, "BRAK darmowego źródła bez klucza w dozwolonej sieci"),
-    "stablecoin_flows": (0.05, "proxy: kurs USDT/USDC (Yahoo) — brak danych o przepływach"),
+    "stablecoin_flows": (0.0, "BRAK: darmowe dane o podaży stablecoinów (DefiLlama/CoinGecko) poza dozwoloną siecią"),
     "social_interest": (0.0, "BRAK darmowego legalnego źródła (API społecznościowe płatne/zablokowane)"),
     "new_listings": (0.0, "BRAK automatycznego źródła; ręczny wpis do market_events"),
-    "partnerships": (0.0, "z modułu wiadomości (kategoria partnership), gdy dostępne"),
+    "partnerships": (0.0, "BRAK automatycznego darmowego źródła ogłoszeń partnerstw projektów krypto"),
     "developer_activity": (0.05, "GitHub API (commity repozytoriów projektów)"),
     "token_unlocks": (0.0, "BRAK darmowego źródła; ręczny wpis do market_events"),
 }
@@ -109,7 +109,7 @@ def opportunity_score(comp: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, dict
         if k in comp and w > 0 and comp[k].notna().any().any():
             used[k] = w
         else:
-            missing[k] = src if w == 0 or k not in comp else f"brak danych: {src}"
+            missing[k] = src if w == 0 else f"brak danych w tym okresie: {src}"
     tot = sum(used.values())
     any_frame = next(iter(comp.values()))
     num = pd.DataFrame(0.0, index=any_frame.index, columns=any_frame.columns)
@@ -225,10 +225,10 @@ CRASH_COMPONENTS = {
     "stablecoin_depeg": (10, "USDT-USD, USDC-USD (Yahoo)"),
     "macro_shock": (10, "VIX, DXY (Yahoo)"),
     "derivatives_anomaly": (5, "funding/OI Kraken Futures (tylko na żywo)"),
-    "exchange_outage": (5, "własny dziennik błędów dostawców (fetch_log)"),
+    "exchange_outage": (0, "BRAK w historii: awarie giełd widoczne tylko w bieżącym fetch_log (raport techniczny)"),
     "liquidation_cascade": (0, "BRAK darmowej historii likwidacji"),
     "exchange_flows": (0, "BRAK darmowego źródła on-chain"),
-    "insolvency_news": (0, "moduł wiadomości (słowa: bankructwo, wstrzymanie wypłat), gdy dostępne"),
+    "insolvency_news": (5, "moduł wiadomości: kategoria insolvency w ostatnich 72 h"),
 }
 
 

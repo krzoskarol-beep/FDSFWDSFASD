@@ -107,6 +107,17 @@ def test_parse_classify_sentiment_novelty():
         news.parse_feed(b"<html><body>x</body></html>", "bad")
 
 
+def test_parse_treasury_json_index():
+    raw = b'{"category":"press-releases","items":[{"datetime":"2026-12-18T19:00:00Z","title":"Treasury Sanctions Network ",' \
+          b'"url":"/news/press-releases/sb0718/"},{"title":"bez daty"}]}'
+    items = news.parse_feed(raw, "treasury")
+    assert len(items) == 1 and items[0]["title"] == "Treasury Sanctions Network"
+    assert items[0]["url"] == "https://home.treasury.gov/news/press-releases/sb0718/"
+    assert items[0]["published_at"] == datetime(2026, 12, 18, 19, tzinfo=timezone.utc)
+    with pytest.raises(ValueError):
+        news.parse_feed(b'{"x": 1}', "treasury")
+
+
 def test_news_known_only_after_detection(tmp_path):
     conn = db.connect(tmp_path / "n.sqlite")
     items = news.parse_feed(RSS, "sec")
@@ -282,3 +293,34 @@ def test_no_live_trading_code():
     hits = [f"{p.name}:{i}" for p in pkg.rglob("*.py") if "tests" not in p.parts
             for i, ln in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if bad.search(ln)]
     assert not hits, hits
+
+
+def test_live_components_aligned_to_known_time(tmp_path):
+    from quant_lab import live_signals
+    conn = db.connect(tmp_path / "l.sqlite")
+    t0 = 1_700_000_000 // 3600 * 3600
+    idx = pd.Index(t0 + 3600 * np.arange(60))
+    for k in range(40):  # migawki co godzinę, 10 minut po pełnej godzinie
+        ts = t0 + 3600 * k + 600
+        conn.execute("INSERT INTO derivatives VALUES(?,?,?,?,?,?,?)", (ts, "BTC", "kraken_futures", 1e-5 * (k % 5),
+                                                                       1000 + 10 * k, None, None))
+        conn.execute("INSERT INTO book_snapshots(ts,symbol,source,bid,ask,bid_depth_usd,ask_depth_usd,levels) "
+                     "VALUES(?,?,?,?,?,?,?,?)", (ts, "BTC", "coinbase", 100, 100.1, 1e6 + k, 1e6, 100))
+    weeks = [t0 - 7 * 86400 * (60 - i) for i in range(60)]
+    conn.execute("CREATE TABLE IF NOT EXISTS dev_activity(repo TEXT, symbol TEXT, week_ts INTEGER, commits INTEGER, "
+                 "fetched_at TEXT, PRIMARY KEY(repo, week_ts))")
+    for i, w in enumerate(weeks):
+        conn.execute("INSERT INTO dev_activity VALUES(?,?,?,?,?)", ("r", "BTC", w, 20 + i % 7, "x"))
+    opp, crash = live_signals.components(conn, idx, ["BTC", "ETH"])
+    f = opp["funding_rate"]["BTC"]
+    # migawka z t0+600 znana dopiero na zamknięciu świecy t0+3600 → pierwsza wartość w indeksie t0+3600
+    assert pd.isna(f.loc[t0]) and pd.notna(f.loc[t0 + 3 * 3600])
+    assert opp["funding_rate"]["ETH"].isna().all()
+    assert "orderbook_depth_change" in opp and "developer_activity" in opp and "derivatives_anomaly" in crash
+    v = opp["developer_activity"]["BTC"].dropna()
+    assert len(v) and v.between(0, 1).all()
+    # obcięcie danych w czasie nie zmienia wcześniejszych wartości
+    conn.execute("DELETE FROM derivatives WHERE ts > ?", (t0 + 20 * 3600,))
+    opp2, _ = live_signals.components(conn, idx, ["BTC", "ETH"])
+    a, b = opp["funding_rate"]["BTC"].loc[:t0 + 19 * 3600], opp2["funding_rate"]["BTC"].loc[:t0 + 19 * 3600]
+    assert np.allclose(a.fillna(-1), b.fillna(-1))
