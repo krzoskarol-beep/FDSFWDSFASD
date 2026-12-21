@@ -320,8 +320,17 @@ def soak_report(conn, hours: float = 72, now: float | None = None, min_coverage:
     audit = conn.execute("SELECT ok FROM audit_runs ORDER BY id DESC LIMIT 1").fetchone()
     complete = elapsed_h >= hours
     ok = complete and up["coverage"] >= min_coverage and runs.get("error", 0) == 0 and bool(audit and audit[0])
-    status = ("ZALICZONY" if ok else "NIEZALICZONY") if complete else \
-        f"W TOKU ({elapsed_h:.1f} z {hours:.0f} h) — nie może być uznany przed końcem"
+    # B19: przestój ponad limit całego okna albo cykl z błędem przesądza wynik przed końcem — nie „W TOKU”
+    allowed_down = (1 - min_coverage) * hours * 3600
+    doomed = up["down_s"] > allowed_down or runs.get("error", 0) > 0
+    if complete:
+        status = "ZALICZONY" if ok else "NIEZALICZONY"
+    elif doomed:
+        status = (f"NIEZALICZONY przed końcem: przestój {up['down_s']:.0f} s > dopuszczalne {allowed_down:.0f} s"
+                  if up["down_s"] > allowed_down else "NIEZALICZONY przed końcem: cykl zakończony błędem") + \
+                 " — wymagane nowe 72 h od nowego startu"
+    else:
+        status = f"W TOKU ({elapsed_h:.1f} z {hours:.0f} h) — nie może być uznany przed końcem"
     return {"passed": ok, "status": status, "started_ts": first, "hours_elapsed": round(elapsed_h, 2),
             "hours_required": hours, "coverage": up["coverage"], "down_s": up["down_s"], "gaps": up["gaps"],
             "cycles": runs, "restarts": restarts, "audit_ok": bool(audit and audit[0])}

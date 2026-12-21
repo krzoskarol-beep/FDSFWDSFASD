@@ -416,3 +416,22 @@ def test_soak_test_fails_on_downtime_or_failed_cycle(tmp_path):
     conn.execute("INSERT INTO audit_runs(ts, ok) VALUES(?, 1)", ("2027-01-01T00:00:00",))
     r = service.soak_report(conn, now=t0 + 73 * 3600)
     assert r["status"] == "NIEZALICZONY" and r["coverage"] < 0.99
+
+
+def test_soak_test_reports_failure_as_soon_as_it_cannot_pass(tmp_path):
+    """B19: przestój ponad dopuszczalny limit całego okna (1% z 72 h = 2592 s) przesądza wynik — raport nie może
+    dalej pokazywać „W TOKU”, sugerując, że test wciąż można zaliczyć. Przestój w granicy limitu — nadal W TOKU."""
+    conn = db.connect(tmp_path / "d.sqlite")
+    t0 = 1_800_000_000
+    service.beat(conn, "service", "start", now=t0)
+    for t in range(t0 + 60, t0 + 3 * 3600, 60):
+        if not (t0 + 3600 < t < t0 + 3600 + 2000):              # 2000 s przerwy: limit nieprzekroczony
+            service.beat(conn, "service", "idle", now=t)
+    conn.execute("INSERT INTO audit_runs(ts, ok) VALUES(?, 1)", ("2027-01-01T00:00:00",))
+    r = service.soak_report(conn, now=t0 + 3 * 3600)
+    assert r["status"].startswith("W TOKU") and r["passed"] is False
+    for t in range(t0 + 3 * 3600 + 1000, t0 + 4 * 3600, 60):    # kolejne ~1000 s przerwy: razem > 2592 s
+        service.beat(conn, "service", "idle", now=t)
+    r = service.soak_report(conn, now=t0 + 4 * 3600)
+    assert r["passed"] is False and r["status"].startswith("NIEZALICZONY"), r["status"]
+    assert r["down_s"] > 0.01 * 72 * 3600

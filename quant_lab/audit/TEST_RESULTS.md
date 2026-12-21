@@ -244,3 +244,10 @@ katalogu, nowe `python3 -m venv` (Python 3.13.18), kroki z `quant_lab/README.md`
 danych 928 s (pobranie danych 240 s, pierwsza ewolucja tygodniowa 578 s), kod 0 → `audit` ok, brak problemów →
 `portfolios` 12 + 100, 672 000 USD, ok → `dashboard` → `healthcheck --no-service` kod 0 → pełne testy z progiem
 pokrycia: **250 passed**, pokrycie **89,44%**, 625 s, kod 0. Kroki jak wyżej (skrypt pomocniczy poza repozytorium).
+
+## 2026-12-21 12:10 UTC — B19 (raport testu 72 h)
+
+`python -m pytest -q -p no:cacheprovider quant_lab/tests/test_stage8_service.py -k soak`: przed poprawką **1 failed,
+2 passed** — `test_soak_test_reports_failure_as_soon_as_it_cannot_pass`: „W TOKU (4.0 z 72 h)” przy przestoju
+ponad 2592 s. Po poprawce `test_stage8_service.py`: **20 passed** (37,7 s); pełny zestaw z progiem pokrycia: **251 passed**, 89,42%, 574 s.
+Prawdziwy przebieg (próba 1): `soak` → przestój 2859 s (11:19:31–12:07:10 UTC), próba niezaliczona.

@@ -603,3 +603,7 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   teraz pilnowany przy każdej zmianie. Każdy z 17 obowiązkowych scenariuszy awarii ma swój test — m.in. 100 000
   symulowanych transakcji bez ani jednego centa rozbieżności salda i zachowanie przy nieaktualnej cenie (zakupy
   wstrzymane, kapitał nie liczony ze starej ceny).
+- 21.12, 12:06 UTC: test 72 h (próba 1) NIEZALICZONY — maszyna, na której działa ta sesja, została zrestartowana
+  przez platformę i laboratorium stało 48 minut (dopuszczalne łącznie 43 minuty na 72 h). Po restarcie usługa
+  wstała sama i działa dalej. Test trzeba powtórzyć na stałym serwerze. Poprawiony raport testu: teraz od razu
+  mówi „niezaliczony”, gdy zaliczenie stało się niemożliwe.

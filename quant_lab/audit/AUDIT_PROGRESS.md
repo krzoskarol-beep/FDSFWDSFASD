@@ -12,7 +12,7 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 | 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | ZROBIONE (0 z 15 strategii zalicza bramkę — wynik rzetelny) | `19988b6` | `validation.py`, `tests/test_stage5_validation.py`, `tests/test_reproducibility.py`, `PERFORMANCE_REPORT.md`, `dowody/etap5-walidacja-prawdziwe-dane.md` |
 | 6 | Źródła informacji | CZĘŚCIOWO (SEC wymaga kontaktu w User-Agent; ETF kreacje i on-chain niedostępne) | `c6ceb9a` | `sources.py`, `tests/test_stage6_sources.py`, `dowody/etap6-zrodla-prawdziwe-dane.md`, `REQUIREMENTS_MATRIX.md` |
 | 7 | Architektura 112 portfeli × 6000 USD | ZROBIONE | `4edcacc` | `portfolios.py`, `tests/test_stage7_portfolios.py`, B15/B16 w `BUG_REPORT.md` |
-| 8 | Praca 24/7 | ZROBIONE poza testem 72 h (W TOKU od 2026-12-21 10:05 UTC) | `c50d681` | `service.py`, `deploy/`, `tests/test_stage8_service.py`, `PRODUCTION_READINESS.md` |
+| 8 | Praca 24/7 | ZROBIONE poza testem 72 h — próba 1 NIEZALICZONA (restart maszyny sesji, przestój 2859 s); B19 | `c50d681` | `service.py`, `deploy/`, `tests/test_stage8_service.py`, `PRODUCTION_READINESS.md` |
 | 9 | Dashboard | ZROBIONE | `cf9b6dd` | `dashboard.py`, `tests/test_stage9_dashboard.py`, zrzuty Galaxy S24 / komputer (opis poniżej) |
 | 10 | Testy końcowe (≥200, pokrycie ≥85%) | ZROBIONE: 250 testów, pokrycie 89,41%, 17/17 scenariuszy | `8a69c5b` | `tests/test_stage10_scenarios.py`, `tests/test_stage10_cli.py`, `.coveragerc`, próg w CI, `TEST_RESULTS.md` |
 
@@ -197,3 +197,14 @@ pokrycia: **250 passed**, pokrycie **89,44%**, 625 s, kod 0. Kroki jak wyżej (s
 
 CI dla `8a69c5b` (run 50783748824): sukces (testy z progiem pokrycia, Docker, cykl).
 Test 72 h o 11:15 UTC: 1,2 z 72 h, pokrycie czasu 100%, 0 s przestoju, 0 restartów, audyt ok — W TOKU.
+
+### 2026-12-21 12:06 UTC — test 72 h, próba 1: NIEZALICZONA
+
+- Sprawdzenie o 12:06 UTC: maszyna sesji uruchomiona od nowa (`uptime` 0 min), demon Dockera zatrzymany.
+  Dane testu przetrwały (katalog na dysku). Po ponownym uruchomieniu `dockerd` oba kontenery wstały same
+  (`restart: unless-stopped`), usługa zarejestrowała restart, audyt ok.
+- `python -m quant_lab soak`: przestój 11:19:31–12:07:10 UTC = 2859 s, pokrycie czasu 0,61 po 2,04 h. Limit
+  całego okna to 1% z 72 h = 2592 s — **próby nie da się już zaliczyć**.
+- B19: raport mimo to pokazywał „W TOKU”. Test czerwony → poprawka → status „NIEZALICZONY przed końcem”.
+- Wniosek: środowisko tej sesji jest restartowane przez platformę i nie zapewnia ciągłości 72 h. Test trzeba
+  przeprowadzić na trwałym hoście (Docker Compose lub systemd, `PRODUCTION_READINESS.md`).
