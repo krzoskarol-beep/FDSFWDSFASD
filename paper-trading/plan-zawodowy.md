@@ -209,6 +209,21 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    — zaangażowanie w raporcie; (2) Fama i French podają, że efekt dotyczy też dużych spółek, ale Pontiff i Woodgate
    nie znaleźli go przed 1963 r. — to ostrzeżenie, że może być zjawiskiem okresowym. Dopisana 18.12, parametry z
    publikacji (definicja NS i termin sprawdzone w tekście pracy), bez oglądania wyników na naszych danych.
+19. **Rotacja wartość/wzrost sygnałem VIX, ETF IWD/IWF** — Copeland i Copeland (1999), „Market Timing: Style and Size
+   Rotation Using the VIX”, Financial Analysts Journal 55(2). Sygnał jak w publikacji: odchylenie VIX na zamknięciu
+   od jego 75-sesyjnej średniej, (VIX − SMA75) / SMA75. Gdy ≥ +20% (autorzy: „20 procent lub więcej” to najlepsze
+   podejście), kupno na zamknięciu tej sesji 100% IWD (Russell 1000 Value); gdy ≤ −20% — 100% IWF (Russell 1000
+   Growth); pozycja trzymana 10 sesji (najdłuższy okres w tabeli reguł autorów — niski obrót, zgodnie z naszymi
+   wnioskami), nowy sygnał w trakcie trzymania przedłuża/zmienia pozycję od następnego zamknięcia. Poza sygnałem
+   kapitał 50/50 IWD/IWF (zawsze pełna ekspozycja na duże spółki USA). Wersja tylko długa — u autorów długa-krótka
+   na indeksach BARRA 1994–1997 (927 sesji), więc 2001–2026 to prawdziwy sprawdzian poza próbą autorów. Odporność
+   (z góry): próg ±10%, próg ±30%, trzymanie 3 sesje. Benchmarki: SPY oraz stałe 50/50 IWD/IWF. Rodzina: opcje /
+   zmienność implikowana (dotąd niebadana; inna niż nr 7, który używał zmienności zrealizowanej i zmieniał
+   ekspozycję). Dane: ^VIX, IWD, IWF z Yahoo (ETF od 2000 r.), darmowe. Uwagi z góry: (1) parametry wybrane z siatki
+   autorów, więc ich wynik jest w próbie — nasz sprawdzian jest poza nią; (2) wersja długa zarabia najwyżej połowę
+   różnicy wartość−wzrost; (3) w latach 2011–2026 wzrost mocno wyprzedzał wartość, więc domyślne 50/50 może przegrać
+   z SPY niezależnie od sygnału — to porównamy wprost z benchmarkiem 50/50. Dopisana 21.12, parametry z publikacji,
+   bez oglądania wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
