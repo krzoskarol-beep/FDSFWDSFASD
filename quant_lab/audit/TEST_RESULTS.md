@@ -235,3 +235,12 @@ of 85% reached”, kod wyjścia 0.
 
 Weryfikacja, że CI nie ukrywa błędów testów mimo `| tee`: zadanie 156622095531 (B12) — krok „Testy (bez sieci)”
 zakończony `failure`, więc niezaliczony test przerywa CI.
+
+## 2026-12-21 — czysty klon
+
+Weryfikacja z czystego klonu (2026-12-21 10:48–11:14 UTC): `git clone` gałęzi z GitHuba (commit `8a69c5b`) do pustego
+katalogu, nowe `python3 -m venv` (Python 3.13.18), kroki z `quant_lab/README.md`, pusty `QUANT_LAB_HOME`:
+`pip install -r quant_lab/requirements.txt` 22 s → `init` 4 s → `hourly --ws 45 --extras --news` na prawdziwych
+danych 928 s (pobranie danych 240 s, pierwsza ewolucja tygodniowa 578 s), kod 0 → `audit` ok, brak problemów →
+`portfolios` 12 + 100, 672 000 USD, ok → `dashboard` → `healthcheck --no-service` kod 0 → pełne testy z progiem
+pokrycia: **250 passed**, pokrycie **89,44%**, 625 s, kod 0. Kroki jak wyżej (skrypt pomocniczy poza repozytorium).

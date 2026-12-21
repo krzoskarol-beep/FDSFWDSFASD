@@ -17,6 +17,7 @@ używa wyłącznie publicznych ksiąg zleceń i kont `paper_*`).
 | Backup i odtworzenie | gotowe | codzienna kopia z weryfikacją (B18); przy starcie: `PRAGMA integrity_check`, przy uszkodzeniu odtworzenie z najnowszej poprawnej kopii (uszkodzony plik zachowany) — scenariusz 16 |
 | Test ciągłości 72 h | **W TOKU — niezaliczony** | start 2026-12-21 10:05:41 UTC (Docker, kopia prawdziwego laboratorium); raport: `python -m quant_lab soak`. Środowisko tej sesji jest tymczasowe — jeśli kontener sesji zostanie zwolniony przed upływem 72 h, test trzeba uruchomić na trwałym hoście |
 | Pulpit (telefon + komputer) | gotowe | etap 9: 14 sekcji, tylko odczyt; serwer udostępnia wyłącznie stronę i `/health` (B17) |
+| Instalacja od zera | gotowe | czysty klon + venv + README: instalacja 22 s, pierwszy pełny cykl 928 s, 250 passed (2026-12-21) |
 | Pokrycie testami ≥ 85% | gotowe | 89,41% kodu produkcyjnego, 250 testów; próg sprawdzany w CI (`--cov-fail-under=85`) |
 
 Nierozwiązane problemy: patrz `BUG_REPORT.md` (U1–U3) i `AUDIT_PROGRESS.md`.

@@ -14,7 +14,7 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 | 7 | Architektura 112 portfeli × 6000 USD | ZROBIONE | `4edcacc` | `portfolios.py`, `tests/test_stage7_portfolios.py`, B15/B16 w `BUG_REPORT.md` |
 | 8 | Praca 24/7 | ZROBIONE poza testem 72 h (W TOKU od 2026-12-21 10:05 UTC) | `c50d681` | `service.py`, `deploy/`, `tests/test_stage8_service.py`, `PRODUCTION_READINESS.md` |
 | 9 | Dashboard | ZROBIONE | `cf9b6dd` | `dashboard.py`, `tests/test_stage9_dashboard.py`, zrzuty Galaxy S24 / komputer (opis poniżej) |
-| 10 | Testy końcowe (≥200, pokrycie ≥85%) | ZROBIONE: 250 testów, pokrycie 89,41%, 17/17 scenariuszy | (ten commit) | `tests/test_stage10_scenarios.py`, `tests/test_stage10_cli.py`, `.coveragerc`, próg w CI, `TEST_RESULTS.md` |
+| 10 | Testy końcowe (≥200, pokrycie ≥85%) | ZROBIONE: 250 testów, pokrycie 89,41%, 17/17 scenariuszy | `8a69c5b` | `tests/test_stage10_scenarios.py`, `tests/test_stage10_cli.py`, `.coveragerc`, próg w CI, `TEST_RESULTS.md` |
 
 ## Dziennik
 
@@ -185,3 +185,15 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
   i dziennik z łańcuchem skrótów, 4 portfele, uzgodnienie z `auditor.replay`, 5 s). Mapa 17 scenariuszy → nazwane
   testy sprawdzana testem (`test_every_mandatory_scenario_has_a_test[1..17]`).
 - Próg pokrycia 85% dopisany do CI — spadek poniżej przerywa zadanie testów.
+
+### 2026-12-21 — weryfikacja instalacji od zera
+
+Weryfikacja z czystego klonu (2026-12-21 10:48–11:14 UTC): `git clone` gałęzi z GitHuba (commit `8a69c5b`) do pustego
+katalogu, nowe `python3 -m venv` (Python 3.13.18), kroki z `quant_lab/README.md`, pusty `QUANT_LAB_HOME`:
+`pip install -r quant_lab/requirements.txt` 22 s → `init` 4 s → `hourly --ws 45 --extras --news` na prawdziwych
+danych 928 s (pobranie danych 240 s, pierwsza ewolucja tygodniowa 578 s), kod 0 → `audit` ok, brak problemów →
+`portfolios` 12 + 100, 672 000 USD, ok → `dashboard` → `healthcheck --no-service` kod 0 → pełne testy z progiem
+pokrycia: **250 passed**, pokrycie **89,44%**, 625 s, kod 0. Kroki jak wyżej (skrypt pomocniczy poza repozytorium).
+
+CI dla `8a69c5b` (run 50783748824): sukces (testy z progiem pokrycia, Docker, cykl).
+Test 72 h o 11:15 UTC: 1,2 z 72 h, pokrycie czasu 100%, 0 s przestoju, 0 restartów, audyt ok — W TOKU.
