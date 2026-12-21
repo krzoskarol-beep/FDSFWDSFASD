@@ -14,7 +14,7 @@ import pandas as pd
 
 from . import (auditor, counterfactual, dashboard, db, detectors, evolution, health, lab, macro, market_data,
                readiness, report)
-from . import l2, live_signals
+from . import l2, live_signals, ml_ops
 from . import news as newsmod
 from .config import BY_SYMBOL, CRYPTO, MACRO, OUT_DIR, STABLE, TRADABLE, Paths
 
@@ -323,6 +323,16 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
         summary["forward"] = lab.forward_step(conn, ctx)
         log.info("etap %s: koniec (%.1f s) %s", "forward", time.time() - _t, str(summary["forward"])[:300])
         summary["l2_crosscheck"] = l2.crosscheck_fills(conn)
+        _t = time.time()
+        log.info("etap %s: start", "ml")
+        try:                                   # champion/challenger, prognozy, monitoring i wycofanie modeli
+            ctx_ml = lab.load_context(conn, start=int(last) - 4000 * 3600, with_news=False)
+            summary["ml"] = ml_ops.hourly_ml(conn, ctx_ml, paths.base / "models")
+            db.health(conn, "ml", "ok", {k: summary["ml"].get(k) for k in ("predictions", "round")})
+        except Exception as e:  # noqa: BLE001
+            summary["ml"] = {"error": f"{type(e).__name__}: {e}"[:300]}
+            db.health(conn, "ml", "error", summary["ml"])
+        log.info("etap %s: koniec (%.1f s) %s", "ml", time.time() - _t, str(summary["ml"])[:300])
         eng = market_data.MarketDataEngine(conn, providers=[])
 
         def price_at(sym, t):

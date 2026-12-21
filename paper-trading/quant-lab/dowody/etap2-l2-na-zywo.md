@@ -45,3 +45,20 @@ binance ETH buy 10.0: vwap=1521.0100 impact=0.00bps spread=0.07bps unfilled=0.0
 binance SOL buy 1.0: vwap=59.2600 impact=0.00bps spread=1.69bps unfilled=0.0
 binance SOL buy 10.0: vwap=59.2600 impact=0.00bps spread=1.69bps unfilled=0.0
 ```
+
+## Porównanie wykonań modelu z prawdziwą księgą (cykl 2026-12-21 08:05 UTC)
+
+Zapytanie: `SELECT symbol, side, venue, COUNT(*), AVG(gap_s), AVG(model_slip_bps), AVG(l2_slip_bps), AVG(model_fee_bps), AVG(l2_fee_bps), AVG(qty*model_price) FROM l2_crosscheck GROUP BY symbol, side, venue`
+
+```
+('BNB', 'buy', 'binance', 1, 1694.0, 2.27, 1.12, 10.0, 10.0, 1196.0)
+('BTC', 'sell', 'kraken', 3, 1687.0, 2.05, 0.14, 10.0, 40.0, 835.0)
+('ETH', 'buy', 'kraken', 1, 1688.0, 2.07, 0.03, 10.0, 40.0, 630.0)
+('ETH', 'sell', 'kraken', 3, 1688.0, 2.08, 0.03, 10.0, 40.0, 874.0)
+('SOL', 'buy', 'kraken', 6, 1688.0, 2.2, 1.69, 10.0, 40.0, 1218.0)
+('SOL', 'sell', 'kraken', 1, 1688.0, 2.08, 1.69, 10.0, 40.0, 200.0)
+```
+
+15 wykonań modelu (świeca 07:00 UTC) porównanych z księgami z 07:28 (różnica ok. 28 min — nie ta sama chwila).
+Poślizg modelu ≈ 2,1 bps vs księga ≈ 0,9 bps (model ostrożniejszy); prowizja modelu 10 bps vs taker Kraken
+40 bps — przy realizacji na Kraken/Coinbase koszt byłby 4–6 razy wyższy niż w modelu.

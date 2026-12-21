@@ -61,3 +61,46 @@ kolejność liczenia nie zmienia wyniku).
 
 W tym okresie żaden wariant ochrony zysku nie poprawił wyniku M01 (portfel prawie nie miał zysku do ochrony —
 jedno wyjście na wariant). Wniosek o wyborze wariantu wymaga dłuższego okresu forward.
+
+## 2026-12-21 — etap 2: koszty modelu vs prawdziwa księga L2
+
+Cykl 08:05 UTC: 15 wykonań modelu na świecach (świeca 07:00) porównane z księgami L2 pobranymi o 07:28
+(`l2_crosscheck`; różnica czasu ok. 28 min, nie ta sama chwila). Poślizg modelu średnio 2,1 bps, z księgi
+0,9 bps (model ostrożniejszy przy zleceniach 200–1500 USD). **Prowizja modelu 10 bps odpowiada Binance; taker
+Kraken to 40 bps, Coinbase 60 bps** — przy realizacji tam koszt w obie strony byłby 4–6 razy wyższy niż zakłada
+backtest. Wniosek: wyniki laboratorium są ważne tylko przy kosztach rzędu Binance; testy ×2/×3/×5 kosztów
+(etap 5) pokażą, które strategie to przeżywają. Szczegóły: `dowody/etap2-l2-na-zywo.md`.
+
+## 2026-12-21 — etap 4: modele ML (champion/challenger), rok cotygodniowych rund
+
+- Dane: jak wyżej; etykieta „zwrot 24 h > 24 bps kosztu”; 7 konfiguracji (regresja logistyczna, las losowy,
+  HistGB, XGBoost, LightGBM, CatBoost, zespół); trening 2160 h przed każdym oknem oceny, przerwa 24 h (purge).
+- Polecenie: `PYTHONPATH=. python quant_lab/audit/scripts/stage4_evidence.py <lab.sqlite> <wyniki.sqlite> 52`
+  (53 rundy, 2025-12-22 → 2026-12-21). Wydruki: `dowody/etap4-ml-prawdziwe-dane.md`.
+
+Wersja 1 (jedno okno oceny 720 h — zastąpiona): 10 awansów, 18 utrzymań, 4 wycofania, 21 rund bez modelu.
+Champion oceniony w kolejnych rundach: średnio **−66,7 bps na transakcję** (dodatni w 11 z 27 rund) — awans po
+jednym dobrym oknie się nie utrzymywał (sprzeczne z zasadą „nie promuj na podstawie pojedynczego szczęśliwego
+wyniku”).
+
+| Model | Średnie AUC poza próbą | Mediana wyniku netto (bps/transakcję) | Rundy z wynikiem > 0 i n ≥ 30 |
+|---|---|---|---|
+| logistic | 0,523 | +5,9 | 10 / 53 |
+| rf | 0,528 | −13,4 | 7 / 53 |
+| gbm | 0,523 | −45,6 | 7 / 53 |
+| xgboost | 0,522 | −58,4 | 6 / 53 |
+| lightgbm | 0,522 | −57,1 | 7 / 53 |
+| catboost | 0,523 | −59,6 | 7 / 53 |
+| ensemble | 0,524 | −53,9 | 7 / 53 |
+
+Wersja 2 (obowiązująca): 3 rozłączne okna po 720 h, każde z własnym treningiem sprzed okna; awans wymaga
+dodatniego wyniku po kosztach w każdym oknie z transakcjami (≥ 2 takie okna), łącznie ≥ 30 transakcji i
+t ≥ 2. Wynik: **1 awans w 53 tygodniach** (regresja logistyczna, 2026-10-19), utrzymany 4 tygodnie (kolejne
+oceny +22,7 / +59,0 / +52,4 / +95,6 bps, t 0,65–2,45), wycofany 2026-11-23 po wyniku −17,0 bps; 47 rund bez
+modelu. Zastrzeżenie: oceny w kolejnych tygodniach dzielą większość okien z oceną awansu (co tydzień dochodzi
+tydzień nowych danych), więc te 4 tygodnie nie są w pełni niezależnym dowodem.
+
+Odczyt: na godzinowych danych krypto żaden z modeli nie ma stabilnej przewagi po kosztach; złożone modele
+(boosting) nie biją regresji logistycznej. System poprawnie odmawia wdrożenia modelu, który traci po kosztach —
+to dziś jego główna wartość. Mechanizm wycofania na żywo i dryfu jest przetestowany (testy etapu 4), ale na
+żywo nie zadziałał jeszcze ani razu (brak championa w cyklu 2026-12-21).

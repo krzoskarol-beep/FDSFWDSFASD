@@ -575,3 +575,8 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   awaria danych). Na 2 latach prawdziwych danych obsunięcie niższe w 11/11 aktywnych portfeli głównych, wynik
   lepszy w 10/11 — ale wszystkie nadal tracą (rynek −56%), a jeden parametr wybrano po obejrzeniu wyniku, więc
   to wynik w próbie. Trzy błędy wykryte po drodze (B7–B9) poprawione. 132 testy zaliczone.
+- Etap 4: siedem modeli ML (od regresji logistycznej po CatBoost i zespół) w procesie champion/challenger.
+  Rok cotygodniowych rund na prawdziwych danych: żaden model nie ma stabilnej przewagi po kosztach. Pierwsza
+  wersja awansowała modele po jednym dobrym miesiącu i potem traciła (−0,67% na transakcję) — poprawione:
+  awans tylko przy zysku w trzech niezależnych oknach i istotności statystycznej. Teraz 1 awans w 53 tygodniach,
+  wycofany po 5 tygodniach. Model kosztów zakłada prowizje Binance (Kraken/Coinbase są 4–6× droższe).

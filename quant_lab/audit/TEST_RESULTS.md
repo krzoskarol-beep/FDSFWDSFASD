@@ -95,3 +95,17 @@ Pełny zestaw: `python -m pytest quant_lab/tests -q` → **132 passed** (247 s).
 
 Scenariusze obowiązkowe z etapu 10 pokryte w tym etapie: nr 9 (luka przez stop-loss — wykonanie po otwarciu
 poniżej stopu), nr 10 (krach 30% — wyjście stopem, brak zakupów przez 24 świece, tryb defensywny, powrót).
+
+## 2026-12-21 — etap 4: ML
+
+`python -m pytest quant_lab/tests/test_stage4_ml.py -q` → **13 passed** (12 + test odrzucania pojedynczego
+szczęśliwego okna). Pierwsze uruchomienia: 3 testy nie przeszły z powodu danych testowych (3 instrumenty × 30
+okien = 26 transakcji < progu 30; usuwanie z pustej tabeli nie wyzwala wyzwalacza wiersza; zapis prognoz co 24 h
+nie trafiał w siatkę nienakładających się transakcji) — poprawiono dane testów, nie kryteria. Kod wycofania
+modelu działał poprawnie (AUC na żywo 0,03 wykryte).
+
+Pełny zestaw: `python -m pytest quant_lab/tests -q` → 144 passed (270 s) przed dodaniem okien wielokrotnych;
+po zmianie (okna wielokrotne + nowy test) → **145 passed** (302 s).
+
+Biblioteki: xgboost 3.4.1, lightgbm 4.7.0, catboost 1.2.10 (dopisane do `requirements.txt`); brak biblioteki →
+`ModelUnavailable` i status „unavailable” (test `test_missing_library_is_reported_not_substituted`).

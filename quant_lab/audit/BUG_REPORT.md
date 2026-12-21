@@ -65,3 +65,10 @@ Brak otwartych błędów z etapu 1. Zakres etapów 2–10 opisany w `AUDIT_PROGR
 | B7 | Tryb defensywny nie zmniejszał ekspozycji, gdy redukcja na pozycję była mniejsza niż pasmo rebalansu 5% (np. 10% → 7,5%) | `test_portfolio_flash_crash_triggers_defensive_and_scales_down` (brak sprzedaży po krachu 30% wszystkich instrumentów) | `orders_for_targets(force_reduce=…)` — redukcja wykonywana jednorazowo przy wejściu w tryb defensywny |
 | B8 | Domyślna ochrona etapu 3 zmieniała benchmark M12 (kup-i-trzymaj) w strategię aktywną (945 wykonań) i limit korelacji przycinał jego wagi | porównanie na prawdziwych danych (`PERFORMANCE_REPORT.md`) | benchmark wyłączony z ochrony pozycji i z limitu korelacji |
 | B9 | Trailing 3 × ATR z świec 1h dawał cykle „stop → ponowne wejście” (M02: 444 wyjścia trailing; M11 −32,4% zamiast −17,4%) | ablacja mechanizmów na prawdziwych danych (`audit/scripts/stage3_ablation.py`) | ATR w horyzoncie dziennym (`trail_atr_horizon = 24`: ATR 1h × √24); wybór po obejrzeniu wyniku — zastrzeżenie in-sample w `PERFORMANCE_REPORT.md` |
+
+## Etap 4 — ML
+
+| # | Błąd / ustalenie | Jak wykryty | Poprawka |
+|---|---|---|---|
+| B10 | Champion/challenger awansował model po jednym oknie oceny; w kolejnych rundach champion średnio −66,7 bps na transakcję | rok cotygodniowych rund na prawdziwych danych (`audit/scripts/stage4_evidence.py`) | 3 rozłączne okna oceny, dodatni wynik w każdym, t ≥ 2 (`ml_ops._beats`); test `test_single_lucky_window_or_insignificant_edge_is_not_promoted` |
+| U1 | Model kosztów laboratorium (10 bps prowizji) odpowiada Binance; na Kraken/Coinbase realna prowizja taker 40/60 bps | porównanie `l2_crosscheck` (etap 2) | nie jest to błąd kodu — założenie opisane w `PERFORMANCE_REPORT.md`; testy kosztów ×2/×3/×5 w etapie 5 |

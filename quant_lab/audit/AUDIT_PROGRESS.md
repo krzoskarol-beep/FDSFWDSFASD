@@ -7,8 +7,8 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 |---|---|---|---|---|
 | 1 | 5 krytycznych błędów wykonania i księgowania | ZROBIONE | `760e39e` (CI 50749884094: sukces) | `BUG_REPORT.md`, `TEST_RESULTS.md`, `tests/test_stage1_bugs.py` |
 | 2 | Silnik realizacji na księdze L2 | ZROBIONE (z zastrzeżeniem poniżej) | `a7a00d8` | `l2.py`, `tests/test_l2.py`, `paper-trading/quant-lab/dowody/etap2-l2-na-zywo.md` |
-| 3 | Rozbudowa ochrony kapitału | ZROBIONE (wynik in-sample, patrz zastrzeżenie) | (commit etapu 3) | `tests/test_stage3_protection.py`, `PERFORMANCE_REPORT.md`, `dowody/etap3-ochrona-prawdziwe-dane.md` |
-| 4 | Uczenie maszynowe (modele, drift, champion/challenger) | nie rozpoczęty | — | — |
+| 3 | Rozbudowa ochrony kapitału | ZROBIONE (wynik in-sample, patrz zastrzeżenie) | `7d94a6b` | `tests/test_stage3_protection.py`, `PERFORMANCE_REPORT.md`, `dowody/etap3-ochrona-prawdziwe-dane.md` |
+| 4 | Uczenie maszynowe (modele, drift, champion/challenger) | ZROBIONE (brak stabilnej przewagi modeli — wynik rzetelny) | (commit etapu 4) | `ml_ops.py`, `tests/test_stage4_ml.py`, `PERFORMANCE_REPORT.md`, `dowody/etap4-ml-prawdziwe-dane.md` |
 | 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | nie rozpoczęty | — | — |
 | 6 | Źródła informacji | nie rozpoczęty | — | — |
 | 7 | Architektura 112 portfeli × 6000 USD | nie rozpoczęty | — | — |
@@ -73,3 +73,22 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
   parametr horyzontu ATR wybrany po obejrzeniu wyniku — poprawa in-sample, do potwierdzenia forward).
 - Porównanie model vs L2 (etap 2): cykl 07:54 UTC również 0 porównań — najnowsza świeca 1h (07:00) zamyka się
   o 08:00; wynik zostanie dopisany po cyklu po 08:00.
+- Porównanie model vs L2 (cykl 08:05 UTC): 15 wykonań porównanych — patrz `PERFORMANCE_REPORT.md` (prowizja
+  modelu odpowiada Binance; Kraken/Coinbase 4–6× drożej).
+
+### 2026-12-21 — etap 4
+
+- `ml.make_model`: regresja logistyczna (punkt odniesienia), las losowy, HistGB, XGBoost, LightGBM, CatBoost,
+  zespół (miękkie głosowanie); brak biblioteki → `ModelUnavailable`, nigdy podmiana.
+- `ml_ops.py`: wersjonowanie zbiorów (SHA-256 cech, etykiet, czasu → tabela `datasets`), champion/challenger
+  (wszyscy kandydaci trenowani na tych samych danych sprzed okien oceny, purge = horyzont; awans tylko przy
+  stabilnej przewadze poza próbą po kosztach), wycofanie championa tracącego po kosztach, zapis prognoz w chwili
+  wydania (`ml_predictions`), monitoring na żywo (AUC, wynik po kosztach) i dryf cech (PSI) → automatyczne
+  przywrócenie poprzedniego championa + incydent, wykrywanie zmiany reżimu (stosunek zmienności, t Welcha).
+  Tabele `datasets`, `ml_decisions`, `ml_predictions` tylko do dopisywania.
+- Cykl godzinowy: krok `ml` (prognozy, monitoring, runda co ≥ 24 nowe świece albo przy zmianie reżimu);
+  na prawdziwych danych 4,7 s, decyzja „no_model”.
+- Polecenia: `pytest quant_lab/tests/test_stage4_ml.py` (13 passed), pełny zestaw 145 passed;
+  `audit/scripts/stage4_evidence.py` — 53 rundy na prawdziwych danych, wersja 1 i 2.
+- Nierozwiązane: mechanizm wycofania na żywo nie zadziałał jeszcze na prawdziwych danych (brak championa);
+  zastrzeżenie o nakładających się oknach w ocenie po awansie (`PERFORMANCE_REPORT.md`).

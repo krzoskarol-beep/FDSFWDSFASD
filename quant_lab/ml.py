@@ -56,11 +56,77 @@ class WFResult:
     final_model: object = None
 
 
-def make_model(kind: str):
+class ModelUnavailable(RuntimeError):
+    """Biblioteka modelu nie jest zainstalowana — model oznaczany jako niedostępny, nigdy nie podmieniany."""
+
+
+MODEL_KINDS = ["logistic", "rf", "gbm", "xgboost", "lightgbm", "catboost", "ensemble"]
+ENSEMBLE_MEMBERS = ["logistic", "rf", "xgboost", "lightgbm", "catboost"]
+
+
+class SoftVoteEnsemble:
+    """Średnia prawdopodobieństw dostępnych modeli składowych (miękkie głosowanie). Składowe, których
+    biblioteki brakuje, są pomijane i wymienione w `skipped`."""
+
+    def __init__(self, members=None, seed: int = 0):
+        self.members = list(members or ENSEMBLE_MEMBERS)
+        self.seed = seed
+        self.models, self.skipped = [], []
+
+    def fit(self, X, y):
+        self.models, self.skipped = [], []
+        for k in self.members:
+            try:
+                self.models.append((k, make_model(k, self.seed).fit(X, y)))
+            except ModelUnavailable:
+                self.skipped.append(k)
+        if not self.models:
+            raise ModelUnavailable("brak dostępnych modeli składowych")
+        self.classes_ = np.array([0.0, 1.0])
+        return self
+
+    def predict_proba(self, X):
+        p = np.mean([m.predict_proba(X)[:, 1] for _, m in self.models], axis=0)
+        return np.column_stack([1 - p, p])
+
+
+def make_model(kind: str, seed: int = 0):
+    """Modele klasyfikacji kierunku: regresja logistyczna (punkt odniesienia), las losowy, boosting
+    (sklearn, XGBoost, LightGBM, CatBoost) i zespół. Parametry celowo konserwatywne (płytkie drzewa,
+    regularyzacja) — dane finansowe mają mały stosunek sygnału do szumu."""
     if kind == "logistic":
         return make_pipeline(StandardScaler(), LogisticRegression(C=0.5, max_iter=300))
     if kind == "gbm":
-        return HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.05, l2_regularization=1.0)
+        return HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.05, l2_regularization=1.0,
+                                              random_state=seed)
+    if kind == "rf":
+        from sklearn.ensemble import RandomForestClassifier
+        return RandomForestClassifier(n_estimators=150, max_depth=6, min_samples_leaf=50, n_jobs=-1,
+                                      random_state=seed)
+    if kind == "xgboost":
+        try:
+            from xgboost import XGBClassifier
+        except ImportError as e:
+            raise ModelUnavailable(f"xgboost: {e}") from e
+        return XGBClassifier(n_estimators=150, max_depth=3, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
+                             reg_lambda=1.0, eval_metric="logloss", n_jobs=2, random_state=seed)
+    if kind == "lightgbm":
+        try:
+            from lightgbm import LGBMClassifier
+        except ImportError as e:
+            raise ModelUnavailable(f"lightgbm: {e}") from e
+        return LGBMClassifier(n_estimators=150, num_leaves=15, max_depth=4, learning_rate=0.05, min_child_samples=50,
+                              subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0, n_jobs=2,
+                              random_state=seed, verbose=-1)
+    if kind == "catboost":
+        try:
+            from catboost import CatBoostClassifier
+        except ImportError as e:
+            raise ModelUnavailable(f"catboost: {e}") from e
+        return CatBoostClassifier(iterations=150, depth=4, learning_rate=0.05, l2_leaf_reg=3.0, random_seed=seed,
+                                  verbose=False, allow_writing_files=False, thread_count=2)
+    if kind == "ensemble":
+        return SoftVoteEnsemble(seed=seed)
     raise ValueError(kind)
 
 
