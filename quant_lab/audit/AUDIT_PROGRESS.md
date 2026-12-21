@@ -8,8 +8,8 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 | 1 | 5 krytycznych błędów wykonania i księgowania | ZROBIONE | `760e39e` (CI 50749884094: sukces) | `BUG_REPORT.md`, `TEST_RESULTS.md`, `tests/test_stage1_bugs.py` |
 | 2 | Silnik realizacji na księdze L2 | ZROBIONE (z zastrzeżeniem poniżej) | `a7a00d8` | `l2.py`, `tests/test_l2.py`, `paper-trading/quant-lab/dowody/etap2-l2-na-zywo.md` |
 | 3 | Rozbudowa ochrony kapitału | ZROBIONE (wynik in-sample, patrz zastrzeżenie) | `7d94a6b` | `tests/test_stage3_protection.py`, `PERFORMANCE_REPORT.md`, `dowody/etap3-ochrona-prawdziwe-dane.md` |
-| 4 | Uczenie maszynowe (modele, drift, champion/challenger) | ZROBIONE (brak stabilnej przewagi modeli — wynik rzetelny) | (commit etapu 4) | `ml_ops.py`, `tests/test_stage4_ml.py`, `PERFORMANCE_REPORT.md`, `dowody/etap4-ml-prawdziwe-dane.md` |
-| 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | nie rozpoczęty | — | — |
+| 4 | Uczenie maszynowe (modele, drift, champion/challenger) | ZROBIONE (brak stabilnej przewagi modeli — wynik rzetelny) | `fd66a22` | `ml_ops.py`, `tests/test_stage4_ml.py`, `PERFORMANCE_REPORT.md`, `dowody/etap4-ml-prawdziwe-dane.md` |
+| 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | ZROBIONE (0 z 15 strategii zalicza bramkę — wynik rzetelny) | (commit etapu 5) | `validation.py`, `tests/test_stage5_validation.py`, `tests/test_reproducibility.py`, `PERFORMANCE_REPORT.md`, `dowody/etap5-walidacja-prawdziwe-dane.md` |
 | 6 | Źródła informacji | nie rozpoczęty | — | — |
 | 7 | Architektura 112 portfeli × 6000 USD | nie rozpoczęty | — | — |
 | 8 | Praca 24/7 | nie rozpoczęty | — | — |
@@ -92,3 +92,22 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
   `audit/scripts/stage4_evidence.py` — 53 rundy na prawdziwych danych, wersja 1 i 2.
 - Nierozwiązane: mechanizm wycofania na żywo nie zadziałał jeszcze na prawdziwych danych (brak championa);
   zastrzeżenie o nakładających się oknach w ocenie po awansie (`PERFORMANCE_REPORT.md`).
+
+### 2026-12-21 — etap 5
+
+- `validation.py`: purged K-fold z embargiem, walk-forward (rosnące okno, wybór parametrów tylko na przeszłości),
+  Deflated Sharpe (liczba prób = laboratorium + sąsiedzi), PBO metodą CSCV (16 bloków, 12 870 podziałów), Monte
+  Carlo transakcji 10 000 ścieżek (bootstrap + permutacje), stacjonarny bootstrap blokowy 10 000 prób, koszty
+  ×1/×2/×3/×5, odporność na sąsiednie parametry, zamrożony zbiór testowy (granica zapisana raz, każdy dostęp
+  zapisany, ponowne użycie blokuje awans), benchmarki BTC, ETH, koszyk kup-i-trzymaj, gotówka. Tabele
+  `frozen_split`, `frozen_access`, `validations` tylko do dopisywania.
+- Bramka awansu (`validation.gate`) — 12 warunków, żaden nie porównuje ROI; `evolution.evolve` nadaje status
+  „kandydat” wyłącznie po zaliczonej walidacji tej samej konfiguracji; cykl tygodniowy waliduje do 3
+  oczekujących strategii; polecenie `python -m quant_lab validate <id…>`.
+- Błąd B11 (wynik zależny od `PYTHONHASHSEED`) wykryty przez porównanie dwóch przebiegów walidacji — poprawiony,
+  test w 4 procesach. Wcześniejsze dowody etapu 3 przeliczone po poprawce (`PERFORMANCE_REPORT.md`).
+- Błąd B12 (niestabilny test CI) — poprawiony test, dodany test regresyjny.
+- Prawdziwe dane: 12 portfeli głównych + 3 strategie laboratorium z najwyższym DSR → **0/15 zalicza**; każda nie
+  spełnia 8–11 warunków. S042-v2: +12,9% na zamrożonym zbiorze, odrzucona (DSR 0,026, PBO 0,71).
+- Nierozwiązane: granica zamrożonego zbioru w bazie produkcyjnej ustali się przy pierwszej walidacji; dane to
+  18 miesięcy jednego, silnie skorelowanego rynku.

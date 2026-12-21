@@ -104,3 +104,91 @@ Odczyt: na godzinowych danych krypto żaden z modeli nie ma stabilnej przewagi p
 (boosting) nie biją regresji logistycznej. System poprawnie odmawia wdrożenia modelu, który traci po kosztach —
 to dziś jego główna wartość. Mechanizm wycofania na żywo i dryfu jest przetestowany (testy etapu 4), ale na
 żywo nie zadziałał jeszcze ani razu (brak championa w cyklu 2026-12-21).
+
+## Etap 5 — walidacja przed awansem (prawdziwe dane, 2026-12-21)
+
+Polecenie: `PYTHONPATH=. python quant_lab/audit/scripts/stage5_evidence.py <kopia bazy> 3` (kopia bazy
+laboratorium z prawdziwymi świecami godzinowymi Binance, 10 instrumentów, 2025-01-02 16:00 →
+2026-12-21 07:00 UTC). Czas: 370 s dla 15 strategii. Kod po poprawce B11
+(wyniki niezależne od procesu).
+
+- Okres deweloperski (wybór parametrów, DSR, PBO, walk-forward, purged CV, Monte Carlo, bootstrap, koszty,
+  odporność): 2025-01-02 16:00 → 2026-06-21 18:00.
+- Zamrożony zbiór testowy (ostatnie 25% danych, granica zapisana raz w `frozen_split`, każdy dostęp w
+  `frozen_access`): 2026-06-21 19:00 → 2026-12-21 07:00.
+- Monte Carlo: 10 000 ścieżek (bootstrap transakcji + permutacje kolejności). Bootstrap blokowy: 10 000 prób,
+  stacjonarny, średni blok 168 h. PBO: CSCV, 16 bloków = 12 870 podziałów. DSR: liczba prób = wszystkie
+  strategie laboratorium + sąsiedzi.
+
+| ID | rodzina | netto (dev) | DSR | PBO | WF: dodatnie okna / wynik OOS | purged CV Sharpe | MC P(straty) / DD p95 | bootstrap Sharpe p05 | koszty ×2 / ×5 | sąsiedzi z zyskiem | zamrożony: netto / Sharpe | niespełnione warunki |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| M01 | hybrid | -30.7% | 0.000 | 0.26 | 0.00 / +0.0% | -1.03 | 1.00 / +47.4% | -2.88 | -32.6% / -33.3% | 0.00 | +0.0%¹ / — | 10 |
+| M02 | dynport | -32.1% | 0.000 | 0.50 | 0.20 / -14.3% | -1.09 | 1.00 / +37.9% | -3.26 | -29.9% / -34.6% | 0.00 | +0.0%¹ / — | 10 |
+| M03 | dynport | -32.6% | 0.000 | 0.81 | 0.00 / -27.8% | -1.54 | 1.00 / +38.2% | -3.55 | -32.3% / -31.4% | 0.00 | +0.0%¹ / — | 11 |
+| M04 | dynport | -32.4% | 0.000 | 0.43 | 0.20 / -14.2% | -0.67 | 1.00 / +38.5% | -3.37 | -31.5% / -33.7% | 0.00 | +0.0%¹ / — | 10 |
+| M05 | dynport | -19.0% | 0.003 | 0.46 | 0.40 / -8.3% | -0.49 | 0.94 / +43.0% | -2.01 | -27.7% / -33.9% | 0.00 | -6.3% / -0.53 | 10 |
+| M06 | dynport | -32.9% | 0.001 | 0.44 | 0.20 / -13.8% | -0.83 | 1.00 / +45.5% | -2.70 | -33.1% / -33.1% | 0.00 | +0.0%¹ / — | 10 |
+| M07 | dynport | -30.6% | 0.001 | 0.80 | 0.40 / -15.7% | -1.64 | 1.00 / +41.4% | -2.97 | -32.0% / -32.0% | 0.00 | +0.0%¹ / — | 11 |
+| M08 | dynport | -29.2% | 0.003 | 0.69 | 0.00 / -22.4% | -1.22 | 1.00 / +48.7% | -2.55 | -32.0% / -30.3% | 0.00 | +0.0%¹ / — | 11 |
+| M09 | trend | -26.6% | 0.003 | 0.86 | 0.20 / -8.2% | -1.05 | 1.00 / +38.3% | -3.19 | -28.4% / -27.3% | 0.00 | +0.0%¹ / — | 11 |
+| M10 | opportunity | +0.0% | 0.003 | — | 0.40 / +0.0% | 0.48 | — / — | -0.84 | -0.4% / -1.7% | 0.00 | +0.0% / — | 10 |
+| M11 | macro_regime | -9.5% | 0.001 | — | 0.40 / +5.0% | -0.19 | 0.75 / +38.6% | -1.61 | -19.2% / -32.8% | 0.00 | -1.7% / -0.10 | 10 |
+| M12 | buyhold | -45.7% | 0.000 | — | 0.40 / -23.1% | -0.35 | — / — | -1.77 | -45.8% / -46.1% | 0.00 | -18.9%¹ / -0.68 | 11 |
+| S049-v1-f0e217 | whale | -1.3% | 0.061 | 0.64 | 0.40 / -5.0% | -1.00 | 0.56 / +17.1% | -1.51 | -16.5% / -33.2% | 0.17 | +3.9% / 0.87 | 8 |
+| S022-v1-f67289 | meanrev | +0.2% | 0.021 | 0.43 | 0.00 / -1.6% | -0.27 | — / — | -0.16 | +0.0% / -0.3% | 0.29 | +0.0% / — | 9 |
+| S042-v2-07ecdf | whale | -7.0% | 0.026 | 0.71 | 0.40 / -8.6% | -1.18 | 0.72 / +30.1% | -1.83 | -26.4% / -32.6% | 0.00 | +12.9% / 1.60 | 8 |
+
+¹ limit obsunięcia (35%) przekroczony przed granicą zamrożonego zbioru — dalsze zakupy zablokowane; „+0,0%” to
+płaska gotówka, a nie wynik strategii (M12: trzymane pozycje bez dokupowania). „—”: miara nieobliczalna (np.
+M10 prawie nie handluje — mniej niż 10 transakcji do Monte Carlo; rodziny bez przestrzeni parametrów nie mają
+PBO ani sąsiadów).
+
+| benchmark (zamrożony okres) | netto | Sharpe |
+|---|---|---|
+| cash | +0.0% | 0.00 |
+| BTC | -28.5% | -1.15 |
+| ETH | -12.3% | -0.16 |
+| equal_weight | -19.4% | -0.47 |
+
+**Wynik: 0 z 15 strategii zalicza bramkę.** Każda nie spełnia 8–11 z 12 warunków niezależnie od siebie.
+Najczęstsze: Monte Carlo (28 razy, P(straty) i obsunięcie p95), zamrożony test (25), DSR, walk-forward,
+bootstrap i odporność (po 15), purged CV i koszty ×2 (po 14), PBO (9).
+
+Przypadek pouczający: **S042-v2 (whale)** na zamrożonym zbiorze zarobiła +12,9% przy Sharpe 1,60, gdy BTC
+stracił 28,5%, a koszyk 19,4%. Ranking po ROI awansowałby ją. Bramka ją odrzuca: DSR 0,026, PBO 0,71
+(najlepsza konfiguracja w próbie zwykle przegrywa poza nią), 0 z sąsiadów w przestrzeni parametrów z zyskiem,
+walk-forward −8,6%, wynik deweloperski −7,0%, a przy kosztach ×2 −26,4%. To dokładnie „pojedynczy szczęśliwy
+wynik”, którego nie wolno promować.
+
+Wnioski: (1) żadna z obecnych strategii nie ma przewagi potwierdzonej po kosztach; (2) zamrożony okres był
+spadkowy (BTC −28,5%), więc wynik „+0,0%” strategii zatrzymanych limitem jest lepszy od rynku, ale wynika
+z blokady, nie z umiejętności — bramka tego nie nagradza; (3) w ewolucji tygodniowej status „kandydat”
+wymaga teraz zaliczonej walidacji tej samej konfiguracji (`evolution.evolve` + `validation.passed`).
+
+Ograniczenia: dane deweloperskie obejmują 18 miesięcy jednego rynku kryptowalut (silnie skorelowane
+instrumenty); granica zamrożonego zbioru została ustalona w tej kopii bazy — w bazie produkcyjnej ustali się
+przy pierwszej walidacji i od tej chwili nie przesuwa; purged CV ocenia stabilność wyboru parametrów (bloki
+testowe leżą także przed treningiem), a handel w czasie ocenia walk-forward.
+
+### Etap 3 przeliczony po poprawce B11 (2026-12-21)
+
+Polecenie: `PYTHONPATH=. python quant_lab/audit/scripts/stage3_evidence.py <baza>` (ten sam zakres danych).
+
+| ID | bez etapu 3: przed → po B11 | z etapem 3: przed → po B11 | obsunięcie z etapem 3 / bez (po B11) |
+|---|---|---|---|
+| M01 | -35.1% → -35.1% | -30.7% → -30.7% | 35.1% / 38.6% |
+| M02 | -34.1% → -34.1% | -32.0% → -32.0% | 36.0% / 38.0% |
+| M03 | -33.6% → -33.5% | -32.6% → -32.6% | 36.5% / 37.1% |
+| M04 | -33.4% → -33.4% | -32.4% → -32.4% | 36.0% / 36.9% |
+| M05 | -33.0% → -33.0% | -24.1% → -24.1% | 28.9% / 36.2% |
+| M06 | -32.1% → -32.1% | -32.9% → -32.9% | 35.6% / 35.9% |
+| M07 | -34.0% → -34.0% | -30.6% → -30.6% | 35.4% / 37.8% |
+| M08 | -31.1% → -31.1% | -29.2% → -29.2% | 35.4% / 37.1% |
+| M09 | -27.9% → -28.2% | -23.5% → -26.6% | 35.2% / 36.1% |
+| M10 | -0.8% → -0.8% | +0.0% → +0.0% | 2.9% / 4.3% |
+| M11 | -17.4% → -17.3% | -11.2% → -11.1% | 24.6% / 31.6% |
+| M12 | -56.0% → -55.9% | -56.0% → -55.9% | 68.2% / 68.2% |
+
+Wnioski etapu 3 bez zmian: obsunięcie niższe w 11/11 aktywnych portfelach, wynik netto lepszy w 10/11 (M06
+gorszy: −32,9% vs −32,1%). Jedyna istotna zmiana poziomu: M09 z ochroną −23,5% → −26,6% (nadal lepiej niż
+−28,2% bez ochrony) — poprzednia wartość była jednym z możliwych wyników zależnych od ziarna procesu.

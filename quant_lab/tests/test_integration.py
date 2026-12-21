@@ -149,6 +149,10 @@ def test_counterfactual_separate_db_read_only_main(world):
     assert st.get("resolution_unavailable", 0) > 0  # brak świec 1m/5m: krótkie horyzonty nie są zmyślane
     with pytest.raises(sqlite3.DatabaseError):
         exp.execute("UPDATE cf_results SET regret=0")
+    # Odrzucony UPDATE zostawia otwartą niejawną transakcję (blokada zapisu) — bez rollback kolejny run()
+    # czekał 30 s i padał „database is locked”, gdy między wywołaniami dojrzał nowy horyzont (CI 7d94a6b).
+    exp.rollback()
+    exp.close()
     ro = db.connect(d / "lab.sqlite", readonly=True)
     with pytest.raises(sqlite3.OperationalError):
         ro.execute("INSERT INTO meta VALUES('x','y')")
@@ -216,3 +220,21 @@ def test_hash_chain_tamper_keeps_halt(world):
     assert not r["ok"] and r["checks"]["hash_chain"] != "ok"
     assert db.get_control(conn, "halt") == "1"
     assert lab.forward_step(conn, with_votes=False)["halted"]
+
+
+def test_rejected_append_only_update_holds_lock_until_rollback(tmp_path):
+    """Regresja CI 7d94a6b: odrzucony przez wyzwalacz UPDATE zostawia otwartą transakcję i blokadę zapisu."""
+    p = tmp_path / "e.sqlite"
+    a = counterfactual.connect(p)
+    a.execute("INSERT INTO cf_results VALUES('f','s','1h',0,0,0,'done',NULL,'x')")
+    a.commit()
+    with pytest.raises(sqlite3.DatabaseError):
+        a.execute("UPDATE cf_results SET regret=0")
+    assert a.in_transaction
+    b = sqlite3.connect(p, timeout=0.2)
+    with pytest.raises(sqlite3.OperationalError, match="locked"):
+        b.execute("INSERT INTO cf_results VALUES('g','s','1h',0,0,0,'done',NULL,'x')")
+    a.rollback()
+    b.execute("INSERT INTO cf_results VALUES('g','s','1h',0,0,0,'done',NULL,'x')")
+    b.commit()
+    assert b.execute("SELECT COUNT(*) FROM cf_results").fetchone()[0] == 2

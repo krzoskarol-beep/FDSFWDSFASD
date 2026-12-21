@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from . import db, metrics
+from . import db, metrics, validation
 from . import strategies as S
 from .config import load_research_config
 from .lab import load_specs, save_spec
@@ -237,8 +237,12 @@ def evolve(conn, week: str | None = None, seed: int | None = None) -> dict:
         comps["oos_source"] = row.get("oos_source")
         act = actions.get(row["strategy_id"], "immature")
         dsr = row.get("dsr")
-        if act == "keep":
-            act = "candidate" if dsr is not None and not pd.isna(dsr) and dsr >= ev["candidate_min_dsr"] else "keep"
+        if act == "keep" and dsr is not None and not pd.isna(dsr) and dsr >= ev["candidate_min_dsr"]:
+            # etap 5: sam DSR (ani ROI) nie wystarcza — awans wymaga zaliczonej walidacji tej konfiguracji
+            if validation.passed(conn, by_id[row["strategy_id"]]):
+                act = "candidate"
+            else:
+                comps["validation"] = "pending"
         conn.execute("INSERT INTO rankings(week,strategy_id,rank,score,components,eligible,action,dsr) "
                      "VALUES(?,?,?,?,?,?,?,?)", (week, row["strategy_id"], None if pd.isna(row["rank"]) else
                                                  int(row["rank"]), None if pd.isna(row.get("score")) else
@@ -252,3 +256,16 @@ def evolve(conn, week: str | None = None, seed: int | None = None) -> dict:
             "n_trials": int(df["n_trials"].iloc[0]),
             "active_after": conn.execute("SELECT COUNT(*) FROM strategies WHERE kind='lab' AND status='active'"
                                          ).fetchone()[0]}
+
+
+def awaiting_validation(conn, week: str) -> list[str]:
+    """Strategie z rankingu tygodnia, które spełniają próg DSR, ale czekają na walidację (etap 5)."""
+    out = []
+    for sid, comps in conn.execute("SELECT strategy_id, components FROM rankings WHERE week=? AND action='keep'",
+                                   (week,)):
+        try:
+            if json.loads(comps or "{}").get("validation") == "pending":
+                out.append(sid)
+        except ValueError:
+            continue
+    return out

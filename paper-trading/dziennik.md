@@ -580,3 +580,8 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   wersja awansowała modele po jednym dobrym miesiącu i potem traciła (−0,67% na transakcję) — poprawione:
   awans tylko przy zysku w trzech niezależnych oknach i istotności statystycznej. Teraz 1 awans w 53 tygodniach,
   wycofany po 5 tygodniach. Model kosztów zakłada prowizje Binance (Kraken/Coinbase są 4–6× droższe).
+- Etap 5: walidacja przed awansem — walk-forward, PBO, Deflated Sharpe, Monte Carlo (10 000 ścieżek), bootstrap,
+  koszty ×2/×3/×5, odporność parametrów i jednorazowy test na zamrożonych ostatnich 6 miesiącach w porównaniu z BTC,
+  ETH, koszykiem i gotówką. Na prawdziwych danych 0 z 15 strategii przechodzi. Jedna zarobiła +12,9% w zamrożonym
+  okresie (rynek −19%), ale nie ma istotności ani odporności — nie zostanie awansowana. Przy okazji znaleziony
+  błąd: wynik symulacji zależał od losowego ziarna procesu (do 3% różnicy po restarcie) — poprawiony.

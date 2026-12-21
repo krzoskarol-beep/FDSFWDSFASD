@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import (auditor, counterfactual, dashboard, db, detectors, evolution, health, lab, macro, market_data,
+from . import (validation, auditor, counterfactual, dashboard, db, detectors, evolution, health, lab, macro, market_data,
                readiness, report)
 from . import l2, live_signals, ml_ops
 from . import news as newsmod
@@ -412,9 +412,19 @@ def weekly(conn, paths: Paths, week: str) -> dict:
     bt = lab.run_backtest(conn, ctx, specs + mains)
     lv = readiness.evaluate_all(conn, specs + mains, bt, ctx)
     ev = evolution.evolve(conn, week)
+    # etap 5: walidacja strategii, które spełniły próg DSR (najwyżej 3 na tydzień — każda to kilkanaście symulacji)
+    val = {}
+    by_id = {s.strategy_id: s for s in specs}
+    for sid in evolution.awaiting_validation(conn, week)[:3]:
+        try:
+            rep = validation.validate(conn, by_id[sid], ctx)
+            val[sid] = {"passed": rep["passed"], "failed": len(rep["failed"])}
+        except Exception as e:  # noqa: BLE001
+            val[sid] = {"error": f"{type(e).__name__}: {e}"}
+            db.incident(conn, "validation_error", "warning", {"strategy_id": sid, "error": val[sid]["error"]})
     pe = lab.protection_experiment(conn, ctx, mains[:4] + mains[8:11])
     db.set_meta(conn, "evolution_week", week)
     conn.commit()
     return {"backtest_s": round(time.time() - t0, 1), "levels": pd.Series(lv).value_counts().to_dict(),
             "evolution": {k: v for k, v in ev.items() if k != "created"}, "created": len(ev.get("created", [])),
-            "protection_rows": len(pe)}
+            "protection_rows": len(pe), "validation": val}

@@ -72,3 +72,15 @@ Brak otwartych błędów z etapu 1. Zakres etapów 2–10 opisany w `AUDIT_PROGR
 |---|---|---|---|
 | B10 | Champion/challenger awansował model po jednym oknie oceny; w kolejnych rundach champion średnio −66,7 bps na transakcję | rok cotygodniowych rund na prawdziwych danych (`audit/scripts/stage4_evidence.py`) | 3 rozłączne okna oceny, dodatni wynik w każdym, t ≥ 2 (`ml_ops._beats`); test `test_single_lucky_window_or_insignificant_edge_is_not_promoted` |
 | U1 | Model kosztów laboratorium (10 bps prowizji) odpowiada Binance; na Kraken/Coinbase realna prowizja taker 40/60 bps | porównanie `l2_crosscheck` (etap 2) | nie jest to błąd kodu — założenie opisane w `PERFORMANCE_REPORT.md`; testy kosztów ×2/×3/×5 w etapie 5 |
+
+## Etap 5 — walidacja (i błędy wykryte przy okazji)
+
+| # | Błąd / ustalenie | Jak wykryty | Poprawka |
+|---|---|---|---|
+| B11 | **Wynik symulacji zależał od procesu.** `orders_for_targets` iterował po zbiorze (`set`) symboli, a kolejność iteracji po napisach zależy od `PYTHONHASHSEED` (losowany przy każdym starcie Pythona). Ta kolejność trafiała do kolejki zleceń, a przy ograniczonej gotówce pierwsze zlecenie kupna dostaje środki. Ten sam kod na tych samych danych dawał po restarcie inny wynik: M09 4592,78 / 4444,62 / 4449,67 USD (447 / 429 / 429 wykonań) dla ziaren 1/2/3. | dwa przebiegi walidacji etapu 5 na tych samych danych różniły się na 5. cyfrze; potwierdzone uruchomieniem z `PYTHONHASHSEED=1,2,3` | posortowane symbole w `orders_for_targets`, kolejka wykonywana „sprzedaże, potem symbol”; test `test_reproducibility.py` (4 procesy z różnymi ziarnami) — czerwony przed poprawką, zielony po; na prawdziwych danych M02 i M09 identyczne dla 3 ziaren |
+| B12 | Niestabilny test w CI (`7d94a6b`): odrzucony przez wyzwalacz `UPDATE` w teście zostawiał otwartą niejawną transakcję z blokadą zapisu; drugi `counterfactual.run()` czekał 30 s i padał „database is locked”, gdy między wywołaniami dojrzał nowy horyzont | log CI (job 156622095531) | błąd testu, nie kodu: `rollback()` po oczekiwanym wyjątku; test regresyjny `test_rejected_append_only_update_holds_lock_until_rollback` |
+
+**Wpływ B11 na wcześniejsze dowody.** Liczby z etapów 3–4 (`PERFORMANCE_REPORT.md`, `dowody/etap3-…`, `etap4-…`)
+policzono kodem z błędem B11: każda to jedna z możliwych wartości, zależna od ziarna procesu (dla M09 rozrzut ok.
+3%). Porównania wariantów wewnątrz jednego przebiegu (A–H, z ochroną / bez) liczono w jednym procesie, więc
+z tym samym ziarnem — porównanie jest spójne, ale poziomy mogą się przesunąć. Wyniki etapu 5 policzono po poprawce.

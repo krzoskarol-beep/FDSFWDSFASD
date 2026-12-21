@@ -109,3 +109,30 @@ po zmianie (okna wielokrotne + nowy test) → **145 passed** (302 s).
 
 Biblioteki: xgboost 3.4.1, lightgbm 4.7.0, catboost 1.2.10 (dopisane do `requirements.txt`); brak biblioteki →
 `ModelUnavailable` i status „unavailable” (test `test_missing_library_is_reported_not_substituted`).
+
+## 2026-12-21 — CI `7d94a6b`: niestabilny test (B12)
+
+CI (job 156622095531): `test_counterfactual_separate_db_read_only_main` → `sqlite3.OperationalError: database is
+locked` (131 passed, 1 failed). Przyczyna w teście: odrzucony `UPDATE` zostawia otwartą transakcję. Odtworzenie
+deterministyczne: `test_rejected_append_only_update_holds_lock_until_rollback` (drugie połączenie dostaje
+„locked”, po `rollback()` zapis przechodzi). Po poprawce: `pytest quant_lab/tests/test_integration.py` → 11 passed.
+
+## 2026-12-21 — etap 5: walidacja
+
+Najpierw test odtwarzający błąd B11 (wynik zależny od procesu):
+`python -m pytest quant_lab/tests/test_reproducibility.py` → **1 failed** —
+R1: 8406,90 USD / 441 wykonań vs 8417,23 USD / 440 wykonań dla różnych `PYTHONHASHSEED`; R3: 7921,88 vs 7921,39.
+Po poprawce (kolejność posortowana) → **1 passed**; na prawdziwych danych M02 = 4076,7394 USD i M09 = 4405,2343
+USD identycznie dla ziaren 1, 2, 3 (wcześniej M09: 4592,78 / 4444,62 / 4449,67).
+
+`python -m pytest quant_lab/tests/test_stage5_validation.py` → **23 passed**. Pierwsze uruchomienia: 2 testy
+nie przeszły z powodu założeń testu, nie kodu: (a) PBO dla czystego szumu z jednej próbki = 0,16 — sprawdzono
+40 ziaren: średnia 0,507, odchylenie 0,19, więc test sprawdza teraz średnią z 30 ziaren (0,4–0,6); (b) usuwanie
+z pustej tabeli nie wyzwala wyzwalacza — test dopisuje wiersze przed próbą usunięcia.
+
+Pełny zestaw: `python -m pytest quant_lab/tests -q` → **170 passed** (715 s, równolegle z przebiegiem dowodowym
+na 4 rdzeniach). Po ostatniej zmianie (opis notatki o zatrzymaniu) testy etapu 5 i powtarzalności: 24 passed.
+
+Scenariusze obowiązkowe z etapu 10 pokryte w tym etapie: nr 13 (manipulacja danymi przyszłymi — zmiana cen po
+granicy zamrożonego zbioru nie zmienia żadnego wyniku deweloperskiego:
+`test_frozen_data_never_influences_development_results`), nr 15 (identyczne wyniki po restarcie — 4 procesy).

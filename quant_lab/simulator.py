@@ -147,7 +147,7 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
         ts = int(idx[i])
         for book, cm, is_stress in ((st.book, costs, False), (st.stress, stress_costs, True)):
             # 1) wykonanie zleceń z poprzedniego zamknięcia (najpierw sprzedaże)
-            for s in sorted(list(book.pending), key=lambda k: book.pending[k] > 0):
+            for s in sorted(list(book.pending), key=lambda k: (book.pending[k] > 0, k)):   # sprzedaże, potem symbol
                 if s not in book.pending:
                     continue
                 j = col[s]

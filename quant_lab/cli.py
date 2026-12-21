@@ -66,6 +66,11 @@ def main(argv: list[str] | None = None) -> int:
     lb.add_argument("--paper-test", type=float, default=0.0, metavar="BTC",
                     help="kup tyle BTC na każdej giełdzie na koncie PAPER L2-CHECK (6000 USD) i uzgodnij saldo")
     lb.add_argument("--crosscheck", action="store_true", help="porównaj wykonania modelu z księgami L2")
+    va = sub.add_parser("validate", help="etap 5: pełna walidacja strategii (WF, purged CV, DSR, PBO, MC, koszty, "
+                                         "odporność, zamrożony zbiór, benchmarki)")
+    va.add_argument("ids", nargs="+", help="identyfikatory strategii, np. M09 L014")
+    va.add_argument("--n-mc", type=int, default=10_000)
+    va.add_argument("--n-boot", type=int, default=10_000)
     a = ap.parse_args(argv)
     paths = Paths(Path(a.home)) if a.home else Paths()
     paths.ensure()
@@ -147,6 +152,19 @@ def main(argv: list[str] | None = None) -> int:
               "fills": conn.execute("SELECT COUNT(*) FROM fills").fetchone()[0],
               "decisions": conn.execute("SELECT COUNT(*) FROM decisions").fetchone()[0],
               "halt": db.get_control(conn, "halt", "0"), "last_run": db.get_meta(conn, "last_run")})
+    elif a.cmd == "validate":
+        from . import validation
+        ctx = lab.load_context(conn)
+        specs = {s.strategy_id: s for s in lab.load_specs(conn, "lab") + lab.load_specs(conn, "main")}
+        out = {}
+        for sid in a.ids:
+            if sid not in specs:
+                out[sid] = {"error": "brak aktywnej strategii"}
+                continue
+            rep = validation.validate(conn, specs[sid], ctx, n_mc=a.n_mc, n_boot=a.n_boot)
+            out[sid] = {"passed": rep["passed"], "failed": rep["failed"], "dev": rep["dev"],
+                        "frozen": rep["frozen"].get("strategy"), "pbo": rep["pbo"].get("pbo")}
+        _out(out)
     elif a.cmd == "evidence":
         from . import evidence
         print(evidence.export(conn, Path(a.out) if a.out else paths.base / "dowody.md"))

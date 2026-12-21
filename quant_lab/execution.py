@@ -452,7 +452,9 @@ def orders_for_targets(book: Book, targets: dict[str, float], prices: dict[str, 
     out = {}
     gross = sum(max(0.0, w) for w in targets.values())
     scale = min(1.0, risk.max_gross / gross) if gross > 0 else 1.0
-    syms = set(targets) | {s for s, p in book.positions.items() if p.qty > 0}
+    # kolejność deterministyczna (B11): iteracja po zbiorze zależy od PYTHONHASHSEED, a od kolejności zależy
+    # przydział gotówki między zlecenia kupna
+    syms = sorted(set(targets) | {s for s, p in book.positions.items() if p.qty > 0})
     buys_ok = allow_buys and complete and not book.buy_blocked()
     for s in syms:
         px = prices.get(s)

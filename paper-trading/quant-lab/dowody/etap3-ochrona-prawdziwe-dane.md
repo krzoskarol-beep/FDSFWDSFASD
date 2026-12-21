@@ -88,3 +88,34 @@ G 0562629605a4f7f5 net -0.3135 dd 0.3546 wyjścia 1 wykonania 387
 H 0562629605a4f7f5 net -0.3073 dd 0.3544 wyjścia 1 wykonania 388
 czas 54 s
 ```
+
+
+## Przeliczenie po poprawce B11 (wynik niezależny od procesu), 2026-12-21
+
+```
+dane: 17524 świec 1h, ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'LINK', 'LTC'] od 1734753600 do 1797836400
+{"id": "M01", "family": "hybrid", "bez_etapu3": {"net_return": -0.3507, "max_drawdown": 0.3859, "sortino": -1.6423, "profit_factor": 0.4808, "fills": 231, "halted": true}, "etap3": {"net_return": -0.3068, "max_drawdown": 0.351, "sortino": -1.9449, "profit_factor": 0.4876, "fills": 368, "halted": true}}
+{"id": "M02", "family": "dynport", "bez_etapu3": {"net_return": -0.3408, "max_drawdown": 0.3796, "sortino": -1.4419, "profit_factor": 0.2818, "fills": 351, "halted": true}, "etap3": {"net_return": -0.3205, "max_drawdown": 0.3605, "sortino": -2.1782, "profit_factor": 0.2043, "fills": 411, "halted": true}}
+{"id": "M03", "family": "dynport", "bez_etapu3": {"net_return": -0.3353, "max_drawdown": 0.3713, "sortino": -1.5575, "profit_factor": 0.2625, "fills": 364, "halted": true}, "etap3": {"net_return": -0.3259, "max_drawdown": 0.3647, "sortino": -2.5453, "profit_factor": 0.1817, "fills": 403, "halted": true}}
+{"id": "M04", "family": "dynport", "bez_etapu3": {"net_return": -0.3337, "max_drawdown": 0.3694, "sortino": -1.5408, "profit_factor": 0.264, "fills": 368, "halted": true}, "etap3": {"net_return": -0.3242, "max_drawdown": 0.3604, "sortino": -2.4146, "profit_factor": 0.2068, "fills": 431, "halted": true}}
+{"id": "M05", "family": "dynport", "bez_etapu3": {"net_return": -0.3298, "max_drawdown": 0.3616, "sortino": -0.9271, "profit_factor": 0.6857, "fills": 363, "halted": true}, "etap3": {"net_return": -0.2405, "max_drawdown": 0.289, "sortino": -0.8601, "profit_factor": 0.7651, "fills": 569, "halted": false}}
+{"id": "M06", "family": "dynport", "bez_etapu3": {"net_return": -0.3213, "max_drawdown": 0.3589, "sortino": -1.7986, "profit_factor": 0.2435, "fills": 261, "halted": true}, "etap3": {"net_return": -0.3291, "max_drawdown": 0.3561, "sortino": -1.6622, "profit_factor": 0.5683, "fills": 879, "halted": true}}
+{"id": "M07", "family": "dynport", "bez_etapu3": {"net_return": -0.3401, "max_drawdown": 0.3779, "sortino": -1.5335, "profit_factor": 0.2553, "fills": 195, "halted": true}, "etap3": {"net_return": -0.306, "max_drawdown": 0.3541, "sortino": -2.058, "profit_factor": 0.297, "fills": 226, "halted": true}}
+{"id": "M08", "family": "dynport", "bez_etapu3": {"net_return": -0.3106, "max_drawdown": 0.3712, "sortino": -1.9711, "profit_factor": 0.346, "fills": 172, "halted": true}, "etap3": {"net_return": -0.2918, "max_drawdown": 0.3537, "sortino": -1.3611, "profit_factor": 0.6184, "fills": 582, "halted": true}}
+{"id": "M09", "family": "trend", "bez_etapu3": {"net_return": -0.2821, "max_drawdown": 0.3608, "sortino": -1.4396, "profit_factor": 0.4608, "fills": 333, "halted": true}, "etap3": {"net_return": -0.2658, "max_drawdown": 0.3525, "sortino": -1.6869, "profit_factor": 0.4812, "fills": 400, "halted": true}}
+{"id": "M10", "family": "opportunity", "bez_etapu3": {"net_return": -0.0077, "max_drawdown": 0.0426, "sortino": -0.2834, "profit_factor": 0.7004, "fills": 10, "halted": false}, "etap3": {"net_return": 0.0004, "max_drawdown": 0.0285, "sortino": 0.0305, "profit_factor": 1.0158, "fills": 10, "halted": false}}
+{"id": "M11", "family": "macro_regime", "bez_etapu3": {"net_return": -0.1732, "max_drawdown": 0.3161, "sortino": -0.3985, "profit_factor": 0.8183, "fills": 505, "halted": false}, "etap3": {"net_return": -0.1105, "max_drawdown": 0.2458, "sortino": -0.258, "profit_factor": 0.8897, "fills": 669, "halted": false}}
+{"id": "M12", "family": "buyhold", "bez_etapu3": {"net_return": -0.5594, "max_drawdown": 0.6825, "sortino": -0.7615, "fills": 3, "halted": true}, "etap3": {"net_return": -0.5594, "max_drawdown": 0.6825, "sortino": -0.7615, "fills": 3, "halted": true}}
+czas 47 s
+A–H dla M01 hybrid
+none 852c13b9a2c98497 net -0.3068 dd 0.351 wyjścia 0 wykonania 368
+A 852c13b9a2c98497 net -0.3143 dd 0.358 wyjścia 1 wykonania 363
+B 852c13b9a2c98497 net -0.3057 dd 0.35 wyjścia 1 wykonania 364
+C 852c13b9a2c98497 net -0.3085 dd 0.3535 wyjścia 1 wykonania 388
+D 852c13b9a2c98497 net -0.3085 dd 0.3535 wyjścia 1 wykonania 388
+E 852c13b9a2c98497 net -0.3115 dd 0.3545 wyjścia 1 wykonania 388
+F 852c13b9a2c98497 net -0.3158 dd 0.3595 wyjścia 1 wykonania 365
+G 852c13b9a2c98497 net -0.3057 dd 0.35 wyjścia 1 wykonania 364
+H 852c13b9a2c98497 net -0.3074 dd 0.3546 wyjścia 1 wykonania 388
+czas 62 s
+```
