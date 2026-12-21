@@ -264,7 +264,8 @@ class DBRecorder(Recorder):
         self.n_fills += 1
 
     def equity(self, sid, ts, eq, cash, exposure, stress_eq, status="COMPLETE"):
-        self.conn.execute("INSERT OR REPLACE INTO equity(strategy_id,ts,equity,cash,exposure,stress_equity,"
+        # zwykły INSERT: REPLACE kasowałby wiersz z pominięciem wyzwalaczy tylko-do-dopisywania (B16)
+        self.conn.execute("INSERT INTO equity(strategy_id,ts,equity,cash,exposure,stress_equity,"
                           "valuation_status) VALUES(?,?,?,?,?,?,?)", (sid, ts, eq, cash, exposure, stress_eq, status))
 
     def protection(self, sid, ts, event, info):

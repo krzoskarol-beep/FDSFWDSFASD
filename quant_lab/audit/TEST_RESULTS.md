@@ -155,3 +155,20 @@ Testy etapu 1 ponownie po zgłoszeniu użytkownika (te same dwa błędy: zrealiz
 Pełny zestaw przed poprawką B14: **181 passed** (314 s).
 
 `python -m pytest -q -p no:cacheprovider quant_lab/tests` po poprawce B14 (przed commitem etapu 6): **182 passed**, 18 ostrzeżeń, 308 s.
+
+## 2026-12-21 — etap 7: 112 niezależnych portfeli
+
+`python -m pytest quant_lab/tests/test_stage7_portfolios.py`:
+- przed poprawkami: **2 failed** — `test_dashboard_total_is_672000_active_portfolios_only` (B15: pulpit
+  pokazał 717 000 $ / „od startu (702 000 $)” zamiast 672 000 $) i `test_accounts_history_cannot_be_deleted`
+  (B16: `DELETE FROM equity` przeszło);
+- `test_every_account_reconciles_with_its_own_journal` — najpierw failed z powodu progu w teście: dziennik zapisuje
+  ilości z dokładnością 1e-12, a test wymagał identycznego zbioru symboli (reszty ±1e-12 po zamknięciu pozycji);
+  test przyjął tolerancje audytora (`auditor.run`: 1e-9 jednostki, 1e-4 USD) — żaden kod nie został zmieniony;
+- po poprawkach: **10 passed** (25 s).
+
+`python -m pytest -q -p no:cacheprovider quant_lab/tests`: **192 passed**, 18 ostrzeżeń, 327 s.
+
+Prawdziwe dane: `python -m quant_lab --home <kopia laboratorium> portfolios` → aktywne 12 + 100, 672 000 USD,
+`ok: true`, wycofane 73 (poza sumą). Cykl `hourly --extras --no-evolve` 09:45 UTC na tej kopii: bez błędów,
+audyt ok, pulpit „668 732 $ / od startu (672 000 $)”.

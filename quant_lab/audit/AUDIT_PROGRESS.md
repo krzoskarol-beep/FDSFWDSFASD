@@ -10,8 +10,8 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 | 3 | Rozbudowa ochrony kapitału | ZROBIONE (wynik in-sample, patrz zastrzeżenie) | `7d94a6b` | `tests/test_stage3_protection.py`, `PERFORMANCE_REPORT.md`, `dowody/etap3-ochrona-prawdziwe-dane.md` |
 | 4 | Uczenie maszynowe (modele, drift, champion/challenger) | ZROBIONE (brak stabilnej przewagi modeli — wynik rzetelny) | `fd66a22` | `ml_ops.py`, `tests/test_stage4_ml.py`, `PERFORMANCE_REPORT.md`, `dowody/etap4-ml-prawdziwe-dane.md` |
 | 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | ZROBIONE (0 z 15 strategii zalicza bramkę — wynik rzetelny) | `19988b6` | `validation.py`, `tests/test_stage5_validation.py`, `tests/test_reproducibility.py`, `PERFORMANCE_REPORT.md`, `dowody/etap5-walidacja-prawdziwe-dane.md` |
-| 6 | Źródła informacji | CZĘŚCIOWO (SEC wymaga kontaktu w User-Agent; ETF kreacje i on-chain niedostępne) | (commit etapu 6) | `sources.py`, `tests/test_stage6_sources.py`, `dowody/etap6-zrodla-prawdziwe-dane.md`, `REQUIREMENTS_MATRIX.md` |
-| 7 | Architektura 112 portfeli × 6000 USD | nie rozpoczęty | — | — |
+| 6 | Źródła informacji | CZĘŚCIOWO (SEC wymaga kontaktu w User-Agent; ETF kreacje i on-chain niedostępne) | `c6ceb9a` | `sources.py`, `tests/test_stage6_sources.py`, `dowody/etap6-zrodla-prawdziwe-dane.md`, `REQUIREMENTS_MATRIX.md` |
+| 7 | Architektura 112 portfeli × 6000 USD | ZROBIONE | (commit etapu 7) | `portfolios.py`, `tests/test_stage7_portfolios.py`, B15/B16 w `BUG_REPORT.md` |
 | 8 | Praca 24/7 | nie rozpoczęty | — | — |
 | 9 | Dashboard | nie rozpoczęty | — | — |
 | 10 | Testy końcowe (≥200, pokrycie ≥85%) | nie rozpoczęty | — | — |
@@ -129,3 +129,15 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
   `PRODUCTION_READINESS.md`.
 - Nierozwiązane: SEC (kontakt w User-Agent — decyzja właściciela), kierunek transakcji Form 4 i pozycje 13F
   nieparsowane, przepływy kreacji ETF i on-chain bez darmowego źródła.
+
+### 2026-12-21 — etap 7
+
+- Prawdziwe laboratorium: 12 głównych + 100 aktywnych strategii laboratorium = 672 000 USD; 73 wycofane
+  (historia zachowana). Pulpit sumował wszystkie 185 kont (B15) — poprawione.
+- `equity` objęta zakazem nadpisywania i kasowania (B16).
+- Scenariusz 17: dwie bazy różniące się tylko kapitałem M05 → pozostałe 111 portfeli identyczne (konto,
+  wykonania, krzywa, pozycje). Wymuszona blokada ryzyka jednej strategii nie zatrzymuje innych.
+- Każde z 112 kont uzgodnione z własnym dziennikiem wykonań; powiązania decyzja → zlecenie → wykonanie nigdy
+  nie przechodzą między portfelami.
+- Aktualizacja kodu (migracje + inicjalizacja + forward bez nowych świec) nie zmienia żadnego wyniku.
+- Cykl godzinowy na kopii prawdziwej bazy 09:45 UTC: bez błędów, pulpit 668 732 $ / 672 000 $.

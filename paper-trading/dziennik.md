@@ -589,3 +589,6 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   funding i OI z Hyperliquid, podaż stablecoinów (historia od 2017), obrót ETF bitcoina, przemówienia Fed.
   Każda informacja ma zapisany czas publikacji, dostępności i pobrania. SEC (insiderzy, 13F) czeka na adres
   kontaktowy w nagłówku — SEC tego wymaga. Przepływy stablecoinów nie przewidują istotnie ruchu BTC (p = 0,44).
+- Etap 7: pulpit pokazywał kapitał 1 110 000 $, bo doliczał 73 wycofane strategie — teraz liczy tylko
+  aktywne 12 + 100 portfeli (672 000 $); wycofane są pokazane osobno, ich historia zostaje. Historia krzywych
+  kapitału jest teraz chroniona przed nadpisaniem. Sprawdzone, że portfele są od siebie niezależne.

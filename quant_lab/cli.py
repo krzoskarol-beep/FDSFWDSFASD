@@ -66,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     lb.add_argument("--paper-test", type=float, default=0.0, metavar="BTC",
                     help="kup tyle BTC na każdej giełdzie na koncie PAPER L2-CHECK (6000 USD) i uzgodnij saldo")
     lb.add_argument("--crosscheck", action="store_true", help="porównaj wykonania modelu z księgami L2")
+    sub.add_parser("portfolios", help="etap 7: 12 głównych + 100 laboratorium = 672 000 USD (kontrola struktury)")
     so = sub.add_parser("sources", help="etap 6: stan źródeł informacji (dostępne / niedostępne z przyczyną)")
     so.add_argument("--collect", action="store_true", help="odczytaj źródła teraz (z poszanowaniem odstępów)")
     va = sub.add_parser("validate", help="etap 5: pełna walidacja strategii (WF, purged CV, DSR, PBO, MC, koszty, "
@@ -154,6 +155,9 @@ def main(argv: list[str] | None = None) -> int:
               "fills": conn.execute("SELECT COUNT(*) FROM fills").fetchone()[0],
               "decisions": conn.execute("SELECT COUNT(*) FROM decisions").fetchone()[0],
               "halt": db.get_control(conn, "halt", "0"), "last_run": db.get_meta(conn, "last_run")})
+    elif a.cmd == "portfolios":
+        from . import portfolios
+        _out(portfolios.summary(conn))
     elif a.cmd == "sources":
         from . import sources
         out = {"collect": sources.collect(conn)} if a.collect else {}

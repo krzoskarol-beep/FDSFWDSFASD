@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import db
+from . import db, portfolios
 
 CSS = """
 :root{--bg:#0f1419;--card:#182029;--ink:#e6edf3;--mute:#8b98a5;--pos:#3fb950;--neg:#f85149;--acc:#58a6ff;--warn:#d29922}
@@ -62,13 +62,17 @@ def build(conn, path: Path) -> Path:
                             "USING(strategy_id)", conn)
     parts = []
     # podsumowanie
-    tot = acc["equity"].sum() if len(acc) else 0
-    init = acc["initial"].sum() if len(acc) else 0
+    # tylko aktywne portfele (12 + 100 = 672 000 USD); wycofane mają osobny wiersz (B15)
+    ps = portfolios.summary(conn)
+    tot, init = ps["equity_total"], ps["initial_total"]
     halt = db.get_control(conn, "halt", "0") == "1"
     au = conn.execute("SELECT ts, ok FROM audit_runs ORDER BY id DESC LIMIT 1").fetchone()
     last_bar = conn.execute("SELECT MAX(ts) FROM bars WHERE interval='1h'").fetchone()[0]
     parts.append(f"""<section class="card"><h2>Kapitał symulacyjny</h2><div class="big">{tot:,.0f} $</div>
 <div class="{_cls(tot - init)}">{_p(tot / init - 1 if init else None)} od startu ({init:,.0f} $)</div>
+<p class="mute">Aktywne: {ps['active']['main']} głównych + {ps['active']['lab']} laboratorium ·
+wycofane (historia zachowana, poza sumą): {ps['retired']['count']}
+{'' if ps['ok'] else '<br><b class="neg">' + html.escape('; '.join(ps['problems'][:3])) + '</b>'}</p>
 <p class="mute">Ostatnia świeca: {datetime.fromtimestamp(last_bar, timezone.utc):%Y-%m-%d %H:%M} UTC<br>
 Audyt: {'OK' if au and au['ok'] else 'ROZBIEŻNOŚĆ' if au else 'brak'} {au['ts'] if au else ''}<br>
 Handel papierowy: {'<b class="neg">WSTRZYMANY</b>' if halt else 'aktywny'}</p></section>""" if last_bar else

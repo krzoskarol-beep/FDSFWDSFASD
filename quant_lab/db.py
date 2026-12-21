@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS reports(
 """
 
 APPEND_ONLY = ["decisions", "orders", "fills", "param_changes", "incidents", "audit_runs", "rankings",
-               "protection_events", "readiness", "news_impact"]
+               "protection_events", "readiness", "news_impact", "equity"]
 
 
 def now_iso() -> str:
