@@ -31,6 +31,9 @@ FEEDS = {
     "treasury": ("https://home.treasury.gov/news-data/press-releases/search/{year}.json", 1.0),
     "white_house": ("https://www.whitehouse.gov/news/feed/", 1.0),
     "ecb": ("https://www.ecb.europa.eu/rss/press.html", 1.0),
+    # etap 6: wypowiedzi przedstawicieli banku centralnego (przemówienia i zeznania przed Kongresem)
+    "fed_speeches": ("https://www.federalreserve.gov/feeds/speeches.xml", 1.0),
+    "fed_testimony": ("https://www.federalreserve.gov/feeds/testimony.xml", 1.0),
 }
 
 CATEGORIES = {

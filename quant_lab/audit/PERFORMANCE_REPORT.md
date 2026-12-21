@@ -192,3 +192,29 @@ Polecenie: `PYTHONPATH=. python quant_lab/audit/scripts/stage3_evidence.py <baza
 Wnioski etapu 3 bez zmian: obsunięcie niższe w 11/11 aktywnych portfelach, wynik netto lepszy w 10/11 (M06
 gorszy: −32,9% vs −32,1%). Jedyna istotna zmiana poziomu: M09 z ochroną −23,5% → −26,6% (nadal lepiej niż
 −28,2% bez ochrony) — poprzednia wartość była jednym z możliwych wyników zależnych od ziarna procesu.
+
+## Etap 6 — źródła informacji (prawdziwe dane, 2026-12-21)
+
+Stan źródeł po cyklu 09:29 UTC (`python -m quant_lab sources`, dowód: `dowody/etap6-zrodla-prawdziwe-dane.md`):
+
+| Wymaganie | Źródło | Stan | Obserwacje |
+|---|---|---|---|
+| Copy trading z publicznych danych Hyperliquid | ranking interfejsu (nieoficjalny) + `clearinghouseState` (oficjalne API) 20 kont ≥ 1 mln USD | działa | 561 (pozycje + agregaty) |
+| Whale tracking | pozycje największych kont Hyperliquid (j.w.); przepływ zleceń taker (istniejący detektor) | działa (przybliżenie) | — |
+| Whale tracking on-chain | Etherscan / Whale Alert | **niedostępne** — wymagają klucza / płatnego planu | 0 |
+| Funding rate i open interest | Hyperliquid `metaAndAssetCtxs` (nowe) + Kraken Futures (istniejące) | działa | 705 |
+| Przepływy stablecoinów | DefiLlama: podaż bieżąca + historia dzienna od 2017 | działa | 7 + 3310 |
+| Przepływy ETF | obrót IBIT/FBTC/GBTC/ARKB/ETHA/FETH (Yahoo) — przybliżenie | działa (przybliżenie) | 323 |
+| Przepływy ETF (kreacje/umorzenia) | emitenci / agregatory | **niedostępne** — brak darmowego API | 0 |
+| SEC Form 4 | EDGAR Atom (spółki z listy kryptowalutowej) | **niedostępne** do ustawienia `QUANT_LAB_SEC_UA` (SEC wymaga kontaktu) | 0 |
+| SEC 13F | EDGAR Atom | **niedostępne** j.w. | 0 |
+| Makro: VIX, DXY, obligacje, złoto, ropa, indeksy | Yahoo (istniejące: SPX, NDX, VIX, DXY, GOLD, OIL, TLT, TNX, IRX) | działa | świece |
+| Wiadomości gospodarcze, wypowiedzi | RSS Fed (komunikaty, **przemówienia**, **zeznania**), SEC, CFTC, Treasury, Biały Dom, EBC | działa | Fed speeches: 15 nowych |
+
+Wpływ na decyzje: składnik Opportunity `hl_smart_money` (ustawienie liderów) i składnik Crash Risk
+`stablecoin_outflow`; bez danych składnik wypada (NaN), nigdy nie jest zastępowany. Strategia `hl_copy`
+(kopiowanie liderów) jest zarejestrowana, ale nie została dodana do populacji: źródło nie ma historii, więc nie
+da się jej przepuścić przez bramkę walidacji etapu 5 — ocena wyłącznie w przód, po zebraniu danych.
+
+Informacyjność przepływu stablecoinów dla BTC (2 lata, rozłączne tygodnie): Spearman 0,076, p = 0,44 — brak
+istotnej zależności. Składnik jest dostępny, ale nie ma dowodu przewagi.

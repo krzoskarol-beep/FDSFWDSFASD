@@ -1,0 +1,75 @@
+# Macierz wymagań (prompt „Naprawa i rozbudowa Karol Quant AI”)
+
+Stan na 2026-12-21. Status: **ZROBIONE** (kod + test + dowód), **CZĘŚCIOWO** (z opisem braków),
+**NIEDOSTĘPNE** (przyczyna zewnętrzna, oznaczone w systemie), **NIE ROZPOCZĘTE**. Dowód = test automatyczny
+(`quant_lab/tests/…`) i/lub zapis z prawdziwych danych (`paper-trading/quant-lab/dowody/…`, raporty w `audit/`).
+
+## Etap 1 — krytyczne błędy (commit `760e39e`)
+
+| Wymaganie | Status | Dowód |
+|---|---|---|
+| Zerowa / nieznana płynność blokuje wykonanie, także stop-loss; częściowe realizacje; TTL | ZROBIONE | `test_stage1_bugs.py::test_zero_liquidity_*`, `test_execution.py` |
+| Brak look-ahead (HIGH/LOW/wolumen świecy wykonania); płynność i zmienność z zamkniętych świec | ZROBIONE | `test_open_execution_ignores_same_bar_high_low_volume`, `test_indicators_and_context_ignore_future_bars` |
+| Wycena bez p.avg; COMPLETE/INCOMPLETE/STALE; ostatnia pełna wycena; brak rekordów z niepełnej wyceny | ZROBIONE | `test_missing_price_is_not_valued_at_cost`, `test_peak_equity_not_updated_from_incomplete_valuation` |
+| Prowizja w zrealizowanym wyniku (100 USD → −0,20 USD), także przy częściowej sprzedaży | ZROBIONE | `test_round_trip_realized_includes_entry_and_exit_fee`, `test_partial_sells_allocate_entry_fee_proportionally` |
+| Blokada ryzyka przed każdą realizacją, anulowanie zakupów, trwałość po restarcie, Risk Manager z wetem | ZROBIONE | `test_no_buy_executes_after_risk_halt`, `test_halt_survives_restart`, `execution.risk_veto` |
+
+## Etap 2 — silnik realizacji (commit `a7a00d8`)
+
+| Wymaganie | Status | Dowód |
+|---|---|---|
+| Księgi L2 Kraken / Coinbase / Binance, przejście po poziomach, VWAP | ZROBIONE | `test_l2.py`, `dowody/etap2-l2-na-zywo.md` (zakupy PAPER na 3 giełdach) |
+| Dynamiczny spread, wpływ na rynek, opóźnienie (wybór migawki), min. wartość, precyzja, maker/taker | ZROBIONE | `test_l2.py` |
+| ID zlecenia / wykonania / klucz idempotencji, atomowe księgowanie, ochrona przed podwójnym wykonaniem | ZROBIONE | `test_l2.py` (100 wątków z tym samym kluczem → 1 zlecenie; awaria w trakcie → wycofanie) |
+| Niezależne uzgadnianie salda z dziennikiem | ZROBIONE | `PaperExchange.reconcile`, test manipulacji |
+| Rozdzielenie L2_REAL od MODEL_HIST, etykieta jakości danych | ZROBIONE | migracja v2 `fills.quality`, `l2_crosscheck` (15 porównań na żywo) |
+
+## Etap 3 — ochrona kapitału (commit `7d94a6b`, przeliczone po B11 w `19988b6`)
+
+| Wymaganie | Status | Dowód |
+|---|---|---|
+| Trailing ATR, break-even z kosztami, stopniowa realizacja zysków | ZROBIONE | `test_stage3_protection.py` |
+| Flash crash, dzienny i tygodniowy limit strat, cooldown, tryb defensywny, awaria źródła danych | ZROBIONE | j.w. (krach 30%, limity, awaria danych) |
+| Maksymalna korelacja pozycji / ekspozycja „sektorowa” (klaster korelacji) | ZROBIONE | `test_corr_cluster_cap_causal` |
+| Warianty A–H na identycznych danych, niezależne stany | ZROBIONE | `compare_protection` + odcisk danych; `PERFORMANCE_REPORT.md` |
+
+## Etap 4 — ML (commit `fd66a22`)
+
+| Wymaganie | Status | Dowód |
+|---|---|---|
+| LR, RF, XGBoost, LightGBM, CatBoost, zespół | ZROBIONE | `test_stage4_ml.py::test_all_model_kinds_*` |
+| Zmiana reżimu, dryf modelu i danych, champion/challenger, wersjonowanie, automatyczny rollback | ZROBIONE | `test_stage4_ml.py`, `dowody/etap4-ml-prawdziwe-dane.md` (53 rundy) |
+| Trening/ewaluacja co godzinę przy dostatecznej liczbie nowych danych | ZROBIONE | krok `ml` w cyklu (log cyklu 09:30: „skipped — za mało nowych świec”) |
+| Każda zmiana modelu uzasadniona OOS po kosztach | ZROBIONE | 3 rozłączne okna, t ≥ 2 (B10) |
+
+## Etap 5 — przeuczenie (commit `19988b6`)
+
+| Wymaganie | Status | Dowód |
+|---|---|---|
+| Walk-forward, purged CV z embargiem, DSR, PBO, MC ≥ 10 000, block bootstrap, koszty ×2/×3/×5, odporność, zamrożony zbiór, benchmarki | ZROBIONE | `test_stage5_validation.py`, `dowody/etap5-walidacja-prawdziwe-dane.md` (0/15 zalicza) |
+| Brak promocji po samym ROI | ZROBIONE | `evolution` wymaga zaliczonej walidacji; `test_gate_ignores_roi_huge_return_does_not_pass` |
+
+## Etap 6 — źródła informacji (commit etapu 6)
+
+| Wymaganie | Status | Dowód |
+|---|---|---|
+| Copy trading z publicznych danych Hyperliquid | ZROBIONE (zbieranie + składnik + strategia `hl_copy` poza populacją — brak historii do walidacji) | `test_stage6_sources.py`, `dowody/etap6-…` |
+| Whale tracking | CZĘŚCIOWO — pozycje największych kont Hyperliquid i przepływ taker; on-chain NIEDOSTĘPNE (klucz/płatny plan) | j.w. |
+| SEC 13F, SEC Form 4 | CZĘŚCIOWO — parsery i testy gotowe; NIEDOSTĘPNE do ustawienia `QUANT_LAB_SEC_UA` (SEC wymaga kontaktu); szczegóły transakcji (kierunek, wolumen) i pozycje 13F nieparsowane | `test_sec_requires_declared_user_agent_and_parses_filings` |
+| Przepływy stablecoinów | ZROBIONE (historia od 2017 + bieżące); brak istotnej przewagi | `dowody/etap6-…` |
+| Przepływy ETF | CZĘŚCIOWO — obrót jako przybliżenie; kreacje/umorzenia NIEDOSTĘPNE | j.w. |
+| Funding i OI | ZROBIONE (Kraken Futures + Hyperliquid) | j.w. |
+| Makro, VIX, DXY, obligacje, złoto, indeksy | ZROBIONE (wcześniej) | `config.MACRO`, świece w bazie |
+| Wiadomości gospodarcze, wypowiedzi banków centralnych i polityków | ZROBIONE (RSS Fed + przemówienia + zeznania, EBC, Biały Dom, Treasury, SEC, CFTC) | `news`, log cyklu |
+| Czas publikacji / dostępności / pobrania; niedostępne oznaczone; bez danych fikcyjnych | ZROBIONE | `source_obs`, `source_status`, testy B13/B14 |
+
+## Etapy 7–10
+
+| Wymaganie | Status | Uwagi |
+|---|---|---|
+| 12 × 6000 + 100 × 6000 = 672 000 USD, niezależne stany, bez resetu wyników | CZĘŚCIOWO | architektura istnieje; dashboard sumuje 185 portfeli z wycofanymi (1 110 000) — do poprawy; brak testu izolacji 112 |
+| Autostart, reconnect WS, REST fallback, watchdog, heartbeat, opóźnienia, odzyskiwanie, backup/restore, migracje, CI/CD, health checks | CZĘŚCIOWO | istnieją: `ws_capture` z ponowieniem, fallback dostawców, `health.watchdog`, backup + weryfikacja, migracje `user_version`, CI; brak: Docker Compose dla laboratorium, heartbeat/opóźnienia jako metryki, autostart (systemd/compose) |
+| Test ciągłego działania 72 h | NIE ROZPOCZĘTE | nie zostanie uznany przed rzeczywistym zakończeniem |
+| Dashboard etapu 9 | CZĘŚCIOWO | istnieje dashboard HTML; brak części wymaganych sekcji |
+| ≥ 200 testów, ≥ 85% pokrycia, 17 scenariuszy | CZĘŚCIOWO | 182 testy (etap 6); pokrycie niezmierzone; scenariusze pokryte: 1, 2, 3, 4, 9, 10, 11, 12, 13, 15 |
+| Weryfikacja instalacji z czystego klonu | NIE ROZPOCZĘTE | na koniec |

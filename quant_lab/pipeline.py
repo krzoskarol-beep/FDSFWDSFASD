@@ -14,7 +14,7 @@ import pandas as pd
 
 from . import (validation, auditor, counterfactual, dashboard, db, detectors, evolution, health, lab, macro, market_data,
                readiness, report)
-from . import l2, live_signals, ml_ops
+from . import l2, live_signals, ml_ops, sources
 from . import news as newsmod
 from .config import BY_SYMBOL, CRYPTO, MACRO, OUT_DIR, STABLE, TRADABLE, Paths
 
@@ -292,6 +292,15 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
             oldest = conn.execute("SELECT MIN(fetched_at) FROM instrument_specs").fetchone()[0]
             if not oldest or oldest[:10] < db.now_iso()[:10]:              # parametry instrumentów: raz na dobę
                 summary["extras"]["specs"] = l2.refresh_specs(conn, syms)
+            # etap 6: źródła informacji (stan każdego źródła zapisany — niedostępne oznaczone z przyczyną)
+            try:
+                src = sources.collect(conn)
+                summary["extras"]["sources"] = {k: v["status"] for k, v in src.items()}
+                bad = [k for k, v in src.items() if v["status"] == "format_error"]
+                db.health(conn, "sources", "error" if bad else "ok", {"format_error": bad})
+            except Exception as e:  # noqa: BLE001
+                summary["extras"]["sources"] = {"error": f"{type(e).__name__}: {e}"[:200]}
+                db.health(conn, "sources", "error", summary["extras"]["sources"])
             log.info("etap %s: koniec (%.1f s) %s", "extras", time.time() - _t, str(summary["extras"])[:300])
         if news_fetch:
             import requests

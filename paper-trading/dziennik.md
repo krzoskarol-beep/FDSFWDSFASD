@@ -585,3 +585,7 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   ETH, koszykiem i gotówką. Na prawdziwych danych 0 z 15 strategii przechodzi. Jedna zarobiła +12,9% w zamrożonym
   okresie (rynek −19%), ale nie ma istotności ani odporności — nie zostanie awansowana. Przy okazji znaleziony
   błąd: wynik symulacji zależał od losowego ziarna procesu (do 3% różnicy po restarcie) — poprawiony.
+- Etap 6: nowe źródła informacji — pozycje największych kont Hyperliquid (do kopiowania i śledzenia „wielorybów”),
+  funding i OI z Hyperliquid, podaż stablecoinów (historia od 2017), obrót ETF bitcoina, przemówienia Fed.
+  Każda informacja ma zapisany czas publikacji, dostępności i pobrania. SEC (insiderzy, 13F) czeka na adres
+  kontaktowy w nagłówku — SEC tego wymaga. Przepływy stablecoinów nie przewidują istotnie ruchu BTC (p = 0,44).

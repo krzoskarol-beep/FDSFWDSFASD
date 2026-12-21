@@ -130,6 +130,15 @@ def components(conn, index: pd.Index, symbols: list[str]) -> tuple[dict[str, pd.
             act[s] = _align(_sig(z, 1.0), index, 8 * 24)
         if act:
             opp["developer_activity"] = pd.DataFrame(act).reindex(columns=symbols)
+    # etap 6: ustawienie liderów Hyperliquid (publiczne pozycje) i przepływ podaży stablecoinów
+    from . import sources
+    cp = sources.copy_signal(conn, index, symbols)
+    if cp.notna().any().any():
+        opp["hl_smart_money"] = _sig(cp * 3.0).where(cp.notna())
+    fl = sources.stablecoin_flow(conn, index)
+    if fl.notna().any():
+        # spadek podaży stablecoinów (odpływ płynności z rynku) podnosi ryzyko krachu
+        crash["stablecoin_outflow"] = _sig(-fl * 100.0).where(fl.notna()).reindex(index)
     nw = pd.read_sql_query("SELECT published_at, detected_at FROM news WHERE category='insolvency'", conn)
     if len(index):
         if len(nw):

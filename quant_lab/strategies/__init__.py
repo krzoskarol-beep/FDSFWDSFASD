@@ -343,7 +343,21 @@ def sig_buyhold(ctx: Ctx, p: dict) -> pd.DataFrame:
     return w
 
 
-SIGNALS.update({"opportunity": sig_opportunity, "macro_regime": sig_macro_regime, "buyhold": sig_buyhold})
+def sig_hl_copy(ctx: Ctx, p: dict) -> pd.DataFrame:
+    """Kopiowanie publicznych pozycji liderów Hyperliquid (etap 6): długo tam, gdzie liderzy są netto długo
+    powyżej progu; tylko pozycje długie (papierowy spot). Bez danych (NaN) → gotówka. Źródło nie ma historii
+    — strategię można oceniać wyłącznie w przód, od chwili rozpoczęcia zbierania danych."""
+    c = ctx.opp_components.get("hl_smart_money")
+    if c is None:
+        return pd.DataFrame(0.0, index=ctx.index, columns=ctx.symbols)
+    c = c.reindex(index=ctx.index, columns=ctx.symbols)
+    score = c.where(c >= p.get("min_score", 0.7))
+    w = _topk(score, p.get("top_k", 3))
+    return ind.sample_and_hold(w.fillna(0.0), p.get("rebalance", 6))
+
+
+SIGNALS.update({"opportunity": sig_opportunity, "macro_regime": sig_macro_regime, "buyhold": sig_buyhold,
+                "hl_copy": sig_hl_copy})
 
 
 def main_portfolios() -> list[Spec]:

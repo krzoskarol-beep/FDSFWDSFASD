@@ -9,8 +9,8 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 | 2 | Silnik realizacji na księdze L2 | ZROBIONE (z zastrzeżeniem poniżej) | `a7a00d8` | `l2.py`, `tests/test_l2.py`, `paper-trading/quant-lab/dowody/etap2-l2-na-zywo.md` |
 | 3 | Rozbudowa ochrony kapitału | ZROBIONE (wynik in-sample, patrz zastrzeżenie) | `7d94a6b` | `tests/test_stage3_protection.py`, `PERFORMANCE_REPORT.md`, `dowody/etap3-ochrona-prawdziwe-dane.md` |
 | 4 | Uczenie maszynowe (modele, drift, champion/challenger) | ZROBIONE (brak stabilnej przewagi modeli — wynik rzetelny) | `fd66a22` | `ml_ops.py`, `tests/test_stage4_ml.py`, `PERFORMANCE_REPORT.md`, `dowody/etap4-ml-prawdziwe-dane.md` |
-| 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | ZROBIONE (0 z 15 strategii zalicza bramkę — wynik rzetelny) | (commit etapu 5) | `validation.py`, `tests/test_stage5_validation.py`, `tests/test_reproducibility.py`, `PERFORMANCE_REPORT.md`, `dowody/etap5-walidacja-prawdziwe-dane.md` |
-| 6 | Źródła informacji | nie rozpoczęty | — | — |
+| 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | ZROBIONE (0 z 15 strategii zalicza bramkę — wynik rzetelny) | `19988b6` | `validation.py`, `tests/test_stage5_validation.py`, `tests/test_reproducibility.py`, `PERFORMANCE_REPORT.md`, `dowody/etap5-walidacja-prawdziwe-dane.md` |
+| 6 | Źródła informacji | CZĘŚCIOWO (SEC wymaga kontaktu w User-Agent; ETF kreacje i on-chain niedostępne) | (commit etapu 6) | `sources.py`, `tests/test_stage6_sources.py`, `dowody/etap6-zrodla-prawdziwe-dane.md`, `REQUIREMENTS_MATRIX.md` |
 | 7 | Architektura 112 portfeli × 6000 USD | nie rozpoczęty | — | — |
 | 8 | Praca 24/7 | nie rozpoczęty | — | — |
 | 9 | Dashboard | nie rozpoczęty | — | — |
@@ -111,3 +111,21 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
   spełnia 8–11 warunków. S042-v2: +12,9% na zamrożonym zbiorze, odrzucona (DSR 0,026, PBO 0,71).
 - Nierozwiązane: granica zamrożonego zbioru w bazie produkcyjnej ustali się przy pierwszej walidacji; dane to
   18 miesięcy jednego, silnie skorelowanego rynku.
+
+### 2026-12-21 — etap 6
+
+- `sources.py`: rejestr źródeł, obserwacje z czasem publikacji / dostępności / pobrania (`source_obs`, tylko do
+  dopisywania), stan każdego źródła z przyczyną niedostępności (`source_status`, `source_checks`), odczyt
+  przyczynowy `as_of` / `series`. Adaptery: Hyperliquid `metaAndAssetCtxs` (funding, OI) i pozycje 20
+  największych kont (`clearinghouseState`), DefiLlama (podaż stablecoinów, historia od 2017), obrót ETF (Yahoo,
+  przybliżenie), SEC Form 4 i 13F (EDGAR Atom, wymagany `QUANT_LAB_SEC_UA`); kanały RSS Fed: przemówienia
+  i zeznania.
+- Składniki: `hl_smart_money` (Opportunity), `stablecoin_outflow` (Crash Risk); strategia `hl_copy`
+  zarejestrowana poza populacją (brak historii do walidacji).
+- Sieć: dopuszczone hosty `api.hyperliquid.xyz`, `stats-data.hyperliquid.xyz`, `stablecoins.llama.fi`
+  (zgoda użytkownika na karcie środowiska).
+- Prawdziwy cykl 09:29 UTC: 5 źródeł działa, 4 oznaczone jako niedostępne z przyczyną.
+- Błędy: B13 (zegary), B14 (dostępność przed publikacją). Utworzono `REQUIREMENTS_MATRIX.md`,
+  `PRODUCTION_READINESS.md`.
+- Nierozwiązane: SEC (kontakt w User-Agent — decyzja właściciela), kierunek transakcji Form 4 i pozycje 13F
+  nieparsowane, przepływy kreacji ETF i on-chain bez darmowego źródła.

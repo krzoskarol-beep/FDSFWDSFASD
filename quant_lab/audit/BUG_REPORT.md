@@ -84,3 +84,12 @@ Brak otwartych błędów z etapu 1. Zakres etapów 2–10 opisany w `AUDIT_PROGR
 policzono kodem z błędem B11: każda to jedna z możliwych wartości, zależna od ziarna procesu (dla M09 rozrzut ok.
 3%). Porównania wariantów wewnątrz jednego przebiegu (A–H, z ochroną / bez) liczono w jednym procesie, więc
 z tym samym ziarnem — porównanie jest spójne, ale poziomy mogą się przesunąć. Wyniki etapu 5 policzono po poprawce.
+
+## Etap 6 — źródła informacji
+
+| # | Błąd / ustalenie | Jak wykryty | Poprawka |
+|---|---|---|---|
+| B13 | (nowy kod, przed commitem) minimalny odstęp między odczytami źródła liczony z dwóch różnych zegarów: czas zapisu kontroli brany z zegara systemowego, a porównywany z czasem pobrania przekazanym do `collect(now=…)` — źródło mogło być pomijane lub odpytywane za często | `test_minimum_interval_and_append_only` (po 1 h nadal „skipped”) | czas kontroli zapisywany z tego samego zegara co `fetched_ts` |
+| U2 | SEC EDGAR (Form 4, 13F) odrzuca zapytania bez zadeklarowanego User-Agent z adresem kontaktowym (zasady fair access SEC) | odpowiedź 403 „Undeclared Automated Tool” | nie wstawiamy cudzego ani wymyślonego adresu: zmienna `QUANT_LAB_SEC_UA`; do jej ustawienia źródło ma status „unavailable” z tą przyczyną |
+| U3 | Przepływy kreacji/umorzeń ETF i transfery on-chain „wielorybów” — brak darmowego, legalnego API dostępnego z tego środowiska | przegląd źródeł | status „unavailable” z przyczyną; zastępniki oznaczone jako przybliżenia: obrót ETF (Yahoo) i publiczne pozycje największych kont Hyperliquid |
+| B14 | Publiczne pozycje liderów Hyperliquid zapisywane jako „dostępne” o 13 s wcześniej niż ich publikacja: `available_ts` = początek zbierania (09:29:49), a znacznik odpowiedzi serwera = 09:30:02 (20 kont odpytywanych ~12 s) | przegląd prawdziwych danych w bazie laboratorium po cyklu 09:29 UTC | `available_ts = max(pobranie, publikacja)`; test `test_available_never_before_publication_when_fetch_takes_time` — czerwony przed poprawką, zielony po |

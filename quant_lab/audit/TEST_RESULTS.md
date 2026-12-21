@@ -136,3 +136,22 @@ na 4 rdzeniach). Po ostatniej zmianie (opis notatki o zatrzymaniu) testy etapu 5
 Scenariusze obowiązkowe z etapu 10 pokryte w tym etapie: nr 13 (manipulacja danymi przyszłymi — zmiana cen po
 granicy zamrożonego zbioru nie zmienia żadnego wyniku deweloperskiego:
 `test_frozen_data_never_influences_development_results`), nr 15 (identyczne wyniki po restarcie — 4 procesy).
+
+## 2026-12-21 — etap 6: źródła informacji
+
+`python -m pytest quant_lab/tests/test_stage6_sources.py` — przebieg budowy:
+- 7 passed, 2 failed: (a) `test_minimum_interval_and_append_only` — **prawdziwy błąd B13** (dwa zegary w
+  odstępie minimalnym), poprawiono kod; (b) `test_available_time_governs_decisions_not_publication_time` —
+  błędne oczekiwanie testu wobec konwencji projektu (świeca t decydowana na zamknięciu t + 1h): informacja
+  pobrana o T0 + 5h służy świecy T0 + 4h; poprawiono test z komentarzem, warunek „nie przed pobraniem” bez zmian.
+- `test_components_include_copy_signal_only_when_data_exists` — ta sama konwencja (pobrane o T0 → świeca T0 − 1h).
+- B14 (dostępność przed publikacją, znalezione w prawdziwych danych): test
+  `test_available_never_before_publication_when_fetch_takes_time` → **1 failed** przed poprawką, passed po.
+- Wynik: **12 passed**.
+
+Testy etapu 1 ponownie po zgłoszeniu użytkownika (te same dwa błędy: zrealizowany wynik i zakupy przy blokadzie):
+`python -m pytest quant_lab/tests/test_stage1_bugs.py` → **10 passed**.
+
+Pełny zestaw przed poprawką B14: **181 passed** (314 s).
+
+`python -m pytest -q -p no:cacheprovider quant_lab/tests` po poprawce B14 (przed commitem etapu 6): **182 passed**, 18 ostrzeżeń, 308 s.
