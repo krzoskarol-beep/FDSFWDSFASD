@@ -44,6 +44,8 @@ class Position:
     trail_high: float | None = None
     opened: int | None = None
     entry_fees: float = 0.0          # nierozliczona część prowizji wejścia (rozliczana proporcjonalnie przy sprzedaży)
+    size0: float = 0.0               # największa wielkość pozycji w cyklu (podstawa częściowej realizacji zysku)
+    tp_done: int = 0                 # liczba zrealizowanych poziomów take-profit w cyklu pozycji
 
 
 COMPLETE, STALE, INCOMPLETE = "COMPLETE", "STALE", "INCOMPLETE"
@@ -97,6 +99,13 @@ class Book:
     last_complete_equity: float | None = None
     last_complete_ts: int | None = None
     cancelled_buys: int = 0
+    sym_blocks: dict[str, list] = field(default_factory=dict)   # symbol → [do kiedy (ts), powód]
+    day_key: int | None = None
+    day_eq: float | None = None
+    week_key: int | None = None
+    week_eq: float | None = None
+    defensive_since: int | None = None
+    defensive_calm: int = 0
 
     def __post_init__(self):
         self.peak_equity = self.peak_equity or self.initial
@@ -160,6 +169,7 @@ class Book:
             if p.qty <= 0:
                 p.opened = f.ts
             p.qty = new_qty
+            p.size0 = max(p.size0, new_qty)
             p.entry_fees += f.fee
         else:
             p = self.positions.get(f.symbol)
@@ -222,6 +232,22 @@ class Risk:
     min_notional: float = 10.0
     price_max_age: int = 6 * 3600  # ostatnia znana cena starsza niż to → wycena INCOMPLETE
     reentry_cooldown: int = 24     # świece bez zakupów po wyjściu ochronnym (warunek powrotu)
+    # --- etap 3 (None/0/False = wyłączone; wartości obowiązujące w laboratorium: risk_limits.json i
+    #     research_config.json → Spec.risk_obj)
+    trail_atr_k: float | None = None          # trailing stop = najwyższe HIGH − k × ATR(14) × √horyzont
+    trail_atr_horizon: int = 1                # horyzont ATR w świecach (24 = dzienny ATR z świec 1h)
+    breakeven_at: float | None = None         # przy zysku ≥ x: stop ≥ cena wejścia + koszty obu stron
+    take_profit: tuple = ()                   # ((zysk, część wielkości), …) — każdy poziom raz w cyklu pozycji
+    flash_drop: float | None = None           # spadek instrumentu w jednej świecy ≥ x → krach błyskawiczny
+    flash_cooldown: int = 24                  # świece bez zakupów instrumentu po krachu błyskawicznym
+    daily_loss: float | None = None           # strata od początku doby UTC ≥ x → bez zakupów do końca doby
+    weekly_loss: float | None = None          # strata od początku tygodnia (pn UTC) ≥ x → do końca tygodnia
+    close_cooldown: int = 0                   # świece bez ponownego zakupu instrumentu po zamknięciu pozycji
+    defensive_auto: bool = False              # automatyczny tryb defensywny
+    defensive_scale: float = 0.5              # w trybie defensywnym wagi docelowe × x (redukcja ekspozycji)
+    defensive_calm_bars: int = 24             # wyjście z trybu po tylu świecach bez wyzwalacza
+    data_fail_frac: float | None = None       # część instrumentów bez nowej świecy ≥ x → awaria źródła danych
+    bar_seconds: int = 3600
 
 
 def risk_veto(book: Book, side: str, sym: str, ts: int) -> str | None:
@@ -230,7 +256,90 @@ def risk_veto(book: Book, side: str, sym: str, ts: int) -> str | None:
     wycena) i w okresie karencji po wyjściu. Sprzedaże (redukcja ryzyka) nie są blokowane."""
     if side != "buy":
         return None
-    return book.buy_blocked()
+    b = book.buy_blocked()
+    if b:
+        return b
+    sb = book.sym_blocks.get(sym)
+    if sb and ts < sb[0]:
+        return sb[1]
+    return None
+
+
+def block_symbol(book: Book, sym: str, until_ts: int, reason: str) -> None:
+    """Blokada zakupów jednego instrumentu do `until_ts` (krach błyskawiczny, karencja po zamknięciu);
+    oczekujący zakup tego instrumentu jest anulowany od razu."""
+    cur = book.sym_blocks.get(sym)
+    if not cur or cur[0] < until_ts:
+        book.sym_blocks[sym] = [int(until_ts), reason]
+    if book.pending.get(sym, 0) > 0:
+        for d in (book.pending, book.pending_age, book.pending_reason):
+            d.pop(sym, None)
+        book.cancelled_buys += 1
+
+
+def on_position_closed(book: Book, sym: str, ts: int, risk: Risk) -> None:
+    if risk.close_cooldown and book.qty(sym) <= 1e-12:
+        block_symbol(book, sym, ts + risk.close_cooldown * risk.bar_seconds, "close_cooldown")
+
+
+def round_trip_cost(costs: CostModel) -> float:
+    """Koszt wejścia i wyjścia jako ułamek ceny: 2 × (prowizja + połowa spreadu) × mnożnik."""
+    return 2 * costs.multiplier * (costs.fee_bps + costs.half_spread_bps) / 1e4
+
+
+def breakeven_stop(book: Book, sym: str, close: float, risk: Risk, costs: CostModel) -> bool:
+    """Po zysku ≥ breakeven_at przesuwa stop na poziom, przy którym wyjście pokrywa koszty obu stron
+    (z zapasem na poślizg przy wyjściu). Działa od następnej świecy. Stop tylko w górę."""
+    p = book.positions.get(sym)
+    if not p or not risk.breakeven_at or not (close > 0) or close < p.avg * (1 + risk.breakeven_at):
+        return False
+    lvl = p.avg * (1 + round_trip_cost(costs) + costs.multiplier * costs.half_spread_bps / 1e4)
+    if p.stop is None or p.stop < lvl:
+        p.stop = lvl
+        return True
+    return False
+
+
+def take_profit_orders(book: Book, prices: dict, risk: Risk) -> dict[str, float]:
+    """Częściowa realizacja zysku: dla każdego nowo osiągniętego poziomu sprzedaż ułamka największej
+    wielkości pozycji w cyklu. Poziom jest zaliczony w chwili wystawienia zlecenia (bez powtórzeń)."""
+    out = {}
+    if not risk.take_profit:
+        return out
+    for s, p in book.positions.items():
+        px = prices.get(s)
+        if not px or not math.isfinite(px) or p.qty <= 0:
+            continue
+        q = 0.0
+        while p.tp_done < len(risk.take_profit) and px >= p.avg * (1 + risk.take_profit[p.tp_done][0]):
+            q += risk.take_profit[p.tp_done][1] * (p.size0 or p.qty)
+            p.tp_done += 1
+        if q > 0:
+            out[s] = -min(q, p.qty)
+    return out
+
+
+def loss_limit_triggers(book: Book, eq: float, ts: int, risk: Risk) -> list[str]:
+    """Dzienny i tygodniowy limit straty (UTC; tydzień od poniedziałku). Punktem odniesienia jest pierwsza
+    pełna wycena okresu. Przekroczenie blokuje zakupy do końca okresu; sprzedaże są dozwolone."""
+    out = []
+    day = int(ts) // 86400
+    week = (day + 3) // 7                         # 1970-01-01 to czwartek → tygodnie od poniedziałku
+    if book.day_key != day:
+        book.day_key, book.day_eq = day, eq
+        release_buys(book, "daily_loss")
+    if book.week_key != week:
+        book.week_key, book.week_eq = week, eq
+        release_buys(book, "weekly_loss")
+    if risk.daily_loss and book.day_eq and 1 - eq / book.day_eq >= risk.daily_loss:
+        if "daily_loss" not in book.blocks:
+            out.append("daily_loss")
+        block_buys(book, "daily_loss", ts)
+    if risk.weekly_loss and book.week_eq and 1 - eq / book.week_eq >= risk.weekly_loss:
+        if "weekly_loss" not in book.blocks:
+            out.append("weekly_loss")
+        block_buys(book, "weekly_loss", ts)
+    return out
 
 
 def block_buys(book: Book, reason: str, ts: int) -> list[str]:
@@ -313,18 +422,27 @@ def check_stop(book: Book, sym: str, o: float, low: float, liq_units: float, ran
     return f
 
 
-def update_trailing(book: Book, sym: str, high: float, risk: Risk) -> None:
+def update_trailing(book: Book, sym: str, high: float, risk: Risk, atr: float | None = None) -> None:
+    """Trailing stop z najwyższego HIGH (zamknięta świeca, działa od następnej): procentowy i/lub
+    dynamiczny k × ATR. Stop tylko w górę."""
     p = book.positions.get(sym)
-    if not p or not risk.trail_pct or not (high > 0):
+    if not p or not (high > 0) or not math.isfinite(high):
+        return
+    use_atr = bool(risk.trail_atr_k) and atr is not None and math.isfinite(atr) and atr > 0
+    if not risk.trail_pct and not use_atr:
         return
     p.trail_high = max(p.trail_high or p.avg, high)
-    p.stop = max(p.stop or 0.0, p.trail_high * (1 - risk.trail_pct))
+    if risk.trail_pct:
+        p.stop = max(p.stop or 0.0, p.trail_high * (1 - risk.trail_pct))
+    if use_atr:
+        p.stop = max(p.stop or 0.0, p.trail_high - risk.trail_atr_k * atr * math.sqrt(max(risk.trail_atr_horizon, 1)))
 
 
 def orders_for_targets(book: Book, targets: dict[str, float], prices: dict[str, float], risk: Risk,
                        allow_buys: bool = True, blocked: set[str] | None = None,
-                       equity: float | None = None) -> dict[str, float]:
-    """Zamienia wagi docelowe na ilości (ze znakiem). Pasmo rebalansu ogranicza handel o koszt bez przewagi.
+                       equity: float | None = None, force_reduce: bool = False) -> dict[str, float]:
+    """Zamienia wagi docelowe na ilości (ze znakiem). Pasmo rebalansu ogranicza handel o koszt bez przewagi;
+    przy `force_reduce` (tryb defensywny) redukcje pozycji są wykonywane także poniżej pasma.
     `equity` podaje się przy niekompletnej wycenie (ostatnia pełna wycena): wtedy dozwolone są wyłącznie
     sprzedaże instrumentów z bieżącą ceną."""
     eq = book.value(prices) if equity is None else equity
@@ -347,7 +465,7 @@ def orders_for_targets(book: Book, targets: dict[str, float], prices: dict[str, 
         dw = w - cur
         if w == 0 and cur > 0:
             out[s] = -book.qty(s)
-        elif abs(dw) >= risk.rebalance_band:
+        elif abs(dw) >= risk.rebalance_band or (force_reduce and dw < 0 and -dw * eq >= risk.min_notional):
             if dw > 0 and not buys_ok:
                 continue
             out[s] = max(dw * eq / px, -book.qty(s))

@@ -2,18 +2,18 @@
   "_opis": "Konfiguracja badawcza (wagi rankingu, progi ewolucji i gotowości). To parametry badania, nie gwarancje.",
   "ranking_weights": {
     "net_return": 0.25,
-    "max_drawdown": 0.20,
+    "max_drawdown": 0.2,
     "sortino": 0.15,
-    "profit_factor": 0.10,
-    "stability": 0.10,
-    "cost_robustness": 0.10,
-    "oos": 0.10
+    "profit_factor": 0.1,
+    "stability": 0.1,
+    "cost_robustness": 0.1,
+    "oos": 0.1
   },
   "evolution": {
-    "keep": 0.20,
-    "optimize": 0.30,
-    "combine": 0.30,
-    "explore": 0.20,
+    "keep": 0.2,
+    "optimize": 0.3,
+    "combine": 0.3,
+    "explore": 0.2,
     "min_trades": 20,
     "min_days": 7,
     "shrink_trades": 30,
@@ -30,12 +30,41 @@
     "l3_min_positive_windows": 0.6
   },
   "costs": {
-    "crypto": {"fee_bps": 10.0, "half_spread_bps": 2.0, "impact_k": 0.1},
-    "equity": {"fee_bps": 1.0, "half_spread_bps": 1.0, "impact_k": 0.1, "per_share_usd": 0.0}
+    "crypto": {
+      "fee_bps": 10.0,
+      "half_spread_bps": 2.0,
+      "impact_k": 0.1
+    },
+    "equity": {
+      "fee_bps": 1.0,
+      "half_spread_bps": 1.0,
+      "impact_k": 0.1,
+      "per_share_usd": 0.0
+    }
   },
   "stress_cost_multiplier": 2.0,
   "capital_per_strategy": 6000.0,
   "n_strategies": 100,
   "main_portfolio_capital": 6000.0,
-  "protection": {"min_profit_to_activate": 0.03}
+  "protection": {
+    "min_profit_to_activate": 0.03
+  },
+  "risk_defaults": {
+    "_opis": "Parametry ochrony pozycji stosowane, gdy strategia nie ma własnych (etap 3). Trailing ATR: 3 × dzienny ATR (ATR z świec 1h × √24); wersja z ATR godzinowym dawała cykle stop → ponowne wejście (dowód: quant_lab/audit/PERFORMANCE_REPORT.md).",
+    "trail_atr_k": 3.0,
+    "breakeven_at": 0.05,
+    "take_profit": [
+      [
+        0.1,
+        0.25
+      ],
+      [
+        0.2,
+        0.25
+      ]
+    ],
+    "defensive_auto": true,
+    "defensive_calm_bars": 24,
+    "trail_atr_horizon": 24
+  }
 }

@@ -71,6 +71,22 @@ class Spec:
             r["stop_pct"] = min(r["stop_pct"], lim["stop_loss_max_pct"])
         if "max_participation" in lim:
             r["max_participation"] = min(r.get("max_participation", 1.0), lim["max_participation"])
+        if self.family == "buyhold":            # benchmark: czyste kup-i-trzymaj, bez ochrony pozycji
+            return Risk(**{k: v for k, v in r.items() if k in Risk.__dataclass_fields__})
+        # etap 3: twarde limity (risk_limits.json) — zawsze, bez możliwości poluzowania przez strategię
+        hard = {"daily_loss": "daily_loss_limit", "weekly_loss": "weekly_loss_limit", "flash_drop": "flash_crash_drop",
+                "data_fail_frac": "data_failure_frac", "defensive_scale": "defensive_target_scale"}
+        for k, lk in hard.items():
+            if lk in lim:
+                r[k] = min(r[k], lim[lk]) if r.get(k) else lim[lk]
+        for k, lk in (("close_cooldown", "close_cooldown_bars"), ("flash_cooldown", "flash_crash_cooldown_bars")):
+            if lk in lim:
+                r[k] = max(r.get(k, 0), int(lim[lk]))
+        # parametry ochrony pozycji z research_config.json, jeśli strategia nie ma własnych
+        if lim:
+            for k, v in _risk_defaults().items():
+                if not k.startswith("_"):
+                    r.setdefault(k, tuple(map(tuple, v)) if k == "take_profit" else v)
         return Risk(**{k: v for k, v in r.items() if k in Risk.__dataclass_fields__})
 
     def fingerprint(self) -> str:
@@ -241,6 +257,15 @@ SIGNALS = {"momentum": sig_momentum, "trend": sig_trend, "meanrev": sig_meanrev,
            "whale": sig_whale, "news": sig_news, "ml": sig_ml, "dynport": sig_dynport, "hybrid": sig_hybrid}
 
 
+def _risk_defaults() -> dict:
+    import json as _json
+    from ..config import PKG
+    try:
+        return _json.loads((PKG / "research_config.json").read_text(encoding="utf-8")).get("risk_defaults", {})
+    except FileNotFoundError:
+        return {}
+
+
 def weights(spec: Spec, ctx: Ctx, limits: dict | None = None, leaders: dict | None = None) -> pd.DataFrame:
     """Wagi docelowe strategii (bez kopii: `copy` potrzebuje wyników innych strategii — patrz copy_weights)."""
     if spec.family == "copy":
@@ -251,14 +276,22 @@ def weights(spec: Spec, ctx: Ctx, limits: dict | None = None, leaders: dict | No
         w = sig_dynport(ctx, spec.params, limits)
     else:
         w = SIGNALS[spec.family](ctx, spec.params)
-    return _limit(w.reindex(columns=ctx.symbols).fillna(0.0), limits)
+    return _limit(w.reindex(columns=ctx.symbols).fillna(0.0), limits, None if spec.family == "buyhold" else ctx)
 
 
-def _limit(w: pd.DataFrame, limits: dict | None) -> pd.DataFrame:
-    """Limity portfelowe z risk_limits.json: udział sektora i ekspozycja brutto (wspólne dla wszystkich rodzin)."""
+def _limit(w: pd.DataFrame, limits: dict | None, ctx: Ctx | None = None) -> pd.DataFrame:
+    """Limity portfelowe z risk_limits.json: udział sektora, ekspozycja brutto i łączna waga grup silnie
+    skorelowanych instrumentów (wspólne dla wszystkich rodzin)."""
     lim = limits or {}
-    return allocation.cap_frame(w.clip(lower=0.0), SECTOR, lim.get("max_sector_weight", 1.0),
-                                lim.get("max_gross_exposure", 1.0))
+    w = allocation.cap_frame(w.clip(lower=0.0), SECTOR, lim.get("max_sector_weight", 1.0),
+                             lim.get("max_gross_exposure", 1.0))
+    if ctx is not None and "max_corr_cluster_weight" in lim:
+        key = ("corr_clusters", lim.get("corr_cluster_threshold", 0.7))
+        if key not in ctx.cache:
+            rets = np.log(ctx.close).diff()
+            ctx.cache[key] = allocation.cluster_timeline(rets.reindex(columns=w.columns), key[1])
+        w = allocation.apply_cluster_cap(w, ctx.cache[key], lim["max_corr_cluster_weight"])
+    return w
 
 
 def copy_weights(spec: Spec, ctx: Ctx, leaders: dict, limits: dict | None = None) -> pd.DataFrame:
@@ -279,7 +312,7 @@ def copy_weights(spec: Spec, ctx: Ctx, leaders: dict, limits: dict | None = None
         out = out.add(v[1].reindex(ctx.index).fillna(0.0).mul(sel.astype(float), axis=0), fill_value=0.0)
     n = (rank.le(p["leaders"]) & trail.notna() & (trail > 0)).sum(axis=1).replace(0, np.nan)
     out = out.div(n, axis=0).fillna(0.0)
-    return _limit(ind.sample_and_hold(out.shift(p["lag"]).fillna(0.0), 6), limits)
+    return _limit(ind.sample_and_hold(out.shift(p["lag"]).fillna(0.0), 6), limits, ctx)
 
 
 # ------------------------------------------------------------------------- 12 głównych portfeli papierowych

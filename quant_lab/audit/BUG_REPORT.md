@@ -51,3 +51,17 @@ Dodatkowe testy regresji (przechodziły już przed poprawką, zostają jako zabe
 ## Nierozwiązane
 
 Brak otwartych błędów z etapu 1. Zakres etapów 2–10 opisany w `AUDIT_PROGRESS.md`.
+
+## Etap 2 — błędy znalezione podczas budowy realizacji na księdze L2
+
+| # | Błąd | Jak wykryty | Poprawka |
+|---|---|---|---|
+| B6 | (nowy kod, przed commitem) dopasowanie zakupu do gotówki zostawiało ok. 1,4% gotówki niewykorzystane — iteracja używała VWAP zbyt dużego zlecenia | `test_minimum_notional_lot_and_cash_limits` (4,24 USD z 300 USD) | dokładne liczenie po poziomach księgi (`l2.affordable_qty`), commit `a7a00d8` |
+
+## Etap 3 — błędy znalezione podczas rozbudowy ochrony
+
+| # | Błąd | Jak wykryty | Poprawka |
+|---|---|---|---|
+| B7 | Tryb defensywny nie zmniejszał ekspozycji, gdy redukcja na pozycję była mniejsza niż pasmo rebalansu 5% (np. 10% → 7,5%) | `test_portfolio_flash_crash_triggers_defensive_and_scales_down` (brak sprzedaży po krachu 30% wszystkich instrumentów) | `orders_for_targets(force_reduce=…)` — redukcja wykonywana jednorazowo przy wejściu w tryb defensywny |
+| B8 | Domyślna ochrona etapu 3 zmieniała benchmark M12 (kup-i-trzymaj) w strategię aktywną (945 wykonań) i limit korelacji przycinał jego wagi | porównanie na prawdziwych danych (`PERFORMANCE_REPORT.md`) | benchmark wyłączony z ochrony pozycji i z limitu korelacji |
+| B9 | Trailing 3 × ATR z świec 1h dawał cykle „stop → ponowne wejście” (M02: 444 wyjścia trailing; M11 −32,4% zamiast −17,4%) | ablacja mechanizmów na prawdziwych danych (`audit/scripts/stage3_ablation.py`) | ATR w horyzoncie dziennym (`trail_atr_horizon = 24`: ATR 1h × √24); wybór po obejrzeniu wyniku — zastrzeżenie in-sample w `PERFORMANCE_REPORT.md` |

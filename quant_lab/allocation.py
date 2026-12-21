@@ -212,3 +212,60 @@ def rebalance_decision(cur: pd.Series, new: pd.Series, mu: pd.Series, cov: np.nd
     gain = float((b - a) @ m) * horizon + risk_aversion * 0.5 * float(a @ cov @ a - b @ cov @ b) * horizon
     ok = turnover > 1e-9 and gain > min_edge_mult * cost
     return ok, {"turnover": turnover, "cost": cost, "expected_gain": gain, "required": min_edge_mult * cost}
+
+
+def corr_clusters(corr: np.ndarray, threshold: float) -> list[list[int]]:
+    """Grupy instrumentów połączonych korelacją ≥ threshold (składowe spójne grafu)."""
+    n = len(corr)
+    seen, out = set(), []
+    for a in range(n):
+        if a in seen:
+            continue
+        stack, comp = [a], []
+        seen.add(a)
+        while stack:
+            x = stack.pop()
+            comp.append(x)
+            for y in range(n):
+                if y not in seen and np.isfinite(corr[x, y]) and corr[x, y] >= threshold:
+                    seen.add(y)
+                    stack.append(y)
+        out.append(sorted(comp))
+    return out
+
+
+def cluster_timeline(rets: pd.DataFrame, threshold: float = 0.7, window: int = 720, every: int = 24) -> list:
+    """Dla każdej świecy t: grupy (≥2) instrumentów skorelowanych ≥ threshold, liczone z `window` zamkniętych
+    świec < t, przeliczane co `every` świec. None = za mało historii."""
+    R = rets.to_numpy(dtype=float)
+    out, cur = [], None
+    for t in range(len(R)):
+        if t >= window and (cur is None or (t - window) % every == 0):
+            blk = R[t - window:t]
+            ok = np.isfinite(blk).all(axis=0) & (np.nanstd(blk, axis=0) > 0)
+            idx = np.nonzero(ok)[0]
+            cur = []
+            if len(idx) >= 2:
+                c = np.corrcoef(blk[:, idx].T)
+                cur = [[int(idx[k]) for k in comp] for comp in corr_clusters(c, threshold) if len(comp) >= 2]
+        out.append(cur)
+    return out
+
+
+def apply_cluster_cap(W: pd.DataFrame, timeline: list, cap: float) -> pd.DataFrame:
+    Wn = W.to_numpy(dtype=float).copy()
+    for t, comps in enumerate(timeline[:len(Wn)]):
+        for comp in comps or ():
+            tot = np.clip(Wn[t, comp], 0, None).sum()
+            if tot > cap:
+                Wn[t, comp] *= cap / tot
+    return pd.DataFrame(Wn, index=W.index, columns=W.columns)
+
+
+def corr_cluster_cap(W: pd.DataFrame, rets: pd.DataFrame, threshold: float = 0.7, cap: float = 0.6,
+                     window: int = 720, every: int = 24) -> pd.DataFrame:
+    """Limit łącznej wagi grupy silnie skorelowanych instrumentów (np. kilku kryptowalut poruszających się
+    razem nie traktujemy jak niezależnych inwestycji). Korelacja z `window` zamkniętych świec sprzed chwili
+    decyzji, przeliczana co `every` świec (bez danych z przyszłości). Za mało historii → bez zmian."""
+    tl = cluster_timeline(rets.reindex(index=W.index, columns=W.columns), threshold, window, every)
+    return apply_cluster_cap(W, tl, cap)

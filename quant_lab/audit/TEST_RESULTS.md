@@ -63,3 +63,35 @@ Pełny zestaw: `python -m pytest quant_lab/tests -q` → **120 passed** w 221,7 
 Na żywo (bez zleceń na giełdę): `python -m quant_lab.cli --home <katalog> l2 --paper-test 0.01 --crosscheck` →
 13/13 ksiąg, 13/13 specyfikacji, 3/3 zakupy PAPER `filled` (`L2_REAL`), uzgodnienie salda `ok`.
 Zapis: `paper-trading/quant-lab/dowody/etap2-l2-na-zywo.md`.
+
+## 2026-12-21 — etap 3: ochrona kapitału
+
+### Przed implementacją (commit `a7a00d8`)
+
+Polecenie: `python -m pytest quant_lab/tests/test_stage3_protection.py -q`
+
+```
+E   ImportError: cannot import name 'breakeven_stop' from 'quant_lab.execution'
+ERROR quant_lab/tests/test_stage3_protection.py
+1 error in 0.19s
+```
+
+(funkcje etapu 3 nie istniały — wszystkie 12 testów niewykonalne).
+
+### Pierwsze uruchomienie po implementacji: 9 passed, 3 failed
+
+- `test_breakeven_stop_covers_round_trip_costs` — błąd w teście: przed aktywacją `stop` jest `None`, a test
+  porównywał go z ceną (`TypeError`); poprawiono asercję na `is None` (zachowanie kodu bez zmian).
+- `test_flash_crash_30pct_exits_and_blocks_buying_the_knife` — test zakładał powrót po 48 h; faktycznie
+  powrót następuje po 24 spokojnych świecach (+25 h), zgodnie z parametrem `defensive_calm_bars=24`;
+  asercję zmieniono na „pierwszy zakup później niż 24 h po krachu” (wymóg „bez kupowania noża” bez zmian).
+- `test_portfolio_flash_crash_triggers_defensive_and_scales_down` — **prawdziwy błąd B7** (redukcja w trybie
+  defensywnym tłumiona przez pasmo rebalansu); poprawiono kod, test bez zmian.
+
+### Po poprawkach
+
+`python -m pytest quant_lab/tests/test_stage3_protection.py -q` → **12 passed**.
+Pełny zestaw: `python -m pytest quant_lab/tests -q` → **132 passed** (247 s).
+
+Scenariusze obowiązkowe z etapu 10 pokryte w tym etapie: nr 9 (luka przez stop-loss — wykonanie po otwarciu
+poniżej stopu), nr 10 (krach 30% — wyjście stopem, brak zakupów przez 24 świece, tryb defensywny, powrót).

@@ -14,9 +14,10 @@ import numpy as np
 import pandas as pd
 
 from .context import Ctx
-from .execution import (COMPLETE, Book, CostModel, FillEvent, Position, Risk, block_buys, check_stop, execute_market,
-                        liquidity_ok, orders_for_targets, release_buys, risk_veto, stop_triggered,
-                        update_trailing)
+from .execution import (COMPLETE, Book, CostModel, FillEvent, Position, Risk, block_buys, block_symbol,
+                        breakeven_stop, check_stop, execute_market, liquidity_ok, loss_limit_triggers,
+                        on_position_closed, orders_for_targets, release_buys, risk_veto, stop_triggered,
+                        take_profit_orders, update_trailing)
 from .protection import CapitalProtection, ProtectionInputs
 
 
@@ -175,9 +176,11 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                             p.stop = max(p.stop or 0.0, p.avg * (1 - risk.stop_pct))
                         if risk.trail_pct:
                             p.trail_high = max(p.trail_high or 0.0, f.price)
-                    elif not is_stress and reason in ("stop", "trailing_stop"):
-                        stops += reason == "stop"
-                        trails += reason == "trailing_stop"
+                    else:
+                        if not is_stress and reason in ("stop", "trailing_stop"):
+                            stops += reason == "stop"
+                            trails += reason == "trailing_stop"
+                        on_position_closed(book, s, ts, risk)
                     rec.fill(sid, f, st.decision_ids.get(s), is_stress)
                 if (q < 0 and book.qty(s) <= 1e-12) or abs(rem) * O[i, j] < risk.min_notional:
                     book.pending.pop(s, None)
@@ -200,9 +203,10 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                     if not is_stress:
                         stops += f.reason == "stop"
                         trails += f.reason == "trailing_stop"
+                    on_position_closed(book, s, ts, risk)
                     rec.fill(sid, f, st.decision_ids.get(s), is_stress)
                 elif not triggered:
-                    update_trailing(book, s, H[i, j], risk)
+                    update_trailing(book, s, H[i, j], risk, atr[i, j])
         if prot is not None and prot.s.exited and not st.book.positions and prot.history \
                 and prot.history[-1].get("event") == "exit" and "exec_equity" not in prot.history[-1]:
             shortfall = prot.record_execution(st.book.cash)  # wykonanie wyjścia może być poniżej progu
@@ -210,6 +214,7 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
         # 4) wycena na zamknięciu: bez ceny zakupu; rekordy kapitału i obsunięcia tylko z pełnej wyceny
         prices = {s: C[i, col[s]] for s in syms if P[i, col[s]] and np.isfinite(C[i, col[s]])}
         vals = {}
+        prev_eq = st.book.last_complete_equity
         for bk in (st.book, st.stress):
             bk.mark(prices, ts)
             v = bk.valuation(prices, ts, risk.price_max_age)
@@ -246,6 +251,68 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
         targets = {syms[j]: Wn[i, j] for j in np.nonzero(Wn[i])[0]}
         force_exit = False
         crash_now = crash[i] if np.isfinite(crash[i]) else None
+        # 4b) etap 3: krach błyskawiczny, limity strat, awaria źródła danych, tryb defensywny
+        triggers: list[str] = []
+        if risk.flash_drop and i > 0:
+            for j, s in enumerate(syms):
+                pc = C[i - 1, j]
+                if P[i, j] and np.isfinite(pc) and pc > 0 and np.isfinite(C[i, j]):
+                    lo_ = min(C[i, j], L[i, j]) if np.isfinite(L[i, j]) else C[i, j]
+                    if lo_ / pc - 1 <= -risk.flash_drop:
+                        for bk in (st.book, st.stress):
+                            block_symbol(bk, s, ts + risk.flash_cooldown * risk.bar_seconds, "flash_crash")
+                        rec.protection(sid, ts, "flash_crash", {"variant": "risk", "symbol": s,
+                                                                "drop": float(lo_ / pc - 1), "equity": eq})
+                        triggers.append("flash_crash")
+            if complete and prev_eq and 1 - eq / prev_eq >= risk.flash_drop / 2:
+                rec.protection(sid, ts, "flash_crash", {"variant": "risk", "symbol": "portfolio",
+                                                        "drop": float(eq / prev_eq - 1), "equity": eq})
+                triggers.append("flash_crash")
+        if complete and (risk.daily_loss or risk.weekly_loss):
+            lt = loss_limit_triggers(st.book, eq, ts, risk)
+            for t in lt:
+                st.stress.blocks.setdefault(t, int(ts))
+                rec.protection(sid, ts, t, {"variant": "risk", "equity": eq})
+            for t in ("daily_loss", "weekly_loss"):
+                if t not in st.book.blocks:
+                    release_buys(st.stress, t)
+                else:
+                    block_buys(st.stress, t, ts)
+            triggers += lt
+        if risk.data_fail_frac and i > 0:
+            n_prev = int(P[i - 1].sum())
+            lost = int((P[i - 1] & ~P[i]).sum())
+            if n_prev >= 2 and lost >= risk.data_fail_frac * n_prev:
+                if "data_failure" not in st.book.blocks:
+                    rec.protection(sid, ts, "data_failure", {"variant": "risk", "missing": lost, "of": n_prev})
+                for bk in (st.book, st.stress):
+                    block_buys(bk, "data_failure", ts)
+                triggers.append("data_failure")
+            else:
+                for bk in (st.book, st.stress):
+                    release_buys(bk, "data_failure")
+        if risk.defensive_auto:
+            if crash_now is not None and crash_now >= crash_block:
+                triggers.append("crash_risk")
+            b0 = st.book
+            if triggers:
+                b0.defensive_calm = 0
+                if b0.defensive_since is None:
+                    b0.defensive_since = int(ts)
+                    rec.protection(sid, ts, "defensive_on", {"variant": "risk", "triggers": sorted(set(triggers)),
+                                                             "equity": eq})
+                for bk in (st.book, st.stress):
+                    block_buys(bk, "defensive", ts)
+            elif b0.defensive_since is not None:
+                b0.defensive_calm += 1
+                if b0.defensive_calm >= risk.defensive_calm_bars:
+                    rec.protection(sid, ts, "defensive_off", {"variant": "risk", "since": b0.defensive_since,
+                                                              "equity": eq})
+                    b0.defensive_since = None
+                    for bk in (st.book, st.stress):
+                        release_buys(bk, "defensive")
+            if b0.defensive_since is not None:
+                targets = {s: w * risk.defensive_scale for s, w in targets.items()}
         if prot is not None:
             if complete:
                 pi = _portfolio_inputs(st.book, val.prices, {s: atr[i, col[s]] for s in syms},
@@ -274,12 +341,21 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                 for bk in (st.book, st.stress):
                     release_buys(bk, "crash_risk")
             blocked = {syms[j] for j in range(len(syms)) if np.isfinite(manip[i, j]) and manip[i, j] >= manip_reject}
-        for book in (st.book, st.stress):
+        for book, cm in ((st.book, costs), (st.stress, stress_costs)):
             v = vals[id(book)]
             ok = v.status == COMPLETE
+            for s in list(book.positions):
+                if s in prices:
+                    breakeven_stop(book, s, prices[s], risk, cm)
+            tp = take_profit_orders(book, prices, risk) if not force_exit else {}
+            bl = set(blocked) | {s for s, (u, _) in book.sym_blocks.items() if ts < u}
+            bl |= {s for s, p in book.positions.items() if p.tp_done > 0}   # po realizacji zysku bez dokupowania
             orders = orders_for_targets(book, targets, prices, risk,
-                                        allow_buys=allow_buys and not force_exit, blocked=blocked,
-                                        equity=None if ok else book.last_complete_equity)
+                                        allow_buys=allow_buys and not force_exit, blocked=bl,
+                                        equity=None if ok else book.last_complete_equity,
+                                        force_reduce=st.book.defensive_since == ts)   # jednorazowo przy wejściu
+            for s, q in tp.items():
+                orders[s] = min(orders[s], q) if orders.get(s, 0) < 0 else q
             for s, q in orders.items():
                 if book.pending.get(s, 0) < 0 and book.pending_reason.get(s) in ("stop", "trailing_stop"):
                     continue                                         # nie nadpisujemy oczekującego stopu
@@ -288,7 +364,8 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                     continue
                 book.pending[s] = q
                 book.pending_age[s] = 0
-                reason = "protection_exit" if force_exit else ("target_exit" if targets.get(s, 0) == 0 else "rebalance")
+                reason = "protection_exit" if force_exit else ("take_profit" if s in tp and q <= tp[s] else (
+                    "target_exit" if targets.get(s, 0) == 0 else "rebalance"))
                 book.pending_reason[s] = reason
                 if book is st.book:
                     did = rec.decision(sid, ts, i, s, "BUY" if q > 0 else "SELL", float(targets.get(s, 0.0)), reason)
@@ -302,3 +379,32 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                      list(st.book.realized), list(st.stress.realized), list(st.book.trade_returns),
                      st.book.n_fills, st.book.fees, st.book.slippage, np.array(exp_list),
                      prot.history if prot else [], st, partial, stops, trails)
+
+
+def data_fingerprint(W: pd.DataFrame, ctx: Ctx, start: int, end: int | None) -> str:
+    """Skrót danych wejściowych przebiegu (ceny, wolumen, wagi) — dowód, że warianty liczono na tych samych."""
+    import hashlib
+    h = hashlib.sha256()
+    sl = slice(start, end)
+    for fr in (ctx.open, ctx.high, ctx.low, ctx.close, ctx.volume, W.reindex(index=ctx.index, columns=ctx.symbols)):
+        h.update(np.ascontiguousarray(fr.iloc[sl].to_numpy(dtype=float)).tobytes())
+    return h.hexdigest()[:16]
+
+
+def compare_protection(W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, variants=None, start: int = 0,
+                       end: int | None = None, capital: float = 6000.0, min_profit: float = 0.03,
+                       **kw) -> dict:
+    """Warianty ochrony A–H (i brak ochrony) na identycznych danych. Każdy wariant ma własny, świeży stan
+    portfela (osobny Book), więc wynik jednego nie wpływa na inny ani na kolejność liczenia."""
+    from .protection import VARIANTS
+    fp = data_fingerprint(W, ctx, start, end)
+    out = {}
+    for v in [None, *(variants if variants is not None else VARIANTS)]:
+        r = simulate(f"cmp-{v or 'none'}", W, ctx, costs, risk, capital=capital, start=start, end=end,
+                     protection=v, min_profit=min_profit, **kw)
+        exits = [h for h in r.protection_events if h.get("event") == "exit"]
+        out[v or "none"] = {"data_fingerprint": fp, "final_equity": float(r.equity[-1]) if len(r.equity) else capital,
+                            "fills": r.fills, "fees": r.fees, "exits": len(exits), "equity": r.equity,
+                            "trades": r.trades, "stress_equity": r.stress_equity, "events": r.protection_events,
+                            "state": r.state}
+    return out

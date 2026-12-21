@@ -24,8 +24,8 @@ from .config import BY_SYMBOL, MACRO, PKG, STABLE, TRADABLE, home, load_research
 from .context import Ctx, build
 from .execution import CostModel
 from .market_data import MarketDataEngine
-from .protection import VARIANTS
-from .simulator import Recorder, SimState, simulate
+from .protection import VARIANTS  # noqa: F401
+from .simulator import Recorder, SimState, simulate, compare_protection
 
 LOOKBACK_BARS = 2400  # okno wskaźników dla kroku forward (najdłuższy lookback 1440 + rozgrzewka)
 
@@ -354,16 +354,17 @@ def protection_experiment(conn, ctx: Ctx, specs: list[S.Spec], warmup: int = 300
     rows = []
     for sp in specs:
         W = S.weights(sp, ctx, limits, leaders={} if sp.family == "copy" else None)
-        for v in [None, *VARIANTS]:
-            r = simulate(sp.strategy_id, W, ctx, costs, sp.risk_obj(limits), start=warmup, protection=v,
-                         min_profit=cfg["protection"]["min_profit_to_activate"])
-            m = metrics.summarize(r.equity, r.trades, r.stress_equity)
-            exits = [h for h in r.protection_events if h.get("event") == "exit"]
+        res = compare_protection(W, ctx, costs, sp.risk_obj(limits), start=warmup,
+                                 min_profit=cfg["protection"]["min_profit_to_activate"])
+        for v, r in res.items():
+            m = metrics.summarize(r["equity"], r["trades"], r["stress_equity"])
+            exits = [h for h in r["events"] if h.get("event") == "exit"]
             shortfalls = [h.get("shortfall", 0.0) for h in exits if "shortfall" in h]
-            rows.append({"portfolio": sp.strategy_id, "variant": v or "none", "net_return": m["net_return"],
+            rows.append({"portfolio": sp.strategy_id, "variant": v, "net_return": m["net_return"],
                          "max_drawdown": m["max_drawdown"], "sortino": m["sortino"], "exits": len(exits),
                          "avg_shortfall_usd": float(np.mean(shortfalls)) if shortfalls else 0.0,
-                         "max_shortfall_usd": float(np.max(shortfalls)) if shortfalls else 0.0})
+                         "max_shortfall_usd": float(np.max(shortfalls)) if shortfalls else 0.0,
+                         "data_fingerprint": r["data_fingerprint"]})
     df = pd.DataFrame(rows)
     db.set_meta(conn, "protection_experiment", df.to_dict("records"))
     conn.commit()

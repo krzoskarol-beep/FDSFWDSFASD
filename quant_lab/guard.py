@@ -28,6 +28,16 @@ BASELINE = {
     "min_cash_weight_when_critical": (0.5, "min"),
     "kelly_fraction_cap": (0.25, "max"),
     "max_participation": (0.1, "max"),
+    # etap 3 — ochrona kapitału
+    "daily_loss_limit": (0.05, "max"),
+    "weekly_loss_limit": (0.10, "max"),
+    "flash_crash_drop": (0.10, "max"),
+    "flash_crash_cooldown_bars": (24, "min"),
+    "close_cooldown_bars": (6, "min"),
+    "data_failure_frac": (0.5, "max"),
+    "max_corr_cluster_weight": (0.6, "max"),
+    "corr_cluster_threshold": (0.7, "max"),
+    "defensive_target_scale": (0.5, "max"),
 }
 
 

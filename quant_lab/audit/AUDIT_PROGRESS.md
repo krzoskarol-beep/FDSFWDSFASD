@@ -6,8 +6,8 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 | Etap | Zakres | Status | Commit | Dowód |
 |---|---|---|---|---|
 | 1 | 5 krytycznych błędów wykonania i księgowania | ZROBIONE | `760e39e` (CI 50749884094: sukces) | `BUG_REPORT.md`, `TEST_RESULTS.md`, `tests/test_stage1_bugs.py` |
-| 2 | Silnik realizacji na księdze L2 | ZROBIONE (z zastrzeżeniem poniżej) | (commit etapu 2) | `l2.py`, `tests/test_l2.py`, `paper-trading/quant-lab/dowody/etap2-l2-na-zywo.md` |
-| 3 | Rozbudowa ochrony kapitału | nie rozpoczęty | — | — |
+| 2 | Silnik realizacji na księdze L2 | ZROBIONE (z zastrzeżeniem poniżej) | `a7a00d8` | `l2.py`, `tests/test_l2.py`, `paper-trading/quant-lab/dowody/etap2-l2-na-zywo.md` |
+| 3 | Rozbudowa ochrony kapitału | ZROBIONE (wynik in-sample, patrz zastrzeżenie) | (commit etapu 3) | `tests/test_stage3_protection.py`, `PERFORMANCE_REPORT.md`, `dowody/etap3-ochrona-prawdziwe-dane.md` |
 | 4 | Uczenie maszynowe (modele, drift, champion/challenger) | nie rozpoczęty | — | — |
 | 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | nie rozpoczęty | — | — |
 | 6 | Źródła informacji | nie rozpoczęty | — | — |
@@ -51,3 +51,25 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
   cyklu 07:28 objęło 0 wykonań (najnowsze wykonania z 05:00 UTC, migawki z 07:28 — poza oknem 30 min); wynik
   porównania po następnym cyklu zostanie dopisany. Darmowych historycznych ksiąg L2 nie ma, więc backtest
   wieloletni pozostaje modelem szacunkowym (`MODEL_HIST`).
+
+### 2026-12-21 — etap 3
+
+- Nowe mechanizmy (execution.py, simulator.py): trailing stop k × ATR (horyzont dzienny), break-even
+  uwzględniający koszty obu stron, częściowa realizacja zysku (10%/20% → po 25%, każdy poziom raz, bez
+  dokupowania po realizacji), ochrona przed krachem błyskawicznym (instrument −10% w świecy → 24 świece bez
+  zakupów; portfel −5% w świecy → tryb defensywny), dzienny (5%) i tygodniowy (10%) limit straty, limit łącznej
+  wagi grupy skorelowanych instrumentów (korelacja ≥ 0,7 z 720 zamkniętych świec → maks. 60%), limit sektora
+  (istniejący, 60%), karencja 6 świec po zamknięciu pozycji, automatyczny tryb defensywny (wagi × 0,5,
+  jednorazowa redukcja, wyjście po 24 świecach bez wyzwalacza), wykrywanie awarii źródła danych (≥50%
+  instrumentów bez nowej świecy → blokada zakupów). Wszystkie blokady przechodzą przez centralne weto
+  `risk_veto` sprawdzane tuż przed wykonaniem.
+- Nowe twarde limity w `risk_limits.json` i `guard.BASELINE` (można je tylko zaostrzać — test
+  `test_new_protection_limits_cannot_be_loosened`); parametry pozycji w `research_config.json → risk_defaults`.
+- Warianty A–H: `simulator.compare_protection` — identyczne dane (skrót danych w wyniku), osobne świeże stany;
+  `lab.protection_experiment` z niego korzysta.
+- Polecenia: `pytest quant_lab/tests/test_stage3_protection.py` (czerwone przed, 12 passed po), pełny zestaw
+  132 passed; `audit/scripts/stage3_evidence.py` i `stage3_ablation.py` na kopii bazy z prawdziwymi danymi.
+- Wynik i zastrzeżenia: `PERFORMANCE_REPORT.md` (DD niższe w 11/11 aktywnych portfeli, netto lepsze w 10/11;
+  parametr horyzontu ATR wybrany po obejrzeniu wyniku — poprawa in-sample, do potwierdzenia forward).
+- Porównanie model vs L2 (etap 2): cykl 07:54 UTC również 0 porównań — najnowsza świeca 1h (07:00) zamyka się
+  o 08:00; wynik zostanie dopisany po cyklu po 08:00.

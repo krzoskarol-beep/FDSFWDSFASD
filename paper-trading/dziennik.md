@@ -570,3 +570,8 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Etap 2: realizacja PAPER na prawdziwych księgach L2 Kraken/Coinbase/Binance (VWAP, opóźnienie, prowizje,
   minimalne zlecenia, idempotencja, atomowe księgowanie, uzgadnianie z dziennikiem). Wykonania modelu na
   świecach oznaczone `MODEL_HIST`, realizacje na księdze `L2_REAL`. 120 testów zaliczonych.
+- Etap 3: ochrona kapitału rozbudowana (trailing ATR, break-even z kosztami, częściowe realizacje zysku,
+  krach błyskawiczny, limity strat dzienny/tygodniowy, limit skorelowanych pozycji, karencja, tryb defensywny,
+  awaria danych). Na 2 latach prawdziwych danych obsunięcie niższe w 11/11 aktywnych portfeli głównych, wynik
+  lepszy w 10/11 — ale wszystkie nadal tracą (rynek −56%), a jeden parametr wybrano po obejrzeniu wyniku, więc
+  to wynik w próbie. Trzy błędy wykryte po drodze (B7–B9) poprawione. 132 testy zaliczone.
