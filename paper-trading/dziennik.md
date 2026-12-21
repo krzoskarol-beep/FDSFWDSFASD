@@ -592,3 +592,6 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Etap 7: pulpit pokazywał kapitał 1 110 000 $, bo doliczał 73 wycofane strategie — teraz liczy tylko
   aktywne 12 + 100 portfeli (672 000 $); wycofane są pokazane osobno, ich historia zostaje. Historia krzywych
   kapitału jest teraz chroniona przed nadpisaniem. Sprawdzone, że portfele są od siebie niezależne.
+- Etap 8: laboratorium działa jako usługa 24/7 w Dockerze (sprawdzone: samo wstaje po awarii, także w trakcie
+  cyklu; kopia zapasowa codziennie i sprawdzana). Naprawiony poważny błąd: serwer pulpitu pozwalał pobrać całą bazę.
+  Test 72 h ruszył 21.12 o 10:05 UTC — wynik dopiero po jego końcu.

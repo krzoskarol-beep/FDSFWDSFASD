@@ -68,8 +68,8 @@ Stan na 2026-12-21. Status: **ZROBIONE** (kod + test + dowód), **CZĘŚCIOWO** 
 | Wymaganie | Status | Uwagi |
 |---|---|---|
 | 12 × 6000 + 100 × 6000 = 672 000 USD, niezależne stany, bez resetu wyników | ZROBIONE (etap 7) | `portfolios.summary`, CLI `portfolios` (prawdziwe laboratorium: 12 + 100, 672 000, ok); B15, B16; `tests/test_stage7_portfolios.py` (scenariusz 17: izolacja 112 portfeli; brak resetu po migracji + inicjalizacji + forward) |
-| Autostart, reconnect WS, REST fallback, watchdog, heartbeat, opóźnienia, odzyskiwanie, backup/restore, migracje, CI/CD, health checks | CZĘŚCIOWO | istnieją: `ws_capture` z ponowieniem, fallback dostawców, `health.watchdog`, backup + weryfikacja, migracje `user_version`, CI; brak: Docker Compose dla laboratorium, heartbeat/opóźnienia jako metryki, autostart (systemd/compose) |
-| Test ciągłego działania 72 h | NIE ROZPOCZĘTE | nie zostanie uznany przed rzeczywistym zakończeniem |
+| Autostart, reconnect WS, REST fallback, watchdog, heartbeat, opóźnienia, odzyskiwanie, backup/restore, migracje, CI/CD, health checks | ZROBIONE (etap 8) | `service.py`, `deploy/` (Docker Compose zbudowany i uruchomiony; systemd), CLI `service`, `healthcheck`, `soak`; scenariusze 6, 7, 8, 16; `kill -9` w kontenerze → samoczynny restart; B17, B18 |
+| Test ciągłego działania 72 h | W TOKU — NIEZALICZONY | start 2026-12-21 10:05:41 UTC; zaliczenie możliwe najwcześniej 2026-12-24 10:05 UTC (`soak_report` nie pozwala wcześniej — test) |
 | Dashboard etapu 9 | CZĘŚCIOWO | istnieje dashboard HTML; brak części wymaganych sekcji |
-| ≥ 200 testów, ≥ 85% pokrycia, 17 scenariuszy | CZĘŚCIOWO | 182 testy (etap 6); pokrycie niezmierzone; scenariusze pokryte: 1, 2, 3, 4, 9, 10, 11, 12, 13, 15, 17 |
+| ≥ 200 testów, ≥ 85% pokrycia, 17 scenariuszy | CZĘŚCIOWO | 182 testy (etap 6); pokrycie niezmierzone; scenariusze pokryte: 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17 |
 | Weryfikacja instalacji z czystego klonu | NIE ROZPOCZĘTE | na koniec |

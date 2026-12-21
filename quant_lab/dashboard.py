@@ -141,10 +141,48 @@ kapitał wyłącznie symulacyjny</small></header><main>{''.join(parts)}</main></
     return path
 
 
-def serve(path: Path, port: int = 8766) -> None:
-    import functools
+def serve(path: Path, port: int = 8766, bind: str = "127.0.0.1", home=None, rebuild_every_s: float = 60) -> None:
+    """Serwuje WYŁĄCZNIE pulpit i /health. Wcześniej (B17) udostępniany był cały katalog roboczy:
+    baza laboratorium, kopie zapasowe i logi. Pulpit jest odświeżany z bazy co `rebuild_every_s`."""
     import http.server
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(Path(path).parent))
-    with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as srv:
-        print(f"Dashboard: http://127.0.0.1:{port}/{Path(path).name}")
+    import time as _t
+    path = Path(path)
+    state = {"built": _t.time()}
+
+    def _rebuild():
+        if home is not None and _t.time() - state["built"] >= rebuild_every_s:
+            c = db.connect(home.db, readonly=True)
+            try:
+                build(c, path)
+            finally:
+                c.close()
+            state["built"] = _t.time()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def _send(self, code, body: bytes, ctype: str):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):  # noqa: N802 - nazwa wymagana przez http.server
+            route = self.path.split("?", 1)[0]
+            if route in ("/", "/" + path.name, "/index.html"):
+                try:
+                    _rebuild()
+                except Exception as e:  # noqa: BLE001 - pokazujemy ostatnią wersję, błąd do logu
+                    self.log_error("odświeżenie pulpitu: %s", e)
+                self._send(200, path.read_bytes(), "text/html; charset=utf-8")
+            elif route == "/health" and home is not None:
+                from . import service
+                rep = service.health_report(home, require_service=False)
+                self._send(200 if rep["ok"] else 503, json.dumps(rep, default=str).encode(), "application/json")
+            else:
+                self._send(404, b"404", "text/plain; charset=utf-8")
+
+    with http.server.ThreadingHTTPServer((bind, port), Handler) as srv:
+        print(f"Dashboard: http://{bind}:{port}/{path.name}")
         srv.serve_forever()

@@ -15,7 +15,7 @@ def _out(x) -> None:
     print(json.dumps(x, indent=1, ensure_ascii=False, default=str))
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="quant_lab", description="AI Quant Lab — laboratorium papierowe")
     ap.add_argument("--home", help="katalog roboczy (domyślnie QUANT_LAB_HOME lub quant_lab/store)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -52,6 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("dashboard", help="zapisz dashboard HTML")
     sv = sub.add_parser("serve", help="serwuj dashboard lokalnie")
     sv.add_argument("--port", type=int, default=8766)
+    sv.add_argument("--bind", default="127.0.0.1", help="adres nasłuchu (w kontenerze 0.0.0.0)")
     ex = sub.add_parser("explain", help="zapis informacji w chwili decyzji")
     ex.add_argument("ref", help="Decision ID albo ID wykonania")
     si = sub.add_parser("similar", help="podobne sytuacje historyczne")
@@ -66,6 +67,18 @@ def main(argv: list[str] | None = None) -> int:
     lb.add_argument("--paper-test", type=float, default=0.0, metavar="BTC",
                     help="kup tyle BTC na każdej giełdzie na koncie PAPER L2-CHECK (6000 USD) i uzgodnij saldo")
     lb.add_argument("--crosscheck", action="store_true", help="porównaj wykonania modelu z księgami L2")
+    sv2 = sub.add_parser("service", help="etap 8: praca ciągła — cykl co godzinę w osobnym procesie, puls, "
+                                         "odzyskiwanie po awarii, codzienna kopia (wyłącznie papier)")
+    sv2.add_argument("--interval", type=int, default=3600)
+    sv2.add_argument("--offset", type=int, default=6 * 60, help="sekundy po pełnej godzinie (świeca zamknięta)")
+    sv2.add_argument("--timeout", type=float, default=50 * 60, help="limit czasu jednego cyklu")
+    sv2.add_argument("--max-cycles", type=int, default=None)
+    sv2.add_argument("--wait-first", action="store_true", help="pierwszy cykl o najbliższym terminie, nie od razu")
+    sk = sub.add_parser("soak", help="etap 8: raport testu ciągłego działania (domyślnie 72 h)")
+    sk.add_argument("--hours", type=float, default=72)
+    hc = sub.add_parser("healthcheck", help="etap 8: stan zdrowia (kod wyjścia 0/1)")
+    hc.add_argument("--max-bar-age-h", type=float, default=3.0)
+    hc.add_argument("--no-service", action="store_true", help="nie wymagaj pulsu usługi (np. cykl z crona/CI)")
     sub.add_parser("portfolios", help="etap 7: 12 głównych + 100 laboratorium = 672 000 USD (kontrola struktury)")
     so = sub.add_parser("sources", help="etap 6: stan źródeł informacji (dostępne / niedostępne z przyczyną)")
     so.add_argument("--collect", action="store_true", help="odczytaj źródła teraz (z poszanowaniem odstępów)")
@@ -74,9 +87,24 @@ def main(argv: list[str] | None = None) -> int:
     va.add_argument("ids", nargs="+", help="identyfikatory strategii, np. M09 L014")
     va.add_argument("--n-mc", type=int, default=10_000)
     va.add_argument("--n-boot", type=int, default=10_000)
-    a = ap.parse_args(argv)
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    a = build_parser().parse_args(argv)
     paths = Paths(Path(a.home)) if a.home else Paths()
     paths.ensure()
+    if a.cmd == "healthcheck":               # tylko odczyt: nie tworzy bazy, kod wyjścia dla Dockera/systemd
+        from . import service
+        rep = service.health_report(paths, max_bar_age_h=a.max_bar_age_h, require_service=not a.no_service)
+        _out(rep)
+        return 0 if rep["ok"] else 1
+    if a.cmd == "service":
+        from . import service
+        pipeline.setup_logging(paths)
+        _out(service.run(paths, interval_s=a.interval, offset_s=a.offset, max_cycles=a.max_cycles,
+                         timeout_s=a.timeout, run_first_now=not a.wait_first))
+        return 0
     conn = db.connect(paths.db)
     if a.cmd == "l2":
         import time
@@ -138,7 +166,8 @@ def main(argv: list[str] | None = None) -> int:
         print(dashboard.build(conn, paths.base / "dashboard.html"))
     elif a.cmd == "serve":
         p = dashboard.build(conn, paths.base / "dashboard.html")
-        dashboard.serve(p, a.port)
+        conn.close()
+        dashboard.serve(p, a.port, bind=a.bind, home=paths)
     elif a.cmd == "explain":
         _out(memory.explain(conn, a.ref))
     elif a.cmd == "similar":
@@ -155,6 +184,9 @@ def main(argv: list[str] | None = None) -> int:
               "fills": conn.execute("SELECT COUNT(*) FROM fills").fetchone()[0],
               "decisions": conn.execute("SELECT COUNT(*) FROM decisions").fetchone()[0],
               "halt": db.get_control(conn, "halt", "0"), "last_run": db.get_meta(conn, "last_run")})
+    elif a.cmd == "soak":
+        from . import service
+        _out(service.soak_report(conn, hours=a.hours))
     elif a.cmd == "portfolios":
         from . import portfolios
         _out(portfolios.summary(conn))

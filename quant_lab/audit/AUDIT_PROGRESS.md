@@ -11,8 +11,8 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
 | 4 | Uczenie maszynowe (modele, drift, champion/challenger) | ZROBIONE (brak stabilnej przewagi modeli — wynik rzetelny) | `fd66a22` | `ml_ops.py`, `tests/test_stage4_ml.py`, `PERFORMANCE_REPORT.md`, `dowody/etap4-ml-prawdziwe-dane.md` |
 | 5 | Zapobieganie przeuczeniu (PBO, purged CV, Monte Carlo) | ZROBIONE (0 z 15 strategii zalicza bramkę — wynik rzetelny) | `19988b6` | `validation.py`, `tests/test_stage5_validation.py`, `tests/test_reproducibility.py`, `PERFORMANCE_REPORT.md`, `dowody/etap5-walidacja-prawdziwe-dane.md` |
 | 6 | Źródła informacji | CZĘŚCIOWO (SEC wymaga kontaktu w User-Agent; ETF kreacje i on-chain niedostępne) | `c6ceb9a` | `sources.py`, `tests/test_stage6_sources.py`, `dowody/etap6-zrodla-prawdziwe-dane.md`, `REQUIREMENTS_MATRIX.md` |
-| 7 | Architektura 112 portfeli × 6000 USD | ZROBIONE | (commit etapu 7) | `portfolios.py`, `tests/test_stage7_portfolios.py`, B15/B16 w `BUG_REPORT.md` |
-| 8 | Praca 24/7 | nie rozpoczęty | — | — |
+| 7 | Architektura 112 portfeli × 6000 USD | ZROBIONE | `4edcacc` | `portfolios.py`, `tests/test_stage7_portfolios.py`, B15/B16 w `BUG_REPORT.md` |
+| 8 | Praca 24/7 | ZROBIONE poza testem 72 h (W TOKU od 2026-12-21 10:05 UTC) | (commit etapu 8) | `service.py`, `deploy/`, `tests/test_stage8_service.py`, `PRODUCTION_READINESS.md` |
 | 9 | Dashboard | nie rozpoczęty | — | — |
 | 10 | Testy końcowe (≥200, pokrycie ≥85%) | nie rozpoczęty | — | — |
 
@@ -141,3 +141,16 @@ Tryb: wyłącznie PAPER TRADING. Kod nie zawiera ścieżki do składania prawdzi
   nie przechodzą między portfelami.
 - Aktualizacja kodu (migracje + inicjalizacja + forward bez nowych świec) nie zmienia żadnego wyniku.
 - Cykl godzinowy na kopii prawdziwej bazy 09:45 UTC: bez błędów, pulpit 668 732 $ / 672 000 $.
+
+### 2026-12-21 — etap 8
+
+- `service.py`: pętla usługi (cykl w osobnym procesie z limitem czasu — zawieszony cykl jest zabijany),
+  puls co ≤ 60 s, wykładnicze odczekanie po błędach, codzienna kopia z weryfikacją, odtworzenie bazy przy starcie,
+  opóźnienia dostawców, `health_report`, raport testu 72 h.
+- CLI: `service`, `healthcheck` (kod wyjścia), `soak`; `serve --bind`.
+- `deploy/`: Dockerfile, docker-compose.yml (`restart: unless-stopped`, healthcheck), jednostka systemd.
+- Docker w tym środowisku: obraz zbudowany, oba kontenery `healthy`; cykl w kontenerze na prawdziwych danych 38–43 s
+  (Binance p50 ≈ 0,6–0,85 s); `kill -9` usługi w spoczynku i w trakcie cyklu → samoczynny restart (RestartCount 1, 2),
+  incydent `restart_recovery`, kolejny cykl ok, audyt ok, 672 000 USD ok; `docker compose stop` → puls „stop”.
+- Błędy: B17 (serwer pulpitu udostępniał bazę i kopie), B18 (kopia bez weryfikacji, puls zawsze „error”).
+- Test 72 h: uruchomiony 10:05:41 UTC — W TOKU, niezaliczony.

@@ -8,3 +8,4 @@ requests==2.34.2
 xgboost==3.4.1
 lightgbm==4.7.0
 catboost==1.2.10
+pyyaml==6.0.2  # tylko testy plików wdrożeniowych (etap 8)

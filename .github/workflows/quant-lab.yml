@@ -54,6 +54,24 @@ jobs:
           name: quant-lab-tests-${{ github.run_id }}
           path: pytest.txt
 
+  docker:
+    # etap 8: obraz usługi budowany od zera; w kontenerze: inicjalizacja i kontrola 12 + 100 = 672 000 USD
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Budowa obrazu (docker compose)
+        run: docker compose -f quant_lab/deploy/docker-compose.yml build lab
+      - name: Inicjalizacja i kontrola struktury portfeli w kontenerze
+        run: |
+          docker volume create ql-ci
+          docker run --rm -v ql-ci:/data quant-lab:latest python -m quant_lab init
+          docker run --rm -v ql-ci:/data quant-lab:latest python -m quant_lab portfolios | tee portfolios.json
+          python -c "import json; d=json.load(open('portfolios.json')); assert d['ok'] and d['initial_total'] == 672000, d"
+          # bez świec i bez pulsu usługi stan zdrowia musi być negatywny (kod 1), a nie fałszywie pozytywny
+          if docker run --rm -v ql-ci:/data quant-lab:latest python -m quant_lab healthcheck; then exit 1; fi
+
   cycle:
     needs: tests
     runs-on: ubuntu-latest

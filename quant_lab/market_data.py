@@ -313,6 +313,8 @@ class MarketDataEngine:
         name, f, errors = self._fetch(asset, interval, start, now)
         if name:
             self.store(symbol, interval, f, name)
+        else:   # żadna giełda nie odpowiedziała: brak danych zastępczych, stan błędu z przyczynami
+            db.health(self.conn, f"data:{symbol}:{interval}", "error", {"errors": errors[:5]})
         have = self.load(symbol, interval, now - lookback_s)["ts"].to_numpy()
         gaps0 = self.gaps(have, interval, continuous)
         for a, b in gaps0[:20]:  # uzupełnianie luk z innego źródła

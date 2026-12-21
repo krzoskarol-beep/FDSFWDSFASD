@@ -172,3 +172,27 @@ Pełny zestaw przed poprawką B14: **181 passed** (314 s).
 Prawdziwe dane: `python -m quant_lab --home <kopia laboratorium> portfolios` → aktywne 12 + 100, 672 000 USD,
 `ok: true`, wycofane 73 (poza sumą). Cykl `hourly --extras --no-evolve` 09:45 UTC na tej kopii: bez błędów,
 audyt ok, pulpit „668 732 $ / od startu (672 000 $)”.
+
+## 2026-12-21 — etap 8: praca ciągła
+
+`python -m pytest quant_lab/tests/test_stage8_service.py`:
+- B17 — przed poprawką, uruchomienie dotychczasowego `dashboard.serve`: `GET /lab.sqlite` → **200**, 274 432 B,
+  nagłówek „SQLite format 3”; `GET /backups/lab-x.sqlite.gz` → **200**. Po poprawce test → passed (404).
+- B18 — asercja pulsu kopii dopisana do `test_service_loop_heartbeat_backoff_and_backup` → **1 failed**
+  (`['error'] == ['ok']`), po poprawce passed.
+- Przy pisaniu: 2 failed z powodu testów/nowego kodu (U5: brak stanu w `health` przy pełnej awarii — oczekiwanie
+  zmienione na „error” razem z kodem, który ten stan zapisuje; `EOFError` uciętej kopii nieobsłużony w nowym
+  `startup_recovery`).
+- Wynik: **19 passed** (scenariusze 6, 7, 8, 16; pętla usługi; test 72 h nie do zaliczenia przed końcem).
+
+`python -m pytest -q -p no:cacheprovider quant_lab/tests`: **211 passed**, 18 ostrzeżeń, 502 s (równolegle
+działały kontenery Dockera).
+
+Docker (to środowisko, 2026-12-21 09:57–10:05 UTC): `docker build` obrazu `quant-lab:latest`; `docker compose up`
+→ oba kontenery `healthy`; cykl w kontenerze na prawdziwych danych: 38,0 / 40,9 / 42,6 s, Binance 60–120 zapytań,
+p50 625–848 ms, 0 błędów; `kill -9` usługi w spoczynku → RestartCount 1; `kill -9` w trakcie cyklu (run.lock pid 13)
+→ RestartCount 2, incydent `restart_recovery`, kolejny cykl ok, kopia zweryfikowana; `healthcheck` w kontenerze →
+kod 0; `audit` ok; `portfolios` 12 + 100 / 672 000 ok; `docker compose stop` → puls „stop”.
+Kroki nowego zadania CI `docker` wykonane lokalnie: init → 112, `portfolios` ok, `healthcheck` na pustej bazie → kod 1.
+
+Test 72 h: start 2026-12-21 10:05:41 UTC (projekt `quant-lab-soak`) — **W TOKU, niezaliczony**.
