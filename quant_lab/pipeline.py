@@ -28,12 +28,25 @@ def setup_logging(paths: Paths) -> None:
 
 
 def sync_data(conn, hourly_days: int = 730, with_intraday: bool = True, with_macro: bool = True,
-              symbols: list[str] | None = None) -> dict:
-    eng = market_data.MarketDataEngine(conn)
+              symbols: list[str] | None = None, providers=None) -> dict:
+    eng = market_data.MarketDataEngine(conn, providers)
     out = {}
     syms = symbols or TRADABLE
+    db_path = conn.execute("PRAGMA database_list").fetchone()[2]
+
+    def watched_sync(sym: str, iv: str, lookback: int):
+        # Zadanie pod nadzorem działa w osobnym wątku: własne połączenie SQLite (połączenia nie są
+        # współdzielone między wątkami), wspólny stan dostawców i licznik pobrań.
+        c = db.connect(db_path)
+        try:
+            e2 = market_data.MarketDataEngine(c, eng.providers)
+            e2.disabled, e2.fetch_count = eng.disabled, eng.fetch_count
+            return e2.sync(sym, iv, lookback)
+        finally:
+            c.close()
+
     for s in syms:
-        r = health.watchdog(eng.sync, 600, 1, conn, f"sync:{s}:1h", s, "1h", hourly_days * DAY)
+        r = health.watchdog(watched_sync, 600, 1, conn, f"sync:{s}:1h", s, "1h", hourly_days * DAY)
         out[f"{s}:1h"] = {"provider": r.provider, "rows": r.rows, "gaps": r.gaps_after, "errors": r.errors[:3]}
     if with_intraday:
         for s in syms[:5]:

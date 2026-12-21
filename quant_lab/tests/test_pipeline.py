@@ -29,3 +29,14 @@ def test_hourly_cycle_offline_with_restart_recovery(tmp_path):
     assert "recovered_from" not in s2 and "weekly" not in s2
     assert conn.execute("SELECT COUNT(*) FROM fills").fetchone()[0] == n  # brak nowych świec → brak nowych transakcji
     assert s2["audit"]["ok"]
+
+
+def test_sync_data_watchdog_thread_uses_own_connection(tmp_path):
+    from quant_lab.tests.test_data_engine import FakeProv, frame
+    conn = db.connect(tmp_path / "s.sqlite")
+    now = int(time.time()) // 3600 * 3600
+    p = FakeProv("fake", {"BTC": frame(range(now - 48 * 3600, now, 3600))})
+    out = pipeline.sync_data(conn, hourly_days=3, with_intraday=False, with_macro=False, symbols=["BTC"],
+                             providers=[p])
+    assert out["BTC:1h"]["provider"] == "fake" and out["_fetch_count"] == {"BTC:1h": 1}
+    assert conn.execute("SELECT COUNT(*) FROM bars").fetchone()[0] == 48
