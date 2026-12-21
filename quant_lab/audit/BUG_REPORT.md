@@ -1,0 +1,53 @@
+# BUG_REPORT — AI Quant Lab
+
+Każdy błąd: opis, test, który go odtwarza, wynik testu przed poprawką i po niej, commit poprawki.
+Testy odtwarzające napisano przed zmianą kodu i uruchomiono na commicie `1a26ecc` (stan sprzed poprawek).
+
+## Etap 1 — błędy krytyczne (zgłoszone w niezależnym audycie, potwierdzone)
+
+| # | Błąd | Test odtwarzający | Przed (1a26ecc) | Po poprawce |
+|---|---|---|---|---|
+| B1 | Wykonanie przy zerowym wolumenie: `execute_market` przy `vol_units == 0` nie stosował limitu (cap = całe zlecenie) | `test_zero_liquidity_blocks_entry` | FAILED: kupno 20,5 BTC przy zerowym wolumenie | PASSED |
+| B1b | Stop-loss bez reguł płynności (wykonywany zawsze, w całości) | `test_zero_liquidity_blocks_stop_loss_and_keeps_it_pending` | FAILED: sprzedaż bez płynności | PASSED (stop czeka jako pilna sprzedaż, wykonanie częściowe przy małej płynności) |
+| B2 | Zaglądanie w przyszłość: realizacja na otwarciu świecy t używała HIGH, LOW i wolumenu tej samej świecy (koszt wpływu i limit udziału) | `test_open_execution_ignores_same_bar_high_low_volume` | FAILED: różne realizacje po zmianie przyszłych HIGH/LOW/wolumenu | PASSED |
+| B3 | Fałszywa wycena: brak ceny → pozycja wyceniana po średniej cenie zakupu (`p.avg`) w wycenie i ekspozycji | `test_missing_price_is_not_valued_at_cost` | FAILED: wartość 100 przy braku ceny | PASSED |
+| B4 | Księgowanie prowizji: zrealizowany wynik pomijał prowizję wejścia (zakup i sprzedaż po 100 USD, 0,1% w każdą stronę → raport −0,10 zamiast −0,20) | `test_round_trip_realized_includes_entry_and_exit_fee`, `test_partial_sells_allocate_entry_fee_proportionally` | FAILED: −0,10 zamiast −0,20; przy sprzedaży częściowej różnica 0,05 | PASSED |
+| B5 | Ominięcie blokady ryzyka: oczekujący zakup (reszta częściowego zlecenia) wykonany po `halted=True` | `test_no_buy_executes_after_risk_halt` | FAILED: 2 zakupy po aktywacji blokady | PASSED |
+
+Dodatkowe testy regresji (przechodziły już przed poprawką, zostają jako zabezpieczenie):
+`test_peak_equity_not_updated_from_incomplete_valuation`, `test_halt_survives_restart`.
+
+### Co zmieniono
+
+- **B1** `execution.execute_market`, `check_stop`: zerowa, ujemna, NaN lub nieznana płynność → brak wykonania;
+  zlecenie zostaje w `pending` do wygaśnięcia TTL (zlecenia pilne — stop, wyjście ochronne — nie wygasają).
+  Stop: wykonanie z tym samym limitem udziału co zwykłe zlecenia, reszta jako pilna sprzedaż.
+- **B2** `simulator.simulate`: płynność = mediana wolumenu z 24 zamkniętych świec przed t (zero, jeśli ostatnia
+  zamknięta świeca nie miała obrotu), zmienność = średni zakres (HIGH−LOW)/CLOSE z 14 zamkniętych świec przed t.
+  Jedyne użycie danych świecy t: wyzwolenie stopu przez LOW (zlecenie stop leżące w rynku) i aktualizacja
+  trailing stopu z HIGH działająca od t+1 — opisane w `execution.py`.
+- **B3** `Book.valuation`: statusy COMPLETE / STALE / INCOMPLETE; ostatnia znana cena tylko do `price_max_age`
+  (6 h), potem INCOMPLETE (wartość NaN). Ostatnia pełna wycena trzymana z czasem (`last_complete_equity`,
+  `last_complete_ts`). Przy wycenie innej niż COMPLETE: brak aktualizacji rekordu kapitału, obsunięcia i ochrony
+  zysku, blokada zakupów, dozwolone tylko sprzedaże instrumentów z bieżącą ceną. Status zapisywany w historii
+  kapitału (migracja schematu nr 1: kolumna `equity.valuation_status`).
+- **B4** `Book.apply`: prowizja wejścia trzymana w `Position.entry_fees` i rozliczana proporcjonalnie przy każdej
+  sprzedaży (także częściowej). Sprzedaż większa niż posiadana → wyjątek. Test zgodności salda po 5000 losowych
+  transakcjach: saldo = kapitał + zrealizowany + niezrealizowany.
+- **B5** centralne weto `execution.risk_veto` sprawdzane bezpośrednio przed każdym wykonaniem; `block_buys`
+  anuluje oczekujące zakupy w chwili aktywacji blokady (obsunięcie, Crash Risk, wyjście ochronne, niekompletna
+  wycena). Po wyjściu ochronnym zakupy zablokowane do nowego cyklu i spadku Crash Risk poniżej progu. Blokady są
+  częścią stanu księgi (zapisywane i odtwarzane po restarcie).
+
+## Wcześniejsze błędy znalezione na prawdziwych danych (2026-12-21, przed audytem)
+
+| Błąd | Commit |
+|---|---|
+| Modele ML trenowane, ale nie zapisywane w rejestrze | `ca78466` |
+| Strategia zatrzymana limitem obsunięcia miała „0% poza próbą” (lepsze niż strata w rankingu) | `ca78466` |
+| Nowy model ML porównywany ze starym jednorazowym AUC — szczęśliwy model zostawał na zawsze | `e423ece` |
+| Treasury bez RSS (404) | `f95b06c` |
+
+## Nierozwiązane
+
+Brak otwartych błędów z etapu 1. Zakres etapów 2–10 opisany w `AUDIT_PROGRESS.md`.

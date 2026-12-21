@@ -14,7 +14,8 @@ import numpy as np
 import pandas as pd
 
 from .context import Ctx
-from .execution import (Book, CostModel, FillEvent, Position, Risk, check_stop, execute_market, orders_for_targets,
+from .execution import (COMPLETE, Book, CostModel, FillEvent, Position, Risk, block_buys, check_stop, execute_market,
+                        liquidity_ok, orders_for_targets, release_buys, risk_veto, stop_triggered,
                         update_trailing)
 from .protection import CapitalProtection, ProtectionInputs
 
@@ -28,7 +29,8 @@ class Recorder:
     def fill(self, sid: str, f: FillEvent, decision_id: str | None, stress: bool) -> None:
         pass
 
-    def equity(self, sid: str, ts: int, eq: float, cash: float, exposure: float, stress_eq: float) -> None:
+    def equity(self, sid: str, ts: int, eq: float, cash: float, exposure: float, stress_eq: float,
+               status: str = COMPLETE) -> None:
         pass
 
     def protection(self, sid: str, ts: int, event: str, info: dict) -> None:
@@ -94,7 +96,7 @@ def _portfolio_inputs(book: Book, prices: dict, atr_row: dict, vol_row: dict, eq
     vol_a = 0.0
     if eq > 0 and book.positions:
         # model ryzyka: VaR 99% na 24h przy założeniu pełnej korelacji (konserwatywnie)
-        sig = sum(abs(p.qty * prices.get(s, p.avg)) * vol_row.get(s, 0.0) for s, p in book.positions.items()
+        sig = sum(abs(p.qty * prices[s]) * vol_row.get(s, 0.0) for s, p in book.positions.items()
                   if np.isfinite(vol_row.get(s, 0.0)))
         var = 2.326 * sig * math.sqrt(24)
         vol_a = sig / eq * math.sqrt(24 * 365)
@@ -111,6 +113,11 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
     n = len(idx) if end is None else end
     O, H, L, C, V = (x.to_numpy(dtype=float) for x in (ctx.open, ctx.high, ctx.low, ctx.close, ctx.volume))
     P = ctx.present.to_numpy(dtype=bool)
+    # Płynność i zmienność do realizacji na otwarciu t: wyłącznie zamknięte świece < t. Ostatnia zamknięta
+    # świeca bez obrotu (lub bez danych) oznacza brak płynności.
+    prev_v = ctx.volume.shift(1)
+    LIQ = prev_v.rolling(24, min_periods=3).median().where(prev_v > 0, 0.0).to_numpy(dtype=float)
+    RNG = ((ctx.high - ctx.low) / ctx.close).shift(1).rolling(14, min_periods=3).mean().to_numpy(dtype=float)
     Wn = W.reindex(index=ctx.index, columns=syms).fillna(0.0).to_numpy()
     crash = ctx.crash.to_numpy(dtype=float)
     manip = ctx.manip.reindex(columns=syms).to_numpy(dtype=float)
@@ -118,6 +125,9 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
     hv = np.log(ctx.close).diff().rolling(72, min_periods=24).std().to_numpy(dtype=float)
     stress_costs = CostModel(costs.fee_bps, costs.half_spread_bps, costs.impact_k, costs.multiplier * stress_mult)
     st = state or SimState(Book(capital, capital), Book(capital, capital))
+    for bk in (st.book, st.stress):
+        if bk.last_complete_equity is None:
+            bk.last_complete_equity = bk.equity
     prot = None
     if protection:
         prot = CapitalProtection(protection, capital, min_profit=min_profit)
@@ -130,20 +140,30 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
     eq_list, seq_list, ts_list, exp_list = [], [], [], []
     partial = stops = trails = 0
     col = {s: j for j, s in enumerate(syms)}
+    urgent = {"stop", "trailing_stop", "protection_exit"}
+    last_exposure = 0.0
     for i in range(first, n):
         ts = int(idx[i])
         for book, cm, is_stress in ((st.book, costs, False), (st.stress, stress_costs, True)):
-            # 1) wykonanie zleceń z poprzedniego zamknięcia
-            for s in sorted(book.pending, key=lambda k: book.pending[k] > 0):  # najpierw sprzedaże
+            # 1) wykonanie zleceń z poprzedniego zamknięcia (najpierw sprzedaże)
+            for s in sorted(list(book.pending), key=lambda k: book.pending[k] > 0):
+                if s not in book.pending:
+                    continue
                 j = col[s]
                 q = book.pending[s]
-                if not P[i, j] or not np.isfinite(O[i, j]):
+                reason = book.pending_reason.get(s, "rebalance")
+                if q > 0 and risk_veto(book, "buy", s, ts):       # weto bezpośrednio przed realizacją
+                    book.pending.pop(s, None)
+                    book.pending_age.pop(s, None)
+                    book.pending_reason.pop(s, None)
+                    book.cancelled_buys += 1
+                    continue
+                if not P[i, j] or not np.isfinite(O[i, j]) or not liquidity_ok(LIQ[i, j]):
                     book.pending_age[s] = book.pending_age.get(s, 0) + 1
-                    if book.pending_age[s] > risk.pending_ttl:
+                    if book.pending_age[s] > risk.pending_ttl and reason not in urgent:
                         book.pending.pop(s)
                     continue
-                f = execute_market(book, s, q, O[i, j], H[i, j], L[i, j], V[i, j], cm, risk, ts,
-                                   book.pending_reason.get(s, "rebalance"))
+                f = execute_market(book, s, q, O[i, j], LIQ[i, j], RNG[i, j], cm, risk, ts, reason)
                 done = f.qty if f else 0.0
                 rem = q - math.copysign(done, q)
                 if f:
@@ -155,6 +175,9 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                             p.stop = max(p.stop or 0.0, p.avg * (1 - risk.stop_pct))
                         if risk.trail_pct:
                             p.trail_high = max(p.trail_high or 0.0, f.price)
+                    elif not is_stress and reason in ("stop", "trailing_stop"):
+                        stops += reason == "stop"
+                        trails += reason == "trailing_stop"
                     rec.fill(sid, f, st.decision_ids.get(s), is_stress)
                 if (q < 0 and book.qty(s) <= 1e-12) or abs(rem) * O[i, j] < risk.min_notional:
                     book.pending.pop(s, None)
@@ -162,38 +185,59 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                 else:
                     book.pending[s] = rem
                     book.pending_age[s] = book.pending_age.get(s, 0) + 1
-                    if book.pending_age[s] > risk.pending_ttl:
+                    if book.pending_age[s] > risk.pending_ttl and reason not in urgent:
                         book.pending.pop(s)
-            # 2) stopy w trakcie świecy (luka → wykonanie po otwarciu), 3) trailing z maksimum świecy
+            # 2) stopy w trakcie świecy (luka → wykonanie po otwarciu, limit płynności), 3) trailing z maksimum
             for s in list(book.positions):
                 j = col[s]
                 if not P[i, j]:
                     continue
-                f = check_stop(book, s, O[i, j], H[i, j], L[i, j], cm, ts)
+                if book.pending.get(s, 0) < 0 and book.pending_reason.get(s) in ("stop", "trailing_stop"):
+                    continue                                         # stop już czeka na płynność
+                triggered = stop_triggered(book, s, L[i, j])
+                f = check_stop(book, s, O[i, j], L[i, j], LIQ[i, j], RNG[i, j], cm, risk, ts)
                 if f:
                     if not is_stress:
                         stops += f.reason == "stop"
                         trails += f.reason == "trailing_stop"
                     rec.fill(sid, f, st.decision_ids.get(s), is_stress)
-                else:
+                elif not triggered:
                     update_trailing(book, s, H[i, j], risk)
         if prot is not None and prot.s.exited and not st.book.positions and prot.history \
                 and prot.history[-1].get("event") == "exit" and "exec_equity" not in prot.history[-1]:
             shortfall = prot.record_execution(st.book.cash)  # wykonanie wyjścia może być poniżej progu
             rec.protection(sid, ts, "exit_executed", {"exec_equity": st.book.cash, "shortfall": shortfall})
-        # 4) wycena na zamknięciu
-        prices = {s: C[i, col[s]] for s in syms if np.isfinite(C[i, col[s]])}
-        eq = st.book.value(prices)
-        seq = st.stress.value(prices)
-        st.book.equity = eq
-        st.book.peak_equity = max(st.book.peak_equity, eq)
-        st.stress.equity = seq
-        if st.book.peak_equity > 0 and 1 - eq / st.book.peak_equity > risk.dd_halt:
+        # 4) wycena na zamknięciu: bez ceny zakupu; rekordy kapitału i obsunięcia tylko z pełnej wyceny
+        prices = {s: C[i, col[s]] for s in syms if P[i, col[s]] and np.isfinite(C[i, col[s]])}
+        vals = {}
+        for bk in (st.book, st.stress):
+            bk.mark(prices, ts)
+            v = bk.valuation(prices, ts, risk.price_max_age)
+            bk.val_status = v.status
+            vals[id(bk)] = v
+            if v.status == COMPLETE:
+                bk.equity = v.value
+                bk.peak_equity = max(bk.peak_equity, v.value)
+                bk.last_complete_equity, bk.last_complete_ts = v.value, ts
+                release_buys(bk, "valuation")
+            else:
+                block_buys(bk, "valuation", ts)
+        val = vals[id(st.book)]
+        complete = val.status == COMPLETE
+        eq = st.book.last_complete_equity
+        seq = st.stress.last_complete_equity
+        if complete and st.book.peak_equity > 0 and 1 - eq / st.book.peak_equity > risk.dd_halt:
             if not st.book.halted:
                 st.book.halted_ts = int(ts)
+                for bk in (st.book, st.stress):              # księga cienia podąża za decyzjami głównej
+                    bk.halted = True
+                    bk.halted_ts = bk.halted_ts or int(ts)
+                    bk.cancel_pending_buys()
             st.book.halted = True  # strategia przekroczyła limit obsunięcia: bez nowych zakupów
-        exposure = st.book.exposure(prices)
-        rec.equity(sid, ts, eq, st.book.cash, exposure, seq)
+        if complete:
+            last_exposure = sum(abs(p.qty) * val.prices[s] for s, p in st.book.positions.items()) / eq if eq > 0 else 0.0
+        exposure = last_exposure
+        rec.equity(sid, ts, eq, st.book.cash, exposure, seq, val.status)
         if keep_equity:
             eq_list.append(eq)
             seq_list.append(seq)
@@ -201,26 +245,44 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
             exp_list.append(exposure)
         targets = {syms[j]: Wn[i, j] for j in np.nonzero(Wn[i])[0]}
         force_exit = False
+        crash_now = crash[i] if np.isfinite(crash[i]) else None
         if prot is not None:
-            pi = _portfolio_inputs(st.book, prices, {s: atr[i, col[s]] for s in syms},
-                                   {s: hv[i, col[s]] for s in syms}, eq)
-            ev = prot.update(pi, ts)
-            if ev:
-                rec.protection(sid, ts, ev, {"equity": eq, "threshold": prot.s.threshold})
+            if complete:
+                pi = _portfolio_inputs(st.book, val.prices, {s: atr[i, col[s]] for s in syms},
+                                       {s: hv[i, col[s]] for s in syms}, eq)
+                ev = prot.update(pi, ts)
+                if ev:
+                    rec.protection(sid, ts, ev, {"equity": eq, "threshold": prot.s.threshold})
+                if ev == "exit":
+                    for bk in (st.book, st.stress):
+                        block_buys(bk, "protection_exit", ts)
             if prot.s.exited:
                 force_exit = True
                 targets = {}
+            elif "protection_exit" in st.book.blocks and (crash_now is None or crash_now < crash_block):
+                for bk in (st.book, st.stress):              # warunek powrotu: nowy cykl i brak alarmu krachu
+                    release_buys(bk, "protection_exit")
         # 5) decyzje na zamknięciu → zlecenia na następną świecę
         allow_buys = True
         blocked: set[str] = set()
         if risk.defensive:
-            if np.isfinite(crash[i]) and crash[i] >= crash_block:
+            if crash_now is not None and crash_now >= crash_block:
                 allow_buys = False
+                for bk in (st.book, st.stress):
+                    block_buys(bk, "crash_risk", ts)
+            else:
+                for bk in (st.book, st.stress):
+                    release_buys(bk, "crash_risk")
             blocked = {syms[j] for j in range(len(syms)) if np.isfinite(manip[i, j]) and manip[i, j] >= manip_reject}
         for book in (st.book, st.stress):
-            orders = orders_for_targets(book, targets, prices, risk, allow_buys=allow_buys and not force_exit,
-                                        blocked=blocked)
+            v = vals[id(book)]
+            ok = v.status == COMPLETE
+            orders = orders_for_targets(book, targets, prices, risk,
+                                        allow_buys=allow_buys and not force_exit, blocked=blocked,
+                                        equity=None if ok else book.last_complete_equity)
             for s, q in orders.items():
+                if book.pending.get(s, 0) < 0 and book.pending_reason.get(s) in ("stop", "trailing_stop"):
+                    continue                                         # nie nadpisujemy oczekującego stopu
                 prev = book.pending.get(s)
                 if prev is not None and math.copysign(1, prev) == math.copysign(1, q) and abs(prev - q) <= abs(q) * 0.25:
                     continue

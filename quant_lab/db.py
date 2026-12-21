@@ -121,6 +121,32 @@ def new_id(prefix: str) -> str:
     return f"{prefix}-{uuid.uuid4().hex[:16]}"
 
 
+# Migracje schematu: (wersja, opis, polecenia). Stosowane raz, w kolejności, w transakcji; numer wersji
+# w PRAGMA user_version. Istniejące dane zostają (tylko dodawanie kolumn/tabel).
+MIGRATIONS: list[tuple[int, str, list[str]]] = [
+    (1, "status wyceny w historii kapitału (COMPLETE/STALE/INCOMPLETE)",
+     ["ALTER TABLE equity ADD COLUMN valuation_status TEXT DEFAULT 'COMPLETE'"]),
+]
+
+
+def migrate(conn) -> list[int]:
+    cur = conn.execute("PRAGMA user_version").fetchone()[0]
+    done = []
+    for ver, _desc, stmts in MIGRATIONS:
+        if ver <= cur:
+            continue
+        with conn:
+            for q in stmts:
+                try:
+                    conn.execute(q)
+                except sqlite3.OperationalError as e:
+                    if "duplicate column" not in str(e):
+                        raise
+            conn.execute(f"PRAGMA user_version={ver}")
+        done.append(ver)
+    return done
+
+
 def connect(path: str | Path, readonly: bool = False) -> sqlite3.Connection:
     path = Path(path)
     if readonly:
@@ -137,6 +163,7 @@ def connect(path: str | Path, readonly: bool = False) -> sqlite3.Connection:
             conn.execute(f"CREATE TRIGGER IF NOT EXISTS {t}_no_delete BEFORE DELETE ON {t} "
                          f"BEGIN SELECT RAISE(ABORT, 'dziennik {t} jest tylko do dopisywania'); END;")
         conn.commit()
+        migrate(conn)
     return conn
 
 

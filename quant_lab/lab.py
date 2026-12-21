@@ -261,8 +261,9 @@ class DBRecorder(Recorder):
         self.prev = h
         self.n_fills += 1
 
-    def equity(self, sid, ts, eq, cash, exposure, stress_eq):
-        self.conn.execute("INSERT OR REPLACE INTO equity VALUES(?,?,?,?,?,?)", (sid, ts, eq, cash, exposure, stress_eq))
+    def equity(self, sid, ts, eq, cash, exposure, stress_eq, status="COMPLETE"):
+        self.conn.execute("INSERT OR REPLACE INTO equity(strategy_id,ts,equity,cash,exposure,stress_equity,"
+                          "valuation_status) VALUES(?,?,?,?,?,?,?)", (sid, ts, eq, cash, exposure, stress_eq, status))
 
     def protection(self, sid, ts, event, info):
         self.conn.execute("INSERT INTO protection_events(ts,portfolio_id,variant,event,equity,threshold,exec_equity,"
