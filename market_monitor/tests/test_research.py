@@ -288,6 +288,18 @@ def test_membership_parse_and_mask():
         universe.parse_membership("<html>")
 
 
+def test_membership_parse_accepts_extra_company_column():
+    # format źródła od grudnia 2026: dodatkowa kolumna company między ticker a start_date
+    text = ("ticker,company,start_date,end_date\nBRK.B,Berkshire Hathaway,2010-02-16,\n"
+            "AAA,,2009-01-01,2010-01-01\n")
+    m = universe.parse_membership(text)
+    assert list(m.columns) == ["symbol", "start", "end"]
+    assert set(m["symbol"]) == {"BRK-B", "AAA"}
+    assert m.loc[m["symbol"] == "AAA", "end"].iloc[0] == pd.Timestamp("2010-01-01")
+    with pytest.raises(ValueError):
+        universe.parse_membership("ticker,company\nAAA,x\n")
+
+
 def test_save_and_approval(tmp_path):
     conn = db.connect(tmp_path / "m.db")
     ok = research.apply_gate(_wf(150, 1.5, 0.2, 10))

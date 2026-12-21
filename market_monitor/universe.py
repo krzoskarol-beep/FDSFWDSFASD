@@ -32,10 +32,12 @@ def yahoo_ticker(ticker: str) -> str:
 
 
 def parse_membership(text: str) -> pd.DataFrame:
-    head = text.lstrip()[:100].lower()
-    if not head.startswith("ticker,start_date"):
+    # Sprawdzamy nagłówek po nazwach kolumn, nie po kolejności: źródło dopisało w grudniu 2026
+    # kolumnę `company`. HTML albo inny plik nadal kończy się błędem.
+    header = [c.strip().lower() for c in text.lstrip().split("\n", 1)[0].split(",")]
+    if header[:1] != ["ticker"] or not {"start_date", "end_date"} <= set(header):
         raise ValueError("nieoczekiwany format pliku składu indeksu")
-    f = pd.read_csv(io.StringIO(text))
+    f = pd.read_csv(io.StringIO(text), dtype={"ticker": str})
     f["symbol"] = f["ticker"].map(yahoo_ticker)
     f["start"] = pd.to_datetime(f["start_date"])
     f["end"] = pd.to_datetime(f["end_date"])
