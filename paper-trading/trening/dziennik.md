@@ -190,3 +190,18 @@ punkty przy zerze zamkniętych transakcji — szum, nie sygnał.
 - zbieg: zlecenie kupna ORCL na najbliższe otwarcie
 - podwyzki: zlecenie kupna GM na najbliższe otwarcie
 - insiderzy: zlecenie kupna SKYD na najbliższe otwarcie
+
+### 2026-12-21 21:38 UTC
+
+- jakosc: KUPNO FOX na otwarciu 2026-12-21 po 61.77 $ (1,005 $)
+- analitycy: KUPNO MU na otwarciu 2026-12-21 po 803.55 $ (1,061 $)
+- liderzy: KUPNO OKTA na otwarciu 2026-12-21 po 227.62 $ (1,014 $)
+- wieloryby: KUPNO MU na otwarciu 2026-12-21 po 803.55 $ (1,029 $)
+- zbieg: KUPNO ORCL na otwarciu 2026-12-21 po 124.51 $ (1,052 $)
+- podwyzki: KUPNO GM na otwarciu 2026-12-21 po 86.56 $ (1,004 $)
+- insiderzy: KUPNO SKYD na otwarciu 2026-12-21 po 8.35 $ (1,043 $)
+
+**Wniosek 21.12 (własny):** SPY wzrósł (od startu z +3,5% do +4,4%), a dwa liderzy z półprzewodnikami oddali po
+ok. 1 pkt (analitycy +6,1% → +5,3%, zbieg +5,2% → +4,1%) — „zbieg” spadł już pod SPY. Zyskały portfele spoza tej
+branży (jakość, insiderzy). To ten sam wniosek co w zeszłym tygodniu, tylko z drugiej strony: przewaga dwóch portfeli
+była betą jednego sektora, a nie trafnym wyborem spółek; nadal 0 zamkniętych transakcji, więc to szum.

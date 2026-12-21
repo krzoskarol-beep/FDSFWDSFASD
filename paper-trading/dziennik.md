@@ -562,3 +562,15 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   po kolejności kolumn, więc odprawa (i forward) kończyły się błędem „nieoczekiwany format”. Poprawka: nagłówek
   sprawdzany po nazwach kolumn; test bez sieci dla nowego formatu; 525 testów przechodzi. Skład: 503 bieżące spółki.
 - Odprawa, raport brokerski, nowe źródła, trening (7 zleceń papierowych na otwarcie), cykl — bez handlu.
+
+### 2026-12-21 wieczór (rutyna 22:37) — druga zmiana źródła składu S&P 500, hipoteza 19
+
+- **Ulepszenie dnia = błąd znaleziony dziś (pozycja 1 kolejki), więc bez badania hipotezy:** po południu fja05680/sp500
+  przemianował plik składu (`S&P 500 Ticker Intervals.csv`; stary adres 404, forward przerwany) i przepisał historię
+  sprzed 2019 r. na tickery z dnia notowania. Adres zmieniony, test bez sieci, 526 testów przechodzi; U15 w kolejce
+  (wpływ na pokrycie notowań 2011–2018, wersja źródła w raportach).
+- **Nowa hipoteza 19:** rotacja wartość/wzrost sygnałem VIX (Copeland i Copeland 1999), rodzina opcje / zmienność
+  implikowana; ETF IWD/IWF, zawsze pełna ekspozycja. Kolejka niezbadanych: 14, 15, 16, 17, 18, 19 (10 czeka na dane).
+- Forward v1 (sesja 21.12 zweryfikowana, pokrycie 492/503): 0 transakcji, 2 otwarte, −5,93 zł (≈ −1,4 $, −0,06%),
+  DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +1,4% (721,14 → 731,48 $).
+- Trening: SPY od startu +4,4%; nad SPY tylko analitycy (+5,3%) i insiderzy (+4,9%); 0 zamkniętych transakcji.

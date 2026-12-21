@@ -68,3 +68,8 @@ jak w badaniu głównym, wynik w PLN i w USD.
   sam problem co filtry reżimu — w długiej hossie przegrywa przez czas w gotówce; a obsunięcia nie zmniejsza,
   jeśli krach trafi w sezon. Rodziny sezonowe (przełom miesiąca nr 2, Halloween nr 13) zamknięte. Następne:
   fundamenty (16, 18 — wspólne dane U13), cykl FOMC (17), zdarzenia (14).
+- 21.12 — bez badania hipotezy: dzień poszedł na dwa błędy źródła składu S&P 500 (nowa kolumna, potem zmiana nazwy
+  pliku i przepisanie historii sprzed 2019 r. na tickery z dnia notowania). Wniosek: dane zewnętrzne mogą zmienić się
+  bez ostrzeżenia, a to zmienia uniwersum wstecznie — raporty nowych badań muszą zapisywać wersję źródła (U15), a
+  starszych wyników nie przeliczamy pod nowe dane. Nowa hipoteza 19 z dotąd niebadanej rodziny opcji / zmienności
+  implikowanej (rotacja wartość/wzrost sygnałem VIX), zgodnie z wnioskami: ETF, zawsze pełna ekspozycja.
