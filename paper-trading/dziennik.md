@@ -539,3 +539,24 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 18.12 zweryfikowana, pokrycie 489/503): 0 zamkniętych transakcji, 2 otwarte pozycje, wynik
   −14,94 zł (≈ −3,6 $, −0,15%; dzień wcześniej −24,46 zł), DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +0,9%
   (721,14 → 727,39 $). Nadal za mało danych do porównania z badaniem.
+
+### 2026-12-21 (noc, poniedziałek) — AI Quant Lab: pierwsze cykle na prawdziwych danych
+
+- **Laboratorium (rozdz. 23–40) działa na prawdziwych danych** (`quant_lab/`, macierz wymagań:
+  `quant-lab/MACIERZ-WYMAGAN.md`, dowody: `quant-lab/dowody/`). Kapitał wyłącznie symulacyjny, 112 portfeli
+  po 6000 $ (100 wariantów + 12 głównych).
+- Dane: Binance 17 519 świec 1h na każdą z 10 kryptowalut (2 lata), Yahoo dla makro, WebSocket Coinbase
+  (676 i 595 wiadomości w dwóch cyklach), migawki księgi zleceń, funding/open interest, 6 oficjalnych źródeł
+  wiadomości (Treasury nie ma już RSS — przejście na oficjalny indeks JSON).
+- Backtest 2 lata: rynek mocno spadał (benchmark BTC/ETH/SOL po 1/3: −56%). Zysk po kosztach ma 6 ze 112
+  strategii (najlepsza: whale S042, +2,3%). 72 strategie zatrzymał limit obsunięcia 35% przed okresem poza próbą.
+- Forward od 2026-12-21 03:00 UTC: 311 decyzji, 78 symulowanych zakupów (6 częściowych), prowizje zgodne
+  co do grosza, audyt czysty. Poziomy gotowości: L0–L3; L4/L5 wymagają 30/90 dni forward.
+- **Trzy błędy znalezione na prawdziwych danych i poprawione:**
+  1. modele ML były trenowane, ale nie zapisywane w rejestrze modeli;
+  2. strategia zatrzymana limitem obsunięcia miała „0% poza próbą” (płaska gotówka), co w rankingu wyglądało
+     lepiej niż strata — teraz wynik oznaczony jako niedostępny, ostatnie miejsce w tej składowej;
+  3. nowy model ML porównywany był ze starym, jednorazowym AUC poprzednika, więc szczęśliwy model zostawał na
+     zawsze — teraz porównanie z trafnością poprzednika w okresie, w którym był faktycznie używany.
+- CI (GitHub Actions): cykl na prawdziwych danych, test restartu po zabiciu procesu, kopia i odtworzenie —
+  wszystko zielone. Cykl godzinowy i raport 19:00 ruszą automatycznie po scaleniu PR #41.
