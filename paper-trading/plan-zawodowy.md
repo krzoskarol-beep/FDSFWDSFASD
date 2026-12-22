@@ -224,6 +224,22 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    różnicy wartość−wzrost; (3) w latach 2011–2026 wzrost mocno wyprzedzał wartość, więc domyślne 50/50 może przegrać
    z SPY niezależnie od sygnału — to porównamy wprost z benchmarkiem 50/50. Dopisana 21.12, parametry z publikacji,
    bez oglądania wyników na naszych danych.
+20. **Odbicie po usunięciu z S&P 500, rdzeń SPY + spółki usunięte** — Chen, Noronha i Singal (2004), „The Price
+   Response to S&P 500 Index Additions and Deletions: Evidence of Asymmetry and a New Explanation”, Journal of
+   Finance 59(4); Harris i Gurel (1986). Wynik publikacji: spadek ceny usuniętych spółek wywołany sprzedażą funduszy
+   indeksowych w pełni odrabia się w ciągu 60 sesji po dacie wejścia zmiany w życie. Reguła: kapitał domyślnie w
+   SPY; na zamknięciu pierwszej sesji, w której spółka nie należy już do indeksu (data z historycznego składu, U15),
+   kupno usuniętej spółki za 5% kapitału (ze sprzedaży SPY), trzymanie 60 sesji, potem powrót do SPY; najwyżej 20
+   takich pozycji naraz; bez stopów. Spółka bez notowania w dniu wejścia (przejęcie, wycofanie z obrotu) jest
+   pomijana — to wiadomo w chwili decyzji. Odporność (z góry): trzymanie 20 sesji; pozycja 10%; bez rdzenia SPY
+   (pozostały kapitał w BIL). Rodzina: przepływy funduszy indeksowych / presja cenowa (dotąd niebadana). Zgodna z
+   wnioskami: zawsze pełna ekspozycja (rdzeń SPY), mało pozycji, ok. 10–25 wejść rocznie. Dane: skład S&P 500 z
+   datami (fja05680, już w kodzie) + notowania Yahoo; uwagi z góry: (1) usunięte spółki to często słabe firmy,
+   część bez notowań w Yahoo pod dawnym tickerem — luka pokrycia w raporcie (U15); (2) dawniejsze prace (do 2002 r.)
+   mówią o pełnym odbiciu, nowsze (Greenwood i Sammon 2022) o zanikaniu efektu indeksu — to sprawdzian, czy efekt
+   przetrwał; (3) data ogłoszenia jest wcześniejsza niż data wejścia w życie, a my używamy tylko tej drugiej
+   (publicznej), więc bez zaglądania w przyszłość. Dopisana 22.12, parametry z publikacji (60 sesji od daty
+   wejścia w życie sprawdzone w źródłach), bez oglądania wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
