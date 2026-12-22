@@ -289,6 +289,7 @@ python -m pytest -q -p no:cacheprovider -rA quant_lab/tests/test_audit_v2_exec_f
 |---|---|---|
 | wykonanie | blokada zakupów przy ryzyku krachu ≥ 61 działa tylko w trybie defensywnym, a GUARDRAILS.md opisuje ją bez tego warunku | **decyzja Karola**: dokument i istniejący test (`test_defensive_gating…`) mówią co innego; zmiana zaostrzyłaby zachowanie portfeli w trakcie testu forward |
 | wykonanie | `risk_obj` nie ogranicza `dd_halt` i `max_gross` z konfiguracji strategii do wartości bazowych | limity są dziś zgodne z bazą (sprawdzone); zmiana dotyka limitów ryzyka — do decyzji |
+| wykonanie | lustro L2 nie przejmuje pozycji otwartych przed jego startem: pierwsza sprzedaż M09 (AVAX, 2026-12-22 02:00) odrzucona `no_l2_position`, więc dla portfeli głównych nie ma jeszcze żadnej pary „model vs L2” | **decyzja Karola**: zmienia zasady porównania (FORWARD_PERFORMANCE.md) |
 | wykonanie | `crosscheck_fills` porównuje z L2 w oknie ±30 min | opisane w L2_EXECUTION_VALIDATION; porównanie kosztów, nie cen |
 | księgowość | `rebuild_from_journal` nie odtwarza `entry_fees`, wielkości początkowej, stanu take-profit i stopu | po V2-K1 odbudowa nie jest już automatyczna (tylko pomocnicza); wymaga przebudowy dziennika |
 | księgowość | łańcuch skrótów obejmuje 10 pól wykonania | kotwica (V2-K2) wykrywa usunięcie i podmianę końca; rozszerzenie pól zmienia wszystkie istniejące skróty |
