@@ -141,11 +141,16 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
     eq_list, seq_list, ts_list, exp_list = [], [], [], []
     partial = stops = trails = 0
     col = {s: j for j, s in enumerate(syms)}
-    urgent = {"stop", "trailing_stop", "protection_exit"}
+    # V2-E2: take-profit też jest wyjściem ochronnym — poziom jest zaliczony przy wystawieniu, więc anulowanie
+    # (TTL, nieaktualna decyzja) oznaczałoby, że zysk nigdy nie zostanie zrealizowany.
+    urgent = {"stop", "trailing_stop", "protection_exit", "take_profit"}
     last_exposure = 0.0
     for i in range(first, n):
         ts = int(idx[i])
         for book, cm, is_stress in ((st.book, costs, False), (st.stress, stress_costs, True)):
+            # V2-E4: pozostałe pozycje w limicie brutto wyceniane ceną otwarcia t (znaną w chwili wykonania)
+            book.mark({s: O[i, j] for s, j in col.items() if P[i, j]}, ts)
+            used: dict[str, float] = {}      # V2-E3: płynność zużyta w tej świecy (wspólny limit udziału)
             # 1) wykonanie zleceń z poprzedniego zamknięcia (najpierw sprzedaże)
             for s in sorted(list(book.pending), key=lambda k: (book.pending[k] > 0, k)):   # sprzedaże, potem symbol
                 if s not in book.pending:
@@ -164,8 +169,10 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                     if book.pending_age[s] > risk.pending_ttl and reason not in urgent:
                         book.pending.pop(s)
                     continue
-                f = execute_market(book, s, q, O[i, j], LIQ[i, j], RNG[i, j], cm, risk, ts, reason)
+                f = execute_market(book, s, q, O[i, j], LIQ[i, j], RNG[i, j], cm, risk, ts, reason,
+                                   used=used.get(s, 0.0))
                 done = f.qty if f else 0.0
+                used[s] = used.get(s, 0.0) + done
                 rem = q - math.copysign(done, q)
                 if f:
                     if f.partial:
@@ -198,8 +205,9 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                 if book.pending.get(s, 0) < 0 and book.pending_reason.get(s) in ("stop", "trailing_stop"):
                     continue                                         # stop już czeka na płynność
                 triggered = stop_triggered(book, s, L[i, j])
-                f = check_stop(book, s, O[i, j], L[i, j], LIQ[i, j], RNG[i, j], cm, risk, ts)
+                f = check_stop(book, s, O[i, j], L[i, j], LIQ[i, j], RNG[i, j], cm, risk, ts, used=used.get(s, 0.0))
                 if f:
+                    used[s] = used.get(s, 0.0) + f.qty
                     if not is_stress:
                         stops += f.reason == "stop"
                         trails += f.reason == "trailing_stop"
@@ -331,7 +339,9 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
                     release_buys(bk, "protection_exit")
         # 5) decyzje na zamknięciu → zlecenia na następną świecę
         allow_buys = True
-        blocked: set[str] = set()
+        # V2-E1: odrzucenie instrumentu przy ryzyku manipulacji ≥ progu jest twardym limitem symulatora
+        # (GUARDRAILS.md, risk_limits.json) — niezależnie od flagi `defensive` strategii.
+        blocked: set[str] = {syms[j] for j in range(len(syms)) if np.isfinite(manip[i, j]) and manip[i, j] >= manip_reject}
         if risk.defensive:
             if crash_now is not None and crash_now >= crash_block:
                 allow_buys = False
@@ -340,7 +350,6 @@ def simulate(sid: str, W: pd.DataFrame, ctx: Ctx, costs: CostModel, risk: Risk, 
             else:
                 for bk in (st.book, st.stress):
                     release_buys(bk, "crash_risk")
-            blocked = {syms[j] for j in range(len(syms)) if np.isfinite(manip[i, j]) and manip[i, j] >= manip_reject}
         for book, cm in ((st.book, costs), (st.stress, stress_costs)):
             v = vals[id(book)]
             ok = v.status == COMPLETE

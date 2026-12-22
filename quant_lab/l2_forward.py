@@ -36,16 +36,21 @@ def start(conn) -> int:
     return int(seq)
 
 
-def _mid(conn, venue: str, symbol: str) -> float | None:
-    r = conn.execute("SELECT bids, asks FROM l2_snapshots WHERE venue=? AND symbol=? ORDER BY ts_ms DESC LIMIT 1",
-                     (venue, symbol)).fetchone()
+def _mid(conn, venue: str, symbol: str, at_ms: int | None = None) -> float | None:
+    """Środek najnowszej księgi; z `at_ms` — najnowszej nie późniejszej niż ta chwila (V2-E7)."""
+    if at_ms is None:
+        r = conn.execute("SELECT bids, asks FROM l2_snapshots WHERE venue=? AND symbol=? ORDER BY ts_ms DESC LIMIT 1",
+                         (venue, symbol)).fetchone()
+    else:
+        r = conn.execute("SELECT bids, asks FROM l2_snapshots WHERE venue=? AND symbol=? AND ts_ms<=? "
+                         "ORDER BY ts_ms DESC LIMIT 1", (venue, symbol, int(at_ms))).fetchone()
     if not r:
         return None
     b, a = json.loads(r["bids"]), json.loads(r["asks"])
     return (b[0][0] + a[0][0]) / 2 if b and a else None
 
 
-def l2_equity(conn, account: str, venue: str) -> tuple[float | None, list[str]]:
+def l2_equity(conn, account: str, venue: str, at_ms: int | None = None) -> tuple[float | None, list[str]]:
     """Wartość konta L2 po ostatnich połowach spreadu; brak księgi dla pozycji = wartość nieznana (None)."""
     ex = l2.PaperExchange(conn)
     a = ex.account(account)
@@ -53,7 +58,7 @@ def l2_equity(conn, account: str, venue: str) -> tuple[float | None, list[str]]:
         return None, []
     eq, missing = a["cash"], []
     for s, p in a["positions"].items():
-        m = _mid(conn, venue, s)
+        m = _mid(conn, venue, s, at_ms)
         if m is None:
             missing.append(s)
         else:
@@ -78,14 +83,14 @@ def mirror(conn, kinds=("main",), venue: str = "binance", latency_ms: int = 250,
                             "(SELECT 1 FROM paper_orders o WHERE o.idempotency_key='l2fwd-'||f.fill_id) "
                             "ORDER BY f.seq", (sid, start_seq)).fetchall()
         for f in rows:
-            decision_ms = int(f["ts"]) * 1000
+            decision_ms = _decision_ms(conn, f, venue, latency_ms)
             exec_ms = decision_ms + latency_ms
             has_book = conn.execute("SELECT 1 FROM l2_snapshots WHERE venue=? AND symbol=? AND ts_ms>=? AND ts_ms<=?",
                                     (venue, f["symbol"], exec_ms, exec_ms + max_wait_ms)).fetchone()
             if has_book is None and now_ms < exec_ms + max_wait_ms:
                 out["deferred"] += 1                             # księga może jeszcze nadejść — bez odrzucenia
                 continue
-            qty = _mirror_qty(conn, ex, acc, sid, f, venue)
+            qty = _mirror_qty(conn, ex, acc, sid, f, venue, exec_ms)
             if qty <= 0:                                         # np. sprzedaż modelu, gdy zakup L2 odrzucono
                 res = ex.record_rejection(acc, venue, f["symbol"], f["side"], f["qty"], f"l2fwd-{f['fill_id']}",
                                           "no_l2_position", decision_ms, latency_ms)
@@ -105,7 +110,25 @@ def mirror(conn, kinds=("main",), venue: str = "binance", latency_ms: int = 250,
     return out
 
 
-def _mirror_qty(conn, ex, acc, sid, f, venue) -> float:
+def _decision_ms(conn, f, venue: str, latency_ms: int) -> int:
+    """Chwila decyzji dla lustra L2. Zlecenia z zamknięcia t-1 — otwarcie świecy t. V2-E5: stop/trailing stop
+    wyzwala się w trakcie świecy (LOW ≤ poziom), więc księga z jej początku (sprzed spadku) dałaby wykonanie
+    lepsze niż możliwe: bierzemy pierwszą księgę świecy z najlepszym bidem ≤ ceną odniesienia stopu, a gdy
+    takiej nie ma — chwilę zamknięcia świecy (księga po wyzwoleniu)."""
+    t = int(f["ts"]) * 1000
+    if f["reason"] not in ("stop", "trailing_stop"):
+        return t
+    end = t + 3600 * 1000
+    ref = f["ref_price"]
+    for r in conn.execute("SELECT ts_ms, bids FROM l2_snapshots WHERE venue=? AND symbol=? AND ts_ms>=? AND ts_ms<? "
+                          "ORDER BY ts_ms", (venue, f["symbol"], t, end)):
+        b = json.loads(r["bids"])
+        if ref is not None and b and b[0][0] <= ref:
+            return int(r["ts_ms"]) - latency_ms             # wykonanie na księdze wyzwolenia
+    return end
+
+
+def _mirror_qty(conn, ex, acc, sid, f, venue, at_ms: int | None = None) -> float:
     """Ilość L2 odpowiadająca wykonaniu modelu: ten sam udział kapitału. Sprzedaż do zera w modelu = całość."""
     a = ex.account(acc)
     held = a["positions"].get(f["symbol"], {}).get("qty", 0.0)
@@ -116,9 +139,11 @@ def _mirror_qty(conn, ex, acc, sid, f, venue) -> float:
             return 0.0
         if model_left <= 1e-12:
             return held
-    model_eq = conn.execute("SELECT equity FROM equity WHERE strategy_id=? AND ts<=? ORDER BY ts DESC LIMIT 1",
+    # V2-E7: kapitał modelu znany przed wykonaniem (wycena z zamknięcia świecy t-1; wiersz ts=t to zamknięcie t)
+    # i ceny L2 nie późniejsze niż chwila wykonania
+    model_eq = conn.execute("SELECT equity FROM equity WHERE strategy_id=? AND ts<? ORDER BY ts DESC LIMIT 1",
                             (sid, f["ts"])).fetchone()
-    eq, _missing = l2_equity(conn, acc, venue)
+    eq, _missing = l2_equity(conn, acc, venue, at_ms)
     if not model_eq or not model_eq[0] or eq is None:
         return f["qty"] if f["side"] == "buy" else min(f["qty"], held)
     q = f["qty"] * eq / model_eq[0]

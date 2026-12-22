@@ -227,6 +227,15 @@ def refresh_specs(conn, symbols, venues=("kraken", "coinbase", "binance"), get=h
     return out
 
 
+def sell_qty(qty: float, held: float, lot: float) -> float:
+    """V2-E8: ilość sprzedaży zaokrąglona w dół do lotu i nigdy większa niż posiadana (floor_to ma tolerancję
+    1e-9 w górę, która przy pozycji tuż poniżej pełnego lotu dawała sprzedaż ponad stan)."""
+    q = floor_to(min(qty, held), lot)
+    while q > held + 1e-15 and lot > 0:
+        q = round(q - lot, 12)
+    return max(0.0, q)
+
+
 def floor_to(x: float, step: float) -> float:
     if step <= 0:
         return x
@@ -365,7 +374,11 @@ class PaperExchange:
         # nie ma okna między sprawdzeniem a zaksięgowaniem; nieczytelny stan blokuje wykonanie
         halted, why = db.trading_halt(conn)
         if halted:
-            r = self._reject(oid, key, account, venue, symbol, side, qty, "emergency_halt", decision_ms, latency_ms)
+            # V2-E6: odrzucenie z powodu wyłącznika jest zapisane (dowód), ale NIE zajmuje klucza idempotencji —
+            # inaczej ponowienie po zdjęciu wyłącznika byłoby „duplikatem” i konto (np. lustro L2) rozjechałoby się
+            # z modelem na stałe
+            r = self._reject(oid, f"{key}#halt#{oid}", account, venue, symbol, side, qty, "emergency_halt",
+                             decision_ms, latency_ms)
             return r | {"halt_reason": why}
         acct = conn.execute("SELECT * FROM paper_accounts WHERE account=?", (account,)).fetchone()
         if acct is None:
@@ -397,8 +410,7 @@ class PaperExchange:
             if held <= 0:
                 return self._reject(oid, key, account, venue, symbol, side, qty, "insufficient_position", decision_ms,
                                     latency_ms, snap["id"], snap["quality"])
-            qty = min(qty, held)
-        q = floor_to(qty, lot)
+        q = sell_qty(qty, held, lot) if side == "sell" else floor_to(qty, lot)
         w = walk_book(bids, asks, side, q)
         if side == "buy":                                    # nie więcej niż pozwala gotówka (z prowizją)
             cap = floor_to(affordable_qty(asks, acct["cash"], fee_rate), lot)

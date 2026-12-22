@@ -383,9 +383,11 @@ def exposure_cap(book: Book, sym: str, o: float, px: float, costs: CostModel, ri
 
 
 def execute_market(book: Book, sym: str, qty_signed: float, o: float, liq_units: float, range_frac: float,
-                   costs: CostModel, risk: Risk, ts: int, reason: str) -> FillEvent | None:
+                   costs: CostModel, risk: Risk, ts: int, reason: str, used: float = 0.0) -> FillEvent | None:
     """Zlecenie rynkowe po otwarciu świecy. `liq_units` i `range_frac` pochodzą wyłącznie z zamkniętych
-    świec sprzed wykonania. Zwraca None, gdy wykonanie jest niemożliwe (brak ceny, brak płynności, weto)."""
+    świec sprzed wykonania. Zwraca None, gdy wykonanie jest niemożliwe (brak ceny, brak płynności, weto).
+    `used` (V2-E3): ilość tego instrumentu wykonana już w tej świecy — limit udziału jest wspólny, a poślizg
+    liczony od łącznego udziału."""
     if not (o > 0 and math.isfinite(o)) or qty_signed == 0 or not liquidity_ok(liq_units):
         return None
     side = "buy" if qty_signed > 0 else "sell"
@@ -394,11 +396,11 @@ def execute_market(book: Book, sym: str, qty_signed: float, o: float, liq_units:
     want = abs(qty_signed)
     if side == "sell":
         want = min(want, book.qty(sym))         # nigdy więcej niż posiadane
-    q = min(want, risk.max_participation * liq_units)
-    if q <= 0:
+    q = min(want, risk.max_participation * liq_units - used)
+    if q <= 1e-15:
         return None
     rf = range_frac if range_frac is not None and math.isfinite(range_frac) else 0.0
-    slip = costs.slip_frac(q / liq_units, rf)
+    slip = costs.slip_frac((used + q) / liq_units, rf)
     px = o * (1 + slip) if side == "buy" else o * (1 - slip)
     if side == "buy":
         max_q = book.cash / (px * (1 + costs.fee_bps * costs.multiplier / 1e4))   # gotówka z prowizją
@@ -418,22 +420,24 @@ def stop_triggered(book: Book, sym: str, low: float) -> bool:
 
 
 def check_stop(book: Book, sym: str, o: float, low: float, liq_units: float, range_frac: float, costs: CostModel,
-               risk: Risk, ts: int) -> FillEvent | None:
+               risk: Risk, ts: int, used: float = 0.0) -> FillEvent | None:
     """Stop wyzwolony w świecy (LOW ≤ stop). Wykonanie po min(otwarcie, stop) z limitem płynności; bez
-    płynności lub przy częściowym wykonaniu reszta zostaje jako pilna sprzedaż w `pending`."""
+    płynności lub przy częściowym wykonaniu reszta zostaje jako pilna sprzedaż w `pending`. `used` (V2-E3):
+    ilość wykonana już w tej świecy — wspólny limit udziału w wolumenie."""
     p = book.positions.get(sym)
     if not stop_triggered(book, sym, low):
         return None
     reason = "trailing_stop" if p.trail_high is not None else "stop"
     ref = min(o, p.stop) if o > 0 and math.isfinite(o) else p.stop
-    if not liquidity_ok(liq_units):
+    room = risk.max_participation * liq_units - used if liquidity_ok(liq_units) else 0.0
+    if room <= 1e-15:                                   # brak płynności albo limit świecy wyczerpany
         book.pending[sym] = -p.qty
         book.pending_reason[sym] = reason
         book.pending_age.setdefault(sym, 0)
         return None
-    q = min(p.qty, risk.max_participation * liq_units)
+    q = min(p.qty, room)
     rf = range_frac if range_frac is not None and math.isfinite(range_frac) else 0.0
-    px = ref * (1 - costs.slip_frac(q / liq_units, rf))
+    px = ref * (1 - costs.slip_frac((used + q) / liq_units, rf))
     fee = costs.fee(px * q)
     f = FillEvent(ts, sym, "sell", q, px, ref, fee, abs(ref - px) * q, q + 1e-12 < p.qty, reason)
     book.apply(f)
