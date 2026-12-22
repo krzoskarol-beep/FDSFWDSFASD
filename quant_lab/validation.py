@@ -229,6 +229,44 @@ def benchmarks(ctx: Ctx, a: int, b: int, fee_bps: float = 10.0) -> dict:
     return out
 
 
+# AUDIT V2 pkt 25: dwa brakujące punkty odniesienia, z parametrami ustalonymi z góry (bez dopasowania do wyniku)
+TREND_SMA_H = 50 * 24        # prosty trend: cena > średnia 50-dniowa
+BALANCED_REBAL_H = 7 * 24    # portfel zrównoważony: 50% koszyk kryptowalut, 50% gotówka, rebalans co tydzień
+
+
+def benchmark_weights(ctx: Ctx) -> dict[str, pd.DataFrame]:
+    """Wagi pasywnych punktów odniesienia (wiersz t używa wyłącznie danych ≤ t):
+    - balanced: 50% równych wag kryptowalut + 50% gotówki, rebalans co tydzień;
+    - trend_sma: równe wagi kryptowalut z zamknięciem > SMA(50 dni), rebalans raz na dobę, reszta w gotówce."""
+    syms = [s for s in ctx.symbols if s not in STABLE]
+    C = ctx.close[syms]
+    on = C.notna()
+    eq = on.div(on.sum(axis=1).replace(0, np.nan), axis=0).fillna(0.0)
+    keep = np.arange(len(C)) % BALANCED_REBAL_H == 0
+    bal = (0.5 * eq).where(pd.Series(keep, index=C.index), np.nan).ffill().fillna(0.0)
+    up = (C > C.rolling(TREND_SMA_H, min_periods=TREND_SMA_H).mean()) & on
+    tw = up.div(up.sum(axis=1).replace(0, np.nan), axis=0).fillna(0.0)
+    keep_d = np.arange(len(C)) % 24 == 0
+    tr = tw.where(pd.Series(keep_d, index=C.index), np.nan).ffill().fillna(0.0)
+    full = lambda W: W.reindex(columns=ctx.symbols, fill_value=0.0)  # noqa: E731
+    return {"balanced": full(bal), "trend_sma": full(tr)}
+
+
+def benchmarks_v2(ctx: Ctx, a: int, b: int, costs, capital: float = 6000.0) -> dict:
+    """Punkty odniesienia przez ten sam symulator i te same koszty co strategie, bez limitów ryzyka
+    (pasywne portfele odniesienia nie są handlowane), na przedziale świec [a, b)."""
+    from .execution import Risk
+    from .simulator import simulate
+    out = benchmarks(ctx, a, b, costs.fee_bps)
+    passive = Risk(max_position=1.0, stop_pct=None, max_gross=1.0, rebalance_band=0.02, dd_halt=1.0,
+                   reentry_cooldown=0)
+    for name, W in benchmark_weights(ctx).items():
+        res = simulate(f"bench_{name}", W, ctx, costs, passive, capital=capital, start=a, end=b,
+                       crash_block=1e9, manip_reject=1e9)
+        out[name] = {**_curve_stats(res.equity), "fees": res.fees, "slippage": res.slippage}
+    return out
+
+
 # ------------------------------------------------------------------------------------- przestrzeń parametrów
 
 def neighbors(sp: S.Spec, limit: int = 12) -> list[S.Spec]:

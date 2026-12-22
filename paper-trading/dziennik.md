@@ -659,3 +659,17 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   większość przewagi lidera. Pierwsza wersja rankingu pokazywała jednego „świetnego” tradera, ale to był błąd
   liczenia (jedno zlecenie liczone kilkaset razy) — poprawiony, zanim wyciągnięto z niego wnioski.
 - Ranking liczy się raz na dobę i jest zapisywany. Zmiana portfela kopiującego wymaga decyzji Karola.
+
+### 2026-12-22 (noc, cd.) — AI Quant Lab: AUDIT V2, etap 6 (walidacja, odniesienia, zbiór końcowy, pulpit)
+
+- Pełna walidacja 12 głównych portfeli powtórzona na kodzie po poprawkach błędów krytycznych: **0 z 12 przechodzi**,
+  tak jak wcześniej. Poprawki prawie nie zmieniły wyników (najwyżej 0,14 punktu procentowego), bo dotyczyły
+  rzadkich sytuacji.
+- Dodane porównania: portfel „pół na pół” (połowa krypto, połowa gotówki) i prosty trend (kupuj, gdy cena jest
+  powyżej średniej z 50 dni). Za 2 lata: BTC −53%, koszyk −67%, pół na pół −36%, prosty trend −46%, gotówka 0%.
+  **Żaden portfel nie pobił gotówki.**
+- Nowy zbiór końcowy: dane od 22.12.2026 00:00, których jeszcze nikt nie widział. Ocena będzie możliwa dopiero po
+  30 dniach (od 21.01.2027), jednorazowo. Ustawienia 12 portfeli są zapisane — portfel zmieniony później nie będzie
+  oceniany.
+- Pulpit ma nowe części: skąd biorą się straty, jak trafne są prognozy, jakość danych, czego system się nauczył,
+  porównanie z kupieniem i trzymaniem oraz ranking traderów.

@@ -25,6 +25,9 @@ przechodzić także przed poprawką). Po poprawce (commit 4dfe610): **16 passed*
 | V2-F1 | wysoki (strategia M01) | zamknięty decyzją: ML nie jest włączany | etap 3 | ablacja „z ML” w `STRATEGY_ATTRIBUTION.md` |
 | V2-A1 | wysoki (metoda atrybucji) | naprawiony przed raportem | etap 3 | `test_attribution_components_are_consistent` |
 | V2-Q1 | średni (jakość danych) | naprawiony przed commitem | etap 2 | `test_freshness_anomalies_and_cross_venue_consistency` |
+| V2-R1 | średni (ranking inwestorów) | naprawiony przed raportem | 8b687e9 | `test_copy_delay_groups_partial_fills_and_handles_shorts` |
+| V2-R2 | średni (obciążenie API) | naprawiony | 491bb51 | `test_pipeline_runs_investor_ranking_at_most_daily_even_after_failure` |
+| V2-D1 | niski (pulpit) | naprawiony przed commitem | etap 6 | `test_stage9_dashboard.py` (istniejące, bez zmian) |
 
 ---
 
@@ -200,3 +203,25 @@ wagach ~10%. Zastąpiona przez „te same decyzje, wykonywane najwyżej raz na d
 Pierwsza wersja (sam próg 12 × MAD) oznaczyła wszystkie 10 instrumentów na prawdziwych danych. W rzeczywistości
 były to spadki całego rynku 2026-12-04/05 (6–9 instrumentów w tej samej godzinie). Teraz podejrzane są tylko:
 zły tick z powrotem, skok idiosynkratyczny i złe OHLC; ruchy rynku trafiają do `market_moves`.
+
+
+## V2-R1. Ranking inwestorów liczył częściowe wykonania jako osobne transakcje (naprawione przed raportem)
+
+Pierwsza wersja `investor_rank.copy_delay` traktowała każde częściowe wykonanie jednego zlecenia jako osobną
+decyzję. Duże zlecenie rozbite na kilkaset wykonań dawało setki identycznych „transakcji” z tym samym wynikiem.
+Skutek na prawdziwych danych: jeden „kwalifikujący się” lider i średnie rzędu +500 bps z ~1500 „transakcji”.
+Poprawka: wykonania otwierające grupowane po (moneta, godzina, kierunek), cena VWAP. Po poprawce: 0/30 kwalifikujących
+się, u jedynego konta z ≥ 30 decyzjami koszt opóźnienia 30,6 bps. Test odtwarzający: 2 wykonania jednego zlecenia
+dają 1 decyzję; krótka pozycja ma odwrócony znak wyniku.
+
+## V2-R2. Ranking inwestorów uruchamiany w każdym cyklu zamiast raz na dobę
+
+W commicie 8b687e9 pipeline czytał znacznik `investor_rank_last`, ale go nie zapisywał, więc ranking (≈120 zapytań
+do Hyperliquid) uruchamiałby się co godzinę. Wykryte przy przeglądzie własnej zmiany, zanim cokolwiek uruchomiło
+nowy kod na produkcji. Poprawka 491bb51: `investor_rank_daily` zapisuje znacznik przed próbą, także gdy API zawiedzie.
+
+## V2-D1. Nowe sekcje pulpitu przerywały budowę na bazie bez tabeli rankingu
+
+`pandas.read_sql_query` zgłasza `pandas.errors.DatabaseError`, a nie `sqlite3.DatabaseError`, więc brak tabeli
+`investor_rank` (świeża baza, połączenie tylko do odczytu) przerywał budowę pulpitu. Wykryło to 9 istniejących testów
+`test_stage9_dashboard.py`, bez zmian w testach. Poprawka: ten wyjątek też oznacza brak danych.

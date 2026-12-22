@@ -1,0 +1,22 @@
+{
+ "boundary_ts": 1797897600,
+ "configs": {
+  "M01": "3435c911092a98a2",
+  "M02": "d0ec547ebfa6ff94",
+  "M03": "af4e3320bfb8d9b9",
+  "M04": "07c50e9cec197a89",
+  "M05": "5198b64863cf1052",
+  "M06": "cb0e41b809bac5e6",
+  "M07": "51b058f4309e2f66",
+  "M08": "a2bdec59fe5c25b2",
+  "M09": "778200771f62562d",
+  "M10": "99288084f5b2ba28",
+  "M11": "d4d6fe43cea1bc37",
+  "M12": "914589f08f194242"
+ },
+ "last_data_ts_at_seal": 1797840000,
+ "min_bars": 720,
+ "note": "AUDIT V2 pkt 24: zbiór końcowy w przód. Ocena jednorazowa (holdout.evaluate) dopiero po 720 świecach 1h po granicy (≥ 30 dni, czyli nie wcześniej niż 2027-01-21). Stary zbiór zamrożony był już oglądany.",
+ "seal_sha": "c2b503c613051066",
+ "sealed_at": 1797901539
+}

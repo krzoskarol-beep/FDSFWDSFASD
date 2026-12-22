@@ -551,8 +551,12 @@ def build(conn, path: Path) -> Path:
     parts.append(_sec("rynek", "Rynek: Crash Risk, okazje, manipulacje", body,
                       note="Anomalie to przesłanki ryzyka, nie dowód manipulacji."))
 
+    # --- AUDIT V2 pkt 27: moduły, przyczyny strat, prognozy, dane, uczenie, odniesienia, inwestorzy
+    from . import dashboard_v2
+    parts.extend(dashboard_v2.sections(conn, _sec, _table, _e))
+
     rep = conn.execute("SELECT day, path FROM reports ORDER BY day DESC LIMIT 1").fetchone()
-    nav = "".join(f'<a href="#{a}">{t}</a>' for a, t in SECTIONS)
+    nav = "".join(f'<a href="#{a}">{t}</a>' for a, t in SECTIONS + dashboard_v2.SECTIONS_V2)
     doc = f"""<!doctype html><html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
 <title>AI Quant Lab — pulpit</title><style>{CSS}{CSS9}</style></head>
