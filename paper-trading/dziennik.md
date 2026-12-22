@@ -629,3 +629,18 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   jakości danych (świeżość, zgodność giełd, podejrzane ceny, awarie dostawców).
 - Znalezisko: agent ML w portfelu M01 („konsensus 12 agentów”) nigdy nie dawał sygnału. Zmierzę w etapie 3,
   czy włączenie go pomaga, zanim cokolwiek zmienię w działającej strategii.
+
+### 2026-12-22 — AI Quant Lab: AUDIT V2, etapy 3–4 (skąd biorą się straty, czy system się uczy)
+
+- **Skąd straty:** policzone na 2 latach prawdziwych danych (10 kryptowalut). Strategie tracą głównie dlatego, że
+  ich sygnały są złe w rynku, który spadał (samo kupienie i trzymanie BTC/ETH/SOL: −57%), a nie przez koszty.
+  10 z 12 portfeli dobiło do limitu straty 35% i od tamtej pory stoi w gotówce — limit zadziałał tak, jak miał.
+  Wyjątek: portfel „reżim makro” (M11) zarabiał na sygnale, ale za dużo handlował i koszty zjadły zysk.
+- Sprawdzone, co daje każdy moduł portfela M01: ML pogarsza wynik, więc pozostaje wyłączony; wiadomości nie da się
+  ocenić, bo ich historia ma 5 godzin; reszta różnic jest za mała, by coś znaczyła.
+- 6 nowych typów strategii — wszystkie tracą; nie wchodzą do działających portfeli.
+- Filtr „nie handluj, gdy przewaga nie pokrywa kosztów” mocno zmniejsza straty (np. M01 z −31% do −8%), ale
+  głównie przez trzymanie gotówki. Do sprawdzenia na nowych danych, nie jest włączony.
+- System zapisuje teraz wynik każdej decyzji po 1 h, 4 h, 12 h, 24 h, 48 h i 7 dniach. Prognozy ML są gorsze od
+  zwykłego „zgadywania średniej”, a model sam to wykrywa. Hipotezy, które nie przeszły, zostają zapisane jako
+  odrzucone (historia porażek nie znika). Żadna hipoteza nie jest potwierdzona bez sprawdzenia na innych danych.

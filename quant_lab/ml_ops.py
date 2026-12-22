@@ -187,6 +187,35 @@ def _beats(ch: dict, champ: dict | None, margin: float, min_trades: int, auc_tol
 
 
 # ------------------------------------------------------------------------------------------ rejestr
+DEP_LIBS = ("numpy", "pandas", "sklearn", "xgboost", "lightgbm", "catboost")
+
+
+def env_fingerprint() -> dict:
+    """Wersje bibliotek, od których zależy model (AUDIT V2 pkt 19: zmiana zależności unieważnia model)."""
+    import importlib
+    import platform
+    out = {"python": platform.python_version()}
+    for lib in DEP_LIBS:
+        try:
+            out[lib] = importlib.import_module(lib).__version__
+        except Exception:  # noqa: BLE001
+            out[lib] = None
+    return out
+
+
+def dependency_check(row) -> dict:
+    """Porównuje wersje bibliotek zapisane przy rejestracji modelu z bieżącymi. Model bez zapisu wersji
+    (sprzed tej zmiany) jest oznaczany jako nieweryfikowalny, ale nie wycofywany automatycznie."""
+    if row is None:
+        return {"changed": False, "status": "no_model"}
+    saved = json.loads(row["metrics"] or "{}").get("env")
+    if not saved:
+        return {"changed": False, "status": "unknown_env"}
+    now = env_fingerprint()
+    diff = {k: (saved.get(k), now.get(k)) for k in set(saved) | set(now) if saved.get(k) != now.get(k)}
+    return {"changed": bool(diff), "status": "changed" if diff else "same", "diff": diff}
+
+
 def champion(conn, name: str):
     return conn.execute("SELECT * FROM models WHERE name=? AND status='champion' ORDER BY created_at DESC, "
                         "version DESC LIMIT 1", (name,)).fetchone()
@@ -282,7 +311,7 @@ def champion_challenger(conn, name: str, X: pd.DataFrame, y: pd.Series, fwd: pd.
         ml.register(conn, name, ver, {"t": int(known), "kind": best["kind"], "status": "champion",
                                       "dataset_id": ds_id, "auc_oos": best["auc"], "econ_oos": best["econ"],
                                       "eval": res["eval"], "previous": champ_row["model_id"] if champ_row else None,
-                                      "reason": why}, model, path, model_id=mid)
+                                      "reason": why, "env": env_fingerprint()}, model, path, model_id=mid)
         res["model_id"] = mid
     res["decision"], res["reason"] = decision, why
     conn.execute("INSERT INTO ml_decisions(ts,name,decision,champion_kind,new_kind,reason,results,dataset_id,"
@@ -298,6 +327,8 @@ def log_predictions(conn, name: str, X_now: pd.DataFrame, ts: int, horizon: int)
     """Zapisuje prognozy championa dla bieżącej świecy (przed poznaniem wyniku)."""
     ensure_schema(conn)
     row = champion(conn, name)
+    if dependency_check(row)["changed"]:
+        return 0                     # model z innymi wersjami bibliotek nie prognozuje (monitor go wycofa)
     model = _load(row)
     if model is None or X_now.empty:
         return 0
@@ -337,19 +368,32 @@ def monitor_and_rollback(conn, name: str, realized_fwd: pd.Series, cost: float, 
                                           horizon, bar_seconds=bar_seconds)
     if X_ref is not None and X_cur is not None:
         out["drift"] = feature_drift(X_ref, X_cur)
+    # dryf koncepcji: zależność cecha → wynik się zmieniła (AUC na żywo wyraźnie niższe niż poza próbą przy
+    # wyborze). Alarm informacyjny; samo w sobie nie wycofuje modelu (wycofuje strata po kosztach).
+    auc_oos = json.loads(row["metrics"]).get("auc_oos")
+    if "live_auc" in out and auc_oos is not None and out.get("n_known", 0) >= max(min_n, 200):
+        out["concept_drift"] = {"auc_oos": auc_oos, "auc_live": out["live_auc"],
+                                "alarm": bool(out["live_auc"] < auc_oos - 0.05)}
+    out["dependencies"] = dependency_check(row)
     degraded = ("live_econ" in out and out["live_econ"]["n"] >= min_n and out["live_econ"]["mean_net"] < 0
                 and out.get("live_auc", 1.0) < 0.5)
     drifted = bool(out.get("drift", {}).get("alarm"))
-    out["degraded"], out["drifted"] = degraded, drifted
-    if degraded or drifted:
+    dep_changed = out["dependencies"]["changed"]
+    out["degraded"], out["drifted"], out["dependency_changed"] = degraded, drifted, dep_changed
+    if degraded or drifted or dep_changed:
         prev_id = json.loads(row["metrics"]).get("previous")
         _set_status(conn, row["model_id"], "rolled_back")
         restored = None
-        if prev_id and conn.execute("SELECT 1 FROM models WHERE model_id=?", (prev_id,)).fetchone():
+        prev = conn.execute("SELECT * FROM models WHERE model_id=?", (prev_id,)).fetchone() if prev_id else None
+        if prev is not None and not dependency_check(prev)["changed"]:
             _set_status(conn, prev_id, "champion")
             restored = prev_id
-        cause = "pogorszenie na żywo (strata po kosztach, AUC < 0,5)" if degraded else \
-            f"silny dryf cech (PSI {out['drift']['max_psi']:.2f} w {out['drift']['worst']})"
+        if degraded:
+            cause = "pogorszenie na żywo (strata po kosztach, AUC < 0,5)"
+        elif drifted:
+            cause = f"silny dryf cech (PSI {out['drift']['max_psi']:.2f} w {out['drift']['worst']})"
+        else:
+            cause = f"zmiana wersji bibliotek modelu {out['dependencies']['diff']}"
         db.incident(conn, "model_rollback", "medium", {"model": row["model_id"], "restored": restored, **{
             k: out[k] for k in ("live_auc", "live_econ") if k in out}}, cause=cause,
                     resolution=f"przywrócono {restored}" if restored else "brak poprzedniego modelu — bez sygnału ML")

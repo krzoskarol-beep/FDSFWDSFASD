@@ -14,7 +14,7 @@ import pandas as pd
 
 from . import (validation, auditor, counterfactual, dashboard, db, detectors, evolution, health, lab, macro, market_data,
                readiness, report)
-from . import data_quality, l2, l2_forward, live_signals, ml_ops, sources
+from . import data_quality, decision_log, l2, l2_forward, live_signals, ml_ops, sources
 from . import news as newsmod
 from .config import BY_SYMBOL, CRYPTO, MACRO, OUT_DIR, STABLE, TRADABLE, Paths
 from .timegrid import forward_min
@@ -346,6 +346,14 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
         except Exception as e:  # noqa: BLE001
             summary["l2_forward"] = {"error": f"{type(e).__name__}: {e}"[:300]}
             log.exception("l2_forward")
+        try:                                   # AUDIT V2 pkt 14: wyniki decyzji po 1 h–7 d, MFE/MAE, kontekst
+            summary["decision_outcomes"] = decision_log.resolve(conn)
+            summary["decision_outcomes"]["context_added"] = decision_log.context(conn)
+            summary["decision_outcomes"]["learning_seeded"] = decision_log.seed(
+                conn, Path(__file__).resolve().parent / "audit" / "v2" / "learning_log_seed.json")
+        except Exception as e:  # noqa: BLE001
+            summary["decision_outcomes"] = {"error": f"{type(e).__name__}: {e}"[:300]}
+            log.exception("decision_log")
         _t = time.time()
         log.info("etap %s: start", "ml")
         try:                                   # champion/challenger, prognozy, monitoring i wycofanie modeli
