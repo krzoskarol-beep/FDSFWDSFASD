@@ -1,0 +1,453 @@
+{
+ "zrodlo": "AUDIT V2 etapy 3–4: backtest na prawdziwych danych 2024-12-21 → 2026-12-21 (kopia bazy laboratorium); skrypty v2_stage3_attribution.py i v2_calibration.py. To NIE są wyniki na żywo.",
+ "attribution": [
+  {
+   "atrybucja": "M01",
+   "rodzina": "hybrid",
+   "gross": -1241.47,
+   "fees": 500.59,
+   "spread": 100.12,
+   "slippage_impact": 8.6,
+   "net": -1850.78,
+   "stop_loss_impact": 54.32,
+   "protection_impact": -10.76,
+   "signal_delay_1h_cost": 71.81,
+   "overtrading_cost": -69.16,
+   "fills": 388,
+   "turnover_x": 83.43
+  },
+  {
+   "atrybucja": "M02",
+   "rodzina": "dynport",
+   "gross": -1760.71,
+   "fees": 138.49,
+   "spread": 27.7,
+   "slippage_impact": 1.59,
+   "net": -1928.5,
+   "stop_loss_impact": 29.29,
+   "protection_impact": -5.24,
+   "signal_delay_1h_cost": 25.16,
+   "overtrading_cost": 0.0,
+   "fills": 425,
+   "turnover_x": 23.08
+  },
+  {
+   "atrybucja": "M03",
+   "rodzina": "dynport",
+   "gross": -1546.28,
+   "fees": 313.02,
+   "spread": 62.6,
+   "slippage_impact": 2.58,
+   "net": -1924.48,
+   "stop_loss_impact": -3.96,
+   "protection_impact": 31.12,
+   "signal_delay_1h_cost": -28.26,
+   "overtrading_cost": 0.0,
+   "fills": 1038,
+   "turnover_x": 52.17
+  },
+  {
+   "atrybucja": "M04",
+   "rodzina": "dynport",
+   "gross": -1744.56,
+   "fees": 146.61,
+   "spread": 29.32,
+   "slippage_impact": 1.46,
+   "net": -1921.95,
+   "stop_loss_impact": -4.14,
+   "protection_impact": 23.06,
+   "signal_delay_1h_cost": 89.77,
+   "overtrading_cost": 0.0,
+   "fills": 449,
+   "turnover_x": 24.44
+  },
+  {
+   "atrybucja": "M05",
+   "rodzina": "dynport",
+   "gross": -694.07,
+   "fees": 649.15,
+   "spread": 129.83,
+   "slippage_impact": 5.17,
+   "net": -1478.22,
+   "stop_loss_impact": 78.6,
+   "protection_impact": 0.0,
+   "signal_delay_1h_cost": 138.13,
+   "overtrading_cost": 0.0,
+   "fills": 569,
+   "turnover_x": 108.19
+  },
+  {
+   "atrybucja": "M06",
+   "rodzina": "dynport",
+   "gross": -1386.8,
+   "fees": 367.18,
+   "spread": 73.44,
+   "slippage_impact": 2.75,
+   "net": -1830.16,
+   "stop_loss_impact": 76.25,
+   "protection_impact": 144.57,
+   "signal_delay_1h_cost": 24.48,
+   "overtrading_cost": 0.0,
+   "fills": 901,
+   "turnover_x": 61.2
+  },
+  {
+   "atrybucja": "M07",
+   "rodzina": "dynport",
+   "gross": -1698.79,
+   "fees": 174.05,
+   "spread": 34.81,
+   "slippage_impact": 2.39,
+   "net": -1910.04,
+   "stop_loss_impact": -12.27,
+   "protection_impact": -74.0,
+   "signal_delay_1h_cost": -84.72,
+   "overtrading_cost": 0.0,
+   "fills": 267,
+   "turnover_x": 29.01
+  },
+  {
+   "atrybucja": "M08",
+   "rodzina": "dynport",
+   "gross": -1229.03,
+   "fees": 370.88,
+   "spread": 74.18,
+   "slippage_impact": 5.36,
+   "net": -1679.45,
+   "stop_loss_impact": 139.47,
+   "protection_impact": 79.51,
+   "signal_delay_1h_cost": 229.86,
+   "overtrading_cost": 0.0,
+   "fills": 586,
+   "turnover_x": 61.81
+  },
+  {
+   "atrybucja": "M09",
+   "rodzina": "trend",
+   "gross": -1389.63,
+   "fees": 220.23,
+   "spread": 44.05,
+   "slippage_impact": 2.69,
+   "net": -1656.6,
+   "stop_loss_impact": -0.49,
+   "protection_impact": -65.61,
+   "signal_delay_1h_cost": -55.77,
+   "overtrading_cost": -97.08,
+   "fills": 351,
+   "turnover_x": 36.71
+  },
+  {
+   "atrybucja": "M10",
+   "rodzina": "opportunity",
+   "gross": 28.06,
+   "fees": 20.96,
+   "spread": 4.19,
+   "slippage_impact": 0.52,
+   "net": 2.38,
+   "stop_loss_impact": 25.39,
+   "protection_impact": 0.0,
+   "signal_delay_1h_cost": 85.76,
+   "overtrading_cost": 0.0,
+   "fills": 10,
+   "turnover_x": 3.49
+  },
+  {
+   "atrybucja": "M11",
+   "rodzina": "macro_regime",
+   "gross": 214.56,
+   "fees": 767.89,
+   "spread": 153.58,
+   "slippage_impact": 3.63,
+   "net": -710.54,
+   "stop_loss_impact": 471.58,
+   "protection_impact": -4.72,
+   "signal_delay_1h_cost": 35.68,
+   "overtrading_cost": 0.0,
+   "fills": 677,
+   "turnover_x": 127.98
+  },
+  {
+   "atrybucja": "M12",
+   "rodzina": "buyhold",
+   "gross": -3392.58,
+   "fees": 5.6,
+   "spread": 1.12,
+   "slippage_impact": 0.03,
+   "net": -3399.34,
+   "stop_loss_impact": 0.0,
+   "protection_impact": 0.0,
+   "signal_delay_1h_cost": 0.0,
+   "overtrading_cost": 0.0,
+   "fills": 3,
+   "turnover_x": 0.93
+  }
+ ],
+ "ablations_M01": [
+  {
+   "ablacja": "M01",
+   "wariant": "bazowy (jak w laboratorium)",
+   "net_pct": -30.85,
+   "max_dd_pct": 35.35,
+   "fills": 388,
+   "fees": 500.59
+  },
+  {
+   "ablacja": "M01",
+   "wariant": "z ML (agent 09 z prawdziwymi prognozami OOS)",
+   "net_pct": -32.32,
+   "max_dd_pct": 35.47,
+   "fills": 397,
+   "fees": 490.83
+  },
+  {
+   "ablacja": "M01",
+   "wariant": "bez wiadomości",
+   "net_pct": -30.85,
+   "max_dd_pct": 35.35,
+   "fills": 388,
+   "fees": 500.59
+  },
+  {
+   "ablacja": "M01",
+   "wariant": "bez śledzenia dużych graczy",
+   "net_pct": -33.18,
+   "max_dd_pct": 35.05,
+   "fills": 359,
+   "fees": 439.2
+  },
+  {
+   "ablacja": "M01",
+   "wariant": "bez filtrów (Crash Risk, manipulacja)",
+   "net_pct": -31.61,
+   "max_dd_pct": 36.11,
+   "fills": 318,
+   "fees": 402.58
+  },
+  {
+   "ablacja": "M01",
+   "wariant": "bez wyjść (stop, trailing)",
+   "net_pct": -31.75,
+   "max_dd_pct": 35.44,
+   "fills": 517,
+   "fees": 628.17
+  },
+  {
+   "ablacja": "M01",
+   "wariant": "bez ochrony zysku",
+   "net_pct": -30.67,
+   "max_dd_pct": 35.09,
+   "fills": 367,
+   "fees": 471.06
+  },
+  {
+   "ablacja": "M01",
+   "wariant": "rebalans co 4 h",
+   "net_pct": -32.45,
+   "max_dd_pct": 35.47,
+   "fills": 398,
+   "fees": 516.53
+  },
+  {
+   "ablacja": "M01",
+   "wariant": "rebalans co 24 h",
+   "net_pct": -32.0,
+   "max_dd_pct": 35.61,
+   "fills": 338,
+   "fees": 460.71
+  },
+  {
+   "ablacja": "M01",
+   "wariant": "pasmo rebalansu 2× szersze",
+   "net_pct": -30.25,
+   "max_dd_pct": 35.07,
+   "fills": 354,
+   "fees": 464.14
+  }
+ ],
+ "calibration": [
+  {
+   "model": "logistic",
+   "n": 165570,
+   "base_rate": 0.4575,
+   "brier": 0.24936,
+   "brier_naive": 0.24733,
+   "logloss": 0.69228,
+   "logloss_naive": 0.68781,
+   "ece": 0.028,
+   "reliability": [
+    {
+     "bin": "0.0–0.1",
+     "n": 11,
+     "mean_p": 0.0472,
+     "freq": 0.1818,
+     "ci_low": 0.0514,
+     "ci_high": 0.477
+    },
+    {
+     "bin": "0.1–0.2",
+     "n": 60,
+     "mean_p": 0.168,
+     "freq": 0.35,
+     "ci_low": 0.2417,
+     "ci_high": 0.4764
+    },
+    {
+     "bin": "0.2–0.3",
+     "n": 1106,
+     "mean_p": 0.2724,
+     "freq": 0.4412,
+     "ci_low": 0.4122,
+     "ci_high": 0.4706
+    },
+    {
+     "bin": "0.3–0.4",
+     "n": 28935,
+     "mean_p": 0.3732,
+     "freq": 0.4611,
+     "ci_low": 0.4554,
+     "ci_high": 0.4669
+    },
+    {
+     "bin": "0.4–0.5",
+     "n": 120563,
+     "mean_p": 0.4384,
+     "freq": 0.4346,
+     "ci_low": 0.4318,
+     "ci_high": 0.4374
+    },
+    {
+     "bin": "0.5–0.6",
+     "n": 11609,
+     "mean_p": 0.534,
+     "freq": 0.446,
+     "ci_low": 0.437,
+     "ci_high": 0.4551
+    },
+    {
+     "bin": "0.6–0.7",
+     "n": 2340,
+     "mean_p": 0.6414,
+     "freq": 0.5474,
+     "ci_low": 0.5272,
+     "ci_high": 0.5675
+    },
+    {
+     "bin": "0.7–0.8",
+     "n": 732,
+     "mean_p": 0.738,
+     "freq": 0.5451,
+     "ci_low": 0.5089,
+     "ci_high": 0.5808
+    },
+    {
+     "bin": "0.8–0.9",
+     "n": 201,
+     "mean_p": 0.8402,
+     "freq": 0.5771,
+     "ci_low": 0.508,
+     "ci_high": 0.6433
+    },
+    {
+     "bin": "0.9–1.0",
+     "n": 13,
+     "mean_p": 0.918,
+     "freq": 0.6923,
+     "ci_low": 0.4237,
+     "ci_high": 0.8732
+    }
+   ]
+  },
+  {
+   "model": "lightgbm",
+   "n": 165570,
+   "base_rate": 0.4575,
+   "brier": 0.25364,
+   "brier_naive": 0.24733,
+   "logloss": 0.70413,
+   "logloss_naive": 0.68781,
+   "ece": 0.0504,
+   "reliability": [
+    {
+     "bin": "0.0–0.1",
+     "n": 140,
+     "mean_p": 0.0728,
+     "freq": 0.4357,
+     "ci_low": 0.3564,
+     "ci_high": 0.5185
+    },
+    {
+     "bin": "0.1–0.2",
+     "n": 768,
+     "mean_p": 0.158,
+     "freq": 0.5938,
+     "ci_low": 0.5586,
+     "ci_high": 0.6279
+    },
+    {
+     "bin": "0.2–0.3",
+     "n": 4524,
+     "mean_p": 0.2689,
+     "freq": 0.4876,
+     "ci_low": 0.4731,
+     "ci_high": 0.5022
+    },
+    {
+     "bin": "0.3–0.4",
+     "n": 44735,
+     "mean_p": 0.3653,
+     "freq": 0.4367,
+     "ci_low": 0.4321,
+     "ci_high": 0.4413
+    },
+    {
+     "bin": "0.4–0.5",
+     "n": 89861,
+     "mean_p": 0.4422,
+     "freq": 0.4356,
+     "ci_low": 0.4323,
+     "ci_high": 0.4388
+    },
+    {
+     "bin": "0.5–0.6",
+     "n": 18778,
+     "mean_p": 0.5337,
+     "freq": 0.45,
+     "ci_low": 0.4429,
+     "ci_high": 0.4572
+    },
+    {
+     "bin": "0.6–0.7",
+     "n": 3336,
+     "mean_p": 0.6386,
+     "freq": 0.4418,
+     "ci_low": 0.4251,
+     "ci_high": 0.4588
+    },
+    {
+     "bin": "0.7–0.8",
+     "n": 1373,
+     "mean_p": 0.7473,
+     "freq": 0.4989,
+     "ci_low": 0.4725,
+     "ci_high": 0.5253
+    },
+    {
+     "bin": "0.8–0.9",
+     "n": 1004,
+     "mean_p": 0.8503,
+     "freq": 0.5488,
+     "ci_low": 0.5179,
+     "ci_high": 0.5793
+    },
+    {
+     "bin": "0.9–1.0",
+     "n": 1051,
+     "mean_p": 0.9387,
+     "freq": 0.6394,
+     "ci_low": 0.6099,
+     "ci_high": 0.6679
+    }
+   ]
+  }
+ ]
+}

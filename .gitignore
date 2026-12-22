@@ -30,3 +30,8 @@ paper-trading/forward/last-error.json
 paper-trading/forward/notifications.sqlite*
 paper-trading/forward/panel.html
 paper-trading/forward/tydzien-*.md
+
+# AI Quant Lab: bazy robocze i kopie poza repozytorium (stan przechodzi między przebiegami CI jako artefakt)
+quant_lab/store/
+lab-home/
+quant_lab/risk_limits.approval.json

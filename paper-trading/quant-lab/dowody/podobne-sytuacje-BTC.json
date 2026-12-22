@@ -1,0 +1,50 @@
+{
+ "query": {
+  "symbol": "BTC",
+  "ts": 1797822000,
+  "r24": -0.0198,
+  "r168": -0.0377,
+  "vol24": 0.0068,
+  "rsi14": 36.588,
+  "volz": -0.9686,
+  "opp": 20.4096,
+  "manip": 0.0055,
+  "crash": 13.716,
+  "regime": 0.0718
+ },
+ "n": 50,
+ "horizon_h": 24,
+ "median_return_after_costs": 0.003159460226914226,
+ "worst_return": -0.05341283275002644,
+ "avg_max_drawdown": -0.018489390469887946,
+ "worst_drawdown": -0.08646350106307576,
+ "hit_rate_after_costs": 0.54,
+ "mean_distance": 0.5694980461813285,
+ "examples": [
+  {
+   "ts": 1750982400,
+   "symbol": "LINK",
+   "distance": 0.408
+  },
+  {
+   "ts": 1750975200,
+   "symbol": "LINK",
+   "distance": 0.422
+  },
+  {
+   "ts": 1784271600,
+   "symbol": "AVAX",
+   "distance": 0.44
+  },
+  {
+   "ts": 1766476800,
+   "symbol": "ADA",
+   "distance": 0.458
+  },
+  {
+   "ts": 1766484000,
+   "symbol": "LINK",
+   "distance": 0.484
+  }
+ ]
+}
