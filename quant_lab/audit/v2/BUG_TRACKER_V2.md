@@ -22,7 +22,8 @@ przechodzić także przed poprawką). Po poprawce (commit 4dfe610): **16 passed*
 | V2-T1 | niski (testy) | otwarty | — | `test_integration.py::test_counterfactual_separate_db_read_only_main` |
 | V2-S1 | wykryty w trakcie | naprawiony przed commitem | 4dfe610 | `test_stage10_scenarios.py::test_balance_consistent_after_100k_simulated_trades` |
 | V2-L1 | wysoki (weryfikacja L2) | naprawiony | etap 2 | `test_audit_v2_stage2.py::test_books_collected_for_every_traded_instrument` |
-| V2-F1 | wysoki (strategia M01) | otwarty — decyzja w etapie 3 | — | ablacja „z ML” w `STRATEGY_ATTRIBUTION.md` |
+| V2-F1 | wysoki (strategia M01) | zamknięty decyzją: ML nie jest włączany | etap 3 | ablacja „z ML” w `STRATEGY_ATTRIBUTION.md` |
+| V2-A1 | wysoki (metoda atrybucji) | naprawiony przed raportem | etap 3 | `test_attribution_components_are_consistent` |
 | V2-Q1 | średni (jakość danych) | naprawiony przed commitem | etap 2 | `test_freshness_anomalies_and_cross_venue_consistency` |
 
 ---
@@ -180,6 +181,19 @@ Poprawka: wszystkie `TRADABLE` + raport pokrycia `l2.coverage()`. Szczegóły i 
 ml_proba`), więc agent 09_ml zawsze zwraca NaN. Portfel M01 („konsensus 12 agentów”) działał w praktyce bez
 ML. Nie włączam ML po cichu w działającej strategii forward: zmiana logiki = nowa wersja strategii, decyzja na
 podstawie ablacji poza próbą (etap 3). Do tego czasu stan jest jawny: M01 = konsensus bez ML.
+
+Wynik ablacji (etap 3): z prawdziwymi prognozami ML poza próbą M01 traci −32,32% zamiast −30,85%. Kalibracja
+(etap 4): prognozy modeli są gorsze od prognozy naiwnej (Brier 0,2494 wobec 0,2473). Decyzja: agent ML zostaje
+wyłączony w M01, a opis portfela mówi to wprost. Naprawienie „podłączenia” bez dowodu poprawy pogorszyłoby wynik.
+
+## V2-A1. Atrybucja kosztów przez symulację „bez kosztów” dawała błędne wartości (naprawione przed raportem)
+
+Pierwsza wersja liczyła prowizje jako różnicę wyniku przebiegu z prowizją i bez niej. Dla M01 wyszło
+−14,74 USD przy 500,59 USD faktycznie zapłaconych. Bez kosztów strategia idzie inną ścieżką: 580 zamiast 388
+wykonań i inny moment przekroczenia limitu obsunięcia. Teraz koszty są liczone księgowo na rzeczywistych
+wykonaniach, a test pilnuje tożsamości: brutto = netto + prowizje + spread + wpływ na rynek oraz prowizje = 10 bps
+obrotu. Druga poprawka przed raportem: miara nadmiernego handlu z pasmem 15% blokowała każdą transakcję przy
+wagach ~10%. Zastąpiona przez „te same decyzje, wykonywane najwyżej raz na dobę”.
 
 ## V2-Q1. Wykrywanie anomalii cen oznaczało prawdziwe ruchy rynku jako błędy (naprawione przed commitem)
 
