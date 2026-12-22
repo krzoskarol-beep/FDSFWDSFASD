@@ -48,7 +48,7 @@ moduł nie składa prawdziwych zleceń, limity ryzyka nie zostały zmienione.
 | 26 | Test 72 h | **nie zaliczony — nie został jeszcze uruchomiony u Karola** | PRODUCTION_READINESS_V2 | — |
 | 27 | Pulpit: moduły, straty, prognozy, dane, uczenie, ulepszenia, L2, odniesienia | zrobione | dashboard_v2.py | etap 6 |
 | 28 | Niezależny audyt (5 subagentów) | 26 zgłoszeń naprawionych (25 z testem przed poprawką), reszta otwarta i opisana | BUG_TRACKER_V2, pkt28_tests_before_after.txt | e0e8a56, 58ccf76, 18ba9f5, c2d6771, 0d820b7 |
-| 29 | Weryfikacja z czystego klonu | zob. PRODUCTION_READINESS_V2 | — | — |
+| 29 | Weryfikacja z czystego klonu | **zrobione na opublikowanym `e29085c`: 346 passed, pokrycie 90,03%** | sekcja niżej | e29085c |
 
 ## Pkt 22–23. Walidacja po poprawkach P0
 
@@ -119,6 +119,18 @@ automatycznych wznowień). Werdykt się nie zmienia: brak udowodnionej przewagi.
 
 Do decyzji Karola: blokada zakupów przy ryzyku krachu ≥ 61 działa dziś tylko w trybie defensywnym, a GUARDRAILS.md
 opisuje ją bez tego warunku. Nie zmieniałem tego sam, bo zmienia to działanie portfeli w trakcie testu forward.
+
+## Pkt 29. Weryfikacja z czystego klonu
+
+Na dokładnie opublikowanym commicie, pobranym z GitHuba (nie z lokalnego katalogu):
+- commit `e29085c607a859454d225649892eb4bee98f2230` (gałąź `claude/jolly-babbage-ct5ogo`, PR #41);
+- `git clone` → `git checkout e29085c…` → nowe venv (Python 3.13.18) → `pip install -r quant_lab/requirements.txt pytest pytest-cov`:
+  34 s;
+- pełny zestaw: **346 passed, 0 failed, pokrycie 90,03%** (próg 85%), 593 s;
+- CI GitHuba dla 11cad26 (ten sam kod; e29085c zmienia tylko raporty): tests, docker, cycle — zielone.
+
+Ten zapis dodaje osobny commit, który zmienia tylko ten plik (`git diff e29085c -- quant_lab` pokazuje wyłącznie
+`audit/v2/AUDIT_V2.md`).
 
 ## Polecenia
 
