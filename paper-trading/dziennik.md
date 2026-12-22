@@ -574,3 +574,10 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 21.12 zweryfikowana, pokrycie 492/503): 0 transakcji, 2 otwarte, −5,93 zł (≈ −1,4 $, −0,06%),
   DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +1,4% (721,14 → 731,48 $).
 - Trening: SPY od startu +4,4%; nad SPY tylko analitycy (+5,3%) i insiderzy (+4,9%); 0 zamkniętych transakcji.
+
+## 2026-12-22 (wtorek) — rutyna 14:37
+
+- Odprawa, raport brokerski, nowe źródła, trening (zlecenia papierowe na otwarcie), cykl — bez handlu.
+- **Błąd danych do poprawy wieczorem:** `zrodla` — Yahoo zwracało 401 „Invalid Crumb” (691 błędów yfinance), a
+  licznik pokazał 503 pobrane i 0 nieudanych: yfinance przy błędzie oddaje pustą tabelę, którą liczymy jak sukces.
+  Raport opiera się dziś głównie na historii z pamięci (świeże zmiany rekomendacji i Form 4 mogą brakować).

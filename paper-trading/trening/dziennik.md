@@ -205,3 +205,12 @@ punkty przy zerze zamkniętych transakcji — szum, nie sygnał.
 ok. 1 pkt (analitycy +6,1% → +5,3%, zbieg +5,2% → +4,1%) — „zbieg” spadł już pod SPY. Zyskały portfele spoza tej
 branży (jakość, insiderzy). To ten sam wniosek co w zeszłym tygodniu, tylko z drugiej strony: przewaga dwóch portfeli
 była betą jednego sektora, a nie trafnym wyborem spółek; nadal 0 zamkniętych transakcji, więc to szum.
+
+### 2026-12-22 13:52 UTC
+
+- analitycy: zlecenie kupna CRM na najbliższe otwarcie
+- liderzy: zlecenie kupna MRNA na najbliższe otwarcie
+- wieloryby: zlecenie kupna GPC na najbliższe otwarcie
+- zbieg: zlecenie kupna NEM na najbliższe otwarcie
+- podwyzki: zlecenie kupna DG na najbliższe otwarcie
+- insiderzy: zlecenie kupna CRH na najbliższe otwarcie
