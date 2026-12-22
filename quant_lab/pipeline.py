@@ -69,6 +69,23 @@ def sync_data(conn, hourly_days: int = 730, with_intraday: bool = True, with_mac
     return out
 
 
+def investor_rank_daily(conn, now: float | None = None, rank=None) -> dict:
+    """AUDIT V2 pkt 21: ranking raz na dobę. Znacznik ustawiany także po nieudanej próbie, żeby awaria API nie
+    powodowała 120 zapytań w każdym cyklu."""
+    now = time.time() if now is None else now
+    last = float(db.get_meta(conn, "investor_rank_last", 0) or 0)
+    if now - last < 86400:
+        return {"status": "skipped", "next_in_h": round((86400 - (now - last)) / 3600, 1)}
+    db.set_meta(conn, "investor_rank_last", now)
+    conn.commit()
+    try:
+        ranked = (rank or investor_rank.rank)()
+        investor_rank.store(conn, ranked, int(now))
+        return {"status": "ok", "ranked": len(ranked), "eligible": sum(bool(c.get("eligible")) for c in ranked)}
+    except Exception as e:  # noqa: BLE001
+        return {"status": "error", "error": f"{type(e).__name__}: {e}"[:200]}
+
+
 def live_extras(conn) -> dict:
     """Księga zleceń i instrumenty pochodne (tylko na żywo — brak darmowej historii)."""
     out = {"books": {}, "derivatives": None}
@@ -305,15 +322,7 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
                 summary["extras"]["sources"] = {"error": f"{type(e).__name__}: {e}"[:200]}
                 db.health(conn, "sources", "error", summary["extras"]["sources"])
             # AUDIT V2 pkt 21: ranking śledzonych inwestorów (raz na dobę; analiza, bez kopiowania)
-            try:
-                last = db.get_meta(conn, "investor_rank_last", 0) or 0
-                if time.time() - float(last) >= 86400:
-                    ranked = investor_rank.rank()
-                    investor_rank.store(conn, ranked, int(time.time()))
-                    summary["extras"]["investor_rank"] = {"ranked": len(ranked),
-                                                          "eligible": sum(bool(c.get("eligible")) for c in ranked)}
-            except Exception as e:  # noqa: BLE001
-                summary["extras"]["investor_rank"] = {"error": f"{type(e).__name__}: {e}"[:200]}
+            summary["extras"]["investor_rank"] = investor_rank_daily(conn)
             log.info("etap %s: koniec (%.1f s) %s", "extras", time.time() - _t, str(summary["extras"])[:300])
         if news_fetch:
             import requests

@@ -189,3 +189,19 @@ def test_rank_does_not_follow_top_pnl_blindly_and_retries_rate_limit():
     assert ir.store(c, out, 1) == 2
     with pytest.raises(sqlite3.DatabaseError):
         c.execute("UPDATE investor_rank SET eligible=1")
+
+
+def test_pipeline_runs_investor_ranking_at_most_daily_even_after_failure(tmp_path):
+    from quant_lab import pipeline
+    c = db.connect(tmp_path / "p.sqlite")
+    calls = []
+
+    def boom():
+        calls.append(1)
+        raise SourceUnavailable("HTTP 429")
+    assert pipeline.investor_rank_daily(c, now=1_000_000, rank=boom)["status"] == "error"
+    assert pipeline.investor_rank_daily(c, now=1_000_000 + 3600, rank=boom)["status"] == "skipped"
+    ok = pipeline.investor_rank_daily(c, now=1_000_000 + 86400, rank=lambda: [
+        {"address": "0x1", "rank_pnl": 1, "eligible": False, "reasons": ["x"]}])
+    assert ok == {"status": "ok", "ranked": 1, "eligible": 0} and len(calls) == 1
+    assert c.execute("SELECT COUNT(*) FROM investor_rank").fetchone()[0] == 1
