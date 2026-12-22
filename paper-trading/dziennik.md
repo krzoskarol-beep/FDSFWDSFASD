@@ -581,3 +581,14 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - **Błąd danych do poprawy wieczorem:** `zrodla` — Yahoo zwracało 401 „Invalid Crumb” (691 błędów yfinance), a
   licznik pokazał 503 pobrane i 0 nieudanych: yfinance przy błędzie oddaje pustą tabelę, którą liczymy jak sukces.
   Raport opiera się dziś głównie na historii z pamięci (świeże zmiany rekomendacji i Form 4 mogą brakować).
+
+### 2026-12-22 wieczór (rutyna 22:37) — poprawka `zrodla`, hipoteza 20
+
+- **Ulepszenie dnia = błąd znaleziony dziś, bez badania hipotezy:** `zrodla` liczy teraz błąd zalogowany przez
+  yfinance (401/„Invalid Crumb”) jako nieudaną próbę (do 3 prób); spółka bez udanego pobrania nie jest oznaczana jako
+  świeża, więc kolejny przebieg ponowi pobranie, a licznik „nieudane” pokazuje prawdę. Test bez sieci; 527 testów.
+- **Nowa hipoteza 20:** odbicie po usunięciu z S&P 500 (Chen, Noronha i Singal 2004), rodzina przepływy funduszy
+  indeksowych; rdzeń SPY + 5% na usuniętą spółkę przez 60 sesji. Kolejka niezbadanych: 14–20 (10 czeka na dane).
+- Forward v1 (sesja 22.12 zweryfikowana, pokrycie 488/503): 0 zamkniętych transakcji, 3 otwarte pozycje, −3,01 zł
+  (≈ −0,7 $, −0,03%), DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +1,0% (721,14 → 728,70 $).
+- Trening: SPY od startu +4,0%; wszystkie 7 portfeli pod SPY (od insiderzy +3,7% do podwyzki +0,7%); 0 zamkniętych.

@@ -214,3 +214,17 @@ była betą jednego sektora, a nie trafnym wyborem spółek; nadal 0 zamkniętyc
 - zbieg: zlecenie kupna NEM na najbliższe otwarcie
 - podwyzki: zlecenie kupna DG na najbliższe otwarcie
 - insiderzy: zlecenie kupna CRH na najbliższe otwarcie
+
+### 2026-12-22 21:38 UTC
+
+- analitycy: KUPNO CRM na otwarciu 2026-12-22 po 155.46 $ (1,053 $)
+- liderzy: KUPNO MRNA na otwarciu 2026-12-22 po 247.68 $ (1,017 $)
+- wieloryby: KUPNO GPC na otwarciu 2026-12-22 po 117.82 $ (1,034 $)
+- zbieg: KUPNO NEM na otwarciu 2026-12-22 po 105.61 $ (1,041 $)
+- podwyzki: KUPNO DG na otwarciu 2026-12-22 po 141.24 $ (1,009 $)
+- insiderzy: KUPNO CRH na otwarciu 2026-12-22 po 88.00 $ (1,049 $)
+
+**Wniosek 22.12 (własny):** SPY spadł (od startu z +4,4% do +4,0%), a wszystkie 7 portfeli jest już pod SPY;
+najmocniej oberwali dotychczasowi liderzy: analitycy z +5,3% do +2,2%, zbieg z +4,1% do +1,0% (półprzewodniki i
+pamięci). W dwa dni przewaga zbudowana na jednym sektorze zniknęła z nawiązką — koncentracja sektorowa to ryzyko,
+nie przewaga. Nadal 0 zamkniętych transakcji, więc ocena trafności reguł niemożliwa.

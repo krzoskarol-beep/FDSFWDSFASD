@@ -2,12 +2,12 @@
   "strategy_id": "strategia-v1",
   "content_hash": "5e5b7ab5c58ce3bf0a2f20d783acbfca0ec2f9c274fb2ad6b4ec2c90cf4b466b",
   "freeze_date": "2026-12-07",
-  "updated_at": "2026-12-21T21:56:47Z",
+  "updated_at": "2026-12-22T21:55:04Z",
   "trades": 0,
-  "open_positions": 2,
+  "open_positions": 3,
   "capital_pln": 10000.0,
-  "equity_pln": 9994.07445387664,
-  "cash_pln": 9264.801582152397,
+  "equity_pln": 9996.992037611715,
+  "cash_pln": 8883.300321381055,
   "positions": [
     {
       "symbol": "NDAQ",
@@ -16,8 +16,8 @@
       "day": "2026-12-09",
       "stop": 106.97410982414513,
       "risk": 38.62218666438965,
-      "value": 464.1466309143216,
-      "pnl": -9.362705506557404
+      "value": 472.0277144811553,
+      "pnl": -1.4816219397237091
     },
     {
       "symbol": "FOX",
@@ -26,34 +26,48 @@
       "day": "2026-12-09",
       "stop": 57.206206089250124,
       "risk": 29.163690748125816,
-      "value": 265.126240809921,
-      "pnl": 3.4371593831957057
+      "value": 271.1940000276263,
+      "pnl": 9.504918600901021
+    },
+    {
+      "symbol": "GM",
+      "qty": 1,
+      "entry": 92.00000335693359,
+      "day": "2026-12-22",
+      "stop": 80.85880664365425,
+      "risk": 46.95248972749477,
+      "value": 370.47000172187836,
+      "pnl": -11.031259049462392
     }
   ],
   "execution_ledger": 1,
   "quality": {
-    "expected": "2026-12-21",
-    "session": "2026-12-21",
+    "expected": "2026-12-22",
+    "session": "2026-12-22",
     "current": true,
     "online": true,
     "members": 503,
     "missing": [
-      "BA",
-      "CMG",
-      "COHR",
-      "CPRT",
-      "CSX",
-      "EL",
+      "ALLE",
+      "CRH",
+      "DVA",
+      "EG",
       "FDXF",
       "HONA",
-      "MDLZ",
-      "RDDT",
+      "KIM",
+      "NRG",
+      "PKG",
+      "PNC",
+      "PWR",
+      "SKYD",
+      "TWLO",
+      "VEEV",
       "VYLR"
     ],
-    "covered": 492,
-    "minimum": 492,
-    "spy": 731.47998046875,
-    "usd_pln": 4.134200096130371,
+    "covered": 488,
+    "minimum": 488,
+    "spy": 728.7000122070312,
+    "usd_pln": 4.148600101470947,
     "last_membership_change": "2026-12-04",
     "backup": []
   },
@@ -63,12 +77,12 @@
   "profit_factor": null,
   "expectancy_r": null,
   "max_dd_pct": 0.2856364680824286,
-  "net_pln": -5.925546123360618,
+  "net_pln": -3.0079623882847955,
   "cagr_pct": null,
   "stopped": false,
   "stop_reason": "kontynuuj",
   "period": {
     "start": "2026-12-08",
-    "end": "2026-12-21"
+    "end": "2026-12-22"
   }
 }

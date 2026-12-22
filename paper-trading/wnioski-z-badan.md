@@ -73,3 +73,9 @@ jak w badaniu głównym, wynik w PLN i w USD.
   bez ostrzeżenia, a to zmienia uniwersum wstecznie — raporty nowych badań muszą zapisywać wersję źródła (U15), a
   starszych wyników nie przeliczamy pod nowe dane. Nowa hipoteza 19 z dotąd niebadanej rodziny opcji / zmienności
   implikowanej (rotacja wartość/wzrost sygnałem VIX), zgodnie z wnioskami: ETF, zawsze pełna ekspozycja.
+- 22.12 — bez badania hipotezy (ulepszenie dnia = błąd znaleziony dziś): yfinance przy odmowie Yahoo (401 „Invalid
+  Crumb”) loguje błąd i oddaje pustą tabelę, a my liczyliśmy to jak sukces. Wniosek ogólny dla danych: „brak
+  wyników” i „błąd pobrania” trzeba rozróżniać jawnie, inaczej raport po cichu opiera się na starych danych. Trening:
+  przewaga portfeli opartych na jednym sektorze zniknęła w dwa dni — potwierdza, że oceniamy tylko przy kontroli
+  koncentracji. Nowa hipoteza 20 z rodziny przepływów funduszy indeksowych (odbicie po usunięciu z S&P 500), z
+  rdzeniem SPY, żeby zachować pełną ekspozycję.
