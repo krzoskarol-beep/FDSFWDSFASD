@@ -51,7 +51,9 @@ def ensure_schema(conn) -> None:
 
 
 def config_hash(sp: S.Spec) -> str:
-    raw = json.dumps({"family": sp.family, "params": sp.params, "risk": sp.risk}, sort_keys=True, default=str)
+    # V2-M3: wersja w skrócie — nowa wersja strategii (np. zmieniony kod rodziny) nie dziedziczy ocen poprzedniej
+    raw = json.dumps({"family": sp.family, "version": sp.version, "params": sp.params, "risk": sp.risk},
+                     sort_keys=True, default=str)
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
@@ -309,10 +311,19 @@ def frozen_boundary(conn, ctx: Ctx, frac: float = 0.25) -> int:
     return b
 
 
-def frozen_accesses(conn, sid: str, chash: str) -> int:
+def frozen_accesses(conn, sid: str, chash: str | None = None) -> int:
+    """V2-M2: dostępy do zbioru zamrożonego dla strategii w KAŻDEJ konfiguracji — zmiana parametru po obejrzeniu
+    wyniku nie czyni kolejnej oceny „pierwszą”. `chash` zostawiony dla zgodności wywołań (nie zawęża)."""
     ensure_schema(conn)
-    return conn.execute("SELECT COUNT(*) FROM frozen_access WHERE strategy_id=? AND config_hash=?",
-                        (sid, chash)).fetchone()[0]
+    return conn.execute("SELECT COUNT(*) FROM frozen_access WHERE strategy_id=?", (sid,)).fetchone()[0]
+
+
+def dsr_trials_variance(srs, t: int) -> float:
+    """V2-M1: wariancja Sharpe'ów prób do DSR. Sąsiedzi parametrów są silnie skorelowani ze strategią, więc ich
+    wariancja zaniża próg E[max SR]; nigdy nie mniej niż wariancja pod H0 (brak przewagi): 1/(T−1)."""
+    h0 = 1.0 / max(t - 1, 1)
+    v = float(np.var(srs, ddof=1)) if srs is not None and len(srs) > 2 else 0.0
+    return max(v if np.isfinite(v) else 0.0, h0)
 
 
 # ------------------------------------------------------------------------------------------------ bramka
@@ -425,7 +436,7 @@ def validate(conn, sp: S.Spec, ctx: Ctx, *, warmup: int = 300, frozen_frac: floa
     trials = n_trials or conn.execute("SELECT COUNT(*) FROM strategies").fetchone()[0] or 1
     trials += len(cands) - 1
     srs = [_sr(R[:, j]) for j in range(R.shape[1])]
-    var_sr = float(np.var(srs, ddof=1)) if len(srs) > 2 else None
+    var_sr = dsr_trials_variance(srs, len(r0))
     rep["dev"] = {**_curve_stats(base.equity), "trades": len(base.trades), "fees": base.fees,
                   "dsr": metrics.deflated_sharpe(r0, trials, var_sr)["dsr"], "n_trials": int(trials),
                   "halted_ts": base.state.book.halted_ts}
@@ -512,10 +523,12 @@ def validate(conn, sp: S.Spec, ctx: Ctx, *, warmup: int = 300, frozen_frac: floa
             rep["frozen"]["note"] = ("limit obsunięcia przekroczony przed granicą: " + (
                 "w zamrożonym okresie płaska gotówka — to nie jest ocena strategii" if flat else
                 "w zamrożonym okresie tylko trzymane pozycje, bez zakupów"))
-        if record:
-            conn.execute("INSERT INTO frozen_access(strategy_id,config_hash,ts,boundary_ts,end_ts,result) "
-                         "VALUES(?,?,?,?,?,?)", (sp.strategy_id, chash, db.now_iso(), bts, int(idx[-1]),
-                                                 json.dumps(metrics.clean(rep["frozen"]["strategy"]))))
+        # V2-M2: każdy wynik policzony na zbiorze zamrożonym zostawia ślad — także podgląd (record=False)
+        conn.execute("INSERT INTO frozen_access(strategy_id,config_hash,ts,boundary_ts,end_ts,result) "
+                     "VALUES(?,?,?,?,?,?)", (sp.strategy_id, chash, db.now_iso(), bts, int(idx[-1]),
+                                             json.dumps({**metrics.clean(rep["frozen"]["strategy"]),
+                                                         "preview": not record})))
+        conn.commit()
     else:
         rep["frozen"] = {"note": "brak danych po granicy", "reused": reused}
 

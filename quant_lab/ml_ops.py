@@ -375,8 +375,9 @@ def monitor_and_rollback(conn, name: str, realized_fwd: pd.Series, cost: float, 
         out["concept_drift"] = {"auc_oos": auc_oos, "auc_live": out["live_auc"],
                                 "alarm": bool(out["live_auc"] < auc_oos - 0.05)}
     out["dependencies"] = dependency_check(row)
-    degraded = ("live_econ" in out and out["live_econ"]["n"] >= min_n and out["live_econ"]["mean_net"] < 0
-                and out.get("live_auc", 1.0) < 0.5)
+    # V2-M4: sama strata po kosztach (n ≥ min_n) wycofuje championa — wcześniej wymagano też AUC < 0,5, a przy
+    # jednoklasowych etykietach (wszystkie transakcje stratne) AUC ustawiano na 0,5, więc reguła nie działała
+    degraded = ("live_econ" in out and out["live_econ"]["n"] >= min_n and out["live_econ"]["mean_net"] < 0)
     drifted = bool(out.get("drift", {}).get("alarm"))
     dep_changed = out["dependencies"]["changed"]
     out["degraded"], out["drifted"], out["dependency_changed"] = degraded, drifted, dep_changed
@@ -389,7 +390,7 @@ def monitor_and_rollback(conn, name: str, realized_fwd: pd.Series, cost: float, 
             _set_status(conn, prev_id, "champion")
             restored = prev_id
         if degraded:
-            cause = "pogorszenie na żywo (strata po kosztach, AUC < 0,5)"
+            cause = "pogorszenie na żywo (strata po kosztach)"
         elif drifted:
             cause = f"silny dryf cech (PSI {out['drift']['max_psi']:.2f} w {out['drift']['worst']})"
         else:

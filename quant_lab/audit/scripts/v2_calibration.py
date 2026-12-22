@@ -24,7 +24,8 @@ known = y.shift(H)
 base = (known.sum(axis=1).cumsum() / known.notna().sum(axis=1).cumsum()).to_numpy()
 for kind in sys.argv[2:] or ["logistic", "lightgbm"]:
     t0 = time.time()
-    wf = ml.walk_forward(ctx.close, ctx.volume, ctx.taker_buy, kind=kind, horizon=H)
+    # V2-M6: model uczony na tym samym zdarzeniu, które oceniamy (zwrot > koszt), nie na progu 40 bps
+    wf = ml.walk_forward(ctx.close, ctx.volume, ctx.taker_buy, kind=kind, horizon=H, threshold=COST)
     P = wf.proba.reindex(index=y.index, columns=y.columns)
     m = P.notna() & y.notna()
     p, yy = P.to_numpy()[m.to_numpy()], y.to_numpy()[m.to_numpy()]

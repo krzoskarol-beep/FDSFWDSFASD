@@ -96,10 +96,7 @@ def resolve(conn, now_ts: int | None = None, limit: int = 20000) -> dict:
             else:
                 c_end = float(b.at[end, "close"])
                 hi, lo = float(w["high"].max()), float(w["low"].min())
-                if side == "buy":
-                    vals = (c_end / ref - 1, hi / ref - 1, lo / ref - 1, "ok")
-                else:
-                    vals = (ref / c_end - 1, ref / lo - 1, ref / hi - 1, "ok")
+                vals = (*side_outcome(side, ref, c_end, hi, lo), "ok")
             conn.execute("INSERT OR IGNORE INTO decision_outcomes VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                          (d["decision_id"], name, end, side, ref if np.isfinite(ref) else None, *vals[:3], cost,
                           vals[3], db.now_iso()))
@@ -156,6 +153,14 @@ def report(conn) -> dict:
 # ------------------------------------------------------------------ pkt 16: pamięć błędów i sukcesów
 def _windows_disjoint(a, b) -> bool:
     return a[1] < b[0] or b[1] < a[0]
+
+
+def side_outcome(side: str, ref: float, c_end: float, hi: float, lo: float) -> tuple[float, float, float]:
+    """(wynik, MFE, MAE) decyzji względem ceny odniesienia. V2-M5: sprzedaż liczona symetrycznie do kupna
+    (1 − c/ref), nie ref/c − 1 — ta postać jest wypukła i na martyngale zawyża średni wynik sprzedaży o ≈ σ²h."""
+    if str(side).lower() == "buy":
+        return c_end / ref - 1, hi / ref - 1, lo / ref - 1
+    return 1 - c_end / ref, 1 - lo / ref, 1 - hi / ref
 
 
 def learn(conn, key: str, status: str, problem: str, hypothesis: str, experiment: dict | None = None,

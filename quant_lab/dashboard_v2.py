@@ -151,7 +151,7 @@ def sections(conn, sec, table, esc) -> list[str]:
                                     "<b>brak — żaden model nie przeszedł kryteriów (to poprawny wynik)</b>") + "</p>"
     try:
         from . import holdout
-        hs = holdout.load(AUDIT / "holdout_seal.json")
+        hs = holdout.load(AUDIT / "holdout_seal_v2.json")      # V2-M3: v1 unieważniona
         n = conn.execute("SELECT COUNT(DISTINCT ts) FROM bars WHERE interval='1h' AND ts >= ?",
                          (hs["boundary_ts"],)).fetchone()[0]
         body += (f"<p>Zbiór końcowy (zapieczętowany): {n} z {hs['min_bars']} świec zebranych — "

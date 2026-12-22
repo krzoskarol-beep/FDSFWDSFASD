@@ -52,10 +52,10 @@ def _specs():
 def test_holdout_must_start_after_known_data_and_cannot_be_overwritten(tmp_path):
     p = tmp_path / "seal.json"
     with pytest.raises(ValueError):
-        holdout.seal(p, _specs(), last_data_ts=1000, boundary_ts=1000)
-    holdout.seal(p, _specs(), last_data_ts=1000, boundary_ts=3600)
+        holdout.seal(p, _specs(), last_data_ts=1000, boundary_ts=1000, now=0)
+    holdout.seal(p, _specs(), last_data_ts=1000, boundary_ts=3600, now=0)
     with pytest.raises(FileExistsError):
-        holdout.seal(p, _specs(), last_data_ts=1000, boundary_ts=7200)
+        holdout.seal(p, _specs(), last_data_ts=1000, boundary_ts=7200, now=0)
     body = json.loads(p.read_text())
     body["boundary_ts"] = 0                                              # próba przesunięcia granicy
     p.write_text(json.dumps(body))
@@ -66,7 +66,8 @@ def test_holdout_must_start_after_known_data_and_cannot_be_overwritten(tmp_path)
 def test_holdout_is_refused_until_ready_evaluated_once_and_skips_changed_configs(tmp_path, cx):
     idx = cx.index.to_numpy()
     p = tmp_path / "seal.json"
-    holdout.seal(p, _specs(), last_data_ts=int(idx[1999]), boundary_ts=int(idx[2000]), min_bars=300)
+    holdout.seal(p, _specs(), last_data_ts=int(idx[1999]), boundary_ts=int(idx[2000]), min_bars=300,
+                 now=int(idx[1999]))
     c = db.connect(tmp_path / "h.sqlite")
     seen = []
 

@@ -52,7 +52,9 @@ def test_outcomes_per_horizon_with_mfe_mae_and_direction(conn):
     assert o[("D1", "1h")][1] == pytest.approx(111 * 1.01 / 110 - 1)  # MFE z high
     assert o[("D1", "1h")][2] == pytest.approx(111 * 0.98 / 110 - 1)  # MAE z low
     assert o[("D1", "4h")][3] == pytest.approx((0.22 + 0.044) / 220 * 1e4)
-    assert o[("D2", "24h")][0] == pytest.approx(110 / 134 - 1) and o[("D2", "24h")][0] < 0   # sprzedaż przed wzrostem
+    # sprzedaż przed wzrostem; V2-M5: wynik symetryczny do kupna (1 − c/ref), nie wypukłe ref/c − 1
+    assert o[("D2", "24h")][0] == pytest.approx(1 - 134 / 110) and o[("D2", "24h")][0] < 0
+    assert o[("D1", "24h")][0] + o[("D2", "24h")][0] == pytest.approx(0.0)
     assert dl.resolve(conn)["resolved"] == 0                         # idempotentne
     with pytest.raises(sqlite3.DatabaseError):
         conn.execute("UPDATE decision_outcomes SET ret=1")
