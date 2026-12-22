@@ -553,4 +553,5 @@ def open_connection(path) -> sqlite3.Connection:
     """Osobne połączenie (np. dla wątku) z czekaniem na blokadę zapisu."""
     conn = sqlite3.connect(path, timeout=60, isolation_level=None, check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA recursive_triggers = ON")       # V2-K2: REPLACE nie omija wyzwalaczy tylko-do-dopisywania
     return conn

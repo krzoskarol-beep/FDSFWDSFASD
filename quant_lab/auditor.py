@@ -22,6 +22,11 @@ from .config import load_research_config
 from .simulator import SimState
 
 TOL = 1e-6
+# V2-K1: jedynie rozjazd stanu pochodnego (accounts/positions/stan) przy czystym dzienniku można naprawić
+# automatycznie odtworzeniem z dziennika; naruszenie limitów to alarm wynikający z cen (jak dotąd). Duplikaty,
+# złe prowizje, nieprawidłowe transakcje i zerwany łańcuch oznaczają, że podejrzany jest SAM dziennik — wtedy
+# nie przepisujemy z niego kont i nie wznawiamy handlu automatycznie (decyzja człowieka).
+AUTO_RECOVERABLE = {"audit_portfolio_mismatch", "audit_risk_limits"}
 
 
 def replay(conn, sid: str, capital: float) -> dict:
@@ -69,8 +74,10 @@ def run(conn, fee_bps: float | None = None, max_data_delay_h: float = 3.0) -> di
     checks: dict = {}
     problems: list[dict] = []
     # łańcuch skrótów i duplikaty
-    chain = check_chain(conn)
+    chain = check_chain(conn) + check_anchor(conn)
     checks["hash_chain"] = "ok" if not chain else chain[:5]
+    seq, h = db.last_fill(conn)
+    checks["anchor"] = {"seq": seq, "hash": h}
     dups = conn.execute("SELECT fill_id, COUNT(*) c FROM fills GROUP BY fill_id HAVING c>1").fetchall()
     dup_seq = conn.execute("SELECT strategy_id, ts, symbol, side, qty, price, COUNT(*) c FROM fills GROUP BY "
                            "strategy_id, ts, symbol, side, qty, price, reason HAVING c>1").fetchall()
@@ -114,11 +121,17 @@ def run(conn, fee_bps: float | None = None, max_data_delay_h: float = 3.0) -> di
             if abs(rp["units"].get(s, 0.0) - pos.get(s, 0.0)) > 1e-9:
                 mism.append({"strategy": sid, "field": f"units:{s}", "journal": rp["units"].get(s, 0.0),
                              "stored": pos.get(s, 0.0)})
-        value = rp["cash"] + sum(q * prices.get(s, rp["avg"].get(s, 0.0)) for s, q in rp["units"].items())
-        eq_row = conn.execute("SELECT ts, equity FROM equity WHERE strategy_id=? ORDER BY ts DESC LIMIT 1",
+        priced = all(s in prices for s in rp["units"])
+        value = rp["cash"] + sum(q * prices.get(s, 0.0) for s, q in rp["units"].items())
+        eq_row = conn.execute("SELECT * FROM equity WHERE strategy_id=? ORDER BY ts DESC LIMIT 1",
                               (sid,)).fetchone()
         last_bar = conn.execute("SELECT MAX(ts) FROM bars WHERE interval='1h'").fetchone()[0]
-        if eq_row and last_bar and eq_row["ts"] == last_bar and abs(value - eq_row["equity"]) > 1e-3 + 1e-7 * value:
+        # V2-K3: porównanie tylko z pełną wyceną (COMPLETE) i gdy każda pozycja ma cenę — przy STALE kapitał
+        # trzyma ostatnią pełną wycenę, a podstawianie ceny zakupu dawało fałszywe rozbieżności
+        complete = eq_row is not None and ("valuation_status" not in eq_row.keys()
+                                           or (eq_row["valuation_status"] or "COMPLETE") == "COMPLETE")
+        if eq_row and last_bar and complete and priced and eq_row["ts"] == last_bar \
+                and abs(value - eq_row["equity"]) > 1e-3 + 1e-7 * value:
             mism.append({"strategy": sid, "field": "valuation", "journal": value, "stored": eq_row["equity"]})
         if value > 0:
             for s, q in rp["units"].items():
@@ -191,12 +204,36 @@ def _cause(problem: dict) -> str:
             "audit_risk_limits": "dryf wag lub błąd wymuszania limitu"}.get(k, "nieznana")
 
 
+def check_anchor(conn) -> list[str]:
+    """V2-K2: kotwica z poprzedniego audytu (seq, skrót ostatniego wykonania). Łańcuch można przeliczyć po zmianie
+    historii; kotwica zapisana w dzienniku audytów (tylko do dopisywania) wykrywa zmianę lub obcięcie dziennika
+    sprzed poprzedniej kontroli."""
+    r = conn.execute("SELECT checks FROM audit_runs ORDER BY id DESC LIMIT 1").fetchone()
+    if not r:
+        return []
+    try:
+        a = json.loads(r[0]).get("checks", {}).get("anchor")
+    except (TypeError, ValueError):
+        return []
+    if not a or not a.get("seq"):
+        return []
+    row = conn.execute("SELECT hash FROM fills WHERE seq=?", (a["seq"],)).fetchone()
+    if row is None:
+        return [f"kotwica seq {a['seq']}: wykonanie zniknęło z dziennika (obcięcie)"]
+    if row[0] != a["hash"]:
+        return [f"kotwica seq {a['seq']}: skrót inny niż przy poprzednim audycie (zmiana historii)"]
+    return []
+
+
 def handle_discrepancy(conn, problems: list[dict]) -> None:
     db.set_control(conn, "halt", "1")                                       # 1. wstrzymanie
     db.set_control(conn, "halt_reason", "audyt: " + ", ".join(p["kind"] for p in problems))
+    auto = all(p["kind"] in AUTO_RECOVERABLE for p in problems)
     for p in problems:                                                      # 2. incydent + 3. przyczyna
-        db.incident(conn, p["kind"], "high", p["detail"], cause=_cause(p), resolution="odtworzenie z dziennika")
-    if any(p["kind"] == "audit_portfolio_mismatch" for p in problems):     # 4. odtworzenie stanu z dziennika
+        db.incident(conn, p["kind"], "high", p["detail"], cause=_cause(p),
+                    resolution="odtworzenie z dziennika" if auto else
+                    "wstrzymanie do decyzji człowieka (dziennik podejrzany — bez automatycznej odbudowy)")
+    if auto and any(p["kind"] == "audit_portfolio_mismatch" for p in problems):   # 4. odtworzenie z dziennika
         rebuild_from_journal(conn)
 
 
@@ -237,8 +274,9 @@ def recovery_check(conn) -> dict:
             mism += 1
     chain_ok = not check_chain(conn)
     ok = mism == 0 and chain_ok
-    if ok and not db.get_control(conn, "halt_reason", "").count("hash_chain") \
-            and not db.get_control(conn, "halt_reason", "").count("invalid_trades"):
+    reason = db.get_control(conn, "halt_reason", "") or ""
+    kinds = {k.strip() for k in reason.removeprefix("audyt:").split(",") if k.strip()}
+    if ok and reason.startswith("audyt") and kinds and kinds <= AUTO_RECOVERABLE:     # V2-K1: lista dozwolonych
         db.set_control(conn, "halt", "0")
         db.set_control(conn, "halt_reason", "")
         db.incident(conn, "audit_resume", "info", {"mismatches": 0}, resolution="wznowiono po teście spójności")

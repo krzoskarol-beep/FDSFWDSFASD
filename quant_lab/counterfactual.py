@@ -45,6 +45,7 @@ CREATE TRIGGER IF NOT EXISTS cf_results_no_update BEFORE UPDATE ON cf_results
 
 def connect(path: str | Path) -> sqlite3.Connection:
     c = sqlite3.connect(path, timeout=30)
+    c.execute("PRAGMA recursive_triggers = ON")          # V2-K2
     c.row_factory = sqlite3.Row
     c.executescript(SCHEMA)
     return c

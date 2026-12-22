@@ -157,6 +157,10 @@ def connect(path: str | Path, readonly: bool = False) -> sqlite3.Connection:
         path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(path, timeout=30)
     conn.row_factory = sqlite3.Row
+    # V2-K2: INSERT OR REPLACE usuwa kolidujący wiersz; bez recursive_triggers to usunięcie pomija wyzwalacze
+    # BEFORE DELETE i nadpisuje dziennik „tylko do dopisywania”. Z włączoną opcją REPLACE na dzienniku jest
+    # odrzucany jak zwykły DELETE.
+    conn.execute("PRAGMA recursive_triggers = ON")
     if not readonly:
         conn.executescript(SCHEMA)
         for t in APPEND_ONLY:
