@@ -543,7 +543,8 @@ def collect(conn, get: Callable = http_get, post: Callable = http_post_json, now
         except SourceUnavailable as e:
             _status(conn, name, "unavailable", str(e), 0, time.time() - t0, now)
             res[name] = {"status": "unavailable", "reason": str(e)}
-        except (ValueError, KeyError, ET.ParseError) as e:
+        except Exception as e:  # noqa: BLE001 — V2-D3: błąd jednego źródła (dowolnego typu) nie zatrzymuje innych
+            conn.rollback()
             _status(conn, name, "format_error", f"{type(e).__name__}: {e}"[:300], 0, time.time() - t0, now)
             res[name] = {"status": "format_error", "reason": str(e)[:300]}
         conn.commit()

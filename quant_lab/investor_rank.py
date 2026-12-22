@@ -50,12 +50,34 @@ def max_drawdown_pnl(pnl_hist, account_value: float | None) -> float | None:
     v = v[np.isfinite(v)]
     if len(v) < 2 or not account_value:
         return None
+    v = np.concatenate([[0.0], v])               # V2-D2: szczyt początkowy — PnL okna startuje od zera
     base = account_value - v[-1]                 # kapitał „wniesiony” w przybliżeniu (bez zysków okna)
     eq = base + v
     if np.min(eq) <= 0:
         return None
     peak = np.maximum.accumulate(eq)
     return float(np.max(1 - eq / peak))
+
+
+def max_drawdown_twr(pnl_hist, account_hist) -> float | None:
+    """V2-D2: obsunięcie ważone czasem — zwrot kroku = przyrost PnL / wartość konta na początku kroku, więc wpłaty
+    i wypłaty nie zmieniają wyniku (wspólna baza kapitału ukrywała stratę przykrytą wpłatą i karała wypłaty)."""
+    p = {int(t): _f(x) for t, x in pnl_hist or []}
+    a = {int(t): _f(x) for t, x in account_hist or []}
+    ts = sorted(t for t in p.keys() & a.keys() if p[t] is not None and a[t] is not None
+                and np.isfinite(p[t]) and np.isfinite(a[t]))
+    if len(ts) < 2:
+        return None
+    idx, peak, dd = 1.0, 1.0, 0.0
+    for t0, t1 in zip(ts, ts[1:]):
+        if a[t0] <= 0:
+            return None
+        idx *= 1 + (p[t1] - p[t0]) / a[t0]
+        if idx <= 0:
+            return 1.0
+        peak = max(peak, idx)
+        dd = max(dd, 1 - idx / peak)
+    return float(dd)
 
 
 def stability(pnl_hist) -> float | None:
@@ -148,9 +170,11 @@ def _retrying(post, pace_s: float, tries: int = 4):
 
 
 def rank(get=http_get, post=http_post_json, top: int = 30, min_account: float = 1e6, delay_h: int = 1,
-         now_ms: int | None = None, history_days: int = 90, pace_s: float = 1.0) -> list[dict]:
-    """`userFillsByTime` w oknie [teraz − history_days, teraz − 25 h]: każda oceniana transakcja ma już znany
-    wynik 24 h (zwykłe `userFills` zwraca ostatnie 2000 wykonań — u aktywnych traderów to kilka godzin)."""
+         now_ms: int | None = None, history_days: int = 120, pace_s: float = 1.0,
+         selection_days: int = 30) -> list[dict]:
+    """`userFillsByTime` w oknie [teraz − history_days, teraz − selection_days − 25 h]: każda oceniana transakcja
+    ma znany wynik 24 h PRZED oknem, w którym lider został wybrany (PnL miesiąca). V2-D1: ocena kopii na tym
+    samym okresie co selekcja dawała wynik dodatni także traderom bez umiejętności (zwycięzcy z przypadku)."""
     post = _retrying(post, pace_s)
     lb = get(HL_LEADERBOARD)
     rows = json.loads(lb) if isinstance(lb, (bytes, str)) else lb
@@ -171,13 +195,16 @@ def rank(get=http_get, post=http_post_json, top: int = 30, min_account: float = 
         try:
             port = dict(post(HL_INFO, {"type": "portfolio", "user": a}))
             allt = port.get("allTime", {})
-            c["max_dd"] = max_drawdown_pnl(allt.get("pnlHistory"), c["account_value"])
+            c["max_dd"] = max_drawdown_twr(allt.get("pnlHistory"), allt.get("accountValueHistory"))
+            if c["max_dd"] is None:
+                c["max_dd"] = max_drawdown_pnl(allt.get("pnlHistory"), c["account_value"])
             c["stability"] = stability(port.get("month", {}).get("pnlHistory"))
             c.update({k: v for k, v in positions_stats(post(HL_INFO, {"type": "clearinghouseState", "user": a})).items()
                       if k != "account_value"})
-            fl = post(HL_INFO, {"type": "userFillsByTime", "user": a,
-                                "startTime": now_ms - history_days * 86400 * 1000,
-                                "endTime": now_ms - 25 * 3600 * 1000}) or []
+            t_from = now_ms - history_days * 86400 * 1000
+            t_to = now_ms - selection_days * 86400 * 1000 - 25 * 3600 * 1000
+            fl = post(HL_INFO, {"type": "userFillsByTime", "user": a, "startTime": t_from, "endTime": t_to}) or []
+            fl = [f for f in fl if t_from <= int(f.get("time", 0)) <= t_to]
             fills_by[a] = fl
             c.update(fills_stats(fl))
             coins |= {f.get("coin") for f in fl if str(f.get("dir", "")).startswith("Open")}

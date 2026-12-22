@@ -178,7 +178,8 @@ def test_rank_does_not_follow_top_pnl_blindly_and_retries_rate_limit():
         if t == "candleSnapshot":
             return [{"t": T0 + i * H, "c": str(p)} for i, p in enumerate(prices)]
         raise AssertionError(t)
-    out = ir.rank(get=lambda url: lb, post=post, top=5, now_ms=T0 + 40 * 24 * H, pace_s=0)
+    # V2-D1: kopia oceniana na wykonaniach sprzed okna selekcji (30 dni + 25 h) — „teraz” 72 dni po T0
+    out = ir.rank(get=lambda url: lb, post=post, top=5, now_ms=T0 + 72 * 24 * H, pace_s=0)
     by = {c["address"]: c for c in out}
     assert "0xccc" not in by                                         # konto < 1 mln USD pominięte
     assert by["0xaaa"]["rank_pnl"] == 1 and not by["0xaaa"]["eligible"]   # najwyższy PnL, ale DD i brak historii
