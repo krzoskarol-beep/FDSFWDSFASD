@@ -644,3 +644,18 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - System zapisuje teraz wynik każdej decyzji po 1 h, 4 h, 12 h, 24 h, 48 h i 7 dniach. Prognozy ML są gorsze od
   zwykłego „zgadywania średniej”, a model sam to wykrywa. Hipotezy, które nie przeszły, zostają zapisane jako
   odrzucone (historia porażek nie znika). Żadna hipoteza nie jest potwierdzona bez sprawdzenia na innych danych.
+
+### 2026-12-22 (noc, cd.) — AI Quant Lab: AUDIT V2, etap 5 (źródła i ranking inwestorów)
+
+- Przy każdej informacji z zewnątrz system zapisuje teraz, **kiedy coś się stało**, osobno od tego, kiedy to
+  ogłoszono i kiedy system mógł to wiedzieć. Przykład: zakup akcji przez prezesa firmy zgłoszony 3 dni później
+  jest widoczny dla strategii dopiero od chwili zgłoszenia, nigdy od daty zakupu.
+- Nowe źródło: likwidacje na Kraken Futures. Tylko próbka (ostatnie kilka minut przy każdym odczycie) — tak
+  opisana, bez dopowiadania reszty.
+- Transakcje polityków USA: niedostępne z tego środowiska (oficjalne strony Senatu i Izby nie są osiągalne);
+  zapisane jako niedostępne, z przyczyną.
+- Ranking 30 najbogatszych traderów Hyperliquid według jakości, nie samego zysku: **żaden nie nadaje się do
+  kopiowania.** Nr 1 według zysku miesiąca ma stratę 47% od szczytu. Kopiowanie z 1 h opóźnieniem zjada
+  większość przewagi lidera. Pierwsza wersja rankingu pokazywała jednego „świetnego” tradera, ale to był błąd
+  liczenia (jedno zlecenie liczone kilkaset razy) — poprawiony, zanim wyciągnięto z niego wnioski.
+- Ranking liczy się raz na dobę i jest zapisywany. Zmiana portfela kopiującego wymaga decyzji Karola.

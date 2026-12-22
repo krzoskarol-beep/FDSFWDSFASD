@@ -36,6 +36,9 @@ LLAMA_STABLES = "https://stablecoins.llama.fi/stablecoins?includePrices=false"
 LLAMA_STABLE_HISTORY = "https://stablecoins.llama.fi/stablecoincharts/all"
 EDGAR_CURRENT = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type={form}&count=100&output=atom"
 YAHOO_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}"
+KRAKEN_FUT_HISTORY = "https://futures.kraken.com/derivatives/api/v3/history?symbol={sym}"
+KRAKEN_FUT_SYMBOLS = {"BTC": "PF_XBTUSD", "ETH": "PF_ETHUSD", "SOL": "PF_SOLUSD", "XRP": "PF_XRPUSD",
+                      "DOGE": "PF_DOGEUSD"}
 ETFS = {"IBIT": "BTC", "FBTC": "BTC", "GBTC": "BTC", "ARKB": "BTC", "ETHA": "ETH", "FETH": "ETH"}
 # spółki, których transakcje insiderów (Form 4) mają znaczenie dla rynku kryptowalut — dopasowanie po nazwie
 FORM4_WATCH = r"\b(strategy inc|microstrategy|coinbase|mara holdings|marathon digital|riot platforms|cleanspark|" \
@@ -65,6 +68,7 @@ class Obs:
     value: float | None
     payload: dict | None = None
     lag_s: int = 0  # opóźnienie dostępności względem publikacji przy uzupełnianiu historii
+    event_ts: int | None = None  # AUDIT V2 pkt 20: kiedy zdarzenie NASTĄPIŁO (np. data transakcji insidera)
 
 
 @dataclass
@@ -75,6 +79,10 @@ class Source:
     legal: str
     official: bool = True
     min_interval_s: int = 3600
+    # AUDIT V2 pkt 20 — znaczenie daty zdarzenia: "snapshot" = stan w chwili publikacji (zdarzenie = publikacja);
+    # "document" = zdarzenie opisane w dokumencie, znane dopiero po jego odczytaniu (np. Form 4: transakcja
+    # do 2 dni roboczych przed zgłoszeniem; 13F: koniec kwartału do 45 dni przed zgłoszeniem)
+    event: str = "snapshot"
 
 
 REGISTRY: dict[str, Source] = {s.name: s for s in [
@@ -87,9 +95,16 @@ REGISTRY: dict[str, Source] = {s.name: s for s in [
     Source("stablecoin_supply_history", "stablecoin_flows", LLAMA_STABLE_HISTORY,
            "publiczne API DefiLlama (bez klucza)", official=False, min_interval_s=86400),
     Source("sec_form4", "insider_transactions", EDGAR_CURRENT.format(form="4"),
-           "SEC EDGAR (dane publiczne; wymagany User-Agent z kontaktem wg zasad SEC)"),
+           "SEC EDGAR (dane publiczne; wymagany User-Agent z kontaktem wg zasad SEC)", event="document"),
     Source("sec_13f", "institutional_holdings", EDGAR_CURRENT.format(form="13F-HR"),
-           "SEC EDGAR (dane publiczne; wymagany User-Agent z kontaktem wg zasad SEC)"),
+           "SEC EDGAR (dane publiczne; wymagany User-Agent z kontaktem wg zasad SEC)", event="document"),
+    Source("kraken_liquidations", "liquidations", KRAKEN_FUT_HISTORY.format(sym="PF_XBTUSD"),
+           "publiczna historia transakcji Kraken Futures (bez klucza). PRÓBKA: tylko ostatnie 100 transakcji na "
+           "instrument w chwili odczytu — okno pokrycia zapisywane przy każdej obserwacji, bez ekstrapolacji",
+           min_interval_s=600),
+    Source("us_politicians", "politician_trades", "", "ujawnienia STOCK Act publikują efdsearch.senate.gov i "
+           "disclosures-clerk.house.gov (PDF/formularze, opóźnienie do 45 dni); hosty niedostępne z tego "
+           "środowiska; agregatory komercyjne wymagają klucza"),
     Source("etf_dollar_volume", "etf_flows", YAHOO_CHART.format(sym="IBIT"),
            "Yahoo Finance (publiczne notowania) — obrót ETF jako przybliżenie, NIE przepływy kreacji/umorzeń",
            official=False),
@@ -102,6 +117,9 @@ REGISTRY: dict[str, Source] = {s.name: s for s in [
 
 def ensure_schema(conn) -> None:
     conn.executescript(SCHEMA_SQL)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(source_obs)")}
+    if "event_ts" not in cols:          # migracja: data zdarzenia (NULL = nieznana)
+        conn.execute("ALTER TABLE source_obs ADD COLUMN event_ts INTEGER")
     for t in APPEND_ONLY:
         conn.execute(f"CREATE TRIGGER IF NOT EXISTS {t}_no_update BEFORE UPDATE ON {t} "
                      f"BEGIN SELECT RAISE(ABORT, '{t}: tylko do dopisywania'); END")
@@ -331,10 +349,107 @@ def _llama_history(get, post, now) -> list[Obs]:
     return parse_llama_history(json.loads(get(LLAMA_STABLE_HISTORY)))
 
 
-def _sec(form: str, watch: str | None):
+def _sec(form: str, watch: str | None, enrich: int = 20):
     def run(get, post, now):
-        return parse_edgar_atom(get(EDGAR_CURRENT.format(form=form), sec_headers()), watch)
+        hdr = sec_headers()
+        obs = parse_edgar_atom(get(EDGAR_CURRENT.format(form=form), hdr), watch)
+        return edgar_event_dates(get, obs, hdr, limit=enrich)
     return run
+
+
+# ----------------------------------------------------- AUDIT V2 pkt 20: data zdarzenia ≠ data publikacji
+
+def _d(s: str | None) -> int | None:
+    """Data z dokumentu SEC (RRRR-MM-DD albo MM-DD-RRRR) → początek dnia UTC."""
+    if not s:
+        return None
+    s = s.strip()[:10]
+    for fmt in ("%Y-%m-%d", "%m-%d-%Y"):
+        try:
+            return int(datetime.strptime(s, fmt).replace(tzinfo=timezone.utc).timestamp())
+        except ValueError:
+            continue
+    return None
+
+
+def _strip_ns(raw: bytes):
+    root = ET.fromstring(raw)
+    for el in root.iter():
+        if isinstance(el.tag, str) and "}" in el.tag:
+            el.tag = el.tag.split("}", 1)[1]
+    return root
+
+
+def parse_form4_xml(raw: bytes) -> dict:
+    """ownershipDocument (Form 4): okres raportu i daty transakcji (najwcześniejsza = data zdarzenia)."""
+    root = _strip_ns(raw)
+    dates = [_d(e.findtext("value")) for e in root.iter("transactionDate")]
+    dates = [d for d in dates if d is not None]
+    period = _d(root.findtext("periodOfReport"))
+    return {"event_ts": min(dates) if dates else period, "transaction_dates": sorted(set(dates)),
+            "period_of_report": period}
+
+
+def parse_13f_primary(raw: bytes) -> dict:
+    """primary_doc.xml (13F-HR): koniec kwartału, którego dotyczą pozycje = data zdarzenia."""
+    root = _strip_ns(raw)
+    period = _d(root.findtext(".//periodOfReport")) or _d(root.findtext(".//reportCalendarOrQuarter"))
+    return {"event_ts": period, "period_of_report": period}
+
+
+def edgar_event_dates(get, obs: list[Obs], headers: dict, limit: int = 20) -> list[Obs]:
+    """Uzupełnia datę zdarzenia z dokumentu zgłoszenia (index.json → XML). Gdy dokumentu nie da się odczytać,
+    data zdarzenia zostaje nieznana (NULL) — nigdy nie jest zastępowana datą publikacji."""
+    done = 0
+    for o in sorted(obs, key=lambda x: x.published_ts, reverse=True):
+        if done >= limit or not o.payload or not o.payload.get("url"):
+            continue
+        base = o.payload["url"].rsplit("/", 1)[0]
+        try:
+            idx = json.loads(get(base + "/index.json", headers))
+            names = [i.get("name", "") for i in idx.get("directory", {}).get("item", [])]
+            form = o.payload.get("form", "")
+            if form.startswith("13F"):
+                xml = next((n for n in names if n.lower() == "primary_doc.xml"), None)
+                parse = parse_13f_primary
+            else:
+                xml = next((n for n in names if n.lower().endswith(".xml") and "primary_doc" not in n.lower()), None)
+                parse = parse_form4_xml
+            if xml is None:
+                continue
+            info = parse(get(f"{base}/{xml}", headers))
+        except (SourceUnavailable, ValueError, ET.ParseError, KeyError):
+            continue
+        done += 1
+        o.event_ts = info.get("event_ts")
+        o.payload = {**o.payload, **{k: v for k, v in info.items() if k != "event_ts"}}
+    return obs
+
+
+def parse_kraken_history(resp, coin: str) -> list[Obs]:
+    """Próbka likwidacji z ostatnich transakcji Kraken Futures: liczba i nominał transakcji typu 'liquidation'
+    w oknie [najstarsza, najnowsza] zwróconej transakcji. Zdarzenie = koniec okna."""
+    h = resp.get("history") if isinstance(resp, dict) else None
+    if h is None:
+        raise ValueError("kraken futures history: brak 'history' (zmieniony format)")
+    if not h:
+        return []
+    # czas z nanosekundami („2026-12-22T00:33:08.675227083Z”) — dokładność do sekundy wystarcza
+    ts = [int(datetime.strptime(x["time"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp())
+          for x in h]
+    liq = [x for x in h if x.get("type") == "liquidation"]
+    notional = sum((_f(x.get("price")) or 0) * (_f(x.get("size")) or 0) for x in liq)
+    t1 = max(ts)
+    return [Obs(f"{coin}:liq_count", t1, float(len(liq)),
+                {"window_s": t1 - min(ts), "trades": len(h), "liq_notional_usd": notional,
+                 "types": sorted({x.get("type") for x in h})}, event_ts=t1)]
+
+
+def _kraken_liq(get, post, now) -> list[Obs]:
+    out = []
+    for coin, sym in KRAKEN_FUT_SYMBOLS.items():
+        out += parse_kraken_history(json.loads(get(KRAKEN_FUT_HISTORY.format(sym=sym))), coin)
+    return out
 
 
 def _etf(get, post, now) -> list[Obs]:
@@ -359,6 +474,8 @@ ADAPTERS: dict[str, Callable] = {
     "sec_13f": _sec("13F-HR", None),
     "etf_dollar_volume": _etf,
     "etf_creations": _never(REGISTRY["etf_creations"].legal),
+    "kraken_liquidations": lambda get, post, now: _kraken_liq(get, post, now),
+    "us_politicians": _never(REGISTRY["us_politicians"].legal),
     "onchain_whales": _never(REGISTRY["onchain_whales"].legal),
 }
 
@@ -373,9 +490,14 @@ def store(conn, source: str, obs: list[Obs], fetched_ts: int) -> int:
         # B14: zbieranie wielu odpowiedzi trwa — znacznik serwera może być późniejszy niż początek pobierania
         avail = max(fetched_ts, o.published_ts) if o.lag_s == 0 else o.published_ts + o.lag_s
         pl = json.dumps(o.payload, sort_keys=True, default=str) if o.payload is not None else None
-        cur = conn.execute("INSERT OR IGNORE INTO source_obs VALUES(?,?,?,?,?,?,?,?)",
+        src = REGISTRY.get(source)
+        ev = o.event_ts if o.event_ts is not None else (
+            o.published_ts if src is None or src.event == "snapshot" else None)   # dokument: nieznana, nie zgadujemy
+        cur = conn.execute("INSERT OR IGNORE INTO source_obs(source,key,published_ts,available_ts,fetched_ts,value,"
+                           "payload,payload_sha,event_ts) VALUES(?,?,?,?,?,?,?,?,?)",
                            (source, o.key, int(o.published_ts), int(avail), int(fetched_ts), o.value, pl,
-                            hashlib.sha256((pl or "").encode()).hexdigest()[:16] if pl else None))
+                            hashlib.sha256((pl or "").encode()).hexdigest()[:16] if pl else None,
+                            None if ev is None else int(ev)))
         n += cur.rowcount
     return n
 
@@ -489,3 +611,18 @@ def status(conn) -> list[dict]:
                             "checked_at": None, "last_ok_at": None, "observations": 0})
         out.append({**r, "official": src.official, "legal": src.legal, "url": src.url})
     return out
+
+
+def timing_report(conn) -> pd.DataFrame:
+    """AUDIT V2 pkt 20: dla każdego źródła — ile obserwacji, mediana opóźnienia publikacji względem zdarzenia,
+    mediana opóźnienia dostępności względem publikacji, udział obserwacji z nieznaną datą zdarzenia."""
+    ensure_schema(conn)
+    d = pd.read_sql_query("SELECT source, event_ts, published_ts, available_ts FROM source_obs", conn)
+    rows = []
+    for src, g in d.groupby("source"):
+        known = g["event_ts"].notna()
+        rows.append({"source": src, "n": int(len(g)), "event_unknown_share": round(float(1 - known.mean()), 3),
+                     "median_publication_lag_h": round(float(((g["published_ts"] - g["event_ts"])[known]).median() / 3600), 2)
+                     if known.any() else None,
+                     "median_availability_lag_h": round(float((g["available_ts"] - g["published_ts"]).median() / 3600), 2)})
+    return pd.DataFrame(rows)

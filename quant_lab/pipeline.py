@@ -14,7 +14,7 @@ import pandas as pd
 
 from . import (validation, auditor, counterfactual, dashboard, db, detectors, evolution, health, lab, macro, market_data,
                readiness, report)
-from . import data_quality, decision_log, l2, l2_forward, live_signals, ml_ops, sources
+from . import data_quality, decision_log, investor_rank, l2, l2_forward, live_signals, ml_ops, sources
 from . import news as newsmod
 from .config import BY_SYMBOL, CRYPTO, MACRO, OUT_DIR, STABLE, TRADABLE, Paths
 from .timegrid import forward_min
@@ -304,6 +304,16 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
             except Exception as e:  # noqa: BLE001
                 summary["extras"]["sources"] = {"error": f"{type(e).__name__}: {e}"[:200]}
                 db.health(conn, "sources", "error", summary["extras"]["sources"])
+            # AUDIT V2 pkt 21: ranking śledzonych inwestorów (raz na dobę; analiza, bez kopiowania)
+            try:
+                last = db.get_meta(conn, "investor_rank_last", 0) or 0
+                if time.time() - float(last) >= 86400:
+                    ranked = investor_rank.rank()
+                    investor_rank.store(conn, ranked, int(time.time()))
+                    summary["extras"]["investor_rank"] = {"ranked": len(ranked),
+                                                          "eligible": sum(bool(c.get("eligible")) for c in ranked)}
+            except Exception as e:  # noqa: BLE001
+                summary["extras"]["investor_rank"] = {"error": f"{type(e).__name__}: {e}"[:200]}
             log.info("etap %s: koniec (%.1f s) %s", "extras", time.time() - _t, str(summary["extras"])[:300])
         if news_fetch:
             import requests
