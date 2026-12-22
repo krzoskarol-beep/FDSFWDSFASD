@@ -14,7 +14,7 @@ import pandas as pd
 
 from . import (validation, auditor, counterfactual, dashboard, db, detectors, evolution, health, lab, macro, market_data,
                readiness, report)
-from . import l2, live_signals, ml_ops, sources
+from . import data_quality, l2, l2_forward, live_signals, ml_ops, sources
 from . import news as newsmod
 from .config import BY_SYMBOL, CRYPTO, MACRO, OUT_DIR, STABLE, TRADABLE, Paths
 from .timegrid import forward_min
@@ -73,7 +73,7 @@ def live_extras(conn) -> dict:
     """Księga zleceń i instrumenty pochodne (tylko na żywo — brak darmowej historii)."""
     out = {"books": {}, "derivatives": None}
     now = int(time.time())
-    for a in CRYPTO[:5]:
+    for a in CRYPTO:                                     # wszystkie handlowane (AUDIT V2 pkt 7)
         for fn, name in ((market_data.coinbase_book, "coinbase"), (market_data.binance_book, "binance")):
             try:
                 b = fn(a)
@@ -288,7 +288,9 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
             _t = time.time()
             log.info("etap %s: start", "extras")
             summary["extras"] = live_extras(conn)
-            syms = [a.symbol for a in CRYPTO[:5]]
+            # AUDIT V2 pkt 7: księgi dla WSZYSTKICH instrumentów handlowanych przez laboratorium (wcześniej 5 z 10,
+            # więc wykonania ADA/DOGE/AVAX/LINK/LTC nie miały z czym być porównane)
+            syms = list(TRADABLE)
             summary["extras"]["l2"] = {k: v.get("error", "ok") for k, v in l2.collect_books(conn, syms).items()}
             oldest = conn.execute("SELECT MIN(fetched_at) FROM instrument_specs").fetchone()[0]
             if not oldest or oldest[:10] < db.now_iso()[:10]:              # parametry instrumentów: raz na dobę
@@ -333,6 +335,17 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
         summary["forward"] = lab.forward_step(conn, ctx)
         log.info("etap %s: koniec (%.1f s) %s", "forward", time.time() - _t, str(summary["forward"])[:300])
         summary["l2_crosscheck"] = l2.crosscheck_fills(conn)
+        summary["l2_crosscheck"]["coverage"] = l2.coverage(conn)      # AUDIT V2 pkt 7: % zweryfikowanych i przyczyny
+        try:                                   # AUDIT V2 pkt 8: świeżość, spójność giełd, anomalie, API, awarie
+            summary["data_quality"] = {k: v for k, v in data_quality.report(conn, list(TRADABLE)).items()
+                                       if k in ("status", "problems", "api_latency")}
+        except Exception as e:  # noqa: BLE001
+            summary["data_quality"] = {"error": f"{type(e).__name__}: {e}"[:300]}
+        try:                                   # AUDIT V2 pkt 6: te same decyzje na żywych księgach L2 (PAPER)
+            summary["l2_forward"] = l2_forward.mirror(conn)
+        except Exception as e:  # noqa: BLE001
+            summary["l2_forward"] = {"error": f"{type(e).__name__}: {e}"[:300]}
+            log.exception("l2_forward")
         _t = time.time()
         log.info("etap %s: start", "ml")
         try:                                   # champion/challenger, prognozy, monitoring i wycofanie modeli

@@ -286,7 +286,13 @@ class MarketDataEngine:
             try:
                 f = validate_ohlc(p.bars(asset, interval, start, end))
                 self.fetch_count[(asset.symbol, interval)] = self.fetch_count.get((asset.symbol, interval), 0) + 1
-                self._log(p.name, asset.symbol, interval, len(f), "ok", (time.time() - t0) * 1000)
+                # AUDIT V2 pkt 8: niekompletna odpowiedź (mniej świec niż wynika z zakresu, rynek 24/7) jest
+                # zapisywana jawnie; brakujące świece uzupełnia potem wyszukiwanie luk z INNEGO dostawcy
+                step = SECONDS[interval]
+                expected = max(0, (end // step) - (-(-start // step))) if asset.kind == "crypto" else 0
+                status = "incomplete" if expected and 0 < len(f) < expected - 1 else "ok"
+                self._log(p.name, asset.symbol, interval, len(f), status, (time.time() - t0) * 1000,
+                          f"oczekiwano ≈{expected}" if status == "incomplete" else "")
                 if f.empty:
                     errors.append(f"{p.name}: 0 świec")
                     continue
@@ -315,6 +321,12 @@ class MarketDataEngine:
             self.store(symbol, interval, f, name)
         else:   # żadna giełda nie odpowiedziała: brak danych zastępczych, stan błędu z przyczynami
             db.health(self.conn, f"data:{symbol}:{interval}", "error", {"errors": errors[:5]})
+            tried = [p.name for p in self.providers if p.supports(asset, interval)]
+            if len(tried) > 1:                       # AUDIT V2 pkt 8: awaria wszystkich dostawców naraz
+                db.incident(self.conn, "data_outage_all_providers", "high",
+                            {"symbol": symbol, "interval": interval, "providers": tried, "errors": errors[:5]},
+                            cause="brak odpowiedzi wszystkich dostawców",
+                            resolution="brak danych zastępczych; wycena STALE blokuje zakupy do powrotu danych")
         have = self.load(symbol, interval, now - lookback_s)["ts"].to_numpy()
         gaps0 = self.gaps(have, interval, continuous)
         for a, b in gaps0[:20]:  # uzupełnianie luk z innego źródła

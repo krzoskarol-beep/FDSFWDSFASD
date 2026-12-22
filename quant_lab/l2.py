@@ -333,6 +333,24 @@ class PaperExchange:
             conn.execute("ROLLBACK")
             raise
 
+    def record_rejection(self, account, venue, symbol, side, qty, key, reason, decision_ms, latency_ms) -> dict:
+        """Zapis odrzucenia bez prób wykonania (np. brak pozycji do sprzedaży w trybie lustrzanym); idempotentny."""
+        conn = self.conn
+        if conn.in_transaction:
+            conn.commit()
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            prev = conn.execute("SELECT * FROM paper_orders WHERE idempotency_key=?", (key,)).fetchone()
+            if prev is not None:
+                conn.execute("ROLLBACK")
+                return dict(prev) | {"duplicate": True}
+            r = self._reject(db.new_id("PO"), key, account, venue, symbol, side, qty, reason, decision_ms, latency_ms)
+            conn.execute("COMMIT")
+            return r
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+
     def _reject(self, oid, key, account, venue, symbol, side, qty, reason, decision_ms, latency_ms, snap=None,
                 quality=None) -> dict:
         row = (oid, key, account, venue, symbol, side, qty, 0.0, None, None, None, None, 0.0, "rejected", reason,
@@ -493,6 +511,30 @@ def crosscheck_fills(conn, max_gap_s: int = 1800, venues=("kraken", "coinbase", 
         done += 1
     conn.commit()
     return {"compared": done, "no_snapshot_within_window": missing}
+
+
+def coverage(conn, max_gap_s: int = 1800) -> dict:
+    """Odsetek wykonań MODEL_HIST zweryfikowanych prawdziwą księgą L2 i przyczyny braków (AUDIT V2 pkt 7).
+    Braki nie są uzupełniane — to stan danych, raportowany jawnie:
+    - `no_book_for_symbol`: dla instrumentu nie zebrano żadnej migawki,
+    - `before_first_snapshot`: wykonanie wcześniejsze niż pierwsza migawka instrumentu (historia sprzed zbierania),
+    - `gap_over_window`: migawki istnieją, ale najbliższa jest dalej niż `max_gap_s` od wykonania."""
+    ensure_schema(conn)
+    total = conn.execute("SELECT COUNT(*) FROM fills").fetchone()[0]
+    done = conn.execute("SELECT COUNT(*) FROM l2_crosscheck").fetchone()[0]
+    first = {r[0]: r[1] / 1000 for r in conn.execute("SELECT symbol, MIN(ts_ms) FROM l2_snapshots GROUP BY symbol")}
+    causes = {"no_book_for_symbol": 0, "before_first_snapshot": 0, "gap_over_window": 0}
+    by_symbol: dict[str, dict] = {}
+    for r in conn.execute("SELECT f.symbol, f.ts FROM fills f LEFT JOIN l2_crosscheck c ON c.fill_id=f.fill_id "
+                          "WHERE c.fill_id IS NULL"):
+        s, ts = r[0], r[1]
+        k = ("no_book_for_symbol" if s not in first else
+             "before_first_snapshot" if ts < first[s] - max_gap_s else "gap_over_window")
+        causes[k] += 1
+        by_symbol.setdefault(s, {}).setdefault(k, 0)
+        by_symbol[s][k] += 1
+    return {"fills": total, "verified_l2": done, "verified_pct": round(100 * done / total, 2) if total else None,
+            "unverified": total - done, "causes": causes, "by_symbol": by_symbol, "max_gap_s": max_gap_s}
 
 
 def open_connection(path) -> sqlite3.Connection:

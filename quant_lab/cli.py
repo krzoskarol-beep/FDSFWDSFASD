@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     conn = db.connect(paths.db)
     if a.cmd == "l2":
         import time
-        syms = [x.symbol for x in CRYPTO[:5]]
+        syms = [x.symbol for x in CRYPTO]
         t0 = int(time.time() * 1000)                       # chwila decyzji: przed pobraniem ksiąg
         res = {"specs": l2.refresh_specs(conn, syms), "books": {k: v.get("error", "ok") for k, v in
                                                                l2.collect_books(conn, syms).items()}}

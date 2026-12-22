@@ -607,3 +607,25 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   przez platformę i laboratorium stało 48 minut (dopuszczalne łącznie 43 minuty na 72 h). Po restarcie usługa
   wstała sama i działa dalej. Test trzeba powtórzyć na stałym serwerze. Poprawiony raport testu: teraz od razu
   mówi „niezaliczony”, gdy zaliczenie stało się niemożliwe.
+
+### 2026-12-22 (noc) — AI Quant Lab: AUDIT V2, etapy 1–2
+
+- Niezależny audyt (wersja bf7661f) znalazł 5 błędów krytycznych. Każdy najpierw odtworzony testem (15 testów nie
+  przechodziło na starej wersji), potem naprawiony (commit 4dfe610):
+  1. zakup przy cenie wyższej niż w chwili decyzji przekraczał limit pozycji (42% zamiast 35%) — teraz limit
+     liczony przy cenie wykonania;
+  2. zlecenie kupna czekające na płynność wykonywało się, choć strategia już zmieniła zdanie (kupno, a zaraz
+     potem sprzedaż) — teraz nieaktualne zlecenia są anulowane, stopy zachowują pierwszeństwo;
+  3. przy dziurze w danych ML „podglądał” ceny z okresu testowego (32 z 6480 etykiet) — teraz czas liczony
+     zegarowo; na prawdziwych danych dziur nie ma, wyniki ML przeliczone: identyczne (żaden model nie ma
+     przewagi po kosztach);
+  4. awaryjne zatrzymanie handlu nie blokowało symulowanej giełdy L2 — teraz blokuje każdą ścieżkę, także
+     po restarcie i gdy stanu nie da się odczytać;
+  5. dwa zlecenia mogły „zjeść” tę samą płynność z księgi — teraz zużycie jest zapisywane.
+- Etap 2: 411 wykonań bez porównania z prawdziwą księgą — przyczyna: księgi zbierane tylko dla 5 z 10
+  handlowanych kryptowalut, a część wykonań była sprzed startu zbierania. Teraz wszystkie 10 (sprawdzone na
+  żywo: 28 ksiąg z 3 giełd, 0 błędów). Nowy tryb: decyzje 12 portfeli głównych są też „wykonywane” na prawdziwej
+  księdze (tylko papierowo) — porównanie modelu z rzeczywistością pokażę po zebraniu danych. Dodana kontrola
+  jakości danych (świeżość, zgodność giełd, podejrzane ceny, awarie dostawców).
+- Znalezisko: agent ML w portfelu M01 („konsensus 12 agentów”) nigdy nie dawał sygnału. Zmierzę w etapie 3,
+  czy włączenie go pomaga, zanim cokolwiek zmienię w działającej strategii.
