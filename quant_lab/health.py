@@ -159,9 +159,17 @@ def verify_backup(gz: Path, restore_to: Path | None = None) -> dict:
 
 
 def restore(gz: Path, target: Path) -> dict:
-    """Odtworzenie bazy z kopii (po weryfikacji). Bieżący plik zachowany jako .before-restore."""
+    """Odtworzenie bazy z kopii (po weryfikacji). Bieżący plik zachowany jako .before-restore — przez API kopii
+    SQLite, więc z zatwierdzonymi danymi z pliku WAL (V2-I2; samo kopiowanie pliku głównego je gubiło)."""
+    safety = None
     if target.exists():
-        shutil.copy2(target, target.with_suffix(".before-restore.sqlite"))
+        safety = target.with_suffix(".before-restore.sqlite")
+        s, d = sqlite3.connect(target), sqlite3.connect(safety)
+        try:
+            s.backup(d)
+        finally:
+            d.close()
+            s.close()
     tmp = target.with_suffix(".restoring.sqlite")
     res = verify_backup(gz, restore_to=tmp)
     if not res["ok"]:
@@ -170,7 +178,7 @@ def restore(gz: Path, target: Path) -> dict:
     for ext in ("-wal", "-shm"):
         Path(str(target) + ext).unlink(missing_ok=True)
     os.replace(tmp, target)
-    return res
+    return res | {"safety_copy": str(safety) if safety else None}
 
 
 def prune_backups(dest_dir: Path, keep: int = 14) -> int:

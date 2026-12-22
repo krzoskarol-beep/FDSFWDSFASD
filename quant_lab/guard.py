@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 
@@ -55,7 +56,14 @@ def loosened(limits: dict) -> list[str]:
         if key not in limits:
             out.append(f"{key}: brak limitu")
             continue
-        v = float(limits[key])
+        try:
+            v = float(limits[key])
+        except (TypeError, ValueError):
+            out.append(f"{key}: wartość nieliczbowa {limits[key]!r}")
+            continue
+        if not math.isfinite(v):                          # V2-I6: NaN/inf — porównania z NaN są zawsze fałszywe
+            out.append(f"{key}: wartość nieskończona lub NaN ({v})")
+            continue
         if (direction == "max" and v > base) or (direction == "min" and v < base):
             out.append(f"{key}: {v} luźniej niż {base}")
     return out
@@ -64,6 +72,9 @@ def loosened(limits: dict) -> list[str]:
 def load_limits(path: Path = LIMITS_FILE, approval: Path = APPROVAL_FILE) -> dict:
     limits = json.loads(Path(path).read_text(encoding="utf-8"))
     bad = loosened(limits)
+    nonfinite = [b for b in bad if "NaN" in b or "nieliczbowa" in b]
+    if nonfinite:                                         # V2-I6: żadna akceptacja nie czyni NaN limitem
+        raise GuardViolation("Niepoprawne limity ryzyka: " + "; ".join(nonfinite))
     if bad:
         ok = False
         if Path(approval).exists():

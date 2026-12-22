@@ -323,6 +323,11 @@ def forward_step(conn, ctx: Ctx | None = None, kinds=("lab", "main"), protection
     except db.TradingHalted as e:                          # wyłącznik włączony w trakcie: bez częściowych zapisów
         conn.rollback()
         return summary | {"halted": True, "reason": str(e), "decisions": rec.n_decisions, "fills": rec.n_fills}
+    except BaseException:
+        # V2-I1: każdy inny błąd w trakcie strategii — wycofanie jej niezatwierdzonych zapisów (strategie
+        # wcześniejsze są już zatwierdzone osobno); inaczej późniejszy commit zostawiłby equity bez stanu konta
+        conn.rollback()
+        raise
     summary["decisions"], summary["fills"] = rec.n_decisions, rec.n_fills
     summary["last_ts"] = int(ctx.index[-1])
     return summary

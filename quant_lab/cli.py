@@ -7,8 +7,25 @@ import sys
 from pathlib import Path
 
 from . import (auditor, counterfactual, dashboard, db, evolution, health, l2, lab, market_data, memory, pipeline,
-               readiness, report)
+               readiness, report, service)
 from .config import CRYPTO, Paths
+
+
+def resume_trading(conn, confirm: bool) -> dict:
+    """Zdjęcie wstrzymania handlu PAPER (V2-K1/V2-I3: wstrzymania, których system nie zdejmuje sam). Wyłącznie
+    człowiek w terminalu, z potwierdzeniem; odmowa w CI i w sesji AI; wpis w incydentach."""
+    from . import guard
+    halted, why = db.trading_halt(conn)
+    if not halted:
+        return {"halted": False}
+    if guard.is_automation() or not sys.stdin.isatty():
+        raise SystemExit("odmowa: wznowienie handlu wymaga człowieka w terminalu (nie CI, nie sesja AI)")
+    if not confirm:
+        return {"halted": True, "reason": why, "hint": "po wyjaśnieniu przyczyny: resume --confirm"}
+    db.set_control(conn, "halt", "0")
+    db.set_control(conn, "halt_reason", "")
+    db.incident(conn, "manual_resume", "info", {"previous_reason": why}, resolution="wznowienie przez człowieka")
+    return {"halted": False, "previous_reason": why}
 
 
 def _out(x) -> None:
@@ -42,8 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("audit", help="audyt księgowy i danych")
     sub.add_parser("health", help="zasoby i dostawcy")
     bk = sub.add_parser("backup", help="kopia zapasowa + weryfikacja")
-    rs = sub.add_parser("restore", help="odtworzenie bazy z kopii")
+    rs = sub.add_parser("restore", help="odtworzenie bazy z kopii (usługa musi być zatrzymana; po nim handel wstrzymany)")
     rs.add_argument("file")
+    rsm = sub.add_parser("resume", help="zdjęcie wstrzymania handlu PAPER — wyłącznie człowiek w terminalu")
+    rsm.add_argument("--confirm", action="store_true", help="potwierdzenie, że przyczyna wstrzymania jest wyjaśniona")
     cf = sub.add_parser("counterfactual", help="scenariusze alternatywne i koszt błędów")
     cf.add_argument("--horizon", default="24h")
     rp = sub.add_parser("report", help="raport dzienny")
@@ -95,12 +114,10 @@ def main(argv: list[str] | None = None) -> int:
     paths = Paths(Path(a.home)) if a.home else Paths()
     paths.ensure()
     if a.cmd == "healthcheck":               # tylko odczyt: nie tworzy bazy, kod wyjścia dla Dockera/systemd
-        from . import service
         rep = service.health_report(paths, max_bar_age_h=a.max_bar_age_h, require_service=not a.no_service)
         _out(rep)
         return 0 if rep["ok"] else 1
     if a.cmd == "service":
-        from . import service
         pipeline.setup_logging(paths)
         _out(service.run(paths, interval_s=a.interval, offset_s=a.offset, max_cycles=a.max_cycles,
                          timeout_s=a.timeout, run_first_now=not a.wait_first))
@@ -156,7 +173,9 @@ def main(argv: list[str] | None = None) -> int:
         _out({"manifest": man, "verify": health.verify_backup(paths.backups / man["file"])})
     elif a.cmd == "restore":
         conn.close()
-        _out(health.restore(Path(a.file), paths.db))
+        _out(service.safe_restore(paths, Path(a.file)))
+    elif a.cmd == "resume":
+        _out(resume_trading(conn, a.confirm))
     elif a.cmd == "counterfactual":
         _out({"run": counterfactual.run(paths.db, paths.experiments),
               "error_costs": counterfactual.error_costs(paths.experiments, a.horizon).to_dict("records")})
@@ -185,7 +204,6 @@ def main(argv: list[str] | None = None) -> int:
               "decisions": conn.execute("SELECT COUNT(*) FROM decisions").fetchone()[0],
               "halt": db.get_control(conn, "halt", "0"), "last_run": db.get_meta(conn, "last_run")})
     elif a.cmd == "soak":
-        from . import service
         _out(service.soak_report(conn, hours=a.hours))
     elif a.cmd == "portfolios":
         from . import portfolios

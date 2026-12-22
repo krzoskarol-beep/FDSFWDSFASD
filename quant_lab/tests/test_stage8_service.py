@@ -166,7 +166,10 @@ def test_full_recovery_from_backup_after_corruption(tmp_path, panel):
     assert conn.execute("SELECT COUNT(*) FROM incidents WHERE kind='db_corrupt'").fetchone()[0] == 1
     a = auditor.run(conn)
     assert not [p for p in a["problems"] if p["kind"] in ("audit_portfolio_mismatch", "audit_hash_chain")]
-    # system działa dalej po odtworzeniu: kolejny krok forward bez nowych świec nic nie dubluje
+    # V2-I3 (audyt infrastruktury): po odtworzeniu handel wstrzymany do decyzji człowieka (kopia może nie mieć
+    # części dziennika); po wznowieniu przez człowieka kolejny krok forward bez nowych świec nic nie dubluje
+    assert lab.forward_step(conn, with_votes=False)["halted"] is True
+    db.set_control(conn, "halt", "0")                          # `resume --confirm` (człowiek)
     assert lab.forward_step(conn, with_votes=False)["fills"] == 0
 
 
@@ -397,7 +400,16 @@ def test_soak_test_cannot_pass_before_72_hours(tmp_path):
     service.beat(conn, "service", "start", now=t0)
     for t in range(t0 + 60, t0 + 71 * 3600, 60):
         service.beat(conn, "service", "idle", now=t)
-    conn.execute("INSERT INTO audit_runs(ts, ok) VALUES(?, 1)", ("2027-01-01T00:00:00",))
+    # V2-I4 (audyt infrastruktury): zaliczenie wymaga realnej pracy w oknie — udane cykle co godzinę, czyste
+    # audyty w oknie próby i świeże świece (sam puls nie wystarcza)
+    for h in range(72):
+        s = t0 + h * 3600 + 360
+        conn.execute("INSERT INTO service_runs(started, finished, status, duration_s, detail) "
+                     "VALUES(?,?,'ok',600,'{}')", (s, s + 600))
+        conn.execute("INSERT INTO audit_runs(ts, ok) VALUES(?, 1)",
+                     (time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(s + 500)),))
+        conn.execute("INSERT OR IGNORE INTO bars VALUES('BTC','1h',?,1,1,1,1,1,1,'t','x')", ((s // 3600 - 1) * 3600,))
+    conn.commit()
     r = service.soak_report(conn, now=t0 + 71 * 3600)
     assert r["passed"] is False and r["status"].startswith("W TOKU") and r["coverage"] == 1.0
     for t in range(t0 + 71 * 3600, t0 + 72 * 3600 + 60, 60):

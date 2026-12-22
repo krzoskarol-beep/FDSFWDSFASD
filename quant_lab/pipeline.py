@@ -441,6 +441,12 @@ def hourly(paths: Paths, sync: bool = True, ws_seconds: float = 0, extras: bool 
         log.info("etap %s: start", "dashboard")
         summary["dashboard"] = str(dashboard.build(conn, paths.base / "dashboard.html"))
         log.info("etap %s: koniec (%.1f s) %s", "dashboard", time.time() - _t, str(summary["dashboard"])[:300])
+    except BaseException as e:
+        # V2-I1: przerwany etap nie może zostać zatwierdzony przez zapis `last_run` w `finally`
+        if conn.in_transaction:
+            conn.rollback()
+        summary["error"] = f"{type(e).__name__}: {e}"[:500]
+        raise
     finally:
         lock.unlink(missing_ok=True)
         _t = time.time()

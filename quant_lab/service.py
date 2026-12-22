@@ -12,6 +12,8 @@ Usługa nie zawiera żadnej ścieżki do prawdziwych zleceń: uruchamia ten sam 
 from __future__ import annotations
 
 import json
+import logging
+import math
 import os
 import signal
 import sqlite3
@@ -26,12 +28,22 @@ import numpy as np
 from . import auditor, db, health
 from .config import Paths
 
+log = logging.getLogger("quant_lab.service")
+
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS heartbeat(
   id INTEGER PRIMARY KEY, ts INTEGER, component TEXT, status TEXT, detail TEXT);
 CREATE INDEX IF NOT EXISTS heartbeat_comp_ts ON heartbeat(component, ts);
 CREATE TABLE IF NOT EXISTS service_runs(
   id INTEGER PRIMARY KEY, started INTEGER, finished INTEGER, status TEXT, duration_s REAL, detail TEXT);
+CREATE TRIGGER IF NOT EXISTS heartbeat_no_update BEFORE UPDATE ON heartbeat
+  BEGIN SELECT RAISE(ABORT, 'dziennik heartbeat jest tylko do dopisywania'); END;
+CREATE TRIGGER IF NOT EXISTS heartbeat_no_delete BEFORE DELETE ON heartbeat
+  BEGIN SELECT RAISE(ABORT, 'dziennik heartbeat jest tylko do dopisywania'); END;
+CREATE TRIGGER IF NOT EXISTS service_runs_no_update BEFORE UPDATE ON service_runs
+  BEGIN SELECT RAISE(ABORT, 'dziennik service_runs jest tylko do dopisywania'); END;
+CREATE TRIGGER IF NOT EXISTS service_runs_no_delete BEFORE DELETE ON service_runs
+  BEGIN SELECT RAISE(ABORT, 'dziennik service_runs jest tylko do dopisywania'); END;
 """
 
 HEARTBEAT_EVERY_S = 60
@@ -150,7 +162,13 @@ def startup_recovery(paths: Paths, now: float | None = None) -> dict:
         conn = db.connect(paths.db)
         db.incident(conn, "db_corrupt", "high", {"integrity": msg, "kept": kept.name, "restored_from": restored},
                     cause="uszkodzona baza przy starcie usługi",
-                    resolution="odtworzenie z kopii" if restored else "brak poprawnej kopii — nowa pusta baza")
+                    resolution=("odtworzenie z kopii" if restored else "brak poprawnej kopii — nowa pusta baza")
+                    + "; handel wstrzymany do decyzji człowieka")
+        # V2-I3: po odtworzeniu (utrata do 24 h dziennika) albo starcie od pustej bazy handel jest wstrzymany —
+        # stan portfeli nie odpowiada historii; wznowienie wyłącznie przez człowieka (`resume`)
+        db.set_control(conn, "halt", "1")
+        db.set_control(conn, "halt_reason", "usługa: baza odtworzona z kopii" if restored else
+                       "usługa: brak poprawnej kopii — nowa pusta baza")
         conn.close()
     conn = db.connect(paths.db)
     chain = auditor.check_chain(conn)
@@ -222,6 +240,52 @@ def subprocess_cycle(paths: Paths, timeout_s: float, args: list[str] | None = No
     return {"duration_s": time.time() - t0, "stdout_tail": p.stdout[-300:]}
 
 
+def _safe(conn, fn, tries: int = 5, wait_s: float = 2.0) -> bool:
+    """V2-I5: zapis diagnostyczny usługi (puls, przebieg, incydent) nie może jej zakończyć — chwilowa blokada
+    SQLite (inny zapisujący) jest ponawiana, a trwały błąd zostaje w logu, bez przerwania pętli."""
+    for k in range(tries):
+        try:
+            fn()
+            return True
+        except sqlite3.OperationalError as e:
+            if conn.in_transaction:
+                conn.rollback()
+            if k == tries - 1:
+                log.warning("zapis usługi nieudany po %d próbach: %s", tries, e)
+                return False
+            time.sleep(wait_s * (k + 1))
+    return False
+
+
+def _safe_beat(conn, component, status="ok", detail=None, now=None) -> bool:
+    return _safe(conn, lambda: beat(conn, component, status, detail, now), wait_s=0.01)
+
+
+def safe_restore(paths: Paths, gz: Path, now: float | None = None) -> dict:
+    """V2-I2/I3: odtworzenie bazy z kopii. Odmowa, gdy usługa żyje (świeży puls bez „stop” albo trwający cykl
+    `run.lock`) — działające połączenie pisałoby do usuniętego pliku. Kopia bezpieczeństwa bieżącej bazy przez
+    API kopii SQLite (razem z zatwierdzonymi danymi z WAL). Po odtworzeniu handel wstrzymany."""
+    now = now if now is not None else time.time()
+    if (paths.base / "run.lock").exists():
+        raise RuntimeError("trwa cykl (run.lock) — zatrzymaj usługę przed odtworzeniem")
+    if paths.db.exists():
+        c = db.connect(paths.db)
+        try:
+            hb = heartbeat_status(c, now=now)
+        finally:
+            c.close()
+        if hb["alive"] and hb["status"] != "stop":
+            raise RuntimeError(f"usługa działa (puls sprzed {hb['age_s']:.0f} s) — zatrzymaj ją przed odtworzeniem")
+    res = health.restore(gz, paths.db)
+    conn = db.connect(paths.db)
+    db.set_control(conn, "halt", "1")
+    db.set_control(conn, "halt_reason", f"usługa: baza odtworzona z kopii {Path(gz).name}")
+    db.incident(conn, "db_restore", "high", {"backup": Path(gz).name, "safety_copy": res.get("safety_copy")},
+                cause="ręczne odtworzenie z kopii", resolution="handel wstrzymany do decyzji człowieka (`resume`)")
+    conn.close()
+    return res
+
+
 def next_run(now: float, interval_s: int, offset_s: int) -> float:
     base = (now - offset_s) // interval_s * interval_s + offset_s
     return base + interval_s if base <= now else base
@@ -239,18 +303,18 @@ def run(paths: Paths, interval_s: int = 3600, offset_s: int = 6 * 60, max_cycles
     rec = startup_recovery(paths, now=clock())
     conn = db.connect(paths.db)
     _schema(conn)
-    beat(conn, "service", "start", {"pid": os.getpid(), "recovery": rec}, now=clock())
+    _safe_beat(conn, "service", "start", {"pid": os.getpid(), "recovery": rec}, now=clock())
     cycles, failures, last_backup = 0, 0, 0.0
     due = clock() if run_first_now else next_run(clock(), interval_s, offset_s)
     stats = {"ok": 0, "error": 0, "recovery": rec}
     while not stop.is_set() and (max_cycles is None or cycles < max_cycles):
         now = clock()
         if now < due:
-            beat(conn, "service", "idle", {"next_run_in_s": round(due - now)}, now=now)
+            _safe_beat(conn, "service", "idle", {"next_run_in_s": round(due - now)}, now=now)
             sleep(min(HEARTBEAT_EVERY_S, due - now))
             continue
         started = clock()
-        beat(conn, "service", "cycle", {"cycle": cycles + 1}, now=started)
+        _safe_beat(conn, "service", "cycle", {"cycle": cycles + 1}, now=started)
         try:
             res = cycle(paths)
             status, detail = "ok", {"duration_s": round(clock() - started, 2)}
@@ -262,18 +326,21 @@ def run(paths: Paths, interval_s: int = 3600, offset_s: int = 6 * 60, max_cycles
             failures += 1
             stats["error"] += 1
             status, detail = "error", {"error": f"{type(e).__name__}: {e}"[:500], "consecutive": failures}
-            db.incident(conn, "service_cycle_error", "high" if failures >= 3 else "medium", detail,
-                        cause=type(e).__name__, resolution="ponowienie po odczekaniu")
+            _safe(conn, lambda: db.incident(conn, "service_cycle_error", "high" if failures >= 3 else "medium",
+                                            detail, cause=type(e).__name__, resolution="ponowienie po odczekaniu"))
         finished = clock()
-        _schema(conn)
-        conn.execute("INSERT INTO service_runs(started,finished,status,duration_s,detail) VALUES(?,?,?,?,?)",
-                     (int(started), int(finished), status, finished - started, json.dumps(detail, default=str)))
-        conn.commit()
+
+        def _run_row():
+            _schema(conn)
+            conn.execute("INSERT INTO service_runs(started,finished,status,duration_s,detail) VALUES(?,?,?,?,?)",
+                         (int(started), int(finished), status, finished - started, json.dumps(detail, default=str)))
+            conn.commit()
+        _safe(conn, _run_row)
         try:
             detail["latency"] = latency(conn, hours=1, now=finished)
         except sqlite3.Error as e:  # pragma: no cover - diagnostyka nie może zatrzymać usługi
             detail["latency_error"] = str(e)
-        beat(conn, "service", status, detail, now=finished)
+        _safe_beat(conn, "service", status, detail, now=finished)
         cycles += 1
         if status == "ok":
             due = next_run(finished, interval_s, offset_s)
@@ -306,8 +373,15 @@ def soak_report(conn, hours: float = 72, now: float | None = None, min_coverage:
     godzin, puls pokrywa ≥ `min_coverage` okresu, żaden cykl nie zakończył się błędem i audyt jest czysty."""
     _schema(conn)
     now = now if now is not None else time.time()
-    first = conn.execute("SELECT MIN(ts) FROM heartbeat WHERE component='service' AND status='start'").fetchone()[0]
+    # V2-I4: próba zaczyna się od pierwszego startu usługi PO ostatnim cyklu z błędem — nieudana próba przekreśla
+    # się sama, a nowa (nowe 72 h od nowego startu) może zostać zaliczona na tej samej bazie
+    last_err = conn.execute("SELECT MAX(finished) FROM service_runs WHERE status='error'").fetchone()[0]
+    first = conn.execute("SELECT MIN(ts) FROM heartbeat WHERE component='service' AND status='start' AND ts>?",
+                         (last_err if last_err is not None else -1,)).fetchone()[0]
     if first is None:
+        if last_err is not None:
+            return {"passed": False, "hours_elapsed": 0.0, "hours_required": hours,
+                    "status": "NIEZALICZONY: cykl zakończony błędem — wymagane nowe 72 h od nowego startu usługi"}
         return {"passed": False, "status": "nie rozpoczęty", "hours_elapsed": 0.0, "hours_required": hours}
     end = min(now, first + hours * 3600)
     elapsed_h = (now - first) / 3600
@@ -317,9 +391,23 @@ def soak_report(conn, hours: float = 72, now: float | None = None, min_coverage:
     runs = {r[0]: r[1] for r in runs}
     restarts = conn.execute("SELECT COUNT(*) FROM heartbeat WHERE component='service' AND status='start' AND ts "
                             "BETWEEN ? AND ?", (first, end)).fetchone()[0] - 1
-    audit = conn.execute("SELECT ok FROM audit_runs ORDER BY id DESC LIMIT 1").fetchone()
+    # V2-I4: realna praca w oknie próby — udane cykle (≈ co godzinę), świeże świece, audyty w oknie i wszystkie czyste
+    iso = lambda t: time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t))      # noqa: E731
+    aud = conn.execute("SELECT COUNT(*), SUM(ok) FROM audit_runs WHERE ts>=? AND ts<=?",
+                       (iso(first), iso(end) + "+99")).fetchone()
+    n_aud, n_aud_ok = int(aud[0] or 0), int(aud[1] or 0)
+    audit = conn.execute("SELECT ok FROM audit_runs WHERE ts>=? AND ts<=? ORDER BY id DESC LIMIT 1",
+                         (iso(first), iso(end) + "+99")).fetchone()
+    last_bar = conn.execute("SELECT MAX(ts) FROM bars WHERE interval='1h' AND ts<=?", (end,)).fetchone()[0]
+    bar_age_h = None if last_bar is None else (end - (last_bar + 3600)) / 3600
+    min_cycles = int(math.floor(0.95 * hours))
+    work = {"ok_cycles": runs.get("ok", 0), "min_ok_cycles": min_cycles, "audits_in_window": n_aud,
+            "audits_failed": n_aud - n_aud_ok, "last_bar_age_h": None if bar_age_h is None else round(bar_age_h, 2)}
+    work_ok = (runs.get("ok", 0) >= min_cycles and n_aud >= min_cycles and n_aud_ok == n_aud
+               and bar_age_h is not None and bar_age_h <= 3.0)
     complete = elapsed_h >= hours
-    ok = complete and up["coverage"] >= min_coverage and runs.get("error", 0) == 0 and bool(audit and audit[0])
+    ok = complete and up["coverage"] >= min_coverage and runs.get("error", 0) == 0 and bool(audit and audit[0]) \
+        and work_ok
     # B19: przestój ponad limit całego okna albo cykl z błędem przesądza wynik przed końcem — nie „W TOKU”
     allowed_down = (1 - min_coverage) * hours * 3600
     doomed = up["down_s"] > allowed_down or runs.get("error", 0) > 0
@@ -333,4 +421,4 @@ def soak_report(conn, hours: float = 72, now: float | None = None, min_coverage:
         status = f"W TOKU ({elapsed_h:.1f} z {hours:.0f} h) — nie może być uznany przed końcem"
     return {"passed": ok, "status": status, "started_ts": first, "hours_elapsed": round(elapsed_h, 2),
             "hours_required": hours, "coverage": up["coverage"], "down_s": up["down_s"], "gaps": up["gaps"],
-            "cycles": runs, "restarts": restarts, "audit_ok": bool(audit and audit[0])}
+            "cycles": runs, "restarts": restarts, "audit_ok": bool(audit and audit[0]), "work": work}
