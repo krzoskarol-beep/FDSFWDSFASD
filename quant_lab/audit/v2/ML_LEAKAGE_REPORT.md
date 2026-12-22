@@ -82,3 +82,28 @@ są te same co w raporcie etapu 4.
 python -m pytest -q -p no:cacheprovider quant_lab/tests/test_audit_v2_p0.py -k p0_3
 PYTHONPATH=. python quant_lab/audit/scripts/stage4_evidence.py <kopia lab.sqlite> <wyniki.sqlite> 52
 ```
+
+## Niezależny audyt ML (pkt 28)
+
+Osobny subagent przejrzał ML i walidację od nowa. **Wycieku przyszłości (look-ahead) w cechach, etykietach ani
+podziałach nie znalazł.** Znalazł natomiast błędy, które zawyżały wiarygodność wyników walidacji. Każdy został
+odtworzony testem przed poprawką (`test_audit_v2_ml_findings.py`, 7 czerwonych → zielone, commit c2d6771):
+
+| ID | Błąd | Skutek | Poprawka |
+|---|---|---|---|
+| V2-M1 | DSR liczył wariancję Sharpe'ów prób z ≤ 12 sąsiadów parametrów (silnie skorelowanych) | wariancja ~40× za mała, próg E[max SR] zaniżony, DSR zawyżony (np. 0,995 zamiast 0,54) | wariancja nigdy mniejsza niż pod H0: 1/(T−1) |
+| V2-M2 | podgląd zbioru zamrożonego (`record=False`) nie zostawiał śladu; powtórne użycie liczone po (strategia, skrót konfiguracji) | zmiana jednego parametru dawała „pierwszą” ocenę na tych samych danych | każdy wynik zapisany w `frozen_access`; powtórzenie liczone na strategię |
+| V2-M3 | pieczęć holdoutu ufała podanemu `last_data_ts`; dostęp zapisywany po obliczeniu; skrót bez wersji | prawdziwa pieczęć powstała 01:05, godzinę po zamknięciu pierwszej świecy zbioru (granica 00:00) | granica musi być w przyszłości; dostęp zapisany przed obliczeniem, także w rejestrze `*_access.jsonl` obok pieczęci; skrót z wersją. **Pieczęć v1 unieważniona, nowa `holdout_seal_v2.json`** |
+| V2-M4 | champion wycofywany tylko przy stracie i AUC < 0,5 | przy etykietach jednej klasy AUC = 0,5, tracący model zostawał | sama strata po kosztach wycofuje |
+| V2-M5 | wynik sprzedaży ref/c − 1 (wypukły) | sprzedaż miała dodatni średni wynik na rynku bez trendu | 1 − c/ref |
+| V2-M6 | skrypt kalibracji: uczenie na progu 40 bps, ocena na 24 bps | kalibracja mierzyła inne zdarzenie | ten sam próg; wynik po poprawce nadal gorszy od naiwnej (MODEL_IMPROVEMENTS). Bez testu jednostkowego: zmiana w skrypcie pomiarowym, dowodem jest ponowny pomiar |
+
+Wpływ na wnioski: wszystkie poprawki działają w stronę ostrożności. Walidacja i tak dawała 0/12 zaliczonych, więc
+werdykt „brak udowodnionej przewagi” się nie zmienia. Nie przeliczałem ponownie pełnej walidacji 12 portfeli
+(~2 h): przy DSR ≤ 0,004 już przed poprawką wyższy próg nie może zmienić żadnego wyniku z „nie” na „tak”.
+
+Otwarte (niski priorytet, opisane, nienaprawione):
+- t-statystyka `econ_score` traktuje transakcje z tej samej godziny na różnych instrumentach jako niezależne;
+- wewnętrzna walidacja `ml.walk_forward` nie ma purge (dotyczy tylko wczesnego zatrzymania, nie oceny);
+- `rollback` może przywrócić poprzedni model z innego zestawu cech, jeśli ten ma zgodne wersje bibliotek.
+

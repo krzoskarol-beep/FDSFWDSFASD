@@ -1,0 +1,128 @@
+AUDIT V2 pkt 28 — testy odtwarzające błędy z niezależnego audytu (5 subagentów).
+STAN PRZED poprawką: nowe pliki testów uruchomione na kodzie sprzed poprawki (każdy obszar osobno).
+
+### exec — przed poprawką
+FAILED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e1_manipulation_reject_applies_without_defensive_flag
+FAILED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e2_take_profit_waits_for_liquidity_instead_of_being_cancelled
+FAILED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e3_participation_limit_is_shared_by_all_executions_in_a_bar
+FAILED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e4_simulator_marks_open_before_executing
+FAILED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e5_l2_stop_mirror_never_uses_book_from_before_the_trigger
+FAILED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e5_l2_stop_without_trigger_book_uses_book_after_bar_close
+FAILED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e6_halt_defers_mirroring_instead_of_consuming_idempotency_key
+FAILED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e7_mirror_sizing_uses_only_information_known_at_execution
+FAILED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e8_oversell_keeps_requested_qty_and_is_partial
+9 failed, 1 passed in 2.81s
+
+### ledger — przed poprawką
+E       assert False is True
+E       assert False is True
+E       Failed: DID NOT RAISE <class 'sqlite3.DatabaseError'>
+E       AssertionError: assert 'audit_hash_chain' in {'audit_fees', 'audit_portfolio_mismatch'}
+E       AssertionError: [{'detail': [{'field': 'valuation', 'journal': 6098.56, 'stored': 6061.56, 'strategy': 'S1'}], 'kind': 'audit_portfolio_mismatch'}]
+E       assert False
+FAILED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k1_duplicate_in_journal_keeps_halt_and_does_not_rewrite_accounts
+FAILED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k1_fee_mismatch_keeps_halt
+FAILED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k2_insert_or_replace_cannot_overwrite_append_only_journals
+FAILED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k2_rewritten_journal_tail_is_detected_by_audit_anchor
+FAILED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k3_stale_valuation_is_not_reported_as_portfolio_mismatch
+5 failed, 1 passed in 0.24s
+
+### infra — przed poprawką
+E       sqlite3.IntegrityError: UNIQUE constraint failed: equity.strategy_id, equity.ts
+E           AttributeError: module 'quant_lab.service' has no attribute 'safe_restore'
+E       assert (False)
+>       assert r["passed"] is False and r["status"].startswith("NIEZALICZONY"), r
+E       AssertionError: {'audit_ok': True, 'coverage': 1.0, 'cycles': {}, 'down_s': 0, ...}
+E       assert (True is False)
+>       assert r["started_ts"] == t1 and r["passed"] is True, r
+E       AssertionError: {'audit_ok': True, 'coverage': 0.9722222222222222, 'cycles': {'error': 1, 'ok': 70}, 'down_s': 7200, ...}
+E       assert (1800000000 == 1800007200)
+E           sqlite3.OperationalError: database is locked
+E           AssertionError: max_position_weight
+E           assert []
+E            +  where [] = <function loosened at 0x7f2e6a24d1c0>({'_opis': 'Twarde limity ryzyka laboratorium. Zmiana luzująca wymaga akceptacji człowieka (GUARDRAILS.md); kod i testy...zględem BASELINE w guard.py.', 'close_cooldown_bars': 6, 'corr_cluster_threshold': 0.7, 'crash_block_buys_at': 61, ...})
+E            +    where <function loosened at 0x7f2e6a24d1c0> = guard.loosened
+E       Failed: DID NOT RAISE <class 'sqlite3.DatabaseError'>
+FAILED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i1_failure_inside_forward_step_leaves_no_half_written_strategy
+FAILED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i2_restore_keeps_wal_data_in_safety_copy_and_refuses_while_service_runs
+FAILED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i3_corrupt_db_without_backup_starts_halted
+FAILED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i4_soak_report_requires_real_work
+FAILED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i4_new_attempt_after_failure_can_pass
+FAILED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i5_service_survives_locked_database_on_heartbeat
+FAILED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i6_guard_rejects_non_finite_limits
+FAILED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i7_soak_evidence_tables_are_append_only
+8 failed in 5.57s
+
+### ml — przed poprawką
+E       AttributeError: module 'quant_lab.validation' has no attribute 'dsr_trials_variance'
+E       assert False is True
+E           TypeError: seal() got an unexpected keyword argument 'now'
+E       TypeError: seal() got an unexpected keyword argument 'now'
+E       AssertionError: assert 'c94f52617225ef02' != 'c94f52617225ef02'
+E        +  where 'c94f52617225ef02' = <function config_hash at 0x7f90cf5b40e0>(Spec(strategy_id='H1', slot=1, family='trend', version=1, params={'fast': 12}, risk={}, parents=[], origin='seed', generation=0))
+E        +    where <function config_hash at 0x7f90cf5b40e0> = V.config_hash
+E        +  and   'c94f52617225ef02' = <function config_hash at 0x7f90cf5b40e0>(Spec(strategy_id='H1', slot=1, family='trend', version=8, params={'fast': 12}, risk={}, parents=[], origin='seed', generation=0))
+E        +    where <function config_hash at 0x7f90cf5b40e0> = V.config_hash
+E       AssertionError: {'concept_drift': {'alarm': True, 'auc_live': 0.5, 'auc_oos': 0.6}, 'degraded': False, 'dependencies': {'changed': False, 'status': 'unknown_env'}, 'dependency_changed': False, ...}
+E       assert False is True
+E       AttributeError: module 'quant_lab.decision_log' has no attribute 'side_outcome'
+FAILED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m1_dsr_variance_never_from_correlated_neighbours
+FAILED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m2_frozen_preview_is_logged_and_reuse_is_per_strategy
+FAILED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m3_holdout_boundary_must_be_in_the_future_at_sealing
+FAILED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m3_holdout_access_is_recorded_before_results_and_in_repo_ledger
+FAILED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m3_config_hash_covers_version
+FAILED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m4_champion_losing_after_costs_is_retired_even_with_auc_above_half
+FAILED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m5_sell_outcome_is_not_convex
+7 failed in 8.71s
+
+### data — przed poprawką
+E       assert 1799910000000 <= ((1800000000000 - 2592000000) - (25 * 3600000))
+E       AttributeError: module 'quant_lab.investor_rank' has no attribute 'max_drawdown_twr'. Did you mean: 'max_drawdown_pnl'?
+E       assert 0.6 == 0.8 ± 8.0e-07
+E         
+E         comparison failed
+E         Obtained: 0.6
+E         Expected: 0.8 ± 8.0e-07
+E       AttributeError: 'NoneType' object has no attribute 'get'
+FAILED quant_lab/tests/test_audit_v2_data_findings.py::test_v2d1_copy_evaluation_uses_only_fills_before_the_selection_window
+FAILED quant_lab/tests/test_audit_v2_data_findings.py::test_v2d2_drawdown_is_time_weighted_and_ignores_deposits_and_withdrawals
+FAILED quant_lab/tests/test_audit_v2_data_findings.py::test_v2d2_pnl_drawdown_includes_starting_peak_at_zero
+FAILED quant_lab/tests/test_audit_v2_data_findings.py::test_v2d3_one_broken_source_does_not_stop_collection
+
+### wszystkie 5 plików — po poprawkach (HEAD 0d820b7)
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e1_manipulation_reject_applies_without_defensive_flag
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e2_take_profit_waits_for_liquidity_instead_of_being_cancelled
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e3_participation_limit_is_shared_by_all_executions_in_a_bar
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e4_gross_cap_uses_current_open_prices_for_other_positions
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e4_simulator_marks_open_before_executing
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e5_l2_stop_mirror_never_uses_book_from_before_the_trigger
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e5_l2_stop_without_trigger_book_uses_book_after_bar_close
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e6_halt_defers_mirroring_instead_of_consuming_idempotency_key
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e7_mirror_sizing_uses_only_information_known_at_execution
+PASSED quant_lab/tests/test_audit_v2_exec_findings.py::test_v2e8_oversell_keeps_requested_qty_and_is_partial
+PASSED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k1_duplicate_in_journal_keeps_halt_and_does_not_rewrite_accounts
+PASSED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k1_fee_mismatch_keeps_halt
+PASSED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k1_derived_state_drift_still_auto_recovers
+PASSED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k2_insert_or_replace_cannot_overwrite_append_only_journals
+PASSED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k2_rewritten_journal_tail_is_detected_by_audit_anchor
+PASSED quant_lab/tests/test_audit_v2_ledger_findings.py::test_v2k3_stale_valuation_is_not_reported_as_portfolio_mismatch
+PASSED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i1_failure_inside_forward_step_leaves_no_half_written_strategy
+PASSED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i2_restore_keeps_wal_data_in_safety_copy_and_refuses_while_service_runs
+PASSED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i3_corrupt_db_without_backup_starts_halted
+PASSED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i4_soak_report_requires_real_work
+PASSED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i4_new_attempt_after_failure_can_pass
+PASSED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i5_service_survives_locked_database_on_heartbeat
+PASSED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i6_guard_rejects_non_finite_limits
+PASSED quant_lab/tests/test_audit_v2_infra_findings.py::test_v2i7_soak_evidence_tables_are_append_only
+PASSED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m1_dsr_variance_never_from_correlated_neighbours
+PASSED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m2_frozen_preview_is_logged_and_reuse_is_per_strategy
+PASSED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m3_holdout_boundary_must_be_in_the_future_at_sealing
+PASSED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m3_holdout_access_is_recorded_before_results_and_in_repo_ledger
+PASSED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m3_config_hash_covers_version
+PASSED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m4_champion_losing_after_costs_is_retired_even_with_auc_above_half
+PASSED quant_lab/tests/test_audit_v2_ml_findings.py::test_v2m5_sell_outcome_is_not_convex
+PASSED quant_lab/tests/test_audit_v2_data_findings.py::test_v2d1_copy_evaluation_uses_only_fills_before_the_selection_window
+PASSED quant_lab/tests/test_audit_v2_data_findings.py::test_v2d2_drawdown_is_time_weighted_and_ignores_deposits_and_withdrawals
+PASSED quant_lab/tests/test_audit_v2_data_findings.py::test_v2d2_pnl_drawdown_includes_starting_peak_at_zero
+PASSED quant_lab/tests/test_audit_v2_data_findings.py::test_v2d3_one_broken_source_does_not_stop_collection
+35 passed in 17.31s

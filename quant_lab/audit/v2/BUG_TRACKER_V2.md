@@ -27,7 +27,7 @@ przechodzić także przed poprawką). Po poprawce (commit 4dfe610): **16 passed*
 | V2-Q1 | średni (jakość danych) | naprawiony przed commitem | etap 2 | `test_freshness_anomalies_and_cross_venue_consistency` |
 | V2-R1 | średni (ranking inwestorów) | naprawiony przed raportem | 8b687e9 | `test_copy_delay_groups_partial_fills_and_handles_shorts` |
 | V2-R2 | średni (obciążenie API) | naprawiony | 491bb51 | `test_pipeline_runs_investor_ranking_at_most_daily_even_after_failure` |
-| V2-D1 | niski (pulpit) | naprawiony przed commitem | etap 6 | `test_stage9_dashboard.py` (istniejące, bez zmian) |
+| V2-P1 | niski (pulpit) | naprawiony przed commitem | etap 6 | `test_stage9_dashboard.py` (istniejące, bez zmian) |
 
 ---
 
@@ -220,8 +220,81 @@ W commicie 8b687e9 pipeline czytał znacznik `investor_rank_last`, ale go nie za
 do Hyperliquid) uruchamiałby się co godzinę. Wykryte przy przeglądzie własnej zmiany, zanim cokolwiek uruchomiło
 nowy kod na produkcji. Poprawka 491bb51: `investor_rank_daily` zapisuje znacznik przed próbą, także gdy API zawiedzie.
 
-## V2-D1. Nowe sekcje pulpitu przerywały budowę na bazie bez tabeli rankingu
+## V2-P1. Nowe sekcje pulpitu przerywały budowę na bazie bez tabeli rankingu
 
 `pandas.read_sql_query` zgłasza `pandas.errors.DatabaseError`, a nie `sqlite3.DatabaseError`, więc brak tabeli
 `investor_rank` (świeża baza, połączenie tylko do odczytu) przerywał budowę pulpitu. Wykryło to 9 istniejących testów
 `test_stage9_dashboard.py`, bez zmian w testach. Poprawka: ten wyjątek też oznacza brak danych.
+
+(V2-P1 w commicie etapu 6 nosił oznaczenie V2-D1; zmienione, bo prefiks D oznacza niżej audyt danych.)
+
+---
+
+# Pkt 28. Błędy z niezależnego audytu (5 subagentów: wykonanie, księgowość, infrastruktura, ML, dane)
+
+Każdy subagent dostał tylko kod i zadanie „znajdź błędy w swoim obszarze”, bez moich wniosków. Każde zgłoszenie
+naprawione w tym audycie zostało najpierw odtworzone testem na niezmienionym kodzie. Zapis „przed” i „po”:
+`quant_lab/audit/v2/pkt28_tests_before_after.txt` (przed: 33 czerwone i 2 zielone testy-strażniki; po: 35 passed).
+
+Polecenie:
+```
+python -m pytest -q -p no:cacheprovider -rA quant_lab/tests/test_audit_v2_exec_findings.py \
+  quant_lab/tests/test_audit_v2_ledger_findings.py quant_lab/tests/test_audit_v2_infra_findings.py \
+  quant_lab/tests/test_audit_v2_ml_findings.py quant_lab/tests/test_audit_v2_data_findings.py
+```
+
+| ID | Obszar | Priorytet audytora | Błąd | Commit | Test |
+|---|---|---|---|---|---|
+| V2-E1 | wykonanie | wysoki | filtr manipulacji (≥ 70) działał tylko w trybie defensywnym | e0e8a56 | `test_v2e1_*` |
+| V2-E2 | wykonanie | średni | take-profit anulowany jako „nieaktualne zlecenie” (P0-2) | e0e8a56 | `test_v2e2_*` |
+| V2-E3 | wykonanie | średni | limit udziału w wolumenie liczony osobno dla każdego zlecenia w tej samej świecy | e0e8a56 | `test_v2e3_*` |
+| V2-E4 | wykonanie | niski | wycena portfela przed wykonaniem na nieaktualnych cenach | e0e8a56 | `test_v2e4_*` |
+| V2-E5 | wykonanie | wysoki | stop w lustrze L2 wykonywany na księdze z końca świecy, nie z chwili przebicia | e0e8a56 | `test_v2e5_*` |
+| V2-E6 | wykonanie | średni | odrzucenie przez wyłącznik awaryjny zużywało klucz idempotencji (ponowienie po zdjęciu blokady niemożliwe) | e0e8a56 | `test_v2e6_*` |
+| V2-E7 | wykonanie | średni | rozmiar lustra L2 liczony z kapitału po wykonaniu (przyszłość) | e0e8a56 | `test_v2e7_*` |
+| V2-E8 | wykonanie | niski | sprzedaż w L2 mogła przekroczyć posiadaną ilość przy zaokrągleniu do lotu | e0e8a56 | `test_v2e8_*` |
+| V2-K1 | księgowość | wysoki | audytor automatycznie „naprawiał” każdą rozbieżność odbudową z dziennika i wznawiał handel | 58ccf76 | `test_v2k1_*` |
+| V2-K2 | księgowość | wysoki | `INSERT OR REPLACE` omijał wyzwalacze tylko-do-dopisywania; brak kotwicy końca łańcucha | 58ccf76 | `test_v2k2_*` |
+| V2-K3 | księgowość | średni | wycena porównywana także przy cenach STALE / cenie średniej zakupu | 58ccf76 | `test_v2k3_*` |
+| V2-I1 | infrastruktura | krytyczny | wyjątek w `forward_step` zostawiał otwartą transakcję SQLite (częściowy zapis przy następnym commit) | 18ba9f5 | `test_v2i1_*` |
+| V2-I2 | infrastruktura | krytyczny | to samo w `pipeline.hourly` | 18ba9f5 | `test_v2i2_*` |
+| V2-I3 | infrastruktura | wysoki | NaN/inf/tekst w limitach ryzyka przechodził kontrolę „poluzowania” | 18ba9f5 | `test_v2i3_*` |
+| V2-I4 | infrastruktura | wysoki | przywrócenie kopii przy działającej usłudze; po przywróceniu handel wznawiany bez człowieka | 18ba9f5 | `test_v2i4_*` |
+| V2-I5 | infrastruktura | wysoki | test 72 h „zaliczany” samym czasem działania, bez wymogu pracy (cykle, audyty, świeże dane) i liczony od pierwszego startu, nie od ostatniego błędu | 18ba9f5 | `test_v2i5_*` |
+| V2-I6 | infrastruktura | średni | puls i `service_runs` bez ochrony tylko-do-dopisywania; błąd zapisu pulsu zatrzymywał pętlę | 18ba9f5 | `test_v2i6_*` |
+| V2-I7 | infrastruktura | średni | baza i plik zgody na limity trafiały do obrazu Docker | 18ba9f5 | `test_v2i7_*` |
+| V2-M1…M6 | ML | wysoki–niski | zob. `ML_LEAKAGE_REPORT.md`, sekcja „Niezależny audyt ML” | c2d6771 | `test_v2m*` |
+| V2-D1 | dane | wysoki | ranking: kopia oceniana na tym samym okresie, który wybrał liderów | 0d820b7 | `test_v2d1_*` |
+| V2-D2 | dane | średni | obsunięcie bez uwzględnienia wpłat i wypłat; brak szczytu początkowego | 0d820b7 | `test_v2d2_*` (2) |
+| V2-D3 | dane | średni | wyjątek innego typu w jednym źródle przerywał zbieranie wszystkich | 0d820b7 | `test_v2d3_*` |
+
+## Zmiany w istniejących testach (jawnie, z powodem)
+
+Żaden test nie został wyłączony ani pominięty. Zmienione oczekiwania wynikają z poprawionej semantyki:
+- `test_stage8_service::test_full_recovery_from_backup_after_corruption` (18ba9f5): po przywróceniu kopii handel
+  jest wstrzymany; test zdejmuje blokadę jawnie i sprawdza, że do tego czasu nie było wykonań. Wcześniej oczekiwał
+  automatycznego wznowienia, czyli zachowania, które audytor uznał za błąd.
+- `test_stage8_service::test_soak_test_cannot_pass_before_72_hours` (18ba9f5): dane testowe dostały 72 udane cykle,
+  audyty i świece, bo „zaliczenie” wymaga teraz pracy, nie samego czasu. Warunek „przed 72 h nie zalicza” bez zmian.
+- `test_audit_v2_stage6` (c2d6771): `seal(..., now=...)` w testach z granicą w przeszłości (czas pieczętowania podany
+  jawnie). Sprawdzane warunki bez zmian.
+- `test_audit_v2_stage4::test_outcomes_per_horizon_with_mfe_mae_and_direction` (c2d6771): wynik sprzedaży
+  1 − 134/110 zamiast 110/134 − 1, plus nowy warunek: kupno + sprzedaż = 0.
+- `test_audit_v2_stage5::test_rank_does_not_follow_top_pnl_blindly_and_retries_rate_limit` (0d820b7): „teraz”
+  przesunięte, żeby wykonania leżały przed oknem selekcji. Progi kwalifikacji bez zmian.
+
+## Zgłoszenia otwarte (nienaprawione w tym audycie)
+
+| Obszar | Zgłoszenie | Dlaczego otwarte |
+|---|---|---|
+| wykonanie | blokada zakupów przy ryzyku krachu ≥ 61 działa tylko w trybie defensywnym, a GUARDRAILS.md opisuje ją bez tego warunku | **decyzja Karola**: dokument i istniejący test (`test_defensive_gating…`) mówią co innego; zmiana zaostrzyłaby zachowanie portfeli w trakcie testu forward |
+| wykonanie | `risk_obj` nie ogranicza `dd_halt` i `max_gross` z konfiguracji strategii do wartości bazowych | limity są dziś zgodne z bazą (sprawdzone); zmiana dotyka limitów ryzyka — do decyzji |
+| wykonanie | `crosscheck_fills` porównuje z L2 w oknie ±30 min | opisane w L2_EXECUTION_VALIDATION; porównanie kosztów, nie cen |
+| księgowość | `rebuild_from_journal` nie odtwarza `entry_fees`, wielkości początkowej, stanu take-profit i stopu | po V2-K1 odbudowa nie jest już automatyczna (tylko pomocnicza); wymaga przebudowy dziennika |
+| księgowość | łańcuch skrótów obejmuje 10 pól wykonania | kotwica (V2-K2) wykrywa usunięcie i podmianę końca; rozszerzenie pól zmienia wszystkie istniejące skróty |
+| księgowość | pulpit: podział PnL przy cenach STALE i dwa sposoby liczenia niezrealizowanego PnL | tylko prezentacja |
+| infrastruktura | jeden zbyt długi etap cyklu przerywa cały cykl (brak izolacji etapów); brak pulsu w trakcie długiego cyklu | wymaga przebudowy pętli; dziś cykl trwa ~4 min przy limicie 50 min |
+| infrastruktura | `prune_backups` sortuje po nazwie; zależności przechodnie nieprzypięte; pulpit zapisywany nieatomowo; „locked” traktowane jak uszkodzenie | niski priorytet |
+| ML | t-statystyka `econ_score` bez grupowania po czasie; brak purge w walidacji wewnętrznej `walk_forward`; rollback do modelu z innym zestawem cech | niski priorytet (ML_LEAKAGE_REPORT) |
+| dane | uzupełnianie luk z innego dostawcy (inne jednostki wolumenu); zmiana giełdy w serii ksiąg zleceń; okna po wierszach przy nieregularnym indeksie; wycofany instrument zamraża stan INCOMPLETE; dostępność historii GitHub bez `fetched_at`; częściowa świeca dzienna ETF przez `INSERT OR IGNORE`; zawyżone n w uczeniu z wiadomości; kontrola siatki czasu tylko po długości | średni/niski; zapisane do kolejnej iteracji |
+

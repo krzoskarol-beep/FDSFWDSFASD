@@ -673,3 +673,26 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   oceniany.
 - Pulpit ma nowe części: skąd biorą się straty, jak trafne są prognozy, jakość danych, czego system się nauczył,
   porównanie z kupieniem i trzymaniem oraz ranking traderów.
+
+### 2026-12-22 (noc, cd.) — AI Quant Lab: AUDIT V2, pkt 28 (niezależny audyt: 5 osobnych sprawdzających)
+
+- Pięciu niezależnych „audytorów” (osobne sesje AI, bez moich wniosków) przejrzało kod: wykonanie zleceń,
+  księgowość, infrastrukturę, uczenie maszynowe i dane. Znaleźli realne błędy. Każdy naprawiony błąd najpierw
+  pokazałem testem, który go odtwarza, potem poprawiłem. Naprawionych: 26.
+- Najważniejsze, prostym językiem:
+  - filtr „podejrzenie manipulacji” działał tylko w trybie ostrożnym — teraz zawsze;
+  - po przywróceniu bazy z kopii system sam wracał do handlu — teraz czeka na człowieka
+    (`resume --confirm`, tylko z terminala);
+  - test 72 h dało się „zaliczyć” samym czasem działania, bez faktycznej pracy — teraz wymaga też udanych
+    cykli, audytów i świeżych danych;
+  - miara „jak bardzo wynik może być przypadkiem” (DSR) była zbyt optymistyczna — poprawiona, wyniki tylko gorsze;
+  - zbiór końcowy był zapieczętowany godzinę za późno (pierwsza godzina danych już istniała). Nikt go nie oglądał,
+    ale zasada „dane jeszcze nie istnieją” nie była spełniona. **Nowy zbiór: od 23.12.2026 00:00, ocena nie
+    wcześniej niż 22.01.2027;**
+  - ranking traderów oceniał kopiowanie na tym samym miesiącu, w którym ich wybrał — to faworyzuje szczęściarzy.
+    Teraz ocena jest na danych sprzed wyboru. Wynik dalej: **0 z 30 do kopiowania**, a dla większości nie da się
+    tego uczciwie sprawdzić, bo giełda udostępnia za krótką historię transakcji.
+- Do Twojej decyzji (nic nie zmieniłem sam): blokada zakupów przy wysokim ryzyku krachu (≥ 61) działa dziś tylko
+  w trybie ostrożnym, a opis zabezpieczeń mówi, że zawsze. Zmiana zaostrzyłaby działanie portfeli w trakcie testu.
+- Wniosek bez zmian: **brak dowodu, że system zarabia.** Test 72 h nie był jeszcze uruchomiony u Ciebie, więc nie
+  jest zaliczony.

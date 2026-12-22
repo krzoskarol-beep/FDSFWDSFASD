@@ -25,6 +25,10 @@ Testy (`test_audit_v2_stage4.py`):
 - `test_outcome_not_computed_before_horizon_and_missing_price_not_approximated`;
 - `test_expected_return_uses_only_outcomes_known_before_decision`.
 
+**Poprawka po audycie ML (V2-M5, commit c2d6771):** wynik sprzedaży liczony jest teraz jako 1 − cena_końcowa/cena
+odniesienia, symetrycznie do kupna. Wcześniej był to ref/c − 1, wzór wypukły: na rynku bez trendu sprzedaż miała
+średnio dodatni wynik (≈ σ²·h), więc zawyżał trafność sprzedaży. Liczby niżej powstały przed tą poprawką.
+
 Uruchomione na kopii prawdziwej bazy z cykli forward (`lab7`): 513 decyzji z 6 godzin (2026-12-21
 02:00–08:00 UTC), ostatnia świeca 08:00. Rozliczone 811 wyników, 0 braków ceny:
 
@@ -102,6 +106,19 @@ Diagram niezawodności, regresja logistyczna (fragment):
 
 LightGBM jest odwrócony w dolnych przedziałach: p 0,1–0,2 → częstość 59,4% (n = 768).
 
+**Poprawka po audycie ML (V2-M6, commit c2d6771).** Audytor zauważył, że skrypt oceniał zdarzenie „zwrot > 24 bps”,
+a model był uczony na „zwrot > 40 bps” (domyślny próg `ml.walk_forward`). Model przewidywał więc inne zdarzenie niż
+oceniane, co samo psuje kalibrację. Skrypt uczy teraz na tym samym progu. Ponowny pomiar na tej samej kopii bazy
+(`lab2`, te same 165 570 prognoz i okres):
+
+| Model | Brier | Brier naiwny | Brier skill | LogLoss | LogLoss naiwny | ECE | p > 0,6: n / trafność |
+|---|---|---|---|---|---|---|---|
+| regresja logistyczna (po) | 0,24953 | 0,24733 | **−0,0089** | 0,69254 | 0,68781 | 0,038 | 3985 / 53,7% |
+| LightGBM (po) | 0,25366 | 0,24733 | **−0,0256** | 0,70385 | 0,68781 | 0,054 | 7967 / 49,0% |
+
+Wynik się nie poprawił: rozbieżność progów nie była przyczyną słabości. Oba modele nadal są gorsze od prognozy
+naiwnej. Tabela „przed” zostaje powyżej jako zapis wcześniejszego pomiaru.
+
 **Wniosek: oba modele są gorsze od stałej prognozy i źle skalibrowane** (ECE > 0,02, nadmierna pewność siebie). To
 spójne z AUC ≈ 0,51 i z decyzjami champion–challenger. Ogon regresji logistycznej (p > 0,6) to hipoteza, nie wynik.
 
@@ -117,7 +134,7 @@ Polecenie: `PYTHONPATH=. python quant_lab/audit/scripts/v2_calibration.py <kopia
 | Mechanizm | Działanie | Test |
 |---|---|---|
 | dryf cech (PSI) | istniał; alarm → wycofanie | `test_feature_drift_triggers_rollback` |
-| degradacja prognoz na żywo | istniała; strata po kosztach i AUC < 0,5 → wycofanie do poprzednika | `test_live_degradation_rolls_back_to_previous_champion` |
+| degradacja prognoz na żywo | istniała; **po audycie ML (V2-M4): sama strata po kosztach (n ≥ 30) → wycofanie do poprzednika.** Wcześniej wymagano też AUC < 0,5, a przy etykietach jednej klasy (wszystkie transakcje stratne) AUC ustawiano na 0,5, więc tracący model zostawał | `test_live_degradation_rolls_back_to_previous_champion`, `test_v2m4_champion_losing_after_costs_is_retired_even_with_auc_above_half` |
 | **dryf koncepcji** (nowe) | AUC na żywo niższe o > 0,05 od AUC poza próbą z chwili wyboru (n ≥ 200) → alarm `concept_drift` | `test_concept_drift_alarm_when_live_auc_drops` |
 | **zmiana zależności** (nowe) | przy awansie zapisywane są wersje Pythona, numpy, pandas, sklearn, xgboost, lightgbm, catboost. Inna wersja w środowisku → model przestaje prognozować, monitor go wycofuje i przywraca poprzednika tylko wtedy, gdy ten ma zgodne wersje; incydent `model_rollback` | `test_dependency_change_blocks_predictions_and_rolls_back` |
 

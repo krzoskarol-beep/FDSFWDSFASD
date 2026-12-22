@@ -107,6 +107,32 @@ Wnioski (adresy skrócone; pełne są publiczne w rankingu Hyperliquid):
   testu forward. Ranking jest zapisywany codziennie (`investor_rank`, tylko do dopisywania), żeby decyzję dało się
   oprzeć na historii, a nie na jednym odczycie.
 
+## Poprawka po niezależnym audycie danych (V2-D1, V2-D2; commit 0d820b7) i ponowny ranking
+
+Audytor danych wykazał dwa błędy metody (odtworzone testami w `test_audit_v2_data_findings.py`):
+- **V2-D1, selekcja = ocena.** Liderów wybiera PnL ostatniego miesiąca, a wynik kopii liczono na wykonaniach z 90
+  dni, które obejmowały ten sam miesiąc. W symulacji audytora (400 traderów bez umiejętności) top-30 dawał wtedy
+  średnio +61 bps, a 24 z 30 przechodziło próg kopii. Teraz kopia jest oceniana tylko na wykonaniach z okna
+  [teraz − 120 dni, teraz − 30 dni − 25 h], czyli sprzed okna selekcji. Wykonania spoza okna są odrzucane także
+  lokalnie.
+- **V2-D2, obsunięcie.** Wspólna baza kapitału dla całej historii: strata 90% przykryta późniejszą wpłatą dawała
+  ~2% obsunięcia, a trader, który wypłacił zyski, dostawał „nieznane”. Teraz obsunięcie jest ważone czasem
+  (`accountValueHistory` + `pnlHistory`; zwrot kroku = przyrost PnL / wartość konta na początku kroku). Zapasowa
+  metoda z samego PnL ma szczyt początkowy 0.
+
+Ponowny ranking na prawdziwych danych (2026-12-22 ~02:30 UTC, 30 kont, 0 błędów API):
+- **0 z 30 kwalifikuje się do kopiowania** (bez zmiany).
+- Za mało decyzji z wynikiem: 29 kont. Przyczyna to głównie limit API, a nie brak handlu: `userFillsByTime`
+  udostępnia tylko ostatnie ~10 000 wykonań, a u aktywnych traderów nie sięgają one 31 dni wstecz. **Uczciwej
+  oceny kopii (sprzed okna selekcji) dla większości liderów nie da się dziś zrobić.** To brak danych, nie wynik.
+- Obsunięcie znane u 18 kont (wcześniej mniej, bo przepływy uniemożliwiały policzenie); ≤ 30% u 6 z nich.
+- Jedyne konto z ≥ 30 decyzjami sprzed okna selekcji (0x856c3503…, 84 decyzje): lider +267 bps / 24 h, kopia po
+  1 h +236 bps, koszt opóźnienia 30,6 bps, obsunięcie ważone czasem 17%. **Odpada przez dźwignię 7,8 > 5.**
+  To jedna obserwacja; nawet bez dźwigni nie byłaby dowodem umiejętności.
+- Pozycja nr 1 według PnL (0xa822a9ce…): obsunięcie ważone czasem 47%, PnL całości −500 USD.
+
+Surowe wyniki: zapis JSON w dzienniku sesji (nie w repozytorium: zawiera pełne adresy). Polecenie jak niżej.
+
 ## Testy i polecenia
 
 ```
