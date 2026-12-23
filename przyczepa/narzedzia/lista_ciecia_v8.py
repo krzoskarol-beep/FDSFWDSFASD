@@ -38,7 +38,8 @@ def main(kat, out):
         key = (n.split('#')[0].split('-')[0], tuple(np.round(w, 1)), tuple(sorted(H, key=str)))
         grupy.setdefault(key, []).append(n)
     L = ['# v8: lista cięcia i wiercenia', '',
-         'Wygenerowana z pliku STEP. X = wzdłuż przyczepy (do tyłu), Y = w górę, Z = w poprzek (w prawo).',
+         'Wygenerowana z pliku STEP. X = wzdłuż przyczepy (do tyłu), Y = w górę, Z = w poprzek (w lewo, patrząc w kierunku jazdy).',
+         '**Litery P i L w nazwach są nadane patrząc od przodu:** część „P” jest po LEWEJ stronie w kierunku jazdy, „L” po PRAWEJ.',
          'Pozycje otworów w mm **od narożnika części o najmniejszych X, Y, Z** (tak jak część leży w przyczepie).',
          '„Oś Z: 13 @ 827 / 96” to otwór fi13 wiercony wzdłuż Z, w punkcie X = 827, Y = 96 (dwa pozostałe kierunki w kolejności XYZ).',
          'Dla G1 podane są odległości wzdłuż i w poprzek osi płaskownika, liczone od punktu na osi przyczepy; końce ścięte równolegle do osi dyszla.', '',

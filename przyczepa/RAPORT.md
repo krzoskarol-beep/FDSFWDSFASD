@@ -4,7 +4,7 @@ Pliki: [`v8/`](v8/). Koszt: [`wyniki/koszt_v8.md`](wyniki/koszt_v8.md).
 Lista cięcia i wiercenia: [`wyniki/lista_ciecia_v8.md`](wyniki/lista_ciecia_v8.md).
 Poprzednia wersja, z rampą na stałe: [`RAPORT_v7.md`](RAPORT_v7.md).
 
-![v8](obrazy/v8_iso.png)
+![v8](obrazy/v8_wizualizacja.png)
 
 ## v7 i v8 obok siebie
 
