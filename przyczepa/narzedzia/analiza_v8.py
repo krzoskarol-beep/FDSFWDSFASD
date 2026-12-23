@@ -20,16 +20,14 @@ G, FB = 9.81, ob.FB
 def main(kat, out):
     S = occ.read_named(f'{kat}/przyczepa_v8_zlozenie.step')
     M = an.meshes_from_glb(f'{kat}/przyczepa_v8_transport.glb')
-    N = json.load(open(f'{kat}/najazd_v8.json', encoding='utf-8'))
     R = {'kolizje_bryl': an.static_clashes(S), 'bryl': len(S)}
     xo = float(M['KUPNE_opony'][0][:, 0].mean())
     R['os_x'] = round(xo, 1)
     m, c, g = an.mass_budget({k: v for k, v in M.items() if not k.startswith('NAJAZD')})
-    mn, xn = N['masa_kg'], 883 + 1200.0
-    mc = (m * c[0] + mn * xn) / (m + mn)
+    mn, mc = 0.0, c[0]                       # najazdy jadą w aucie
     L = xo - ob.KULA_X
     hak0 = (m + mn) * (xo - mc) / L
-    R.update(masa_grupy={k: round(v, 1) for k, v in g.items()} | {'najazd': mn}, masa_wlasna=round(m, 1), masa_z_najazdem=round(m + mn, 1),
+    R.update(masa_grupy={k: round(v, 1) for k, v in g.items()}, masa_wlasna=round(m, 1),
              srodek_ciezkosci_X=round(mc), nacisk_pusta=round(hak0, 1))
     hak = hak0 + FB['m'] * (xo - ob.FB_CG) / L
     R['fat_boy'] = ob.dyszel(hak, m + mn + FB['m'], 2030.0, 80)
@@ -47,14 +45,9 @@ def main(kat, out):
     R['poprzeczki_X'] = xs
     R['sklejka_najdluzsze_pole_mm'] = int(pole)
     R['sklejka_MPa'] = round((kolo * 1.3 + .65 * 100 * G * 1.3) * 0.8 * pole / 4 / (400 * 18 ** 2 / 6), 1)
-    # najazd: tylne koło w środku, 2 szyny 60x40x2, sklejka pominięta
-    Ln = N['dlugosc_mm'] * np.cos(np.radians(N['kat_st']))
-    for k, p in (('prowadzony obok', kolo * 1.3), ('z kierowcą 100 kg', (kolo + 65 * G) * 1.3)):
-        I = ob.W['T1 rura 60x40x2 (rampa)'] * 30
-        R.setdefault('najazd', {})[k] = dict(sigma_MPa=round(p * Ln / 4 / 2 / ob.W['T1 rura 60x40x2 (rampa)']),
-                                             ugiecie_mm=round(p * Ln ** 3 / 48 / 210000 / 2 / I, 1),
-                                             przeswit_mm=ob.przeswit(2400, 0 if 'obok' in k else 20))
-    R['najazd']['zaczep_150x6_MPa'] = round((kolo + 65 * G) * 1.3 * 47 / (260 * 36 / 6))
+    Ln = 2230 * np.cos(np.arcsin(350 / 2230))
+    R['najazd_2230'] = dict(kat_st=round(float(np.degrees(np.arcsin(350 / 2230))), 1), przeswit_prowadzony_mm=ob.przeswit(2230),
+                            tylne_kolo_kg=round(kolo / G), uciag_kg=round(FB['m'] * (350 / 2230 + 0.03)))
     # podrywanie zaczepu przy wjeździe pustą przyczepą
     w = []
     for xf in np.arange(1200, 5700, 10.0):

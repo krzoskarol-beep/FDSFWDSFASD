@@ -1,30 +1,28 @@
 {
  "kolizje_bryl": [],
- "bryl": 67,
+ "bryl": 66,
  "os_x": 2180.0,
  "masa_grupy": {
-  "rama": 138.8,
+  "rama": 137.8,
   "sklejka": 29.6,
-  "sruby": 15.4,
-  "kupne": 67.5,
-  "najazd": 31.4
+  "sruby": 15.3,
+  "kupne": 67.5
  },
- "masa_wlasna": 251.2,
- "masa_z_najazdem": 282.6,
- "srodek_ciezkosci_X": 1851,
- "nacisk_pusta": 41.2,
+ "masa_wlasna": 250.2,
+ "srodek_ciezkosci_X": 1816,
+ "nacisk_pusta": 40.4,
  "fat_boy": {
-  "hak_kg": 56.1,
-  "masa_kg": 600,
-  "M_Nm": 2167,
-  "sigma_D1_MPa": 62,
-  "sigma_D1_netto_X800_MPa": 68,
-  "zapas_do_Re235": 3.81,
-  "zakres_zmeczeniowy_MPa": 45,
+  "hak_kg": 55.3,
+  "masa_kg": 567,
+  "M_Nm": 2116,
+  "sigma_D1_MPa": 60,
+  "sigma_D1_netto_X800_MPa": 66,
+  "zapas_do_Re235": 3.9,
+  "zakres_zmeczeniowy_MPa": 44,
   "dopuszczalny_zakres_MPa": 67,
-  "sigma_R51_MPa": 67
+  "sigma_R51_MPa": 65
  },
- "podluznice_R2_dyn_MPa": 104,
+ "podluznice_R2_dyn_MPa": 99,
  "poprzeczka_R5_dyn_MPa": 71,
  "poprzeczki_X": [
   950,
@@ -37,21 +35,14 @@
  ],
  "sklejka_najdluzsze_pole_mm": 525,
  "sklejka_MPa": 14.3,
- "najazd": {
-  "prowadzony obok": {
-   "sigma_MPa": 98,
-   "ugiecie_mm": 7.3,
-   "przeswit_mm": 45
-  },
-  "z kierowcą 100 kg": {
-   "sigma_MPa": 136,
-   "ugiecie_mm": 10.1,
-   "przeswit_mm": 25
-  },
-  "zaczep_150x6_MPa": 89
+ "najazd_2230": {
+  "kat_st": 9.0,
+  "przeswit_prowadzony_mm": 40,
+  "tylne_kolo_kg": 166,
+  "uciag_kg": 59
  },
- "podrywanie_zaczepu_przy_wjezdzie_kg": 60,
- "otwory": 474,
+ "podrywanie_zaczepu_przy_wjezdzie_kg": 55,
+ "otwory": 466,
  "czesci_dx_dy_dz_otw_kg": {
   "B1#1": [
    6.0,
@@ -386,8 +377,8 @@
    2420.0,
    18.0,
    1000.0,
-   59,
-   341.34
+   57,
+   341.36
   ],
   "R2-L#1": [
    2425.0,
@@ -407,8 +398,8 @@
    50.0,
    120.0,
    894.0,
-   15,
-   4.47
+   13,
+   4.48
   ],
   "R4#1": [
    50.0,
@@ -452,13 +443,6 @@
    9,
    3.22
   ],
-  "S1#1": [
-   6.0,
-   245.0,
-   50.0,
-   4,
-   0.56
-  ],
   "S1#2": [
    6.0,
    245.0,
@@ -469,9 +453,9 @@
   "S2#1": [
    40.0,
    60.0,
-   529.0,
+   410.0,
    8,
-   1.58
+   1.22
   ],
   "S2#2": [
    40.0,
@@ -485,7 +469,7 @@
    223.0,
    150.0,
    2,
-   1.56
+   1.57
   ],
   "S3#2": [
    6.0,
