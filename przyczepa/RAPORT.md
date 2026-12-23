@@ -1,112 +1,107 @@
-# Przyczepa motocyklowa v8: tańsza i prostsza
+# Przyczepa motocyklowa v9: poprawki po audycie v8
 
-Pliki: [`v8/`](v8/). Koszt: [`wyniki/koszt_v8.md`](wyniki/koszt_v8.md).
-Lista cięcia i wiercenia: [`wyniki/lista_ciecia_v8.md`](wyniki/lista_ciecia_v8.md).
-Poprzednia wersja, z rampą na stałe: [`RAPORT_v7.md`](RAPORT_v7.md).
+Pliki: [`v9/`](v9/). Koszt: [`wyniki/koszt_v9.md`](wyniki/koszt_v9.md).
+Lista cięcia: [`wyniki/lista_ciecia_v9.md`](wyniki/lista_ciecia_v9.md).
+Poprzednia wersja: [`RAPORT_v8.md`](RAPORT_v8.md).
 
-![v8](obrazy/v8_wizualizacja.png)
+Gałąź audytu `przyczepa-v9-audit` oznaczała v8 jako **NO-GO**. v9 poprawia błędy danych i dodaje brakujące elementy, ale **nie jest dopuszczeniem do ruchu**. Nie ma MES bryłowej.
 
-## v7 i v8 obok siebie
+**Decyzja Karola:** podłużnice zostają ceownikami 120×50×3. Rury zamkniętej nie wprowadzamy. Sztywność skrętną prototypu sprawdza próba: [`PROBA_SKRECANIA_v9.md`](PROBA_SKRECANIA_v9.md). **Przyczepy nie używać z ładunkiem przed zaliczeniem tej próby.**
 
-| | v7 | v8 |
+![v9](obrazy/v9_iso.png)
+
+## Liczby v9
+
+| | v8 | v9 |
 |---|---:|---:|
-| Koszt razem z najazdem, bez rejestracji i dostaw | 5 134 zł | **4 328 zł** |
-| Masa przyczepy z najazdem | 333 kg | **281 kg** |
-| Najazd | składany na pół, 50 kg | **ażurowy na zawiasie, 28 kg, na końcu podnosisz ok. 11 kg** |
-| Śruby | 331 | **250** |
-| Blachy z lasera | 19 | **0** |
-| Masa z Fat Boyem (DMC 750 kg) | 650 kg | 598 kg |
-| Nacisk na zaczep (AK7: max 75 kg) | 42 kg | 40 kg (pusta 25 kg) |
-| Prześwit pod motocyklem na najeździe | 22 mm | **39 mm** |
+| Masa własna | 281 kg | **297 kg** |
+| Ładowność do DMC 750 kg | 469 kg | **453 kg** |
+| Nacisk na hak, pusta | 25 kg (8,8%) | **23 kg (7,8%)** |
+| Nacisk z Fat Boyem | 40 kg (6,6%) | **38 kg (6,2%)** |
+| Sklejka w liście części | 341 kg (gęstość stali) | **29,6 kg** |
+| Oś przedniego koła | bez stałego klina | **X = 1200 mm, luz ±30 mm** |
 
-## Najazd na zawiasie
+Z klinem i przesunięciem Fat Boya o ±30 mm nacisk zostaje w zakresie **5,5–6,9%** i poniżej 75 kg zaczepu AL-KO AK7. Bez klina przesunięcie o ±250 mm daje dla samego Fat Boya ok. 73 kg albo 2,7 kg. Przy ładunku do DMC, ze środkiem jak Fat Boy, to samo przesunięcie daje **94,5 kg** albo **−6 kg**. Dlatego po złożeniu trzeba zważyć nacisk na hak.
 
-![najazd](obrazy/v8_zaladunek.png)
+## Co poprawiono
 
-W czasie jazdy stoi pionowo za motocyklem, do załadunku opuszczasz go na ziemię. Niczego nie wyjmujesz i nie dźwigasz z auta, a zawias nie pozwala mu się wysunąć spod koła.
+1. **Gęstości.** Lista części liczy stal 7850, aluminium 2700 i sklejkę 680 kg/m³. Sklejka P1 ma 29,57 kg.
+2. **Odciąg.** Moment wyboczenia w audycie był już poprawiony na płaskownik 50×5. v9 zostawia ten wymiar; odciąg ma 50 mm szerokości.
+3. **Śruby.** Kontrola idzie na `przyczepa_v9_transport.glb`, bo STEP jest w położeniu transportowym. Instrukcja v8 wskazywała GLB załadunku, a zapisany wynik pochodził z transportu.
+4. **Kolizje GLB.** 15 szczebli przenikało śruby, bo łeb M8 wchodził 1,5 mm w aluminium. Łby są wysunięte. W transporcie ta kolizja znika. W załadunku zostaje ok. 171 mm³ na szczebel: styk siatki łba z krawędzią otworu, ta sama wartość co w v8. STEP nie pokazuje śruby w pełnym materiale. Pozostałe styki opona–felga, lampa–mocowanie i wkręt–podłoga są uproszczonymi bryłami kupnymi albo śrubą w otworze siatki, tak jak w v8.
+5. **Klin.** Tylny klocek za przednim kołem. Przedni ogranicznik zostaje KL2. Oś przednia ma stać na X = 1200 mm.
+6. **Blokada najazdu.** Sworzeń fi12 przez szynę środkową i jarzmo, niezależnie od dwóch odciągów. W czasie jazdy muszą być odciągi i sworzeń.
+7. **Podpory tylne.** Dwie podpory, złożone do jazdy, opuszczane do załadunku. Załadunek tylko z przyczepą podpiętą do auta.
+8. **Stężenia.** Cztery płaskowniki 40×5 pod podłogą. Nie zastępują profilu zamkniętego.
+9. **Tablica.** Uchwyt i lampa tablicy, przednie światła pozycyjne i przednie odblaski. Szerokość z kołami to 1720 mm, więc światła pozycyjne przednie są wymagane.
 
-- **3 szyny** z profilu 60×40×2, **15 szczebli** z profilu aluminiowego 30×20×2 (po 66 cm, 3 z odcinka 2 m, prześwit między nimi 95 mm), **1 pręt** fi12 jako zawias, **3 ucha** z kątownika.
-- **1 belka** pod szynami i **2 odciągi** z płaskownika trzymają go w pionie. Odciągi puszczają po wyjęciu dwóch kołków.
-- Koło motocykla jedzie 19 cm od prawej krawędzi, po lewej zostaje ok. 35 cm na nogi.
-- **Ażur zamiast pełnej płyty:** zasłania 0,52 m² zamiast 1,26 m² (o ok. 60% mniej). Siła wiatru przy 80 km/h spada z ok. 450 N do ok. 310 N, liczone ostrożnie.
-- Dlaczego nie siatka: lekka siatka cięto-ciągniona ugina się między szynami pod wąskim przednim kołem i potrzebuje dodatkowych poprzeczek.
-- Mokre aluminium jest śliskie. Naklej na szczeble taśmę antypoślizgową.
+![załadunek](obrazy/v9_zaladunek_iso.png)
 
-Obsługa: wyjmij dolne kołki odciągów, **trzymając najazd ręką**, opuść go i złóż odciągi wzdłuż szyn. Po załadunku odwrotnie.
-Kołki zabezpiecz zawleczkami. Nigdy nie jedź bez obu odciągów.
+## Instrukcja ustawienia i załadunku
 
-- **Wysokość w czasie jazdy: 2,15 m.** Uważaj na niskie wjazdy, a przy bocznym wietrze zwolnij.
-- Na pokładzie przy błotniku robi się ciasno na nogę. Przyda się druga osoba.
+- Przednie koło Fat Boya oprzyj o KL2 i klocek KLIN. Oś koła ma być na X = 1200 ±30 mm.
+- Po przypięciu motocykla zważ nacisk na kulę. Ma być 5–8% masy zestawu z motocyklem i nie więcej niż 75 kg.
+- Najazd w pionie: oba odciągi i sworzeń blokady, każdy ze zawleczką.
+- Podpory tylne opuść przed wjazdem. **Ładuj tylko z przyczepą podpiętą do auta.**
+- Nie jedź z podporami opuszczonymi.
 
-## Co się zmieniło
+## Wytrzymałość
 
-1. **Rampa na stałe usunięta** (50 kg, zawiasy, sworzeń, siatki, blokada). Zamiast niej prosty najazd na zawiasie.
-2. **Poprzeczki R5: 5 zamiast 8.** Tylna poprzeczka R3 na takich samych narożnikach K1 jak reszta, bez kątownika 150×100×10.
-3. **Bez lasera.** G1, KL1, KL2, B1, S1, S3 to proste odcinki płaskownika 150×6, a N1 to gotowe formatki 200×500×6.
-4. **Oś 70 mm do przodu** (X 2250 → 2180). Bez rampy z tyłu nacisk na zaczep rósł do 70 kg.
-   Razem z osią przesunięte są R4, W6, błotniki, wsporniki i otwory w R2.
-5. **Uchwyty pasów: 6 zamiast 10.** Środkowa para przesunięta na X 1520.
-6. **D1** ma 1750 mm zamiast 1820. Zastrzały G1 trzymają po 2 śruby M10 w dyszlu i 2 w podłużnicy.
-7. **Lewe ramię lampy S2 opuszczone pod zawias**, przykręcone wprost do R3 (bez blachy S1).
+To obliczenia belkowe i wzór skręcania, **nie MES bryłowa**.
 
-![rama](obrazy/v8_rama.png)
-
-## Kontrole
-
-| Kontrola | Wynik |
+| Sprawdzenie | Wynik |
 |---|---|
-| Śruby trafiające w pełny materiał | 0 z 250 |
-| Śruby wchodzące w siebie | 0 |
-| Kolizje brył (STEP, 93 części) | 0 |
-| Kolizje najazdu z ramą w ruchu, od ziemi do pionu co 5° | 0 |
+| Ceownik 120×50×3, J skręcania swobodnego | 1926 mm⁴ |
+| Rura zamknięta 120×60×3, J | 1 534 000 mm⁴, ok. 796 razy więcej |
+| Moment kontrolny przy 30% asymetrii nacisku osi | 847 Nm |
+| Kąt samych ceowników na 1100 mm | 172°, poza zakresem małych odkształceń |
 
-9 „otworów bez śruby” to otwory zawiasu, przez które przechodzi pręt.
+Same otwarte ceowniki nie są ustrojem skrętnym. Stężenia ograniczają romb ramy, ale ich nie liczyłem jako MES. Kąt 172° dotyczy samych ceowników i leży poza zakresem małych odkształceń, więc nie jest prognozą kąta złożonej ramy.
 
-## Obliczenia (belkowe, nie MES)
+**Ryzyko po decyzji o ceownikach:** rama może skręcać się bardziej, niż wynika z obliczenia belek. Skutek to przechył pokładu, luzowanie śrub narożników i nierówny nacisk kół. Dlatego przed jazdą z ładunkiem obowiązuje próba skręcania. Kryterium zaliczenia, przyjęte jako założenie tej procedury: przy momencie co najmniej 847 Nm kąt skrętu nie większy niż 1,0°, ugięcie wolnego narożnika nie większe niż 17 mm, po odciążeniu bez trwałego odkształcenia ponad 2 mm i 0,2°, śruby i połączenia bez poluzowania i pęknięć. Jeśli próba nie przejdzie: dodatkowe stężenia krzyżowe, a potem zamknięcie ceowników płaskownikiem i powtórzenie próby.
 
-| Element | Naprężenie | Uwagi |
-|---|---:|---|
-| Dyszel D1 100×80×4, ×2,5 dynamicznie | 50 MPa (56 przy otworach G1) | stal S235: 235 MPa |
-| Dyszel, zakres zmęczeniowy | 39 MPa | dopuszczalne ok. 67 MPa |
-| Podłużnice R2 za osią, ×2,5 | 125 MPa | z najazdem w pionie |
-| Poprzeczka R5 z całym tylnym kołem, ×2,5 | 71 MPa | |
-| Sklejka 18 mm, pole 525 mm, tylne koło i 65 kg kierowcy | 14 MPa | przyjęty pas współpracujący 400 mm |
-| Szyny najazdu, motocykl prowadzony / z kierowcą 100 kg | 94 / 130 MPa | z osłabieniem otworami |
-| Szczebel pod przednim kołem / pod nogą 100 kg | 74 / 91 MPa | aluminium 6060, granica ok. 150 MPa |
-| Odciąg: wiatr przy 80 km/h / hamowanie 1 g | 370 N / 330 N | wyboczenie dopiero przy ok. 2 020 N |
+Śruby klasy **8.8**. Momenty orientacyjne wg VDI 2230, μ = 0,12: M8 24,6 Nm, M10 48 Nm, M12 84 Nm. Źródło tabeli: [swiatsrub.pl](https://swiatsrub.pl/poradnik/tabela-momentow). Śruba ocynkowana bez smaru ma inne tarcie; jeśli dostawca poda moment, stosować jego wartość. Nośność na ścinanie jednej płaszczyzny, orientacyjnie: M8 14 kN, M10 22 kN, M12 32 kN. Połączenia osi i półosi sprawdzić po 50 km.
 
-Założenie: 47,5% masy motocykla na przednim kole. Przy innym rozkładzie zmieni się nacisk na zaczep, więc zważ go po złożeniu.
+Opony 155/80 R13, indeks nośności co najmniej **79** (437 kg na oponę). Nacisk na koło z Fat Boyem: ok. 288 kg. Zapas jest, ale oferta kół w kosztorysie v8 nie podaje indeksu.
 
-## Sprawdź przed cięciem
+## Rejestracja SAM
 
-- **Ładuj tylko przy zapiętym aucie.** Przy wjeździe zaczep jest podrywany siłą ok. 62 kg.
-- **Półosie:** dziury w W6 i nośność porównaj z kupionym modelem, zanim zaczniesz wiercić.
-- Zachowaj **faktury na materiały** i dokumenty zaczepu, osi oraz lamp. Robią się z nich papiery do rejestracji.
-- Przed cięciem pokaż rysunki instytutowi, który będzie robił badanie. Poprawka w pliku jest darmowa, w stali już nie.
+Procedura „okręgowa stacja, rzeczoznawca, wydział komunikacji” nie jest obecną ścieżką pierwszej rejestracji SAM. Aktualna ścieżka, ze źródłami:
 
-## Rejestracja jako SAM
+1. Badanie w służbie technicznej z wykazu TDT, nie na zwykłej stacji kontroli. [Wykaz służb technicznych](https://www.tdt.gov.pl/dzialalnosc/homologacja-opis/wykaz-sluzb-technicznych/).
+2. Wniosek do Dyrektora TDT o świadectwo krajowego indywidualnego dopuszczenia, ze sprawozdaniem z badań. Opłata maksymalnie 800 zł. [TDT, świadectwo](https://www.tdt.gov.pl/zalatw-sprawe/homologacja-pojazdow/swiadectwo-krajowego-indywidualnego-dopuszczenia-pojazdu/). Podstawa: rozporządzenie Ministra Infrastruktury z 2 sierpnia 2023 r., Dz.U. 2023 poz. 1715.
+3. Rejestracja w wydziale komunikacji na podstawie tego świadectwa.
 
-Wydaje ją starosta na podstawie świadectwa krajowego indywidualnego dopuszczenia z TDT, a to wymaga badania w uprawnionej jednostce.
+Opinia rzeczoznawcy może pomóc przygotować dokumenty, ale nie zastępuje badania służby technicznej ani decyzji TDT.
 
-| Etap | Koszt | Pewność |
-|---|---:|---|
-| Świadectwo TDT | max 800 zł | [tdt.gov.pl](https://www.tdt.gov.pl/zalatw-sprawe/homologacja-pojazdow/swiadectwo-krajowego-indywidualnego-dopuszczenia-pojazdu/) |
-| Rejestracja: dowód, znaki, jedna tablica | ok. 120 zł | opłaty urzędowe, planowana podwyżka |
-| Badanie w instytucie | od kilkuset zł do ok. 3 000 zł netto | **bez cennika, trzeba zadzwonić** |
+Wymagane oznaczenia do sprawdzenia na częściach kupnych:
 
-Razem z budową wychodzi ok. 6-9 tys. zł. Dla porównania nowe przyczepy motocyklowe DMC 750 kg z homologacją (23.12.2026):
-Temared MOTO 1 z prowadnicą najazdową [3 449 zł](https://igmar-trailers.pl/produkt/przyczepy/motocyklowe/moto-3-premium/),
-Unitrailer MOTO 1 z najazdem [3 749 zł](https://unitrailer.pl/pol_m_Przyczepki-samochodowe_Przyczepki-motocyklowe-3076.html).
-Czy mieszczą Fat Boya (317 kg, tylna opona 240 mm), trzeba potwierdzić u sprzedawcy.
+- zaczep AL-KO AK7: znak homologacji i numer, regulamin ONZ nr 55,
+- półosie: tabliczka producenta, nośność co najmniej 750 kg na oś,
+- lampy, odblaski tylne trójkątne, odblaski przednie białe, lampa tablicy: znak homologacji E albo e,
+- opony: 155/80 R13, LI ≥ 79.
+
+Wtyczka **7 pin, ISO 1724**. Przy DMC 750 kg światło cofania nie jest wymagane; rozporządzenie wymaga go dla przyczepy o DMC powyżej 750 kg. Światło przeciwmgłowe tylne jest wymagane i mieści się w złączu 7 pin. Jeśli auto ma gniazdo 13 pin, potrzebny jest adapter. Warunki świateł: [Dz.U. 2024 poz. 502](https://eli.gov.pl/api/acts/DU/2024/502/text.pdf), § 12.
+
+## Nadal do decyzji albo sprawdzenia na żywo
+
+- Zaliczenie próby skręcania prototypu według [`PROBA_SKRECANIA_v9.md`](PROBA_SKRECANIA_v9.md). Do tego czasu przyczepy nie używać z ładunkiem.
+- Rzeczywisty rozkład masy Fat Boya i nacisk na hak po złożeniu.
+- Indeks nośności kupionych opon, tabliczki półosi i zaczepu.
+- Czy klocek klina pasuje do opony 160 mm; model motocykla jest bryłą uproszczoną.
+- Momenty dokręcania przy rzeczywistej powłoce śrub.
+- Ceny pozycji oznaczonych „do wyceny”.
+- Badanie w służbie technicznej. Bez niego przyczepy nie rejestrować.
 
 ## Odtworzenie
 
 ```
-python3 narzedzia/popraw_v8.py v7 v8
-python3 narzedzia/sruby.py v8/przyczepa_v8_zlozenie.step v8/przyczepa_v8_zaladunek.glb wyniki/sruby_v8.json
-python3 narzedzia/kolizje_glb.py v8/przyczepa_v8_transport.glb 10
-python3 narzedzia/analiza_v8.py v8 wyniki/analiza_v8.json
-python3 narzedzia/lista_ciecia_v8.py v8 wyniki/lista_ciecia_v8.md
-python3 narzedzia/koszt_v8.py wyniki
-python3 narzedzia/obrazy_v8.py v8 obrazy
+python3 narzedzia/popraw_v9.py v8 v9
+python3 narzedzia/sruby.py v9/przyczepa_v9_zlozenie.step v9/przyczepa_v9_transport.glb wyniki/sruby_v9.json
+python3 narzedzia/kolizje_v9.py v9/przyczepa_v9_transport.glb 10
+python3 narzedzia/kolizje_v9.py v9/przyczepa_v9_zaladunek.glb 10
+python3 narzedzia/analiza_v9.py v9 wyniki/analiza_v9.json
+python3 narzedzia/lista_ciecia_v9.py v9 wyniki/lista_ciecia_v9.md
+python3 narzedzia/koszt_v9.py wyniki
+python3 narzedzia/obrazy_v9.py v9 obrazy
 ```

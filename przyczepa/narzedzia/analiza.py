@@ -16,7 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import occ  # noqa: E402
 from glbio import load as load_glb  # noqa: E402
 
-RHO = {'rama_czarna': 7.85e-6, 'ocynk': 7.85e-6, 'siatka': 7.85e-6, 'polos': 7.85e-6, 'sklejka': 0.68e-6}  # kg/mm3
+RHO = {'rama_czarna': 7.85e-6, 'ocynk': 7.85e-6, 'siatka': 7.85e-6, 'polos': 7.85e-6,
+       'sklejka': 0.68e-6, 'alu': 2.70e-6}  # kg/mm3; sklejka 680 kg/m3, aluminium 2700 kg/m3
 # masy części kupnych [kg] (szacunek katalogowy - w modelu są uproszczone bryły)
 KUPNE = {'KUPNE_opony': 27.0, 'KUPNE_felgi': 0.0, 'KUPNE_polosie': 22.0, 'KUPNE_blotniki': 5.0,
          'KUPNE_mocowania': 1.0, 'KUPNE_obrysowe': 0.4, 'KUPNE_odblaski': 0.1, 'KUPNE_lampy': 2.4,

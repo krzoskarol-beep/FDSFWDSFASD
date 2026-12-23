@@ -1,0 +1,1235 @@
+{
+ "wersja": "v9",
+ "masa_grupy": {
+  "rama": 173.0,
+  "kupne": 72.6,
+  "sklejka": 29.5,
+  "sruby": 16.6,
+  "alu": 4.9
+ },
+ "masa_wlasna": 296.6,
+ "ladownosc_kg": 453.4,
+ "srodek_ciezkosci_X": 2005,
+ "os_x": 2180.0,
+ "nacisk_pusta_kg": 23.0,
+ "nacisk_pusta_proc": 7.76,
+ "fat_boy": {
+  "hak_kg": 37.9,
+  "masa_kg": 613.6,
+  "procent": 6.18,
+  "os_kg": 575.7,
+  "kolo_kg": 287.8,
+  "os_przod_X": 1200.0,
+  "cg_X": 2074.1
+ },
+ "zakres_z_klinem": [
+  {
+   "przesuniecie_mm": -30,
+   "hak_kg": 42.1,
+   "procent": 6.87
+  },
+  {
+   "przesuniecie_mm": 0,
+   "hak_kg": 37.9,
+   "procent": 6.18
+  },
+  {
+   "przesuniecie_mm": 30,
+   "hak_kg": 33.7,
+   "procent": 5.49
+  }
+ ],
+ "zakres_bez_klina_250": {
+  "do_przodu": {
+   "przesuniecie_mm": -250,
+   "hak_kg": 73.1,
+   "procent": 11.91
+  },
+  "do_tylu": {
+   "przesuniecie_mm": 250,
+   "hak_kg": 2.8,
+   "procent": 0.45
+  }
+ },
+ "dmc_przesuniecie_250": {
+  "nominal_kg": 44.3,
+  "do_przodu_kg": 94.6,
+  "do_tylu_kg": -5.9,
+  "limit_haka_kg": 75.0
+ },
+ "opony": {
+  "rozmiar": "155/80 R13",
+  "LI_min": 79,
+  "nosnosc_kg": 437.0,
+  "nacisk_kola_kg": 287.8,
+  "zapas_kg": 149.2,
+  "zrodlo": "LI 79 = 437 kg, tabela indeksów nośności, np. https://www.michelin.pl/auto/porada/podstawowe-informacje-o-oponach/indeks-nosnosci-opony-indeks-predkosci-opony"
+ },
+ "skrecanie": {
+  "ceownik_J_mm4": 1926,
+  "rura_J_mm4": 1533640,
+  "stosunek": 796.3,
+  "uwaga": "Ceownik otwarty ma o rząd wielkości mniejszą sztywność skrętną niż rura. Stężenia pod podłogą ograniczają romb ramy, ale nie zastępują profilu zamkniętego."
+ },
+ "mes_pretowa": {
+  "metoda": "wzór Saint-Venanta dla ceowników oraz porównanie J z rurą; nie MES bryłowa",
+  "moment_skrecajacy_Nm": 847.1,
+  "kat_samych_ceownikow_deg": 171.6,
+  "kat_w_zakresie_malych_odksztalcen": false,
+  "J_ceownika_mm4": 1926,
+  "ocena": "Skręcanie samych ceowników daje kąt poza zakresem stosowalności wzoru. Stężenia ograniczają romb ramy, ale nie liczę ich jako MES. Zalecenie: podłużnice z rury zamkniętej 120x60x3 albo próba skręcania prototypu przed rejestracją."
+ },
+ "sruby": {
+  "klasa": "8.8",
+  "norma_momentu": "VDI 2230, μ=0,12, 90% Rp0,2; źródło tabeli: https://swiatsrub.pl/poradnik/tabela-momentow",
+  "momenty_Nm": {
+   "M8": 24.6,
+   "M10": 48.0,
+   "M12": 84.0
+  },
+  "scinanie_jednej_plaszczyzny_kN": {
+   "M8": 14.1,
+   "M10": 22.3,
+   "M12": 32.4
+  },
+  "zalecenie": "Śruby ocynkowane bez smaru mają inne tarcie. Jeśli dostawca poda moment, stosować jego wartość. Nakrętki samohamowne albo podkładki sprężyste na połączeniach narażonych na drgania.",
+  "wezly": [
+   "oś i półosie: M12 8.8, moment 84 Nm, po montażu sprawdzić po 50 km",
+   "narożniki poprzeczek M12 8.8",
+   "zastrzały dyszla M10 8.8, moment 48 Nm",
+   "najazd i klin M8/M10 8.8",
+   "blokada najazdu: sworzeń fi12 ze zawleczką, nie sama śruba"
+  ]
+ },
+ "klin": {
+  "os_przednia_X": 1200,
+  "luz_mm": 30,
+  "wymog": "Po złożeniu zważyć nacisk na hak. Dopuszczalne 5-8% masy z Fat Boyem i nie więcej niż 75 kg."
+ },
+ "P1_masa_kg": 29.57,
+ "kolizje_step": [],
+ "czesci": {
+  "B1#1": {
+   "gabaryt": [
+    6.0,
+    150.0,
+    340.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 2.05
+  },
+  "B1#2": {
+   "gabaryt": [
+    6.0,
+    150.0,
+    340.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 2.05
+  },
+  "B1#3": {
+   "gabaryt": [
+    6.0,
+    150.0,
+    340.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 2.05
+  },
+  "B1#4": {
+   "gabaryt": [
+    6.0,
+    150.0,
+    340.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 2.05
+  },
+  "B2#1": {
+   "gabaryt": [
+    50.0,
+    80.0,
+    50.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.28
+  },
+  "B2#2": {
+   "gabaryt": [
+    50.0,
+    80.0,
+    50.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.28
+  },
+  "B2#3": {
+   "gabaryt": [
+    50.0,
+    80.0,
+    50.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.28
+  },
+  "B2#4": {
+   "gabaryt": [
+    50.0,
+    80.0,
+    50.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.28
+  },
+  "BLOKADA#1": {
+   "gabaryt": [
+    36.0,
+    48.0,
+    32.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.36
+  },
+  "BLOKADA-sworzen#1": {
+   "gabaryt": [
+    12.0,
+    12.0,
+    70.0
+   ],
+   "otwory": 0,
+   "material": "ocynk",
+   "masa_kg": 0.06
+  },
+  "D1#1": {
+   "gabaryt": [
+    1750.0,
+    80.0,
+    100.0
+   ],
+   "otwory": 24,
+   "material": "rama_czarna",
+   "masa_kg": 18.81
+  },
+  "D2#1": {
+   "gabaryt": [
+    340.0,
+    60.0,
+    60.0
+   ],
+   "otwory": 8,
+   "material": "rama_czarna",
+   "masa_kg": 2.35
+  },
+  "D3#1": {
+   "gabaryt": [
+    160.0,
+    40.0,
+    40.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.71
+  },
+  "D3#2": {
+   "gabaryt": [
+    160.0,
+    40.0,
+    40.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.71
+  },
+  "G1#1": {
+   "gabaryt": [
+    464.2,
+    6.0,
+    500.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 4.07
+  },
+  "G1#2": {
+   "gabaryt": [
+    464.2,
+    6.0,
+    500.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 4.07
+  },
+  "K1#1": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#11": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#12": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#15": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#16": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#19": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#2": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#20": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#3": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#4": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#5": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K1#6": {
+   "gabaryt": [
+    50.0,
+    73.0,
+    100.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.47
+  },
+  "K2-L#1": {
+   "gabaryt": [
+    50.0,
+    113.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.41
+  },
+  "K2-L#2": {
+   "gabaryt": [
+    50.0,
+    113.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.41
+  },
+  "K2-L#3": {
+   "gabaryt": [
+    50.0,
+    113.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.41
+  },
+  "K2-L#5": {
+   "gabaryt": [
+    50.0,
+    113.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.41
+  },
+  "K2-P#1": {
+   "gabaryt": [
+    50.0,
+    113.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.41
+  },
+  "K2-P#2": {
+   "gabaryt": [
+    50.0,
+    113.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.41
+  },
+  "K2-P#3": {
+   "gabaryt": [
+    50.0,
+    113.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.41
+  },
+  "K2-P#5": {
+   "gabaryt": [
+    50.0,
+    113.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.41
+  },
+  "KL1#1": {
+   "gabaryt": [
+    420.0,
+    148.0,
+    6.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 2.91
+  },
+  "KL1#2": {
+   "gabaryt": [
+    420.0,
+    148.0,
+    6.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 2.91
+  },
+  "KL2#1": {
+   "gabaryt": [
+    6.0,
+    148.0,
+    324.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 2.24
+  },
+  "KL3-L#1": {
+   "gabaryt": [
+    420.0,
+    50.0,
+    50.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 1.55
+  },
+  "KL3-P#1": {
+   "gabaryt": [
+    420.0,
+    50.0,
+    50.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 1.55
+  },
+  "KL4#1": {
+   "gabaryt": [
+    50.0,
+    90.0,
+    50.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.32
+  },
+  "KL4#2": {
+   "gabaryt": [
+    50.0,
+    90.0,
+    50.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.32
+  },
+  "KLIN#1": {
+   "gabaryt": [
+    20.0,
+    120.0,
+    190.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 3.4
+  },
+  "KUPNE_lampa_tablicy": {
+   "gabaryt": [
+    30.0,
+    26.0,
+    90.0
+   ],
+   "otwory": 0,
+   "material": "lampa",
+   "masa_kg": null
+  },
+  "KUPNE_odblask_przod#1": {
+   "gabaryt": [
+    8.0,
+    40.0,
+    12.0
+   ],
+   "otwory": 0,
+   "material": "odblask",
+   "masa_kg": null
+  },
+  "KUPNE_odblask_przod#2": {
+   "gabaryt": [
+    8.0,
+    40.0,
+    12.0
+   ],
+   "otwory": 0,
+   "material": "odblask",
+   "masa_kg": null
+  },
+  "KUPNE_pozycyjne#1": {
+   "gabaryt": [
+    35.0,
+    40.0,
+    35.0
+   ],
+   "otwory": 0,
+   "material": "obrysowa",
+   "masa_kg": null
+  },
+  "KUPNE_pozycyjne#2": {
+   "gabaryt": [
+    35.0,
+    40.0,
+    35.0
+   ],
+   "otwory": 0,
+   "material": "obrysowa",
+   "masa_kg": null
+  },
+  "N1-L#1": {
+   "gabaryt": [
+    410.0,
+    200.0,
+    6.0
+   ],
+   "otwory": 10,
+   "material": "rama_czarna",
+   "masa_kg": 2.64
+  },
+  "N1-P#1": {
+   "gabaryt": [
+    410.0,
+    200.0,
+    6.0
+   ],
+   "otwory": 6,
+   "material": "rama_czarna",
+   "masa_kg": 2.65
+  },
+  "N2#1": {
+   "gabaryt": [
+    140.0,
+    50.0,
+    10.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 0.53
+  },
+  "N2#2": {
+   "gabaryt": [
+    140.0,
+    50.0,
+    10.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 0.53
+  },
+  "N2#3": {
+   "gabaryt": [
+    140.0,
+    50.0,
+    10.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 0.53
+  },
+  "N2#4": {
+   "gabaryt": [
+    140.0,
+    50.0,
+    10.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 0.53
+  },
+  "NAJAZD-belka#1": {
+   "gabaryt": [
+    40.0,
+    60.0,
+    990.0
+   ],
+   "otwory": 14,
+   "material": "rama_czarna",
+   "masa_kg": 2.97
+  },
+  "NAJAZD-koncowka#1": {
+   "gabaryt": [
+    50.0,
+    50.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.18
+  },
+  "NAJAZD-koncowka#2": {
+   "gabaryt": [
+    50.0,
+    50.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.18
+  },
+  "NAJAZD-odciag#1": {
+   "gabaryt": [
+    479.3,
+    580.3,
+    5.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 1.37
+  },
+  "NAJAZD-odciag#2": {
+   "gabaryt": [
+    479.3,
+    580.3,
+    5.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 1.37
+  },
+  "NAJAZD-pret#1": {
+   "gabaryt": [
+    12.0,
+    12.0,
+    560.0
+   ],
+   "otwory": 0,
+   "material": "ocynk",
+   "masa_kg": 0.5
+  },
+  "NAJAZD-szczebel#1": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#10": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#11": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#12": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#13": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#14": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#15": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#2": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#3": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#4": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#5": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#6": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#7": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#8": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szczebel#9": {
+   "gabaryt": [
+    20.0,
+    30.0,
+    660.0
+   ],
+   "otwory": 4,
+   "material": "alu",
+   "masa_kg": 0.33
+  },
+  "NAJAZD-szyna#1": {
+   "gabaryt": [
+    60.0,
+    1875.0,
+    40.0
+   ],
+   "otwory": 31,
+   "material": "rama_czarna",
+   "masa_kg": 5.13
+  },
+  "NAJAZD-szyna#2": {
+   "gabaryt": [
+    60.0,
+    1875.0,
+    40.0
+   ],
+   "otwory": 6,
+   "material": "rama_czarna",
+   "masa_kg": 5.15
+  },
+  "NAJAZD-szyna#3": {
+   "gabaryt": [
+    60.0,
+    1875.0,
+    40.0
+   ],
+   "otwory": 31,
+   "material": "rama_czarna",
+   "masa_kg": 5.13
+  },
+  "NAJAZD-ucho#1": {
+   "gabaryt": [
+    100.0,
+    55.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.36
+  },
+  "NAJAZD-ucho#2": {
+   "gabaryt": [
+    100.0,
+    55.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.36
+  },
+  "NAJAZD-ucho#3": {
+   "gabaryt": [
+    100.0,
+    55.0,
+    50.0
+   ],
+   "otwory": 3,
+   "material": "rama_czarna",
+   "masa_kg": 0.36
+  },
+  "P1#1": {
+   "gabaryt": [
+    2420.0,
+    18.0,
+    1000.0
+   ],
+   "otwory": 59,
+   "material": "sklejka",
+   "masa_kg": 29.57
+  },
+  "PODPORA#1": {
+   "gabaryt": [
+    280.0,
+    40.0,
+    40.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 1.02
+  },
+  "PODPORA#2": {
+   "gabaryt": [
+    280.0,
+    40.0,
+    40.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 1.02
+  },
+  "PODPORA-stopa#1": {
+   "gabaryt": [
+    32.0,
+    12.0,
+    40.0
+   ],
+   "otwory": 0,
+   "material": "rama_czarna",
+   "masa_kg": 0.12
+  },
+  "PODPORA-stopa#2": {
+   "gabaryt": [
+    32.0,
+    12.0,
+    40.0
+   ],
+   "otwory": 0,
+   "material": "rama_czarna",
+   "masa_kg": 0.12
+  },
+  "PODPORA-ucho#1": {
+   "gabaryt": [
+    30.0,
+    62.0,
+    8.0
+   ],
+   "otwory": 1,
+   "material": "rama_czarna",
+   "masa_kg": 0.11
+  },
+  "PODPORA-ucho#2": {
+   "gabaryt": [
+    30.0,
+    62.0,
+    8.0
+   ],
+   "otwory": 1,
+   "material": "rama_czarna",
+   "masa_kg": 0.11
+  },
+  "R2-L#1": {
+   "gabaryt": [
+    2425.0,
+    120.0,
+    50.0
+   ],
+   "otwory": 35,
+   "material": "rama_czarna",
+   "masa_kg": 12.13
+  },
+  "R2-P#1": {
+   "gabaryt": [
+    2425.0,
+    120.0,
+    50.0
+   ],
+   "otwory": 35,
+   "material": "rama_czarna",
+   "masa_kg": 12.13
+  },
+  "R3#1": {
+   "gabaryt": [
+    50.0,
+    120.0,
+    894.0
+   ],
+   "otwory": 19,
+   "material": "rama_czarna",
+   "masa_kg": 4.46
+  },
+  "R4#1": {
+   "gabaryt": [
+    50.0,
+    120.0,
+    894.0
+   ],
+   "otwory": 19,
+   "material": "rama_czarna",
+   "masa_kg": 4.45
+  },
+  "R5-1#1": {
+   "gabaryt": [
+    40.0,
+    80.0,
+    894.0
+   ],
+   "otwory": 13,
+   "material": "rama_czarna",
+   "masa_kg": 3.21
+  },
+  "R5-2#1": {
+   "gabaryt": [
+    40.0,
+    80.0,
+    894.0
+   ],
+   "otwory": 13,
+   "material": "rama_czarna",
+   "masa_kg": 3.21
+  },
+  "R5-3_4#1": {
+   "gabaryt": [
+    40.0,
+    80.0,
+    894.0
+   ],
+   "otwory": 13,
+   "material": "rama_czarna",
+   "masa_kg": 3.21
+  },
+  "R5-5_9#2": {
+   "gabaryt": [
+    40.0,
+    80.0,
+    894.0
+   ],
+   "otwory": 9,
+   "material": "rama_czarna",
+   "masa_kg": 3.22
+  },
+  "R5-5_9#4": {
+   "gabaryt": [
+    40.0,
+    80.0,
+    894.0
+   ],
+   "otwory": 9,
+   "material": "rama_czarna",
+   "masa_kg": 3.22
+  },
+  "S1#2": {
+   "gabaryt": [
+    6.0,
+    245.0,
+    50.0
+   ],
+   "otwory": 4,
+   "material": "rama_czarna",
+   "masa_kg": 0.56
+  },
+  "S2#1": {
+   "gabaryt": [
+    40.0,
+    60.0,
+    529.0
+   ],
+   "otwory": 8,
+   "material": "rama_czarna",
+   "masa_kg": 1.58
+  },
+  "S2#2": {
+   "gabaryt": [
+    40.0,
+    60.0,
+    529.0
+   ],
+   "otwory": 8,
+   "material": "rama_czarna",
+   "masa_kg": 1.58
+  },
+  "S3#1": {
+   "gabaryt": [
+    6.0,
+    287.0,
+    150.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 2.02
+  },
+  "S3#2": {
+   "gabaryt": [
+    6.0,
+    223.0,
+    150.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 1.56
+  },
+  "STEZENIE#1": {
+   "gabaryt": [
+    376.8,
+    5.0,
+    815.6
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 1.36
+  },
+  "STEZENIE#2": {
+   "gabaryt": [
+    376.8,
+    5.0,
+    815.6
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 1.36
+  },
+  "STEZENIE#3": {
+   "gabaryt": [
+    219.0,
+    5.0,
+    808.8
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 1.28
+  },
+  "STEZENIE#4": {
+   "gabaryt": [
+    219.0,
+    5.0,
+    808.8
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 1.28
+  },
+  "TABLICA#1": {
+   "gabaryt": [
+    6.0,
+    140.0,
+    500.0
+   ],
+   "otwory": 2,
+   "material": "rama_czarna",
+   "masa_kg": 3.29
+  },
+  "W6#1": {
+   "gabaryt": [
+    100.0,
+    100.0,
+    200.0
+   ],
+   "otwory": 8,
+   "material": "rama_czarna",
+   "masa_kg": 2.19
+  },
+  "W6#2": {
+   "gabaryt": [
+    100.0,
+    100.0,
+    200.0
+   ],
+   "otwory": 8,
+   "material": "rama_czarna",
+   "masa_kg": 2.19
+  },
+  "W6#3": {
+   "gabaryt": [
+    100.0,
+    100.0,
+    200.0
+   ],
+   "otwory": 8,
+   "material": "rama_czarna",
+   "masa_kg": 2.19
+  },
+  "W6#4": {
+   "gabaryt": [
+    100.0,
+    100.0,
+    200.0
+   ],
+   "otwory": 8,
+   "material": "rama_czarna",
+   "masa_kg": 2.19
+  }
+ },
+ "status": "Warunkowo do dalszej weryfikacji: brak MES bryłowej, brak próby fizycznej, rejestracja wymaga służby technicznej i TDT.",
+ "cel_5_8_spelniony": true
+}
