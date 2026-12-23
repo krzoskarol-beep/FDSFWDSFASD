@@ -1,104 +1,89 @@
-# Przyczepa motocyklowa v7: co było źle i co jest poprawione
+# Przyczepa motocyklowa v8: tańsza i prostsza
 
-Aktualne pliki: [`v7/`](v7/). Poprzednia wersja (v6) ma błędy, przez które **nie dałoby się jej złożyć**,
-dlatego nie wycinaj z niej części. Stary raport: [`RAPORT_v6.md`](RAPORT_v6.md).
+Pliki: [`v8/`](v8/). Koszt: [`wyniki/koszt_v8.md`](wyniki/koszt_v8.md).
+Lista cięcia i wiercenia: [`wyniki/lista_ciecia_v8.md`](wyniki/lista_ciecia_v8.md).
+Poprzednia wersja, z rampą na stałe: [`RAPORT_v7.md`](RAPORT_v7.md).
 
-![v7](obrazy/v7_iso.png)
+![v8](obrazy/v8_iso.png)
 
-## 1. Błędy znalezione w v6
+## v7 i v8 obok siebie
 
-| # | Problem | Skutek | v7 |
-|---|---|---|---|
-| 1 | Oś przesunięto o 150 mm, ale **otwory w podłużnicach R2 zostały w starym miejscu** (półosie, błotniki, usunięta poprzeczka R5-5) | Osi i błotników nie da się przykręcić do ramy wyciętej z plików | ✅ otwory na nowych pozycjach |
-| 2 | **Rampa dalej się nie składała.** Stopka zawiasu T3 uderzała w śruby blachy T4 i w siatkę. Kontrola v6 pomijała śruby, stąd „0 kolizji” | Rampy nie da się złożyć do jazdy | ✅ nowy zawias środkowy |
-| 3 | Po wycięciu przekładki T4P jedna z dwóch śrub T4 ściskała pustą szczelinę 6 mm | Luźny zawias | ✅ T4 przylega do szyny |
-| 4 | **Szyny zewnętrzne rampy wisiały na płaskownikach 50×5** | Stopa kierowcy (100 kg) na skraju rampy trwale wygina płaskownik | ✅ uszy na sworzniu i drugi komplet zawiasu ze stopkami |
-| 5 | Dyszel 100×40×4: zakres naprężeń zmęczeniowych 95–114 MPa przy dopuszczalnych ok. 67 MPa | Ryzyko pęknięcia po dłuższej jeździe | ✅ 100×80×4: 42–49 MPa |
-| 6 | Połączenie dyszla z poprzeczką osi R4 bez śrub i otworów | Dyszel nie był tam przymocowany | ✅ 5 śrub M12 |
-| 7 | Nic nie trzymało podniesionej rampy | Może opaść w czasie jazdy | ✅ 2 sworznie fi12 z zawleczką |
-| 8 | Śruby wchodzące w siebie (T3 i szczebel, wkręt podłogi i W5-2) oraz wkręty podłogi w kątownik osi | Nie da się ich włożyć | ✅ przesunięte |
-| 9 | Raport liczył ramę jako rury zamknięte 2 mm. W modelu to **ceowniki otwarte 3 mm** | Błędne naprężenia i zalecenia | ✅ obliczenia poprawione |
+| | v7 | v8 |
+|---|---:|---:|
+| Koszt materiałów i części, bez rejestracji i dostaw | 5 134 zł | **4 105 zł** |
+| Masa przyczepy | 333 kg | **251 kg** + najazd 31 kg |
+| Śruby | 331 | **205** (+ 16 w najeździe) |
+| Blachy z lasera | 19 | **0** |
+| Masa z Fat Boyem i najazdem (DMC 750 kg) | 650 kg | 600 kg |
+| Nacisk na zaczep (AK7: max 75 kg) | 42 kg | 56 kg |
+| Prześwit pod motocyklem na najeździe, prowadzony obok | 22 mm | **45 mm** |
 
-## 2. Zmiany w częściach
+## Co się zmieniło
 
-**Rama**
-- **R2-P, R2-L:** mocowanie półosi fi13 na X 2041,5 i 2161,5 (Y 247, 301). Błotniki fi11 na X 1953 i 2547 (Y 265, 305).
-- **P1 (podłoga):** nowe otwory nad R4 (X 2125). Wkręty brzegowe X 2100 → 2230 i X 1200 → 1290.
-- **D1:** rura 100×80×4, L = 1820. Góra i szerokość bez zmian, więc blachy N1, kątowniki K2 i poprzeczki pasują.
-- **G1:** ta sama blacha, 40 mm niżej. **D3 (2 szt., nowe):** podkładki z rury 40×40×4, L = 160, między G1 a R2.
-- **S1:** nowy kształt z otworem na sworzeń blokady. **S2:** krótsza o 11 mm od strony rampy. Uchwyt tablicy 3 mm dalej.
+1. **Rampa na stałe usunięta** (50 kg, zawiasy, sworzeń, siatki, blokada). Zamiast niej prosty najazd 2,4 m:
+   dwie szyny 60×40×2, krawężniki 30×30×3 i pomost z paska sklejki 245 mm, który zostaje z arkusza na podłogę.
+2. **Poprzeczki R5: 5 zamiast 8.** Tylna poprzeczka R3 na takich samych narożnikach K1 jak reszta, bez kątownika 150×100×10.
+3. **Bez lasera.** G1, KL1, KL2, B1, S1, S3 to proste odcinki płaskownika 150×6, a N1 to gotowe formatki 200×500×6.
+4. **Oś 70 mm do przodu** (X 2250 → 2180). Bez rampy z tyłu nacisk na zaczep rósł do 70 kg.
+   Razem z osią przesunięte są R4, W6, błotniki, wsporniki i otwory w R2.
+5. **Uchwyty pasów: 6 zamiast 10.** Środkowa para przesunięta na X 1520.
+6. **D1** ma 1750 mm zamiast 1820. Zastrzały G1 trzymają po 2 śruby M10 w dyszlu i 2 w podłużnicy.
 
-**Rampa**
-- **T4 (4 szt.):** nowy kształt, śruby 115 i 185 mm od osi zawiasu. **T3 (4 szt.):** jeden otwór przesunięty o 12 mm.
-- **T3P (4 szt., nowe):** przekładki 6 mm. **T6 (4 szt.):** po jednym uchu na każdą szynę.
-- Sworzeń fi20 × 560 zamiast 340, stal min. S355, z zawleczkami. **T8-PZ, T8-LZ (nowe):** tuleje fi30/fi21 × 97.
-- Siatka segmentu 2: dwa wycięcia 45×14 mm na przejście stopek.
+![rama](obrazy/v8_rama.png)
 
-**Śruby do dokupienia lub zmiany:** W20 → 6× M10×110, W20P/L → 6× M10×70, W21-2100 → 1× M12×140 i 4× M12×35,
-drugi komplet śrub zawiasu i uszu T6 (12× M10×70, 2× M16×35), 2 sworznie fi12×100 z zawleczką.
+## Kontrole
 
-![zawias](obrazy/v7_zawias.png)
+| Kontrola | Wynik |
+|---|---|
+| Śruby trafiające w pełny materiał | 0 z 205 |
+| Śruby wchodzące w siebie | 0 |
+| Kolizje brył ramy (STEP, 67 części) | 0 |
+| Nowe kolizje siatek względem v7, transport i załadunek | 0 |
 
-## 3. Wyniki kontroli
+Zostają 4 „otwory bez śruby” w podłodze i R3: to gniazda dwóch kołków M10 trzymających najazd.
 
-| Kontrola | v6 | v7 |
-|---|---|---|
-| Śruby trafiające w pełną blachę | 23 | **0** (331 trzpieni) |
-| Śruby wchodzące w siebie | 4 pary | **0** |
-| Składanie rampy, z kompletem śrub i siatek (co 1,5°) | 6 kolizji | **0** |
-| Podnoszenie rampy względem całej przyczepy (co 1,5°) | 0 | **0** |
-| Masa własna | 322 kg | 333 kg |
+## Obliczenia (belkowe, nie MES)
 
-W v7 kontrola nadal pokazuje 12 „otworów bez śruby”. To otwory na sworzeń rampy i blokadę, tak ma być.
+| Element | Naprężenie | Uwagi |
+|---|---:|---|
+| Dyszel D1 100×80×4, ×2,5 dynamicznie | 62 MPa (68 przy otworach G1) | stal S235: 235 MPa |
+| Dyszel, zakres zmęczeniowy | 45 MPa | dopuszczalne ok. 67 MPa |
+| Podłużnice R2 za osią, ×2,5 | 104 MPa | |
+| Poprzeczka R5 z całym tylnym kołem, ×2,5 | 71 MPa | |
+| Sklejka 18 mm, pole 525 mm, tylne koło i 65 kg kierowcy | 14 MPa | przyjęty pas współpracujący 400 mm |
+| Najazd, motocykl prowadzony obok | 98 MPa, ugięcie 7 mm | bez pomocy sklejki |
+| Najazd, z kierowcą 100 kg | 136 MPa, ugięcie 10 mm | prześwit spada do 25 mm |
 
-## 4. Obliczenia z Fat Boyem (317 kg)
+Założenie: 47,5% masy motocykla na przednim kole. Przy innym rozkładzie zmieni się nacisk na zaczep, więc zważ go po złożeniu.
 
-| Wielkość | v6 | v7 |
-|---|---|---|
-| Masa przyczepy z motocyklem (DMC 750 kg) | 639 kg | 650 kg |
-| Nacisk na hak | 42 kg | 42 kg |
-| Naprężenie w dyszlu D1 (×2,5 dynamicznie) | 124 MPa | **53 MPa** |
-| Podłużnice R2 za osią (×2,5) | – | 125 MPa (S235: 235) |
-| Szyna rampy pod tylnym kołem | 50 MPa | 50 MPa |
-| Sworzeń rampy, ucho zewnętrzne | – | 195 MPa (dlatego S355) |
+## Sprawdź przed cięciem
 
-Przyjęte, nie zmierzone: 47,5% masy motocykla na przednim kole. Sprawdź nacisk na hak wagą po złożeniu.
-To szacunki belkowe, nie MES. Założenia są w `narzedzia/obliczenia.py`.
+- **Ładuj tylko przy zapiętym aucie.** Przy wjeździe zaczep jest podrywany siłą ok. 60 kg.
+- **Najazd na pokładzie** ma 95 mm wysokości, a Fat Boy 115 mm prześwitu. Po ściągnięciu pasami zawieszenie siada, więc przymierz.
+  Jeśli będzie ciasno, woź najazd w aucie.
+- **Tylna opona ma 240 mm, a najazd 254 mm** między krawężnikami. Wprowadzaj prosto, najlepiej we dwie osoby.
+- **Półosie:** dziury w W6 i nośność porównaj z kupionym modelem, zanim zaczniesz wiercić.
+- Zachowaj **faktury na materiały** i dokumenty zaczepu, osi oraz lamp. Robią się z nich papiery do rejestracji.
+- Przed cięciem pokaż rysunki instytutowi, który będzie robił badanie. Poprawka w pliku jest darmowa, w stali już nie.
 
-### Uwaga: prześwit pod motocyklem
+## Rejestracja jako SAM
 
-Fat Boy ma 115 mm prześwitu. Na krawędzi rampa/podłoga zostaje:
+Wydaje ją starosta na podstawie świadectwa krajowego indywidualnego dopuszczenia z TDT, a to wymaga badania w uprawnionej jednostce.
 
-| Rampa | Prowadzony obok | Z kierowcą (zawieszenie −20 mm) |
-|---|---|---|
-| **obecna 1,73 m** | 22 mm | **2 mm** |
-| 2,0 m | 33 mm | 13 mm |
-| 2,2 m | 40 mm | 20 mm |
-| 2,5 m | 47 mm | 27 mm |
+| Etap | Koszt | Pewność |
+|---|---:|---|
+| Świadectwo TDT | max 800 zł | [tdt.gov.pl](https://www.tdt.gov.pl/zalatw-sprawe/homologacja-pojazdow/swiadectwo-krajowego-indywidualnego-dopuszczenia-pojazdu/) |
+| Rejestracja: dowód, znaki, jedna tablica | ok. 120 zł | opłaty urzędowe, planowana podwyżka |
+| Badanie w instytucie | od kilkuset zł do ok. 3 000 zł netto | **bez cennika, trzeba zadzwonić** |
 
-Na obecnej rampie **nie wjeżdżaj, siedząc na motocyklu**. Wprowadzaj go obok, na silniku, z pomocnikiem.
-Jeśli chcesz wjeżdżać, rampa musi mieć co najmniej 2,2 m.
+## Odtworzenie
 
-Przy wjeździe zaczep jest podrywany siłą ok. 70 kg, a pusta przyczepa dociska go tylko ok. 18 kg.
-**Ładuj wyłącznie z przyczepą podpiętą do auta** albo dodaj tylne podpory.
-
-## 5. Do decyzji i do sprawdzenia przed cięciem
-
-1. Długość rampy (tabela wyżej). Dłuższa będzie cięższa i wyższa po złożeniu. Obecna waży ok. 50 kg.
-2. Za motocyklem zostaje ok. 60 mm do złożonej rampy. Zmierz swój egzemplarz, zwłaszcza z akcesoriami.
-3. Dyszel i węzeł N1–D1–G1: MES albo ocena konstruktora. Przyczepa wymaga badania technicznego do rejestracji.
-4. Otwory w B1 i S3 pod błotniki, lampy obrysowe i trójkąty nie są zamodelowane. Wierć je przy montażu.
-5. Tylko D1, D2, S2 i szyny rampy to profile zamknięte. Przed ocynkiem potrzebują otworów odpływowych.
-
-## 6. Odtworzenie
-
-```bash
-pip install -r requirements.txt
-python3 narzedzia/popraw_v7.py   v6 v7
-python3 narzedzia/sruby.py       v7/przyczepa_v7_zlozenie.step v7/przyczepa_v7_zaladunek.glb wyniki/sruby_v7.json
-python3 narzedzia/ruch_pelny.py  v7/przyczepa_v7_zaladunek.glb 1.5
-python3 narzedzia/kolizje_glb.py v7/przyczepa_v7_transport.glb
-python3 narzedzia/analiza.py     v7 v7/przyczepa_v7_zlozenie.step v7/przyczepa_v7_transport.glb wyniki/analiza_v7.json
-python3 narzedzia/obliczenia.py  wyniki/analiza_v5.json wyniki/analiza_v6.json wyniki/analiza_v7.json wyniki/obliczenia.json
-python3 narzedzia/obrazy_v7.py   v6 v7 obrazy
+```
+python3 narzedzia/popraw_v8.py v7 v8
+python3 narzedzia/sruby.py v8/przyczepa_v8_zlozenie.step v8/przyczepa_v8_zaladunek.glb wyniki/sruby_v8.json
+python3 narzedzia/kolizje_glb.py v8/przyczepa_v8_transport.glb 10
+python3 narzedzia/analiza_v8.py v8 wyniki/analiza_v8.json
+python3 narzedzia/lista_ciecia_v8.py v8 wyniki/lista_ciecia_v8.md
+python3 narzedzia/koszt_v8.py wyniki
+python3 narzedzia/obrazy_v8.py v8 obrazy
 ```

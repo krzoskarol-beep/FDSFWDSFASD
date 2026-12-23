@@ -40,7 +40,7 @@ def render(glb, png, kind='iso', title='', highlight=(), crop=None, skip=()):
     light /= np.linalg.norm(light)
     polys, cols, depth = [], [], []
     for p in parts:
-        if p['name'] in skip:
+        if p['name'] in skip or ('NAJAZD' in skip and p['name'].startswith('NAJAZD')):
             continue
         V = p['V'] * 1000.0 @ R.T
         T = V[p['F']]
