@@ -48,6 +48,15 @@ Rejestracja: badanie, dopuszczenie jednostkowe TDT, tablice: unitrailer.pl 2500-
 | Wiertła, tarcze, chemia |  | 60 | 130 | 250 | szac. |
 | Transport |  | 100 | 300 | 500 | szac. |
 
+## Wariant garażowy
+
+Laser tylko na blachy o trudnym kształcie, reszta cięta i wiercona samemu, farba zamiast cynku.
+
+| | min | realnie | max |
+|---|---:|---:|---:|
+| Budowa | 4377 | **6124** | 9119 |
+| Z rejestracją SAM | 6877 | **10624** | 16119 |
+
 ## Porównanie
 
 Gotowa przyczepa na 1 motocykl z homologacją i najazdem 1,5 m (UNITRAILER MOTO 1, DMC 750 kg): 3749-3849 zł + 120 zł rejestracji.

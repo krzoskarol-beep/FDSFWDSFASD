@@ -42,6 +42,20 @@ REJ = (2500, 4500, 7000, 'badanie, dopuszczenie jednostkowe TDT, tablice: unitra
        '(oba źródła to producenci przyczep; potwierdź w TDT)')
 
 
+# Wariant garażowy: laser tylko na blachy o trudnym kształcie (N1, G1, KL1, S1, T3, T4, T6), reszta cięta szlifierką
+# i wiercona na wiertarce stołowej, bez cynku. Zamienniki kolumn min/real/max:
+GARAZ = {
+    'Wycięcie 30 blach': ('Laser: tylko blachy o trudnym kształcie', '19 blach', 200, 300, 420),
+    'Otwory i cięcie profili (ok. 330 otworów)': ('Wiercenie profili na wiertarce stołowej', 'własna praca', 0, 0, 0),
+    'Cynk ogniowy (min: farba)': ('Podkład i farba', 'kpl.', 200, 300, 400),
+    'Wiertła, tarcze, chemia': ('Wiertła HSS-Co, tarcze, chłodziwo', 'więcej wiercenia', 120, 200, 300),
+}
+
+
+def garaz():
+    return [(p[0], *GARAZ[p[1]], p[6] if p[1] not in GARAZ else 'wariant garażowy') if p[1] in GARAZ else p for p in P]
+
+
 def main(out):
     s = [sum(p[i] for p in P) for i in (3, 4, 5)]
     r = [s[i] + REJ[i] for i in range(3)]
@@ -65,6 +79,16 @@ def main(out):
           f'| **Razem** | {r[0]} | **{r[1]}** | {r[2]} |', '', f'Rejestracja: {REJ[3]}. Wartość „realnie” to środek zakresu.', '',
           '## Pozycje', '', '| Pozycja | Ilość | min | realnie | max | Źródło |', '|---|---|---:|---:|---:|---|']
     L += [f'| {p[1]} | {p[2]} | {p[3]} | {p[4]} | {p[5]} | {p[6]} |' for p in P]
+    q = [sum(x[i] for x in garaz()) for i in (3, 4, 5)]
+    L += ['', '## Wariant garażowy', '', 'Laser tylko na blachy o trudnym kształcie, reszta cięta i wiercona samemu, farba zamiast cynku.', '',
+          '| | min | realnie | max |', '|---|---:|---:|---:|', f'| Budowa | {q[0]} | **{q[1]}** | {q[2]} |',
+          f'| Z rejestracją SAM | {q[0] + REJ[0]} | **{q[1] + REJ[1]}** | {q[2] + REJ[2]} |']
+    gg = {}
+    for x in garaz():
+        v = gg.setdefault(x[0], [0, 0, 0])
+        for k in range(3):
+            v[k] += x[3 + k]
+    print('GARAZ', q, gg)
     L += ['', '## Porównanie', '', 'Gotowa przyczepa na 1 motocykl z homologacją i najazdem 1,5 m (UNITRAILER MOTO 1, DMC 750 kg): '
           '3749-3849 zł + 120 zł rejestracji.', '', '„szac.” = brak oferty na dokładnie ten wymiar. Przed zakupem weź wycenę z hurtowni i lasera.']
     open(os.path.join(out, 'koszt_v7.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
