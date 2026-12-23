@@ -33,7 +33,7 @@ P = [  # (grupa, pozycja, ilość, min, real, max, źródło)
     ('Zabudowa', 'Ucha mocujące', '10 szt.', 60, 110, 200, 'szac.'),
     ('Światła', 'Lampy tylne, obrysowe, odblaski', 'kpl.', 135, 260, 490, 'wycena trapu S5 z 19.12.2026 + obrysowe szac.'),
     ('Światła', 'Wiązka z wtyczką', 'kpl.', 50, 100, 160, 'szac.'),
-    ('Śruby', '331 śrub M8-M16 kl. 8.8 z nakrętkami i podkładkami', 'kpl.', 350, 510, 750, 'z cen trapu S5: 38 kpl. M12 = 85-180 zł'),
+    ('Śruby', '331 śrub M8-M16 kl. 8.8 z nakrętkami i podkładkami', 'ok. 21 kg', 310, 390, 600, 'na kg: awamet.pl M10 11,62-12,80 zł/kg, sklepmetalzbyt.pl M12 15,95 zł/kg; olmet24.pl M12x35 100 szt. 91,14 zł; nakrętki i podkładki częściowo szac.'),
     ('Ochrona', 'Cynk ogniowy (min: farba)', 'ok. 200 kg', 250, 1300, 1970, 'arf.pl 3-8 zł/kg netto; min = podkład i farba'),
     ('Inne', 'Wiertła, tarcze, chemia', '', 60, 130, 250, 'szac.'),
     ('Inne', 'Transport', '', 100, 300, 500, 'szac.'),
