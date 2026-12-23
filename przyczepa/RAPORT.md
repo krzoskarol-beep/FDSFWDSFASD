@@ -1,5 +1,17 @@
 # Przyczepa motocyklowa v8: tańsza i prostsza
 
+> **NO-GO do produkcji.** Gałąź audytowa poprawia skrypty, nie geometrię CAD. Istniejące JSON i listy cięcia V8 są historyczne i wymagają regeneracji. Nie używać do zamawiania ani cięcia materiałów.
+>
+> Nowy screening statyczny: `python3 narzedzia/obciazenia_v9.py` (75 przypadków, testy wbudowane). Nie potwierdza stateczności dynamicznej ani dopuszczenia do ruchu.
+
+### Otwarte bramki bezpieczeństwa V9
+
+- MES pełnego DMC 750 kg, skręcanie, hamowanie, obciążenia asymetryczne i zmęczenie; zweryfikowane warunki brzegowe i zbieżność siatki.
+- Połączenia śrubowe: docisk, ścinanie, poślizg, wyrwanie, zgniatanie i luzowanie; sworzeń rampy: zginanie i docisk.
+- Zaprojektować i zweryfikować podpory tylne oraz niezależną blokadę rampy; sprawdzić mocowania pasów.
+- Potwierdzić rzeczywiste parametry półosi, opon, zaczepu, skok zawieszenia i materiały; tolerancje montażowe i korozję kontaktową.
+- Regeneracja STEP/GLB i dokumentacji po zmianach, kontrola kolizji, próby fizyczne według planu konstruktora i dopuszczenie TDT.
+
 Pliki: [`v8/`](v8/). Koszt: [`wyniki/koszt_v8.md`](wyniki/koszt_v8.md).
 Lista cięcia i wiercenia: [`wyniki/lista_ciecia_v8.md`](wyniki/lista_ciecia_v8.md).
 Poprzednia wersja, z rampą na stałe: [`RAPORT_v7.md`](RAPORT_v7.md).
