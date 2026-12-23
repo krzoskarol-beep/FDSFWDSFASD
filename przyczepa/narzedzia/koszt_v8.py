@@ -30,13 +30,13 @@ for p in P7:
     if p[0] in ('Stal', 'Laser'):
         continue
     if p[0] == 'Śruby':
-        p = ('Śruby', 'Komplet 232 śrub', 1, round(388 * 232 / 331), S,
+        p = ('Śruby', 'Komplet 250 śrub', 1, round(388 * 250 / 331), S,
              'proporcjonalnie do v7 (331 szt. = 388 zł)')
     elif p[1] in ZMIANA:
         p = (*p[:2], ZMIANA[p[1]], *p[3:])
     P.append(p)
-P.append(('Podłoga', 'Sklejka antypoślizgowa 12 mm 1250x2500 (płyta najazdu 680x1825)', 1, 308.00, O, 'artekon.pl; taniej wyjdzie docięty kawałek ze składu'))
-BRAK = ['uchwyt tablicy rejestracyjnej', 'zawleczki i kołki sprężyste do najazdu', 'tarcze do cięcia', 'dostawy (przy stali w odcinkach mogą być spore, najtaniej odbiór w lokalnym składzie)', 'rejestracja']
+P.append(('Stal', 'Profil aluminiowy 30x20x2, odcinki 2 m (15 szczebli najazdu po 660 mm)', 5, 32.99, O, 'Allegro'))
+BRAK = ['uchwyt tablicy rejestracyjnej', 'taśma antypoślizgowa na szczeble', 'zawleczki i kołki sprężyste do najazdu', 'tarcze do cięcia', 'dostawy (przy stali w odcinkach mogą być spore, najtaniej odbiór w lokalnym składzie)', 'rejestracja']
 
 
 def main(out):

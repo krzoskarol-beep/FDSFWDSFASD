@@ -7,7 +7,7 @@ Pozycje otworów w mm **od narożnika części o najmniejszych X, Y, Z** (tak ja
 Dla G1 podane są odległości wzdłuż i w poprzek osi płaskownika, liczone od punktu na osi przyczepy; końce ścięte równolegle do osi dyszla.
 
 Części NAJAZD są podane tak, jak stoją w pionie: Y to długość najazdu od dołu. Dolny koniec szyny jest przy zawiasie, górny ścięty na skos pod kątem 10,5° (skos ok. 320 mm), żeby leżał płasko na ziemi.
-Odciągi mają 697 mm długości i dwa otwory fi11 co 647 mm.
+Odciągi mają 704 mm długości i dwa otwory fi11 co 654 mm.
 
 **Najpierw wytnij i złóż na sucho jedną stronę, potem wierć resztę.** Otwory w dwóch łączonych częściach najlepiej wiercić razem.
 
@@ -254,33 +254,39 @@ L 50x50x5, gabaryt X 50 × Y 50 × Z 50 mm
 - Oś Z: 11 @ 23 / 25
 
 ## NAJAZD-odciag#1, NAJAZD-odciag#2 (2 szt.)
-płaskownik 50x5, gabaryt X 468.2 × Y 580.2 × Z 5 mm
+płaskownik 50x5, gabaryt X 479.3 × Y 580.3 × Z 5 mm
 
-- Oś Z: 11 @ 35.1 / 35.1, 433.1 / 545.1
-
-## NAJAZD-plyta#1 (1 szt.)
-sklejka antypoślizgowa 12, gabaryt X 12 × Y 1825 × Z 680 mm
-
-- Oś X: 9 @ 45 / 90, 45 / 310, 45 / 580, 475 / 90, 475 / 310, 475 / 580, 595 / 90, 595 / 310, 595 / 580, 1145 / 90, 1145 / 310, 1145 / 580, 1615 / 90, 1615 / 310, 1615 / 580
+- Oś Z: 11 @ 35.1 / 35.1, 444.1 / 545.1
 
 ## NAJAZD-pret#1 (1 szt.)
 pręt gładki fi12, gabaryt X 12 × Y 12 × Z 560 mm
 
 
-## NAJAZD-szyna#1, NAJAZD-szyna#2, NAJAZD-szyna#3 (3 szt.)
+## NAJAZD-szczebel#1, NAJAZD-szczebel#10, NAJAZD-szczebel#11, NAJAZD-szczebel#12, NAJAZD-szczebel#13, NAJAZD-szczebel#14, NAJAZD-szczebel#15, NAJAZD-szczebel#2, NAJAZD-szczebel#3, NAJAZD-szczebel#4, NAJAZD-szczebel#5, NAJAZD-szczebel#6, NAJAZD-szczebel#7, NAJAZD-szczebel#8, NAJAZD-szczebel#9 (15 szt.)
+profil aluminiowy 30x20x2, gabaryt X 20 × Y 30 × Z 660 mm
+
+- Oś X: 9 @ 15 / 80, 15 / 80, 15 / 570, 15 / 570
+
+## NAJAZD-szyna#2 (1 szt.)
 profil 60x40x2, gabaryt X 60 × Y 1875 × Z 40 mm
 
-- Oś X: 9 @ 95 / 20, 95 / 20, 525 / 20, 525 / 20, 645 / 20, 645 / 20, 1195 / 20, 1195 / 20, 1665 / 20
+- Oś X: 9 @ 525 / 20, 525 / 20
+- Oś Z: 13 @ 38 / 25, 38 / 25
+
+## NAJAZD-szyna#1, NAJAZD-szyna#3 (2 szt.)
+profil 60x40x2, gabaryt X 60 × Y 1875 × Z 40 mm
+
+- Oś X: 9 @ 65 / 20, 65 / 20, 190.4 / 20, 190.4 / 20, 315.7 / 20, 315.7 / 20, 441.1 / 20, 441.1 / 20, 525 / 20, 525 / 20, 566.4 / 20, 566.4 / 20, 691.8 / 20, 691.8 / 20, 817.1 / 20, 817.1 / 20, 942.5 / 20, 942.5 / 20, 1067.9 / 20, 1067.9 / 20, 1193.2 / 20, 1193.2 / 20, 1318.6 / 20, 1318.6 / 20, 1443.9 / 20, 1443.9 / 20, 1569.3 / 20, 1694.6 / 20, 1820 / 20
 - Oś Z: 13 @ 38 / 25, 38 / 25
 
 ## NAJAZD-ucho#2, NAJAZD-ucho#3 (2 szt.)
 L 100x50x6, gabaryt X 100 × Y 55 × Z 50 mm
 
 - Oś X: 11 @ 13 / 20, 41 / 20
-- Oś Z: 13 @ 53 / 35
+- Oś Z: 13 @ 64 / 35
 
 ## NAJAZD-ucho#1 (1 szt.)
 L 100x50x6, gabaryt X 100 × Y 55 × Z 50 mm
 
 - Oś X: 11 @ 13 / 30, 41 / 30
-- Oś Z: 13 @ 53 / 35
+- Oś Z: 13 @ 64 / 35

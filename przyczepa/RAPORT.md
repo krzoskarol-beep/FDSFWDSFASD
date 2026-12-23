@@ -10,14 +10,14 @@ Poprzednia wersja, z rampą na stałe: [`RAPORT_v7.md`](RAPORT_v7.md).
 
 | | v7 | v8 |
 |---|---:|---:|
-| Koszt razem z najazdem, bez rejestracji i dostaw | 5 134 zł | **4 450 zł** |
-| Masa przyczepy z najazdem | 333 kg | **285 kg** |
-| Najazd | składany na pół, 50 kg | **jedna płyta na zawiasie, 32 kg, na końcu podnosisz ok. 14 kg** |
-| Śruby | 331 | **232** |
+| Koszt razem z najazdem, bez rejestracji i dostaw | 5 134 zł | **4 328 zł** |
+| Masa przyczepy z najazdem | 333 kg | **281 kg** |
+| Najazd | składany na pół, 50 kg | **ażurowy na zawiasie, 28 kg, na końcu podnosisz ok. 11 kg** |
+| Śruby | 331 | **250** |
 | Blachy z lasera | 19 | **0** |
-| Masa z Fat Boyem (DMC 750 kg) | 650 kg | 602 kg |
-| Nacisk na zaczep (AK7: max 75 kg) | 42 kg | 38 kg (pusta 23 kg) |
-| Prześwit pod motocyklem na najeździe | 22 mm | **43 mm** |
+| Masa z Fat Boyem (DMC 750 kg) | 650 kg | 598 kg |
+| Nacisk na zaczep (AK7: max 75 kg) | 42 kg | 40 kg (pusta 25 kg) |
+| Prześwit pod motocyklem na najeździe | 22 mm | **39 mm** |
 
 ## Najazd na zawiasie
 
@@ -25,14 +25,17 @@ Poprzednia wersja, z rampą na stałe: [`RAPORT_v7.md`](RAPORT_v7.md).
 
 W czasie jazdy stoi pionowo za motocyklem, do załadunku opuszczasz go na ziemię. Niczego nie wyjmujesz i nie dźwigasz z auta, a zawias nie pozwala mu się wysunąć spod koła.
 
-- **3 szyny** z profilu 60×40×2, **1 płyta** ze sklejki antypoślizgowej 12 mm (68 × 182 cm), **1 pręt** fi12 jako zawias, **3 ucha** z kątownika.
+- **3 szyny** z profilu 60×40×2, **15 szczebli** z profilu aluminiowego 30×20×2 (po 66 cm, 3 z odcinka 2 m, prześwit między nimi 95 mm), **1 pręt** fi12 jako zawias, **3 ucha** z kątownika.
 - **1 belka** pod szynami i **2 odciągi** z płaskownika trzymają go w pionie. Odciągi puszczają po wyjęciu dwóch kołków.
-- Koło motocykla jedzie 20 cm od prawej krawędzi, po lewej zostaje ok. 36 cm na nogi.
+- Koło motocykla jedzie 19 cm od prawej krawędzi, po lewej zostaje ok. 35 cm na nogi.
+- **Ażur zamiast pełnej płyty:** zasłania 0,52 m² zamiast 1,26 m² (o ok. 60% mniej). Siła wiatru przy 80 km/h spada z ok. 450 N do ok. 310 N, liczone ostrożnie.
+- Dlaczego nie siatka: lekka siatka cięto-ciągniona ugina się między szynami pod wąskim przednim kołem i potrzebuje dodatkowych poprzeczek.
+- Mokre aluminium jest śliskie. Naklej na szczeble taśmę antypoślizgową.
 
 Obsługa: wyjmij dolne kołki odciągów, **trzymając najazd ręką**, opuść go i złóż odciągi wzdłuż szyn. Po załadunku odwrotnie.
 Kołki zabezpiecz zawleczkami. Nigdy nie jedź bez obu odciągów.
 
-- **Wysokość w czasie jazdy: 2,15 m.** Uważaj na niskie wjazdy, a na wiatr licz się z większym oporem.
+- **Wysokość w czasie jazdy: 2,15 m.** Uważaj na niskie wjazdy, a przy bocznym wietrze zwolnij.
 - Na pokładzie przy błotniku robi się ciasno na nogę. Przyda się druga osoba.
 
 ## Co się zmieniło
@@ -52,9 +55,9 @@ Kołki zabezpiecz zawleczkami. Nigdy nie jedź bez obu odciągów.
 
 | Kontrola | Wynik |
 |---|---|
-| Śruby trafiające w pełny materiał | 0 z 232 |
+| Śruby trafiające w pełny materiał | 0 z 250 |
 | Śruby wchodzące w siebie | 0 |
-| Kolizje brył (STEP, 79 części) | 0 |
+| Kolizje brył (STEP, 93 części) | 0 |
 | Kolizje najazdu z ramą w ruchu, od ziemi do pionu co 5° | 0 |
 
 9 „otworów bez śruby” to otwory zawiasu, przez które przechodzi pręt.
@@ -63,20 +66,20 @@ Kołki zabezpiecz zawleczkami. Nigdy nie jedź bez obu odciągów.
 
 | Element | Naprężenie | Uwagi |
 |---|---:|---|
-| Dyszel D1 100×80×4, ×2,5 dynamicznie | 48 MPa (54 przy otworach G1) | stal S235: 235 MPa |
+| Dyszel D1 100×80×4, ×2,5 dynamicznie | 50 MPa (56 przy otworach G1) | stal S235: 235 MPa |
 | Dyszel, zakres zmęczeniowy | 39 MPa | dopuszczalne ok. 67 MPa |
-| Podłużnice R2 za osią, ×2,5 | 126 MPa | z najazdem w pionie |
+| Podłużnice R2 za osią, ×2,5 | 125 MPa | z najazdem w pionie |
 | Poprzeczka R5 z całym tylnym kołem, ×2,5 | 71 MPa | |
 | Sklejka 18 mm, pole 525 mm, tylne koło i 65 kg kierowcy | 14 MPa | przyjęty pas współpracujący 400 mm |
-| Szyny najazdu, motocykl prowadzony / z kierowcą 100 kg | 94 / 130 MPa | bez pomocy sklejki, z osłabieniem otworami |
-| Płyta najazdu 12 mm pod kołem | 17 MPa | |
-| Odciąg: wiatr przy 80 km/h / hamowanie 1 g | 570 N / 405 N | wyboczenie dopiero przy ok. 2 060 N |
+| Szyny najazdu, motocykl prowadzony / z kierowcą 100 kg | 94 / 130 MPa | z osłabieniem otworami |
+| Szczebel pod przednim kołem / pod nogą 100 kg | 74 / 91 MPa | aluminium 6060, granica ok. 150 MPa |
+| Odciąg: wiatr przy 80 km/h / hamowanie 1 g | 370 N / 330 N | wyboczenie dopiero przy ok. 2 020 N |
 
 Założenie: 47,5% masy motocykla na przednim kole. Przy innym rozkładzie zmieni się nacisk na zaczep, więc zważ go po złożeniu.
 
 ## Sprawdź przed cięciem
 
-- **Ładuj tylko przy zapiętym aucie.** Przy wjeździe zaczep jest podrywany siłą ok. 63 kg.
+- **Ładuj tylko przy zapiętym aucie.** Przy wjeździe zaczep jest podrywany siłą ok. 62 kg.
 - **Półosie:** dziury w W6 i nośność porównaj z kupionym modelem, zanim zaczniesz wiercić.
 - Zachowaj **faktury na materiały** i dokumenty zaczepu, osi oraz lamp. Robią się z nich papiery do rejestracji.
 - Przed cięciem pokaż rysunki instytutowi, który będzie robił badanie. Poprawka w pliku jest darmowa, w stali już nie.

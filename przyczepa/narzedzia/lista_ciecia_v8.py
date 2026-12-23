@@ -13,12 +13,15 @@ MAT = {'R2': 'C 120x50x3', 'R3': 'C 120x50x3', 'R4': 'C 120x50x3', 'R5': 'C 80x4
        'D3': 'profil 40x40x4', 'G1': 'płaskownik 150x6', 'KL1': 'płaskownik 150x6', 'KL2': 'płaskownik 150x6', 'B1': 'płaskownik 150x6',
        'S1': 'płaskownik 150x6 (pasek 50)', 'S3': 'płaskownik 150x6', 'N1': 'blacha 6, 200 mm', 'N2': 'płaskownik 50x10',
        'K1': 'L 100x50x6', 'K2': 'L 50x50x5', 'KL3': 'L 50x50x5', 'KL4': 'L 50x50x5', 'B2': 'L 50x50x5', 'W6': 'L 200x100x10',
-       'S2': 'profil 60x40x2', 'szyna': 'profil 60x40x2', 'belka': 'profil 60x40x2', 'plyta': 'sklejka antypoślizgowa 12', 'ucho': 'L 100x50x6', 'koncowka': 'L 50x50x5',
+       'S2': 'profil 60x40x2', 'szyna': 'profil 60x40x2', 'belka': 'profil 60x40x2', 'szczebel': 'profil aluminiowy 30x20x2', 'ucho': 'L 100x50x6', 'koncowka': 'L 50x50x5',
        'odciag': 'płaskownik 50x5', 'pret': 'pręt gładki fi12', 'P1': 'sklejka 18'}
 OS = 'XYZ'
 
 
 def main(kat, out):
+    import popraw_v8 as pv
+    LO0 = round(float(np.hypot(pv.ZX - 5 - pv.RO_X, pv.ZY + pv.N_S0 - pv.RO_Y)))
+    LO = LO0 + 50
     S = occ.read_named(f'{kat}/przyczepa_v8_zlozenie.step')
     grupy = {}
     for n in sorted(S):
@@ -45,7 +48,7 @@ def main(kat, out):
          '„Oś Z: 13 @ 827 / 96” to otwór fi13 wiercony wzdłuż Z, w punkcie X = 827, Y = 96 (dwa pozostałe kierunki w kolejności XYZ).',
          'Dla G1 podane są odległości wzdłuż i w poprzek osi płaskownika, liczone od punktu na osi przyczepy; końce ścięte równolegle do osi dyszla.', '',
          'Części NAJAZD są podane tak, jak stoją w pionie: Y to długość najazdu od dołu. Dolny koniec szyny jest przy zawiasie, górny ścięty na skos pod kątem 10,5° (skos ok. 320 mm), żeby leżał płasko na ziemi.',
-         'Odciągi mają 697 mm długości i dwa otwory fi11 co 647 mm.', '',
+         f'Odciągi mają {LO} mm długości i dwa otwory fi11 co {LO0} mm.', '',
          '**Najpierw wytnij i złóż na sucho jedną stronę, potem wierć resztę.** Otwory w dwóch łączonych częściach najlepiej wiercić razem.', '']
     ile = 0
     for (g, w, H), nn in sorted(grupy.items()):

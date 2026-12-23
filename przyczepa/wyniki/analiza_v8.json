@@ -1,29 +1,29 @@
 {
  "kolizje_bryl": [],
- "bryl": 79,
+ "bryl": 93,
  "os_x": 2180.0,
  "kat_najazdu": 10.5,
  "masa_grupy": {
-  "rama": 171.8,
+  "rama": 166.6,
   "sklejka": 29.6,
-  "sruby": 16.5,
+  "sruby": 17.2,
   "kupne": 67.5
  },
- "masa_wlasna": 285.4,
- "srodek_ciezkosci_X": 2002,
- "nacisk_pusta": 22.6,
+ "masa_wlasna": 280.9,
+ "srodek_ciezkosci_X": 1982,
+ "nacisk_pusta": 24.7,
  "fat_boy": {
-  "hak_kg": 37.5,
-  "masa_kg": 602,
-  "M_Nm": 1701,
-  "sigma_D1_MPa": 48,
-  "sigma_D1_netto_X800_MPa": 54,
-  "zapas_do_Re235": 4.85,
+  "hak_kg": 39.6,
+  "masa_kg": 598,
+  "M_Nm": 1750,
+  "sigma_D1_MPa": 50,
+  "sigma_D1_netto_X800_MPa": 56,
+  "zapas_do_Re235": 4.72,
   "zakres_zmeczeniowy_MPa": 39,
   "dopuszczalny_zakres_MPa": 67,
-  "sigma_R51_MPa": 49
+  "sigma_R51_MPa": 51
  },
- "podluznice_R2_dyn_MPa": 126,
+ "podluznice_R2_dyn_MPa": 125,
  "poprzeczka_R5_dyn_MPa": 71,
  "poprzeczki_X": [
   950,
@@ -37,23 +37,27 @@
  "sklejka_najdluzsze_pole_mm": 525,
  "sklejka_MPa": 14.3,
  "najazd": {
-  "masa_kg": 32.5,
-  "podnoszenie_na_koncu_kg": 13.7,
+  "masa_kg": 28.0,
+  "podnoszenie_na_koncu_kg": 11.3,
   "wysokosc_w_pionie_mm": 2150,
   "szyny_prowadzony_MPa": 94,
   "szyny_z_kierowca_MPa": 130,
-  "plyta_MPa": 17.2,
-  "plyta_stopa_100kg_MPa": 11.2,
+  "powierzchnia_azur_m2": 0.52,
+  "powierzchnia_plyta_m2": 1.26,
+  "wiatr_azur_N": 306,
+  "wiatr_plyta_N": 448,
+  "szczebel_przednie_kolo_MPa": 74,
+  "szczebel_noga_100kg_MPa": 91,
   "pret_zawiasu_MPa": 13,
-  "przeswit_prowadzony_mm": 43,
-  "przeswit_z_kierowca_mm": 23,
-  "odciag_hamowanie_1g_N": 405,
-  "odciag_wiatr_80_N": 568,
-  "odciag_wyboczenie_N": 2064,
+  "przeswit_prowadzony_mm": 39,
+  "przeswit_z_kierowca_mm": 19,
+  "odciag_hamowanie_1g_N": 328,
+  "odciag_wiatr_80_N": 367,
+  "odciag_wyboczenie_N": 2021,
   "tylne_kolo_kg": 166
  },
- "podrywanie_zaczepu_przy_wjezdzie_kg": 63,
- "otwory": 555,
+ "podrywanie_zaczepu_przy_wjezdzie_kg": 62,
+ "otwory": 633,
  "czesci_dx_dy_dz_otw_kg": {
   "B1#1": [
    6.0,
@@ -406,25 +410,18 @@
    0.18
   ],
   "NAJAZD-odciag#1": [
-   468.2,
-   580.2,
+   479.3,
+   580.3,
    5.0,
    2,
-   1.36
+   1.37
   ],
   "NAJAZD-odciag#2": [
-   468.2,
-   580.2,
+   479.3,
+   580.3,
    5.0,
    2,
-   1.36
-  ],
-  "NAJAZD-plyta#1": [
-   12.0,
-   1825.0,
-   680.0,
-   15,
-   116.81
+   1.37
   ],
   "NAJAZD-pret#1": [
    12.0,
@@ -433,26 +430,131 @@
    0,
    0.5
   ],
+  "NAJAZD-szczebel#1": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#10": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#11": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#12": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#13": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#14": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#15": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#2": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#3": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#4": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#5": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#6": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#7": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#8": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
+  "NAJAZD-szczebel#9": [
+   20.0,
+   30.0,
+   660.0,
+   4,
+   0.95
+  ],
   "NAJAZD-szyna#1": [
    60.0,
    1875.0,
    40.0,
-   11,
-   5.15
+   31,
+   5.13
   ],
   "NAJAZD-szyna#2": [
    60.0,
    1875.0,
    40.0,
-   11,
-   5.15
+   4,
+   5.16
   ],
   "NAJAZD-szyna#3": [
    60.0,
    1875.0,
    40.0,
-   11,
-   5.15
+   31,
+   5.13
   ],
   "NAJAZD-ucho#1": [
    100.0,

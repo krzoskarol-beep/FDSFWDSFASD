@@ -1,16 +1,16 @@
 # Przyczepa v8: koszt z konkretnych ofert (23.12.2026)
 
-**Razem 4450 zł brutto**, z najazdem na zawiasie, z tego 4074 zł wprost z ofert. Wersja v7 z ciężką rampą na stałe: 5134 zł.
+**Razem 4328 zł brutto**, z najazdem na zawiasie, z tego 3931 zł wprost z ofert. Wersja v7 z ciężką rampą na stałe: 5134 zł.
 
-Z używanymi kołami (ok. 75 zł/szt.) i własnymi wiertłami: ok. **3950 zł**.
+Z używanymi kołami (ok. 75 zł/szt.) i własnymi wiertłami: ok. **3830 zł**.
 
 | Grupa | zł |
 |---|---:|
-| Stal | 1450.63 |
+| Stal | 1615.58 |
 | Podwozie | 1381.16 |
-| Podłoga | 713.34 |
+| Podłoga | 405.34 |
 | Światła | 135.44 |
-| Śruby | 272.00 |
+| Śruby | 293.00 |
 | Farba | 305.80 |
 | Wiertła | 191.77 |
 
@@ -44,17 +44,18 @@ Z używanymi kołami (ok. 75 zł/szt.) i własnymi wiertłami: ok. **3950 zł**.
 | Światła | Obrysówka biała FT-001B | 2 | 9.99 | 19.98 | oferta | bmefekt.pl |
 | Światła | Odblask boczny pomarańczowy | 2 | 2.14 | 4.28 | oferta | unitrailer.pl |
 | Światła | Trójkąty odblaskowe, para | 1 | 5.90 | 5.90 | oferta | Allegro Wital (19.12.2026) |
-| Śruby | Komplet 232 śrub | 1 | 272.00 | 272.00 | przeliczenie z oferty | proporcjonalnie do v7 (331 szt. = 388 zł) |
+| Śruby | Komplet 250 śrub | 1 | 293.00 | 293.00 | przeliczenie z oferty | proporcjonalnie do v7 (331 szt. = 388 zł) |
 | Farba | Podkład epoksydowy Almadur 5 l | 1 | 196.80 | 196.80 | oferta | global-rk.pl |
 | Farba | Emalia KE30 | 2 | 54.50 | 109.00 | oferta | mojefarby.pl |
 | Wiertła | HSS-Co fi13 | 3 | 29.99 | 89.97 | oferta | Allegro |
 | Wiertła | HSS-Co fi11 | 2 | 30.90 | 61.80 | oferta | narzedziaokazje.pl |
 | Wiertła | HSS-Co fi9 | 2 | 20.00 | 40.00 | oferta | narzedziaokazje.pl |
-| Podłoga | Sklejka antypoślizgowa 12 mm 1250x2500 (płyta najazdu 680x1825) | 1 | 308.00 | 308.00 | oferta | artekon.pl; taniej wyjdzie docięty kawałek ze składu |
+| Stal | Profil aluminiowy 30x20x2, odcinki 2 m (15 szczebli najazdu po 660 mm) | 5 | 32.99 | 164.95 | oferta | Allegro |
 
 ## Nie wliczone
 
 - uchwyt tablicy rejestracyjnej
+- taśma antypoślizgowa na szczeble
 - zawleczki i kołki sprężyste do najazdu
 - tarcze do cięcia
 - dostawy (przy stali w odcinkach mogą być spore, najtaniej odbiór w lokalnym składzie)

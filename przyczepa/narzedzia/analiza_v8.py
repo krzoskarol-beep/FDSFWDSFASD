@@ -18,6 +18,7 @@ G, FB = 9.81, ob.FB
 
 
 def main(kat, out):
+    an.RHO['alu'] = 2.7 / 7.85 * an.RHO['ocynk']
     S = occ.read_named(f'{kat}/przyczepa_v8_zlozenie.step')
     M = an.meshes_from_glb(f'{kat}/przyczepa_v8_transport.glb')
     R = {'kolizje_bryl': an.static_clashes(S), 'bryl': len(S)}
@@ -53,20 +54,27 @@ def main(kat, out):
     sA = np.radians(R['kat_najazdu'])
     Ln = pv.NL * np.cos(sA)
     xk = pv.ZX + Ln + 50 * np.sin(sA)
-    pr = [(-2000, 350), (3300, 350), (pv.ZX + 25 * np.cos(sA) + 50 * np.sin(sA), pv.ZY - 25 * np.sin(sA) + 50 * np.cos(sA)), (xk, 12), (xk + 1, 0), (12000, 0)]
+    xk = pv.ZX + 1810 * np.cos(sA) + 58 * np.sin(sA)
+    pr = [(-2000, 350), (3300, 350)] + [(pv.ZX + q * np.cos(sA) + 58 * np.sin(sA), pv.ZY - q * np.sin(sA) + 58 * np.cos(sA)) for q in (25, 1810)] + [(xk + 1, 0), (12000, 0)]
     WS = ob.W['T1 rura 60x40x2 (rampa)']
     WSn = WS * 0.8                                       # osłabienie otworami fi9
     v = 80 / 3.6
-    Fw = 0.6 * v * v * 1.2 * 0.68 * 1.85                 # wiatr przy 80 km/h, Cd 1,2 [N]
+    bz = pv.N_Z[1] - pv.N_Z[0]
+    n_sc = len(pv.N_SC)
+    Aw = (n_sc * 30 * bz + 3 * 40 * (pv.NL - n_sc * 30) + 60 * (990 - 3 * 40)) / 1e6       # powierzchnia czołowa ażuru [m2]
+    Fw = 0.6 * v * v * 2.0 * Aw                          # wiatr przy 80 km/h, pręty: Cd 2,0 (z zapasem) [N]
+    Fp = 0.6 * v * v * 1.2 * 1.26                        # dla porównania pełna płyta 68x182 cm, Cd 1,2
+    Wsz = (30 * 20 ** 3 - 26 * 16 ** 3) / 12 / 10        # szczebel 30x20x2 na płask [mm3]
     Fh = mr * G                                          # hamowanie 1 g
-    LO, cx = np.hypot(3348 - pv.RO_X, 800 - pv.RO_Y), 3348 - pv.RO_X
+    LO, cx = np.hypot(pv.ZX - 5 - pv.RO_X, 800 - pv.RO_Y), pv.ZX - 5 - pv.RO_X
     ax = lambda F: F * wys / pv.N_S0 / 2 * LO / cx       # siła w jednym odciągu
     I = 40 * 5 ** 3 / 12
     p1, p2 = kolo * 1.3, (kolo + 65 * G) * 1.3
     R['najazd'] = dict(masa_kg=round(mr, 1), podnoszenie_na_koncu_kg=round(mr * wys / pv.NL, 1), wysokosc_w_pionie_mm=round(pv.ZY + pv.NL),
                        szyny_prowadzony_MPa=round(p1 * Ln / 4 / 2 / WSn), szyny_z_kierowca_MPa=round(p2 * Ln / 4 / 2 / WSn),
-                       plyta_MPa=round(p2 * (220 / 4 - 160 / 8) / (250 * 12 ** 2 / 6), 1),
-                       plyta_stopa_100kg_MPa=round(1500 * 270 / 4 * .8 / (300 * 12 ** 2 / 6), 1),
+                       powierzchnia_azur_m2=round(Aw, 2), powierzchnia_plyta_m2=1.26, wiatr_azur_N=round(Fw), wiatr_plyta_N=round(Fp),
+                       szczebel_przednie_kolo_MPa=round((FB['m'] * FB['przod'] + 35) * G * 1.3 * (220 / 4 - 160 / 8) / Wsz),
+                       szczebel_noga_100kg_MPa=round(1500 * 270 / 4 / Wsz),
                        pret_zawiasu_MPa=round(p2 / 2 / 113), przeswit_prowadzony_mm=ob.przeswit(profil=pr), przeswit_z_kierowca_mm=ob.przeswit(ugiecie=20, profil=pr),
                        odciag_hamowanie_1g_N=round(ax(Fh)), odciag_wiatr_80_N=round(ax(Fw)), odciag_wyboczenie_N=round(np.pi ** 2 * 210000 * I / LO ** 2),
                        tylne_kolo_kg=round(kolo / G))

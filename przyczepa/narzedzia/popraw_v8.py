@@ -2,7 +2,7 @@
 """Generuje przyczepę v8 (uproszczoną) z plików v7.   python3 popraw_v8.py <katalog_v7> <katalog_v8>
 
 Założenia v8: zero lasera, blachy z płaskownika 150x6 (N1 z 200x6), mniej poprzeczek i śrub,
-zamiast składanej rampy - prosty najazd na zawiasie: 3 profile, 1 płyta, 1 pręt; w czasie jazdy stoi pionowo.
+zamiast składanej rampy - prosty najazd na zawiasie: 3 profile, szczeble aluminiowe, 1 pręt; w czasie jazdy stoi pionowo.
 Układ współrzędnych jak w v5-v7.
 """
 import json
@@ -24,10 +24,11 @@ DXO = -70.0                                # oś i wszystko przy niej: 2250->218
 X0_R3 = 3297.0                             # poprzeczka tylna R3: płaszczyzna środnika dla narożników K1
 G_D1, G_R2 = (640.0, 720.0), (915.0, 995.0)   # śruby zastrzałów G1: w dyszlu i w podłużnicach
 # najazd na zawiasie: układ własny s = wzdłuż najazdu od zawiasu, n = prostopadle (do góry, gdy opuszczony), z = w poprzek
-ZX, ZY = 3353.0, 300.0                     # oś zawiasu (pręt fi12)
+ZX, ZY = 3364.0, 300.0                     # oś zawiasu (pręt fi12)
 NL = 1850.0                                # długość od zawiasu do końca
 N_SZ = (-110.0, 110.0, 380.0)              # osie trzech szyn 60x40x2
-N_Z = (-200.0, 480.0)                      # płyta: szeroka na 680 mm, z lewej miejsce na nogi
+N_Z = (-190.0, 470.0)                      # szczeble 660 mm (3 sztuki z profilu 2 m), z lewej miejsce na nogi
+N_SC = tuple(np.linspace(40.0, 1795.0, 15))  # osie szczebli z profilu aluminiowego 30x20x2 (ażur: mało wiatru)
 N_S0 = 500.0                               # belka pod szynami, do której idą odciągi
 RO_X, RO_Y = 2950.0, 290.0                 # dolny koniec odciągu na podłużnicy R2
 DX_BOK = -140.0                            # uchwyty pasów bok1: 1660->1520 (śruby nie wchodzą w narożnik poprzeczki 1720)
@@ -271,21 +272,17 @@ def main(v7, out):
     N, GN = {}, {}                                          # części i śruby w układzie własnym (s, n, z)
     ziemia = occ.rotate_z(occ.box(-3000, -900, -900, 3000, 0, 900), 0, 0, np.degrees(A))   # półprzestrzeń pod ziemią
     ziemia = occ.translate(ziemia, ZY * np.sin(A), -ZY * np.cos(A), 0)
-    PS = (70.0, 620.0, 1170.0, 1640.0)                      # śruby płyta-szyna
+    N_SR = (N_SZ[0], N_SZ[2])                               # szczebel przykręcony do skrajnych szyn, na środkowej leży
     for i, z in enumerate(N_SZ, 1):
         q = occ.cut(occ.box(-25, -22, z - 20, NL, 38, z + 20), occ.box(-26, -20, z - 18, NL + 1, 36, z + 18))
         q = occ.cut(q, ziemia)
         q = occ.cut(q, cyl((0, 0, z), (0, 0, 1), 6.5, 80))
-        for x in PS + (N_S0,):
+        for x in (N_SC if z in N_SR else ()) + (N_S0,):
             q = occ.cut(q, cyl((x, 8, z), (0, 1, 0), 4.5, 100))
         N[f'NAJAZD-szyna#{i}'] = q
-    pl = occ.box(25, 38, N_Z[0], NL, 50, N_Z[1])
     be = occ.cut(occ.box(N_S0 - 30, -62, -495, N_S0 + 30, -22, 495), occ.box(N_S0 - 28, -60, -496, N_S0 + 28, -24, 496))
     for z in N_SZ:
-        for x in PS:
-            pl = occ.cut(pl, cyl((x, 44, z), (0, 1, 0), 4.5, 30))
         be = occ.cut(be, cyl((N_S0, -42, z), (0, 1, 0), 4.5, 60))
-        pl = occ.cut(pl, cyl((N_S0, 44, z), (0, 1, 0), 4.5, 30))
     for i, sg in ((1, 1), (2, -1)):
         z0, z1 = sorted((sg * 450, sg * 500))
         k = occ.box(N_S0 - 25, -22, z0, N_S0 + 25, 28, z1)
@@ -295,7 +292,12 @@ def main(v7, out):
             k = occ.cut(k, cyl((N_S0 + d, -20, sg * 470), (0, 1, 0), 4.5, 30))
             be = occ.cut(be, cyl((N_S0 + d, -42, sg * 470), (0, 1, 0), 4.5, 60))
         N[f'NAJAZD-koncowka#{i}'] = occ.cut(k, cyl((N_S0, 5, sg * 497), (0, 0, 1), 5.5, 30))
-    N['NAJAZD-plyta#1'], N['NAJAZD-belka#1'] = pl, be
+    N['NAJAZD-belka#1'] = be
+    for i, x in enumerate(N_SC, 1):
+        q = occ.cut(occ.box(x - 15, 38, N_Z[0], x + 15, 58, N_Z[1]), occ.box(x - 13, 40, N_Z[0] - 1, x + 13, 56, N_Z[1] + 1))
+        for z in N_SR:
+            q = occ.cut(q, cyl((x, 48, z), (0, 1, 0), 4.5, 60))
+        N[f'NAJAZD-szczebel#{i}'] = q
 
     def sruba(p, ax, L, d, leb, nak, stoz=False):
         """Siatka śruby: trzpień o środku p, łeb na końcu +ax, nakrętka na końcu -ax (odległości leb/nak od p)."""
@@ -311,9 +313,10 @@ def main(v7, out):
         return w
     M8 = []
     for z in N_SZ:
-        for x in PS:
-            M8 += sruba((x, 9, z), (0, 1, 0), 80, 8, 39.4, 34.3, True)
-        M8 += sruba((N_S0, -10, z), (0, 1, 0), 118, 8, 58.4, 55.3, True)
+        for x in (N_SC if z in N_SR else ()):
+            dol = max(-22.0, (x * np.sin(A) - ZY) / np.cos(A)) if x < 1515 else 36.0    # na skosie śruba tylko przez górną ściankę
+            M8 += sruba((x, (58 + dol) / 2 - 3, z), (0, 1, 0), 58 - dol + 8, 8, (58 - dol) / 2 + 3.9, (58 - dol) / 2 + .4)
+        M8 += sruba((N_S0, -14, z), (0, 1, 0), 110, 8, 54.6, 51.3)
     for sg in (1, -1):
         for d in (-13.0, 13.0):
             M8 += sruba((N_S0 + d, -40, sg * 470), (0, 1, 0), 56, 8, 25.4, 25.3)
@@ -396,13 +399,13 @@ def main(v7, out):
         G[n].update(V=V, F=F)
     for n, x in PION.items():
         S[n] = x
-        G[n] = dict(mat='sklejka' if 'plyta' in n else 'rama_czarna')
+        G[n] = dict(mat='alu' if 'szczebel' in n else 'rama_czarna')
     order = sorted(S)
     occ.write_step_named([(n, S[n], COL.get(G[n]['mat'], COL['rama_czarna'])) for n in order], f'{out}/przyczepa_v8_zlozenie.step',
                          'przyczepa_v8')
 
     def material(name):
-        m = gm.get(name, gm['rama_czarna'])
+        m = gm.get('ocynk' if name == 'alu' else name, gm['rama_czarna'])
         p = m.get('pbrMetallicRoughness', {})
         return trimesh.visual.material.PBRMaterial(name=name, baseColorFactor=[int(round(255 * c)) for c in p.get('baseColorFactor', [1] * 4)],
                                                    metallicFactor=p.get('metallicFactor', .5), roughnessFactor=p.get('roughnessFactor', .5),
