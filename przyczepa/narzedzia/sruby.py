@@ -2,7 +2,11 @@
 """Kontrola śrub i otworów: czy każdy trzpień śruby przechodzi przez otwór (a nie przez pełną blachę)
 czy śruby nie wchodzą w siebie nawzajem i czy nie ma otworów, których nie używa żadna śruba.
 
-    python3 sruby.py <zlozenie.step> <zaladunek.glb> [wynik.json]
+    python3 sruby.py <zlozenie.step> <transport.glb> [wynik.json]
+
+STEP v8/v9 jest w położeniu transportowym (najazd w pionie). Kontrola śrub musi używać
+GLB transportowego, zgodnego z tym STEP. GLB załadunku ma najazd opuszczony, więc otwory
+najazdu nie pokrywają się ze śrubami ze STEP.
 
 Trzpień = składowa siatki SRUBY_*, która jest walcem fi 6-16 mm o długości >= 20 mm.
 Otwór = wewnętrzna powierzchnia walcowa fi 6-22 mm w bryle STEP.
