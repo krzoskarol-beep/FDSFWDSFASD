@@ -68,7 +68,7 @@ def main(kat, out):
     Fh = mr * G                                          # hamowanie 1 g
     LO, cx = np.hypot(pv.ZX - 5 - pv.RO_X, 800 - pv.RO_Y), pv.ZX - 5 - pv.RO_X
     ax = lambda F: F * wys / pv.N_S0 / 2 * LO / cx       # siła w jednym odciągu
-    I = 40 * 5 ** 3 / 12
+    I = 50 * 5 ** 3 / 12  # plaskownik 50x5; potwierdzic zgodnosc z CAD
     p1, p2 = kolo * 1.3, (kolo + 65 * G) * 1.3
     R['najazd'] = dict(masa_kg=round(mr, 1), podnoszenie_na_koncu_kg=round(mr * wys / pv.NL, 1), wysokosc_w_pionie_mm=round(pv.ZY + pv.NL),
                        szyny_prowadzony_MPa=round(p1 * Ln / 4 / 2 / WSn), szyny_z_kierowca_MPa=round(p2 * Ln / 4 / 2 / WSn),
@@ -102,7 +102,7 @@ def main(kat, out):
     cut = {}
     for n in S:
         b = occ.bbox(S[n])
-        cut[n] = [round(b[i + 3] - b[i], 1) for i in range(3)] + [len(sruby.holes(S[n])), round(occ.volume(S[n])[0] * (0.68e-6 if n.startswith('P1') else 2.7e-6 if n.startswith('NAJAZD-szczebel') else 7.85e-6), 2)]
+        cut[n] = [round(b[i + 3] - b[i], 1) for i in range(3)] + [len(sruby.holes(S[n])), round(occ.volume(S[n])[0] * an.RHO[M[n][2]], 2) if n in M and M[n][2] in an.RHO else None]
     R['czesci_dx_dy_dz_otw_kg'] = cut
     json.dump(R, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(json.dumps({k: v for k, v in R.items() if k != 'czesci_dx_dy_dz_otw_kg'}, ensure_ascii=False, indent=1))
