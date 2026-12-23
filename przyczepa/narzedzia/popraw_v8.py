@@ -2,7 +2,7 @@
 """Generuje przyczepę v8 (uproszczoną) z plików v7.   python3 popraw_v8.py <katalog_v7> <katalog_v8>
 
 Założenia v8: zero lasera, blachy z płaskownika 150x6 (N1 z 200x6), mniej poprzeczek i śrub,
-zamiast rampy na stałe - dwa kupne najazdy aluminiowe (szyna motocykla + chodnik), wożone w aucie; w GLB tylko poglądowo.
+zamiast składanej rampy - prosty najazd na zawiasie: 3 profile, 1 płyta, 1 pręt; w czasie jazdy stoi pionowo.
 Układ współrzędnych jak w v5-v7.
 """
 import json
@@ -23,7 +23,13 @@ DX3, DX6, DX8 = 240.0, 130.0, 50.0         # przesunięcia poprzeczek: 1480->172
 DXO = -70.0                                # oś i wszystko przy niej: 2250->2180 (bez rampy z tyłu rósł nacisk na hak)
 X0_R3 = 3297.0                             # poprzeczka tylna R3: płaszczyzna środnika dla narożników K1
 G_D1, G_R2 = (640.0, 720.0), (915.0, 995.0)   # śruby zastrzałów G1: w dyszlu i w podłużnicach
-NAJAZD_L = 2230.0                          # kupny najazd składany 2230x280 mm
+# najazd na zawiasie: układ własny s = wzdłuż najazdu od zawiasu, n = prostopadle (do góry, gdy opuszczony), z = w poprzek
+ZX, ZY = 3353.0, 300.0                     # oś zawiasu (pręt fi12)
+NL = 1850.0                                # długość od zawiasu do końca
+N_SZ = (-110.0, 110.0, 380.0)              # osie trzech szyn 60x40x2
+N_Z = (-200.0, 480.0)                      # płyta: szeroka na 680 mm, z lewej miejsce na nogi
+N_S0 = 500.0                               # belka pod szynami, do której idą odciągi
+RO_X, RO_Y = 2950.0, 290.0                 # dolny koniec odciągu na podłużnicy R2
 DX_BOK = -140.0                            # uchwyty pasów bok1: 1660->1520 (śruby nie wchodzą w narożnik poprzeczki 1720)
 
 
@@ -229,18 +235,17 @@ def main(v7, out):
         S[f'B1#{i}'] = occ.cut(S[f'B1#{i}'], occ.box(b[0] - 5, 400, b[2] - 5, b[3] + 5, 450, b[5] + 5))
     zm.update(['N1-P#1', 'N1-L#1'] + [f'{p}#{i}' for p in ('KL1', 'S1', 'S3') for i in (1, 2)] + [f'B1#{i}' for i in range(1, 5)])
 
-    # lewe ramię lampy zrównane z podłogą: nic nie wystaje, a zewnętrzna część chodnika ma na czym leżeć
+    # lewe ramię lampy pod zawiasem najazdu, przykręcone wprost do R3 (bez blachy S1)
     usun('S1#1')
     zm.discard('S1#1')
     zaslep('R3#1', lambda p, a, d: abs(a[0]) > .9 and abs(p[2] - 315) < 2)
-    Z_S2 = (300.0, 342.0)
-    s2 = occ.cut(occ.box(3300, 286, 280, 3340, 346, 690), occ.box(3302, 288, 279, 3338, 344, 691))
-    s2 = occ.cut(s2, cyl((3300, 308, 422), (1, 0, 0), 13, 8))        # miejsce na śrubę narożnika K1
-    s3 = occ.box(3340, 262, 655, 3346, 485, 805)
+    Z_S2 = (325.0, 380.0)
+    s2 = occ.cut(occ.box(3300, 198, 311, 3340, 258, 840), occ.box(3302, 200, 310, 3338, 256, 841))
+    s3 = occ.box(3340, 198, 655, 3346, 485, 805)
     for z in Z_S2:
-        wierc('R3#1', (3298.5, 310, z), (1, 0, 0), 11)
-        s2 = occ.cut(s2, cyl((3320, 310, z), (1, 0, 0), 5.5, 80))
-    for y in (301.0, 331.0):
+        wierc('R3#1', (3298.5, 228, z), (1, 0, 0), 11)
+        s2 = occ.cut(s2, cyl((3320, 228, z), (1, 0, 0), 5.5, 80))
+    for y in (213.0, 243.0):
         s2 = occ.cut(s2, cyl((3320, y, 670), (1, 0, 0), 5.5, 80))
         s3 = occ.cut(s3, cyl((3343, y, 670), (1, 0, 0), 5.5, 80))
     S['S2#1'], S['S3#1'] = s2, s3
@@ -253,31 +258,145 @@ def main(v7, out):
         if z < 400:                                         # S1-S2 -> R3-S2
             dol = y < 430
             dx = -6.0 if x > 3340 else -3.0
-            cz.append(mv(c, [dx, 310 - (415 if dol else 445), (Z_S2[0] if dol else Z_S2[1]) - 326]))
+            cz.append(mv(c, [dx, 228 - (415 if dol else 445), (Z_S2[0] if dol else Z_S2[1]) - 326]))
         else:
-            cz.append(mv(c, [-6.0, -114, 0]))
+            cz.append(mv(c, [-6.0, -202, 0]))
     zloz('SRUBY_W13P', cz)
     for n in ('KUPNE_lampy', 'KUPNE_mocowania'):
         zloz(n, [mv(c, [-6.0, 0, 0]) if c.bounds[0, 0] > 3335 and c.bounds[0, 2] > 0 else c for c in czesci(n)])
 
-    # ------------------------------------------------ 7. kupne najazdy, tylko do podglądu (X od krawędzi podłogi, Y prostopadle)
-    N = {}
-    a = np.arcsin(350.0 / NAJAZD_L)
-    for nazwa, zs in (('motocykl', 0.0), ('chodnik', 500.0)):
-        cz = [occ.box(-70, 2, zs - 135, 50, 6, zs + 135)]
-        for sg in (1, -1):
-            z0, z1 = sorted((zs + sg * 140, zs + sg * 118))
-            b = occ.box(48, -48, z0, NAJAZD_L, 2, z1)
-            klin = occ.rotate_z(occ.box(-900, -400, -900, 100, 0, 900), 0, 0, np.degrees(a))
-            cz.append(occ.cut(b, occ.translate(klin, NAJAZD_L, 0, 0)))
-        cz += [occ.box(x, -12, zs - 118, x + 45, 2, zs + 118) for x in np.arange(75, NAJAZD_L - 70, 90.0)]
-        for i, b in enumerate(cz):
-            N[f'{nazwa} {i}'] = b
+    # ------------------------------------------------ 7. najazd na zawiasie
+    from scipy.optimize import brentq
+    A = brentq(lambda t: ZY - NL * np.sin(t) + 38 * np.cos(t), .05, .4)        # kąt, przy którym płyta kończy się na ziemi
+    N, GN = {}, {}                                          # części i śruby w układzie własnym (s, n, z)
+    ziemia = occ.rotate_z(occ.box(-3000, -900, -900, 3000, 0, 900), 0, 0, np.degrees(A))   # półprzestrzeń pod ziemią
+    ziemia = occ.translate(ziemia, ZY * np.sin(A), -ZY * np.cos(A), 0)
+    PS = (70.0, 620.0, 1170.0, 1640.0)                      # śruby płyta-szyna
+    for i, z in enumerate(N_SZ, 1):
+        q = occ.cut(occ.box(-25, -22, z - 20, NL, 38, z + 20), occ.box(-26, -20, z - 18, NL + 1, 36, z + 18))
+        q = occ.cut(q, ziemia)
+        q = occ.cut(q, cyl((0, 0, z), (0, 0, 1), 6.5, 80))
+        for x in PS + (N_S0,):
+            q = occ.cut(q, cyl((x, 8, z), (0, 1, 0), 4.5, 100))
+        N[f'NAJAZD-szyna#{i}'] = q
+    pl = occ.box(25, 38, N_Z[0], NL, 50, N_Z[1])
+    be = occ.cut(occ.box(N_S0 - 30, -62, -495, N_S0 + 30, -22, 495), occ.box(N_S0 - 28, -60, -496, N_S0 + 28, -24, 496))
+    for z in N_SZ:
+        for x in PS:
+            pl = occ.cut(pl, cyl((x, 44, z), (0, 1, 0), 4.5, 30))
+        be = occ.cut(be, cyl((N_S0, -42, z), (0, 1, 0), 4.5, 60))
+        pl = occ.cut(pl, cyl((N_S0, 44, z), (0, 1, 0), 4.5, 30))
+    for i, sg in ((1, 1), (2, -1)):
+        z0, z1 = sorted((sg * 450, sg * 500))
+        k = occ.box(N_S0 - 25, -22, z0, N_S0 + 25, 28, z1)
+        z0, z1 = sorted((sg * 440, sg * 495))
+        k = occ.cut(k, occ.box(N_S0 - 26, -17, z0, N_S0 + 26, 30, z1))
+        for d in (-13.0, 13.0):
+            k = occ.cut(k, cyl((N_S0 + d, -20, sg * 470), (0, 1, 0), 4.5, 30))
+            be = occ.cut(be, cyl((N_S0 + d, -42, sg * 470), (0, 1, 0), 4.5, 60))
+        N[f'NAJAZD-koncowka#{i}'] = occ.cut(k, cyl((N_S0, 5, sg * 497), (0, 0, 1), 5.5, 30))
+    N['NAJAZD-plyta#1'], N['NAJAZD-belka#1'] = pl, be
+
+    def sruba(p, ax, L, d, leb, nak, stoz=False):
+        """Siatka śruby: trzpień o środku p, łeb na końcu +ax, nakrętka na końcu -ax (odległości leb/nak od p)."""
+        ax = np.asarray(ax, float)
+        T = trimesh.geometry.align_vectors([0, 0, 1], ax)
+        w = []
+        for r_, h, c, n_ in ((d / 2, L, 0, 24), (.85 * d if not stoz else d * .95, .6 * d if not stoz else 3, leb, 24 if stoz else 6), (.9 * d, .8 * d, -nak, 6)):
+            m = trimesh.creation.cylinder(radius=r_, height=h, sections=n_)
+            m.apply_translation([0, 0, c])
+            m.apply_transform(T)
+            m.apply_translation(p)
+            w.append(m)
+        return w
+    M8 = []
+    for z in N_SZ:
+        for x in PS:
+            M8 += sruba((x, 9, z), (0, 1, 0), 80, 8, 39.4, 34.3, True)
+        M8 += sruba((N_S0, -10, z), (0, 1, 0), 118, 8, 58.4, 55.3, True)
+    for sg in (1, -1):
+        for d in (-13.0, 13.0):
+            M8 += sruba((N_S0 + d, -40, sg * 470), (0, 1, 0), 56, 8, 25.4, 25.3)
+    GN['SRUBY_NAJAZD'] = trimesh.util.concatenate(M8)
+
+    # część stała: ucha zawiasu, pręt, śruby i otwory w ramie
+    wierc_ucha = []
+    for i, z in enumerate(N_SZ, 1):
+        sg = 1 if i == 1 else -1                            # ucho po wewnętrznej stronie szyny
+        zi = z + sg * 20
+        a0, a1 = sorted((zi, zi + sg * 6))
+        b0, b1 = sorted((zi, zi + sg * 50))
+        u = occ.fuse(occ.box(3300, 265, a0, 3400, 320, a1), occ.box(3300, 265, b0, 3306, 320, b1))
+        u = occ.cut(u, cyl((ZX, ZY, zi + sg * 3), (0, 0, 1), 6.5, 30))
+        zs = zi + sg * 30
+        for y in (278.0, 306.0):
+            u = occ.cut(u, cyl((3303, y, zs), (1, 0, 0), 5.5, 30))
+            wierc('R3#1', (3298.5, y, zs), (1, 0, 0), 11)
+            wierc_ucha += sruba((3303, y, zs), (1, 0, 0), 26, 10, 6.2, 10.2)
+        S[f'NAJAZD-ucho#{i}'] = u
+    S['NAJAZD-pret#1'] = cyl((ZX, ZY, 135), (0, 0, 1), 6.0, 560)
+    for i, (r_, sg) in enumerate((('R2-P#1', 1), ('R2-L#1', -1)), 1):
+        wierc(r_, (RO_X, RO_Y, sg * 498.5), (0, 0, 1), 11)
+        wierc_ucha += sruba((RO_X, RO_Y, sg * 501), (0, 0, sg), 26, 10, 7.3, 8.3)
+    m = trimesh.util.concatenate(wierc_ucha)
+    G['SRUBY_NAJAZD_rama'] = dict(V=np.asarray(m.vertices), F=np.asarray(m.faces), mat='ocynk')
+    LO = float(np.hypot(ZX - 5 - RO_X, ZY + N_S0 - RO_Y))
+    KO = float(np.degrees(np.arctan2(ZY + N_S0 - RO_Y, ZX - 5 - RO_X)))
+    odc = {}
+    for i, sg in ((1, 1), (2, -1)):
+        z0, z1 = sorted((sg * 500, sg * 505))
+        o = occ.box(-25, -25, z0, LO + 25, 25, z1)
+        for x in (0.0, LO):
+            o = occ.cut(o, cyl((x, 0, sg * 502.5), (0, 0, 1), 5.5, 20))
+        odc[i] = o
+    KOLKI = []
+    for sg in (1, -1):
+        KOLKI += sruba((N_S0, 5, sg * 500), (0, 0, sg), 26, 10, 8.3, 9.3)
+    GN['SRUBY_NAJAZD_kolki'] = trimesh.util.concatenate(KOLKI)
+
+    def poza(sh, deg):
+        return occ.translate(occ.rotate_z(sh, 0, 0, deg), ZX, ZY, 0)
+
+    def najazd(stan):
+        """Części najazdu w układzie przyczepy: 'pion' (jazda) albo 'dol' (załadunek, odciągi złożone wzdłuż najazdu)."""
+        deg = 90.0 if stan == 'pion' else -float(np.degrees(A))
+        w = {n: poza(x, deg) for n, x in N.items()}
+        for i, o in odc.items():
+            w[f'NAJAZD-odciag#{i}'] = occ.translate(occ.rotate_z(o, 0, 0, KO), RO_X, RO_Y, 0) if stan == 'pion' else poza(occ.translate(o, N_S0, 5, 0), deg)
+        t, c, q = np.radians(deg), None, {}
+        c = np.array([[np.cos(t), np.sin(t), 0], [-np.sin(t), np.cos(t), 0], [0, 0, 1]])
+        for n, x in GN.items():
+            q[n] = (np.asarray(x.vertices) @ c + [ZX, ZY, 0], np.asarray(x.faces))
+        return w, q
+    for n in list(S):
+        if n.startswith('NAJAZD'):
+            G[n] = dict(mat='ocynk' if 'pret' in n else 'rama_czarna')
+            zm.add(n)
+    PION, SR_PION = najazd('pion')
+    DOL, SR_DOL = najazd('dol')
+    # ruch: co 5 stopni, wszystkie części najazdu z ramą
+    stale = {n: S[n] for n in S if n.startswith(('R3', 'R2', 'R5-5', 'S', 'NAJAZD-ucho', 'P1', 'K1#19', 'K1#20'))}
+    kol = 0
+    for deg in list(np.arange(-np.degrees(A), 90, 5.0)) + [90.0]:
+        for n, x in N.items():
+            y = poza(x, float(deg))
+            b = occ.bbox(y)
+            for m_, w in stale.items():
+                e = occ.bbox(w)
+                if all(b[k] < e[k + 3] and e[k] < b[k + 3] for k in range(3)):
+                    v = occ.common_volume(y, w)
+                    if v > 1:
+                        kol += 1
+                        print('KOLIZJA RUCHU', round(float(deg)), n, m_, round(v))
+    print('najazd: kąt', round(float(np.degrees(A)), 1), 'odciąg', round(LO), 'mm; kolizje w ruchu:', kol)
 
     # ------------------------------------------------ 8. zapis
     for n in zm:
         V, F = shape_mesh(S[n])
         G[n].update(V=V, F=F)
+    for n, x in PION.items():
+        S[n] = x
+        G[n] = dict(mat='sklejka' if 'plyta' in n else 'rama_czarna')
     order = sorted(S)
     occ.write_step_named([(n, S[n], COL.get(G[n]['mat'], COL['rama_czarna'])) for n in order], f'{out}/przyczepa_v8_zlozenie.step',
                          'przyczepa_v8')
@@ -297,15 +416,13 @@ def main(v7, out):
             t.visual = trimesh.visual.TextureVisuals(material=material(mat))
             sc.add_geometry(t, node_name=n, geom_name=n)
         for n, d in G.items():
-            if not (tryb == 'zaladunek' and n == 'MOTOCYKL'):
+            if not (tryb == 'zaladunek' and n == 'MOTOCYKL') and n not in PION:
                 dodaj(n, d['V'], d['F'], d['mat'])
-        if tryb == 'zaladunek':
-            R = np.array([[np.cos(-a), -np.sin(-a)], [np.sin(-a), np.cos(-a)]])
-            for n, s in N.items():
-                V, F = shape_mesh(s)
-                V = V.copy()
-                V[:, :2] = V[:, :2] @ R.T + [3303.0, 350.0]
-                dodaj('NAJAZD_' + n.replace(' ', '_'), V, F, 'ocynk')
+        cz_, sr_ = (PION, SR_PION) if tryb == 'transport' else (DOL, SR_DOL)
+        for n, x in cz_.items():
+            dodaj(n, *shape_mesh(x), G[n]['mat'])
+        for n, (V, F) in sr_.items():
+            dodaj(n, V, F, 'ocynk')
         sc.export(plik)
     zapisz(f'{out}/przyczepa_v8_transport.glb', 'transport')
     zapisz(f'{out}/przyczepa_v8_zaladunek.glb', 'zaladunek')

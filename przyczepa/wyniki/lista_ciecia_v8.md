@@ -6,6 +6,9 @@ Pozycje otworów w mm **od narożnika części o najmniejszych X, Y, Z** (tak ja
 „Oś Z: 13 @ 827 / 96” to otwór fi13 wiercony wzdłuż Z, w punkcie X = 827, Y = 96 (dwa pozostałe kierunki w kolejności XYZ).
 Dla G1 podane są odległości wzdłuż i w poprzek osi płaskownika, liczone od punktu na osi przyczepy; końce ścięte równolegle do osi dyszla.
 
+Części NAJAZD są podane tak, jak stoją w pionie: Y to długość najazdu od dołu. Dolny koniec szyny jest przy zawiasie, górny ścięty na skos pod kątem 10,5° (skos ok. 320 mm), żeby leżał płasko na ziemi.
+Odciągi mają 697 mm długości i dwa otwory fi11 co 647 mm.
+
 **Najpierw wytnij i złóż na sucho jedną stronę, potem wierć resztę.** Otwory w dwóch łączonych częściach najlepiej wiercić razem.
 
 ## B1#1, B1#2 (2 szt.)
@@ -141,7 +144,7 @@ C 120x50x3, gabaryt X 2425 × Y 120 × Z 50 mm
 
 - Oś Y: 11 @ 40 / 23, 75 / 24, 120 / 23, 125 / 24, 620 / 24, 670 / 24, 2260 / 24, 2310 / 24
 - Oś Y: 9 @ 415 / 24, 705 / 24, 1005 / 24, 1355 / 24, 1885 / 24, 2105 / 24
-- Oś Z: 11 @ 1008 / 53, 1008 / 93, 1602 / 53, 1602 / 93
+- Oś Z: 11 @ 1008 / 53, 1008 / 93, 1602 / 53, 1602 / 93, 2075 / 78
 - Oś Z: 13 @ 27 / 61, 27 / 96, 327 / 61, 327 / 96, 817 / 61, 817 / 96, 1096.5 / 35, 1096.5 / 89, 1216.5 / 35, 1216.5 / 89, 1657 / 61, 1657 / 96, 1977 / 61, 1977 / 96, 2394 / 61, 2394 / 96
 
 ## R2-L#1 (1 szt.)
@@ -149,13 +152,13 @@ C 120x50x3, gabaryt X 2425 × Y 120 × Z 50 mm
 
 - Oś Y: 11 @ 40 / 27, 75 / 26, 120 / 27, 125 / 26, 620 / 26, 670 / 26, 2260 / 26, 2310 / 26
 - Oś Y: 9 @ 415 / 26, 705 / 26, 1005 / 26, 1355 / 26, 1885 / 26, 2105 / 26
-- Oś Z: 11 @ 1008 / 53, 1008 / 93, 1602 / 53, 1602 / 93
+- Oś Z: 11 @ 1008 / 53, 1008 / 93, 1602 / 53, 1602 / 93, 2075 / 78
 - Oś Z: 13 @ 27 / 61, 27 / 96, 327 / 61, 327 / 96, 817 / 61, 817 / 96, 1096.5 / 35, 1096.5 / 89, 1216.5 / 35, 1216.5 / 89, 1657 / 61, 1657 / 96, 1977 / 61, 1977 / 96, 2394 / 61, 2394 / 96
 
 ## R3#1 (1 szt.)
 C 120x50x3, gabaryt X 50 × Y 120 × Z 894 mm
 
-- Oś X: 11 @ 43 / 132, 88 / 132, 98 / 747, 98 / 789
+- Oś X: 11 @ 16 / 772, 16 / 827, 43 / 132, 66 / 387, 66 / 507, 66 / 777, 88 / 132, 94 / 387, 94 / 507, 94 / 777
 - Oś X: 13 @ 61 / 25, 61 / 869, 96 / 25, 96 / 869
 - Oś Y: 9 @ 25 / 147, 25 / 297, 25 / 447, 25 / 597, 25 / 747
 
@@ -189,25 +192,25 @@ płaskownik 150x6 (pasek 50), gabaryt X 6 × Y 245 × Z 50 mm
 
 - Oś X: 11 @ 25 / 25, 70 / 25, 185 / 14, 215 / 14
 
-## S2#1 (1 szt.)
-profil 60x40x2, gabaryt X 40 × Y 60 × Z 410 mm
-
-- Oś X: 11 @ 15 / 390, 15 / 390, 24 / 20, 24 / 20, 24 / 62, 24 / 62, 45 / 390, 45 / 390
-
 ## S2#2 (1 szt.)
 profil 60x40x2, gabaryt X 40 × Y 60 × Z 529 mm
 
 - Oś X: 11 @ 15 / 170, 15 / 170, 15 / 514, 15 / 514, 45 / 170, 45 / 170, 45 / 514, 45 / 514
 
-## S3#1 (1 szt.)
-płaskownik 150x6, gabaryt X 6 × Y 223 × Z 150 mm
+## S2#1 (1 szt.)
+profil 60x40x2, gabaryt X 40 × Y 60 × Z 529 mm
 
-- Oś X: 11 @ 39 / 15, 69 / 15
+- Oś X: 11 @ 15 / 359, 15 / 359, 30 / 14, 30 / 14, 30 / 69, 30 / 69, 45 / 359, 45 / 359
 
 ## S3#2 (1 szt.)
 płaskownik 150x6, gabaryt X 6 × Y 223 × Z 150 mm
 
 - Oś X: 11 @ 153 / 135, 183 / 135
+
+## S3#1 (1 szt.)
+płaskownik 150x6, gabaryt X 6 × Y 287 × Z 150 mm
+
+- Oś X: 11 @ 15 / 15, 45 / 15
 
 ## W6#1 (1 szt.)
 L 200x100x10, gabaryt X 100 × Y 100 × Z 200 mm
@@ -232,3 +235,52 @@ L 200x100x10, gabaryt X 100 × Y 100 × Z 200 mm
 
 - Oś X: 13 @ 23 / 75, 23 / 128, 23 / 180, 77 / 75, 77 / 128, 77 / 180
 - Oś Z: 13 @ 58.5 / 23, 58.5 / 77
+
+## NAJAZD-belka#1 (1 szt.)
+profil 60x40x2, gabaryt X 40 × Y 60 × Z 990 mm
+
+- Oś X: 9 @ 17 / 25, 17 / 25, 17 / 965, 17 / 965, 30 / 385, 30 / 385, 30 / 605, 30 / 605, 30 / 875, 30 / 875, 43 / 25, 43 / 25, 43 / 965, 43 / 965
+
+## NAJAZD-koncowka#1 (1 szt.)
+L 50x50x5, gabaryt X 50 × Y 50 × Z 50 mm
+
+- Oś X: 9 @ 12 / 20, 38 / 20
+- Oś Z: 11 @ 23 / 25
+
+## NAJAZD-koncowka#2 (1 szt.)
+L 50x50x5, gabaryt X 50 × Y 50 × Z 50 mm
+
+- Oś X: 9 @ 12 / 30, 38 / 30
+- Oś Z: 11 @ 23 / 25
+
+## NAJAZD-odciag#1, NAJAZD-odciag#2 (2 szt.)
+płaskownik 50x5, gabaryt X 468.2 × Y 580.2 × Z 5 mm
+
+- Oś Z: 11 @ 35.1 / 35.1, 433.1 / 545.1
+
+## NAJAZD-plyta#1 (1 szt.)
+sklejka antypoślizgowa 12, gabaryt X 12 × Y 1825 × Z 680 mm
+
+- Oś X: 9 @ 45 / 90, 45 / 310, 45 / 580, 475 / 90, 475 / 310, 475 / 580, 595 / 90, 595 / 310, 595 / 580, 1145 / 90, 1145 / 310, 1145 / 580, 1615 / 90, 1615 / 310, 1615 / 580
+
+## NAJAZD-pret#1 (1 szt.)
+pręt gładki fi12, gabaryt X 12 × Y 12 × Z 560 mm
+
+
+## NAJAZD-szyna#1, NAJAZD-szyna#2, NAJAZD-szyna#3 (3 szt.)
+profil 60x40x2, gabaryt X 60 × Y 1875 × Z 40 mm
+
+- Oś X: 9 @ 95 / 20, 95 / 20, 525 / 20, 525 / 20, 645 / 20, 645 / 20, 1195 / 20, 1195 / 20, 1665 / 20
+- Oś Z: 13 @ 38 / 25, 38 / 25
+
+## NAJAZD-ucho#2, NAJAZD-ucho#3 (2 szt.)
+L 100x50x6, gabaryt X 100 × Y 55 × Z 50 mm
+
+- Oś X: 11 @ 13 / 20, 41 / 20
+- Oś Z: 13 @ 53 / 35
+
+## NAJAZD-ucho#1 (1 szt.)
+L 100x50x6, gabaryt X 100 × Y 55 × Z 50 mm
+
+- Oś X: 11 @ 13 / 30, 41 / 30
+- Oś Z: 13 @ 53 / 35

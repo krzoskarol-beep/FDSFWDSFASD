@@ -23,8 +23,9 @@ def main(kat, out):
     R = {'kolizje_bryl': an.static_clashes(S), 'bryl': len(S)}
     xo = float(M['KUPNE_opony'][0][:, 0].mean())
     R['os_x'] = round(xo, 1)
-    m, c, g = an.mass_budget({k: v for k, v in M.items() if not k.startswith('NAJAZD')})
-    mn, mc = 0.0, c[0]                       # najazdy jadą w aucie
+    R['kat_najazdu'] = 10.5
+    m, c, g = an.mass_budget(M)
+    mn, mc = 0.0, c[0]
     L = xo - ob.KULA_X
     hak0 = (m + mn) * (xo - mc) / L
     R.update(masa_grupy={k: round(v, 1) for k, v in g.items()}, masa_wlasna=round(m, 1),
@@ -34,7 +35,7 @@ def main(kat, out):
     # podłużnice za osią, obie razem
     x0 = 2091.0
     q = (0.75 * g['rama'] + g['sklejka'] + 0.7 * g['sruby'] + mn) / 2425.0
-    Mr = FB['m'] * (1 - FB['przod']) * (FB['x_przod'] + FB['wb'] - x0) + 12 * (3340 - x0) + q * (3300 - x0) ** 2 / 2
+    Mr = FB['m'] * (1 - FB['przod']) * (FB['x_przod'] + FB['wb'] - x0) + 12 * (3340 - x0) + 34 * (3370 - x0) + q * (3300 - x0) ** 2 / 2
     R['podluznice_R2_dyn_MPa'] = round(ob.KDYN * Mr * G / 2 / ob.W['R2/R3/R4 ceownik 120x50x3'])
     # poprzeczki: tylne koło w środku jednej poprzeczki (bez pomocy sklejki), droga 2,5
     kolo = FB['m'] * (1 - FB['przod']) * G
@@ -45,16 +46,37 @@ def main(kat, out):
     R['poprzeczki_X'] = xs
     R['sklejka_najdluzsze_pole_mm'] = int(pole)
     R['sklejka_MPa'] = round((kolo * 1.3 + .65 * 100 * G * 1.3) * 0.8 * pole / 4 / (400 * 18 ** 2 / 6), 1)
-    Ln = 2230 * np.cos(np.arcsin(350 / 2230))
-    R['najazd_2230'] = dict(kat_st=round(float(np.degrees(np.arcsin(350 / 2230))), 1), przeswit_prowadzony_mm=ob.przeswit(2230),
-                            tylne_kolo_kg=round(kolo / G), uciag_kg=round(FB['m'] * (350 / 2230 + 0.03)))
+    import popraw_v8 as pv
+    naj = {k: v for k, v in M.items() if 'NAJAZD' in k and 'ucho' not in k and 'pret' not in k and 'rama' not in k}
+    mr, cr, _ = an.mass_budget(naj)
+    wys = cr[1] - pv.ZY                                  # ramię środka masy nad zawiasem (pion)
+    sA = np.radians(R['kat_najazdu'])
+    Ln = pv.NL * np.cos(sA)
+    xk = pv.ZX + Ln + 50 * np.sin(sA)
+    pr = [(-2000, 350), (3300, 350), (pv.ZX + 25 * np.cos(sA) + 50 * np.sin(sA), pv.ZY - 25 * np.sin(sA) + 50 * np.cos(sA)), (xk, 12), (xk + 1, 0), (12000, 0)]
+    WS = ob.W['T1 rura 60x40x2 (rampa)']
+    WSn = WS * 0.8                                       # osłabienie otworami fi9
+    v = 80 / 3.6
+    Fw = 0.6 * v * v * 1.2 * 0.68 * 1.85                 # wiatr przy 80 km/h, Cd 1,2 [N]
+    Fh = mr * G                                          # hamowanie 1 g
+    LO, cx = np.hypot(3348 - pv.RO_X, 800 - pv.RO_Y), 3348 - pv.RO_X
+    ax = lambda F: F * wys / pv.N_S0 / 2 * LO / cx       # siła w jednym odciągu
+    I = 40 * 5 ** 3 / 12
+    p1, p2 = kolo * 1.3, (kolo + 65 * G) * 1.3
+    R['najazd'] = dict(masa_kg=round(mr, 1), podnoszenie_na_koncu_kg=round(mr * wys / pv.NL, 1), wysokosc_w_pionie_mm=round(pv.ZY + pv.NL),
+                       szyny_prowadzony_MPa=round(p1 * Ln / 4 / 2 / WSn), szyny_z_kierowca_MPa=round(p2 * Ln / 4 / 2 / WSn),
+                       plyta_MPa=round(p2 * (220 / 4 - 160 / 8) / (250 * 12 ** 2 / 6), 1),
+                       plyta_stopa_100kg_MPa=round(1500 * 270 / 4 * .8 / (300 * 12 ** 2 / 6), 1),
+                       pret_zawiasu_MPa=round(p2 / 2 / 113), przeswit_prowadzony_mm=ob.przeswit(profil=pr), przeswit_z_kierowca_mm=ob.przeswit(ugiecie=20, profil=pr),
+                       odciag_hamowanie_1g_N=round(ax(Fh)), odciag_wiatr_80_N=round(ax(Fw)), odciag_wyboczenie_N=round(np.pi ** 2 * 210000 * I / LO ** 2),
+                       tylne_kolo_kg=round(kolo / G))
     # podrywanie zaczepu przy wjeździe pustą przyczepą
     w = []
     for xf in np.arange(1200, 5700, 10.0):
         t = m * (xo - c[0])
         for mm, x in ((FB['m'] * FB['przod'], xf), (FB['m'] * (1 - FB['przod']), xf + FB['wb'])):
-            k = 1.0 if x <= 3303 else max(0.0, 1 - (x - 3303) / Ln)
-            t += mm * k * (xo - min(x, 3303))
+            k = 1.0 if x <= pv.ZX else max(0.0, 1 - (x - pv.ZX) / Ln)
+            t += mm * k * (xo - min(x, pv.ZX))
         w.append(t / L)
     R['podrywanie_zaczepu_przy_wjezdzie_kg'] = round(-min(w))
     s = {k: len([1 for _ in v]) for k, v in {'otwory': [h for n in S for h in sruby.holes(S[n])]}.items()}

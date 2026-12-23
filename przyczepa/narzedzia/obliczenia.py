@@ -98,11 +98,13 @@ def zaladunek(A):
     return round(-min(w))
 
 
-def przeswit(L_rampy=None, ugiecie=0.0):
+def przeswit(L_rampy=None, ugiecie=0.0, profil=None):
     """Najmniejszy luz [mm] między spodem motocykla (środkowe 60% rozstawu osi) a krawędzią rampy."""
     H, x0 = 345.0, 3362.0
     dx0 = 1701.0 if L_rampy is None else np.sqrt(L_rampy ** 2 - H ** 2)
     p = np.array([(-2000, 350), (3329, 350), (3330, 360), (3388, 360), (3392, 349), (x0 + dx0, 5), (x0 + dx0 + 28, 0), (12000, 0)])
+    if profil is not None:                   # własny profil toru jazdy [(x, y), ...]
+        p = np.array(profil, float)
     xs = np.arange(-1500, 9000, 1.0)
     h = np.interp(xs, p[:, 0], p[:, 1])
     r, wb = FB['r'], FB['wb']

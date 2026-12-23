@@ -10,45 +10,41 @@ Poprzednia wersja, z rampą na stałe: [`RAPORT_v7.md`](RAPORT_v7.md).
 
 | | v7 | v8 |
 |---|---:|---:|
-| Sama przyczepa, bez rejestracji i dostaw | 5 134 zł (z rampą) | **3 933 zł** |
-| Najazdy | w cenie | 500-1 460 zł, patrz niżej |
-| Masa przyczepy | 333 kg | **250 kg** |
-| Najcięższa rzecz do dźwigania przy załadunku | rampa 50 kg | **szyna 12 kg** |
-| Śruby | 331 | **203** |
+| Koszt razem z najazdem, bez rejestracji i dostaw | 5 134 zł | **4 450 zł** |
+| Masa przyczepy z najazdem | 333 kg | **285 kg** |
+| Najazd | składany na pół, 50 kg | **jedna płyta na zawiasie, 32 kg, na końcu podnosisz ok. 14 kg** |
+| Śruby | 331 | **232** |
 | Blachy z lasera | 19 | **0** |
-| Masa z Fat Boyem (DMC 750 kg) | 650 kg | 567 kg |
-| Nacisk na zaczep (AK7: max 75 kg) | 42 kg | 55 kg |
-| Prześwit pod motocyklem na najeździe | 22 mm | **40 mm** |
+| Masa z Fat Boyem (DMC 750 kg) | 650 kg | 602 kg |
+| Nacisk na zaczep (AK7: max 75 kg) | 42 kg | 38 kg (pusta 23 kg) |
+| Prześwit pod motocyklem na najeździe | 22 mm | **43 mm** |
 
-## Najazdy: kupne, lekkie, dwa obok siebie
+## Najazd na zawiasie
 
-Pierwsza wersja v8 miała własny najazd ze stali: 31 kg w jednym kawałku i 26 cm szerokości. **Został wyrzucony jako za ciężki i niebezpieczny.**
 ![najazd](obrazy/v8_zaladunek.png)
 
-Teraz jest szyna pod motocykl na środku i osobny chodnik dla prowadzącego, 50 cm od osi motocykla.
+W czasie jazdy stoi pionowo za motocyklem, do załadunku opuszczasz go na ziemię. Niczego nie wyjmujesz i nie dźwigasz z auta, a zawias nie pozwala mu się wysunąć spod koła.
 
-| Wariant | Najazdy | Razem z przyczepą |
-|---|---:|---:|
-| **A.** Acebikes Ramp Pro 2230×280, 680 kg, 12 kg + chodnik 340 kg | 1 460 zł | 5 393 zł |
-| **B.** Dwie szyny po 340 kg, ok. 7 kg każda | 500 zł | 4 433 zł |
+- **3 szyny** z profilu 60×40×2, **1 płyta** ze sklejki antypoślizgowej 12 mm (68 × 182 cm), **1 pręt** fi12 jako zawias, **3 ucha** z kątownika.
+- **1 belka** pod szynami i **2 odciągi** z płaskownika trzymają go w pionie. Odciągi puszczają po wyjęciu dwóch kołków.
+- Koło motocykla jedzie 20 cm od prawej krawędzi, po lewej zostaje ok. 36 cm na nogi.
 
-- Wariant B jest **na styk**: motocykl waży 317 kg. Jeden ze sprzedawców takich szyn podaje max 200 kg w jednym punkcie, a tylne koło Fat Boya to ok. 166 kg.
-  Tylko prowadzenie, nigdy wjazd z kierowcą. Limit sprawdź na tabliczce konkretnej szyny.
-- **Nie kupuj szerokiej rampy trójskładanej „680 kg”.** To suma trzech sekcji, a jedna ma ok. 226 kg. Motocykl jedzie po jednej.
-- Szyny przypnij pasami do tylnych uchwytów podłogi, żeby nie wyskoczyły.
-- Na pokładzie przy błotniku robi się ciasno. Pomaga **wciągarka ręczna** z przodu: potrzebny uciąg to ok. 60 kg. Nie ma jej jeszcze w modelu.
-- Po złożeniu mają ok. 115 cm i jadą w bagażniku.
+Obsługa: wyjmij dolne kołki odciągów, **trzymając najazd ręką**, opuść go i złóż odciągi wzdłuż szyn. Po załadunku odwrotnie.
+Kołki zabezpiecz zawleczkami. Nigdy nie jedź bez obu odciągów.
+
+- **Wysokość w czasie jazdy: 2,15 m.** Uważaj na niskie wjazdy, a na wiatr licz się z większym oporem.
+- Na pokładzie przy błotniku robi się ciasno na nogę. Przyda się druga osoba.
 
 ## Co się zmieniło
 
-1. **Rampa na stałe usunięta** (50 kg, zawiasy, sworzeń, siatki, blokada). Zamiast niej kupne najazdy.
+1. **Rampa na stałe usunięta** (50 kg, zawiasy, sworzeń, siatki, blokada). Zamiast niej prosty najazd na zawiasie.
 2. **Poprzeczki R5: 5 zamiast 8.** Tylna poprzeczka R3 na takich samych narożnikach K1 jak reszta, bez kątownika 150×100×10.
 3. **Bez lasera.** G1, KL1, KL2, B1, S1, S3 to proste odcinki płaskownika 150×6, a N1 to gotowe formatki 200×500×6.
 4. **Oś 70 mm do przodu** (X 2250 → 2180). Bez rampy z tyłu nacisk na zaczep rósł do 70 kg.
    Razem z osią przesunięte są R4, W6, błotniki, wsporniki i otwory w R2.
 5. **Uchwyty pasów: 6 zamiast 10.** Środkowa para przesunięta na X 1520.
 6. **D1** ma 1750 mm zamiast 1820. Zastrzały G1 trzymają po 2 śruby M10 w dyszlu i 2 w podłużnicy.
-7. **Lewe ramię lampy S2 zrównane z podłogą**, przykręcone wprost do R3 (bez blachy S1). Nic nie sterczy przy wejściu, a chodnik ma na czym leżeć.
+7. **Lewe ramię lampy S2 opuszczone pod zawias**, przykręcone wprost do R3 (bez blachy S1).
 
 ![rama](obrazy/v8_rama.png)
 
@@ -56,26 +52,31 @@ Teraz jest szyna pod motocykl na środku i osobny chodnik dla prowadzącego, 50 
 
 | Kontrola | Wynik |
 |---|---|
-| Śruby trafiające w pełny materiał | 0 z 203 |
+| Śruby trafiające w pełny materiał | 0 z 232 |
 | Śruby wchodzące w siebie | 0 |
-| Otwory bez śruby | 0 |
-| Kolizje brył ramy (STEP, 66 części) | 0 |
+| Kolizje brył (STEP, 79 części) | 0 |
+| Kolizje najazdu z ramą w ruchu, od ziemi do pionu co 5° | 0 |
+
+9 „otworów bez śruby” to otwory zawiasu, przez które przechodzi pręt.
 
 ## Obliczenia (belkowe, nie MES)
 
 | Element | Naprężenie | Uwagi |
 |---|---:|---|
-| Dyszel D1 100×80×4, ×2,5 dynamicznie | 60 MPa (66 przy otworach G1) | stal S235: 235 MPa |
-| Dyszel, zakres zmęczeniowy | 44 MPa | dopuszczalne ok. 67 MPa |
-| Podłużnice R2 za osią, ×2,5 | 99 MPa | |
+| Dyszel D1 100×80×4, ×2,5 dynamicznie | 48 MPa (54 przy otworach G1) | stal S235: 235 MPa |
+| Dyszel, zakres zmęczeniowy | 39 MPa | dopuszczalne ok. 67 MPa |
+| Podłużnice R2 za osią, ×2,5 | 126 MPa | z najazdem w pionie |
 | Poprzeczka R5 z całym tylnym kołem, ×2,5 | 71 MPa | |
 | Sklejka 18 mm, pole 525 mm, tylne koło i 65 kg kierowcy | 14 MPa | przyjęty pas współpracujący 400 mm |
+| Szyny najazdu, motocykl prowadzony / z kierowcą 100 kg | 94 / 130 MPa | bez pomocy sklejki, z osłabieniem otworami |
+| Płyta najazdu 12 mm pod kołem | 17 MPa | |
+| Odciąg: wiatr przy 80 km/h / hamowanie 1 g | 570 N / 405 N | wyboczenie dopiero przy ok. 2 060 N |
 
 Założenie: 47,5% masy motocykla na przednim kole. Przy innym rozkładzie zmieni się nacisk na zaczep, więc zważ go po złożeniu.
 
 ## Sprawdź przed cięciem
 
-- **Ładuj tylko przy zapiętym aucie.** Przy wjeździe zaczep jest podrywany siłą ok. 55 kg.
+- **Ładuj tylko przy zapiętym aucie.** Przy wjeździe zaczep jest podrywany siłą ok. 63 kg.
 - **Półosie:** dziury w W6 i nośność porównaj z kupionym modelem, zanim zaczniesz wiercić.
 - Zachowaj **faktury na materiały** i dokumenty zaczepu, osi oraz lamp. Robią się z nich papiery do rejestracji.
 - Przed cięciem pokaż rysunki instytutowi, który będzie robił badanie. Poprawka w pliku jest darmowa, w stali już nie.
@@ -90,7 +91,7 @@ Wydaje ją starosta na podstawie świadectwa krajowego indywidualnego dopuszczen
 | Rejestracja: dowód, znaki, jedna tablica | ok. 120 zł | opłaty urzędowe, planowana podwyżka |
 | Badanie w instytucie | od kilkuset zł do ok. 3 000 zł netto | **bez cennika, trzeba zadzwonić** |
 
-Razem z budową wychodzi ok. 6-10 tys. zł. Dla porównania nowe przyczepy motocyklowe DMC 750 kg z homologacją (23.12.2026):
+Razem z budową wychodzi ok. 6-9 tys. zł. Dla porównania nowe przyczepy motocyklowe DMC 750 kg z homologacją (23.12.2026):
 Temared MOTO 1 z prowadnicą najazdową [3 449 zł](https://igmar-trailers.pl/produkt/przyczepy/motocyklowe/moto-3-premium/),
 Unitrailer MOTO 1 z najazdem [3 749 zł](https://unitrailer.pl/pol_m_Przyczepki-samochodowe_Przyczepki-motocyklowe-3076.html).
 Czy mieszczą Fat Boya (317 kg, tylna opona 240 mm), trzeba potwierdzić u sprzedawcy.
