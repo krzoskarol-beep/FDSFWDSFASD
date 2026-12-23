@@ -86,13 +86,23 @@ def main(kat, out):
             k = 1.0 if x <= pv.ZX else max(0.0, 1 - (x - pv.ZX) / Ln)
             t += mm * k * (xo - min(x, pv.ZX))
         w.append(t / L)
-    R['podrywanie_zaczepu_przy_wjezdzie_kg'] = round(-min(w))
+    R['podrywanie_zaczepu_przy_wjezdzie_kg'] = round(max(0, -min(w)))
+    # Osobny przypadek z kierowcą 100 kg, rozkład 35/65 (założenie).
+    w_driver = []
+    for xf in np.arange(1200, 5700, 10.0):
+        t = m * (xo - c[0])
+        for mm, x in ((FB['m'] * FB['przod'] + 35, xf), (FB['m'] * (1 - FB['przod']) + 65, xf + FB['wb'])):
+            k = 1.0 if x <= pv.ZX else max(0.0, 1 - (x - pv.ZX) / Ln)
+            t += mm * k * (xo - min(x, pv.ZX))
+        w_driver.append(t / L)
+    R['podrywanie_zaczepu_z_kierowca_kg'] = round(max(0, -min(w_driver)))
+    R['status_produkcji'] = 'NO-GO: brak walidacji MES, polaczen i prob fizycznych'
     s = {k: len([1 for _ in v]) for k, v in {'otwory': [h for n in S for h in sruby.holes(S[n])]}.items()}
     R['otwory'] = s['otwory']
     cut = {}
     for n in S:
         b = occ.bbox(S[n])
-        cut[n] = [round(b[i + 3] - b[i], 1) for i in range(3)] + [len(sruby.holes(S[n])), round(occ.volume(S[n])[0] * 7.85e-6, 2)]
+        cut[n] = [round(b[i + 3] - b[i], 1) for i in range(3)] + [len(sruby.holes(S[n])), round(occ.volume(S[n])[0] * (0.68e-6 if n.startswith('P1') else 2.7e-6 if n.startswith('NAJAZD-szczebel') else 7.85e-6), 2)]
     R['czesci_dx_dy_dz_otw_kg'] = cut
     json.dump(R, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(json.dumps({k: v for k, v in R.items() if k != 'czesci_dx_dy_dz_otw_kg'}, ensure_ascii=False, indent=1))
