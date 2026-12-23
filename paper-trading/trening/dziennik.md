@@ -228,3 +228,13 @@ była betą jednego sektora, a nie trafnym wyborem spółek; nadal 0 zamkniętyc
 najmocniej oberwali dotychczasowi liderzy: analitycy z +5,3% do +2,2%, zbieg z +4,1% do +1,0% (półprzewodniki i
 pamięci). W dwa dni przewaga zbudowana na jednym sektorze zniknęła z nawiązką — koncentracja sektorowa to ryzyko,
 nie przewaga. Nadal 0 zamkniętych transakcji, więc ocena trafności reguł niemożliwa.
+
+### 2026-12-23 13:59 UTC
+
+- jakosc: zlecenie kupna XOM na najbliższe otwarcie
+- analitycy: zlecenie kupna VRT na najbliższe otwarcie
+- liderzy: zlecenie kupna CRWD na najbliższe otwarcie
+- wieloryby: zlecenie kupna XYZ na najbliższe otwarcie
+- zbieg: zlecenie kupna DAL na najbliższe otwarcie
+- podwyzki: zlecenie kupna NDAQ na najbliższe otwarcie
+- insiderzy: zlecenie kupna GEV na najbliższe otwarcie

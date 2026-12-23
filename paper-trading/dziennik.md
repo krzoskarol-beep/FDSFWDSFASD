@@ -592,3 +592,15 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 22.12 zweryfikowana, pokrycie 488/503): 0 zamkniętych transakcji, 3 otwarte pozycje, −3,01 zł
   (≈ −0,7 $, −0,03%), DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +1,0% (721,14 → 728,70 $).
 - Trening: SPY od startu +4,0%; wszystkie 7 portfeli pod SPY (od insiderzy +3,7% do podwyzki +0,7%); 0 zamkniętych.
+
+### 2026-12-23 14:37 — odprawa, raport brokerski, źródła, trening
+
+- Rynek: risk-off (SPY −0,5% od SMA200, −1,2% od SMA50; 56% spółek nad SMA200, 43% nad SMA50; zmienność 88. percentyl).
+  Najsilniejsze: użyteczność, dobra podstawowe, ochrona zdrowia; najsłabsza technologia (−10,8 pkt vs SPY, 3 mies.).
+- `zrodla` po wczorajszej poprawce liczy uczciwie: 435 pobranych, 68 nieudanych (Yahoo 401/429, 411 błędów w logu);
+  wczoraj ten sam problem dawał fałszywe „503 pobrane, 0 nieudanych”. Nieudane spółki nie są oznaczone jako świeże.
+  Koszt: ponowienia wydłużyły przebieg do ok. 40 min.
+- Trening: decyzje podjęte przed otwarciem (ok. 14:10 UTC), gdy `zrodla` jeszcze pobierało — portfele podwyzki i
+  insiderzy oparły się na historii z poprzednich dni (bez zaglądania w przyszłość). Zlecenia: XOM, VRT, CRWD, XYZ,
+  DAL, NDAQ, GEV.
+- Bramka: brak dopuszczonych strategii; brak handlu; limity i wyłącznik OK.
