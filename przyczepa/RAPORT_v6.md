@@ -1,4 +1,4 @@
-> **⚠️ Raport archiwalny. Nie buduj według v6, aktualna jest v7: [`RAPORT.md`](RAPORT.md).**
+> **⚠️ Raport archiwalny. Nie buduj według v6, aktualna jest v8: [`RAPORT.md`](RAPORT.md).**
 > Błędy tego raportu wykryte przy v7: (1) otwory osi i błotników w podłużnicach R2 zostały w starym miejscu;
 > (2) rampy v6 nie da się złożyć, bo kontrola ruchu pomijała śruby i siatkę; (3) rama to otwarte ceowniki 3 mm,
 > a nie rury 2 mm, więc uwagi o „ściankach 2 mm”, zgniataniu rury, tulejkach w R2 i zaślepkach podłużnic są nieaktualne;

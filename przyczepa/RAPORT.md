@@ -76,6 +76,11 @@ Wydaje ją starosta na podstawie świadectwa krajowego indywidualnego dopuszczen
 | Rejestracja: dowód, znaki, jedna tablica | ok. 120 zł | opłaty urzędowe, planowana podwyżka |
 | Badanie w instytucie | od kilkuset zł do ok. 3 000 zł netto | **bez cennika, trzeba zadzwonić** |
 
+Razem z budową wychodzi ok. 6-9 tys. zł. Dla porównania nowe przyczepy motocyklowe DMC 750 kg z homologacją (23.12.2026):
+Temared MOTO 1 z prowadnicą najazdową [3 449 zł](https://igmar-trailers.pl/produkt/przyczepy/motocyklowe/moto-3-premium/),
+Unitrailer MOTO 1 z najazdem [3 749 zł](https://unitrailer.pl/pol_m_Przyczepki-samochodowe_Przyczepki-motocyklowe-3076.html).
+Czy mieszczą Fat Boya (317 kg, tylna opona 240 mm), trzeba potwierdzić u sprzedawcy.
+
 ## Odtworzenie
 
 ```
