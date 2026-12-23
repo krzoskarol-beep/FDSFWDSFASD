@@ -4,7 +4,9 @@ Pliki: [`v9/`](v9/). Koszt: [`wyniki/koszt_v9.md`](wyniki/koszt_v9.md).
 Lista cięcia: [`wyniki/lista_ciecia_v9.md`](wyniki/lista_ciecia_v9.md).
 Poprzednia wersja: [`RAPORT_v8.md`](RAPORT_v8.md).
 
-Gałąź audytu `przyczepa-v9-audit` oznaczała v8 jako **NO-GO**. v9 poprawia błędy danych i dodaje brakujące elementy, ale **nie jest dopuszczeniem do ruchu**. Nie ma MES bryłowej ani próby fizycznej.
+Gałąź audytu `przyczepa-v9-audit` oznaczała v8 jako **NO-GO**. v9 poprawia błędy danych i dodaje brakujące elementy, ale **nie jest dopuszczeniem do ruchu**. Nie ma MES bryłowej.
+
+**Decyzja Karola:** podłużnice zostają ceownikami 120×50×3. Rury zamkniętej nie wprowadzamy. Sztywność skrętną prototypu sprawdza próba: [`PROBA_SKRECANIA_v9.md`](PROBA_SKRECANIA_v9.md). **Przyczepy nie używać z ładunkiem przed zaliczeniem tej próby.**
 
 ![v9](obrazy/v9_iso.png)
 
@@ -54,7 +56,9 @@ To obliczenia belkowe i wzór skręcania, **nie MES bryłowa**.
 | Moment kontrolny przy 30% asymetrii nacisku osi | 847 Nm |
 | Kąt samych ceowników na 1100 mm | 172°, poza zakresem małych odkształceń |
 
-Same otwarte ceowniki nie są ustrojem skrętnym. Stężenia ograniczają romb ramy, ale ich nie liczyłem jako MES. **Przed cięciem podłużnic Karol powinien zdecydować: zostać przy ceownikach i zrobić próbę skręcania, albo zmienić R2/R3/R4 na rurę zamkniętą 120×60×3.** Zmiana profilu zmienia otwory osi, błotników i narożników, więc nie jest zrobiona w tym modelu.
+Same otwarte ceowniki nie są ustrojem skrętnym. Stężenia ograniczają romb ramy, ale ich nie liczyłem jako MES. Kąt 172° dotyczy samych ceowników i leży poza zakresem małych odkształceń, więc nie jest prognozą kąta złożonej ramy.
+
+**Ryzyko po decyzji o ceownikach:** rama może skręcać się bardziej, niż wynika z obliczenia belek. Skutek to przechył pokładu, luzowanie śrub narożników i nierówny nacisk kół. Dlatego przed jazdą z ładunkiem obowiązuje próba skręcania. Kryterium zaliczenia, przyjęte jako założenie tej procedury: przy momencie co najmniej 847 Nm kąt skrętu nie większy niż 1,0°, ugięcie wolnego narożnika nie większe niż 17 mm, po odciążeniu bez trwałego odkształcenia ponad 2 mm i 0,2°, śruby i połączenia bez poluzowania i pęknięć. Jeśli próba nie przejdzie: dodatkowe stężenia krzyżowe, a potem zamknięcie ceowników płaskownikiem i powtórzenie próby.
 
 Śruby klasy **8.8**. Momenty orientacyjne wg VDI 2230, μ = 0,12: M8 24,6 Nm, M10 48 Nm, M12 84 Nm. Źródło tabeli: [swiatsrub.pl](https://swiatsrub.pl/poradnik/tabela-momentow). Śruba ocynkowana bez smaru ma inne tarcie; jeśli dostawca poda moment, stosować jego wartość. Nośność na ścinanie jednej płaszczyzny, orientacyjnie: M8 14 kN, M10 22 kN, M12 32 kN. Połączenia osi i półosi sprawdzić po 50 km.
 
@@ -81,7 +85,7 @@ Wtyczka **7 pin, ISO 1724**. Przy DMC 750 kg światło cofania nie jest wymagane
 
 ## Nadal do decyzji albo sprawdzenia na żywo
 
-- Profil podłużnic: ceownik czy rura zamknięta.
+- Zaliczenie próby skręcania prototypu według [`PROBA_SKRECANIA_v9.md`](PROBA_SKRECANIA_v9.md). Do tego czasu przyczepy nie używać z ładunkiem.
 - Rzeczywisty rozkład masy Fat Boya i nacisk na hak po złożeniu.
 - Indeks nośności kupionych opon, tabliczki półosi i zaczepu.
 - Czy klocek klina pasuje do opony 160 mm; model motocykla jest bryłą uproszczoną.
