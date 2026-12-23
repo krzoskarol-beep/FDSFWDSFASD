@@ -240,6 +240,23 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    przetrwał; (3) data ogłoszenia jest wcześniejsza niż data wejścia w życie, a my używamy tylko tej drugiej
    (publicznej), więc bez zaglądania w przyszłość. Dopisana 22.12, parametry z publikacji (60 sesji od daty
    wejścia w życie sprawdzone w źródłach), bez oglądania wyników na naszych danych.
+21. **Rotacja sektorów wg kierunku polityki Fed, ETF sektorowe (zawsze w akcjach)** — Conover, Jensen, Johnson i
+   Mercer (2008), „Sector Rotation and Monetary Conditions”, Journal of Investing 17(1); tychże (2005), „Is Fed Policy
+   Still Relevant for Investors?”, Financial Analysts Journal 61(1); Jensen, Mercer i Johnson (1996), JFE 40(2).
+   Wynik publikacji: w okresach łagodzenia polityki (ostatnia zmiana stopy Fed w dół) sektory cykliczne mają o ponad
+   26 pkt rocznie wyższe zwroty niż w okresach zacieśniania; w okresach zacieśniania przewagę mają sektory defensywne,
+   a zysk rotacji powstaje głównie w złych latach rynku. Reguła: reżim = kierunek ostatniej zmiany docelowej stopy
+   funduszy federalnych (do 2003 r. stopy dyskontowej, jak w publikacji); łagodzenie → 100% po równo w sektorach
+   wskazanych w publikacji jako najbardziej wrażliwe (dobra cykliczne XLY, finanse XLF, technologia XLK);
+   zacieśnianie → 100% po równo w klasycznych defensywnych (dobra podstawowe XLP, użyteczność XLU, ochrona zdrowia
+   XLV); zmiana na otwarciu sesji po komunikacie FOMC; trzymanie do zmiany kierunku. Przypisanie ETF do grup to nasze
+   tłumaczenie klasyfikacji publikacji, zapisane przed wynikiem. Odporność (z góry): zmiana z opóźnieniem 21 sesji;
+   wszystkie 9 sektorów cyklicznych/defensywnych wg GICS zamiast trzech. Porównania: SPY i równa waga 6 ETF. Rodzina:
+   makro / polityka pieniężna (dotąd niebadana). Zgodna z wnioskami: zawsze pełna ekspozycja, kilka zmian na dekadę,
+   ETF. Dane: ETF sektorowe SPDR z Yahoo (od 12.1998); daty i kierunki zmian stóp — strona Fed (federalreserve.gov,
+   historia stóp docelowych, dostępna z naszej sieci). Uwagi z góry: (1) 2008–2015 bez zmian stopy (zero) — cały
+   okres to reżim łagodzenia; (2) mało zmian reżimu → mało „transakcji”, warunek ≥ 100 może być z góry niespełniony
+   (wtedy badanie informacyjne, bramki nie luzujemy). Dopisana 23.12, parametry z publikacji, bez oglądania wyników.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
