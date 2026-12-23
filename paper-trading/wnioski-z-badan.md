@@ -79,3 +79,9 @@ jak w badaniu głównym, wynik w PLN i w USD.
   przewaga portfeli opartych na jednym sektorze zniknęła w dwa dni — potwierdza, że oceniamy tylko przy kontroli
   koncentracji. Nowa hipoteza 20 z rodziny przepływów funduszy indeksowych (odbicie po usunięciu z S&P 500), z
   rdzeniem SPY, żeby zachować pełną ekspozycję.
+- 23.12 — hipoteza 14 (premia za ogłoszenie wyników) odrzucona: przed kosztami +0,47% na sygnał w ok. 7 sesji, czyli
+  tyle co zwykły dryf rynku; po kosztach i przy 4347 transakcjach PF 1,00, w USD −2,1% rocznie vs SPY +13,6%. Czwarta
+  odrzucona hipoteza oparta na kalendarzu zdarzeń spółek (PEAD, podwyżki, Halloween, premia wyników): efekty z
+  literatury sprzed 2010 r. na naszych danych 2011–2026 nie przeżywają kosztów. Kolejne rodziny: makro/polityka
+  pieniężna (nr 21), przepływy indeksowe (nr 20), fundamenty (nr 16, 18) — z pełną ekspozycją i niskim obrotem;
+  strategie o wysokim obrocie zdarzeniowym odkładamy.

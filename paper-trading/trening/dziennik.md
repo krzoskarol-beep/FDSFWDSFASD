@@ -238,3 +238,17 @@ nie przewaga. Nadal 0 zamkniętych transakcji, więc ocena trafności reguł nie
 - zbieg: zlecenie kupna DAL na najbliższe otwarcie
 - podwyzki: zlecenie kupna NDAQ na najbliższe otwarcie
 - insiderzy: zlecenie kupna GEV na najbliższe otwarcie
+
+### 2026-12-23 21:38 UTC
+
+- jakosc: KUPNO XOM na otwarciu 2026-12-23 po 157.82 $ (1,015 $)
+- analitycy: KUPNO VRT na otwarciu 2026-12-23 po 179.35 $ (1,022 $)
+- liderzy: KUPNO CRWD na otwarciu 2026-12-23 po 253.00 $ (1,019 $)
+- wieloryby: KUPNO XYZ na otwarciu 2026-12-23 po 74.41 $ (1,025 $)
+- zbieg: KUPNO DAL na otwarciu 2026-12-23 po 83.45 $ (1,010 $)
+- podwyzki: KUPNO NDAQ na otwarciu 2026-12-23 po 114.25 $ (1,007 $)
+- insiderzy: KUPNO GEV na otwarciu 2026-12-23 po 795.96 $ (1,037 $)
+
+**Wniosek 23.12 (własny):** SPY odbił (od startu +4,8%), wszystkie portfele też urosły, ale wszystkie nadal są pod
+SPY (od insiderzy −0,3 pkt do podwyzki −3,7 pkt). Ranking od kilku dni stoi: insiderzy najbliżej rynku, podwyzki i
+jakosc najdalej — przy 0 zamkniętych transakcjach to wciąż głównie różnica bety i sektorów, nie trafności reguł.

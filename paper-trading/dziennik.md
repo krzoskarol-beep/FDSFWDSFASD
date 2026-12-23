@@ -604,3 +604,19 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   insiderzy oparły się na historii z poprzednich dni (bez zaglądania w przyszłość). Zlecenia: XOM, VRT, CRWD, XYZ,
   DAL, NDAQ, GEV.
 - Bramka: brak dopuszczonych strategii; brak handlu; limity i wyłącznik OK.
+
+### 2026-12-23 wieczór (rutyna 22:37) — badanie hipotezy 14, hipoteza 21
+
+- **Ulepszenie dnia = hipoteza 14 (premia za ogłoszenie wyników), pełna procedura:** specyfikacja
+  `frozen/strategia-v15-premia-wynikow.yaml` zapisana i wysłana przed kodem (3ca496e), kod `premia_wynikow.py` z 10
+  testami bez sieci (test braku zaglądania w przyszłość sprawdzony dwiema celowymi mutacjami — obie wykryte; 537
+  testów), badanie na datach raportów z pamięci (badanie PEAD, bez nowych zapytań do Yahoo).
+- **Wynik: odrzucona.** W USD CAGR −2,1% vs SPY +13,6%, DD 48,0%, Sharpe −0,07, Deflated Sharpe 0,00 przy 465 próbach;
+  PF 1,00 przy 4347 transakcjach; przed kosztami +0,47% na sygnał (trafność 55%); odporność 0/3. Raport
+  `raport-premia-wynikow.md`, wpis w rejestrze prób (465).
+- **Nowa hipoteza 21:** rotacja sektorów wg kierunku polityki Fed (Conover, Jensen, Johnson i Mercer 2008), rodzina
+  makro / polityka pieniężna, zawsze pełna ekspozycja w ETF sektorowych. Kolejka niezbadanych: 15–21 (10 czeka na dane).
+- Forward v1 (sesja 23.12 zweryfikowana, pokrycie 480/503): 0 zamkniętych transakcji, 3 otwarte pozycje, +3,05 zł
+  (≈ +0,7 $, +0,03%), DD 0,29% — kontynuuj.
+- Trening: SPY od startu +4,8%; wszystkie 7 portfeli pod SPY (insiderzy +4,6%, wieloryby +3,3%, analitycy +3,1%,
+  liderzy +2,6%, zbieg +2,4%, jakosc +1,6%, podwyzki +1,2%); 0 zamkniętych.

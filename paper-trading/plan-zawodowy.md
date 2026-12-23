@@ -161,7 +161,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    hipotezy, różne rozwiązania”). Uwaga z góry: nawet licząc „transakcję” jako miesiąc trzymania SPY (jak w v8) wychodzi
    ok. 90 transakcji w 2011–2026, więc warunek ≥ 100 transakcji jest z góry niespełniony — bramki NIE luzujemy;
    badanie jest informacyjne (czy sezonowość bije SPY w USD i na jednostkę ryzyka).
-14. **Premia za ogłoszenie wyników, S&P 500** — Frazzini i Lamont (2007); Barber, De George, Lehavy i Trueman (2013).
+14. **[ZBADANA 23.12 — odrzucona, `raport-premia-wynikow.md`: w USD CAGR −2,1% vs SPY +13,6% i równa waga +12,5% (w PLN 0,0% vs +16,0%), PF 1,00, EV +0,003 R, DD 48,0% w USD (40,0% w PLN), Sharpe −0,07 vs 0,83, Deflated Sharpe 0,00 przy 465 próbach; 4347 transakcji; przed kosztami i bez limitu +0,47% na sygnał w ok. 7 sesji (trafność 55%) — tyle co zwykły dryf rynku, premia zjedzona przez koszty i obrót; zaangażowanie 99% sesji, śr. 7,4 pozycji; odporność 0/3; specyfikacja `frozen/strategia-v15-premia-wynikow.yaml`] Premia za ogłoszenie wyników, S&P 500** — Frazzini i Lamont (2007); Barber, De George, Lehavy i Trueman (2013).
    Data ogłoszenia **przewidywana** jak w publikacji: data z tego samego kwartału rok wcześniej + 364 dni (bez
    zaglądania w przyszłość). Kupno na otwarciu 5 sesji przed przewidywaną datą, sprzedaż na zamknięciu sesji po
    niej; najwyżej 10 pozycji po 10%, kolejność wg największej kapitalizacji z dnia sygnału; stop 10%. Rodzina:
@@ -262,7 +262,7 @@ Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje s
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 
