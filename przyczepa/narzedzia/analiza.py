@@ -147,7 +147,7 @@ def mass_budget(M, S_step_names=None):
 
 def main(tag, step, glb, out_json):
     M = meshes_from_glb(glb)
-    if tag == 'v6':
+    if tag != 'v5':          # od v6 STEP ma nazwy części, a rampa jest w osobnym GLB
         zal = glb.replace('_transport.glb', '_zaladunek.glb')
         M.update({k: v for k, v in meshes_from_glb(zal).items() if k.startswith('TRAP_zal')})
         S = occ.read_named(step)

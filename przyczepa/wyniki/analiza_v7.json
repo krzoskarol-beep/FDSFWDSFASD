@@ -1,0 +1,72 @@
+{
+ "wersja": "v7",
+ "kolizje_statyczne": [],
+ "kinematyka": {
+  "sworzen": [
+   3345.0,
+   318.0
+  ],
+  "zawias_srodkowy": [
+   4195.93,
+   96.65
+  ],
+  "kat_podnoszenia": 101.67
+ },
+ "kolizje_ruch": {
+  "skladanie": [],
+  "podnoszenie": []
+ },
+ "os_x": 2250.0,
+ "luz_opona_blotnik_pion": 81.0,
+ "luz_opona_blotnik_min": 42.6,
+ "luz_opona_wspornik_B1": 36.0,
+ "odblask_sruby": 57.0,
+ "masa_wlasna": 333.3,
+ "masa_grupy": {
+  "rama": 164.1,
+  "sklejka": 29.5,
+  "sruby": 20.8,
+  "kupne": 68.5,
+  "rampa": 50.4
+ },
+ "srodek_ciezkosci": [
+  2125.0,
+  381.0,
+  -3.0
+ ],
+ "nacisk_pusta": 17.9,
+ "nacisk_z_motocyklem": [
+  {
+   "moto_kg": 150,
+   "moto_cg_x": 2060,
+   "dmc": 483,
+   "hak_kg": 30.2,
+   "procent": 6.2,
+   "os_kg": 453
+  },
+  {
+   "moto_kg": 200,
+   "moto_cg_x": 1990,
+   "dmc": 533,
+   "hak_kg": 40.3,
+   "procent": 7.5,
+   "os_kg": 493
+  },
+  {
+   "moto_kg": 250,
+   "moto_cg_x": 1960,
+   "dmc": 583,
+   "hak_kg": 49.1,
+   "procent": 8.4,
+   "os_kg": 534
+  },
+  {
+   "moto_kg": 300,
+   "moto_cg_x": 1890,
+   "dmc": 633,
+   "hak_kg": 64.4,
+   "procent": 10.2,
+   "os_kg": 569
+  }
+ ]
+}

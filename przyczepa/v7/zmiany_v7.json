@@ -1,0 +1,11 @@
+[
+ "Podłużnice R2-P/R2-L: otwory mocowania półosi (4x fi13), wsporników błotnika (4x fi11) i usuniętej poprzeczki R5-5 (2x fi13) były w v6 w starych miejscach - przeniesione na X 2041,5/2161,5 oraz 1953/2547, zbędne usunięte.",
+ "Podłoga P1: 8 zbędnych otworów usuniętych, 3 nowe nad R4 (X 2125); wkręty brzegowe X 2100 -> 2230 (trafiały w kątownik osi W6) i X 1200 -> 1290 (trafiały w śruby W5-2).",
+ "Dyszel D1: 100x40x4 -> 100x80x4 (góra i szerokość bez zmian, więc N1, K2 i poprzeczki pasują); blacha G1 niżej o 40 mm, podkładki D3 z rury 40x40x4 L=160 między G1 a R2; śruby W20 M10x110, W20P/L M10x70.",
+ "Połączenie dyszla z poprzeczką osi R4: w v6 były same kątowniki K2#5 bez śrub i otworów - dodane 1x M12x140 przez D1 i 4x M12x35 do R4 (W21-2100) razem z otworami.",
+ "Zawias środkowy rampy przebudowany: w v6 stopka blachy T3 uderzała przy składaniu w śruby blachy T4 i w siatkę, a po wycięciu przekładki T4P jedna z dwóch śrub T4 ściskała pustą szczelinę 6 mm. Teraz T4 przylega do szyny, T3 jest na zewnątrz na przekładce T3P, śruby T4 są 115 i 185 mm od osi (stopka sięga 99 mm).",
+ "Śruba blachy T3 (X 4128) przechodziła przez śrubę szczebla T2#13 - przesunięta o 12 mm.",
+ "Szyny zewnętrzne rampy T1-Z wisiały na płaskownikach 50x5 (bez podparcia u góry i w środku). Dodane: uszy T6#13/#14 na wydłużonym sworzniu fi20 (340 -> 560 mm), tuleje T8-PZ/LZ oraz drugi komplet zawiasu T3/T3P/T4 ze stopkami.",
+ "Siatka segmentu 2: dwa wycięcia 45x14 mm (|Z| 102..116) na przejście stopek przy składaniu.",
+ "Blokada rampy w transporcie (w v5/v6 nic jej nie trzymało): blacha S1 poszerzona, 2 sworznie fi12x100 z zawleczką przez S1 i szynę zewnętrzną (Y 445, |Z| 280). Belka świateł S2 zaczyna się na |Z| 311 zamiast 300, bo dotykała szyny rampy."
+]
