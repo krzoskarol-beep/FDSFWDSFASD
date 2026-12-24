@@ -2,12 +2,12 @@
   "strategy_id": "strategia-v1",
   "content_hash": "5e5b7ab5c58ce3bf0a2f20d783acbfca0ec2f9c274fb2ad6b4ec2c90cf4b466b",
   "freeze_date": "2026-12-07",
-  "updated_at": "2026-12-18T21:54:39Z",
+  "updated_at": "2026-12-23T21:54:35Z",
   "trades": 0,
-  "open_positions": 2,
+  "open_positions": 3,
   "capital_pln": 10000.0,
-  "equity_pln": 9985.060046254608,
-  "cash_pln": 9264.801582152397,
+  "equity_pln": 10003.046948496976,
+  "cash_pln": 8883.300321381055,
   "positions": [
     {
       "symbol": "NDAQ",
@@ -16,8 +16,8 @@
       "day": "2026-12-09",
       "stop": 106.97410982414513,
       "risk": 38.62218666438965,
-      "value": 466.27192786582964,
-      "pnl": -7.237408555049342
+      "value": 473.97033079763787,
+      "pnl": 0.4609943767588902
     },
     {
       "symbol": "FOX",
@@ -26,52 +26,71 @@
       "day": "2026-12-09",
       "stop": 57.206206089250124,
       "risk": 29.163690748125816,
-      "value": 253.98653623638165,
-      "pnl": -7.702545190343642
+      "value": 269.84446188253787,
+      "pnl": 8.155380455812576
+    },
+    {
+      "symbol": "GM",
+      "qty": 1,
+      "entry": 92.00000335693359,
+      "day": "2026-12-22",
+      "stop": 80.85880664365425,
+      "risk": 46.95248972749477,
+      "value": 375.93183443574526,
+      "pnl": -5.5694263355954945
     }
   ],
   "execution_ledger": 1,
   "quality": {
-    "expected": "2026-12-18",
-    "session": "2026-12-18",
+    "expected": "2026-12-23",
+    "session": "2026-12-23",
     "current": true,
     "online": true,
     "members": 503,
     "missing": [
-      "AES",
-      "AIZ",
-      "AME",
-      "AXP",
-      "CAT",
-      "DELL",
-      "DPZ",
+      "AZO",
+      "BKR",
+      "DOC",
+      "EOG",
       "FDXF",
+      "GPC",
       "HONA",
-      "IEX",
-      "KVUE",
-      "PSKY",
-      "TECH",
-      "WBD"
+      "HUBB",
+      "IQV",
+      "IVZ",
+      "LH",
+      "LMT",
+      "LOW",
+      "LYV",
+      "MCO",
+      "MLM",
+      "PSX",
+      "SOLV",
+      "SYY",
+      "TPL",
+      "TRGP",
+      "VYLR",
+      "ZBH"
     ],
-    "covered": 489,
-    "minimum": 489,
-    "spy": 727.3900146484375,
-    "usd_pln": 4.153500080108643,
-    "last_membership_change": "2026-08-18",
+    "covered": 480,
+    "minimum": 480,
+    "spy": 734.4400024414062,
+    "usd_pln": 4.148900032043457,
+    "last_membership_change": "2026-12-04",
     "backup": []
   },
   "skipped": {
-    "za mało kapitału na 1 akcję przy tym ryzyku": 4
+    "za mało kapitału na 1 akcję przy tym ryzyku": 9
   },
   "profit_factor": null,
   "expectancy_r": null,
   "max_dd_pct": 0.2856364680824286,
-  "net_pln": -14.939953745391904,
+  "net_pln": 3.046948496976256,
   "cagr_pct": null,
   "stopped": false,
   "stop_reason": "kontynuuj",
   "period": {
     "start": "2026-12-08",
-    "end": "2026-12-18"
+    "end": "2026-12-23"
   }
 }

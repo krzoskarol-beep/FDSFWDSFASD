@@ -68,3 +68,26 @@ jak w badaniu głównym, wynik w PLN i w USD.
   sam problem co filtry reżimu — w długiej hossie przegrywa przez czas w gotówce; a obsunięcia nie zmniejsza,
   jeśli krach trafi w sezon. Rodziny sezonowe (przełom miesiąca nr 2, Halloween nr 13) zamknięte. Następne:
   fundamenty (16, 18 — wspólne dane U13), cykl FOMC (17), zdarzenia (14).
+- 21.12 — bez badania hipotezy: dzień poszedł na dwa błędy źródła składu S&P 500 (nowa kolumna, potem zmiana nazwy
+  pliku i przepisanie historii sprzed 2019 r. na tickery z dnia notowania). Wniosek: dane zewnętrzne mogą zmienić się
+  bez ostrzeżenia, a to zmienia uniwersum wstecznie — raporty nowych badań muszą zapisywać wersję źródła (U15), a
+  starszych wyników nie przeliczamy pod nowe dane. Nowa hipoteza 19 z dotąd niebadanej rodziny opcji / zmienności
+  implikowanej (rotacja wartość/wzrost sygnałem VIX), zgodnie z wnioskami: ETF, zawsze pełna ekspozycja.
+- 22.12 — bez badania hipotezy (ulepszenie dnia = błąd znaleziony dziś): yfinance przy odmowie Yahoo (401 „Invalid
+  Crumb”) loguje błąd i oddaje pustą tabelę, a my liczyliśmy to jak sukces. Wniosek ogólny dla danych: „brak
+  wyników” i „błąd pobrania” trzeba rozróżniać jawnie, inaczej raport po cichu opiera się na starych danych. Trening:
+  przewaga portfeli opartych na jednym sektorze zniknęła w dwa dni — potwierdza, że oceniamy tylko przy kontroli
+  koncentracji. Nowa hipoteza 20 z rodziny przepływów funduszy indeksowych (odbicie po usunięciu z S&P 500), z
+  rdzeniem SPY, żeby zachować pełną ekspozycję.
+- 23.12 — hipoteza 14 (premia za ogłoszenie wyników) odrzucona: przed kosztami +0,47% na sygnał w ok. 7 sesji, czyli
+  tyle co zwykły dryf rynku; po kosztach i przy 4347 transakcjach PF 1,00, w USD −2,1% rocznie vs SPY +13,6%. Czwarta
+  odrzucona hipoteza oparta na kalendarzu zdarzeń spółek (PEAD, podwyżki, Halloween, premia wyników): efekty z
+  literatury sprzed 2010 r. na naszych danych 2011–2026 nie przeżywają kosztów. Kolejne rodziny: makro/polityka
+  pieniężna (nr 21), przepływy indeksowe (nr 20), fundamenty (nr 16, 18) — z pełną ekspozycją i niskim obrotem;
+  strategie o wysokim obrocie zdarzeniowym odkładamy.
+- 24.12 — hipoteza 15 (zwrot nocny SPY) odrzucona: premia nocna na naszych danych istnieje (2011–2026: same noce
+  +302%, same sesje +92%), ale to tylko +3,7 pb na noc — mniej niż koszt jednej strony (10 pb); nawet bez kosztów
+  +9,1% rocznie w USD < SPY +13,6%, bo w dzień kapitał leży bezczynnie. Wniosek ogólny: rozbijanie trzymania SPY na
+  kawałki (pora dnia, kalendarz, sezon) traci na kosztach i na czasie poza rynkiem — rodzina „wyjście z rynku na
+  część czasu” jest zamknięta. Forward: korekta notowań Yahoo zablokowała test (U16) — dane źródłowe zmieniają się
+  wstecz, więc zapisane wykonania muszą być faktami, a nie wynikiem ponownego przeliczenia.

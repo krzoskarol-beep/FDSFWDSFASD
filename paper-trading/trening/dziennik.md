@@ -180,3 +180,96 @@ punkty przy zerze zamkniętych transakcji — szum, nie sygnał.
   tygodnie trzymają dużo gotówki, więc w tygodniu wzrostów z definicji zostają za SPY (jakosc, podwyzki); uczciwe
   porównanie wymaga liczenia wyniku na zainwestowanym kapitale albo poczekania, aż portfele się zapełnią;
   (3) żaden wynik nie uzasadnia propozycji hipotezy — za krótko i bez zamkniętych transakcji.
+
+### 2026-12-21 13:49 UTC
+
+- jakosc: zlecenie kupna FOX na najbliższe otwarcie
+- analitycy: zlecenie kupna MU na najbliższe otwarcie
+- liderzy: zlecenie kupna OKTA na najbliższe otwarcie
+- wieloryby: zlecenie kupna MU na najbliższe otwarcie
+- zbieg: zlecenie kupna ORCL na najbliższe otwarcie
+- podwyzki: zlecenie kupna GM na najbliższe otwarcie
+- insiderzy: zlecenie kupna SKYD na najbliższe otwarcie
+
+### 2026-12-21 21:38 UTC
+
+- jakosc: KUPNO FOX na otwarciu 2026-12-21 po 61.77 $ (1,005 $)
+- analitycy: KUPNO MU na otwarciu 2026-12-21 po 803.55 $ (1,061 $)
+- liderzy: KUPNO OKTA na otwarciu 2026-12-21 po 227.62 $ (1,014 $)
+- wieloryby: KUPNO MU na otwarciu 2026-12-21 po 803.55 $ (1,029 $)
+- zbieg: KUPNO ORCL na otwarciu 2026-12-21 po 124.51 $ (1,052 $)
+- podwyzki: KUPNO GM na otwarciu 2026-12-21 po 86.56 $ (1,004 $)
+- insiderzy: KUPNO SKYD na otwarciu 2026-12-21 po 8.35 $ (1,043 $)
+
+**Wniosek 21.12 (własny):** SPY wzrósł (od startu z +3,5% do +4,4%), a dwa liderzy z półprzewodnikami oddali po
+ok. 1 pkt (analitycy +6,1% → +5,3%, zbieg +5,2% → +4,1%) — „zbieg” spadł już pod SPY. Zyskały portfele spoza tej
+branży (jakość, insiderzy). To ten sam wniosek co w zeszłym tygodniu, tylko z drugiej strony: przewaga dwóch portfeli
+była betą jednego sektora, a nie trafnym wyborem spółek; nadal 0 zamkniętych transakcji, więc to szum.
+
+### 2026-12-22 13:52 UTC
+
+- analitycy: zlecenie kupna CRM na najbliższe otwarcie
+- liderzy: zlecenie kupna MRNA na najbliższe otwarcie
+- wieloryby: zlecenie kupna GPC na najbliższe otwarcie
+- zbieg: zlecenie kupna NEM na najbliższe otwarcie
+- podwyzki: zlecenie kupna DG na najbliższe otwarcie
+- insiderzy: zlecenie kupna CRH na najbliższe otwarcie
+
+### 2026-12-22 21:38 UTC
+
+- analitycy: KUPNO CRM na otwarciu 2026-12-22 po 155.46 $ (1,053 $)
+- liderzy: KUPNO MRNA na otwarciu 2026-12-22 po 247.68 $ (1,017 $)
+- wieloryby: KUPNO GPC na otwarciu 2026-12-22 po 117.82 $ (1,034 $)
+- zbieg: KUPNO NEM na otwarciu 2026-12-22 po 105.61 $ (1,041 $)
+- podwyzki: KUPNO DG na otwarciu 2026-12-22 po 141.24 $ (1,009 $)
+- insiderzy: KUPNO CRH na otwarciu 2026-12-22 po 88.00 $ (1,049 $)
+
+**Wniosek 22.12 (własny):** SPY spadł (od startu z +4,4% do +4,0%), a wszystkie 7 portfeli jest już pod SPY;
+najmocniej oberwali dotychczasowi liderzy: analitycy z +5,3% do +2,2%, zbieg z +4,1% do +1,0% (półprzewodniki i
+pamięci). W dwa dni przewaga zbudowana na jednym sektorze zniknęła z nawiązką — koncentracja sektorowa to ryzyko,
+nie przewaga. Nadal 0 zamkniętych transakcji, więc ocena trafności reguł niemożliwa.
+
+### 2026-12-23 13:59 UTC
+
+- jakosc: zlecenie kupna XOM na najbliższe otwarcie
+- analitycy: zlecenie kupna VRT na najbliższe otwarcie
+- liderzy: zlecenie kupna CRWD na najbliższe otwarcie
+- wieloryby: zlecenie kupna XYZ na najbliższe otwarcie
+- zbieg: zlecenie kupna DAL na najbliższe otwarcie
+- podwyzki: zlecenie kupna NDAQ na najbliższe otwarcie
+- insiderzy: zlecenie kupna GEV na najbliższe otwarcie
+
+### 2026-12-23 21:38 UTC
+
+- jakosc: KUPNO XOM na otwarciu 2026-12-23 po 157.82 $ (1,015 $)
+- analitycy: KUPNO VRT na otwarciu 2026-12-23 po 179.35 $ (1,022 $)
+- liderzy: KUPNO CRWD na otwarciu 2026-12-23 po 253.00 $ (1,019 $)
+- wieloryby: KUPNO XYZ na otwarciu 2026-12-23 po 74.41 $ (1,025 $)
+- zbieg: KUPNO DAL na otwarciu 2026-12-23 po 83.45 $ (1,010 $)
+- podwyzki: KUPNO NDAQ na otwarciu 2026-12-23 po 114.25 $ (1,007 $)
+- insiderzy: KUPNO GEV na otwarciu 2026-12-23 po 795.96 $ (1,037 $)
+
+**Wniosek 23.12 (własny):** SPY odbił (od startu +4,8%), wszystkie portfele też urosły, ale wszystkie nadal są pod
+SPY (od insiderzy −0,3 pkt do podwyzki −3,7 pkt). Ranking od kilku dni stoi: insiderzy najbliżej rynku, podwyzki i
+jakosc najdalej — przy 0 zamkniętych transakcjach to wciąż głównie różnica bety i sektorów, nie trafności reguł.
+
+### 2026-12-24 13:59 UTC
+
+- analitycy: zlecenie kupna TER na najbliższe otwarcie
+- liderzy: zlecenie kupna SN na najbliższe otwarcie
+- wieloryby: zlecenie kupna MSFT na najbliższe otwarcie
+- zbieg: zlecenie kupna SNDK na najbliższe otwarcie
+- insiderzy: zlecenie kupna MCHP na najbliższe otwarcie
+
+### 2026-12-24 21:39 UTC
+
+- analitycy: KUPNO TER na otwarciu 2026-12-24 po 223.39 $ (780 $)
+- liderzy: KUPNO SN na otwarciu 2026-12-24 po 245.78 $ (1,026 $)
+- wieloryby: KUPNO MSFT na otwarciu 2026-12-24 po 464.74 $ (903 $)
+- zbieg: KUPNO SNDK na otwarciu 2026-12-24 po 86.46 $ (819 $)
+- insiderzy: KUPNO MCHP na otwarciu 2026-12-24 po 66.71 $ (856 $)
+
+**Wniosek 24.12 (własny):** w skróconej sesji SPY urósł mocniej niż portfele (od startu +5,7%); odstęp od SPY
+powiększył się dla wszystkich (insiderzy −0,3 pkt, podwyzki −4,1 pkt). Portfele kupują pojedyncze spółki z list
+sygnałów, a w tym tygodniu rynek ciągnęły duże spółki z indeksu — nasze wybory to mniejsza beta i inne sektory,
+nie trafność; nadal 0 zamkniętych transakcji.
