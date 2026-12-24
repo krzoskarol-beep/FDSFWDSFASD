@@ -220,7 +220,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "TER",
+     "decyzja": "2026-12-24T13:59:42.691720+00:00"
+    }
+   ],
    "wartosc": 10313.945732412305,
    "wycena_dnia": "2026-12-23"
   },
@@ -289,7 +294,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "SN",
+     "decyzja": "2026-12-24T13:59:42.691720+00:00"
+    }
+   ],
    "wartosc": 10260.924351975022,
    "wycena_dnia": "2026-12-23"
   },
@@ -406,7 +416,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "MSFT",
+     "decyzja": "2026-12-24T13:59:42.691720+00:00"
+    }
+   ],
    "wartosc": 10332.579785378559,
    "wycena_dnia": "2026-12-23"
   },
@@ -523,7 +538,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "SNDK",
+     "decyzja": "2026-12-24T13:59:42.691720+00:00"
+    }
+   ],
    "wartosc": 10237.032887261645,
    "wycena_dnia": "2026-12-23"
   },
@@ -721,7 +741,12 @@
     }
    ],
    "zamkniete": [],
-   "zlecenia": [],
+   "zlecenia": [
+    {
+     "symbol": "MCHP",
+     "decyzja": "2026-12-24T13:59:42.691720+00:00"
+    }
+   ],
    "wartosc": 10458.300823480808,
    "wycena_dnia": "2026-12-23"
   }

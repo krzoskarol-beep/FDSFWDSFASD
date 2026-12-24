@@ -620,3 +620,12 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   (≈ +0,7 $, +0,03%), DD 0,29% — kontynuuj.
 - Trening: SPY od startu +4,8%; wszystkie 7 portfeli pod SPY (insiderzy +4,6%, wieloryby +3,3%, analitycy +3,1%,
   liderzy +2,6%, zbieg +2,4%, jakosc +1,6%, podwyzki +1,2%); 0 zamkniętych.
+
+### 2026-12-24 14:37 — odprawa, raport brokerski, źródła, trening (sesja skrócona do 13:00 NY)
+
+- Rynek: neutralny/mieszany (SPY +0,3% od SMA200, −0,3% od SMA50; 57% spółek nad SMA200, 47% nad SMA50; zmienność
+  88. percentyl). Najsilniejsze: użyteczność, dobra podstawowe, nieruchomości; najsłabsza technologia (−10,2 pkt, 3 mies.).
+- `zrodla`: 464 pobrane, 39 nieudanych (Yahoo; uczciwie liczone od poprawki 22.12); w ostatnich 7 dniach brak
+  podwyżek rekomendacji. Zakupy insiderów (30 dni): HOOD 29,9 mln $, SKYD 14,5 mln $, CRH 5,3 mln $.
+- Trening (decyzje przed otwarciem, po pełnym pobraniu źródeł): TER, SN, MSFT, SNDK, MCHP; jakosc i podwyzki bez zlecenia.
+- Bramka: brak dopuszczonych strategii; brak handlu; limity i wyłącznik OK.

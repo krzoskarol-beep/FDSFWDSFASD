@@ -252,3 +252,11 @@ nie przewaga. Nadal 0 zamkniętych transakcji, więc ocena trafności reguł nie
 **Wniosek 23.12 (własny):** SPY odbił (od startu +4,8%), wszystkie portfele też urosły, ale wszystkie nadal są pod
 SPY (od insiderzy −0,3 pkt do podwyzki −3,7 pkt). Ranking od kilku dni stoi: insiderzy najbliżej rynku, podwyzki i
 jakosc najdalej — przy 0 zamkniętych transakcjach to wciąż głównie różnica bety i sektorów, nie trafności reguł.
+
+### 2026-12-24 13:59 UTC
+
+- analitycy: zlecenie kupna TER na najbliższe otwarcie
+- liderzy: zlecenie kupna SN na najbliższe otwarcie
+- wieloryby: zlecenie kupna MSFT na najbliższe otwarcie
+- zbieg: zlecenie kupna SNDK na najbliższe otwarcie
+- insiderzy: zlecenie kupna MCHP na najbliższe otwarcie
