@@ -1305,6 +1305,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "premia_wynikow":
         from . import premia_wynikow
         main, rob, cov = premia_wynikow.run_study(args.spec)
+    elif spec.get("strategy_key") == "zwrot_nocny":
+        from . import zwrot_nocny
+        main, rob, cov = zwrot_nocny.run_study(args.spec)
     elif spec.get("strategy_key") == "berkshire_13f":
         from . import kopiowanie13f
         main, rob, cov = kopiowanie13f.run_study(args.spec)
@@ -1469,6 +1472,19 @@ def cmd_research_momentum(conn, args):
                  f"{momentum._f(g.get('mean_pct'), '+.2f')}% na transakcję, trafność {momentum._f(g.get('win_pct'), '.0f')}%.",
                  f"Zaangażowanie: średnio {momentum._f(getattr(main, 'avg_positions', None), '.1f')} otwartych pozycji "
                  f"(limit 10), pozycja w {momentum._f((getattr(main, 'exposure', None) or 0) * 100, '.0f')}% sesji.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "zwrot_nocny":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: SPY skorygowany o dywidendy i splity (Yahoo), okres {cov['start']} – {cov['koniec']}. Na tych "
+                 f"danych przed kosztami: same noce {cov['noc_skumulowana_pct']:+.0f}%, same sesje (otwarcie → zamknięcie) "
+                 f"{cov['dzien_skumulowany_pct']:+.0f}%, SPY trzymany stale {cov['spy_pct']:+.0f}% (skumulowane).",
+                 f"Wariant główny: {inf['noce']} nocy, średnio {momentum._f(inf['sredni_zwrot_nocy_brutto_pb'], '+.1f')} pb "
+                 f"na noc przed kosztami (trafność {momentum._f((inf['trafnosc_brutto'] or 0) * 100, '.0f')}%) wobec kosztu "
+                 f"{2 * main.params['cost_bps_per_side']:.0f} pb za noc (obie strony).",
+                 "Zaangażowanie: SPY tylko w nocy (ok. 17,5 h z 24 h), w dzień gotówka bez odsetek.",
+                 "„Transakcja” = jedna noc; R = wartość pozycji × 15% / √252. Równa waga uniwersum = SPY trzymany stale.",
                  "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "halloween":
