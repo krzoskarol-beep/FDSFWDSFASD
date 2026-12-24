@@ -260,3 +260,16 @@ jakosc najdalej — przy 0 zamkniętych transakcjach to wciąż głównie różn
 - wieloryby: zlecenie kupna MSFT na najbliższe otwarcie
 - zbieg: zlecenie kupna SNDK na najbliższe otwarcie
 - insiderzy: zlecenie kupna MCHP na najbliższe otwarcie
+
+### 2026-12-24 21:39 UTC
+
+- analitycy: KUPNO TER na otwarciu 2026-12-24 po 223.39 $ (780 $)
+- liderzy: KUPNO SN na otwarciu 2026-12-24 po 245.78 $ (1,026 $)
+- wieloryby: KUPNO MSFT na otwarciu 2026-12-24 po 464.74 $ (903 $)
+- zbieg: KUPNO SNDK na otwarciu 2026-12-24 po 86.46 $ (819 $)
+- insiderzy: KUPNO MCHP na otwarciu 2026-12-24 po 66.71 $ (856 $)
+
+**Wniosek 24.12 (własny):** w skróconej sesji SPY urósł mocniej niż portfele (od startu +5,7%); odstęp od SPY
+powiększył się dla wszystkich (insiderzy −0,3 pkt, podwyzki −4,1 pkt). Portfele kupują pojedyncze spółki z list
+sygnałów, a w tym tygodniu rynek ciągnęły duże spółki z indeksu — nasze wybory to mniejsza beta i inne sektory,
+nie trafność; nadal 0 zamkniętych transakcji.

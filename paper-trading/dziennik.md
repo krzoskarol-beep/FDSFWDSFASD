@@ -629,3 +629,19 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   podwyżek rekomendacji. Zakupy insiderów (30 dni): HOOD 29,9 mln $, SKYD 14,5 mln $, CRH 5,3 mln $.
 - Trening (decyzje przed otwarciem, po pełnym pobraniu źródeł): TER, SN, MSFT, SNDK, MCHP; jakosc i podwyzki bez zlecenia.
 - Bramka: brak dopuszczonych strategii; brak handlu; limity i wyłącznik OK.
+
+### 2026-12-24 wieczór (rutyna 22:37) — badanie hipotezy 15, blokada forward, hipoteza 22
+
+- **Ulepszenie dnia = hipoteza 15 (zwrot nocny SPY), pełna procedura:** specyfikacja
+  `frozen/strategia-v16-zwrot-nocny.yaml` wysłana przed kodem (fc164f0), kod `zwrot_nocny.py` z 6 testami bez sieci
+  (mutacja z wyceną z przyszłego otwarcia wykryta przez test braku zaglądania w przyszłość; 543 testy), badanie.
+- **Wynik: odrzucona.** W USD CAGR −34,1% vs SPY +13,6%, PF 0,45, DD 99,9%, Deflated Sharpe 0,00 przy 466 próbach;
+  przed kosztami +3,7 pb na noc vs 20 pb kosztu; bez kosztów +9,1% rocznie < SPY. Raport `raport-zwrot-nocny.md`.
+  Przy okazji poprawka raportu: ogólna gałąź uwag dla koszyków ETF przechwytywała v16 (wynik bez zmian).
+- **Forward v1 — przebieg 24.12 PRZERWANY przez strażnika** („Korekta zmienia historyczne wykonania”). Diagnostyka
+  bez zapisu: Yahoo poprawiło otwarcie GM z 22.12 (91,98 → 91,75 $). Stan forward bez zmian (ostatni ważny: 23.12,
+  0 transakcji, 3 otwarte pozycje, +3,05 zł, DD 0,29%). Strażnika nie luzuję; poprawka opisana jako U16 (priorytet 1).
+- **Nowa hipoteza 22:** odwrócenie długoterminowe — 35 „przegranych” 3 lat (De Bondt i Thaler 1985), rodzina
+  długoterminowe odwrócenie / przesadna reakcja. Kolejka niezbadanych: 16–22 (10 czeka na dane).
+- Trening: SPY od startu +5,7%; wszystkie 7 portfeli pod SPY (insiderzy +5,4%, wieloryby +3,9%, analitycy +3,3%,
+  liderzy +2,9%, zbieg +2,3%, jakosc +2,2%, podwyzki +1,5%); 0 zamkniętych.

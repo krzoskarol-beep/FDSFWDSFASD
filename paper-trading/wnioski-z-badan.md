@@ -85,3 +85,9 @@ jak w badaniu głównym, wynik w PLN i w USD.
   literatury sprzed 2010 r. na naszych danych 2011–2026 nie przeżywają kosztów. Kolejne rodziny: makro/polityka
   pieniężna (nr 21), przepływy indeksowe (nr 20), fundamenty (nr 16, 18) — z pełną ekspozycją i niskim obrotem;
   strategie o wysokim obrocie zdarzeniowym odkładamy.
+- 24.12 — hipoteza 15 (zwrot nocny SPY) odrzucona: premia nocna na naszych danych istnieje (2011–2026: same noce
+  +302%, same sesje +92%), ale to tylko +3,7 pb na noc — mniej niż koszt jednej strony (10 pb); nawet bez kosztów
+  +9,1% rocznie w USD < SPY +13,6%, bo w dzień kapitał leży bezczynnie. Wniosek ogólny: rozbijanie trzymania SPY na
+  kawałki (pora dnia, kalendarz, sezon) traci na kosztach i na czasie poza rynkiem — rodzina „wyjście z rynku na
+  część czasu” jest zamknięta. Forward: korekta notowań Yahoo zablokowała test (U16) — dane źródłowe zmieniają się
+  wstecz, więc zapisane wykonania muszą być faktami, a nie wynikiem ponownego przeliczenia.

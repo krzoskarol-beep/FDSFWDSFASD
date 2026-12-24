@@ -80,6 +80,16 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
   latach 2011–2018 (stare tickery mogą nie mieć notowań pod tą nazwą) — liczba spółek bez danych przed i po zmianie;
   (b) jeśli pokrycie spadło, mapa starych tickerów na obecne nazwy Yahoo (tylko dla notowań, skład bez zmian);
   (c) zapisać w raportach nowych badań wersję źródła (commit fja05680). Wcześniejszych badań NIE przeliczamy pod wynik.
+- [ ] U16. (24.12, BŁĄD — priorytet 1 na następny wieczór sesyjny) Forward v1 zablokowany przez strażnika
+  „Korekta zmienia historyczne wykonania”: Yahoo poprawiło wstecz otwarcie GM z 22.12 (91,98 → 91,75 $; w dzienniku
+  wykonań kupno po 92,00 $ z poślizgiem, teraz symulacja daje 91,77 $). Strażnik działa poprawnie — nie wolno go
+  luzować ani kasować dziennika. Przyczyna: symulacja forward co wieczór liczy wykonania od nowa na bieżących danych,
+  więc każda korekta źródła zmienia „przeszłość”. Propozycja poprawki (do akceptacji Karola, bo dotyczy integralności
+  testu forward): zaakceptowane wykonania z dziennika są faktami — przy powtórce symulacja przyjmuje zapisaną cenę
+  i ilość wejścia (jak u prawdziwego brokera, gdzie wypełnienie się nie zmienia), stop liczony od zapisanej ceny;
+  korekta źródła trafia do dziennika zdarzeń z wielkością zmiany; nowa cena tylko dla przyszłych wykonań. Test bez
+  sieci: korekta otwarcia po wykonaniu nie zmienia wykonania ani salda, a zmiana strony/ilości nadal blokuje.
+  Diagnostyka bez zapisu: `scratchpad` — skrypt podmienia `forward_ledger.record` na porównanie i przerywa.
 - [x] U11. (10.12: `market_monitor/waluta.py`, `paper-trading/wyniki-usd.md`, plan sekcja 1 w USD; nowe badania podają USD w raporcie — w rutynie) Wynik każdego badania także w USD (informacyjnie: CAGR, DD, vs SPY w USD) obok PLN — Karol mieszka w USA.
   Bramka bez zmian. Przy okazji przeliczyć „Uczciwą matematykę” w planie na USD.
 - [—] U4. (wstrzymane 10.12 — tylko USA) Kontrola jakości: osobny alert, gdy spółka z listy GPW nie ma notowań dłużej niż 3 sesje.
