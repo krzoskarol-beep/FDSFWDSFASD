@@ -257,6 +257,20 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    historia stóp docelowych, dostępna z naszej sieci). Uwagi z góry: (1) 2008–2015 bez zmian stopy (zero) — cały
    okres to reżim łagodzenia; (2) mało zmian reżimu → mało „transakcji”, warunek ≥ 100 może być z góry niespełniony
    (wtedy badanie informacyjne, bramki nie luzujemy). Dopisana 23.12, parametry z publikacji, bez oglądania wyników.
+22. **Odwrócenie długoterminowe („przegrani” 3 lat), S&P 500** — De Bondt i Thaler (1985), „Does the Stock Market
+   Overreact?”, Journal of Finance 40(3); De Bondt i Thaler (1987), JF 42(3). Wynik publikacji: 35 spółek z
+   najgorszym zwrotem z 36 miesięcy w kolejnych 36 miesiącach bije rynek o ok. 20 pkt łącznie, a zwycięzcy
+   zostają w tyle (przesadna reakcja inwestorów). Reguła: na ostatniej sesji każdego roku ranking spółek należących
+   wtedy do S&P 500 wg zwrotu z 36 miesięcy (z dywidendami); kupno 35 najsłabszych po równo, trzymanie 36 miesięcy;
+   jak w publikacji bez stopów i bez filtra reżimu. Uzupełnienie (z góry): trzy nakładające się roczniki po 1/3
+   kapitału, żeby kapitał był zawsze w pełni zaangażowany od trzeciego roku (pierwsze lata — gotówka w części
+   jeszcze nie otwartych roczników, raportowane osobno). Odporność (z góry): trzymanie 12 miesięcy (jeden rocznik);
+   50 spółek zamiast 35; ranking z 60 miesięcy. Porównania: SPY i równa waga S&P 500. Rodzina: długoterminowe
+   odwrócenie / przesadna reakcja (inna niż odwrócenie 5-dniowe nr 12 i momentum nr 1 — horyzont lat, nie dni ani
+   miesięcy). Zgodna z wnioskami: pełna ekspozycja, obrót raz w roku, bez kalendarza zdarzeń spółek. Dane: notowania
+   Yahoo + skład historyczny S&P 500 (już w kodzie). Uwaga z góry: najsłabsze spółki częściej znikają z Yahoo
+   (przejęcia, upadłości) — skrzywienie przetrwania działa na korzyść wyniku; luka pokrycia w raporcie i wymóg
+   pobicia równej wagi. Dopisana 24.12, parametry z publikacji, bez oglądania wyników.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
