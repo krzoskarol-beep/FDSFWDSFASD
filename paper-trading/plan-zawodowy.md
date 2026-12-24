@@ -166,7 +166,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    zaglądania w przyszłość). Kupno na otwarciu 5 sesji przed przewidywaną datą, sprzedaż na zamknięciu sesji po
    niej; najwyżej 10 pozycji po 10%, kolejność wg największej kapitalizacji z dnia sygnału; stop 10%. Rodzina:
    zdarzenia kalendarzowe (inna niż PEAD — kupno PRZED wynikiem, bez znajomości wyniku). Dopisana 15.12.
-15. **Zwrot nocny, SPY** — Cooper, Cliff i Gulen (2008); Kelly i Clark (2011); Lou, Polk i Skouras (2019). Kupno SPY
+15. **[ZBADANA 24.12 — odrzucona, `raport-zwrot-nocny.md`: w USD CAGR −34,1% vs SPY +13,6% (w PLN −32,7% vs +16,0%), PF 0,45, EV −0,17 R, DD 99,9%, Deflated Sharpe 0,00 przy 466 próbach; 4018 nocy, przed kosztami +3,7 pb na noc wobec 20 pb kosztu; premia nocna istnieje (same noce +302% vs same sesje +92% w 2011–2026), ale nawet bez kosztów daje +9,1% rocznie w USD < SPY +13,6%; przy 1 pb za stronę +3,7%; odporność 0/3; specyfikacja `frozen/strategia-v16-zwrot-nocny.yaml`] Zwrot nocny, SPY** — Cooper, Cliff i Gulen (2008); Kelly i Clark (2011); Lou, Polk i Skouras (2019). Kupno SPY
    na zamknięciu, sprzedaż na otwarciu następnej sesji, codziennie; koszty jak w badaniu głównym za każdą stronę.
    Rodzina: mikrostruktura / pora dnia. Uwaga z góry: ok. 250 transakcji rocznie — oczekiwane odrzucenie przez
    koszty; badanie ma zmierzyć, ile z premii nocnej zostaje po kosztach. Dopisana 15.12.
@@ -276,7 +276,7 @@ Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje s
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 

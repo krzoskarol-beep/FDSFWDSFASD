@@ -142,5 +142,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 1.00, DD 40.0%, CAGR -0.0% vs SPY 16.0% (PLN)",
   "zrodlo": "paper-trading/raport-premia-wynikow.md"
+ },
+ {
+  "id": "strategia-v16-zwrot-nocny",
+  "data": "2026-12-24",
+  "opis": "Zwrot nocny — SPY kupiony na zamknięciu, sprzedany na otwarciu następnej sesji, codziennie",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 0.45, DD 99.8%, CAGR -32.7% vs SPY 16.0% (PLN)",
+  "zrodlo": "paper-trading/raport-zwrot-nocny.md"
  }
 ]

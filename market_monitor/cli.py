@@ -1424,7 +1424,7 @@ def cmd_research_momentum(conn, args):
                  "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
                  "Poza oknem kapitał leży w gotówce bez odsetek — wynik nie zawiera oprocentowania gotówki.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
-    elif (spec.get("universe") or {}).get("symbols"):
+    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") != "zwrot_nocny":
         notes = ["Uniwersum: stały koszyk ETF — bez skrzywienia przetrwania spółek; ETF z krótszą historią "
                  "(XLC od 2018, XLRE od 2015) wchodzą do rankingu po roku notowań.",
                  "ETF zostający w czołówce jest sprzedawany i kupowany ponownie przy rebalansie — koszty liczone podwójnie.",
