@@ -645,3 +645,13 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   długoterminowe odwrócenie / przesadna reakcja. Kolejka niezbadanych: 16–22 (10 czeka na dane).
 - Trening: SPY od startu +5,7%; wszystkie 7 portfeli pod SPY (insiderzy +5,4%, wieloryby +3,9%, analitycy +3,3%,
   liderzy +2,9%, zbieg +2,3%, jakosc +2,2%, podwyzki +1,5%); 0 zamkniętych.
+
+### 2026-12-27 (niedziela) — przegląd tygodnia 21–24.12
+
+- Badanie walk-forward z nowymi danymi: bez zmian w bramce — żadna strategia nie przeszła. SEPA US najbliżej
+  (PF 1,34, EV +0,23 R, ale DD 23,0% > 15%); premia_wynikow US PF 1,05; etf_mr PF 0,99. Cykl: 0 transakcji, 0 zł.
+- Forward v1: nadal zablokowany przez strażnika (korekta Yahoo GM z 22.12, U16) — stan z 23.12 bez zmian
+  (0 transakcji, +3 zł, DD 0,3%); SPY w tym okresie +3,7% w PLN.
+- Tydzień ulepszeń: poprawka `zrodla` (błędy Yahoo liczone jako nieudane), hipoteza 14 (premia za ogłoszenie
+  wyników) i 15 (zwrot nocny) zbadane i odrzucone; dopisane hipotezy 20–22; rejestr: 466 prób, 0 przeszło.
+  Niezbadanych hipotez 7 (16–22) — nowych nie dopisuję.
