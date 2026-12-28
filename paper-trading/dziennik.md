@@ -655,3 +655,11 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Tydzień ulepszeń: poprawka `zrodla` (błędy Yahoo liczone jako nieudane), hipoteza 14 (premia za ogłoszenie
   wyników) i 15 (zwrot nocny) zbadane i odrzucone; dopisane hipotezy 20–22; rejestr: 466 prób, 0 przeszło.
   Niezbadanych hipotez 7 (16–22) — nowych nie dopisuję.
+
+### 2026-12-28 14:37 (rutyna przed sesją)
+
+- Odprawa: rynek neutralny (SPY +1,0% nad SMA200, 60% spółek nad SMA200), najsilniejsze sektory defensywne
+  (użyteczność publiczna, nieruchomości, dobra podstawowe). Brak dopuszczonych strategii, brak zleceń.
+- Raport brokerski przekroczył 10 min (ponowione w tle, rc=0, 13:56 UTC). `trening-decyduj` o 13:57 UTC przed
+  otwarciem, na danych `zrodla` z 24.12 (świeże `zrodla` liczone w tle po decyzji): brak nowych zleceń — wszystkie
+  spółki z list są już w portfelach, lista podwyżek z 7 dni pusta.

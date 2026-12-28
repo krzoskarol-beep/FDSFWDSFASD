@@ -273,3 +273,7 @@ jakosc najdalej — przy 0 zamkniętych transakcjach to wciąż głównie różn
 powiększył się dla wszystkich (insiderzy −0,3 pkt, podwyzki −4,1 pkt). Portfele kupują pojedyncze spółki z list
 sygnałów, a w tym tygodniu rynek ciągnęły duże spółki z indeksu — nasze wybory to mniejsza beta i inne sektory,
 nie trafność; nadal 0 zamkniętych transakcji.
+
+### 2026-12-28 13:57 UTC
+
+- brak nowych zleceń
