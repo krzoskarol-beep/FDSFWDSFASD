@@ -180,7 +180,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Alexandria (U13) — dostępne od ok. 2009 r., kredyty Firecrawl do sprawdzenia przed pobraniem. Uwaga z góry:
    kwintyl to ok. 80–90 spółek, więc przy małym kapitale i całych akcjach część kapitału zostanie w gotówce —
    zaangażowanie podamy w raporcie. Dopisana 16.12, parametry z publikacji, bez oglądania wyników na naszych danych.
-17. **Parzyste tygodnie cyklu FOMC, SPY / bony skarbowe** — Cieslak, Morse i Vissing-Jorgensen (2019), „Stock Returns
+17. **[ZBADANA 28.12 — odrzucona, `raport-cykl-fomc.md`: w USD CAGR −4,0% vs SPY +13,6% (w PLN −1,9% vs +16,0%), PF 0,89, EV −0,03 R, DD 55,6% w USD, Deflated Sharpe 0,00 przy 467 próbach; 393 pobyty w SPY, przed kosztami +0,23% na pobyt (trafność 61%) wobec 40 pb kosztu dwóch zmian; w próbie autorów 2011–2016 −1,0% vs SPY +12,2%, poza próbą 2017–2026 −5,7% vs +14,4% (USD); nawet przy 1 pb za stronę +4,9% < SPY; odporność 0/3; specyfikacja `frozen/strategia-v17-cykl-fomc.yaml`] Parzyste tygodnie cyklu FOMC, SPY / bony skarbowe** — Cieslak, Morse i Vissing-Jorgensen (2019), „Stock Returns
    over the FOMC Cycle”, Journal of Finance 74(5). Czas liczony w dniach roboczych (pon.–pt., bez weekendów) od dnia
    **planowanego** ogłoszenia FOMC (dzień 0; przy posiedzeniu dwudniowym drugi dzień), jak w publikacji: tydzień 0 =
    dni −1…3, tydzień 2 = dni 9…13, tydzień 4 = dni 19…23, tydzień 6 = dni 29…33 (tydzień 7 pomijany, jak u autorów).
@@ -291,7 +291,7 @@ Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje s
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15), cykl FOMC (nr 17).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 
