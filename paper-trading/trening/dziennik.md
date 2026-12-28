@@ -277,3 +277,7 @@ nie trafność; nadal 0 zamkniętych transakcji.
 ### 2026-12-28 13:57 UTC
 
 - brak nowych zleceń
+
+**Wniosek 28.12 (własny):** SPY −0,2% w sesji, a 4 z 7 portfeli zyskały (analitycy +0,5 pkt, jakosc +0,2 pkt) —
+odstęp od SPY zmalał po raz pierwszy od tygodnia. Insiderzy chodzą prawie jak SPY (−0,2 pkt różnicy od startu),
+co sugeruje, że ich przewaga to głównie ekspozycja na rynek, nie wybór spółek. Jedna sesja to szum; 0 zamkniętych.

@@ -663,3 +663,18 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Raport brokerski przekroczył 10 min (ponowione w tle, rc=0, 13:56 UTC). `trening-decyduj` o 13:57 UTC przed
   otwarciem, na danych `zrodla` z 24.12 (świeże `zrodla` liczone w tle po decyzji): brak nowych zleceń — wszystkie
   spółki z list są już w portfelach, lista podwyżek z 7 dni pusta.
+
+### 2026-12-28 wieczór (rutyna 22:37) — hipoteza 17, forward nadal zablokowany, hipoteza 23
+
+- **Ulepszenie dnia = hipoteza 17 (parzyste tygodnie cyklu FOMC)**, pełna procedura (nr 16 i 18 czekają na dane
+  SEC — U13): specyfikacja `frozen/strategia-v17-cykl-fomc.yaml` przed kodem (3587401); kod `cykl_fomc.py`, kalendarz
+  129 planowanych posiedzeń z federalreserve.gov w `dane/fomc-posiedzenia.json` (z SHA-256 stron), 8 testów bez
+  sieci, mutacja „zwrot z następnej sesji” wykryta; 551 testów (1a33113); badanie.
+- **Wynik: odrzucona.** W USD CAGR −4,0% vs SPY +13,6%, PF 0,89, DD 55,6%, Deflated Sharpe 0,00 przy 467 próbach.
+  Przed kosztami +0,23% na pobyt w SPY (trafność 61%) wobec 40 pb kosztu dwóch zmian; poza próbą autorów
+  (2017–2026) −5,7% vs SPY +14,4%. Raport `raport-cykl-fomc.md`.
+- **Forward v1:** przebieg 28.12 znów przerwany przez strażnika (korekta Yahoo GM z 22.12, U16 czeka na decyzję
+  Karola). Stan z 23.12 bez zmian: 0 transakcji, +3,05 zł, DD 0,29%.
+- **Nowa hipoteza 23:** sezonowość zwrotów sektorów — Keloharju, Linnainmaa i Nyberg (2016); rodzina sezonowość
+  przekrojowa.
+- Trening: SPY od startu +5,4%; wszystkie 7 portfeli pod SPY, ale 4 z 7 zyskały w spadkowej sesji.

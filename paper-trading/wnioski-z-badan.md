@@ -91,3 +91,9 @@ jak w badaniu głównym, wynik w PLN i w USD.
   kawałki (pora dnia, kalendarz, sezon) traci na kosztach i na czasie poza rynkiem — rodzina „wyjście z rynku na
   część czasu” jest zamknięta. Forward: korekta notowań Yahoo zablokowała test (U16) — dane źródłowe zmieniają się
   wstecz, więc zapisane wykonania muszą być faktami, a nie wynikiem ponownego przeliczenia.
+- 28.12 — hipoteza 17 (parzyste tygodnie cyklu FOMC) odrzucona: przed kosztami pobyty w SPY dają +0,23% (trafność
+  61%), ale 25 pobytów rocznie po 40 pb kosztu zjada cały zysk, a poza próbą autorów (2017–2026) efekt jest słabszy
+  niż samo trzymanie SPY. Drugi z rzędu dowód (po nr 15), że rodzina „SPY tylko przez część czasu” przegrywa z SPY
+  na kosztach i na czasie poza rynkiem — kolejne hipotezy z tej rodziny (np. nr 21 rotacja wg Fed) oceniamy
+  ostrzej: muszą być zawsze w pełni w akcjach. Następne rodziny: sezonowość przekrojowa (nr 23), fundamenty (16, 18
+  — czekają na U13), przepływy indeksowe (nr 20).
