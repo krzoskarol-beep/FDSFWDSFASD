@@ -271,6 +271,21 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Yahoo + skład historyczny S&P 500 (już w kodzie). Uwaga z góry: najsłabsze spółki częściej znikają z Yahoo
    (przejęcia, upadłości) — skrzywienie przetrwania działa na korzyść wyniku; luka pokrycia w raporcie i wymóg
    pobicia równej wagi. Dopisana 24.12, parametry z publikacji, bez oglądania wyników.
+23. **Sezonowość zwrotów sektorów (ten sam miesiąc w poprzednich latach), ETF sektorowe** — Keloharju, Linnainmaa i
+   Nyberg (2016), „Return Seasonalities”, Journal of Finance 71(4); Heston i Sadka (2008), „Seasonality in the
+   Cross-Section of Stock Returns”, Journal of Financial Economics 87(2). Wynik publikacji: aktywa (spółki, branże,
+   kraje, czynniki) z wysokim średnim zwrotem w danym miesiącu kalendarzowym w poprzednich latach mają wyższy zwrot
+   w tym samym miesiącu w kolejnych latach; efekt trwa do 20 lat wstecz i występuje także w portfelach branżowych.
+   Reguła: na otwarciu pierwszej sesji każdego miesiąca ranking ETF sektorowych SPDR wg średniego zwrotu w tym samym
+   miesiącu kalendarzowym z ostatnich do 20 lat (jak w publikacji; ETF bierze udział od 5 lat historii), kupno 3
+   najwyżej ocenionych po równo, trzymanie do następnego miesiąca; bez stopów i bez filtra reżimu. Odporność
+   (z góry): 1 ETF; 5 ETF; okno 10 lat. Porównania: SPY i równa waga ETF sektorowych. Rodzina: sezonowość
+   przekrojowa (inna niż efekty kalendarzowe indeksu nr 5, 13, 15 — porównuje aktywa między sobą, zawsze w pełni w
+   akcjach). Zgodna z wnioskami: pełna ekspozycja, 3 pozycje, ETF. Dane: ETF sektorowe SPDR z Yahoo (od 12.1998),
+   darmowe; pierwszy ranking z 5 lat historii możliwy od 2004 r. Uwagi z góry: (1) rebalans co miesiąc to obrót do
+   kilkunastu razy kapitału rocznie — koszty jak w badaniu głównym; (2) w publikacji efekt jest najsilniejszy dla
+   pojedynczych spółek, dla branż słabszy — to sprawdzian, czy wersja ETF w ogóle go zachowuje. Dopisana 28.12,
+   parametry z publikacji, bez oglądania wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
