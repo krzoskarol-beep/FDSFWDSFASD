@@ -1308,6 +1308,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "zwrot_nocny":
         from . import zwrot_nocny
         main, rob, cov = zwrot_nocny.run_study(args.spec)
+    elif spec.get("strategy_key") == "cykl_fomc":
+        from . import cykl_fomc
+        main, rob, cov = cykl_fomc.run_study(args.spec)
     elif spec.get("strategy_key") == "berkshire_13f":
         from . import kopiowanie13f
         main, rob, cov = kopiowanie13f.run_study(args.spec)
@@ -1424,7 +1427,7 @@ def cmd_research_momentum(conn, args):
                  "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
                  "Poza oknem kapitał leży w gotówce bez odsetek — wynik nie zawiera oprocentowania gotówki.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
-    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") != "zwrot_nocny":
+    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") not in ("zwrot_nocny", "cykl_fomc"):
         notes = ["Uniwersum: stały koszyk ETF — bez skrzywienia przetrwania spółek; ETF z krótszą historią "
                  "(XLC od 2018, XLRE od 2015) wchodzą do rankingu po roku notowań.",
                  "ETF zostający w czołówce jest sprzedawany i kupowany ponownie przy rebalansie — koszty liczone podwójnie.",
@@ -1485,6 +1488,25 @@ def cmd_research_momentum(conn, args):
                  f"{2 * main.params['cost_bps_per_side']:.0f} pb za noc (obie strony).",
                  "Zaangażowanie: SPY tylko w nocy (ok. 17,5 h z 24 h), w dzień gotówka bez odsetek.",
                  "„Transakcja” = jedna noc; R = wartość pozycji × 15% / √252. Równa waga uniwersum = SPY trzymany stale.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "cykl_fomc":
+        inf = main.info
+        wp, pp = cov.get("w_probie") or {}, cov.get("poza_proba") or {}
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: SPY i BIL skorygowane o dywidendy (Yahoo); {cov['posiedzen']} planowanych posiedzeń FOMC "
+                 f"({cov['pierwsze']} – {cov['ostatnie']}) z kalendarza federalreserve.gov "
+                 "(`paper-trading/dane/fomc-posiedzenia.json`, z sumami SHA-256 stron).",
+                 f"W próbie autorów ({wp.get('od')} – {wp.get('do')}): CAGR {momentum._f(wp.get('cagr_pct'), '+.1f')}% vs SPY "
+                 f"{momentum._f(wp.get('spy_cagr_pct'), '+.1f')}% (USD). Poza próbą ({pp.get('od')} – {pp.get('do')}): CAGR "
+                 f"{momentum._f(pp.get('cagr_pct'), '+.1f')}% vs SPY {momentum._f(pp.get('spy_cagr_pct'), '+.1f')}% (USD).",
+                 f"Wariant główny: {inf['pobyty']} pobytów w SPY, średnio "
+                 f"{momentum._f(inf['sredni_zwrot_pobytu_brutto_pct'], '+.2f')}% na pobyt przed kosztami (trafność "
+                 f"{momentum._f((inf['trafnosc_brutto'] or 0) * 100, '.0f')}%); koszt "
+                 f"{2 * main.params['cost_bps_per_side']:.0f} pb za każdą zmianę SPY↔BIL.",
+                 f"Zaangażowanie: SPY w {momentum._f((inf['udzial_sesji_w_spy'] or 0) * 100, '.0f')}% sesji, w pozostałych BIL.",
+                 "„Transakcja” = nieprzerwany pobyt w SPY; R = wartość pozycji × 15% × √(n/252). Równa waga uniwersum = "
+                 "SPY trzymany stale.",
                  "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "halloween":
