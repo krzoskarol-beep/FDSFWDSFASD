@@ -686,3 +686,16 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Raport brokerski za pierwszym razem przerwany przez „database is locked” — uruchomiłem go równolegle z odprawą
   (błąd kolejności w rutynie, nie w kodzie); ponowiony po odprawie, rc=0. `trening-decyduj` o 14:01 UTC przed
   otwarciem: brak nowych zleceń (spółki z list już w portfelach). `zrodla` liczone w tle po decyzji.
+
+### 2026-12-29 wieczór (rutyna 22:37) — hipoteza 19, hipoteza 24, restart kontenera
+
+- **Restart kontenera w ciągu dnia:** `zrodla` uruchomione o 14:02 zostało przerwane o 14:08 (kontener odtworzony,
+  uptime 0 min o 21:37). Raport z 17:37 podał „350/503” z nieaktualnego logu — to był błąd raportu, nie postęp.
+  Na jutro: `zrodla` w tle z zapisem rc i sprawdzeniem, czy proces żyje, zanim podam postęp.
+- **Ulepszenie dnia = hipoteza 19 (VIX a styl, IWD/IWF)**, pełna procedura: specyfikacja v18 przed kodem
+  (75a3908), kod `vix_styl.py` + 6 testów bez sieci, mutacja „sygnał z jutra” wykryta (2f0c66f), badanie.
+  **Odrzucona:** w USD +10,0% vs SPY +10,6% i 50/50 +10,4%, PF 0,82, DSR 0,44 przy 468 próbach; sygnały po kosztach
+  −1 566 $ wobec 50/50. Poprawka miary obrotu w raporcie (krotność bieżącej wartości) — wynik bez zmian.
+- **Nowa hipoteza 24:** dryf po splicie akcji (Ikenberry, Rankine i Stice 1996; Desai i Jain 1997), rodzina
+  zdarzenia korporacyjne / sygnał zarządu.
+- Trening: SPY od startu +5,1%; wszystkie portfele pod SPY; duży rozrzut dnia przez koncentrację w półprzewodnikach.

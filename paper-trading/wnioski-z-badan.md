@@ -97,3 +97,9 @@ jak w badaniu głównym, wynik w PLN i w USD.
   na kosztach i na czasie poza rynkiem — kolejne hipotezy z tej rodziny (np. nr 21 rotacja wg Fed) oceniamy
   ostrzej: muszą być zawsze w pełni w akcjach. Następne rodziny: sezonowość przekrojowa (nr 23), fundamenty (16, 18
   — czekają na U13), przepływy indeksowe (nr 20).
+- 29.12 — hipoteza 19 (rotacja wartość/wzrost sygnałem VIX) odrzucona: sygnały VIX po kosztach przegrały z
+  zwykłym 50/50 IWD/IWF (−1 566 $ łącznie, PF 0,82), a 50/50 i tak minimalnie przegrało z SPY. Wniosek ogólny:
+  timing stylu krótkimi sygnałami (10 sesji) ma ten sam problem co timing rynku — obrót ~11× rocznie zjada małą
+  przewagę. Rodzina „zmienność implikowana jako sygnał krótkoterminowy” zamknięta; z kolejki zostają rodziny
+  wolnoobrotowe: przepływy indeksowe (20), długie odwrócenie (22), sezonowość przekrojowa (23), splity (24),
+  fundamenty (16, 18 — U13).
