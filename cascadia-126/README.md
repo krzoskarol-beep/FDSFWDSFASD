@@ -2,7 +2,7 @@
 
 Zestawienie publicznych ogłoszeń sprzedaży. Data przy ofercie oznacza ostatni odczyt ogłoszenia. Dostępność na placu wymaga potwierdzenia u sprzedawcy.
 
-**Stan na 28 grudnia 2026 r.** · 102 aktywne oferty · 93 z VIN · 9 bez VIN · 2 w archiwum
+**Stan na 28 grudnia 2026 r.** · 103 aktywne oferty · 94 z VIN · 9 bez VIN · 2 w archiwum
 
 ## Elektryczne APU
 
@@ -120,6 +120,7 @@ Zestawienie publicznych ogłoszeń sprzedaży. Data przy ofercie oznacza ostatni
 | [Remarketplace 263558865](https://www.tractorhouse.com/listing/for-sale/263558865/2022-freightliner-cascadia-126-sleeper-trucks) · [MarketBook](https://www.marketbook.cl/listado/para-la-venta/263558865/2022-freightliner-cascadia-126-camiones-con-litera) | $52,500 | 636,878 | 2022 | 455 | brak w ogłoszeniu – zapytać | Elektryczne | Fresno CA | (801) 900-4553 | 3AKJHHDR8NSMX7945 | DD15, automat Detroit 12 biegów bez oznaczenia modelu, 72″ Raised Roof, 2 łóżka, 15 646 h. Sprzedaż w stanie obecnym, bez pełnego testu. Brak daty i limitu gwarancji. | 2026-12-28 |
 | [TAG PLUE6723](https://www.ltgshreveport.com/inventory/?%2Flisting%2Ffor-sale%2F258531951%2F2023-freightliner-cascadia-126-sleeper-trucks%3Fdlr=1&accountcrmid=359212&settingscrmid=14567643) · [MarketBook](https://www.marketbook.ca/listing/for-sale/258531951/2023-freightliner-cascadia-126-sleeper-trucks) · [LTG Abilene](https://www.ltgabilene.com/inventory/?%2Flisting%2Ffor-sale%2F258531951%2F2023-freightliner-cascadia-126-sleeper-trucks%3Fdlr=1&accountcrmid=359212&settingscrmid=14567643) · [LTG Texarkana](https://www.ltgtexarkana.com/inventory/?%2Flisting%2Ffor-sale%2F258531951%2F2023-freightliner-cascadia-126-sleeper-trucks%3Fdlr=1&accountcrmid=359212&settingscrmid=14567643) | $69,750 | 471,581 | 2023 | 455 | 2.16 | brak w ogłoszeniu – zapytać | Memphis TN | (901) 401-7009 | 1FUJHHDR8PLUE6723 | DD15, DT12, 72″ Raised Roof. Dostępne opcje gwarancji Select bez daty i limitu mil. Dealer deklaruje wymianę oleju, inspekcję DOT i certyfikację Select. | 2026-12-28 |
 | [Rainier Truck and Trailer 5102604](https://www.rainiertruck.com/inventory/?%2Flisting%2Ffor-sale%2F261273813%2F2022-freightliner-cascadia-126-sleeper-trucks%3Faccountcrmid=358482&settingscrmid=358483) · [MarketBook](https://www.marketbook.co/listado/para-la-venta/261273813/2022-freightliner-cascadia-126-camiones-con-litera) | $59,900 | 528,769 | 2022 | 455 | 2.41 | Aux battery A/C, typ APU brak w ogłoszeniu – zapytać | Des Moines WA | (509) 903-3071 | 3AKJHHDR7NSNL5849 | DD15, DT12, Mid Roof bez wymiaru, ogrzewanie postojowe, lodówka. Według dealera gwarancja do 9 lutego 2028 lub 600 000 mi. Pozostało 71 231 mi do limitu. | 2026-12-28 |
+| [Premier SMY3066](https://www.truckpaper.com/listing/for-sale/260393983/2022-freightliner-cascadia-126-sleeper-trucks) · [MarketBook SV](https://www.marketbook.com.sv/listado/para-la-venta/260393983/2022-freightliner-cascadia-126-camiones-con-litera) · [MarketBook EC](https://www.marketbook.ec/listado/para-la-venta/260393983/2022-freightliner-cascadia-126-camiones-con-litera) | $64,900 | 627,382 | 2022 | 505 | brak w ogłoszeniu – zapytać | Sprzeczne dane – Battery i Diesel, w opisie Tri-Pack | West Valley City UT | (888) 441-0791 | 3AKJHHDRXNSMY3066 | DD15, DT12, 72″ Raised Roof, 2 łóżka. Rozstaw osi 239″. Brak daty i limitu gwarancji. | 2026-12-28 |
 
 ## Archiwum
 
