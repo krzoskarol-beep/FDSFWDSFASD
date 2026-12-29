@@ -70,7 +70,7 @@ def test_neutral_rebalances_on_first_session_of_month():
     iwf = pd.Series(100.0, index=idx)
     st = pd.Series("N", index=idx)
     eq, tr, turn = vs.simulate_usd(iwd, iwf, st, {**P, "cost_bps_per_side": 0.0}, idx[0], 1000.0)
-    assert turn > 1000.0 and not tr                            # zakup startowy + rebalans 01.02
+    assert 1.0 < turn < 1.2 and not tr                         # zakup startowy (1×) + mały rebalans 01.02
 
 
 def test_no_look_ahead_future_vix_and_prices_do_not_change_past():

@@ -158,5 +158,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 0.89, DD 54.7%, CAGR -1.9% vs SPY 16.0% (PLN)",
   "zrodlo": "paper-trading/raport-cykl-fomc.md"
+ },
+ {
+  "id": "strategia-v18-vix-styl",
+  "data": "2026-12-29",
+  "opis": "VIX a styl — 100% IWD gdy VIX ≥ SMA75 +20%, 100% IWF gdy ≤ −20%, trzymanie 10 sesji, poza sygnałem 50/50",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 0.82, DD 44.8%, CAGR 10.5% vs SPY 11.1% (PLN)",
+  "zrodlo": "paper-trading/raport-vix-styl.md"
  }
 ]

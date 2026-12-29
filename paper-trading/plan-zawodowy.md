@@ -209,7 +209,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    — zaangażowanie w raporcie; (2) Fama i French podają, że efekt dotyczy też dużych spółek, ale Pontiff i Woodgate
    nie znaleźli go przed 1963 r. — to ostrzeżenie, że może być zjawiskiem okresowym. Dopisana 18.12, parametry z
    publikacji (definicja NS i termin sprawdzone w tekście pracy), bez oglądania wyników na naszych danych.
-19. **Rotacja wartość/wzrost sygnałem VIX, ETF IWD/IWF** — Copeland i Copeland (1999), „Market Timing: Style and Size
+19. **[ZBADANA 29.12 — odrzucona, `raport-vix-styl.md`: w USD CAGR +10,0% vs SPY +10,6% i 50/50 IWD/IWF +10,4% (w PLN 10,5% vs SPY 11,1%, 50/50 11,0%), PF 0,82, EV −0,03 R (okres sygnału wobec 50/50), DD 50,3% w USD, Deflated Sharpe 0,44 przy 468 próbach; 130 okresów sygnału, łączna przewaga nad 50/50 −1 566 $ po kosztach, obrót 11× rocznie; 2004–2026 (start kursu USD/PLN); odporność 0/3; specyfikacja `frozen/strategia-v18-vix-styl.yaml`] Rotacja wartość/wzrost sygnałem VIX, ETF IWD/IWF** — Copeland i Copeland (1999), „Market Timing: Style and Size
    Rotation Using the VIX”, Financial Analysts Journal 55(2). Sygnał jak w publikacji: odchylenie VIX na zamknięciu
    od jego 75-sesyjnej średniej, (VIX − SMA75) / SMA75. Gdy ≥ +20% (autorzy: „20 procent lub więcej” to najlepsze
    podejście), kupno na zamknięciu tej sesji 100% IWD (Russell 1000 Value); gdy ≤ −20% — 100% IWF (Russell 1000
@@ -291,7 +291,7 @@ Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje s
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15), cykl FOMC (nr 17).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15), cykl FOMC (nr 17), VIX a styl (nr 19).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 

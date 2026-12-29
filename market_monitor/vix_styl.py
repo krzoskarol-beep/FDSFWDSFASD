@@ -80,7 +80,7 @@ def simulate_usd(iwd: pd.Series, iwf: pd.Series, st: pd.Series, p: dict, start, 
             post = pre - traded * cost
             h = [w[0] * post, w[1] * post]
             eq = post
-            turnover += traded
+            turnover += traded / pre if pre > 0 else 0.0      # obrót jako krotność bieżącej wartości
             if k > 0 and s != prev_state:
                 if open_tr is not None:               # koniec okresu sygnału
                     _close(trades, open_tr, day, iwd, iwf, post if s == "N" else pre)
@@ -128,7 +128,7 @@ def run_variant(data, p: dict, spec: dict, start):
     s = st[st.index >= pd.Timestamp(start)]
     yrs = (eq.index[-1] - eq.index[0]).days / 365.25
     run.info = {"okresy": len(trades), "sesje_iwd": float((s == "V").mean()), "sesje_iwf": float((s == "G").mean()),
-                "obrot_roczny": turnover / capital / yrs if yrs > 0 else None,
+                "obrot_roczny": turnover / yrs if yrs > 0 else None,
                 "przewaga_suma_usd": float(sum(t.pnl_pln for t in trades)),
                 "ew_cagr_usd": ew_usd["cagr_pct"] if ew_usd else None, "equity_usd": eq}
     run.exposure = 1.0
