@@ -678,3 +678,11 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - **Nowa hipoteza 23:** sezonowość zwrotów sektorów — Keloharju, Linnainmaa i Nyberg (2016); rodzina sezonowość
   przekrojowa.
 - Trening: SPY od startu +5,4%; wszystkie 7 portfeli pod SPY, ale 4 z 7 zyskały w spadkowej sesji.
+
+### 2026-12-29 14:37 (rutyna przed sesją)
+
+- Odprawa: rynek neutralny (SPY +0,7% nad SMA200, 61% spółek nad SMA200), najsilniejsze sektory defensywne.
+  Brak dopuszczonych strategii, brak zleceń.
+- Raport brokerski za pierwszym razem przerwany przez „database is locked” — uruchomiłem go równolegle z odprawą
+  (błąd kolejności w rutynie, nie w kodzie); ponowiony po odprawie, rc=0. `trening-decyduj` o 14:01 UTC przed
+  otwarciem: brak nowych zleceń (spółki z list już w portfelach). `zrodla` liczone w tle po decyzji.
