@@ -1311,6 +1311,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "cykl_fomc":
         from . import cykl_fomc
         main, rob, cov = cykl_fomc.run_study(args.spec)
+    elif spec.get("strategy_key") == "vix_styl":
+        from . import vix_styl
+        main, rob, cov = vix_styl.run_study(args.spec)
     elif spec.get("strategy_key") == "berkshire_13f":
         from . import kopiowanie13f
         main, rob, cov = kopiowanie13f.run_study(args.spec)
@@ -1427,7 +1430,7 @@ def cmd_research_momentum(conn, args):
                  "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
                  "Poza oknem kapitał leży w gotówce bez odsetek — wynik nie zawiera oprocentowania gotówki.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
-    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") not in ("zwrot_nocny", "cykl_fomc"):
+    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") not in ("zwrot_nocny", "cykl_fomc", "vix_styl"):
         notes = ["Uniwersum: stały koszyk ETF — bez skrzywienia przetrwania spółek; ETF z krótszą historią "
                  "(XLC od 2018, XLRE od 2015) wchodzą do rankingu po roku notowań.",
                  "ETF zostający w czołówce jest sprzedawany i kupowany ponownie przy rebalansie — koszty liczone podwójnie.",
@@ -1508,6 +1511,21 @@ def cmd_research_momentum(conn, args):
                  "„Transakcja” = nieprzerwany pobyt w SPY; R = wartość pozycji × 15% × √(n/252). Równa waga uniwersum = "
                  "SPY trzymany stale.",
                  "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "vix_styl":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: IWD, IWF i SPY skorygowane o dywidendy, ^VIX (Yahoo), okres {cov['start']} – {cov['koniec']}. "
+                 f"Na tych danych IWD (wartość) {cov['iwd_pct']:+.0f}%, IWF (wzrost) {cov['iwf_pct']:+.0f}% (skumulowane).",
+                 f"Wariant główny: {inf['okresy']} okresów sygnału; 100% IWD w {inf['sesje_iwd'] * 100:.0f}% sesji, "
+                 f"100% IWF w {inf['sesje_iwf'] * 100:.0f}%, poza tym 50/50; obrót "
+                 f"{momentum._f(inf['obrot_roczny'], '.1f')}× kapitału rocznie; łączna przewaga sygnałów nad 50/50 "
+                 f"{inf['przewaga_suma_usd']:+,.0f} $ (po kosztach).",
+                 f"Równa waga uniwersum = 50/50 IWD/IWF z rebalansem miesięcznym (po kosztach): CAGR "
+                 f"{momentum._f(inf['ew_cagr_usd'], '+.1f')}% w USD.",
+                 "Zaangażowanie: zawsze 100% w akcjach dużych spółek USA.",
+                 "„Transakcja” = okres sygnału; wynik = różnica wobec 50/50 w tym samym okresie; R = wartość × 15% × "
+                 "√(n/252). Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "halloween":
         inf = main.info
