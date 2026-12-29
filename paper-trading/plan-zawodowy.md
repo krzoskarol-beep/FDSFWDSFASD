@@ -286,6 +286,25 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    kilkunastu razy kapitału rocznie — koszty jak w badaniu głównym; (2) w publikacji efekt jest najsilniejszy dla
    pojedynczych spółek, dla branż słabszy — to sprawdzian, czy wersja ETF w ogóle go zachowuje. Dopisana 28.12,
    parametry z publikacji, bez oglądania wyników na naszych danych.
+24. **Dryf po splicie akcji, rdzeń SPY + spółki po splicie** — Ikenberry, Rankine i Stice (1996), „What Do Stock
+   Splits Really Signal?”, Journal of Financial and Quantitative Analysis 31(3); Desai i Jain (1997), „Long-Run
+   Common Stock Returns following Stock Splits and Reverse Splits”, Journal of Business 70(3). Wynik publikacji:
+   spółki po splicie (podziale akcji) mają w kolejnym roku zwrot ok. 7–8 pkt wyższy niż porównywalne spółki
+   (zarząd sygnalizuje wiarę w dalszy wzrost), a po splicie odwrotnym — niższy. Reguła: kapitał domyślnie w SPY; na
+   zamknięciu pierwszej sesji od dnia notowania „po splicie” (ex-date, dzień publiczny) spółki należącej wtedy do
+   S&P 500, przy splicie zwykłym o współczynniku ≥ 1,25 (jak w publikacjach: splity ≥ 5 do 4), kupno tej spółki za
+   5% kapitału (ze sprzedaży SPY), trzymanie 12 miesięcy (252 sesje), potem powrót do SPY; najwyżej 20 takich
+   pozycji naraz; bez stopów. Uzupełnienie (z góry): używamy daty notowania po splicie, nie daty ogłoszenia
+   (ogłoszenia nie ma w danych) — część efektu z okresu ogłoszenie → podział nam umyka, ale publikacje mierzą dryf
+   także od tej daty (Desai i Jain). Odporność (z góry): trzymanie 6 miesięcy; pozycja 10%; bez rdzenia SPY (reszta
+   w BIL). Porównania: SPY i równa waga S&P 500. Rodzina: zdarzenia korporacyjne / sygnał zarządu (inna niż
+   kalendarz wyników nr 3, 14 — zdarzenie rzadkie, trzymanie rok, nie dni). Zgodna z wnioskami: zawsze pełna
+   ekspozycja (rdzeń SPY), mało pozycji, niski obrót (kilkanaście wejść rocznie). Dane: historia splitów z Yahoo
+   (`Ticker.splits`, darmowa) + skład historyczny S&P 500 i notowania (już w kodzie). Uwagi z góry: (1) w latach
+   2011–2026 splity są rzadsze niż w próbie autorów (1975–1990), więc warunek ≥ 100 transakcji może być niespełniony
+   (wtedy badanie informacyjne, bramki nie luzujemy); (2) splity robią głównie spółki po dużych wzrostach — efekt
+   częściowo pokrywa się z momentum, raport poda to wprost. Dopisana 29.12, parametry z publikacji, bez oglądania
+   wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
