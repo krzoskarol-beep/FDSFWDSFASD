@@ -699,3 +699,11 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - **Nowa hipoteza 24:** dryf po splicie akcji (Ikenberry, Rankine i Stice 1996; Desai i Jain 1997), rodzina
   zdarzenia korporacyjne / sygnał zarządu.
 - Trening: SPY od startu +5,1%; wszystkie portfele pod SPY; duży rozrzut dnia przez koncentrację w półprzewodnikach.
+
+### 2026-12-30 17:37 — przyczyna przerwanego `zrodla`
+
+- Kontener jest odtwarzany kilka minut po zakończeniu rutyny (uptime 0 min o 13:37 i 16:37), więc procesy w tle
+  giną: `zrodla` z 14:37 zatrzymało się o 13:52 UTC na 300/503 (wczoraj tak samo). Procedura od dziś: długie kroki
+  (`zrodla`, `forward run`) uruchamiam na pierwszym planie z czekaniem w tej samej rutynie, nie w tle na zapas.
+  `zrodla` wznawia się samo (pamięć 20 h na spółkę): o 16:37 dokończone w ~5 min (204 pobrane, 289 z pamięci,
+  10 nieudanych), raport `broker/zrodla-2026-12-30.md`.
