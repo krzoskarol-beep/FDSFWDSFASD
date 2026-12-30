@@ -166,5 +166,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 0.82, DD 44.8%, CAGR 10.5% vs SPY 11.1% (PLN)",
   "zrodlo": "paper-trading/raport-vix-styl.md"
+ },
+ {
+  "id": "strategia-v19-usuniete-sp500",
+  "data": "2026-12-30",
+  "opis": "Usunięte z S&P 500 — kupno 5% na zamknięciu pierwszej sesji poza indeksem, trzymanie 60 sesji, rdzeń SPY",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 0.82, DD 32.5%, CAGR 15.8% vs SPY 16.0% (PLN)",
+  "zrodlo": "paper-trading/raport-usuniete-sp500.md"
  }
 ]

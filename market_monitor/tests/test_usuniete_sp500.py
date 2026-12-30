@@ -91,3 +91,11 @@ def test_no_look_ahead_future_prices_do_not_change_past():
     done = [(t.symbol, t.exit_day, round(t.pnl_pln, 9)) for t in tr if pd.Timestamp(t.exit_day) <= cut]
     done2 = [(t.symbol, t.exit_day, round(t.pnl_pln, 9)) for t in tr2 if pd.Timestamp(t.exit_day) <= cut]
     assert done == done2 and len(done) == 2
+
+
+def test_entry_skipped_when_real_price_below_one_dollar():
+    core = _core(6)
+    idx = core.index
+    bad = pd.DataFrame({"close": 50.0, "scale": 0.01}, index=idx)          # notowana 0,50 $ — błędna seria
+    eq, tr, sat, st = us.simulate_usd(core, {"BAD": bad}, [(idx[1], "BAD")], P, idx[0], 1000.0)
+    assert st["wejscia"] == 0 and st["bez_ceny"] == 1 and not tr

@@ -224,7 +224,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    różnicy wartość−wzrost; (3) w latach 2011–2026 wzrost mocno wyprzedzał wartość, więc domyślne 50/50 może przegrać
    z SPY niezależnie od sygnału — to porównamy wprost z benchmarkiem 50/50. Dopisana 21.12, parametry z publikacji,
    bez oglądania wyników na naszych danych.
-20. **Odbicie po usunięciu z S&P 500, rdzeń SPY + spółki usunięte** — Chen, Noronha i Singal (2004), „The Price
+20. **[ZBADANA 30.12 — odrzucona, `raport-usuniete-sp500.md`: w USD CAGR +13,3% vs SPY +13,5% (w PLN 15,8% vs 16,0%), PF 0,82, EV +0,03 R, DD 36,6% w USD, Deflated Sharpe 0,55 przy 469 próbach; 117 transakcji 2011–2026, pozycja vs SPY +0,87% przed i +0,22% po kosztach; tylko 38% usunięć ma notowania pod tickerem z pliku (U15); odporność 0/3; specyfikacja `frozen/strategia-v19-usuniete-sp500.yaml`] Odbicie po usunięciu z S&P 500, rdzeń SPY + spółki usunięte** — Chen, Noronha i Singal (2004), „The Price
    Response to S&P 500 Index Additions and Deletions: Evidence of Asymmetry and a New Explanation”, Journal of
    Finance 59(4); Harris i Gurel (1986). Wynik publikacji: spadek ceny usuniętych spółek wywołany sprzedażą funduszy
    indeksowych w pełni odrabia się w ciągu 60 sesji po dacie wejścia zmiany w życie. Reguła: kapitał domyślnie w
@@ -310,7 +310,7 @@ Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje s
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15), cykl FOMC (nr 17), VIX a styl (nr 19).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15), cykl FOMC (nr 17), VIX a styl (nr 19), usunięte z S&P 500 (nr 20).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 

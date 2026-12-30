@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "paper-trading" / "frozen" / "strategia-v19-usuniete-sp500.yaml"
 KEY = "usuniete_sp500"
 R_VOL = 0.15
+MIN_REAL_PX = 1.0     # poprawka 30.12 po 1. przebiegu: cena notowana < 1 $ = błędna seria (ticker innej spółki)
 
 
 def params_from_spec(spec: dict) -> dict:
@@ -114,15 +115,16 @@ def simulate_usd(core: pd.DataFrame, data: dict[str, pd.DataFrame], ents: list, 
         for sym in sorted(by_day.get(d, [])):
             df = data.get(sym)
             v = None if df is None else df["close"].get(d)
-            if v is None or not np.isfinite(v):
-                st["bez_ceny"] += 1
+            real = None if v is None or not np.isfinite(v) else \
+                float(v) * float(df["scale"].get(d, 1.0) if "scale" in df else 1.0)
+            if real is None or not np.isfinite(real) or real < MIN_REAL_PX:
+                st["bez_ceny"] += 1                   # brak notowania albo błędna seria (inna spółka pod tickerem)
                 continue
             if sym in pos or len(pos) >= p["max_positions"]:
                 st["bez_miejsca"] += 1
                 continue
             total = C + sum(q.value for q in pos.values())
             n = p["slot_weight"] * total
-            real = float(v) * float(df["scale"].get(d, 1.0) if "scale" in df else 1.0)
             cost = _leg(n, cc[i] * cscale[i], p) + _leg(n, real, p)
             if C < n + cost:
                 st["bez_miejsca"] += 1
