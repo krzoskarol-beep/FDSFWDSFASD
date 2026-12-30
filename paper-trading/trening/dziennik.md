@@ -290,3 +290,7 @@ co sugeruje, że ich przewaga to głównie ekspozycja na rynek, nie wybór spó�
 (oba pełne półprzewodników: MU, LRCX, AMAT, NVDA), liderzy +1,7 pkt (cyberbezpieczeństwo, MRNA). Portfele z
 list „konsensusu” są skoncentrowane w jednej branży — ich wynik to głównie zakład na półprzewodniki, nie wybór
 spółek. To argument za limitem udziału branży w regułach treningu (do rozważenia jako nowa wersja ksiąg, nie pod wynik).
+
+### 2026-12-30 13:44 UTC
+
+- brak nowych zleceń
