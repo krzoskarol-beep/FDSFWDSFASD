@@ -1314,6 +1314,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "vix_styl":
         from . import vix_styl
         main, rob, cov = vix_styl.run_study(args.spec)
+    elif spec.get("strategy_key") == "usuniete_sp500":
+        from . import usuniete_sp500
+        main, rob, cov = usuniete_sp500.run_study(args.spec)
     elif spec.get("strategy_key") == "berkshire_13f":
         from . import kopiowanie13f
         main, rob, cov = kopiowanie13f.run_study(args.spec)
@@ -1430,7 +1433,7 @@ def cmd_research_momentum(conn, args):
                  "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
                  "Poza oknem kapitał leży w gotówce bez odsetek — wynik nie zawiera oprocentowania gotówki.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
-    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") not in ("zwrot_nocny", "cykl_fomc", "vix_styl"):
+    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") not in ("zwrot_nocny", "cykl_fomc", "vix_styl", "usuniete_sp500"):
         notes = ["Uniwersum: stały koszyk ETF — bez skrzywienia przetrwania spółek; ETF z krótszą historią "
                  "(XLC od 2018, XLRE od 2015) wchodzą do rankingu po roku notowań.",
                  "ETF zostający w czołówce jest sprzedawany i kupowany ponownie przy rebalansie — koszty liczone podwójnie.",
@@ -1511,6 +1514,23 @@ def cmd_research_momentum(conn, args):
                  "„Transakcja” = nieprzerwany pobyt w SPY; R = wartość pozycji × 15% × √(n/252). Równa waga uniwersum = "
                  "SPY trzymany stale.",
                  "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "usuniete_sp500":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: skład S&P 500 z datami ({cov['zrodlo']}), notowania Yahoo skorygowane o dywidendy (pamięć "
+                 f"cache.db). Usunięć od startu: {cov['usuniec']}, z notowaniami pod tickerem z pliku: "
+                 f"{cov['z_notowaniami']} ({cov['z_notowaniami'] / max(cov['usuniec'], 1) * 100:.0f}%) — reszta to "
+                 "głównie przejęcia i zmiany nazw (U15); pominięte z góry, bo nie da się ich kupić pod tym tickerem.",
+                 f"Wariant główny: {inf['wejscia']} wejść, {inf['bez_ceny']} pominiętych bez ceny w dniu wejścia, "
+                 f"{inf['bez_miejsca']} bez wolnego miejsca; średni udział satelity "
+                 f"{momentum._f((inf['sredni_satelita'] or 0) * 100, '.1f')}% portfela.",
+                 f"Wynik pozycji względem tej samej kwoty w SPY: przed kosztami "
+                 f"{momentum._f(inf['brutto_wzgl_pct'], '+.2f')}%, po kosztach "
+                 f"{momentum._f(inf['netto_wzgl_pct'], '+.2f')}% kwoty pozycji (średnio).",
+                 "Zaangażowanie: zawsze 100% w akcjach (rdzeń SPY + satelita); wariant core=BIL trzyma resztę w BIL.",
+                 "„Transakcja” = pozycja w usuniętej spółce; wynik = spółka minus SPY w tym samym okresie po kosztach; "
+                 "R = kwota × 15% × √(n/252). Bramka liczona w PLN i powtórzona w USD; przejście wymaga obu.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "vix_styl":
         inf = main.info
