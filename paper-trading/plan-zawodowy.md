@@ -305,6 +305,23 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    (wtedy badanie informacyjne, bramki nie luzujemy); (2) splity robią głównie spółki po dużych wzrostach — efekt
    częściowo pokrywa się z momentum, raport poda to wprost. Dopisana 29.12, parametry z publikacji, bez oglądania
    wyników na naszych danych.
+25. **„Psy Dow” — 10 spółek DJIA o najwyższej stopie dywidendy, rebalans roczny** — McQueen, Shields i Thorley
+   (1997), „Does the »Dow-10 Investment Strategy« Beat the Dow Statistically and Economically?”, Financial
+   Analysts Journal 53(4); O'Higgins i Downes (1991),
+   „Beating the Dow”. Wynik publikacji: 10 spółek z 30 w DJIA o najwyższej stopie dywidendy, kupionych po równo na
+   koniec roku i trzymanych rok, biło DJIA o ok. 3 pkt rocznie (1946–1995), ale po korekcie o ryzyko, koszty i podatki
+   przewaga malała — to sprawdzian, czy cokolwiek zostało. Reguła: na zamknięciu ostatniej sesji roku stopa dywidendy
+   = suma dywidend wypłaconych (dzień ex) w ostatnich 12 miesiącach / cena zamknięcia, liczona dla 30 spółek należących
+   wtedy do DJIA; kupno 10 najwyższych po równo, trzymanie do ostatniej sesji następnego roku, potem rebalans; zawsze
+   100% w akcjach. Odporność (z góry): 5 spółek („Small Dogs” — 5 najtańszych z 10, O'Higgins); 20 spółek; skład
+   bieżący DJIA zamiast historycznego (pokazuje skrzywienie przetrwania). Porównania: SPY, DIA i równa waga 30 spółek
+   DJIA. Rodzina: dochód / stopa dywidendy (wartość przez dywidendę) — dotąd niebadana (inna niż momentum, odwrócenie
+   nr 22, niska zmienność nr 4). Zgodna z wnioskami: pełna ekspozycja, 10 pozycji, obrót raz w roku. Dane: dywidendy i
+   ceny z Yahoo (darmowe, `Ticker.dividends`); historyczny skład DJIA — brak w kodzie, darmowe źródło: lista zmian
+   składu w Wikipedii („Historical components of the Dow Jones Industrial Average”) → dopisane jako U17. Uwagi z góry:
+   (1) od 2011 w DJIA zmienia się ok. 1–2 spółek rocznie, więc skład historyczny łatwo odtworzyć ręcznie z datami;
+   (2) 15 lat × 10 pozycji = ok. 150 transakcji — warunek ≥ 100 spełniony tylko przy liczeniu każdej pozycji rocznej
+   jako transakcji. Dopisana 30.12, parametry z publikacji, bez oglądania wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.

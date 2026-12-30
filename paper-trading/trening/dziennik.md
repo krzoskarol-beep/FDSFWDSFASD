@@ -294,3 +294,8 @@ spółek. To argument za limitem udziału branży w regułach treningu (do rozwa
 ### 2026-12-30 13:44 UTC
 
 - brak nowych zleceń
+
+**Wniosek 30.12 (własny):** SPY −1,0% od wczoraj (od startu +4,2%), a liderzy zyskali i jako jedyny portfel są nad
+SPY (+5,9%, +1,8 pkt) — trzymają mało spółek z dala od półprzewodników. Zbieg spadł pod zero (−0,6%), analitycy
+prawie wyzerowali zysk: koncentracja w jednej branży działa w obie strony szybciej niż wybór spółek. Wciąż 0
+zamkniętych transakcji, więc to tylko obserwacja, nie wniosek o skuteczności.

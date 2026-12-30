@@ -103,3 +103,9 @@ jak w badaniu głównym, wynik w PLN i w USD.
   przewagę. Rodzina „zmienność implikowana jako sygnał krótkoterminowy” zamknięta; z kolejki zostają rodziny
   wolnoobrotowe: przepływy indeksowe (20), długie odwrócenie (22), sezonowość przekrojowa (23), splity (24),
   fundamenty (16, 18 — U13).
+- 30.12 — hipoteza 20 (odbicie po usunięciu z S&P 500) odrzucona: pozycje dały względem SPY +0,87% przed i +0,22%
+  po kosztach w 60 sesji — efekt istnieje, ale jest za mały, by przy 5% kapitału na pozycję podnieść wynik całości
+  (+13,3% vs SPY +13,5% w USD). Lekcja o danych: badania na spółkach usuniętych z indeksu wymagają sprawdzenia, czy
+  ticker w Yahoo to wciąż ta sama spółka (pierwszy przebieg kupował CPWR po 0,003 $) — 62% usunięć nie ma notowań.
+  Rodzina „przepływy indeksowe” bez przewagi po kosztach; kolejne: polityka Fed (21), długie odwrócenie (22),
+  sezonowość przekrojowa (23), splity (24), dywidendy (25).

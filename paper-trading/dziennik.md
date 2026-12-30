@@ -707,3 +707,14 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
   (`zrodla`, `forward run`) uruchamiam na pierwszym planie z czekaniem w tej samej rutynie, nie w tle na zapas.
   `zrodla` wznawia się samo (pamięć 20 h na spółkę): o 16:37 dokończone w ~5 min (204 pobrane, 289 z pamięci,
   10 nieudanych), raport `broker/zrodla-2026-12-30.md`.
+
+### 2026-12-30 wieczór (rutyna 22:37) — hipoteza 20, hipoteza 25
+
+- **Ulepszenie dnia = hipoteza 20 (usunięte z S&P 500)**, pełna procedura: specyfikacja v19 przed kodem (b848a92),
+  kod `usuniete_sp500.py` + 6 testów bez sieci, mutacja „cena z jutra” wykryta (92c860d), badanie (19cc2c1).
+  **Błąd znaleziony i poprawiony w trakcie:** pierwszy przebieg kupował tickery należące dziś do innych firm (CPWR po
+  0,003 $), co dawało absurdalne koszty (PF 0,45, DD 66%); dodana reguła danych: cena notowana < 1 $ w dniu wejścia =
+  błędna seria. **Odrzucona przed i po poprawce:** w USD +13,3% vs SPY +13,5%, PF 0,82, DSR 0,55 przy 469 próbach.
+- **Nowa hipoteza 25:** „Psy Dow” (McQueen, Shields i Thorley 1997; O'Higgins 1991), rodzina dywidendy; dane składu
+  DJIA dopisane do kolejki jako U17.
+- Trening: SPY od startu +4,2%; liderzy +5,9% (jedyny nad SPY), zbieg −0,6%.

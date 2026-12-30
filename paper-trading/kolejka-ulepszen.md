@@ -117,3 +117,7 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
 - Zamrożonych YAML nie edytować, `rehash` tylko dla nowej specyfikacji przed kodem.
 - Nic nie włącza handlu: przejście bramki = informacja dla Karola. Tryb live, `resume`, zlecenia — tylko Karol.
 - Wszystkie testy muszą przechodzić przed commitem; każda zmiana w dzienniku.
+- [ ] U17. (30.12, nowe źródło, do hipotezy 25) Historyczny skład DJIA 2010–2026 z datami zmian — darmowo z Wikipedii
+  („Historical components of the Dow Jones Industrial Average”, licencja CC BY-SA), zapis jako
+  `paper-trading/dane/djia-sklad.json` z adresem i datą pobrania, test parsera bez sieci. Wikipedia nie jest na liście
+  dozwolonych hostów: pobranie przez Firecrawl (scrape) albo prośba do Karola o dodanie hosta.
