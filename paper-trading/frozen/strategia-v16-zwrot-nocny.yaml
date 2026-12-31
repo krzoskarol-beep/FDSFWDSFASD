@@ -1,0 +1,62 @@
+# Strategia v16 — zwrot nocny, SPY, profil agresywny (tylko papier).
+# Hipoteza nr 15 z paper-trading/plan-zawodowy.md. Specyfikacja zapisana PRZED kodem i wynikiem (24.12.2026,
+# rutyna dzienna; Karol 15.12: „testuj nowe strategie, zostawiaj tylko te, które działają”).
+# Źródła: Cooper, Cliff i Gulen (2008), „Return Differences between Trading and Non-Trading Hours: Like Night and
+# Day”; Kelly i Clark (2011), „Returns in Trading versus Non-Trading Hours: The Difference Is Day and Night”,
+# Journal of Asset Management 12; Lou, Polk i Skouras (2019), „A Tug of War: Overnight versus Intraday Expected
+# Returns”, Journal of Financial Economics 134(1).
+# Parametry przepisane z planu: kupno SPY na zamknięciu, sprzedaż na otwarciu następnej sesji, codziennie; koszty
+# jak w badaniu głównym za każdą stronę.
+# Uzupełnienia (przed wynikiem):
+# - ceny skorygowane o dywidendy i splity (Yahoo); dywidenda wypada na otwarciu dnia odcięcia, więc należy się
+#   posiadaczowi nocnemu — korekta cen ją uwzględnia;
+# - koszt: 10 pb wartości obrotu za każdą stronę (prowizja z badania głównego; poślizg 0,02 $ na akcję SPY to ok.
+#   0,05 pb — pomijalny i pominięty); w dzień gotówka bez odsetek;
+# - „transakcja” do bramki = jedna noc; R = wartość pozycji × 15% / √252 (jak v8 i v10, w skali dziennej);
+# - równa waga uniwersum = sam SPY (uniwersum ma jeden instrument) — strategia musi pobić SPY trzymany stale.
+# Uwaga zapisana z góry (z planu): ok. 250 transakcji rocznie — oczekiwane odrzucenie przez koszty; badanie mierzy,
+# ile premii nocnej zostaje po kosztach. Po zapisaniu parametry nie są strojone.
+
+schema_version: 1
+id: strategia-v16-zwrot-nocny
+name: "Zwrot nocny — SPY kupiony na zamknięciu, sprzedany na otwarciu następnej sesji, codziennie"
+registered_at: "2026-12-24"
+content_hash: "sha256:b196e9ac3a1383dc25f38c2cb717f4232d159de6b1cdff89ee59955fa7aec4ee"
+
+market: US
+strategy_key: zwrot_nocny
+universe:
+  symbols: [SPY]
+  benchmark: SPY
+
+signal:
+  skip_weekends: false             # także noc z piątku na poniedziałek
+
+portfolio:
+  capital_pln: 10000.0
+  leverage: 1.0
+
+costs:
+  cost_bps_per_side: 10.0
+
+period:
+  test_start: "2011-01-01"
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+  also_in_usd: true                # te same warunki w USD; przejście wymaga obu walut
+
+robustness:                        # sprawdzenia informacyjne, NIE do wyboru wariantu
+  variants:
+  - {cost_bps_per_side: 1.0}       # tani broker ETF
+  - {cost_bps_per_side: 0.0}       # przed kosztami — ile premii nocnej w ogóle jest
+  - {skip_weekends: true}          # bez nocy piątek → poniedziałek
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie przejdzie — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."

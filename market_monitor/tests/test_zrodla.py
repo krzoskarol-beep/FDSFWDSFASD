@@ -64,3 +64,28 @@ def test_ostrzezenie_o_starych_danych():
     assert "UWAGA" in z.freshness(pd.Timestamp("2026-11-12 19:53"), NOW, "R")
     assert "UWAGA" not in z.freshness(pd.Timestamp("2026-12-09"), NOW, "I")
     assert "brak danych" in z.freshness(None, NOW, "X")
+
+
+class _FakeTicker:
+    """yfinance przy 401/429 loguje ERROR i oddaje pustą tabelę zamiast rzucać wyjątek."""
+    def __init__(self, sym, fail):
+        self.sym, self.fail = sym, fail
+
+    def _get(self):
+        if self.fail:
+            import logging
+            logging.getLogger("yfinance").error('HTTP Error 401: Unauthorized {"description":"Invalid Crumb"}')
+        return pd.DataFrame()
+
+    upgrades_downgrades = property(lambda self: self._get())
+    insider_transactions = property(lambda self: self._get())
+
+
+def test_blad_yahoo_w_logu_to_nieudane_pobranie_i_ponowienie_nastepnym_razem(monkeypatch):
+    monkeypatch.setattr(z.time, "sleep", lambda s: None)
+    conn = sqlite3.connect(":memory:")
+    rep = z.fetch(conn, ["BAD", "OK"], progress=lambda m: None, pause=0,
+                  ticker=lambda s: _FakeTicker(s, fail=(s == "BAD")))
+    assert rep == {"pobrane": 1, "z_pamieci": 0, "nieudane": 1}
+    marked = {r[0] for r in conn.execute("SELECT symbol FROM zrodla_pobrania")}
+    assert marked == {"OK"}                       # BAD nie jest oznaczony jako świeży — kolejny przebieg spróbuje znowu

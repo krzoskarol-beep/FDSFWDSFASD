@@ -134,5 +134,53 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 1.70, DD 29.7%, CAGR 9.3% vs SPY 15.7% (PLN)",
   "zrodlo": "paper-trading/raport-halloween.md"
+ },
+ {
+  "id": "strategia-v15-premia-wynikow",
+  "data": "2026-12-23",
+  "opis": "Premia za ogłoszenie wyników — S&P 500, kupno 5 sesji przed przewidywaną datą raportu, wyjście sesję po niej",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 1.00, DD 40.0%, CAGR -0.0% vs SPY 16.0% (PLN)",
+  "zrodlo": "paper-trading/raport-premia-wynikow.md"
+ },
+ {
+  "id": "strategia-v16-zwrot-nocny",
+  "data": "2026-12-24",
+  "opis": "Zwrot nocny — SPY kupiony na zamknięciu, sprzedany na otwarciu następnej sesji, codziennie",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 0.45, DD 99.8%, CAGR -32.7% vs SPY 16.0% (PLN)",
+  "zrodlo": "paper-trading/raport-zwrot-nocny.md"
+ },
+ {
+  "id": "strategia-v17-cykl-fomc",
+  "data": "2026-12-28",
+  "opis": "Cykl FOMC — SPY w parzystych tygodniach od posiedzenia (dni −1…3, 9…13, 19…23, 29…33), poza nimi BIL",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 0.89, DD 54.7%, CAGR -1.9% vs SPY 16.0% (PLN)",
+  "zrodlo": "paper-trading/raport-cykl-fomc.md"
+ },
+ {
+  "id": "strategia-v18-vix-styl",
+  "data": "2026-12-29",
+  "opis": "VIX a styl — 100% IWD gdy VIX ≥ SMA75 +20%, 100% IWF gdy ≤ −20%, trzymanie 10 sesji, poza sygnałem 50/50",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 0.82, DD 44.8%, CAGR 10.5% vs SPY 11.1% (PLN)",
+  "zrodlo": "paper-trading/raport-vix-styl.md"
+ },
+ {
+  "id": "strategia-v19-usuniete-sp500",
+  "data": "2026-12-30",
+  "opis": "Usunięte z S&P 500 — kupno 5% na zamknięciu pierwszej sesji poza indeksem, trzymanie 60 sesji, rdzeń SPY",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 0.82, DD 32.5%, CAGR 15.8% vs SPY 16.0% (PLN)",
+  "zrodlo": "paper-trading/raport-usuniete-sp500.md"
+ },
+ {
+  "id": "strategia-v20-fed-sektory",
+  "data": "2026-12-31",
+  "opis": "Fed a sektory — łagodzenie: XLY/XLF/XLK, zacieśnianie: XLP/XLU/XLV, zmiana na otwarciu po komunikacie",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 84.44, DD 56.7%, CAGR 11.1% vs SPY 11.0% (PLN)",
+  "zrodlo": "paper-trading/raport-fed-sektory.md"
  }
 ]

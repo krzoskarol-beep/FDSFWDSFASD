@@ -539,3 +539,194 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 18.12 zweryfikowana, pokrycie 489/503): 0 zamkniętych transakcji, 2 otwarte pozycje, wynik
   −14,94 zł (≈ −3,6 $, −0,15%; dzień wcześniej −24,46 zł), DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +0,9%
   (721,14 → 727,39 $). Nadal za mało danych do porównania z badaniem.
+
+## 2026-12-20 (niedziela) — przegląd tygodnia 14–20.12
+
+- Bramka (ponowny walk-forward z nowymi danymi): bez zmian statusu — żadna strategia nie weszła ani nie wypadła;
+  nadal żadna nie jest dopuszczona, system nie generuje zleceń. Trend SEPA US osłabł: 524 → 565 transakcji OOS,
+  PF 1,40 → 1,31, EV +0,238 → +0,201 R (DD 26,6%). GPW-trend „dopuszczona” tylko w wariancie wrażliwości 30 000 zł
+  (informacyjnie, nie do handlu).
+- Papier tygodnia: 0 zamkniętych transakcji, 0 zł, zasady tak/nie 0/0. Dane: 66/66 spółek GPW do handlu, 0 błędów,
+  141 ostrzeżeń (starsze luki poza oknem kontroli).
+- Forward v1 (sesja 18.12, pokrycie 493/503): 0 transakcji, 2 otwarte, −16,73 zł (−0,17%), DD 0,3% vs SPY +2,55% w PLN
+  — kontynuuj; stop nie zadziałał. Pierwszy przebieg przerwany blokadą bazy (równolegle z badaniem), drugi poprawny.
+- Hipotezy zbadane w tygodniu: 4 (nr 5 v12, 6 v13, 13 v14; nr 4 v11 z 15.12) — wszystkie odrzucone, żadna nie bije SPY
+  w PLN, Deflated Sharpe 0,00–0,24. Rejestr: 464 próby (17 wpisów, w tym 405 reguł laboratorium); przeszło 0.
+- Niezbadane w sekcji 4: 14, 15, 16, 17, 18 (+10 czeka na dane) — ≥ 3, więc bez nowych hipotez w tym przeglądzie.
+- Odprawa 18.12: risk-off, SPY −0,6% od SMA200, 53% spółek nad SMA200, zmienność 96. percentyl; najsilniejsze
+  sektory: dobra podstawowe, użyteczność publiczna, ochrona zdrowia.
+
+## 2026-12-21 (poniedziałek) — rutyna 14:37: poprawka składu S&P 500
+
+- **Błąd danych:** plik składu S&P 500 (fja05680/sp500) dostał nową kolumnę `company`; parser sprawdzał nagłówek
+  po kolejności kolumn, więc odprawa (i forward) kończyły się błędem „nieoczekiwany format”. Poprawka: nagłówek
+  sprawdzany po nazwach kolumn; test bez sieci dla nowego formatu; 525 testów przechodzi. Skład: 503 bieżące spółki.
+- Odprawa, raport brokerski, nowe źródła, trening (7 zleceń papierowych na otwarcie), cykl — bez handlu.
+
+### 2026-12-21 wieczór (rutyna 22:37) — druga zmiana źródła składu S&P 500, hipoteza 19
+
+- **Ulepszenie dnia = błąd znaleziony dziś (pozycja 1 kolejki), więc bez badania hipotezy:** po południu fja05680/sp500
+  przemianował plik składu (`S&P 500 Ticker Intervals.csv`; stary adres 404, forward przerwany) i przepisał historię
+  sprzed 2019 r. na tickery z dnia notowania. Adres zmieniony, test bez sieci, 526 testów przechodzi; U15 w kolejce
+  (wpływ na pokrycie notowań 2011–2018, wersja źródła w raportach).
+- **Nowa hipoteza 19:** rotacja wartość/wzrost sygnałem VIX (Copeland i Copeland 1999), rodzina opcje / zmienność
+  implikowana; ETF IWD/IWF, zawsze pełna ekspozycja. Kolejka niezbadanych: 14, 15, 16, 17, 18, 19 (10 czeka na dane).
+- Forward v1 (sesja 21.12 zweryfikowana, pokrycie 492/503): 0 transakcji, 2 otwarte, −5,93 zł (≈ −1,4 $, −0,06%),
+  DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +1,4% (721,14 → 731,48 $).
+- Trening: SPY od startu +4,4%; nad SPY tylko analitycy (+5,3%) i insiderzy (+4,9%); 0 zamkniętych transakcji.
+
+## 2026-12-22 (wtorek) — rutyna 14:37
+
+- Odprawa, raport brokerski, nowe źródła, trening (zlecenia papierowe na otwarcie), cykl — bez handlu.
+- **Błąd danych do poprawy wieczorem:** `zrodla` — Yahoo zwracało 401 „Invalid Crumb” (691 błędów yfinance), a
+  licznik pokazał 503 pobrane i 0 nieudanych: yfinance przy błędzie oddaje pustą tabelę, którą liczymy jak sukces.
+  Raport opiera się dziś głównie na historii z pamięci (świeże zmiany rekomendacji i Form 4 mogą brakować).
+
+### 2026-12-22 wieczór (rutyna 22:37) — poprawka `zrodla`, hipoteza 20
+
+- **Ulepszenie dnia = błąd znaleziony dziś, bez badania hipotezy:** `zrodla` liczy teraz błąd zalogowany przez
+  yfinance (401/„Invalid Crumb”) jako nieudaną próbę (do 3 prób); spółka bez udanego pobrania nie jest oznaczana jako
+  świeża, więc kolejny przebieg ponowi pobranie, a licznik „nieudane” pokazuje prawdę. Test bez sieci; 527 testów.
+- **Nowa hipoteza 20:** odbicie po usunięciu z S&P 500 (Chen, Noronha i Singal 2004), rodzina przepływy funduszy
+  indeksowych; rdzeń SPY + 5% na usuniętą spółkę przez 60 sesji. Kolejka niezbadanych: 14–20 (10 czeka na dane).
+- Forward v1 (sesja 22.12 zweryfikowana, pokrycie 488/503): 0 zamkniętych transakcji, 3 otwarte pozycje, −3,01 zł
+  (≈ −0,7 $, −0,03%), DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +1,0% (721,14 → 728,70 $).
+- Trening: SPY od startu +4,0%; wszystkie 7 portfeli pod SPY (od insiderzy +3,7% do podwyzki +0,7%); 0 zamkniętych.
+
+### 2026-12-23 14:37 — odprawa, raport brokerski, źródła, trening
+
+- Rynek: risk-off (SPY −0,5% od SMA200, −1,2% od SMA50; 56% spółek nad SMA200, 43% nad SMA50; zmienność 88. percentyl).
+  Najsilniejsze: użyteczność, dobra podstawowe, ochrona zdrowia; najsłabsza technologia (−10,8 pkt vs SPY, 3 mies.).
+- `zrodla` po wczorajszej poprawce liczy uczciwie: 435 pobranych, 68 nieudanych (Yahoo 401/429, 411 błędów w logu);
+  wczoraj ten sam problem dawał fałszywe „503 pobrane, 0 nieudanych”. Nieudane spółki nie są oznaczone jako świeże.
+  Koszt: ponowienia wydłużyły przebieg do ok. 40 min.
+- Trening: decyzje podjęte przed otwarciem (ok. 14:10 UTC), gdy `zrodla` jeszcze pobierało — portfele podwyzki i
+  insiderzy oparły się na historii z poprzednich dni (bez zaglądania w przyszłość). Zlecenia: XOM, VRT, CRWD, XYZ,
+  DAL, NDAQ, GEV.
+- Bramka: brak dopuszczonych strategii; brak handlu; limity i wyłącznik OK.
+
+### 2026-12-23 wieczór (rutyna 22:37) — badanie hipotezy 14, hipoteza 21
+
+- **Ulepszenie dnia = hipoteza 14 (premia za ogłoszenie wyników), pełna procedura:** specyfikacja
+  `frozen/strategia-v15-premia-wynikow.yaml` zapisana i wysłana przed kodem (3ca496e), kod `premia_wynikow.py` z 10
+  testami bez sieci (test braku zaglądania w przyszłość sprawdzony dwiema celowymi mutacjami — obie wykryte; 537
+  testów), badanie na datach raportów z pamięci (badanie PEAD, bez nowych zapytań do Yahoo).
+- **Wynik: odrzucona.** W USD CAGR −2,1% vs SPY +13,6%, DD 48,0%, Sharpe −0,07, Deflated Sharpe 0,00 przy 465 próbach;
+  PF 1,00 przy 4347 transakcjach; przed kosztami +0,47% na sygnał (trafność 55%); odporność 0/3. Raport
+  `raport-premia-wynikow.md`, wpis w rejestrze prób (465).
+- **Nowa hipoteza 21:** rotacja sektorów wg kierunku polityki Fed (Conover, Jensen, Johnson i Mercer 2008), rodzina
+  makro / polityka pieniężna, zawsze pełna ekspozycja w ETF sektorowych. Kolejka niezbadanych: 15–21 (10 czeka na dane).
+- Forward v1 (sesja 23.12 zweryfikowana, pokrycie 480/503): 0 zamkniętych transakcji, 3 otwarte pozycje, +3,05 zł
+  (≈ +0,7 $, +0,03%), DD 0,29% — kontynuuj.
+- Trening: SPY od startu +4,8%; wszystkie 7 portfeli pod SPY (insiderzy +4,6%, wieloryby +3,3%, analitycy +3,1%,
+  liderzy +2,6%, zbieg +2,4%, jakosc +1,6%, podwyzki +1,2%); 0 zamkniętych.
+
+### 2026-12-24 14:37 — odprawa, raport brokerski, źródła, trening (sesja skrócona do 13:00 NY)
+
+- Rynek: neutralny/mieszany (SPY +0,3% od SMA200, −0,3% od SMA50; 57% spółek nad SMA200, 47% nad SMA50; zmienność
+  88. percentyl). Najsilniejsze: użyteczność, dobra podstawowe, nieruchomości; najsłabsza technologia (−10,2 pkt, 3 mies.).
+- `zrodla`: 464 pobrane, 39 nieudanych (Yahoo; uczciwie liczone od poprawki 22.12); w ostatnich 7 dniach brak
+  podwyżek rekomendacji. Zakupy insiderów (30 dni): HOOD 29,9 mln $, SKYD 14,5 mln $, CRH 5,3 mln $.
+- Trening (decyzje przed otwarciem, po pełnym pobraniu źródeł): TER, SN, MSFT, SNDK, MCHP; jakosc i podwyzki bez zlecenia.
+- Bramka: brak dopuszczonych strategii; brak handlu; limity i wyłącznik OK.
+
+### 2026-12-24 wieczór (rutyna 22:37) — badanie hipotezy 15, blokada forward, hipoteza 22
+
+- **Ulepszenie dnia = hipoteza 15 (zwrot nocny SPY), pełna procedura:** specyfikacja
+  `frozen/strategia-v16-zwrot-nocny.yaml` wysłana przed kodem (fc164f0), kod `zwrot_nocny.py` z 6 testami bez sieci
+  (mutacja z wyceną z przyszłego otwarcia wykryta przez test braku zaglądania w przyszłość; 543 testy), badanie.
+- **Wynik: odrzucona.** W USD CAGR −34,1% vs SPY +13,6%, PF 0,45, DD 99,9%, Deflated Sharpe 0,00 przy 466 próbach;
+  przed kosztami +3,7 pb na noc vs 20 pb kosztu; bez kosztów +9,1% rocznie < SPY. Raport `raport-zwrot-nocny.md`.
+  Przy okazji poprawka raportu: ogólna gałąź uwag dla koszyków ETF przechwytywała v16 (wynik bez zmian).
+- **Forward v1 — przebieg 24.12 PRZERWANY przez strażnika** („Korekta zmienia historyczne wykonania”). Diagnostyka
+  bez zapisu: Yahoo poprawiło otwarcie GM z 22.12 (91,98 → 91,75 $). Stan forward bez zmian (ostatni ważny: 23.12,
+  0 transakcji, 3 otwarte pozycje, +3,05 zł, DD 0,29%). Strażnika nie luzuję; poprawka opisana jako U16 (priorytet 1).
+- **Nowa hipoteza 22:** odwrócenie długoterminowe — 35 „przegranych” 3 lat (De Bondt i Thaler 1985), rodzina
+  długoterminowe odwrócenie / przesadna reakcja. Kolejka niezbadanych: 16–22 (10 czeka na dane).
+- Trening: SPY od startu +5,7%; wszystkie 7 portfeli pod SPY (insiderzy +5,4%, wieloryby +3,9%, analitycy +3,3%,
+  liderzy +2,9%, zbieg +2,3%, jakosc +2,2%, podwyzki +1,5%); 0 zamkniętych.
+
+### 2026-12-27 (niedziela) — przegląd tygodnia 21–24.12
+
+- Badanie walk-forward z nowymi danymi: bez zmian w bramce — żadna strategia nie przeszła. SEPA US najbliżej
+  (PF 1,34, EV +0,23 R, ale DD 23,0% > 15%); premia_wynikow US PF 1,05; etf_mr PF 0,99. Cykl: 0 transakcji, 0 zł.
+- Forward v1: nadal zablokowany przez strażnika (korekta Yahoo GM z 22.12, U16) — stan z 23.12 bez zmian
+  (0 transakcji, +3 zł, DD 0,3%); SPY w tym okresie +3,7% w PLN.
+- Tydzień ulepszeń: poprawka `zrodla` (błędy Yahoo liczone jako nieudane), hipoteza 14 (premia za ogłoszenie
+  wyników) i 15 (zwrot nocny) zbadane i odrzucone; dopisane hipotezy 20–22; rejestr: 466 prób, 0 przeszło.
+  Niezbadanych hipotez 7 (16–22) — nowych nie dopisuję.
+
+### 2026-12-28 14:37 (rutyna przed sesją)
+
+- Odprawa: rynek neutralny (SPY +1,0% nad SMA200, 60% spółek nad SMA200), najsilniejsze sektory defensywne
+  (użyteczność publiczna, nieruchomości, dobra podstawowe). Brak dopuszczonych strategii, brak zleceń.
+- Raport brokerski przekroczył 10 min (ponowione w tle, rc=0, 13:56 UTC). `trening-decyduj` o 13:57 UTC przed
+  otwarciem, na danych `zrodla` z 24.12 (świeże `zrodla` liczone w tle po decyzji): brak nowych zleceń — wszystkie
+  spółki z list są już w portfelach, lista podwyżek z 7 dni pusta.
+
+### 2026-12-28 wieczór (rutyna 22:37) — hipoteza 17, forward nadal zablokowany, hipoteza 23
+
+- **Ulepszenie dnia = hipoteza 17 (parzyste tygodnie cyklu FOMC)**, pełna procedura (nr 16 i 18 czekają na dane
+  SEC — U13): specyfikacja `frozen/strategia-v17-cykl-fomc.yaml` przed kodem (3587401); kod `cykl_fomc.py`, kalendarz
+  129 planowanych posiedzeń z federalreserve.gov w `dane/fomc-posiedzenia.json` (z SHA-256 stron), 8 testów bez
+  sieci, mutacja „zwrot z następnej sesji” wykryta; 551 testów (1a33113); badanie.
+- **Wynik: odrzucona.** W USD CAGR −4,0% vs SPY +13,6%, PF 0,89, DD 55,6%, Deflated Sharpe 0,00 przy 467 próbach.
+  Przed kosztami +0,23% na pobyt w SPY (trafność 61%) wobec 40 pb kosztu dwóch zmian; poza próbą autorów
+  (2017–2026) −5,7% vs SPY +14,4%. Raport `raport-cykl-fomc.md`.
+- **Forward v1:** przebieg 28.12 znów przerwany przez strażnika (korekta Yahoo GM z 22.12, U16 czeka na decyzję
+  Karola). Stan z 23.12 bez zmian: 0 transakcji, +3,05 zł, DD 0,29%.
+- **Nowa hipoteza 23:** sezonowość zwrotów sektorów — Keloharju, Linnainmaa i Nyberg (2016); rodzina sezonowość
+  przekrojowa.
+- Trening: SPY od startu +5,4%; wszystkie 7 portfeli pod SPY, ale 4 z 7 zyskały w spadkowej sesji.
+
+### 2026-12-29 14:37 (rutyna przed sesją)
+
+- Odprawa: rynek neutralny (SPY +0,7% nad SMA200, 61% spółek nad SMA200), najsilniejsze sektory defensywne.
+  Brak dopuszczonych strategii, brak zleceń.
+- Raport brokerski za pierwszym razem przerwany przez „database is locked” — uruchomiłem go równolegle z odprawą
+  (błąd kolejności w rutynie, nie w kodzie); ponowiony po odprawie, rc=0. `trening-decyduj` o 14:01 UTC przed
+  otwarciem: brak nowych zleceń (spółki z list już w portfelach). `zrodla` liczone w tle po decyzji.
+
+### 2026-12-29 wieczór (rutyna 22:37) — hipoteza 19, hipoteza 24, restart kontenera
+
+- **Restart kontenera w ciągu dnia:** `zrodla` uruchomione o 14:02 zostało przerwane o 14:08 (kontener odtworzony,
+  uptime 0 min o 21:37). Raport z 17:37 podał „350/503” z nieaktualnego logu — to był błąd raportu, nie postęp.
+  Na jutro: `zrodla` w tle z zapisem rc i sprawdzeniem, czy proces żyje, zanim podam postęp.
+- **Ulepszenie dnia = hipoteza 19 (VIX a styl, IWD/IWF)**, pełna procedura: specyfikacja v18 przed kodem
+  (75a3908), kod `vix_styl.py` + 6 testów bez sieci, mutacja „sygnał z jutra” wykryta (2f0c66f), badanie.
+  **Odrzucona:** w USD +10,0% vs SPY +10,6% i 50/50 +10,4%, PF 0,82, DSR 0,44 przy 468 próbach; sygnały po kosztach
+  −1 566 $ wobec 50/50. Poprawka miary obrotu w raporcie (krotność bieżącej wartości) — wynik bez zmian.
+- **Nowa hipoteza 24:** dryf po splicie akcji (Ikenberry, Rankine i Stice 1996; Desai i Jain 1997), rodzina
+  zdarzenia korporacyjne / sygnał zarządu.
+- Trening: SPY od startu +5,1%; wszystkie portfele pod SPY; duży rozrzut dnia przez koncentrację w półprzewodnikach.
+
+### 2026-12-30 17:37 — przyczyna przerwanego `zrodla`
+
+- Kontener jest odtwarzany kilka minut po zakończeniu rutyny (uptime 0 min o 13:37 i 16:37), więc procesy w tle
+  giną: `zrodla` z 14:37 zatrzymało się o 13:52 UTC na 300/503 (wczoraj tak samo). Procedura od dziś: długie kroki
+  (`zrodla`, `forward run`) uruchamiam na pierwszym planie z czekaniem w tej samej rutynie, nie w tle na zapas.
+  `zrodla` wznawia się samo (pamięć 20 h na spółkę): o 16:37 dokończone w ~5 min (204 pobrane, 289 z pamięci,
+  10 nieudanych), raport `broker/zrodla-2026-12-30.md`.
+
+### 2026-12-30 wieczór (rutyna 22:37) — hipoteza 20, hipoteza 25
+
+- **Ulepszenie dnia = hipoteza 20 (usunięte z S&P 500)**, pełna procedura: specyfikacja v19 przed kodem (b848a92),
+  kod `usuniete_sp500.py` + 6 testów bez sieci, mutacja „cena z jutra” wykryta (92c860d), badanie (19cc2c1).
+  **Błąd znaleziony i poprawiony w trakcie:** pierwszy przebieg kupował tickery należące dziś do innych firm (CPWR po
+  0,003 $), co dawało absurdalne koszty (PF 0,45, DD 66%); dodana reguła danych: cena notowana < 1 $ w dniu wejścia =
+  błędna seria. **Odrzucona przed i po poprawce:** w USD +13,3% vs SPY +13,5%, PF 0,82, DSR 0,55 przy 469 próbach.
+- **Nowa hipoteza 25:** „Psy Dow” (McQueen, Shields i Thorley 1997; O'Higgins 1991), rodzina dywidendy; dane składu
+  DJIA dopisane do kolejki jako U17.
+- Trening: SPY od startu +4,2%; liderzy +5,9% (jedyny nad SPY), zbieg −0,6%.
+
+### 2026-12-31 wieczór (rutyna 22:37) — hipoteza 21, hipoteza 26
+
+- **Ulepszenie dnia = hipoteza 21 (Fed a sektory)**, pełna procedura: specyfikacja v20 przed kodem (b0e5d15), kod
+  `fed_sektory.py` + tabela zmian stopy z federalreserve.gov (`dane/fed-stopy.json`, 61 zmian od 06.2003, sha256) +
+  7 testów bez sieci, dwie mutacje wykryte (15bb0a8), badanie (c7e4988). Strona Fed odrzuca domyślnego klienta
+  Pythona (403) — zapytanie z ogólnym nagłówkiem User-Agent. Doprecyzowanie przed wynikiem: zmiana portfela na
+  otwarciu sesji PO dacie z tabeli (starsze wiersze to dzień komunikatu). **Odrzucona:** w USD +10,5% = SPY, DD 63%,
+  DSR 0,44 przy 470 próbach, 21 transakcji.
+- **Nowa hipoteza 26:** spółki wydzielone (Cusatis, Miles i Woolridge 1993), rodzina restrukturyzacje; dane → U18.
+- 17:37: kontrola jakości odrzuciła niepełną świecę XOM z Yahoo w trakcie sesji; po sesji 66/66 bez błędów.
+- Trening: pierwsze zamknięcia — MU na stopie w trzech portfelach (−15…−16%).

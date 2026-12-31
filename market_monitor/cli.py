@@ -1302,6 +1302,24 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "pead":
         from . import pead
         main, rob, cov = pead.run_study(args.spec)
+    elif spec.get("strategy_key") == "premia_wynikow":
+        from . import premia_wynikow
+        main, rob, cov = premia_wynikow.run_study(args.spec)
+    elif spec.get("strategy_key") == "zwrot_nocny":
+        from . import zwrot_nocny
+        main, rob, cov = zwrot_nocny.run_study(args.spec)
+    elif spec.get("strategy_key") == "cykl_fomc":
+        from . import cykl_fomc
+        main, rob, cov = cykl_fomc.run_study(args.spec)
+    elif spec.get("strategy_key") == "vix_styl":
+        from . import vix_styl
+        main, rob, cov = vix_styl.run_study(args.spec)
+    elif spec.get("strategy_key") == "usuniete_sp500":
+        from . import usuniete_sp500
+        main, rob, cov = usuniete_sp500.run_study(args.spec)
+    elif spec.get("strategy_key") == "fed_sektory":
+        from . import fed_sektory
+        main, rob, cov = fed_sektory.run_study(args.spec)
     elif spec.get("strategy_key") == "berkshire_13f":
         from . import kopiowanie13f
         main, rob, cov = kopiowanie13f.run_study(args.spec)
@@ -1418,7 +1436,7 @@ def cmd_research_momentum(conn, args):
                  "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
                  "Poza oknem kapitał leży w gotówce bez odsetek — wynik nie zawiera oprocentowania gotówki.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
-    elif (spec.get("universe") or {}).get("symbols"):
+    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") not in ("zwrot_nocny", "cykl_fomc", "vix_styl", "usuniete_sp500", "fed_sektory"):
         notes = ["Uniwersum: stały koszyk ETF — bez skrzywienia przetrwania spółek; ETF z krótszą historią "
                  "(XLC od 2018, XLRE od 2015) wchodzą do rankingu po roku notowań.",
                  "ETF zostający w czołówce jest sprzedawany i kupowany ponownie przy rebalansie — koszty liczone podwójnie.",
@@ -1451,6 +1469,104 @@ def cmd_research_momentum(conn, args):
                  "(1 = nowy szczyt); nowe koszyki tylko gdy SPY > SMA200 na zamknięciu dnia sygnału.",
                  "Spółka zostająca w koszyku jest sprzedawana i kupowana ponownie przy rebalansie — koszty liczone podwójnie.",
                  "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "premia_wynikow":
+        g = getattr(main, "gross", None) or {}
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Daty raportów z Yahoo (pamięć z badania PEAD, bez nowych zapytań): {cov['spolki_z_raportami']}/"
+                 f"{cov['spolki']} spółek uniwersum, najstarszy raport {cov['pierwszy_raport']}. Tylko spółki wciąż "
+                 "notowane w Yahoo — skrzywienie przetrwania działa na korzyść wyniku; dlatego wymóg pobicia równej "
+                 "wagi uniwersum.",
+                 "Przewidywana data = raport sprzed roku + 364 dni; prawdziwa data i wynik nowego raportu nie wchodzą "
+                 "do decyzji. Kolejność przy braku miejsca: średni obrót w dolarach z 20 sesji (przybliżenie "
+                 "kapitalizacji, zapisane z góry).",
+                 f"Przed kosztami i bez limitu pozycji: {g.get('n')} sygnałów, średnio "
+                 f"{momentum._f(g.get('mean_pct'), '+.2f')}% na transakcję, trafność {momentum._f(g.get('win_pct'), '.0f')}%.",
+                 f"Zaangażowanie: średnio {momentum._f(getattr(main, 'avg_positions', None), '.1f')} otwartych pozycji "
+                 f"(limit 10), pozycja w {momentum._f((getattr(main, 'exposure', None) or 0) * 100, '.0f')}% sesji.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "zwrot_nocny":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: SPY skorygowany o dywidendy i splity (Yahoo), okres {cov['start']} – {cov['koniec']}. Na tych "
+                 f"danych przed kosztami: same noce {cov['noc_skumulowana_pct']:+.0f}%, same sesje (otwarcie → zamknięcie) "
+                 f"{cov['dzien_skumulowany_pct']:+.0f}%, SPY trzymany stale {cov['spy_pct']:+.0f}% (skumulowane).",
+                 f"Wariant główny: {inf['noce']} nocy, średnio {momentum._f(inf['sredni_zwrot_nocy_brutto_pb'], '+.1f')} pb "
+                 f"na noc przed kosztami (trafność {momentum._f((inf['trafnosc_brutto'] or 0) * 100, '.0f')}%) wobec kosztu "
+                 f"{2 * main.params['cost_bps_per_side']:.0f} pb za noc (obie strony).",
+                 "Zaangażowanie: SPY tylko w nocy (ok. 17,5 h z 24 h), w dzień gotówka bez odsetek.",
+                 "„Transakcja” = jedna noc; R = wartość pozycji × 15% / √252. Równa waga uniwersum = SPY trzymany stale.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "cykl_fomc":
+        inf = main.info
+        wp, pp = cov.get("w_probie") or {}, cov.get("poza_proba") or {}
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: SPY i BIL skorygowane o dywidendy (Yahoo); {cov['posiedzen']} planowanych posiedzeń FOMC "
+                 f"({cov['pierwsze']} – {cov['ostatnie']}) z kalendarza federalreserve.gov "
+                 "(`paper-trading/dane/fomc-posiedzenia.json`, z sumami SHA-256 stron).",
+                 f"W próbie autorów ({wp.get('od')} – {wp.get('do')}): CAGR {momentum._f(wp.get('cagr_pct'), '+.1f')}% vs SPY "
+                 f"{momentum._f(wp.get('spy_cagr_pct'), '+.1f')}% (USD). Poza próbą ({pp.get('od')} – {pp.get('do')}): CAGR "
+                 f"{momentum._f(pp.get('cagr_pct'), '+.1f')}% vs SPY {momentum._f(pp.get('spy_cagr_pct'), '+.1f')}% (USD).",
+                 f"Wariant główny: {inf['pobyty']} pobytów w SPY, średnio "
+                 f"{momentum._f(inf['sredni_zwrot_pobytu_brutto_pct'], '+.2f')}% na pobyt przed kosztami (trafność "
+                 f"{momentum._f((inf['trafnosc_brutto'] or 0) * 100, '.0f')}%); koszt "
+                 f"{2 * main.params['cost_bps_per_side']:.0f} pb za każdą zmianę SPY↔BIL.",
+                 f"Zaangażowanie: SPY w {momentum._f((inf['udzial_sesji_w_spy'] or 0) * 100, '.0f')}% sesji, w pozostałych BIL.",
+                 "„Transakcja” = nieprzerwany pobyt w SPY; R = wartość pozycji × 15% × √(n/252). Równa waga uniwersum = "
+                 "SPY trzymany stale.",
+                 "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "fed_sektory":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: ETF sektorowe SPDR i SPY skorygowane o dywidendy (Yahoo); zmiany docelowej stopy Fed z "
+                 f"federalreserve.gov (tabela {cov['pierwsza']} – {cov['ostatnia']}, {cov['zmian_stopy']} zmian od startu; "
+                 "plik paper-trading/dane/fed-stopy.json z sha256).",
+                 f"Wariant główny: {inf['zmiany_rezimu']} zmian reżimu w okresie testu; zacieśnianie (grupa defensywna) "
+                 f"w {inf['udzial_zaciesniania'] * 100:.0f}% sesji. Równa waga 6 ETF (rebalans miesięczny, po kosztach): "
+                 f"CAGR {momentum._f(inf['ew_cagr_usd'], '+.1f')}% w USD.",
+                 "Zmiana portfela na otwarciu pierwszej sesji PO dacie z tabeli Fed: do 2008 r. tabela podaje dzień "
+                 "komunikatu (po otwarciu), później dzień wejścia w życie — „po dacie” wyklucza zaglądanie w przyszłość "
+                 "(specyfikacja mówiła „≥ data wejścia w życie”; dla starszych wierszy to byłby dzień komunikatu, "
+                 "więc reguła z planu „sesja po komunikacie” ma pierwszeństwo — ustalone przed wynikiem).",
+                 "Zaangażowanie: zawsze 100% w akcjach (3 albo 6 ETF sektorowych).",
+                 "„Transakcja” = pozycja w jednym ETF w jednym okresie reżimu; R = kwota × 15% × √(n/252). Z góry "
+                 "wiadomo, że warunek ≥ 100 transakcji nie będzie spełniony (mało zmian polityki) — badanie "
+                 "informacyjne; bramka liczona w PLN i USD bez luzowania.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "usuniete_sp500":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: skład S&P 500 z datami ({cov['zrodlo']}), notowania Yahoo skorygowane o dywidendy (pamięć "
+                 f"cache.db). Usunięć od startu: {cov['usuniec']}, z notowaniami pod tickerem z pliku: "
+                 f"{cov['z_notowaniami']} ({cov['z_notowaniami'] / max(cov['usuniec'], 1) * 100:.0f}%) — reszta to "
+                 "głównie przejęcia i zmiany nazw (U15); pominięte z góry, bo nie da się ich kupić pod tym tickerem.",
+                 f"Wariant główny: {inf['wejscia']} wejść, {inf['bez_ceny']} pominiętych bez ceny w dniu wejścia, "
+                 f"{inf['bez_miejsca']} bez wolnego miejsca; średni udział satelity "
+                 f"{momentum._f((inf['sredni_satelita'] or 0) * 100, '.1f')}% portfela.",
+                 f"Wynik pozycji względem tej samej kwoty w SPY: przed kosztami "
+                 f"{momentum._f(inf['brutto_wzgl_pct'], '+.2f')}%, po kosztach "
+                 f"{momentum._f(inf['netto_wzgl_pct'], '+.2f')}% kwoty pozycji (średnio).",
+                 "Zaangażowanie: zawsze 100% w akcjach (rdzeń SPY + satelita); wariant core=BIL trzyma resztę w BIL.",
+                 "„Transakcja” = pozycja w usuniętej spółce; wynik = spółka minus SPY w tym samym okresie po kosztach; "
+                 "R = kwota × 15% × √(n/252). Bramka liczona w PLN i powtórzona w USD; przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "vix_styl":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: IWD, IWF i SPY skorygowane o dywidendy, ^VIX (Yahoo), okres {cov['start']} – {cov['koniec']}. "
+                 f"Na tych danych IWD (wartość) {cov['iwd_pct']:+.0f}%, IWF (wzrost) {cov['iwf_pct']:+.0f}% (skumulowane).",
+                 f"Wariant główny: {inf['okresy']} okresów sygnału; 100% IWD w {inf['sesje_iwd'] * 100:.0f}% sesji, "
+                 f"100% IWF w {inf['sesje_iwf'] * 100:.0f}%, poza tym 50/50; obrót "
+                 f"{momentum._f(inf['obrot_roczny'], '.1f')}× kapitału rocznie; łączna przewaga sygnałów nad 50/50 "
+                 f"{inf['przewaga_suma_usd']:+,.0f} $ (po kosztach).",
+                 f"Równa waga uniwersum = 50/50 IWD/IWF z rebalansem miesięcznym (po kosztach): CAGR "
+                 f"{momentum._f(inf['ew_cagr_usd'], '+.1f')}% w USD.",
+                 "Zaangażowanie: zawsze 100% w akcjach dużych spółek USA.",
+                 "„Transakcja” = okres sygnału; wynik = różnica wobec 50/50 w tym samym okresie; R = wartość × 15% × "
+                 "√(n/252). Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "halloween":
         inf = main.info

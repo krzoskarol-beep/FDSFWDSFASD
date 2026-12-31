@@ -288,6 +288,18 @@ def test_membership_parse_and_mask():
         universe.parse_membership("<html>")
 
 
+def test_membership_parse_accepts_extra_company_column():
+    # format źródła od grudnia 2026: dodatkowa kolumna company między ticker a start_date
+    text = ("ticker,company,start_date,end_date\nBRK.B,Berkshire Hathaway,2010-02-16,\n"
+            "AAA,,2009-01-01,2010-01-01\n")
+    m = universe.parse_membership(text)
+    assert list(m.columns) == ["symbol", "start", "end"]
+    assert set(m["symbol"]) == {"BRK-B", "AAA"}
+    assert m.loc[m["symbol"] == "AAA", "end"].iloc[0] == pd.Timestamp("2010-01-01")
+    with pytest.raises(ValueError):
+        universe.parse_membership("ticker,company\nAAA,x\n")
+
+
 def test_save_and_approval(tmp_path):
     conn = db.connect(tmp_path / "m.db")
     ok = research.apply_gate(_wf(150, 1.5, 0.2, 10))
@@ -300,3 +312,11 @@ def test_save_and_approval(tmp_path):
     assert research.is_approved(conn, "trend", "US") and not research.is_approved(conn, "orb", "US")
     assert appr["trend"]["US"]["params"] == {"x": 1}
     assert conn.execute("SELECT COUNT(*) FROM research_results").fetchone()[0] == 2
+
+
+def test_sp500_url_points_to_renamed_file():
+    # 21.12.2026 źródło przemianowało sp500_ticker_start_end.csv; stary adres zwraca 404
+    assert universe.SP500_URL.endswith("/S%26P%20500%20Ticker%20Intervals.csv")
+    seen = []
+    m = universe.fetch_sp500(lambda url: seen.append(url) or "ticker,company,start_date,end_date\nAAA,x,2020-01-01,\n")
+    assert seen == [universe.SP500_URL] and list(m["symbol"]) == ["AAA"]

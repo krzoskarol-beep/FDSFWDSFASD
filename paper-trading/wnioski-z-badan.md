@@ -68,3 +68,49 @@ jak w badaniu głównym, wynik w PLN i w USD.
   sam problem co filtry reżimu — w długiej hossie przegrywa przez czas w gotówce; a obsunięcia nie zmniejsza,
   jeśli krach trafi w sezon. Rodziny sezonowe (przełom miesiąca nr 2, Halloween nr 13) zamknięte. Następne:
   fundamenty (16, 18 — wspólne dane U13), cykl FOMC (17), zdarzenia (14).
+- 21.12 — bez badania hipotezy: dzień poszedł na dwa błędy źródła składu S&P 500 (nowa kolumna, potem zmiana nazwy
+  pliku i przepisanie historii sprzed 2019 r. na tickery z dnia notowania). Wniosek: dane zewnętrzne mogą zmienić się
+  bez ostrzeżenia, a to zmienia uniwersum wstecznie — raporty nowych badań muszą zapisywać wersję źródła (U15), a
+  starszych wyników nie przeliczamy pod nowe dane. Nowa hipoteza 19 z dotąd niebadanej rodziny opcji / zmienności
+  implikowanej (rotacja wartość/wzrost sygnałem VIX), zgodnie z wnioskami: ETF, zawsze pełna ekspozycja.
+- 22.12 — bez badania hipotezy (ulepszenie dnia = błąd znaleziony dziś): yfinance przy odmowie Yahoo (401 „Invalid
+  Crumb”) loguje błąd i oddaje pustą tabelę, a my liczyliśmy to jak sukces. Wniosek ogólny dla danych: „brak
+  wyników” i „błąd pobrania” trzeba rozróżniać jawnie, inaczej raport po cichu opiera się na starych danych. Trening:
+  przewaga portfeli opartych na jednym sektorze zniknęła w dwa dni — potwierdza, że oceniamy tylko przy kontroli
+  koncentracji. Nowa hipoteza 20 z rodziny przepływów funduszy indeksowych (odbicie po usunięciu z S&P 500), z
+  rdzeniem SPY, żeby zachować pełną ekspozycję.
+- 23.12 — hipoteza 14 (premia za ogłoszenie wyników) odrzucona: przed kosztami +0,47% na sygnał w ok. 7 sesji, czyli
+  tyle co zwykły dryf rynku; po kosztach i przy 4347 transakcjach PF 1,00, w USD −2,1% rocznie vs SPY +13,6%. Czwarta
+  odrzucona hipoteza oparta na kalendarzu zdarzeń spółek (PEAD, podwyżki, Halloween, premia wyników): efekty z
+  literatury sprzed 2010 r. na naszych danych 2011–2026 nie przeżywają kosztów. Kolejne rodziny: makro/polityka
+  pieniężna (nr 21), przepływy indeksowe (nr 20), fundamenty (nr 16, 18) — z pełną ekspozycją i niskim obrotem;
+  strategie o wysokim obrocie zdarzeniowym odkładamy.
+- 24.12 — hipoteza 15 (zwrot nocny SPY) odrzucona: premia nocna na naszych danych istnieje (2011–2026: same noce
+  +302%, same sesje +92%), ale to tylko +3,7 pb na noc — mniej niż koszt jednej strony (10 pb); nawet bez kosztów
+  +9,1% rocznie w USD < SPY +13,6%, bo w dzień kapitał leży bezczynnie. Wniosek ogólny: rozbijanie trzymania SPY na
+  kawałki (pora dnia, kalendarz, sezon) traci na kosztach i na czasie poza rynkiem — rodzina „wyjście z rynku na
+  część czasu” jest zamknięta. Forward: korekta notowań Yahoo zablokowała test (U16) — dane źródłowe zmieniają się
+  wstecz, więc zapisane wykonania muszą być faktami, a nie wynikiem ponownego przeliczenia.
+- 28.12 — hipoteza 17 (parzyste tygodnie cyklu FOMC) odrzucona: przed kosztami pobyty w SPY dają +0,23% (trafność
+  61%), ale 25 pobytów rocznie po 40 pb kosztu zjada cały zysk, a poza próbą autorów (2017–2026) efekt jest słabszy
+  niż samo trzymanie SPY. Drugi z rzędu dowód (po nr 15), że rodzina „SPY tylko przez część czasu” przegrywa z SPY
+  na kosztach i na czasie poza rynkiem — kolejne hipotezy z tej rodziny (np. nr 21 rotacja wg Fed) oceniamy
+  ostrzej: muszą być zawsze w pełni w akcjach. Następne rodziny: sezonowość przekrojowa (nr 23), fundamenty (16, 18
+  — czekają na U13), przepływy indeksowe (nr 20).
+- 29.12 — hipoteza 19 (rotacja wartość/wzrost sygnałem VIX) odrzucona: sygnały VIX po kosztach przegrały z
+  zwykłym 50/50 IWD/IWF (−1 566 $ łącznie, PF 0,82), a 50/50 i tak minimalnie przegrało z SPY. Wniosek ogólny:
+  timing stylu krótkimi sygnałami (10 sesji) ma ten sam problem co timing rynku — obrót ~11× rocznie zjada małą
+  przewagę. Rodzina „zmienność implikowana jako sygnał krótkoterminowy” zamknięta; z kolejki zostają rodziny
+  wolnoobrotowe: przepływy indeksowe (20), długie odwrócenie (22), sezonowość przekrojowa (23), splity (24),
+  fundamenty (16, 18 — U13).
+- 30.12 — hipoteza 20 (odbicie po usunięciu z S&P 500) odrzucona: pozycje dały względem SPY +0,87% przed i +0,22%
+  po kosztach w 60 sesji — efekt istnieje, ale jest za mały, by przy 5% kapitału na pozycję podnieść wynik całości
+  (+13,3% vs SPY +13,5% w USD). Lekcja o danych: badania na spółkach usuniętych z indeksu wymagają sprawdzenia, czy
+  ticker w Yahoo to wciąż ta sama spółka (pierwszy przebieg kupował CPWR po 0,003 $) — 62% usunięć nie ma notowań.
+  Rodzina „przepływy indeksowe” bez przewagi po kosztach; kolejne: polityka Fed (21), długie odwrócenie (22),
+  sezonowość przekrojowa (23), splity (24), dywidendy (25).
+- 31.12 — hipoteza 21 (rotacja sektorów wg polityki Fed) odrzucona: w USD remis z SPY (+10,5%) przy większym
+  obsunięciu (63%), bo „łagodzenie” 2007–2015 trzymało finanse przez kryzys 2008 — sygnał makro o kilku zmianach na
+  dekadę to w praktyce kilka dużych zakładów, a nie przewaga statystyczna (21 transakcji). Wniosek dla rodzin: makro
+  z rzadkim sygnałem nie da się zweryfikować bramką (za mało prób); lepiej rodziny z wieloma niezależnymi zdarzeniami
+  i niskim obrotem na zdarzenie (splity 24, wydzielenia 26, dywidendy 25).

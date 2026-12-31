@@ -1,0 +1,74 @@
+# Strategia v19 — odbicie po usunięciu z S&P 500: rdzeń SPY + spółki usunięte, profil agresywny (tylko papier).
+# Hipoteza nr 20 z paper-trading/plan-zawodowy.md (nr 16 i 18 czekają na dane SEC XBRL — U13). Specyfikacja
+# zapisana PRZED kodem i wynikiem (30.12.2026, rutyna dzienna; Karol 15.12: „testuj nowe strategie, zostawiaj tylko
+# te, które działają”).
+# Źródło: Chen, Noronha i Singal (2004), „The Price Response to S&P 500 Index Additions and Deletions: Evidence of
+# Asymmetry and a New Explanation”, Journal of Finance 59(4); Harris i Gurel (1986).
+# Parametry przepisane z planu: kapitał domyślnie w SPY; na zamknięciu pierwszej sesji, w której spółka nie należy
+# już do indeksu (data z historycznego składu), kupno tej spółki za 5% wartości portfela (ze sprzedaży SPY),
+# trzymanie 60 sesji, potem powrót do SPY; najwyżej 20 takich pozycji naraz; bez stopów. Spółka bez notowania w dniu
+# wejścia (przejęcie, wycofanie z obrotu) jest pomijana — to wiadomo w chwili decyzji.
+# Uzupełnienia (przed wynikiem):
+# - „usunięcie” = koniec okresu przynależności w pliku składu (fja05680/sp500, koniec wyłącznie), po którym ta sama
+#   nazwa nie wraca do indeksu tego samego dnia; dzień wejścia = pierwsza sesja SPY ≥ data końca;
+# - wszystkie operacje na zamknięciu (wejście, wyjście po 60 sesjach, wycena); gdy notowania spółki urywają się w
+#   trakcie trzymania (przejęcie), pozycja jest zamykana po ostatnim znanym zamknięciu na pierwszej sesji bez notowania
+#   (kwota z przejęcia ≈ ostatnia cena) i wraca do SPY;
+# - przy braku wolnego miejsca (20 pozycji) nowe usunięcia są pomijane, w kolejności alfabetycznej przy remisie dnia;
+# - ceny skorygowane o dywidendy (Yahoo, pamięć cache.db); koszty jak w badaniu głównym: prowizja 0,1% wartości
+#   + poślizg 0,02 $ na akcję notowaną, na każdą nogę (sprzedaż SPY, kupno spółki i odwrotnie);
+# - „transakcja” do bramki = pozycja w spółce; wynik = wynik spółki minus wynik tej samej kwoty w SPY w tym samym
+#   okresie, po kosztach wszystkich nóg (jak v9); R = kwota × 15% × √(60/252);
+# - start 2011-01-01 (jak v17); równa waga uniwersum = równa waga historycznego składu S&P 500 (jak v9).
+# Uwagi z góry (z planu): usunięte spółki to często słabe firmy, część bez notowań w Yahoo pod dawnym tickerem —
+# luka pokrycia podana w raporcie (U15); nowsze prace (Greenwood i Sammon 2022) mówią o zanikaniu efektu indeksu.
+# Satelita najwyżej ok. 5% × liczba pozycji, więc wynik całości będzie blisko SPY; o przejściu decyduje PF/EV
+# transakcji i Deflated Sharpe. Po zapisaniu parametry nie są strojone.
+
+schema_version: 1
+id: strategia-v19-usuniete-sp500
+name: "Usunięte z S&P 500 — kupno 5% na zamknięciu pierwszej sesji poza indeksem, trzymanie 60 sesji, rdzeń SPY"
+registered_at: "2026-12-30"
+content_hash: "sha256:d10e7209a1d3a93e296438a8452db79f86c69953a57e2661ac41a676f6567c27"
+
+market: US
+strategy_key: usuniete_sp500
+universe:
+  index: SP500
+  source: "fja05680/sp500 — S&P 500 Ticker Intervals.csv (historyczny skład z datami)"
+  core: SPY
+  off_asset_variant: BIL
+
+signal:
+  hold_sessions: 60
+  max_positions: 20
+
+portfolio:
+  slot_weight: 0.05
+  capital_pln: 10000.0
+
+costs:
+  us_commission_pct: 0.001
+  us_slippage_usd: 0.02
+
+period:
+  test_start: "2011-01-01"
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+  also_in_usd: true                # te same warunki w USD; przejście wymaga obu walut
+
+robustness:                        # sprawdzenia informacyjne, NIE do wyboru wariantu (z planu)
+  variants:
+  - {hold_sessions: 20}
+  - {slot_weight: 0.10}
+  - {core: BIL}
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie przejdzie — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."

@@ -1,0 +1,73 @@
+# Strategia v15 — premia za ogłoszenie wyników, S&P 500, profil agresywny (tylko papier).
+# Hipoteza nr 14 z paper-trading/plan-zawodowy.md. Specyfikacja zapisana PRZED kodem i wynikiem (23.12.2026,
+# rutyna dzienna; Karol 15.12: „testuj nowe strategie, zostawiaj tylko te, które działają”).
+# Źródła: Frazzini i Lamont (2007), „The Earnings Announcement Premium and Trading Volume”, NBER WP 13090;
+# Barber, De George, Lehavy i Trueman (2013), „The Earnings Announcement Premium Around the Globe”, JFE 108(1).
+# Parametry przepisane z planu: data ogłoszenia PRZEWIDYWANA jak w publikacji — data raportu z tego samego kwartału
+# rok wcześniej + 364 dni (bez znajomości prawdziwej daty ani wyniku); kupno na otwarciu 5 sesji przed przewidywaną
+# datą, sprzedaż na zamknięciu sesji po niej; najwyżej 10 pozycji po 10%; stop 10%.
+# Uzupełnienia (przed wynikiem, wzorem v5 PEAD):
+# - daty raportów z Yahoo (`get_earnings_dates`), już w pamięci cache.db po badaniu PEAD (tabela earnings, od 2002 r.);
+#   raport sprzed roku jest znany w dniu decyzji, więc przewidywanie nie zagląda w przyszłość;
+# - „sesja przewidywanej daty” = pierwsza sesja w dniu przewidywanej daty albo po nim; wejście = jej indeks − 5,
+#   wyjście = zamknięcie sesji o indeksie +1; decyzja na zamknięciu sesji przed wejściem;
+# - wielkość pozycji: ryzyko 1% kapitału przy stopie 10% = pozycja 10% kapitału (silnik z badania głównego);
+# - kapitalizacji historycznej nie mamy: kolejność przy braku miejsca wg średniego obrotu w dolarach
+#   (zamknięcie × wolumen) z 20 sesji kończących się na sesji decyzji — przybliżenie wielkości spółki, zapisane z góry;
+# - skład S&P 500 point-in-time (spółka musi należeć do indeksu w dniu wejścia); jedna pozycja na spółkę naraz;
+# - koszty jak w badaniu głównym (prowizja 0,1% + poślizg 0,02 $ za stronę);
+# - stop sprawdzany od minimum dnia wejścia; luka pod stop na otwarciu = wyjście po otwarciu.
+# Uwaga zapisana z góry: ok. 7 sesji na pozycję i 10 miejsc → kilkaset transakcji rocznie; koszty mogą zjeść premię
+# (publikacja: ok. +7 pb dziennie w oknie). Po zapisaniu parametry nie są strojone.
+
+schema_version: 1
+id: strategia-v15-premia-wynikow
+name: "Premia za ogłoszenie wyników — S&P 500, kupno 5 sesji przed przewidywaną datą raportu, wyjście sesję po niej"
+registered_at: "2026-12-23"
+content_hash: "sha256:b156afa6b737490f6deddce1a7fce0abebb5c3280c55ff0a5743c5b64a7cc0f1"
+
+market: US
+strategy_key: premia_wynikow
+universe:
+  source: sp500_historical         # skład point-in-time jak w badaniu głównym
+  benchmark: SPY
+
+signal:
+  predict_days: 364                # przewidywana data = data raportu sprzed roku + 364 dni
+  pre_sessions: 5                  # wejście na otwarciu 5 sesji przed sesją przewidywanej daty
+  post_sessions: 1                 # wyjście na zamknięciu sesji po niej
+  stop_pct: 10.0
+  stop_active: true
+  rank: dollar_volume_20           # kolejność przy braku miejsca (przybliżenie kapitalizacji)
+
+portfolio:
+  risk_pct: 0.01                   # przy stopie 10% = pozycja 10% kapitału
+  max_positions: 10
+  capital_pln: 10000.0
+
+costs:                             # jak w badaniu głównym (config.py)
+  us_commission_pct: 0.001
+  us_slippage_usd: 0.02
+
+period:
+  test_start: "2011-01-01"
+  note: "Brak siatki parametrów: jedna symulacja na całym okresie, jak v2–v5."
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+  also_in_usd: true                # te same warunki w USD; przejście wymaga obu walut
+
+robustness:                        # sprawdzenia informacyjne, NIE do wyboru wariantu
+  variants:
+  - {pre_sessions: 10}
+  - {stop_active: false}
+  - {max_positions: 20, risk_pct: 0.005}
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie przejdzie — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."

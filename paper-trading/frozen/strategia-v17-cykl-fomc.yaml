@@ -1,0 +1,70 @@
+# Strategia v17 — parzyste tygodnie cyklu FOMC, SPY / bony skarbowe (BIL), profil agresywny (tylko papier).
+# Hipoteza nr 17 z paper-trading/plan-zawodowy.md (nr 16 i 18 czekają na dane SEC XBRL — U13). Specyfikacja
+# zapisana PRZED kodem i wynikiem (28.12.2026, rutyna dzienna; Karol 15.12: „testuj nowe strategie, zostawiaj tylko
+# te, które działają”).
+# Źródło: Cieslak, Morse i Vissing-Jorgensen (2019), „Stock Returns over the FOMC Cycle”, Journal of Finance 74(5).
+# Parametry przepisane z planu i publikacji:
+# - dzień 0 = dzień ogłoszenia komunikatu PLANOWANEGO posiedzenia FOMC (przy dwudniowym — drugi dzień);
+#   posiedzenia nadzwyczajne i konferencje telefoniczne pomijane;
+# - czas liczony w dniach roboczych pon.–pt. (święta giełdowe liczą się jako dni robocze, jak w publikacji);
+# - tygodnie parzyste: tydzień 0 = dni −1…3, tydzień 2 = dni 9…13, tydzień 4 = dni 19…23, tydzień 6 = dni 29…33;
+#   dzień −1 liczony względem NASTĘPNEGO posiedzenia, dni ≥ 0 względem ostatniego; dni ≥ 34 (tydzień 7) poza;
+# - w sesji należącej do tygodnia parzystego kapitał zarabia zwrot SPY zamknięcie→zamknięcie (kupno na zamknięciu
+#   sesji poprzedzającej), w pozostałych sesjach zwrot BIL (bony 1–3 mies.).
+# Uzupełnienia (przed wynikiem):
+# - daty posiedzeń: kalendarz federalreserve.gov (fomccalendars.htm od 2021, fomchistorical{rok}.htm do 2020);
+#   harmonogram jest publikowany z rocznym wyprzedzeniem, więc użycie dat z góry nie zagląda w przyszłość;
+# - ceny SPY i BIL skorygowane o dywidendy (Yahoo); koszt 10 pb za każdą stronę przy każdej zmianie SPY↔BIL
+#   (sprzedaż jednego, kupno drugiego);
+# - „transakcja” do bramki = jeden nieprzerwany pobyt w SPY; R = wartość pozycji × 15% × √(n/252), n = liczba sesji
+#   pobytu (skala zmienności SPY, jak v16 dla n = 1);
+# - równa waga uniwersum = SPY trzymany stale (strategia musi pobić samo trzymanie SPY);
+# - raport poda osobno 2011–2016 (w próbie autorów, 1994–2016) i 2017–2026 (prawdziwy sprawdzian poza próbą).
+# Uwagi z góry (z planu): SPY tylko przez ok. połowę dni, więc pobicie CAGR SPY wymaga, by efekt był nadal bardzo
+# silny; ok. 25–35 zmian rocznie. Po zapisaniu parametry nie są strojone.
+
+schema_version: 1
+id: strategia-v17-cykl-fomc
+name: "Cykl FOMC — SPY w parzystych tygodniach od posiedzenia (dni −1…3, 9…13, 19…23, 29…33), poza nimi BIL"
+registered_at: "2026-12-28"
+content_hash: "sha256:c9b008522970d4465b255927f44d0d3d6258097575c8da0527d5162f665045ab"
+
+market: US
+strategy_key: cykl_fomc
+universe:
+  symbols: [SPY, BIL]
+  benchmark: SPY
+
+signal:
+  even_weeks: [0, 2, 4, 6]         # tydzień 0 = dni −1…3; tydzień k ≥ 2 = dni 5k−1 … 5k+3
+  off_asset: BIL                   # poza tygodniami parzystymi; "cash" = gotówka bez odsetek
+
+portfolio:
+  capital_pln: 10000.0
+  leverage: 1.0
+
+costs:
+  cost_bps_per_side: 10.0
+
+period:
+  test_start: "2011-01-01"
+  split: "2017-01-01"              # w próbie autorów / poza próbą — tylko w raporcie
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+  also_in_usd: true                # te same warunki w USD; przejście wymaga obu walut
+
+robustness:                        # sprawdzenia informacyjne, NIE do wyboru wariantu
+  variants:
+  - {cost_bps_per_side: 1.0}       # tani broker ETF
+  - {off_asset: cash}              # poza tygodniami parzystymi gotówka bez odsetek
+  - {even_weeks: [0]}              # tylko tydzień 0 (dni −1…3)
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie przejdzie — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."

@@ -11,6 +11,7 @@ To opis i materiał do treningu oraz badań (hipotezy 9 i 10 w plan-zawodowy.md)
 """
 from __future__ import annotations
 
+import logging
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -68,9 +69,25 @@ def store_insiders(conn, symbol: str, df: pd.DataFrame | None) -> int:
     return len(rows)
 
 
-def fetch(conn, symbols: list[str], progress=print, max_age_hours: float = 20, pause: float = 0.2) -> dict:
-    """Pobiera rekomendacje i transakcje insiderów dla spółek (pomija świeże). Zwraca liczniki."""
-    import yfinance as yf
+class _YahooErrors(logging.Handler):
+    """Zbiera błędy, które yfinance tylko loguje (np. 401 „Invalid Crumb”, 429), oddając pustą tabelę."""
+    def __init__(self):
+        super().__init__(level=logging.ERROR)
+        self.count = 0
+
+    def emit(self, record):
+        self.count += 1
+
+
+def fetch(conn, symbols: list[str], progress=print, max_age_hours: float = 20, pause: float = 0.2,
+          ticker=None) -> dict:
+    """Pobiera rekomendacje i transakcje insiderów dla spółek (pomija świeże). Zwraca liczniki.
+
+    Błąd zalogowany przez yfinance w trakcie pobierania spółki liczy się jak nieudana próba: pusta tabela po
+    błędzie to brak danych, nie „brak zmian”. Spółka bez udanego pobrania nie jest oznaczana jako świeża."""
+    if ticker is None:
+        import yfinance as yf
+        ticker = yf.Ticker
 
     ensure_schema(conn)
     now = datetime.now(timezone.utc)
@@ -82,14 +99,22 @@ def fetch(conn, symbols: list[str], progress=print, max_age_hours: float = 20, p
             continue
         ok = False
         for attempt in range(3):
+            errors = _YahooErrors()
+            ylog = logging.getLogger("yfinance")
+            ylog.addHandler(errors)
             try:
-                t = yf.Ticker(s)
-                store_upgrades(conn, s, t.upgrades_downgrades)
-                store_insiders(conn, s, t.insider_transactions)
-                ok = True
-                break
+                t = ticker(s)
+                up, ins = t.upgrades_downgrades, t.insider_transactions
+                if errors.count == 0:
+                    store_upgrades(conn, s, up)
+                    store_insiders(conn, s, ins)
+                    ok = True
+                    break
             except Exception:
-                time.sleep(2 + 3 * attempt)
+                pass
+            finally:
+                ylog.removeHandler(errors)
+            time.sleep(2 + 3 * attempt)
         if ok:
             conn.execute("INSERT OR REPLACE INTO zrodla_pobrania VALUES (?,?,?)",
                          (s, "oba", now.isoformat(timespec="seconds")))

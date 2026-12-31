@@ -161,12 +161,12 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    hipotezy, różne rozwiązania”). Uwaga z góry: nawet licząc „transakcję” jako miesiąc trzymania SPY (jak w v8) wychodzi
    ok. 90 transakcji w 2011–2026, więc warunek ≥ 100 transakcji jest z góry niespełniony — bramki NIE luzujemy;
    badanie jest informacyjne (czy sezonowość bije SPY w USD i na jednostkę ryzyka).
-14. **Premia za ogłoszenie wyników, S&P 500** — Frazzini i Lamont (2007); Barber, De George, Lehavy i Trueman (2013).
+14. **[ZBADANA 23.12 — odrzucona, `raport-premia-wynikow.md`: w USD CAGR −2,1% vs SPY +13,6% i równa waga +12,5% (w PLN 0,0% vs +16,0%), PF 1,00, EV +0,003 R, DD 48,0% w USD (40,0% w PLN), Sharpe −0,07 vs 0,83, Deflated Sharpe 0,00 przy 465 próbach; 4347 transakcji; przed kosztami i bez limitu +0,47% na sygnał w ok. 7 sesji (trafność 55%) — tyle co zwykły dryf rynku, premia zjedzona przez koszty i obrót; zaangażowanie 99% sesji, śr. 7,4 pozycji; odporność 0/3; specyfikacja `frozen/strategia-v15-premia-wynikow.yaml`] Premia za ogłoszenie wyników, S&P 500** — Frazzini i Lamont (2007); Barber, De George, Lehavy i Trueman (2013).
    Data ogłoszenia **przewidywana** jak w publikacji: data z tego samego kwartału rok wcześniej + 364 dni (bez
    zaglądania w przyszłość). Kupno na otwarciu 5 sesji przed przewidywaną datą, sprzedaż na zamknięciu sesji po
    niej; najwyżej 10 pozycji po 10%, kolejność wg największej kapitalizacji z dnia sygnału; stop 10%. Rodzina:
    zdarzenia kalendarzowe (inna niż PEAD — kupno PRZED wynikiem, bez znajomości wyniku). Dopisana 15.12.
-15. **Zwrot nocny, SPY** — Cooper, Cliff i Gulen (2008); Kelly i Clark (2011); Lou, Polk i Skouras (2019). Kupno SPY
+15. **[ZBADANA 24.12 — odrzucona, `raport-zwrot-nocny.md`: w USD CAGR −34,1% vs SPY +13,6% (w PLN −32,7% vs +16,0%), PF 0,45, EV −0,17 R, DD 99,9%, Deflated Sharpe 0,00 przy 466 próbach; 4018 nocy, przed kosztami +3,7 pb na noc wobec 20 pb kosztu; premia nocna istnieje (same noce +302% vs same sesje +92% w 2011–2026), ale nawet bez kosztów daje +9,1% rocznie w USD < SPY +13,6%; przy 1 pb za stronę +3,7%; odporność 0/3; specyfikacja `frozen/strategia-v16-zwrot-nocny.yaml`] Zwrot nocny, SPY** — Cooper, Cliff i Gulen (2008); Kelly i Clark (2011); Lou, Polk i Skouras (2019). Kupno SPY
    na zamknięciu, sprzedaż na otwarciu następnej sesji, codziennie; koszty jak w badaniu głównym za każdą stronę.
    Rodzina: mikrostruktura / pora dnia. Uwaga z góry: ok. 250 transakcji rocznie — oczekiwane odrzucenie przez
    koszty; badanie ma zmierzyć, ile z premii nocnej zostaje po kosztach. Dopisana 15.12.
@@ -180,7 +180,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    Alexandria (U13) — dostępne od ok. 2009 r., kredyty Firecrawl do sprawdzenia przed pobraniem. Uwaga z góry:
    kwintyl to ok. 80–90 spółek, więc przy małym kapitale i całych akcjach część kapitału zostanie w gotówce —
    zaangażowanie podamy w raporcie. Dopisana 16.12, parametry z publikacji, bez oglądania wyników na naszych danych.
-17. **Parzyste tygodnie cyklu FOMC, SPY / bony skarbowe** — Cieslak, Morse i Vissing-Jorgensen (2019), „Stock Returns
+17. **[ZBADANA 28.12 — odrzucona, `raport-cykl-fomc.md`: w USD CAGR −4,0% vs SPY +13,6% (w PLN −1,9% vs +16,0%), PF 0,89, EV −0,03 R, DD 55,6% w USD, Deflated Sharpe 0,00 przy 467 próbach; 393 pobyty w SPY, przed kosztami +0,23% na pobyt (trafność 61%) wobec 40 pb kosztu dwóch zmian; w próbie autorów 2011–2016 −1,0% vs SPY +12,2%, poza próbą 2017–2026 −5,7% vs +14,4% (USD); nawet przy 1 pb za stronę +4,9% < SPY; odporność 0/3; specyfikacja `frozen/strategia-v17-cykl-fomc.yaml`] Parzyste tygodnie cyklu FOMC, SPY / bony skarbowe** — Cieslak, Morse i Vissing-Jorgensen (2019), „Stock Returns
    over the FOMC Cycle”, Journal of Finance 74(5). Czas liczony w dniach roboczych (pon.–pt., bez weekendów) od dnia
    **planowanego** ogłoszenia FOMC (dzień 0; przy posiedzeniu dwudniowym drugi dzień), jak w publikacji: tydzień 0 =
    dni −1…3, tydzień 2 = dni 9…13, tydzień 4 = dni 19…23, tydzień 6 = dni 29…33 (tydzień 7 pomijany, jak u autorów).
@@ -209,12 +209,144 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    — zaangażowanie w raporcie; (2) Fama i French podają, że efekt dotyczy też dużych spółek, ale Pontiff i Woodgate
    nie znaleźli go przed 1963 r. — to ostrzeżenie, że może być zjawiskiem okresowym. Dopisana 18.12, parametry z
    publikacji (definicja NS i termin sprawdzone w tekście pracy), bez oglądania wyników na naszych danych.
+19. **[ZBADANA 29.12 — odrzucona, `raport-vix-styl.md`: w USD CAGR +10,0% vs SPY +10,6% i 50/50 IWD/IWF +10,4% (w PLN 10,5% vs SPY 11,1%, 50/50 11,0%), PF 0,82, EV −0,03 R (okres sygnału wobec 50/50), DD 50,3% w USD, Deflated Sharpe 0,44 przy 468 próbach; 130 okresów sygnału, łączna przewaga nad 50/50 −1 566 $ po kosztach, obrót 11× rocznie; 2004–2026 (start kursu USD/PLN); odporność 0/3; specyfikacja `frozen/strategia-v18-vix-styl.yaml`] Rotacja wartość/wzrost sygnałem VIX, ETF IWD/IWF** — Copeland i Copeland (1999), „Market Timing: Style and Size
+   Rotation Using the VIX”, Financial Analysts Journal 55(2). Sygnał jak w publikacji: odchylenie VIX na zamknięciu
+   od jego 75-sesyjnej średniej, (VIX − SMA75) / SMA75. Gdy ≥ +20% (autorzy: „20 procent lub więcej” to najlepsze
+   podejście), kupno na zamknięciu tej sesji 100% IWD (Russell 1000 Value); gdy ≤ −20% — 100% IWF (Russell 1000
+   Growth); pozycja trzymana 10 sesji (najdłuższy okres w tabeli reguł autorów — niski obrót, zgodnie z naszymi
+   wnioskami), nowy sygnał w trakcie trzymania przedłuża/zmienia pozycję od następnego zamknięcia. Poza sygnałem
+   kapitał 50/50 IWD/IWF (zawsze pełna ekspozycja na duże spółki USA). Wersja tylko długa — u autorów długa-krótka
+   na indeksach BARRA 1994–1997 (927 sesji), więc 2001–2026 to prawdziwy sprawdzian poza próbą autorów. Odporność
+   (z góry): próg ±10%, próg ±30%, trzymanie 3 sesje. Benchmarki: SPY oraz stałe 50/50 IWD/IWF. Rodzina: opcje /
+   zmienność implikowana (dotąd niebadana; inna niż nr 7, który używał zmienności zrealizowanej i zmieniał
+   ekspozycję). Dane: ^VIX, IWD, IWF z Yahoo (ETF od 2000 r.), darmowe. Uwagi z góry: (1) parametry wybrane z siatki
+   autorów, więc ich wynik jest w próbie — nasz sprawdzian jest poza nią; (2) wersja długa zarabia najwyżej połowę
+   różnicy wartość−wzrost; (3) w latach 2011–2026 wzrost mocno wyprzedzał wartość, więc domyślne 50/50 może przegrać
+   z SPY niezależnie od sygnału — to porównamy wprost z benchmarkiem 50/50. Dopisana 21.12, parametry z publikacji,
+   bez oglądania wyników na naszych danych.
+20. **[ZBADANA 30.12 — odrzucona, `raport-usuniete-sp500.md`: w USD CAGR +13,3% vs SPY +13,5% (w PLN 15,8% vs 16,0%), PF 0,82, EV +0,03 R, DD 36,6% w USD, Deflated Sharpe 0,55 przy 469 próbach; 117 transakcji 2011–2026, pozycja vs SPY +0,87% przed i +0,22% po kosztach; tylko 38% usunięć ma notowania pod tickerem z pliku (U15); odporność 0/3; specyfikacja `frozen/strategia-v19-usuniete-sp500.yaml`] Odbicie po usunięciu z S&P 500, rdzeń SPY + spółki usunięte** — Chen, Noronha i Singal (2004), „The Price
+   Response to S&P 500 Index Additions and Deletions: Evidence of Asymmetry and a New Explanation”, Journal of
+   Finance 59(4); Harris i Gurel (1986). Wynik publikacji: spadek ceny usuniętych spółek wywołany sprzedażą funduszy
+   indeksowych w pełni odrabia się w ciągu 60 sesji po dacie wejścia zmiany w życie. Reguła: kapitał domyślnie w
+   SPY; na zamknięciu pierwszej sesji, w której spółka nie należy już do indeksu (data z historycznego składu, U15),
+   kupno usuniętej spółki za 5% kapitału (ze sprzedaży SPY), trzymanie 60 sesji, potem powrót do SPY; najwyżej 20
+   takich pozycji naraz; bez stopów. Spółka bez notowania w dniu wejścia (przejęcie, wycofanie z obrotu) jest
+   pomijana — to wiadomo w chwili decyzji. Odporność (z góry): trzymanie 20 sesji; pozycja 10%; bez rdzenia SPY
+   (pozostały kapitał w BIL). Rodzina: przepływy funduszy indeksowych / presja cenowa (dotąd niebadana). Zgodna z
+   wnioskami: zawsze pełna ekspozycja (rdzeń SPY), mało pozycji, ok. 10–25 wejść rocznie. Dane: skład S&P 500 z
+   datami (fja05680, już w kodzie) + notowania Yahoo; uwagi z góry: (1) usunięte spółki to często słabe firmy,
+   część bez notowań w Yahoo pod dawnym tickerem — luka pokrycia w raporcie (U15); (2) dawniejsze prace (do 2002 r.)
+   mówią o pełnym odbiciu, nowsze (Greenwood i Sammon 2022) o zanikaniu efektu indeksu — to sprawdzian, czy efekt
+   przetrwał; (3) data ogłoszenia jest wcześniejsza niż data wejścia w życie, a my używamy tylko tej drugiej
+   (publicznej), więc bez zaglądania w przyszłość. Dopisana 22.12, parametry z publikacji (60 sesji od daty
+   wejścia w życie sprawdzone w źródłach), bez oglądania wyników na naszych danych.
+21. **[ZBADANA 31.12 — odrzucona, `raport-fed-sektory.md`: w USD CAGR +10,5% = SPY +10,5% i = równa waga 6 ETF (w PLN 11,1% vs SPY 11,0%), DD 63,3% w USD (SPY 55,2%; łagodzenie 2007–2015 trzymało XLF w kryzysie), Deflated Sharpe 0,44 przy 470 próbach; 7 zmian reżimu 2004–2026, 21 „transakcji” (< 100, z góry informacyjne); odporność 0/2; specyfikacja `frozen/strategia-v20-fed-sektory.yaml`] Rotacja sektorów wg kierunku polityki Fed, ETF sektorowe (zawsze w akcjach)** — Conover, Jensen, Johnson i
+   Mercer (2008), „Sector Rotation and Monetary Conditions”, Journal of Investing 17(1); tychże (2005), „Is Fed Policy
+   Still Relevant for Investors?”, Financial Analysts Journal 61(1); Jensen, Mercer i Johnson (1996), JFE 40(2).
+   Wynik publikacji: w okresach łagodzenia polityki (ostatnia zmiana stopy Fed w dół) sektory cykliczne mają o ponad
+   26 pkt rocznie wyższe zwroty niż w okresach zacieśniania; w okresach zacieśniania przewagę mają sektory defensywne,
+   a zysk rotacji powstaje głównie w złych latach rynku. Reguła: reżim = kierunek ostatniej zmiany docelowej stopy
+   funduszy federalnych (do 2003 r. stopy dyskontowej, jak w publikacji); łagodzenie → 100% po równo w sektorach
+   wskazanych w publikacji jako najbardziej wrażliwe (dobra cykliczne XLY, finanse XLF, technologia XLK);
+   zacieśnianie → 100% po równo w klasycznych defensywnych (dobra podstawowe XLP, użyteczność XLU, ochrona zdrowia
+   XLV); zmiana na otwarciu sesji po komunikacie FOMC; trzymanie do zmiany kierunku. Przypisanie ETF do grup to nasze
+   tłumaczenie klasyfikacji publikacji, zapisane przed wynikiem. Odporność (z góry): zmiana z opóźnieniem 21 sesji;
+   wszystkie 9 sektorów cyklicznych/defensywnych wg GICS zamiast trzech. Porównania: SPY i równa waga 6 ETF. Rodzina:
+   makro / polityka pieniężna (dotąd niebadana). Zgodna z wnioskami: zawsze pełna ekspozycja, kilka zmian na dekadę,
+   ETF. Dane: ETF sektorowe SPDR z Yahoo (od 12.1998); daty i kierunki zmian stóp — strona Fed (federalreserve.gov,
+   historia stóp docelowych, dostępna z naszej sieci). Uwagi z góry: (1) 2008–2015 bez zmian stopy (zero) — cały
+   okres to reżim łagodzenia; (2) mało zmian reżimu → mało „transakcji”, warunek ≥ 100 może być z góry niespełniony
+   (wtedy badanie informacyjne, bramki nie luzujemy). Dopisana 23.12, parametry z publikacji, bez oglądania wyników.
+22. **Odwrócenie długoterminowe („przegrani” 3 lat), S&P 500** — De Bondt i Thaler (1985), „Does the Stock Market
+   Overreact?”, Journal of Finance 40(3); De Bondt i Thaler (1987), JF 42(3). Wynik publikacji: 35 spółek z
+   najgorszym zwrotem z 36 miesięcy w kolejnych 36 miesiącach bije rynek o ok. 20 pkt łącznie, a zwycięzcy
+   zostają w tyle (przesadna reakcja inwestorów). Reguła: na ostatniej sesji każdego roku ranking spółek należących
+   wtedy do S&P 500 wg zwrotu z 36 miesięcy (z dywidendami); kupno 35 najsłabszych po równo, trzymanie 36 miesięcy;
+   jak w publikacji bez stopów i bez filtra reżimu. Uzupełnienie (z góry): trzy nakładające się roczniki po 1/3
+   kapitału, żeby kapitał był zawsze w pełni zaangażowany od trzeciego roku (pierwsze lata — gotówka w części
+   jeszcze nie otwartych roczników, raportowane osobno). Odporność (z góry): trzymanie 12 miesięcy (jeden rocznik);
+   50 spółek zamiast 35; ranking z 60 miesięcy. Porównania: SPY i równa waga S&P 500. Rodzina: długoterminowe
+   odwrócenie / przesadna reakcja (inna niż odwrócenie 5-dniowe nr 12 i momentum nr 1 — horyzont lat, nie dni ani
+   miesięcy). Zgodna z wnioskami: pełna ekspozycja, obrót raz w roku, bez kalendarza zdarzeń spółek. Dane: notowania
+   Yahoo + skład historyczny S&P 500 (już w kodzie). Uwaga z góry: najsłabsze spółki częściej znikają z Yahoo
+   (przejęcia, upadłości) — skrzywienie przetrwania działa na korzyść wyniku; luka pokrycia w raporcie i wymóg
+   pobicia równej wagi. Dopisana 24.12, parametry z publikacji, bez oglądania wyników.
+23. **Sezonowość zwrotów sektorów (ten sam miesiąc w poprzednich latach), ETF sektorowe** — Keloharju, Linnainmaa i
+   Nyberg (2016), „Return Seasonalities”, Journal of Finance 71(4); Heston i Sadka (2008), „Seasonality in the
+   Cross-Section of Stock Returns”, Journal of Financial Economics 87(2). Wynik publikacji: aktywa (spółki, branże,
+   kraje, czynniki) z wysokim średnim zwrotem w danym miesiącu kalendarzowym w poprzednich latach mają wyższy zwrot
+   w tym samym miesiącu w kolejnych latach; efekt trwa do 20 lat wstecz i występuje także w portfelach branżowych.
+   Reguła: na otwarciu pierwszej sesji każdego miesiąca ranking ETF sektorowych SPDR wg średniego zwrotu w tym samym
+   miesiącu kalendarzowym z ostatnich do 20 lat (jak w publikacji; ETF bierze udział od 5 lat historii), kupno 3
+   najwyżej ocenionych po równo, trzymanie do następnego miesiąca; bez stopów i bez filtra reżimu. Odporność
+   (z góry): 1 ETF; 5 ETF; okno 10 lat. Porównania: SPY i równa waga ETF sektorowych. Rodzina: sezonowość
+   przekrojowa (inna niż efekty kalendarzowe indeksu nr 5, 13, 15 — porównuje aktywa między sobą, zawsze w pełni w
+   akcjach). Zgodna z wnioskami: pełna ekspozycja, 3 pozycje, ETF. Dane: ETF sektorowe SPDR z Yahoo (od 12.1998),
+   darmowe; pierwszy ranking z 5 lat historii możliwy od 2004 r. Uwagi z góry: (1) rebalans co miesiąc to obrót do
+   kilkunastu razy kapitału rocznie — koszty jak w badaniu głównym; (2) w publikacji efekt jest najsilniejszy dla
+   pojedynczych spółek, dla branż słabszy — to sprawdzian, czy wersja ETF w ogóle go zachowuje. Dopisana 28.12,
+   parametry z publikacji, bez oglądania wyników na naszych danych.
+24. **Dryf po splicie akcji, rdzeń SPY + spółki po splicie** — Ikenberry, Rankine i Stice (1996), „What Do Stock
+   Splits Really Signal?”, Journal of Financial and Quantitative Analysis 31(3); Desai i Jain (1997), „Long-Run
+   Common Stock Returns following Stock Splits and Reverse Splits”, Journal of Business 70(3). Wynik publikacji:
+   spółki po splicie (podziale akcji) mają w kolejnym roku zwrot ok. 7–8 pkt wyższy niż porównywalne spółki
+   (zarząd sygnalizuje wiarę w dalszy wzrost), a po splicie odwrotnym — niższy. Reguła: kapitał domyślnie w SPY; na
+   zamknięciu pierwszej sesji od dnia notowania „po splicie” (ex-date, dzień publiczny) spółki należącej wtedy do
+   S&P 500, przy splicie zwykłym o współczynniku ≥ 1,25 (jak w publikacjach: splity ≥ 5 do 4), kupno tej spółki za
+   5% kapitału (ze sprzedaży SPY), trzymanie 12 miesięcy (252 sesje), potem powrót do SPY; najwyżej 20 takich
+   pozycji naraz; bez stopów. Uzupełnienie (z góry): używamy daty notowania po splicie, nie daty ogłoszenia
+   (ogłoszenia nie ma w danych) — część efektu z okresu ogłoszenie → podział nam umyka, ale publikacje mierzą dryf
+   także od tej daty (Desai i Jain). Odporność (z góry): trzymanie 6 miesięcy; pozycja 10%; bez rdzenia SPY (reszta
+   w BIL). Porównania: SPY i równa waga S&P 500. Rodzina: zdarzenia korporacyjne / sygnał zarządu (inna niż
+   kalendarz wyników nr 3, 14 — zdarzenie rzadkie, trzymanie rok, nie dni). Zgodna z wnioskami: zawsze pełna
+   ekspozycja (rdzeń SPY), mało pozycji, niski obrót (kilkanaście wejść rocznie). Dane: historia splitów z Yahoo
+   (`Ticker.splits`, darmowa) + skład historyczny S&P 500 i notowania (już w kodzie). Uwagi z góry: (1) w latach
+   2011–2026 splity są rzadsze niż w próbie autorów (1975–1990), więc warunek ≥ 100 transakcji może być niespełniony
+   (wtedy badanie informacyjne, bramki nie luzujemy); (2) splity robią głównie spółki po dużych wzrostach — efekt
+   częściowo pokrywa się z momentum, raport poda to wprost. Dopisana 29.12, parametry z publikacji, bez oglądania
+   wyników na naszych danych.
+25. **„Psy Dow” — 10 spółek DJIA o najwyższej stopie dywidendy, rebalans roczny** — McQueen, Shields i Thorley
+   (1997), „Does the »Dow-10 Investment Strategy« Beat the Dow Statistically and Economically?”, Financial
+   Analysts Journal 53(4); O'Higgins i Downes (1991),
+   „Beating the Dow”. Wynik publikacji: 10 spółek z 30 w DJIA o najwyższej stopie dywidendy, kupionych po równo na
+   koniec roku i trzymanych rok, biło DJIA o ok. 3 pkt rocznie (1946–1995), ale po korekcie o ryzyko, koszty i podatki
+   przewaga malała — to sprawdzian, czy cokolwiek zostało. Reguła: na zamknięciu ostatniej sesji roku stopa dywidendy
+   = suma dywidend wypłaconych (dzień ex) w ostatnich 12 miesiącach / cena zamknięcia, liczona dla 30 spółek należących
+   wtedy do DJIA; kupno 10 najwyższych po równo, trzymanie do ostatniej sesji następnego roku, potem rebalans; zawsze
+   100% w akcjach. Odporność (z góry): 5 spółek („Small Dogs” — 5 najtańszych z 10, O'Higgins); 20 spółek; skład
+   bieżący DJIA zamiast historycznego (pokazuje skrzywienie przetrwania). Porównania: SPY, DIA i równa waga 30 spółek
+   DJIA. Rodzina: dochód / stopa dywidendy (wartość przez dywidendę) — dotąd niebadana (inna niż momentum, odwrócenie
+   nr 22, niska zmienność nr 4). Zgodna z wnioskami: pełna ekspozycja, 10 pozycji, obrót raz w roku. Dane: dywidendy i
+   ceny z Yahoo (darmowe, `Ticker.dividends`); historyczny skład DJIA — brak w kodzie, darmowe źródło: lista zmian
+   składu w Wikipedii („Historical components of the Dow Jones Industrial Average”) → dopisane jako U17. Uwagi z góry:
+   (1) od 2011 w DJIA zmienia się ok. 1–2 spółek rocznie, więc skład historyczny łatwo odtworzyć ręcznie z datami;
+   (2) 15 lat × 10 pozycji = ok. 150 transakcji — warunek ≥ 100 spełniony tylko przy liczeniu każdej pozycji rocznej
+   jako transakcji. Dopisana 30.12, parametry z publikacji, bez oglądania wyników na naszych danych.
+26. **Spółki wydzielone (spin-off) ze spółek S&P 500, rdzeń SPY + satelita** — Cusatis, Miles i Woolridge (1993),
+   „Restructuring through Spinoffs: The Stock Market Evidence”, Journal of Financial Economics 33(3); McConnell i
+   Ovtchinnikov (2004), „Predictability of Long-Term Spinoff Returns”, Journal of Investment Management 2(3). Wynik
+   publikacji: spółki wydzielone (i ich spółki-matki) mają w ciągu 3 lat od wydzielenia istotnie wyższe zwroty niż
+   porównywalne spółki (u Cusatisa i in. ok. +30 pkt w 36 miesięcy dla wydzielonych), efekt skupiony w spółkach
+   przejmowanych później; McConnell i Ovtchinnikov potwierdzają go na nowszych danych. Reguła: kapitał domyślnie w SPY;
+   na zamknięciu pierwszej sesji normalnego obrotu spółki wydzielonej ze spółki należącej wtedy do S&P 500 — kupno tej
+   spółki za 5% wartości portfela (ze sprzedaży SPY), trzymanie 36 miesięcy (756 sesji), potem powrót do SPY; najwyżej
+   20 pozycji naraz; bez stopów; przejęcie w trakcie = zamknięcie po ostatniej cenie. Odporność (z góry): trzymanie
+   12 miesięcy; wejście po 21 sesjach (po okresie przymusowej sprzedaży przez fundusze indeksowe spółki-matki); bez
+   rdzenia SPY (reszta w BIL). Porównania: SPY i równa waga S&P 500. Rodzina: restrukturyzacje / wydzielenia spółek
+   (dotąd niebadana; inna niż przepływy indeksowe nr 20 — tu zdarzenie korporacyjne zmieniające firmę). Zgodna z
+   wnioskami: rdzeń SPY (pełna ekspozycja), mało pozycji, kilka–kilkanaście wejść rocznie, trzymanie latami (niski
+   obrót). Dane: notowania z Yahoo (darmowe); lista wydzieleń ze spółek S&P 500 z datami pierwszej sesji — BRAK w
+   kodzie: darmowe źródła to formularze Form 10-12B w EDGAR (sec.gov) i listy w Wikipedii → dopisane jako U18. Uwagi z
+   góry: (1) w 2011–2026 wydzieleń ze spółek S&P 500 jest ok. 5–15 rocznie, więc warunek ≥ 100 transakcji jest na
+   granicy; (2) spółki wydzielone często trafiają same do S&P 500 — to nie jest wybór pod przetrwanie, bo lista
+   wydzieleń powstaje z daty zdarzenia, nie z dzisiejszego składu. Dopisana 31.12, parametry z publikacji, bez
+   oglądania wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15), cykl FOMC (nr 17), VIX a styl (nr 19), usunięte z S&P 500 (nr 20), Fed a sektory (nr 21).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 
