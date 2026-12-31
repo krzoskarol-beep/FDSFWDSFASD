@@ -1317,6 +1317,9 @@ def cmd_research_momentum(conn, args):
     elif spec.get("strategy_key") == "usuniete_sp500":
         from . import usuniete_sp500
         main, rob, cov = usuniete_sp500.run_study(args.spec)
+    elif spec.get("strategy_key") == "fed_sektory":
+        from . import fed_sektory
+        main, rob, cov = fed_sektory.run_study(args.spec)
     elif spec.get("strategy_key") == "berkshire_13f":
         from . import kopiowanie13f
         main, rob, cov = kopiowanie13f.run_study(args.spec)
@@ -1433,7 +1436,7 @@ def cmd_research_momentum(conn, args):
                  "dlatego jedynym punktem odniesienia jest SPY w PLN kupiony i trzymany.",
                  "Poza oknem kapitał leży w gotówce bez odsetek — wynik nie zawiera oprocentowania gotówki.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
-    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") not in ("zwrot_nocny", "cykl_fomc", "vix_styl", "usuniete_sp500"):
+    elif (spec.get("universe") or {}).get("symbols") and spec.get("strategy_key") not in ("zwrot_nocny", "cykl_fomc", "vix_styl", "usuniete_sp500", "fed_sektory"):
         notes = ["Uniwersum: stały koszyk ETF — bez skrzywienia przetrwania spółek; ETF z krótszą historią "
                  "(XLC od 2018, XLRE od 2015) wchodzą do rankingu po roku notowań.",
                  "ETF zostający w czołówce jest sprzedawany i kupowany ponownie przy rebalansie — koszty liczone podwójnie.",
@@ -1514,6 +1517,24 @@ def cmd_research_momentum(conn, args):
                  "„Transakcja” = nieprzerwany pobyt w SPY; R = wartość pozycji × 15% × √(n/252). Równa waga uniwersum = "
                  "SPY trzymany stale.",
                  "Bramka liczona w PLN i powtórzona w USD (powody z dopiskiem [USD]); przejście wymaga obu.",
+                 "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
+    elif spec.get("strategy_key") == "fed_sektory":
+        inf = main.info
+        notes = [_usd_note(r) for r in [main] + rob] + [
+                 f"Dane: ETF sektorowe SPDR i SPY skorygowane o dywidendy (Yahoo); zmiany docelowej stopy Fed z "
+                 f"federalreserve.gov (tabela {cov['pierwsza']} – {cov['ostatnia']}, {cov['zmian_stopy']} zmian od startu; "
+                 "plik paper-trading/dane/fed-stopy.json z sha256).",
+                 f"Wariant główny: {inf['zmiany_rezimu']} zmian reżimu w okresie testu; zacieśnianie (grupa defensywna) "
+                 f"w {inf['udzial_zaciesniania'] * 100:.0f}% sesji. Równa waga 6 ETF (rebalans miesięczny, po kosztach): "
+                 f"CAGR {momentum._f(inf['ew_cagr_usd'], '+.1f')}% w USD.",
+                 "Zmiana portfela na otwarciu pierwszej sesji PO dacie z tabeli Fed: do 2008 r. tabela podaje dzień "
+                 "komunikatu (po otwarciu), później dzień wejścia w życie — „po dacie” wyklucza zaglądanie w przyszłość "
+                 "(specyfikacja mówiła „≥ data wejścia w życie”; dla starszych wierszy to byłby dzień komunikatu, "
+                 "więc reguła z planu „sesja po komunikacie” ma pierwszeństwo — ustalone przed wynikiem).",
+                 "Zaangażowanie: zawsze 100% w akcjach (3 albo 6 ETF sektorowych).",
+                 "„Transakcja” = pozycja w jednym ETF w jednym okresie reżimu; R = kwota × 15% × √(n/252). Z góry "
+                 "wiadomo, że warunek ≥ 100 transakcji nie będzie spełniony (mało zmian polityki) — badanie "
+                 "informacyjne; bramka liczona w PLN i USD bez luzowania.",
                  "Wyniki odporności są informacyjne: nie służą do wyboru wariantu."]
     elif spec.get("strategy_key") == "usuniete_sp500":
         inf = main.info
