@@ -174,5 +174,13 @@
   "konfiguracje": 1,
   "wynik": "odrzucona: PF 0.82, DD 32.5%, CAGR 15.8% vs SPY 16.0% (PLN)",
   "zrodlo": "paper-trading/raport-usuniete-sp500.md"
+ },
+ {
+  "id": "strategia-v20-fed-sektory",
+  "data": "2026-12-31",
+  "opis": "Fed a sektory — łagodzenie: XLY/XLF/XLK, zacieśnianie: XLP/XLU/XLV, zmiana na otwarciu po komunikacie",
+  "konfiguracje": 1,
+  "wynik": "odrzucona: PF 84.44, DD 56.7%, CAGR 11.1% vs SPY 11.0% (PLN)",
+  "zrodlo": "paper-trading/raport-fed-sektory.md"
  }
 ]

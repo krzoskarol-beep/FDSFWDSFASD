@@ -240,7 +240,7 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    przetrwał; (3) data ogłoszenia jest wcześniejsza niż data wejścia w życie, a my używamy tylko tej drugiej
    (publicznej), więc bez zaglądania w przyszłość. Dopisana 22.12, parametry z publikacji (60 sesji od daty
    wejścia w życie sprawdzone w źródłach), bez oglądania wyników na naszych danych.
-21. **Rotacja sektorów wg kierunku polityki Fed, ETF sektorowe (zawsze w akcjach)** — Conover, Jensen, Johnson i
+21. **[ZBADANA 31.12 — odrzucona, `raport-fed-sektory.md`: w USD CAGR +10,5% = SPY +10,5% i = równa waga 6 ETF (w PLN 11,1% vs SPY 11,0%), DD 63,3% w USD (SPY 55,2%; łagodzenie 2007–2015 trzymało XLF w kryzysie), Deflated Sharpe 0,44 przy 470 próbach; 7 zmian reżimu 2004–2026, 21 „transakcji” (< 100, z góry informacyjne); odporność 0/2; specyfikacja `frozen/strategia-v20-fed-sektory.yaml`] Rotacja sektorów wg kierunku polityki Fed, ETF sektorowe (zawsze w akcjach)** — Conover, Jensen, Johnson i
    Mercer (2008), „Sector Rotation and Monetary Conditions”, Journal of Investing 17(1); tychże (2005), „Is Fed Policy
    Still Relevant for Investors?”, Financial Analysts Journal 61(1); Jensen, Mercer i Johnson (1996), JFE 40(2).
    Wynik publikacji: w okresach łagodzenia polityki (ostatnia zmiana stopy Fed w dół) sektory cykliczne mają o ponad
@@ -327,7 +327,7 @@ Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje s
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.
 
 Wyniki już zbadane (odrzucone): trend SEPA (DD), pullback, mean reversion akcji, ORB, momentum spółek 12-1 (v2),
-GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15), cykl FOMC (nr 17), VIX a styl (nr 19), usunięte z S&P 500 (nr 20).
+GEM, GTAA, RSI2 na ETF, rotacja ETF GPW, trend wieloaktywowy (nr 12), bliskość szczytu 52 tyg. (nr 5), odwrócenie krótkoterminowe (nr 6), efekt Halloween (nr 13), premia za ogłoszenie wyników (nr 14), zwrot nocny (nr 15), cykl FOMC (nr 17), VIX a styl (nr 19), usunięte z S&P 500 (nr 20), Fed a sektory (nr 21).
 
 ## 5. Zasady zawodowe, których system pilnuje sam
 

@@ -1,6 +1,6 @@
 # Wyniki badań w USD (informacyjnie)
 
-Okres badań 2011-01-01 → 2026-12-30. Kurs USD/PLN zmieniał się średnio o +2.20% rocznie (dolar się umacniał), więc w dolarach wszystkie wyniki są o tyle niższe niż w złotówkach.
+Okres badań 2011-01-01 → 2026-12-31. Kurs USD/PLN zmieniał się średnio o +2.22% rocznie (dolar się umacniał), więc w dolarach wszystkie wyniki są o tyle niższe niż w złotówkach.
 Bramka bez zmian: strategia i SPY przeliczają się tym samym kursem, więc „bije / nie bije SPY” wychodzi tak samo w obu walutach.
 
 SPY kup i trzymaj: +16.0% rocznie w PLN, **+13.5% rocznie w USD**.
@@ -12,7 +12,7 @@ SPY kup i trzymaj: +16.0% rocznie w PLN, **+13.5% rocznie w USD**.
 | strategia-v4-przelom-miesiaca | -1.9% | -4.0% | +13.3% | -17.3 pkt |
 | strategia-v5-pead | +6.8% | +4.5% | +13.3% | -8.8 pkt |
 | strategia-v7-podwyzki | +10.9% | +8.5% | +13.8% | -5.3 pkt |
-| strategia-v8-spy-zmiennosc | +13.6% | +11.2% | +13.2% | -2.1 pkt |
+| strategia-v8-spy-zmiennosc | +13.6% | +11.1% | +13.2% | -2.1 pkt |
 | strategia-v6-berkshire-13f | +7.4% | +5.1% | +12.8% | -7.7 pkt |
 | strategia-v10-trend-wieloaktywowy | +6.9% | +4.6% | +13.2% | -8.6 pkt |
 | strategia-v9-przechyl | +15.4% | +12.9% | +13.8% | -0.9 pkt |
@@ -25,6 +25,7 @@ SPY kup i trzymaj: +16.0% rocznie w PLN, **+13.5% rocznie w USD**.
 | strategia-v17-cykl-fomc | -1.9% | -4.0% | +13.5% | -17.5 pkt |
 | strategia-v18-vix-styl | +10.5% | +8.1% | +8.7% | -0.6 pkt |
 | strategia-v19-usuniete-sp500 | +15.8% | +13.3% | +13.5% | -0.2 pkt |
+| strategia-v20-fed-sektory | +11.1% | +8.7% | +8.6% | +0.1 pkt |
 
 Uwaga: PEAD (v5) miał krótszy okres badania (historia zaskoczeń z Yahoo) — przeliczenie kursem z całego okresu jest tam przybliżone.
 Uwaga: kopiowanie Berkshire (v6) od 08.2013 — przeliczenie przybliżone; w raporcie: +5.3% w USD vs SPY +13.1% i BRK-B +12.4%.
