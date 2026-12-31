@@ -1,0 +1,70 @@
+# Strategia v20 — rotacja sektorów wg kierunku polityki Fed, ETF sektorowe SPDR (tylko papier).
+# Hipoteza nr 21 z paper-trading/plan-zawodowy.md (nr 16 i 18 czekają na dane SEC XBRL — U13). Specyfikacja
+# zapisana PRZED kodem i wynikiem (31.12.2026, rutyna dzienna; Karol 15.12: „testuj nowe strategie, zostawiaj tylko
+# te, które działają”).
+# Źródło: Conover, Jensen, Johnson i Mercer (2008), „Sector Rotation and Monetary Conditions”, Journal of Investing
+# 17(1); tychże (2005), FAJ 61(1); Jensen, Mercer i Johnson (1996), JFE 40(2).
+# Parametry przepisane z planu: reżim = kierunek ostatniej zmiany docelowej stopy funduszy federalnych; łagodzenie →
+# 100% po równo XLY, XLF, XLK; zacieśnianie → 100% po równo XLP, XLU, XLV; zmiana na otwarciu sesji po komunikacie
+# FOMC; trzymanie do zmiany kierunku.
+# Uzupełnienia (przed wynikiem):
+# - daty i kierunki zmian: tabela „FOMC's target federal funds rate or range” ze strony Fed
+#   (federalreserve.gov/monetarypolicy/openmarket.htm), zapis w paper-trading/dane/fed-stopy.json z sha256; tabela
+#   podaje datę wejścia w życie (dzień po komunikacie) — zmiana portfela na otwarciu pierwszej sesji ≥ tej daty;
+# - kolejne zmiany w tym samym kierunku nie zmieniają portfela; w reżimie brak rebalansu (kupuj i trzymaj grupę);
+# - reżim na starcie = kierunek ostatniej zmiany przed startem (06.2003: obniżka → łagodzenie);
+# - ceny skorygowane o dywidendy (Yahoo); koszt 10 pb wartości obrotu za każdą stronę;
+# - start 2004-01-01 (kurs USD/PLN w Yahoo od 12.2003);
+# - „transakcja” do bramki = pozycja w jednym ETF w jednym okresie reżimu; wynik = zysk pozycji po kosztach w USD,
+#   R = kwota × 15% × √(n/252), n = liczba sesji;
+# - odporność „9 sektorów”: łagodzenie → XLB, XLE, XLF, XLI, XLK, XLY; zacieśnianie → XLP, XLU, XLV (podział GICS
+#   na cykliczne/defensywne, pierwotne 9 sektorów SPDR);
+# - równa waga uniwersum = 6 ETF po równo z rebalansem miesięcznym (po kosztach); strategia musi pobić też SPY.
+# Uwagi z góry (z planu): 2008–2015 bez zmian stopy — cały okres to reżim łagodzenia; mało zmian reżimu (ok. 7 od
+# 2004) → ok. 24 „transakcje”, warunek ≥ 100 z góry niespełniony — badanie informacyjne, bramki nie luzujemy.
+# Po zapisaniu parametry nie są strojone.
+
+schema_version: 1
+id: strategia-v20-fed-sektory
+name: "Fed a sektory — łagodzenie: XLY/XLF/XLK, zacieśnianie: XLP/XLU/XLV, zmiana na otwarciu po komunikacie"
+registered_at: "2026-12-31"
+content_hash: "sha256:8bd07a29755a751943b60ad1b8bfe6f2614b1d921dd1fa17d838fa3c47a9fdbb"
+
+market: US
+strategy_key: fed_sektory
+universe:
+  easing: [XLY, XLF, XLK]
+  tightening: [XLP, XLU, XLV]
+  benchmark: SPY
+  rates_source: "https://www.federalreserve.gov/monetarypolicy/openmarket.htm"
+
+signal:
+  delay_sessions: 0
+  groups: three
+
+costs:
+  cost_bps_per_side: 10.0
+
+portfolio:
+  capital_pln: 10000.0
+
+period:
+  test_start: "2004-01-01"
+
+gate:
+  min_trades: 100
+  min_profit_factor: 1.3
+  expectancy_r_gt: 0.0
+  max_dd_pct: 30.0
+  must_beat_spy_pln_cagr: true
+  must_beat_equal_weight_universe: true
+  min_deflated_sharpe: 0.95
+  also_in_usd: true                # te same warunki w USD; przejście wymaga obu walut
+
+robustness:                        # sprawdzenia informacyjne, NIE do wyboru wariantu (z planu)
+  variants:
+  - {delay_sessions: 21}
+  - {groups: nine}
+  rule: "Jeśli wariant główny przejdzie, a większość wariantów odporności nie przejdzie — wynik oznaczony jako kruchy."
+
+decision: "Przejście bramki NIE włącza handlu. Daje prawo do testu forward na papierze; dalej decyduje Karol."
