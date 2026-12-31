@@ -718,3 +718,15 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - **Nowa hipoteza 25:** „Psy Dow” (McQueen, Shields i Thorley 1997; O'Higgins 1991), rodzina dywidendy; dane składu
   DJIA dopisane do kolejki jako U17.
 - Trening: SPY od startu +4,2%; liderzy +5,9% (jedyny nad SPY), zbieg −0,6%.
+
+### 2026-12-31 wieczór (rutyna 22:37) — hipoteza 21, hipoteza 26
+
+- **Ulepszenie dnia = hipoteza 21 (Fed a sektory)**, pełna procedura: specyfikacja v20 przed kodem (b0e5d15), kod
+  `fed_sektory.py` + tabela zmian stopy z federalreserve.gov (`dane/fed-stopy.json`, 61 zmian od 06.2003, sha256) +
+  7 testów bez sieci, dwie mutacje wykryte (15bb0a8), badanie (c7e4988). Strona Fed odrzuca domyślnego klienta
+  Pythona (403) — zapytanie z ogólnym nagłówkiem User-Agent. Doprecyzowanie przed wynikiem: zmiana portfela na
+  otwarciu sesji PO dacie z tabeli (starsze wiersze to dzień komunikatu). **Odrzucona:** w USD +10,5% = SPY, DD 63%,
+  DSR 0,44 przy 470 próbach, 21 transakcji.
+- **Nowa hipoteza 26:** spółki wydzielone (Cusatis, Miles i Woolridge 1993), rodzina restrukturyzacje; dane → U18.
+- 17:37: kontrola jakości odrzuciła niepełną świecę XOM z Yahoo w trakcie sesji; po sesji 66/66 bez błędów.
+- Trening: pierwsze zamknięcia — MU na stopie w trzech portfelach (−15…−16%).

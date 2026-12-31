@@ -322,6 +322,25 @@ Kolejność wg siły dowodów w literaturze i dostępności danych:
    (1) od 2011 w DJIA zmienia się ok. 1–2 spółek rocznie, więc skład historyczny łatwo odtworzyć ręcznie z datami;
    (2) 15 lat × 10 pozycji = ok. 150 transakcji — warunek ≥ 100 spełniony tylko przy liczeniu każdej pozycji rocznej
    jako transakcji. Dopisana 30.12, parametry z publikacji, bez oglądania wyników na naszych danych.
+26. **Spółki wydzielone (spin-off) ze spółek S&P 500, rdzeń SPY + satelita** — Cusatis, Miles i Woolridge (1993),
+   „Restructuring through Spinoffs: The Stock Market Evidence”, Journal of Financial Economics 33(3); McConnell i
+   Ovtchinnikov (2004), „Predictability of Long-Term Spinoff Returns”, Journal of Investment Management 2(3). Wynik
+   publikacji: spółki wydzielone (i ich spółki-matki) mają w ciągu 3 lat od wydzielenia istotnie wyższe zwroty niż
+   porównywalne spółki (u Cusatisa i in. ok. +30 pkt w 36 miesięcy dla wydzielonych), efekt skupiony w spółkach
+   przejmowanych później; McConnell i Ovtchinnikov potwierdzają go na nowszych danych. Reguła: kapitał domyślnie w SPY;
+   na zamknięciu pierwszej sesji normalnego obrotu spółki wydzielonej ze spółki należącej wtedy do S&P 500 — kupno tej
+   spółki za 5% wartości portfela (ze sprzedaży SPY), trzymanie 36 miesięcy (756 sesji), potem powrót do SPY; najwyżej
+   20 pozycji naraz; bez stopów; przejęcie w trakcie = zamknięcie po ostatniej cenie. Odporność (z góry): trzymanie
+   12 miesięcy; wejście po 21 sesjach (po okresie przymusowej sprzedaży przez fundusze indeksowe spółki-matki); bez
+   rdzenia SPY (reszta w BIL). Porównania: SPY i równa waga S&P 500. Rodzina: restrukturyzacje / wydzielenia spółek
+   (dotąd niebadana; inna niż przepływy indeksowe nr 20 — tu zdarzenie korporacyjne zmieniające firmę). Zgodna z
+   wnioskami: rdzeń SPY (pełna ekspozycja), mało pozycji, kilka–kilkanaście wejść rocznie, trzymanie latami (niski
+   obrót). Dane: notowania z Yahoo (darmowe); lista wydzieleń ze spółek S&P 500 z datami pierwszej sesji — BRAK w
+   kodzie: darmowe źródła to formularze Form 10-12B w EDGAR (sec.gov) i listy w Wikipedii → dopisane jako U18. Uwagi z
+   góry: (1) w 2011–2026 wydzieleń ze spółek S&P 500 jest ok. 5–15 rocznie, więc warunek ≥ 100 transakcji jest na
+   granicy; (2) spółki wydzielone często trafiają same do S&P 500 — to nie jest wybór pod przetrwanie, bo lista
+   wydzieleń powstaje z daty zdarzenia, nie z dzisiejszego składu. Dopisana 31.12, parametry z publikacji, bez
+   oglądania wyników na naszych danych.
 
 Zasada kolejki: najwyżej jedna nowa hipoteza dziennie; nowe hipotezy dopisuje się tylko z literatury, z parametrami
 z publikacji, bez oglądania wyników na naszych danych; każda wydłuża rejestr prób i podnosi poprzeczkę następnym.

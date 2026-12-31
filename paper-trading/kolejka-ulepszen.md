@@ -121,3 +121,9 @@ Spisana 8.12.2026 na prośbę Karola: „trenuj codziennie, wprowadzaj zmiany i 
   („Historical components of the Dow Jones Industrial Average”, licencja CC BY-SA), zapis jako
   `paper-trading/dane/djia-sklad.json` z adresem i datą pobrania, test parsera bez sieci. Wikipedia nie jest na liście
   dozwolonych hostów: pobranie przez Firecrawl (scrape) albo prośba do Karola o dodanie hosta.
+- [ ] U18. (31.12, nowe źródło, do hipotezy 26) Lista wydzieleń (spin-off) ze spółek S&P 500 w 2011–2026 z datą
+  pierwszej sesji normalnego obrotu i tickerem spółki wydzielonej. Darmowe źródła: formularze Form 10-12B w EDGAR
+  (www.sec.gov jest na liście dozwolonych hostów; wyszukiwarka pełnotekstowa efts.sec.gov — nie, więc przez Firecrawl
+  albo indeksy kwartalne EDGAR `full-index/…/form.idx`, filtr typu 10-12B) + sprawdzenie dat w notowaniach Yahoo.
+  Zapis `paper-trading/dane/wydzielenia.json` ze źródłem każdego wiersza, test parsera bez sieci.
+

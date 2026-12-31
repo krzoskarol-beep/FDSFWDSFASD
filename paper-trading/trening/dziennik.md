@@ -303,3 +303,15 @@ zamkniętych transakcji, więc to tylko obserwacja, nie wniosek o skuteczności.
 ### 2026-12-31 13:45 UTC
 
 - brak nowych zleceń
+
+### 2026-12-31 21:38 UTC
+
+- jakosc: SPRZEDAŻ MU 2026-12-31 (stop (luka)) -160 $ (-16.2%)
+- analitycy: SPRZEDAŻ MU 2026-12-31 (stop) -161 $ (-15.2%)
+- wieloryby: SPRZEDAŻ MU 2026-12-31 (stop) -156 $ (-15.2%)
+
+**Wniosek 31.12 (własny):** pierwsze zamknięte transakcje treningu — trzy portfele (jakosc, analitycy, wieloryby)
+miały tę samą spółkę MU i wszystkie trzy wyszły na stopie z ok. −15% (w jakosc z luką cenową −16%). To ten sam błąd
+co przy koncentracji branżowej: listy „konsensusu” powielają te same nazwy, więc jedna zła spółka uderza w kilka
+portfeli naraz — siedem portfeli to w praktyce mniej niezależnych prób, niż się wydaje. SPY od startu +3,3%, jedynie
+liderzy nad SPY (+4,9%).

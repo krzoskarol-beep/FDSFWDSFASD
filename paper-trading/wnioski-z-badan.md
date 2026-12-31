@@ -109,3 +109,8 @@ jak w badaniu głównym, wynik w PLN i w USD.
   ticker w Yahoo to wciąż ta sama spółka (pierwszy przebieg kupował CPWR po 0,003 $) — 62% usunięć nie ma notowań.
   Rodzina „przepływy indeksowe” bez przewagi po kosztach; kolejne: polityka Fed (21), długie odwrócenie (22),
   sezonowość przekrojowa (23), splity (24), dywidendy (25).
+- 31.12 — hipoteza 21 (rotacja sektorów wg polityki Fed) odrzucona: w USD remis z SPY (+10,5%) przy większym
+  obsunięciu (63%), bo „łagodzenie” 2007–2015 trzymało finanse przez kryzys 2008 — sygnał makro o kilku zmianach na
+  dekadę to w praktyce kilka dużych zakładów, a nie przewaga statystyczna (21 transakcji). Wniosek dla rodzin: makro
+  z rzadkim sygnałem nie da się zweryfikować bramką (za mało prób); lepiej rodziny z wieloma niezależnymi zdarzeniami
+  i niskim obrotem na zdarzenie (splity 24, wydzielenia 26, dywidendy 25).
