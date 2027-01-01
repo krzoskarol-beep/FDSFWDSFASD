@@ -1,6 +1,6 @@
 """Uniwersum spółek do badań bez survivorship bias (na ile pozwalają dane).
 
-USA: historyczny skład S&P 500 (plik `sp500_ticker_start_end.csv` z publicznego repozytorium
+USA: historyczny skład S&P 500 (plik `S&P 500 Ticker Intervals.csv` z publicznego repozytorium
 fja05680/sp500, zbudowany ze zmian w indeksie od 1996 r.). Spółka może być kupiona w backteście
 tylko w dniach, w których należała do indeksu — także te, które potem wypadły albo zbankrutowały.
 Ograniczenie: Yahoo nie ma notowań wielu spółek wycofanych z obrotu; brakujące są raportowane
@@ -19,7 +19,7 @@ import pandas as pd
 
 log = logging.getLogger(__name__)
 
-SP500_URL = "https://raw.githubusercontent.com/fja05680/sp500/master/sp500_ticker_start_end.csv"
+SP500_URL = "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Ticker%20Intervals.csv"
 SP500 = "SP500"
 WIG20 = "WIG20"
 WIG20_CSV = Path(__file__).resolve().parent / "data" / "wig20.csv"
@@ -32,13 +32,17 @@ def yahoo_ticker(ticker: str) -> str:
 
 
 def parse_membership(text: str) -> pd.DataFrame:
-    head = text.lstrip()[:100].lower()
-    if not head.startswith("ticker,start_date"):
+    f = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
+    required = {"ticker", "start_date", "end_date"}
+    if not required.issubset(f.columns) or f.empty:
         raise ValueError("nieoczekiwany format pliku składu indeksu")
-    f = pd.read_csv(io.StringIO(text))
+    if f["ticker"].str.strip().eq("").any() or f["start_date"].str.strip().eq("").any():
+        raise ValueError("brak tickera lub początku okresu składu indeksu")
     f["symbol"] = f["ticker"].map(yahoo_ticker)
-    f["start"] = pd.to_datetime(f["start_date"])
-    f["end"] = pd.to_datetime(f["end_date"])
+    f["start"] = pd.to_datetime(f["start_date"], format="%Y-%m-%d")
+    f["end"] = pd.to_datetime(f["end_date"].replace("", None), format="%Y-%m-%d")
+    if (f["end"].notna() & (f["end"] < f["start"])).any():
+        raise ValueError("koniec okresu poprzedza jego początek")
     return f[["symbol", "start", "end"]]
 
 
@@ -49,7 +53,10 @@ def fetch_sp500(get: Callable[[str], str] | None = None) -> pd.DataFrame:
         def get(url: str) -> str:
             with urllib.request.urlopen(url, timeout=30) as resp:
                 return resp.read().decode("utf-8")
-    return parse_membership(get(SP500_URL))
+    try:
+        return parse_membership(get(SP500_URL))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"Nie udało się pobrać składu S&P 500 ({SP500_URL}): {exc}") from exc
 
 
 def store(conn, index_name: str, members: pd.DataFrame) -> int:
