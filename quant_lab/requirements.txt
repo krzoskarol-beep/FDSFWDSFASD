@@ -1,0 +1,11 @@
+# Wersje, na których przeszły testy laboratorium (Python 3.13).
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+websockets==17.4
+requests==2.34.2
+xgboost==3.4.1
+lightgbm==4.7.0
+catboost==1.2.10
+pyyaml==6.0.2  # tylko testy plików wdrożeniowych (etap 8)

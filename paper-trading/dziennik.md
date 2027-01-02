@@ -539,3 +539,160 @@ Przejrzane oba repozytoria (trader-skill, day-trader-skill; MIT). Na prośbę Ka
 - Forward v1 (sesja 18.12 zweryfikowana, pokrycie 489/503): 0 zamkniętych transakcji, 2 otwarte pozycje, wynik
   −14,94 zł (≈ −3,6 $, −0,15%; dzień wcześniej −24,46 zł), DD 0,29% — kontynuuj. SPY od zamknięcia 7.12: +0,9%
   (721,14 → 727,39 $). Nadal za mało danych do porównania z badaniem.
+
+### 2026-12-21 (noc, poniedziałek) — AI Quant Lab: pierwsze cykle na prawdziwych danych
+
+- **Laboratorium (rozdz. 23–40) działa na prawdziwych danych** (`quant_lab/`, macierz wymagań:
+  `quant-lab/MACIERZ-WYMAGAN.md`, dowody: `quant-lab/dowody/`). Kapitał wyłącznie symulacyjny, 112 portfeli
+  po 6000 $ (100 wariantów + 12 głównych).
+- Dane: Binance 17 519 świec 1h na każdą z 10 kryptowalut (2 lata), Yahoo dla makro, WebSocket Coinbase
+  (676 i 595 wiadomości w dwóch cyklach), migawki księgi zleceń, funding/open interest, 6 oficjalnych źródeł
+  wiadomości (Treasury nie ma już RSS — przejście na oficjalny indeks JSON).
+- Backtest 2 lata: rynek mocno spadał (benchmark BTC/ETH/SOL po 1/3: −56%). Zysk po kosztach ma 6 ze 112
+  strategii (najlepsza: whale S042, +2,3%). 72 strategie zatrzymał limit obsunięcia 35% przed okresem poza próbą.
+- Forward od 2026-12-21 03:00 UTC: 311 decyzji, 78 symulowanych zakupów (6 częściowych), prowizje zgodne
+  co do grosza, audyt czysty. Poziomy gotowości: L0–L3; L4/L5 wymagają 30/90 dni forward.
+- **Trzy błędy znalezione na prawdziwych danych i poprawione:**
+  1. modele ML były trenowane, ale nie zapisywane w rejestrze modeli;
+  2. strategia zatrzymana limitem obsunięcia miała „0% poza próbą” (płaska gotówka), co w rankingu wyglądało
+     lepiej niż strata — teraz wynik oznaczony jako niedostępny, ostatnie miejsce w tej składowej;
+  3. nowy model ML porównywany był ze starym, jednorazowym AUC poprzednika, więc szczęśliwy model zostawał na
+     zawsze — teraz porównanie z trafnością poprzednika w okresie, w którym był faktycznie używany.
+- CI (GitHub Actions): cykl na prawdziwych danych, test restartu po zabiciu procesu, kopia i odtworzenie —
+  wszystko zielone. Cykl godzinowy i raport 19:00 ruszą automatycznie po scaleniu PR #41.
+
+### 2026-12-21 (rano) — AI Quant Lab: poprawki po audycie, etapy 1–2
+
+- Etap 1: pięć krytycznych błędów potwierdzonych testami (7 czerwonych na `1a26ecc`) i poprawionych
+  (`760e39e`, CI zielone): brak handlu bez płynności (też stop-loss), brak zaglądania w HIGH/LOW/wolumen świecy
+  wykonania, brak wyceny po cenie zakupu przy braku ceny (statusy COMPLETE/STALE/INCOMPLETE), prowizja wejścia
+  w zrealizowanym wyniku, zakaz zakupów pod aktywną blokadą ryzyka (sprawdzenie tuż przed każdym wykonaniem).
+- Etap 2: realizacja PAPER na prawdziwych księgach L2 Kraken/Coinbase/Binance (VWAP, opóźnienie, prowizje,
+  minimalne zlecenia, idempotencja, atomowe księgowanie, uzgadnianie z dziennikiem). Wykonania modelu na
+  świecach oznaczone `MODEL_HIST`, realizacje na księdze `L2_REAL`. 120 testów zaliczonych.
+- Etap 3: ochrona kapitału rozbudowana (trailing ATR, break-even z kosztami, częściowe realizacje zysku,
+  krach błyskawiczny, limity strat dzienny/tygodniowy, limit skorelowanych pozycji, karencja, tryb defensywny,
+  awaria danych). Na 2 latach prawdziwych danych obsunięcie niższe w 11/11 aktywnych portfeli głównych, wynik
+  lepszy w 10/11 — ale wszystkie nadal tracą (rynek −56%), a jeden parametr wybrano po obejrzeniu wyniku, więc
+  to wynik w próbie. Trzy błędy wykryte po drodze (B7–B9) poprawione. 132 testy zaliczone.
+- Etap 4: siedem modeli ML (od regresji logistycznej po CatBoost i zespół) w procesie champion/challenger.
+  Rok cotygodniowych rund na prawdziwych danych: żaden model nie ma stabilnej przewagi po kosztach. Pierwsza
+  wersja awansowała modele po jednym dobrym miesiącu i potem traciła (−0,67% na transakcję) — poprawione:
+  awans tylko przy zysku w trzech niezależnych oknach i istotności statystycznej. Teraz 1 awans w 53 tygodniach,
+  wycofany po 5 tygodniach. Model kosztów zakłada prowizje Binance (Kraken/Coinbase są 4–6× droższe).
+- Etap 5: walidacja przed awansem — walk-forward, PBO, Deflated Sharpe, Monte Carlo (10 000 ścieżek), bootstrap,
+  koszty ×2/×3/×5, odporność parametrów i jednorazowy test na zamrożonych ostatnich 6 miesiącach w porównaniu z BTC,
+  ETH, koszykiem i gotówką. Na prawdziwych danych 0 z 15 strategii przechodzi. Jedna zarobiła +12,9% w zamrożonym
+  okresie (rynek −19%), ale nie ma istotności ani odporności — nie zostanie awansowana. Przy okazji znaleziony
+  błąd: wynik symulacji zależał od losowego ziarna procesu (do 3% różnicy po restarcie) — poprawiony.
+- Etap 6: nowe źródła informacji — pozycje największych kont Hyperliquid (do kopiowania i śledzenia „wielorybów”),
+  funding i OI z Hyperliquid, podaż stablecoinów (historia od 2017), obrót ETF bitcoina, przemówienia Fed.
+  Każda informacja ma zapisany czas publikacji, dostępności i pobrania. SEC (insiderzy, 13F) czeka na adres
+  kontaktowy w nagłówku — SEC tego wymaga. Przepływy stablecoinów nie przewidują istotnie ruchu BTC (p = 0,44).
+- Etap 7: pulpit pokazywał kapitał 1 110 000 $, bo doliczał 73 wycofane strategie — teraz liczy tylko
+  aktywne 12 + 100 portfeli (672 000 $); wycofane są pokazane osobno, ich historia zostaje. Historia krzywych
+  kapitału jest teraz chroniona przed nadpisaniem. Sprawdzone, że portfele są od siebie niezależne.
+- Etap 8: laboratorium działa jako usługa 24/7 w Dockerze (sprawdzone: samo wstaje po awarii, także w trakcie
+  cyklu; kopia zapasowa codziennie i sprawdzana). Naprawiony poważny błąd: serwer pulpitu pozwalał pobrać całą bazę.
+  Test 72 h ruszył 21.12 o 10:05 UTC — wynik dopiero po jego końcu.
+- Etap 9: nowy pulpit po polsku, dopasowany do telefonu (sprawdzony na profilu Galaxy S24) i komputera:
+  wartość wszystkich 112 portfeli, wynik zrealizowany i niezrealizowany, wykresy, pełny ranking ze wskaźnikami
+  (Sharpe, Sortino, Calmar, PF, obsunięcie), pozycje, koszty, decyzje AI z uzasadnieniem, stan modeli, źródła
+  danych, błędy i audyt. Wskaźniki pokazują „—”, dopóki historia jest za krótka, żeby coś znaczyły.
+- Etap 10: 250 testów automatycznych, wszystkie zaliczone; testy obejmują 89% kodu (wymagane 85%), a próg jest
+  teraz pilnowany przy każdej zmianie. Każdy z 17 obowiązkowych scenariuszy awarii ma swój test — m.in. 100 000
+  symulowanych transakcji bez ani jednego centa rozbieżności salda i zachowanie przy nieaktualnej cenie (zakupy
+  wstrzymane, kapitał nie liczony ze starej ceny).
+- 21.12, 12:06 UTC: test 72 h (próba 1) NIEZALICZONY — maszyna, na której działa ta sesja, została zrestartowana
+  przez platformę i laboratorium stało 48 minut (dopuszczalne łącznie 43 minuty na 72 h). Po restarcie usługa
+  wstała sama i działa dalej. Test trzeba powtórzyć na stałym serwerze. Poprawiony raport testu: teraz od razu
+  mówi „niezaliczony”, gdy zaliczenie stało się niemożliwe.
+
+### 2026-12-22 (noc) — AI Quant Lab: AUDIT V2, etapy 1–2
+
+- Niezależny audyt (wersja bf7661f) znalazł 5 błędów krytycznych. Każdy najpierw odtworzony testem (15 testów nie
+  przechodziło na starej wersji), potem naprawiony (commit 4dfe610):
+  1. zakup przy cenie wyższej niż w chwili decyzji przekraczał limit pozycji (42% zamiast 35%) — teraz limit
+     liczony przy cenie wykonania;
+  2. zlecenie kupna czekające na płynność wykonywało się, choć strategia już zmieniła zdanie (kupno, a zaraz
+     potem sprzedaż) — teraz nieaktualne zlecenia są anulowane, stopy zachowują pierwszeństwo;
+  3. przy dziurze w danych ML „podglądał” ceny z okresu testowego (32 z 6480 etykiet) — teraz czas liczony
+     zegarowo; na prawdziwych danych dziur nie ma, wyniki ML przeliczone: identyczne (żaden model nie ma
+     przewagi po kosztach);
+  4. awaryjne zatrzymanie handlu nie blokowało symulowanej giełdy L2 — teraz blokuje każdą ścieżkę, także
+     po restarcie i gdy stanu nie da się odczytać;
+  5. dwa zlecenia mogły „zjeść” tę samą płynność z księgi — teraz zużycie jest zapisywane.
+- Etap 2: 411 wykonań bez porównania z prawdziwą księgą — przyczyna: księgi zbierane tylko dla 5 z 10
+  handlowanych kryptowalut, a część wykonań była sprzed startu zbierania. Teraz wszystkie 10 (sprawdzone na
+  żywo: 28 ksiąg z 3 giełd, 0 błędów). Nowy tryb: decyzje 12 portfeli głównych są też „wykonywane” na prawdziwej
+  księdze (tylko papierowo) — porównanie modelu z rzeczywistością pokażę po zebraniu danych. Dodana kontrola
+  jakości danych (świeżość, zgodność giełd, podejrzane ceny, awarie dostawców).
+- Znalezisko: agent ML w portfelu M01 („konsensus 12 agentów”) nigdy nie dawał sygnału. Zmierzę w etapie 3,
+  czy włączenie go pomaga, zanim cokolwiek zmienię w działającej strategii.
+
+### 2026-12-22 — AI Quant Lab: AUDIT V2, etapy 3–4 (skąd biorą się straty, czy system się uczy)
+
+- **Skąd straty:** policzone na 2 latach prawdziwych danych (10 kryptowalut). Strategie tracą głównie dlatego, że
+  ich sygnały są złe w rynku, który spadał (samo kupienie i trzymanie BTC/ETH/SOL: −57%), a nie przez koszty.
+  10 z 12 portfeli dobiło do limitu straty 35% i od tamtej pory stoi w gotówce — limit zadziałał tak, jak miał.
+  Wyjątek: portfel „reżim makro” (M11) zarabiał na sygnale, ale za dużo handlował i koszty zjadły zysk.
+- Sprawdzone, co daje każdy moduł portfela M01: ML pogarsza wynik, więc pozostaje wyłączony; wiadomości nie da się
+  ocenić, bo ich historia ma 5 godzin; reszta różnic jest za mała, by coś znaczyła.
+- 6 nowych typów strategii — wszystkie tracą; nie wchodzą do działających portfeli.
+- Filtr „nie handluj, gdy przewaga nie pokrywa kosztów” mocno zmniejsza straty (np. M01 z −31% do −8%), ale
+  głównie przez trzymanie gotówki. Do sprawdzenia na nowych danych, nie jest włączony.
+- System zapisuje teraz wynik każdej decyzji po 1 h, 4 h, 12 h, 24 h, 48 h i 7 dniach. Prognozy ML są gorsze od
+  zwykłego „zgadywania średniej”, a model sam to wykrywa. Hipotezy, które nie przeszły, zostają zapisane jako
+  odrzucone (historia porażek nie znika). Żadna hipoteza nie jest potwierdzona bez sprawdzenia na innych danych.
+
+### 2026-12-22 (noc, cd.) — AI Quant Lab: AUDIT V2, etap 5 (źródła i ranking inwestorów)
+
+- Przy każdej informacji z zewnątrz system zapisuje teraz, **kiedy coś się stało**, osobno od tego, kiedy to
+  ogłoszono i kiedy system mógł to wiedzieć. Przykład: zakup akcji przez prezesa firmy zgłoszony 3 dni później
+  jest widoczny dla strategii dopiero od chwili zgłoszenia, nigdy od daty zakupu.
+- Nowe źródło: likwidacje na Kraken Futures. Tylko próbka (ostatnie kilka minut przy każdym odczycie) — tak
+  opisana, bez dopowiadania reszty.
+- Transakcje polityków USA: niedostępne z tego środowiska (oficjalne strony Senatu i Izby nie są osiągalne);
+  zapisane jako niedostępne, z przyczyną.
+- Ranking 30 najbogatszych traderów Hyperliquid według jakości, nie samego zysku: **żaden nie nadaje się do
+  kopiowania.** Nr 1 według zysku miesiąca ma stratę 47% od szczytu. Kopiowanie z 1 h opóźnieniem zjada
+  większość przewagi lidera. Pierwsza wersja rankingu pokazywała jednego „świetnego” tradera, ale to był błąd
+  liczenia (jedno zlecenie liczone kilkaset razy) — poprawiony, zanim wyciągnięto z niego wnioski.
+- Ranking liczy się raz na dobę i jest zapisywany. Zmiana portfela kopiującego wymaga decyzji Karola.
+
+### 2026-12-22 (noc, cd.) — AI Quant Lab: AUDIT V2, etap 6 (walidacja, odniesienia, zbiór końcowy, pulpit)
+
+- Pełna walidacja 12 głównych portfeli powtórzona na kodzie po poprawkach błędów krytycznych: **0 z 12 przechodzi**,
+  tak jak wcześniej. Poprawki prawie nie zmieniły wyników (najwyżej 0,14 punktu procentowego), bo dotyczyły
+  rzadkich sytuacji.
+- Dodane porównania: portfel „pół na pół” (połowa krypto, połowa gotówki) i prosty trend (kupuj, gdy cena jest
+  powyżej średniej z 50 dni). Za 2 lata: BTC −53%, koszyk −67%, pół na pół −36%, prosty trend −46%, gotówka 0%.
+  **Żaden portfel nie pobił gotówki.**
+- Nowy zbiór końcowy: dane od 22.12.2026 00:00, których jeszcze nikt nie widział. Ocena będzie możliwa dopiero po
+  30 dniach (od 21.01.2027), jednorazowo. Ustawienia 12 portfeli są zapisane — portfel zmieniony później nie będzie
+  oceniany.
+- Pulpit ma nowe części: skąd biorą się straty, jak trafne są prognozy, jakość danych, czego system się nauczył,
+  porównanie z kupieniem i trzymaniem oraz ranking traderów.
+
+### 2026-12-22 (noc, cd.) — AI Quant Lab: AUDIT V2, pkt 28 (niezależny audyt: 5 osobnych sprawdzających)
+
+- Pięciu niezależnych „audytorów” (osobne sesje AI, bez moich wniosków) przejrzało kod: wykonanie zleceń,
+  księgowość, infrastrukturę, uczenie maszynowe i dane. Znaleźli realne błędy. Każdy naprawiony błąd najpierw
+  pokazałem testem, który go odtwarza, potem poprawiłem. Naprawionych: 26.
+- Najważniejsze, prostym językiem:
+  - filtr „podejrzenie manipulacji” działał tylko w trybie ostrożnym — teraz zawsze;
+  - po przywróceniu bazy z kopii system sam wracał do handlu — teraz czeka na człowieka
+    (`resume --confirm`, tylko z terminala);
+  - test 72 h dało się „zaliczyć” samym czasem działania, bez faktycznej pracy — teraz wymaga też udanych
+    cykli, audytów i świeżych danych;
+  - miara „jak bardzo wynik może być przypadkiem” (DSR) była zbyt optymistyczna — poprawiona, wyniki tylko gorsze;
+  - zbiór końcowy był zapieczętowany godzinę za późno (pierwsza godzina danych już istniała). Nikt go nie oglądał,
+    ale zasada „dane jeszcze nie istnieją” nie była spełniona. **Nowy zbiór: od 23.12.2026 00:00, ocena nie
+    wcześniej niż 22.01.2027;**
+  - ranking traderów oceniał kopiowanie na tym samym miesiącu, w którym ich wybrał — to faworyzuje szczęściarzy.
+    Teraz ocena jest na danych sprzed wyboru. Wynik dalej: **0 z 30 do kopiowania**, a dla większości nie da się
+    tego uczciwie sprawdzić, bo giełda udostępnia za krótką historię transakcji.
+- Do Twojej decyzji (nic nie zmieniłem sam): blokada zakupów przy wysokim ryzyku krachu (≥ 61) działa dziś tylko
+  w trybie ostrożnym, a opis zabezpieczeń mówi, że zawsze. Zmiana zaostrzyłaby działanie portfeli w trakcie testu.
+- Wniosek bez zmian: **brak dowodu, że system zarabia.** Test 72 h nie był jeszcze uruchomiony u Ciebie, więc nie
+  jest zaliczony.

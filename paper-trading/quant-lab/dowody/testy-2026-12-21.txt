@@ -1,0 +1,4 @@
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+88 passed, 18 warnings in 175.13s (0:02:55)
+
+[exited with code 0]

@@ -1,0 +1,29 @@
+# AI Quant Lab — jednostka systemd (autostart bez Dockera). Wyłącznie handel papierowy.
+# Instalacja (przykład):
+#   sudo cp quant_lab/deploy/quant-lab.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now quant-lab
+#   journalctl -u quant-lab -f
+[Unit]
+Description=AI Quant Lab (papier) — cykl godzinowy, puls, odzyskiwanie
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lab
+WorkingDirectory=/opt/quant-lab
+Environment=QUANT_LAB_HOME=/var/lib/quant-lab
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/quant-lab/.venv/bin/python -m quant_lab service
+Restart=always
+RestartSec=30
+TimeoutStopSec=120
+KillSignal=SIGTERM
+# ograniczenia: usługa pisze tylko do katalogu danych
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/quant-lab
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

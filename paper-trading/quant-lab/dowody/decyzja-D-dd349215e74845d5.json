@@ -1,0 +1,388 @@
+{
+ "decision": {
+  "decision_id": "D-dd349215e74845d5",
+  "ts": 1797818400,
+  "created_at": "2026-12-21T04:03:25+00:00",
+  "strategy_id": "M02",
+  "symbol": "DOGE",
+  "action": "BUY",
+  "target_weight": 0.1,
+  "reason": "rebalance",
+  "snapshot_sha256": "96490c66d46eb4f460531fa6a9f3671eb8b1387186e0798cd8506dc93724c0fa",
+  "model_version": null,
+  "config_sha256": "b9dafcf3eb2d7ac1"
+ },
+ "snapshot": {
+  "agent_votes": [
+   {
+    "action": "BUY",
+    "agent": "01_technical",
+    "confidence": 0.672,
+    "evidence": {
+     "oos_weight": 0.0299,
+     "score": 0.672
+    },
+    "invalidation": [
+     "zamknięcie pod EMA200",
+     "odwrócenie momentum 72h"
+    ],
+    "risks": [],
+    "sources": [
+     "świece OHLCV"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "ABSTAIN",
+    "agent": "02_fundamental",
+    "confidence": 0.0,
+    "evidence": {
+     "oos_weight": 0.0,
+     "score": null
+    },
+    "invalidation": [],
+    "risks": [],
+    "sources": [
+     "GitHub API (aktywność deweloperów)"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "SELL",
+    "agent": "03_whale",
+    "confidence": 0.33,
+    "evidence": {
+     "oos_weight": 0.0173,
+     "score": -0.33
+    },
+    "invalidation": [
+     "przewaga agresywnej sprzedaży"
+    ],
+    "risks": [],
+    "sources": [
+     "taker buy volume (Binance klines)",
+     "wolumen"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "ABSTAIN",
+    "agent": "04_news",
+    "confidence": 0.0,
+    "evidence": {
+     "oos_weight": 0.0,
+     "score": null
+    },
+    "invalidation": [
+     "dementi lub korekta komunikatu"
+    ],
+    "risks": [],
+    "sources": [
+     "oficjalne RSS instytucji"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "BUY",
+    "agent": "05_macro",
+    "confidence": 0.1558,
+    "evidence": {
+     "oos_weight": 0.0045,
+     "score": 0.1558
+    },
+    "invalidation": [
+     "zmiana reżimu na defensywny"
+    ],
+    "risks": [],
+    "sources": [
+     "Yahoo: SPX, NDX, VIX, DXY, GC, CL, TLT, TNX",
+     "świece krypto"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "HOLD",
+    "agent": "06_risk_manager",
+    "confidence": 0.0961,
+    "evidence": {
+     "crash": 14.0,
+     "manipulation": 0.1,
+     "score": -0.0961
+    },
+    "invalidation": [],
+    "risks": [],
+    "sources": [
+     "Crash Risk Engine",
+     "detektor manipulacji",
+     "zmienność"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": 0.0
+   },
+   {
+    "action": "HOLD",
+    "agent": "07_liquidity",
+    "confidence": 0.1463,
+    "evidence": {
+     "oos_weight": 0.0076,
+     "score": -0.1463
+    },
+    "invalidation": [],
+    "risks": [],
+    "sources": [
+     "wolumen w USD"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "HOLD",
+    "agent": "08_manipulation",
+    "confidence": 0.0012,
+    "evidence": {
+     "score": -0.0012
+    },
+    "invalidation": [],
+    "risks": [],
+    "sources": [
+     "detektor manipulacji"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "ABSTAIN",
+    "agent": "09_ml",
+    "confidence": 0.0,
+    "evidence": {
+     "oos_weight": 0.0,
+     "score": null
+    },
+    "invalidation": [
+     "nowa wersja modelu wycofana",
+     "AUC walidacji < 0,5"
+    ],
+    "risks": [],
+    "sources": [
+     "model walk-forward (rejestr modeli)"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "HOLD",
+    "agent": "10_portfolio_manager",
+    "confidence": 0.1392,
+    "evidence": {
+     "score": 0.1392
+    },
+    "invalidation": [],
+    "risks": [],
+    "sources": [
+     "korelacje"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "HOLD",
+    "agent": "11_contrarian",
+    "confidence": 0.0,
+    "evidence": {
+     "oos_weight": 0.1661,
+     "score": 0.0
+    },
+    "invalidation": [
+     "kontynuacja skrajnego ruchu"
+    ],
+    "risks": [],
+    "sources": [
+     "RSI",
+     "z-score zwrotów"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": false
+   },
+   {
+    "action": "HOLD",
+    "agent": "12_auditor",
+    "confidence": 0.0,
+    "evidence": {
+     "score": -0.0
+    },
+    "invalidation": [],
+    "risks": [],
+    "sources": [
+     "kontrola kompletności danych",
+     "audyt"
+    ],
+    "symbol": "DOGE",
+    "ts": 1797818400,
+    "veto": 0.0
+   }
+  ],
+  "crash_risk": 13.980675226877883,
+  "data_sha256_last500": "eb72afbe7e118928f69251b22f60914b78309689d3d41d23685e2b15ebe99369",
+  "data_sources": [],
+  "features": {
+   "ret_1h": -0.0041407867494824835,
+   "ret_24h": -0.025526742301458794,
+   "ret_7d": -0.003934562021122412,
+   "vol_24h": 0.00952398265105052
+  },
+  "last_bars": [
+   {
+    "c": 0.04835,
+    "h": 0.049,
+    "l": 0.04799,
+    "o": 0.04883,
+    "ts": 1797804000,
+    "v": 34008684.0
+   },
+   {
+    "c": 0.04884,
+    "h": 0.04888,
+    "l": 0.04834,
+    "o": 0.04834,
+    "ts": 1797807600,
+    "v": 16105784.0
+   },
+   {
+    "c": 0.04814,
+    "h": 0.04888,
+    "l": 0.04812,
+    "o": 0.04884,
+    "ts": 1797811200,
+    "v": 15987163.0
+   },
+   {
+    "c": 0.0483,
+    "h": 0.04831,
+    "l": 0.0479,
+    "o": 0.04815,
+    "ts": 1797814800,
+    "v": 17676165.0
+   },
+   {
+    "c": 0.0481,
+    "h": 0.04852,
+    "l": 0.0479,
+    "o": 0.0483,
+    "ts": 1797818400,
+    "v": 28837932.0
+   }
+  ],
+  "manipulation_flags": {
+   "false_breakout": 0.0,
+   "liquidity_vanishing": 0.0,
+   "pump_and_dump": 0.0,
+   "rug_pull_risk": 0.0,
+   "volume_anomaly": 0.00704407147879649,
+   "wash_trading_suspicion": 0.0032285992445140717
+  },
+  "manipulation_risk": 0.11886970345567598,
+  "news_sentiment": 0.0,
+  "opportunity_components": {
+   "liquidity_change": 0.2553946146979984,
+   "sector_relative": 0.47695533192201334,
+   "supply_absorption": 0.0,
+   "taker_imbalance": 0.30281255784880806,
+   "volume_anomaly": 0.3368195140187928,
+   "volume_without_price": 0.29463173320620506
+  },
+  "opportunity_score": 27.589435033810247,
+  "regime": "neutral",
+  "strategy": {
+   "family": "dynport",
+   "id": "M02",
+   "params": {
+    "cash_rule": "regime",
+    "lookback": 720,
+    "method": "equal",
+    "rebalance": 72
+   },
+   "risk": {
+    "defensive": true,
+    "max_position": 0.35,
+    "rebalance_band": 0.05,
+    "stop_pct": 0.12,
+    "trail_pct": 0.08
+   },
+   "version": 1
+  },
+  "symbol": "DOGE",
+  "ts": 1797818400
+ },
+ "snapshot_integrity": true,
+ "orders": [
+  {
+   "order_id": "O-6132f5407dd548ed",
+   "decision_id": "D-dd349215e74845d5",
+   "strategy_id": "M02",
+   "ts": 1797818400,
+   "symbol": "DOGE",
+   "side": "buy",
+   "qty": null,
+   "kind": "market",
+   "limit_price": null,
+   "status": "submitted",
+   "created_at": "2026-12-21T04:03:25+00:00"
+  }
+ ],
+ "fills": [
+  {
+   "fill_id": "F-c798eca6dacb45db",
+   "seq": 4,
+   "order_id": "D-dd349215e74845d5",
+   "decision_id": "D-dd349215e74845d5",
+   "strategy_id": "M02",
+   "ts": 1797822000,
+   "symbol": "DOGE",
+   "side": "buy",
+   "qty": 12474.012474012476,
+   "price": 0.0481205782,
+   "ref_price": 0.04811,
+   "fee": 0.6002566933,
+   "slippage_cost": 0.13195320397290625,
+   "partial": 0,
+   "reason": "rebalance",
+   "prev_hash": "e190eefb1c5765faf2dfb23285eb12b6fd1b21b7983920c967f87f1e832cede4",
+   "hash": "79201348ca815cb758a5a4a3e894c4bfaa39a834581329a1300f92249c0d3484",
+   "created_at": "2026-12-21T04:03:25+00:00"
+  }
+ ],
+ "strategy": {
+  "strategy_id": "M02",
+  "slot": 0,
+  "family": "dynport",
+  "version": 1,
+  "parent_ids": "[]",
+  "origin": "Alokacja: equal",
+  "params": "{\"method\": \"equal\", \"lookback\": 720, \"rebalance\": 72, \"cash_rule\": \"regime\"}",
+  "risk": "{\"stop_pct\": 0.12, \"trail_pct\": 0.08, \"max_position\": 0.35, \"rebalance_band\": 0.05, \"defensive\": true}",
+  "created_at": "2026-12-21T03:43:42+00:00",
+  "status": "active",
+  "level": 1,
+  "retired_at": null,
+  "capital": 6000.0,
+  "generation": 0,
+  "kind": "main"
+ },
+ "param_changes": []
+}

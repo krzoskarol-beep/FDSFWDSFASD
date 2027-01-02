@@ -1,0 +1,22 @@
+{
+ "boundary_ts": 1797984000,
+ "configs": {
+  "M01": "36bbd033f9e4e50e",
+  "M02": "e1c924a6619634f9",
+  "M03": "19aa154040573e86",
+  "M04": "2d953b87605e38c4",
+  "M05": "30e2a01e1e1223b1",
+  "M06": "baa5d3adf492ad90",
+  "M07": "903725b8bbe080a4",
+  "M08": "b5ccbe0139825300",
+  "M09": "d03a53a1bc426fd1",
+  "M10": "f66c49512cf3b11e",
+  "M11": "a4038c86d9081f61",
+  "M12": "50e3dc5ce2222e75"
+ },
+ "last_data_ts_at_seal": 1797901200,
+ "min_bars": 720,
+ "note": "AUDIT V2 pkt 24 (po audycie ML V2-M3): zastępuje holdout_seal.json, którego granica 2026-12-22 00:00 UTC wypadła godzinę PRZED zapieczętowaniem (01:05) — pierwsza świeca już istniała. Granica 2026-12-23 00:00 UTC jest w przyszłości; ocena jednorazowa po 720 świecach 1h (nie wcześniej niż 2027-01-22). Rejestr dostępu: holdout_seal_v2_access.jsonl.",
+ "seal_sha": "b5cc859e591654f4",
+ "sealed_at": 1797906228
+}

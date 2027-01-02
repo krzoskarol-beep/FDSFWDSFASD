@@ -1,0 +1,10 @@
+# Etap 10: pokrycie kodu produkcyjnego laboratorium (bez samych testów). Próg 85% sprawdzany w CI.
+[run]
+source = quant_lab
+omit =
+    quant_lab/tests/*
+    quant_lab/audit/scripts/*
+
+[report]
+skip_covered = true
+show_missing = true

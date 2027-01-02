@@ -6,3 +6,10 @@ __pycache__/
 data/
 logs/
 tests/
+quant_lab/store/
+quant_lab/risk_limits.approval.json
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite.gz
+.coverage

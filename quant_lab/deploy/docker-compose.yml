@@ -1,0 +1,49 @@
+# AI Quant Lab (etap 8): usługa 24/7 + pulpit. Kapitał wyłącznie symulacyjny.
+#   docker compose -f quant_lab/deploy/docker-compose.yml up -d --build
+# Autostart: `restart: unless-stopped` — kontenery wracają po restarcie hosta/demona Dockera.
+name: quant-lab
+services:
+  lab:
+    build:
+      context: ../..
+      dockerfile: quant_lab/deploy/Dockerfile
+    image: quant-lab:latest
+    command: ["python", "-m", "quant_lab", "service"]
+    restart: unless-stopped
+    environment:
+      QUANT_LAB_HOME: /data
+      TZ: UTC
+      # SEC EDGAR wymaga User-Agent z kontaktem właściciela, np. "Imię Nazwisko kontakt@domena" (etap 6).
+      QUANT_LAB_SEC_UA: ${QUANT_LAB_SEC_UA:-}
+    volumes:
+      - lab-data:/data
+    stop_grace_period: 2m          # SIGTERM → pętla kończy bieżący cykl i zapisuje puls „stop”
+    healthcheck:
+      test: ["CMD", "python", "-m", "quant_lab", "healthcheck"]
+      interval: 5m
+      timeout: 60s
+      start_period: 2h             # pierwsze pobranie 2 lat świec i backtest
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+  dashboard:
+    image: quant-lab:latest
+    depends_on: [lab]
+    command: ["python", "-m", "quant_lab", "serve", "--bind", "0.0.0.0", "--port", "8766"]
+    restart: unless-stopped
+    environment:
+      QUANT_LAB_HOME: /data
+    volumes:
+      - lab-data:/data
+    ports:
+      - "127.0.0.1:8766:8766"      # tylko lokalnie; dostęp z telefonu przez VPN/tunel, nie przez otwarty port
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8766/dashboard.html', timeout=10)"]
+      interval: 5m
+      timeout: 20s
+      retries: 3
+
+volumes:
+  lab-data:
