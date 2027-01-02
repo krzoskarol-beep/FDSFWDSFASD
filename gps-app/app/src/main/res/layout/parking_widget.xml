@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetBox" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/hero" android:gravity="center_vertical" android:orientation="vertical" android:padding="14dp">
+    <TextView android:id="@+id/widgetVehicle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="17sp" android:textStyle="bold" android:textColor="@color/lane_yellow" />
+    <TextView android:id="@+id/widgetLocation" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/on_asphalt" android:textSize="15sp" android:maxLines="3" android:ellipsize="end" />
+</LinearLayout>

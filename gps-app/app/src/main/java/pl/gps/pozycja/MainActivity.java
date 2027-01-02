@@ -32,7 +32,6 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -77,6 +76,10 @@ public class MainActivity extends Activity {
     private static final float SAVE_LOW_ACCURACY_M = 50f;
 
     private ParkingStore parkingStore;
+    private long vibratedAt = -1;
+    private boolean approaching;
+    private long radarSpot = -1;
+    private boolean radarVibration;
     private ParkingStore.Spot spot;
     private Compass compass;
     /** Azymut z kompasu względem północy magnetycznej; null, dopóki brak odczytu. */
@@ -172,6 +175,14 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnNavigate).setOnClickListener(v -> navigateToCar());
         findViewById(R.id.btnDeleteParking).setOnClickListener(v -> confirmDeleteParking());
 
+        findViewById(R.id.vehicle).setOnClickListener(v -> chooseVehicle());
+        findViewById(R.id.map).setOnClickListener(v -> {
+            if (spot != null) ReturnMapActivity.ask(this, best, spot);
+        });
+        findViewById(R.id.photo).setOnClickListener(v -> {
+            if (spot != null) ParkingPhoto.show(this, parkingStore.vehicle, spot.savedAt);
+        });
+        findViewById(R.id.routes).setOnClickListener(v -> settings());
         parkingStore = new ParkingStore(this);
         spot = parkingStore.load();
         compass = new Compass(this, new Compass.Listener() {
@@ -233,8 +244,11 @@ public class MainActivity extends Activity {
             pendingSave = true;
             Toast.makeText(this, R.string.parking_waiting_for_fix, Toast.LENGTH_SHORT).show();
         } else if (intent != null && ACTION_NAVIGATE_TO_CAR.equals(intent.getAction())) {
-            spot = parkingStore.load();
-            navigateToCar();
+            int id = Fleet.prefs(this).getInt("notifiedVehicle", Fleet.current(this));
+            ParkingStore.Spot destination = new ParkingStore(this, id).load();
+            if (destination != null && destination.savedAt == Fleet.prefs(this).getLong("notified",-1)) {
+                navigateTo(destination);
+            }
         }
     }
 
@@ -446,6 +460,7 @@ public class MainActivity extends Activity {
                 updateFixTime();
             }
             updateParkingSavedAt();
+            if (spot != null && best != null && ageMs(best) > SAVE_STALE_MS) updateParkingDirection();
             updateAutoUi();
             handler.postDelayed(this, 1000);
         }
@@ -477,13 +492,13 @@ public class MainActivity extends Activity {
         String coarseNote = hasFinePermission() ? "" : "\n" + getString(R.string.status_coarse_only);
 
         if (best == null) {
-            status.setText(getString(R.string.status_waiting) + coarseNote);
+            status.setText(getString(R.string.status_detail, getString(R.string.status_waiting), coarseNote));
             tintStatus(R.color.warn);
         } else if (ageMs(best) <= FRESH_MS) {
-            status.setText(getString(R.string.status_ok) + coarseNote);
+            status.setText(getString(R.string.status_detail, getString(R.string.status_ok), coarseNote));
             tintStatus(R.color.ok);
         } else {
-            status.setText(getString(R.string.status_stale, Formatters.formatAge(ageMs(best))) + coarseNote);
+            status.setText(getString(R.string.status_detail, getString(R.string.status_stale, Formatters.formatAge(ageMs(best))), coarseNote));
             tintStatus(R.color.warn);
         }
     }
@@ -532,7 +547,7 @@ public class MainActivity extends Activity {
     private void updateFixTime() {
         if (best == null) return;
         String clock = DateFormat.getTimeInstance(DateFormat.MEDIUM).format(new Date(best.getTime()));
-        fixTime.setText(clock + "  (" + Formatters.formatAge(ageMs(best)) + " temu)");
+        fixTime.setText(getString(R.string.measurement_age, clock, Formatters.formatAge(ageMs(best))));
     }
 
     private static String providerName(String p) {
@@ -546,6 +561,10 @@ public class MainActivity extends Activity {
 
     /** Pokazuje kartę „Mój samochód” zgodnie z tym, czy miejsce jest zapisane. */
     private void showParking() {
+        ((Button)findViewById(R.id.vehicle)).setText(getString(R.string.profile_button, Fleet.NAMES[parkingStore.vehicle]));
+        ((TextView)findViewById(R.id.vehicleCaption)).setText(parkingStore.vehicle == Fleet.TRAILER
+                ? getString(R.string.manual_trailer) : getString(R.string.info_title));
+        radarVibration = Fleet.prefs(this).getBoolean("vibe", true);
         boolean saved = spot != null;
         parkingEmpty.setVisibility(saved ? View.GONE : View.VISIBLE);
         parkingSaved.setVisibility(saved ? View.VISIBLE : View.GONE);
@@ -590,10 +609,11 @@ public class MainActivity extends Activity {
             parkingCompassHint.setTextColor(getColor(R.color.text_secondary));
         }
 
-        if (best == null) {
+        if (best == null || ageMs(best) > SAVE_STALE_MS || !updatesRunning) {
             parkingDistance.setText("—");
-            parkingDirection.setText(R.string.parking_waiting_position);
-            setArrowDescription(getString(R.string.parking_waiting_position));
+            int message = best == null ? R.string.parking_waiting_position : R.string.refresh_position;
+            parkingDirection.setText(message);
+            setArrowDescription(getString(message));
             parkingArrow.setArrived(false);
             parkingArrow.hideArrow();
             return;
@@ -606,10 +626,27 @@ public class MainActivity extends Activity {
 
         // „Na miejscu”, gdy auto jest bliżej niż dokładność GPS (ale 10–30 m).
         float arriveRadius = Math.max(10f, Math.min(30f, best.hasAccuracy() ? best.getAccuracy() : 30f));
+        if (radarSpot != spot.savedAt) {
+            radarSpot = spot.savedAt;
+            approaching = false;
+        }
+        if (distance >= 40 && best.hasAccuracy() && best.getAccuracy() <= 20) approaching = true;
         if (distance <= arriveRadius) {
-            parkingDirection.setText(R.string.parking_arrived);
-            parkingArrow.setArrived(true);
-            setArrowDescription(getString(R.string.parking_arrived));
+            boolean precise = best.hasAccuracy() && best.getAccuracy() <= 15
+                    && spot.accuracy > 0 && spot.accuracy <= 15 && ageMs(best) <= FRESH_MS;
+            if (precise && approaching && radarVibration && vibratedAt != spot.savedAt) {
+                vibratedAt = spot.savedAt;
+                android.os.Vibrator vibrator = getSystemService(android.os.Vibrator.class);
+                if (vibrator != null && vibrator.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(
+                            android.os.VibrationEffect.createOneShot(240, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                    else vibrator.vibrate(240);
+                }
+            }
+            parkingDirection.setText(precise ? R.string.parking_arrived : R.string.nearby);
+            parkingArrow.setArrived(precise);
+            if (!precise) parkingArrow.hideArrow();
+            setArrowDescription(parkingDirection.getText().toString());
             return;
         }
         parkingArrow.setArrived(false);
@@ -670,26 +707,48 @@ public class MainActivity extends Activity {
         note.setHint(R.string.parking_dialog_note_hint);
         note.setSingleLine(true);
         note.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        FrameLayout box = new FrameLayout(this);
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        EditText floor = field(box, R.string.floor);
+        EditText sector = field(box, R.string.sector);
+        EditText bay = field(box, R.string.bay);
         int pad = Math.round(24 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad / 3, pad, 0);
         box.addView(note);
 
+        android.widget.ScrollView fields = new android.widget.ScrollView(this);
+        fields.addView(box);
+        Location pinned = new Location(best);
         AlertDialog.Builder b = new AlertDialog.Builder(this)
                 .setTitle(R.string.parking_dialog_title)
-                .setView(box)
+                .setView(fields)
                 .setPositiveButton(R.string.parking_dialog_save,
-                        (d, w) -> saveParking(note.getText().toString().trim()))
+                        (d, w) -> saveParking(pinned, describe(floor, sector, bay, note)))
                 .setNegativeButton(R.string.parking_dialog_cancel, null);
         if (msg.length() > 0) b.setMessage(msg);
         openDialog = b.show();
     }
 
-    private void saveParking(String note) {
-        if (best == null) return;
-        // Zapisujemy najnowszą pozycję z chwili naciśnięcia „Zapisz”.
-        spot = new ParkingStore.Spot(best.getLatitude(), best.getLongitude(),
-                best.hasAccuracy() ? best.getAccuracy() : 0f, System.currentTimeMillis(), note);
+    private EditText field(android.widget.LinearLayout box, int hint) {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint(hint);
+        box.addView(input);
+        return input;
+    }
+
+    private String describe(EditText... fields) {
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        for (int i = 0; i < fields.length; i++) {
+            String value = fields[i].getText().toString().trim();
+            if (!value.isEmpty()) parts.add((i == fields.length-1 ? "" : fields[i].getHint() + " ") + value);
+        }
+        return android.text.TextUtils.join(" • ", parts);
+    }
+
+    private void saveParking(Location pinned, String note) {
+        spot = new ParkingStore.Spot(pinned.getLatitude(), pinned.getLongitude(),
+                pinned.hasAccuracy() ? pinned.getAccuracy() : 0f, System.currentTimeMillis(), note);
         parkingStore.save(spot);
         AddressLookup.lookupAsync(this, spot, false);
         EventLog.log(this, String.format(Locale.US, "Ręczny zapis parkingu, ±%.0f m", spot.accuracy));
@@ -712,7 +771,9 @@ public class MainActivity extends Activity {
     }
 
     /** Nawigacja piesza do auta: Mapy Google, potem dowolna aplikacja map, potem przeglądarka. */
-    private void navigateToCar() {
+    private void navigateToCar() { navigateTo(spot); }
+
+    private void navigateTo(ParkingStore.Spot spot) {
         if (spot == null) return;
         String c = String.format(Locale.US, "%.6f,%.6f", spot.latitude, spot.longitude);
         Intent nav = new Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + c + "&mode=w"))
@@ -877,6 +938,8 @@ public class MainActivity extends Activity {
             color = R.color.ok;
             if (!Notifications.canPost(this)) text += "\n\n" + getString(R.string.auto_status_no_notifications);
         }
+        if (enabled) text += "\n" + getString(R.string.auto_vehicle,
+                Fleet.NAMES[DrivingService.running ? Fleet.ride(this) : Fleet.automatic(this)]);
         autoStatus.setText(text);
         autoStatus.setTextColor(getColor(color));
 
@@ -907,6 +970,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == ParkingPhoto.REQUEST) { ParkingPhoto.finish(this, resultCode); return; }
         if (requestCode != REQ_BATTERY) return;
         EventLog.log(this, isIgnoringBatteryOptimizations()
                 ? "Optymalizacja baterii wyłączona dla aplikacji" : "Optymalizacja baterii nadal włączona");
@@ -916,6 +980,65 @@ public class MainActivity extends Activity {
 
 
     // ------------------------------------------------------------------ akcje
+
+    private void chooseVehicle() {
+        String[] options = Fleet.NAMES.clone();
+        options[Fleet.TRAILER] = getString(R.string.manual_trailer);
+        openDialog = new AlertDialog.Builder(this).setTitle(R.string.vehicle_choice)
+                .setSingleChoiceItems(options, parkingStore.vehicle, (d, id) -> {
+                    d.dismiss();
+                    parkingStore.removeListener(parkingChanged);
+                    Fleet.select(this, id);
+                    parkingStore = new ParkingStore(this);
+                    radarSpot = -1;
+                    pendingSave = false;
+                    parkingStore.addListener(parkingChanged);
+                    spot = parkingStore.load();
+                    showParking();
+                    updateAutoUi();
+                    Toast.makeText(this, R.string.profile_hint, Toast.LENGTH_LONG).show();
+                }).show();
+    }
+
+    private void settings() {
+        SharedPreferences p = Fleet.prefs(this);
+        String[] keys = {"vibe", "audio", "record"};
+        String[] labels = {getString(R.string.vibe), getString(R.string.bt_hint), getString(R.string.record)};
+        boolean[] flags = {p.getBoolean(keys[0],true),p.getBoolean(keys[1],false),p.getBoolean(keys[2],false)};
+        openDialog = new AlertDialog.Builder(this).setTitle(R.string.route_settings)
+                .setMultiChoiceItems(labels, flags, (d, i, on) -> {
+                    SharedPreferences.Editor e = p.edit().putBoolean(keys[i],on);
+                    if (i == 2) e.putLong("generation",p.getLong("generation",0)+1);
+                    e.apply();
+                    if (i == 0) radarVibration = on;
+                }).setPositiveButton(android.R.string.ok,null)
+                .setNeutralButton(R.string.tracks_list,(d,w) -> showTracks()).show();
+    }
+
+    private void showTracks() {
+        int vehicle = parkingStore.vehicle;
+        org.json.JSONArray trips = TripLog.read(this, vehicle);
+        if (trips.length()==0) {
+            Toast.makeText(this,R.string.no_routes,Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[trips.length()];
+        for (int k=0;k<trips.length();k++) {
+            org.json.JSONObject item = trips.optJSONObject(k);
+            labels[k] = item == null ? "—" : android.text.format.DateFormat.format("dd.MM.yyyy  HH:mm",
+                    item.optLong("at")) + "   ·   " + Formatters.formatDistance(item.optDouble("meters",0));
+        }
+        openDialog = new AlertDialog.Builder(this).setTitle(Fleet.NAMES[vehicle])
+                .setItems(labels, (d,index) -> ReturnMapActivity.consent(this,
+                        new Intent(this,ReturnMapActivity.class).putExtra("track",index).putExtra("vehicle",vehicle),
+                        R.string.view_track_consent))
+                .setNegativeButton(android.R.string.cancel,null)
+                .setNeutralButton(R.string.wipe,(d,w) -> new AlertDialog.Builder(this)
+                        .setMessage(R.string.wipe_confirm).setNegativeButton(android.R.string.cancel,null)
+                        .setPositiveButton(R.string.wipe,(dlg,which) -> Fleet.prefs(this).edit()
+                                .remove(TripLog.key(vehicle)).putLong("generation",
+                                        Fleet.prefs(this).getLong("generation",0)+1).apply()).show()).show();
+    }
 
     private String coordinatesText() {
         return String.format(Locale.US, "%.6f, %.6f", best.getLatitude(), best.getLongitude());

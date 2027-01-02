@@ -16,6 +16,11 @@ final class DrivePolicy {
     /** Poza pojazdem i bez jazdy od startu: fałszywy alarm. */
     static final long NO_DRIVING_LIMIT_MS = 20 * 60_000L;
 
+    // Po wyjściu z auta kierowca może już odchodzić pieszo.
+    static boolean nearExit(long fixMs, long exitMs) {
+        return fixMs >= 0 && exitMs >= 0 && fixMs >= exitMs - 60_000L && fixMs <= exitMs + 15_000L;
+    }
+
     private DrivePolicy() { }
 
     /**

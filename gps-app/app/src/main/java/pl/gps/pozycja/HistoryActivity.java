@@ -114,7 +114,7 @@ public class HistoryActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(describe(s))
                 .setItems(new CharSequence[]{getString(R.string.history_restore),
-                        getString(R.string.open_maps), getString(R.string.history_delete)}, (d, which) -> {
+                        getString(R.string.open_maps), getString(R.string.history_delete), getString(R.string.photo)}, (d, which) -> {
                     if (which == 0) {
                         store.restore(s);
                         EventLog.log(this, "Przywrócono miejsce z historii");
@@ -122,12 +122,19 @@ public class HistoryActivity extends Activity {
                         finish();
                     } else if (which == 1) {
                         openInMaps(s);
+                    } else if (which == 3) {
+                        ParkingPhoto.show(this, store.vehicle, s.savedAt);
                     } else {
                         store.removeFromHistory(s.savedAt);
                         refresh();
                     }
                 })
                 .show();
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request,result,data);
+        if (request == ParkingPhoto.REQUEST) ParkingPhoto.finish(this,result);
     }
 
     private void openInMaps(ParkingStore.Spot s) {

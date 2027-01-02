@@ -28,8 +28,8 @@ android {
         applicationId "pl.mojapozycja.gps"
         minSdk 24
         targetSdk 36
-        versionCode 11
-        versionName "2.2"
+        versionCode 12
+        versionName "3.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -46,6 +46,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix ".testdrive"
+        }
         release {
             // R8: usuwa nieużywany kod bibliotek, APK jest kilka razy mniejszy.
             minifyEnabled true
@@ -76,6 +79,8 @@ android {
 }
 
 dependencies {
+    implementation "androidx.core:core:1.15.0"
+    implementation "org.osmdroid:osmdroid-android:6.1.20"
     // Rozpoznawanie aktywności (wykrywanie jazdy autem) z usług Google Play
     implementation "com.google.android.gms:play-services-location:21.4.0"
 

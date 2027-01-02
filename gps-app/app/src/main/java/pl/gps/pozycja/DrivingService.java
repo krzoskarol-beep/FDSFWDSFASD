@@ -29,7 +29,7 @@ import android.os.SystemClock;
  * Gdy zgłoszenia nie ma, o końcu jazdy decyduje {@link DrivePolicy} ({@link #SOURCE_TIMEOUT}).
  *
  * <p>Zasada: pozycja ustalona po fakcie to miejsce, w którym stoi kierowca, a nie auto.
- * Pozycje sprzed zdarzenia o więcej niż {@link #CACHED_FIX_WINDOW_MS} odrzucamy, bo mogą
+ * Pozycje sprzed zdarzenia o więcej niż 60 s odrzucamy, bo mogą
  * pochodzić z trasy (nawet kilometry od parkingu).
  */
 public class DrivingService extends Service {
@@ -46,25 +46,21 @@ public class DrivingService extends Service {
     static final String SOURCE_ACTIVITY = "activity";
 
     private static final long GPS_INTERVAL_MS = 2000;
-    /** Po zgłoszeniu końca jazdy bez danych z jazdy czekamy tyle na aktualną pozycję. */
-    private static final long WAIT_FOR_FIX_MS = 45_000;
-    /** Zapamiętana przez system pozycja jest użyteczna tylko, jeśli pochodzi z okolic zdarzenia. */
-    static final long CACHED_FIX_WINDOW_MS = 60_000;
     /** Co ile sprawdzamy, czy zgłoszony koniec jazdy się potwierdził. */
     private static final long EXIT_CHECK_INTERVAL_MS = 20_000;
-    /** Po zdarzeniu rozpoznawania aktywności starszym niż to nie szukamy już nowej pozycji. */
-    private static final long LATE_EVENT_MS = 2 * 60_000L;
-    private static final float MAX_SAVE_ACCURACY_M = 100f;
+    private static final long WAIT_FOR_FIX_MS = 15_000L;
 
     /** Stan widoczny dla ekranu aplikacji (ten sam proces). */
     static volatile boolean running;
     static volatile boolean driving;
 
     private final ParkingDetector detector = new ParkingDetector();
+    private final MotionHints motion = new MotionHints(detector);
+    private final TripLog trip = new TripLog();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private LocationManager locationManager;
     private boolean updatesRunning;
-    private boolean waitingForFix;
+    private long waitingExitMs = -1;
     private boolean loggedDriving;
     private long startedAtMs;
     /** Czas zgłoszonego przez Google końca jazdy, który czeka na potwierdzenie, albo -1. */
@@ -120,10 +116,17 @@ public class DrivingService extends Service {
                 : intent.getLongExtra(EXTRA_EVENT_TIME, SystemClock.elapsedRealtime());
 
         if (ACTION_CANCEL.equals(action)) {
+            if (AutoParking.isEnabled(this)) AutoParking.skipRide(this, true);
             EventLog.log(this, "Użytkownik: „To nie moje auto”, anulowano bez zapisu");
             finishService();
             return START_NOT_STICKY;
         }
+        if (!AutoParking.isEnabled(this) || AutoParking.skipping(this)) {
+            finishService();
+            return START_NOT_STICKY;
+        }
+        handler.removeCallbacks(waitTimeout);
+        waitingExitMs = -1;
         // Po startForegroundService() trzeba w ciągu kilku sekund pokazać powiadomienie.
         if (!goForeground(getString(ACTION_DRIVING_ENDED.equals(action)
                 ? R.string.notif_saving_text : R.string.notif_driving_text))) {
@@ -145,7 +148,7 @@ public class DrivingService extends Service {
                 loggedDriving = false;
             }
             driving = true;
-            waitingForFix = false;
+            motion.start(this);
             startGps();
             handler.removeCallbacks(watchdog);
             handler.postDelayed(watchdog, 60_000);
@@ -231,6 +234,7 @@ public class DrivingService extends Service {
     }
 
     private void stopGps() {
+        motion.stop();
         if (!updatesRunning) return;
         updatesRunning = false;
         locationManager.removeUpdates(gpsListener);
@@ -239,18 +243,20 @@ public class DrivingService extends Service {
     private final LocationListener gpsListener = new LocationListener() {
         @Override
         public void onLocationChanged(Location l) {
-            detector.add(toFix(l));
+            ParkingDetector.Fix sample = toFix(l);
+            motion.update(DrivingService.this, sample.timeMs);
+            detector.add(sample);
+            if (driving && detector.lastFix() == sample) trip.add(DrivingService.this, sample);
             if (!loggedDriving && detector.hasDriven()) {
                 loggedDriving = true;
                 EventLog.log(DrivingService.this, String.format(java.util.Locale.US,
                         "GPS potwierdza jazdę (%.0f km/h)", l.getSpeed() * 3.6f));
             }
-            if (waitingForFix && l.hasAccuracy() && l.getAccuracy() <= MAX_SAVE_ACCURACY_M) {
-                waitingForFix = false;
+            if (waitingExitMs >= 0 && detector.lastFix() == sample
+                    && DrivePolicy.nearExit(sample.timeMs, waitingExitMs)) {
+                waitingExitMs = -1;
                 handler.removeCallbacks(waitTimeout);
-                EventLog.log(DrivingService.this, String.format(java.util.Locale.US,
-                        "Miejsce: nowy pomiar GPS po końcu jazdy, ±%.0f m", l.getAccuracy()));
-                save(toFix(l), true);
+                save(sample, true);
             }
         }
 
@@ -282,7 +288,13 @@ public class DrivingService extends Service {
             EventLog.log(this, String.format(java.util.Locale.US,
                     "Miejsce: %s, ±%.0f m; od tego miejsca do końca jazdy przesunięcie %.0f m",
                     detector.parkingFixSource(), p.accuracy, walked));
-            save(p, false);
+            if (!detector.hasStop() && !DrivePolicy.nearExit(p.timeMs, eventTime)) {
+                notifyFailure(this);
+                finishService();
+                return;
+            }
+            if (AutoParking.isEnabled(this) && !AutoParking.skipping(this)) trip.finish(this, p);
+            save(p, !detector.hasStop());
             return;
         }
         EventLog.log(this, "Brak danych z jazdy (usługa nie śledziła jazdy)");
@@ -299,7 +311,7 @@ public class DrivingService extends Service {
 
         // 3. Nowy pomiar ma sens tylko tuż po zdarzeniu (kierowca jest jeszcze przy aucie).
         long eventAge = SystemClock.elapsedRealtime() - eventTime;
-        if (eventAge > LATE_EVENT_MS) {
+        if (eventAge < 0 || eventAge >= WAIT_FOR_FIX_MS) {
             EventLog.log(this, "BŁĄD: zdarzenie sprzed " + eventAge / 1000
                     + " s i brak pozycji z tamtej chwili; nie zapisuję zgadywanego miejsca");
             notifyFailure(this);
@@ -307,22 +319,16 @@ public class DrivingService extends Service {
             return;
         }
         EventLog.log(this, "Czekam na aktualną pozycję GPS (do " + WAIT_FOR_FIX_MS / 1000 + " s)");
-        waitingForFix = true;
+        waitingExitMs = eventTime;
         startGps();
-        handler.postDelayed(waitTimeout, WAIT_FOR_FIX_MS);
+        handler.postDelayed(waitTimeout, WAIT_FOR_FIX_MS - eventAge);
     }
 
     private final Runnable waitTimeout = () -> {
-        waitingForFix = false;
-        ParkingDetector.Fix last = detector.lastFix();
-        if (last != null && last.accuracy <= MAX_SAVE_ACCURACY_M) {
-            EventLog.log(this, "Miejsce: ostatni (słaby) pomiar GPS po czasie oczekiwania");
-            save(last, true);
-        } else {
-            EventLog.log(this, "BŁĄD: brak sygnału GPS, nie zapisano miejsca");
-            notifyFailure(this);
-            finishService();
-        }
+        if (waitingExitMs < 0) return;
+        waitingExitMs = -1;
+        notifyFailure(this);
+        finishService();
     };
 
     /** Po zgłoszeniu końca jazdy: auto ruszyło (korek) czy naprawdę zaparkowało? */
@@ -383,10 +389,6 @@ public class DrivingService extends Service {
         }
     };
 
-    /**
-     * Najdokładniejsza pozycja zapamiętana przez system z okna wokół zdarzenia
-     * (od {@link #CACHED_FIX_WINDOW_MS} przed do teraz). Starsze mogą pochodzić z trasy.
-     */
     @SuppressLint("MissingPermission")
     static ParkingDetector.Fix cachedFixNear(Context c, long eventTimeMs) {
         if (c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -397,9 +399,8 @@ public class DrivingService extends Service {
                 LocationManager.PASSIVE_PROVIDER}) {
             try {
                 Location l = lm.getLastKnownLocation(p);
-                if (l == null || !l.hasAccuracy() || l.getAccuracy() > MAX_SAVE_ACCURACY_M) continue;
-                long t = l.getElapsedRealtimeNanos() / 1_000_000L;
-                if (t < eventTimeMs - CACHED_FIX_WINDOW_MS) continue;
+                if (l == null || !ParkingDetector.usable(toFix(l))
+                        || !DrivePolicy.nearExit(toFix(l).timeMs, eventTimeMs)) continue;
                 if (best == null || l.getAccuracy() < best.getAccuracy()) best = l;
             } catch (SecurityException | IllegalArgumentException e) {
                 // pomijamy to źródło
@@ -409,7 +410,7 @@ public class DrivingService extends Service {
     }
 
     static void notifyFailure(Context c) {
-        Notifications.showParked(c, c.getString(R.string.notif_parked_failed));
+        Notifications.showFailure(c);
     }
 
     private static String sourceName(String source) {
@@ -417,18 +418,24 @@ public class DrivingService extends Service {
     }
 
     private void save(ParkingDetector.Fix fix, boolean approximate) {
-        saveParking(this, fix, approximate);
+        if (AutoParking.isEnabled(this)) saveParking(this, fix, approximate);
         finishService();
     }
 
     /** Zapisuje miejsce i pokazuje powiadomienie. Używane też przez odbiornik, gdy usługa nie mogła wystartować. */
     static void saveParking(Context c, ParkingDetector.Fix fix, boolean approximate) {
+        if (AutoParking.skipping(c) || !ParkingDetector.usable(fix)) return;
         // Fix.timeMs jest w czasie od uruchomienia telefonu; przeliczamy na zwykły zegar.
         long wallTime = System.currentTimeMillis() - (SystemClock.elapsedRealtime() - fix.timeMs);
         String note = c.getString(approximate ? R.string.auto_note_approx : R.string.auto_note);
         ParkingStore.Spot spot = new ParkingStore.Spot(fix.latitude, fix.longitude,
                 fix.accuracy, wallTime, note);
-        new ParkingStore(c).save(spot);
+        int id = Fleet.ride(c);
+        ParkingStore target = new ParkingStore(c, id);
+        ParkingStore.Spot current = target.load();
+        if (current != null && current.savedAt > wallTime) return;
+        target.save(spot);
+        Fleet.prefs(c).edit().putInt("notifiedVehicle", id).putLong("notified", wallTime).apply();
         EventLog.log(c, String.format(java.util.Locale.US, "ZAPISANO parking: %.6f, %.6f%s",
                 fix.latitude, fix.longitude, approximate ? " (przybliżony)" : ""));
         Notifications.showParked(c, c.getString(approximate
@@ -442,6 +449,7 @@ public class DrivingService extends Service {
      * żeby zapisał miejsce ręcznie (lepsze niż zapis miejsca z trasy).
      */
     static void saveLastKnown(Context c, long eventTimeMs) {
+        if (AutoParking.skipping(c) || !AutoParking.isEnabled(c)) return;
         ParkingDetector.Fix f = cachedFixNear(c, eventTimeMs);
         if (f == null) {
             EventLog.log(c, "Zapis awaryjny: brak pozycji z okolic zdarzenia, proszę o ręczny zapis");

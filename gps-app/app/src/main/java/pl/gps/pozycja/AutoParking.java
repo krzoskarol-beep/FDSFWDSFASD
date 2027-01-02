@@ -34,6 +34,14 @@ final class AutoParking {
     /** Ostatnie zdarzenie z Google: true po „w pojeździe”, false po „poza pojazdem”. */
     private static final String K_IN_VEHICLE = "inVehicle";
 
+    static void skipRide(Context c, boolean skip) {
+        prefs(c).edit().putBoolean("skipRide", skip).apply();
+    }
+
+    static boolean skipping(Context c) {
+        return prefs(c).getBoolean("skipRide", false);
+    }
+
     private AutoParking() { }
 
     private static SharedPreferences prefs(Context c) {
@@ -61,7 +69,7 @@ final class AutoParking {
 
     /** Po restarcie telefonu stan jest nieznany; Google zgłosi go od nowa. */
     static void clearInVehicle(Context c) {
-        prefs(c).edit().remove(K_IN_VEHICLE).apply();
+        prefs(c).edit().remove(K_IN_VEHICLE).remove("skipRide").apply();
     }
 
     // ------------------------------------------------------------------ uprawnienia
@@ -149,7 +157,7 @@ final class AutoParking {
     @SuppressLint("MissingPermission")
     static void disable(Context context) {
         Context c = context.getApplicationContext();
-        prefs(c).edit().putBoolean(K_ENABLED, false).remove(K_IN_VEHICLE).apply();
+        prefs(c).edit().putBoolean(K_ENABLED, false).remove(K_IN_VEHICLE).remove("skipRide").apply();
         EventLog.log(c, "Automatyczne zapisywanie wyłączone");
         if (isPlayServicesAvailable(c)) {
             try {

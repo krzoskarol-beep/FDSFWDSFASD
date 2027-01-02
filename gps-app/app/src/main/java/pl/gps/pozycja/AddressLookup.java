@@ -25,6 +25,7 @@ final class AddressLookup {
      * @param updateNotification czy odświeżyć powiadomienie „Zapisano miejsce parkowania”
      */
     static void lookupAsync(Context context, ParkingStore.Spot spot, boolean updateNotification) {
+        int vehicle = updateNotification ? Fleet.ride(context) : Fleet.current(context);
         Context c = context.getApplicationContext();
         if (!Geocoder.isPresent()) return;
         Geocoder geocoder = new Geocoder(c, Locale.getDefault());
@@ -33,7 +34,8 @@ final class AddressLookup {
             geocoder.getFromLocation(spot.latitude, spot.longitude, 1, new Geocoder.GeocodeListener() {
                 @Override
                 public void onGeocode(List<Address> addresses) {
-                    apply(c, spot, addresses, updateNotification);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                            () -> apply(c, spot, addresses, updateNotification, vehicle));
                 }
 
                 @Override
@@ -46,7 +48,8 @@ final class AddressLookup {
                 try {
                     @SuppressWarnings("deprecation")
                     List<Address> addresses = geocoder.getFromLocation(spot.latitude, spot.longitude, 1);
-                    apply(c, spot, addresses, updateNotification);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                            () -> apply(c, spot, addresses, updateNotification, vehicle));
                 } catch (IOException | IllegalArgumentException e) {
                     EventLog.log(c, "Adres: nie udało się ustalić (" + e.getMessage() + ")");
                 }
@@ -55,15 +58,19 @@ final class AddressLookup {
     }
 
     private static void apply(Context c, ParkingStore.Spot spot, List<Address> addresses,
-                              boolean updateNotification) {
+                              boolean updateNotification, int vehicle) {
         if (addresses == null || addresses.isEmpty()) return;
         Address a = addresses.get(0);
         String text = Formatters.formatAddress(a.getThoroughfare(), a.getSubThoroughfare(),
                 a.getLocality(), a.getMaxAddressLineIndex() >= 0 ? a.getAddressLine(0) : null);
         if (text.isEmpty()) return;
-        new ParkingStore(c).setAddress(spot.savedAt, text);
+        ParkingStore store = new ParkingStore(c, vehicle);
+        store.setAddress(spot.savedAt, text);
+        ParkingStore.Spot current = store.load();
+        if (current == null || current.savedAt != spot.savedAt) return;
         EventLog.log(c, "Adres: " + text);
-        if (updateNotification && isParkedNotificationShown(c)) {
+        if (updateNotification && Fleet.prefs(c).getLong("notified", -1) == spot.savedAt
+                && Fleet.ride(c) == vehicle && isParkedNotificationShown(c)) {
             Notifications.showParked(c, c.getString(R.string.notif_parked_text_address, text), true);
         }
     }
