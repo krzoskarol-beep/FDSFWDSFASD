@@ -1,0 +1,941 @@
+{
+ "N": 200000,
+ "seed": 42,
+ "kryteria": [
+  "celność",
+  "odrzut",
+  "niezawodność",
+  "magazynek",
+  "cena",
+  "styl",
+  "dostępność",
+  "noszenie",
+  "rdza"
+ ],
+ "wagi": {
+  "Zawody / celność": [
+   0.28,
+   0.2,
+   0.15,
+   0.1,
+   0.1,
+   0.05,
+   0.05,
+   0.02,
+   0.05
+  ],
+  "Noszenie na co dzień": [
+   0.05,
+   0.1,
+   0.25,
+   0.02,
+   0.1,
+   0.05,
+   0.08,
+   0.3,
+   0.05
+  ],
+  "Jeden do wszystkiego": [
+   0.15,
+   0.15,
+   0.2,
+   0.05,
+   0.1,
+   0.08,
+   0.07,
+   0.15,
+   0.05
+  ],
+  "Twój profil (z rozmowy)": [
+   0.22,
+   0.18,
+   0.15,
+   0.05,
+   0.08,
+   0.1,
+   0.05,
+   0.1,
+   0.07
+  ],
+  "Losowy kupujący": null
+ },
+ "pominiete_niezweryfikowane": [
+  {
+   "model": "SIG P232 SL",
+   "kaliber": ".380",
+   "powod": "rama niepotwierdzona (brak potwierdzenia SIG)"
+  },
+  {
+   "model": "RIA Rock Standard CS 9mm",
+   "kaliber": "9mm",
+   "powod": "materiał ramy niepotwierdzony"
+  },
+  {
+   "model": "Sarsilmaz SAR 7/24",
+   "kaliber": "9mm",
+   "powod": "materiał zamka do potwierdzenia"
+  }
+ ],
+ "wyniki": {
+  "Zawody / celność": [
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.36109,
+    "p_blisko_lidera": 0.721725,
+    "srednie_zadowolenie": 7.868912387922967,
+    "p10": 7.098688097839008,
+    "p90": 8.70085849778129
+   },
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.210515,
+    "p_blisko_lidera": 0.595245,
+    "srednie_zadowolenie": 7.666903788428053,
+    "p10": 6.816277953930094,
+    "p90": 8.514740075529897
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.08959,
+    "p_blisko_lidera": 0.38486,
+    "srednie_zadowolenie": 7.565424810503746,
+    "p10": 7.0773156387940395,
+    "p90": 8.16072435897893
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.07535,
+    "p_blisko_lidera": 0.39251,
+    "srednie_zadowolenie": 7.466708670348633,
+    "p10": 6.612208872545986,
+    "p90": 8.345068365117458
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.062565,
+    "p_blisko_lidera": 0.378555,
+    "srednie_zadowolenie": 7.588612253453011,
+    "p10": 6.910777023021104,
+    "p90": 8.305880732379297
+   },
+   {
+    "model": "Springfield Garrison 9mm 5\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.06166,
+    "p_blisko_lidera": 0.33462,
+    "srednie_zadowolenie": 7.421569579534695,
+    "p10": 6.755080217181333,
+    "p90": 8.195897502501746
+   },
+   {
+    "model": "Colt Competition 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy; waga EST",
+    "p_najlepszy": 0.038115,
+    "p_blisko_lidera": 0.28732,
+    "srednie_zadowolenie": 7.381492785825044,
+    "p10": 6.647690604266437,
+    "p90": 8.189499599505892
+   },
+   {
+    "model": "Springfield Garrison 9mm 4.25\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.02002,
+    "p_blisko_lidera": 0.175565,
+    "srednie_zadowolenie": 7.182812582055001,
+    "p10": 6.562289475494474,
+    "p90": 7.9364914767039245
+   },
+   {
+    "model": "Kimber 2K11 Pro Stainless",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie; chwyt nie stalowy",
+    "p_najlepszy": 0.01873,
+    "p_blisko_lidera": 0.14895,
+    "srednie_zadowolenie": 6.9998206584772475,
+    "p10": 5.059208020108812,
+    "p90": 8.055630477251619
+   },
+   {
+    "model": "Dan Wesson Pointman Nine",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.01845,
+    "p_blisko_lidera": 0.21591,
+    "srednie_zadowolenie": 7.377001305541225,
+    "p10": 6.635473971423097,
+    "p90": 8.184070614168109
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.01756,
+    "p_blisko_lidera": 0.1776,
+    "srednie_zadowolenie": 7.308260351028608,
+    "p10": 6.61867200226548,
+    "p90": 8.034254263629292
+   },
+   {
+    "model": "S&W PC 1911 Pro 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.017135,
+    "p_blisko_lidera": 0.20594,
+    "srednie_zadowolenie": 7.341242158929142,
+    "p10": 6.578175792507346,
+    "p90": 8.178780521415224
+   },
+   {
+    "model": "Kimber Stainless II 9mm",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.008835,
+    "p_blisko_lidera": 0.108845,
+    "srednie_zadowolenie": 6.95878969773016,
+    "p10": 5.041278555240121,
+    "p90": 7.85644072646414
+   },
+   {
+    "model": "Nighthawk NHC Classic 9mm",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.000275,
+    "p_blisko_lidera": 0.01752,
+    "srednie_zadowolenie": 6.795457501492079,
+    "p10": 6.0999358534347765,
+    "p90": 7.5330706144762
+   },
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production; waga katalogowa 23,6 oz",
+    "p_najlepszy": 0.00011,
+    "p_blisko_lidera": 0.0017,
+    "srednie_zadowolenie": 5.962429023786137,
+    "p10": 4.388519629177839,
+    "p90": 6.833040436113036
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.0,
+    "p_blisko_lidera": 6e-05,
+    "srednie_zadowolenie": 5.104345175128157,
+    "p10": 3.9869563414795692,
+    "p90": 6.054986213629405
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.0,
+    "p_blisko_lidera": 1.5e-05,
+    "srednie_zadowolenie": 4.610118968872855,
+    "p10": 3.1864906075889867,
+    "p90": 5.626613719575222
+   }
+  ],
+  "Noszenie na co dzień": [
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production; waga katalogowa 23,6 oz",
+    "p_najlepszy": 0.475255,
+    "p_blisko_lidera": 0.74962,
+    "srednie_zadowolenie": 6.917462943232155,
+    "p10": 5.23340998545617,
+    "p90": 7.780004080825876
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.20296,
+    "p_blisko_lidera": 0.476855,
+    "srednie_zadowolenie": 6.5274176765482546,
+    "p10": 4.397583624051421,
+    "p90": 7.633598750801711
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.160415,
+    "p_blisko_lidera": 0.476645,
+    "srednie_zadowolenie": 6.623121107237824,
+    "p10": 5.596259231548754,
+    "p90": 7.5541403102107125
+   },
+   {
+    "model": "Springfield Garrison 9mm 4.25\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.079035,
+    "p_blisko_lidera": 0.302955,
+    "srednie_zadowolenie": 6.40283171297833,
+    "p10": 5.6504979946489975,
+    "p90": 7.234704624571782
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.043265,
+    "p_blisko_lidera": 0.214965,
+    "srednie_zadowolenie": 6.2843714292214345,
+    "p10": 5.55974974735212,
+    "p90": 7.041562839836894
+   },
+   {
+    "model": "Springfield Garrison 9mm 5\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.01298,
+    "p_blisko_lidera": 0.10194,
+    "srednie_zadowolenie": 5.884876274891828,
+    "p10": 4.8933516510322255,
+    "p90": 6.851237829427924
+   },
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.008105,
+    "p_blisko_lidera": 0.065395,
+    "srednie_zadowolenie": 5.639079930399557,
+    "p10": 4.387963882263136,
+    "p90": 6.700783782093159
+   },
+   {
+    "model": "Kimber 2K11 Pro Stainless",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie; chwyt nie stalowy",
+    "p_najlepszy": 0.007225,
+    "p_blisko_lidera": 0.051205,
+    "srednie_zadowolenie": 5.543615877770146,
+    "p10": 4.034983354685878,
+    "p90": 6.594238365746286
+   },
+   {
+    "model": "Colt Competition 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy; waga EST",
+    "p_najlepszy": 0.003355,
+    "p_blisko_lidera": 0.04721,
+    "srednie_zadowolenie": 5.648559495609392,
+    "p10": 4.586256456900529,
+    "p90": 6.645419370099995
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.00296,
+    "p_blisko_lidera": 0.044865,
+    "srednie_zadowolenie": 5.77420074285373,
+    "p10": 4.947374965260225,
+    "p90": 6.622462527802696
+   },
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.00124,
+    "p_blisko_lidera": 0.016645,
+    "srednie_zadowolenie": 5.120110249948882,
+    "p10": 4.023982548427715,
+    "p90": 6.1709679598412706
+   },
+   {
+    "model": "Dan Wesson Pointman Nine",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.001115,
+    "p_blisko_lidera": 0.024345,
+    "srednie_zadowolenie": 5.4797419937860905,
+    "p10": 4.486747323983135,
+    "p90": 6.465184544268323
+   },
+   {
+    "model": "Kimber Stainless II 9mm",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.00075,
+    "p_blisko_lidera": 0.01595,
+    "srednie_zadowolenie": 5.310153584769354,
+    "p10": 3.87637378314762,
+    "p90": 6.331711167813883
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.000615,
+    "p_blisko_lidera": 0.01837,
+    "srednie_zadowolenie": 5.451510614459075,
+    "p10": 4.477209245759088,
+    "p90": 6.414612326847284
+   },
+   {
+    "model": "S&W PC 1911 Pro 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.00055,
+    "p_blisko_lidera": 0.013865,
+    "srednie_zadowolenie": 5.252134289499529,
+    "p10": 4.178599471349412,
+    "p90": 6.292261249938262
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.0001,
+    "p_blisko_lidera": 0.00324,
+    "srednie_zadowolenie": 4.695906116456079,
+    "p10": 3.5598051777579016,
+    "p90": 5.74349511275522
+   },
+   {
+    "model": "Nighthawk NHC Classic 9mm",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 7.5e-05,
+    "p_blisko_lidera": 0.003435,
+    "srednie_zadowolenie": 5.099031523842505,
+    "p10": 4.309913941306205,
+    "p90": 5.9160530746321625
+   }
+  ],
+  "Jeden do wszystkiego": [
+   {
+    "model": "Springfield Garrison 9mm 4.25\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.18234,
+    "p_blisko_lidera": 0.613245,
+    "srednie_zadowolenie": 6.875591467003609,
+    "p10": 6.204008756100127,
+    "p90": 7.656065801385089
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.17761,
+    "p_blisko_lidera": 0.639845,
+    "srednie_zadowolenie": 6.978228892275773,
+    "p10": 6.392377636177577,
+    "p90": 7.636078058270133
+   },
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.142245,
+    "p_blisko_lidera": 0.52938,
+    "srednie_zadowolenie": 6.751445825830234,
+    "p10": 5.64415832018302,
+    "p90": 7.724831853888542
+   },
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production; waga katalogowa 23,6 oz",
+    "p_najlepszy": 0.131415,
+    "p_blisko_lidera": 0.37317,
+    "srednie_zadowolenie": 6.505327077961523,
+    "p10": 4.649917486422357,
+    "p90": 7.355092672331942
+   },
+   {
+    "model": "Springfield Garrison 9mm 5\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.09576,
+    "p_blisko_lidera": 0.486225,
+    "srednie_zadowolenie": 6.7556352620529525,
+    "p10": 5.912509875997263,
+    "p90": 7.6289896572171
+   },
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.067135,
+    "p_blisko_lidera": 0.31254,
+    "srednie_zadowolenie": 6.5173444175461155,
+    "p10": 5.525996100279409,
+    "p90": 7.496386426717396
+   },
+   {
+    "model": "Kimber 2K11 Pro Stainless",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie; chwyt nie stalowy",
+    "p_najlepszy": 0.046465,
+    "p_blisko_lidera": 0.24232,
+    "srednie_zadowolenie": 6.320686933619126,
+    "p10": 4.65613032218347,
+    "p90": 7.3590358930262525
+   },
+   {
+    "model": "Colt Competition 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy; waga EST",
+    "p_najlepszy": 0.037475,
+    "p_blisko_lidera": 0.337415,
+    "srednie_zadowolenie": 6.610105426278169,
+    "p10": 5.695992452282831,
+    "p90": 7.514701507825844
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.02775,
+    "p_blisko_lidera": 0.2747,
+    "srednie_zadowolenie": 6.598279875145331,
+    "p10": 5.8278667609642465,
+    "p90": 7.39363654110973
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.0215,
+    "p_blisko_lidera": 0.2603,
+    "srednie_zadowolenie": 6.601878367273301,
+    "p10": 5.748362699201081,
+    "p90": 7.45971293047834
+   },
+   {
+    "model": "Dan Wesson Pointman Nine",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.02002,
+    "p_blisko_lidera": 0.238245,
+    "srednie_zadowolenie": 6.52976055486728,
+    "p10": 5.6364988349408724,
+    "p90": 7.440539790947113
+   },
+   {
+    "model": "S&W PC 1911 Pro 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.01195,
+    "p_blisko_lidera": 0.17147,
+    "srednie_zadowolenie": 6.392639261547727,
+    "p10": 5.431557153828855,
+    "p90": 7.351323526838434
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.0117,
+    "p_blisko_lidera": 0.12309,
+    "srednie_zadowolenie": 6.126889204091448,
+    "p10": 5.0624184079791705,
+    "p90": 7.127158575503373
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.009305,
+    "p_blisko_lidera": 0.072445,
+    "srednie_zadowolenie": 5.827347207565195,
+    "p10": 4.758345866535847,
+    "p90": 6.7634813958830415
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.00837,
+    "p_blisko_lidera": 0.05343,
+    "srednie_zadowolenie": 5.54450992528791,
+    "p10": 3.8002247388536894,
+    "p90": 6.609389226434285
+   },
+   {
+    "model": "Kimber Stainless II 9mm",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.008175,
+    "p_blisko_lidera": 0.12626,
+    "srednie_zadowolenie": 6.219242170967165,
+    "p10": 4.506525359741742,
+    "p90": 7.181447534194627
+   },
+   {
+    "model": "Nighthawk NHC Classic 9mm",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.000785,
+    "p_blisko_lidera": 0.03566,
+    "srednie_zadowolenie": 6.003932829887001,
+    "p10": 5.241168169657823,
+    "p90": 6.794786070344699
+   }
+  ],
+  "Twój profil (z rozmowy)": [
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.183565,
+    "p_blisko_lidera": 0.62437,
+    "srednie_zadowolenie": 7.143778670252676,
+    "p10": 6.187585843682331,
+    "p90": 8.035452586859266
+   },
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.17458,
+    "p_blisko_lidera": 0.565295,
+    "srednie_zadowolenie": 7.146819655650684,
+    "p10": 6.261467870603246,
+    "p90": 8.038700171323875
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.10377,
+    "p_blisko_lidera": 0.49478,
+    "srednie_zadowolenie": 7.147233998618112,
+    "p10": 6.606378785470853,
+    "p90": 7.773626975037979
+   },
+   {
+    "model": "Springfield Garrison 9mm 5\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.095305,
+    "p_blisko_lidera": 0.492945,
+    "srednie_zadowolenie": 7.060720417180421,
+    "p10": 6.328901203844986,
+    "p90": 7.865349062480047
+   },
+   {
+    "model": "Springfield Garrison 9mm 4.25\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.093915,
+    "p_blisko_lidera": 0.455025,
+    "srednie_zadowolenie": 7.017621764090772,
+    "p10": 6.423013152433335,
+    "p90": 7.754040713917437
+   },
+   {
+    "model": "Colt Competition 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy; waga EST",
+    "p_najlepszy": 0.054155,
+    "p_blisko_lidera": 0.41501,
+    "srednie_zadowolenie": 6.996788225271688,
+    "p10": 6.208421241656886,
+    "p90": 7.826648897626221
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.052385,
+    "p_blisko_lidera": 0.331195,
+    "srednie_zadowolenie": 6.849153306935231,
+    "p10": 5.889974218817611,
+    "p90": 7.782053107724854
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.04598,
+    "p_blisko_lidera": 0.39097,
+    "srednie_zadowolenie": 7.062003924825334,
+    "p10": 6.314513229746032,
+    "p90": 7.830634105581989
+   },
+   {
+    "model": "Kimber 2K11 Pro Stainless",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie; chwyt nie stalowy",
+    "p_najlepszy": 0.04445,
+    "p_blisko_lidera": 0.26418,
+    "srednie_zadowolenie": 6.678719567247457,
+    "p10": 4.83120211495335,
+    "p90": 7.66550916960699
+   },
+   {
+    "model": "Dan Wesson Pointman Nine",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.041375,
+    "p_blisko_lidera": 0.38012,
+    "srednie_zadowolenie": 7.020224431688966,
+    "p10": 6.2411296524311,
+    "p90": 7.841678487894526
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.03577,
+    "p_blisko_lidera": 0.318345,
+    "srednie_zadowolenie": 6.967426675027813,
+    "p10": 6.287901577123391,
+    "p90": 7.689730692223856
+   },
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production; waga katalogowa 23,6 oz",
+    "p_najlepszy": 0.031975,
+    "p_blisko_lidera": 0.143265,
+    "srednie_zadowolenie": 6.384251063891449,
+    "p10": 4.661892177984156,
+    "p90": 7.202753204361127
+   },
+   {
+    "model": "S&W PC 1911 Pro 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.02521,
+    "p_blisko_lidera": 0.293085,
+    "srednie_zadowolenie": 6.911693681254423,
+    "p10": 6.078283135964573,
+    "p90": 7.771212670987562
+   },
+   {
+    "model": "Kimber Stainless II 9mm",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.013965,
+    "p_blisko_lidera": 0.177755,
+    "srednie_zadowolenie": 6.6210679334122755,
+    "p10": 4.964773165853341,
+    "p90": 7.52701004960447
+   },
+   {
+    "model": "Nighthawk NHC Classic 9mm",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.002835,
+    "p_blisko_lidera": 0.08936,
+    "srednie_zadowolenie": 6.583616225761553,
+    "p10": 5.865891630110771,
+    "p90": 7.334070834273001
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.000505,
+    "p_blisko_lidera": 0.007155,
+    "srednie_zadowolenie": 5.410459992332895,
+    "p10": 4.359691032766498,
+    "p90": 6.317755134192887
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.00026,
+    "p_blisko_lidera": 0.00376,
+    "srednie_zadowolenie": 5.033989437723083,
+    "p10": 3.4682104140272974,
+    "p90": 6.040127524431687
+   }
+  ],
+  "Losowy kupujący": [
+   {
+    "model": "FN High Power Stainless",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.247335,
+    "p_blisko_lidera": 0.58987,
+    "srednie_zadowolenie": 7.176921539031848,
+    "p10": 5.177444704984764,
+    "p90": 8.452078748527377
+   },
+   {
+    "model": "S&W 5906",
+    "kaliber": "9mm",
+    "uwaga": "używany; waga EST",
+    "p_najlepszy": 0.120435,
+    "p_blisko_lidera": 0.38471,
+    "srednie_zadowolenie": 7.088321380707935,
+    "p10": 6.090946282886153,
+    "p90": 7.972559020376739
+   },
+   {
+    "model": "SIG P226 XFive Classic",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.11972,
+    "p_blisko_lidera": 0.333275,
+    "srednie_zadowolenie": 6.713461490606137,
+    "p10": 4.798375182453334,
+    "p90": 8.217969830393367
+   },
+   {
+    "model": "Springfield Garrison 9mm 4.25\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.101615,
+    "p_blisko_lidera": 0.39027,
+    "srednie_zadowolenie": 6.980930902277592,
+    "p10": 5.798558475952897,
+    "p90": 8.080089044508355
+   },
+   {
+    "model": "Walther PPK/S Stainless",
+    "kaliber": ".380",
+    "uwaga": "Last Production; waga katalogowa 23,6 oz",
+    "p_najlepszy": 0.08904,
+    "p_blisko_lidera": 0.206475,
+    "srednie_zadowolenie": 6.389494124478677,
+    "p10": 4.714715823593197,
+    "p90": 7.4470481297689
+   },
+   {
+    "model": "Kimber 2K11 Pro Stainless",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie; chwyt nie stalowy",
+    "p_najlepszy": 0.088425,
+    "p_blisko_lidera": 0.30727,
+    "srednie_zadowolenie": 6.704291682037415,
+    "p10": 4.694240774978333,
+    "p90": 8.060107811068228
+   },
+   {
+    "model": "Springfield Garrison 9mm 5\"",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.0608,
+    "p_blisko_lidera": 0.32371,
+    "srednie_zadowolenie": 6.880009111205046,
+    "p10": 5.325713403490505,
+    "p90": 8.11004079453107
+   },
+   {
+    "model": "Kahr MK9",
+    "kaliber": "9mm",
+    "uwaga": "na stanie",
+    "p_najlepszy": 0.0464,
+    "p_blisko_lidera": 0.12071,
+    "srednie_zadowolenie": 5.723236004250869,
+    "p10": 3.860559268604015,
+    "p90": 7.263134306360232
+   },
+   {
+    "model": "Dan Wesson DWX",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.02569,
+    "p_blisko_lidera": 0.15239,
+    "srednie_zadowolenie": 6.244488468087684,
+    "p10": 4.325454958518118,
+    "p90": 7.812963978589396
+   },
+   {
+    "model": "CZ 75 B Stainless",
+    "kaliber": "9mm",
+    "uwaga": "wycofany",
+    "p_najlepszy": 0.023945,
+    "p_blisko_lidera": 0.167895,
+    "srednie_zadowolenie": 6.563431433780325,
+    "p10": 5.190089721437885,
+    "p90": 7.766120387586488
+   },
+   {
+    "model": "Colt Competition 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy; waga EST",
+    "p_najlepszy": 0.0176,
+    "p_blisko_lidera": 0.173965,
+    "srednie_zadowolenie": 6.678317985589504,
+    "p10": 5.059688069601979,
+    "p90": 7.923415569890619
+   },
+   {
+    "model": "Kahr K9",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.01739,
+    "p_blisko_lidera": 0.09722,
+    "srednie_zadowolenie": 5.851965229114198,
+    "p10": 4.192634389788993,
+    "p90": 7.197837329246292
+   },
+   {
+    "model": "SIG P226 Elite Stainless",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.01708,
+    "p_blisko_lidera": 0.15127,
+    "srednie_zadowolenie": 6.63713703540712,
+    "p10": 5.142076599891494,
+    "p90": 7.854082886725647
+   },
+   {
+    "model": "Dan Wesson Pointman Nine",
+    "kaliber": "9mm",
+    "uwaga": "nowy",
+    "p_najlepszy": 0.00996,
+    "p_blisko_lidera": 0.106825,
+    "srednie_zadowolenie": 6.466405710034967,
+    "p10": 4.864674513114139,
+    "p90": 7.783090896909084
+   },
+   {
+    "model": "S&W PC 1911 Pro 9mm",
+    "kaliber": "9mm",
+    "uwaga": "nowy, na stanie",
+    "p_najlepszy": 0.00914,
+    "p_blisko_lidera": 0.10276,
+    "srednie_zadowolenie": 6.40918917568986,
+    "p10": 4.673422966897824,
+    "p90": 7.804916682365043
+   },
+   {
+    "model": "Kimber Stainless II 9mm",
+    "kaliber": "9mm",
+    "uwaga": "używany",
+    "p_najlepszy": 0.004285,
+    "p_blisko_lidera": 0.06555,
+    "srednie_zadowolenie": 6.314405499805677,
+    "p10": 4.47163929848852,
+    "p90": 7.54026028496875
+   },
+   {
+    "model": "Nighthawk NHC Classic 9mm",
+    "kaliber": "9mm",
+    "uwaga": "brak na stanie",
+    "p_najlepszy": 0.00114,
+    "p_blisko_lidera": 0.018885,
+    "srednie_zadowolenie": 5.642672605173225,
+    "p10": 4.159471431892668,
+    "p90": 7.0165255138176645
+   }
+  ]
+ }
+}
