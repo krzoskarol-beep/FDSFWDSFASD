@@ -30,3 +30,6 @@ paper-trading/forward/last-error.json
 paper-trading/forward/notifications.sqlite*
 paper-trading/forward/panel.html
 paper-trading/forward/tydzien-*.md
+
+# Lokalne skany z Ciezarowki.cmd (chmura zapisuje do truck_monitor/dane)
+truck_monitor/dane-lokalne/
