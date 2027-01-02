@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikona: czerwony budzik z dzwonkami na ciemnym tle -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#17191E"
+        android:pathData="M20,8h68a12,12 0,0 1,12 12v68a12,12 0,0 1,-12 12h-68a12,12 0,0 1,-12 -12v-68a12,12 0,0 1,12 -12z" />
+    <!-- dzwonki -->
+    <path android:fillColor="#FF4A2B" android:pathData="M24,36 a12,12 0,0 1,17 -13 l-15,15 a12,12 0,0 1,-2 -2z" />
+    <path android:fillColor="#FF4A2B" android:pathData="M84,36 a12,12 0,0 0,-17 -13 l15,15 a12,12 0,0 0,2 -2z" />
+    <!-- nóżki -->
+    <path android:fillColor="#FF4A2B" android:pathData="M34,80 l6,-5 l3,3 l-6,6z" />
+    <path android:fillColor="#FF4A2B" android:pathData="M74,80 l-6,-5 l-3,3 l6,6z" />
+    <!-- tarcza -->
+    <path android:fillColor="#FF4A2B" android:pathData="M54,56 m-26,0 a26,26 0,1 0,52 0 a26,26 0,1 0,-52 0" />
+    <path android:fillColor="#17191E" android:pathData="M54,56 m-20,0 a20,20 0,1 0,40 0 a20,20 0,1 0,-40 0" />
+    <!-- wskazówki -->
+    <path android:fillColor="#F1F2F4" android:pathData="M52,42 h4 v15 h-4z" />
+    <path android:fillColor="#F1F2F4" android:pathData="M52.5,54 l11,7 l-2,3.4 l-11,-7z" />
+</vector>

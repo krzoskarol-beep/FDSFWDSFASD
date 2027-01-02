@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Ciemne tło i sygnałowa czerwień: kolor alarmu, czytelny w nocy bez oślepiania. -->
+    <color name="bg">#0D0E11</color>
+    <color name="panel">#17191E</color>
+    <color name="panel_raised">#20232A</color>
+    <color name="line">#2C3038</color>
+    <color name="text">#F1F2F4</color>
+    <color name="text_dim">#9097A3</color>
+    <color name="accent">#FF4A2B</color>
+    <color name="on_accent">#1A0603</color>
+    <color name="alarm_dark">#5A1006</color>
+
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/text_dim</item>
+    </style>
+
+    <!-- Ekran dzwonienia: bez animacji wejścia, od razu na wierzchu. -->
+    <style name="RingTheme" parent="AppTheme">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <!-- Teksty -->
+    <style name="Text">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="Text.Dim">
+        <item name="android:textColor">@color/text_dim</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Text.Title">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/text_dim</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.Hero">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Powierzchnie -->
+    <style name="Panel">
+        <item name="android:background">@drawable/panel_bg</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">18dp</item>
+    </style>
+
+    <!-- Przyciski -->
+    <style name="Btn" parent="android:Widget.Material.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="Btn.Primary">
+        <item name="android:background">@drawable/btn_primary</item>
+        <item name="android:textColor">@color/on_accent</item>
+    </style>
+
+    <style name="Btn.Outlined">
+        <item name="android:background">@drawable/btn_outlined</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+
+    <style name="SettingSwitch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+</resources>
